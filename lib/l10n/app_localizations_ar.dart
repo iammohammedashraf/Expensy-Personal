@@ -3999,4 +3999,57 @@ class AppLocalizationsAr extends AppLocalizations {
   String notif_recurringExpenseDueSoonBody(String amount) {
     return 'دفعة بقيمة $amount مستحقة خلال يومين';
   }
+
+  @override
+  String get outlook_title => 'التوقعات';
+
+  @override
+  String get outlook_availableNow => 'المتاح الآن';
+
+  @override
+  String get outlook_safeToSpend => 'الآمن للإنفاق هذا الشهر';
+
+  @override
+  String get outlook_reserve => 'حد الاحتياطي';
+
+  @override
+  String get outlook_editReserve => 'اضغط للتعديل';
+
+  @override
+  String get outlook_closing => 'الرصيد المتوقع';
+
+  @override
+  String get outlook_income => 'الداخل';
+
+  @override
+  String get outlook_bills => 'الالتزامات';
+
+  @override
+  String get outlook_variable => 'المتغير';
+
+  @override
+  String get outlook_opening => 'رصيد البداية';
+
+  @override
+  String get outlook_nothingScheduled => 'لا توجد مدفوعات مجدولة هذا الشهر.';
+
+  @override
+  String get outlook_variableEstimate => 'تقدير الإنفاق المتغير';
+
+  @override
+  String get outlook_netChange => 'صافي التغيير';
+
+  @override
+  String get outlook_estimateNote =>
+      'التقديرات مبنية على آخر ثلاثة شهور من إنفاقك بعد استبعاد الفواتير المجدولة. البنود المجدولة تأتي من المدفوعات المتكررة والأقساط والقروض وكشوف البطاقات.';
+
+  @override
+  String get outlook_reserveTitle => 'حد الاحتياطي النقدي';
+
+  @override
+  String get outlook_reserveBody =>
+      'مبلغ لا تريد المساس به، ويُستبعد من الآمن للإنفاق.';
+
+  @override
+  String get outlook_save => 'حفظ';
 }

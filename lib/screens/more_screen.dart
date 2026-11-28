@@ -12,6 +12,7 @@ import '../widgets/fintech_components.dart';
 import 'statistics_screen.dart';
 import 'insights_screen.dart';
 import 'net_worth_screen.dart';
+import 'outlook_screen.dart';
 import 'yearly_analysis_screen.dart';
 import 'financial_calendar_screen.dart';
 import 'wrapped_screen.dart';
@@ -52,6 +53,13 @@ class MoreScreen extends StatelessWidget {
       _Section(
         title: l10n.more_sectionTools,
         items: [
+          _Item(
+            icon: Icons.insights_outlined,
+            label: l10n.outlook_title,
+            sub: l10n.more_sectionTools,
+            color: const Color(0xFF006874),
+            screen: const OutlookScreen(),
+          ),
           _Item(
             icon: Icons.currency_exchange_rounded,
             label: l10n.more_currencyConverter,

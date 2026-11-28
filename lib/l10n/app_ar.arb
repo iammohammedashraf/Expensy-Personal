@@ -1156,5 +1156,22 @@
   "notif_lendedBorrowedDueBody": "مبلغ {amount} الذي اقترضته من {name} مستحق اليوم",
   "notif_recurringTransferDueSoonBody": "تحويل بقيمة {amount} مستحق خلال يومين",
   "notif_recurringIncomeDueSoonBody": "دخل بقيمة {amount} متوقع خلال يومين",
-  "notif_recurringExpenseDueSoonBody": "دفعة بقيمة {amount} مستحقة خلال يومين"
+  "notif_recurringExpenseDueSoonBody": "دفعة بقيمة {amount} مستحقة خلال يومين",
+  "outlook_title": "التوقعات",
+  "outlook_availableNow": "المتاح الآن",
+  "outlook_safeToSpend": "الآمن للإنفاق هذا الشهر",
+  "outlook_reserve": "حد الاحتياطي",
+  "outlook_editReserve": "اضغط للتعديل",
+  "outlook_closing": "الرصيد المتوقع",
+  "outlook_income": "الداخل",
+  "outlook_bills": "الالتزامات",
+  "outlook_variable": "المتغير",
+  "outlook_opening": "رصيد البداية",
+  "outlook_nothingScheduled": "لا توجد مدفوعات مجدولة هذا الشهر.",
+  "outlook_variableEstimate": "تقدير الإنفاق المتغير",
+  "outlook_netChange": "صافي التغيير",
+  "outlook_estimateNote": "التقديرات مبنية على آخر ثلاثة شهور من إنفاقك بعد استبعاد الفواتير المجدولة. البنود المجدولة تأتي من المدفوعات المتكررة والأقساط والقروض وكشوف البطاقات.",
+  "outlook_reserveTitle": "حد الاحتياطي النقدي",
+  "outlook_reserveBody": "مبلغ لا تريد المساس به، ويُستبعد من الآمن للإنفاق.",
+  "outlook_save": "حفظ"
 }

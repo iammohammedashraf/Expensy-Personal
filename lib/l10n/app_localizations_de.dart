@@ -4038,4 +4038,57 @@ class AppLocalizationsDe extends AppLocalizations {
   String notif_recurringExpenseDueSoonBody(String amount) {
     return '$amount in 2 Tagen fällig';
   }
+
+  @override
+  String get outlook_title => 'Outlook';
+
+  @override
+  String get outlook_availableNow => 'Available now';
+
+  @override
+  String get outlook_safeToSpend => 'Safe to spend this month';
+
+  @override
+  String get outlook_reserve => 'Minimum reserve';
+
+  @override
+  String get outlook_editReserve => 'Tap to change';
+
+  @override
+  String get outlook_closing => 'Projected';
+
+  @override
+  String get outlook_income => 'In';
+
+  @override
+  String get outlook_bills => 'Bills';
+
+  @override
+  String get outlook_variable => 'Variable';
+
+  @override
+  String get outlook_opening => 'Opening balance';
+
+  @override
+  String get outlook_nothingScheduled => 'Nothing scheduled this month.';
+
+  @override
+  String get outlook_variableEstimate => 'Estimated variable spending';
+
+  @override
+  String get outlook_netChange => 'Net change';
+
+  @override
+  String get outlook_estimateNote =>
+      'Estimates use your last three months of spending after scheduled bills. Scheduled items come from recurring payments, installment plans, loans and credit-card statements.';
+
+  @override
+  String get outlook_reserveTitle => 'Minimum cash reserve';
+
+  @override
+  String get outlook_reserveBody =>
+      'Money you do not want to spend. It is kept out of safe-to-spend.';
+
+  @override
+  String get outlook_save => 'Save';
 }

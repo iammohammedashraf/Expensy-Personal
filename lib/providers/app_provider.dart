@@ -11,6 +11,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:excel/excel.dart' hide Border;
 import '../models/models.dart';
 import 'aggregations.dart';
+import 'forecast.dart';
 import '../database/app_database.dart';
 import '../database/db_helper.dart';
 import '../services/exchange_rate_service.dart';
@@ -64,6 +65,9 @@ class AppSettings {
   bool   hapticsEnabled;
   List<String> pinnedWidgetAccountIds;
 
+  /// Money the user never wants to spend; kept out of safe-to-spend.
+  double minCashReserve;
+
   AppSettings({
     this.currency      = 'EGP',
     this.themeSeed     = 'violet',
@@ -81,6 +85,7 @@ class AppSettings {
     this.dailyReminderTime = '22:00',
     this.hapticsEnabled = true,
     this.pinnedWidgetAccountIds = const [],
+    this.minCashReserve = 0,
   });
 
   Map<String, dynamic> toJson() => {
@@ -94,6 +99,7 @@ class AppSettings {
     'dailyReminderTime': dailyReminderTime,
     'hapticsEnabled': hapticsEnabled,
     'pinnedWidgetAccountIds': pinnedWidgetAccountIds,
+    'minCashReserve': minCashReserve,
   };
 
   static const _validThemeModes = {'system', 'light', 'dark'};
@@ -161,6 +167,7 @@ class AppSettings {
       dailyReminderTime: (j['dailyReminderTime'] as String?) ?? '22:00',
       hapticsEnabled: (j['hapticsEnabled'] as bool?) ?? true,
       pinnedWidgetAccountIds: (j['pinnedWidgetAccountIds'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      minCashReserve: (j['minCashReserve'] as num?)?.toDouble() ?? 0.0,
     );
   }
 }
@@ -610,6 +617,7 @@ class AppProvider extends ChangeNotifier {
       case 'dailyReminderTime':    settings.dailyReminderTime    = value as String; break;
       case 'hapticsEnabled': settings.hapticsEnabled = value as bool;   break;
       case 'pinnedWidgetAccountIds': settings.pinnedWidgetAccountIds = value as List<String>; break;
+      case 'minCashReserve': settings.minCashReserve = (value as num).toDouble(); break;
     }
 
     _saveSettings();
@@ -2749,6 +2757,60 @@ class AppProvider extends ChangeNotifier {
       resolveCurrency: txCurrency,
       convert: convertToMain,
     ).income;
+  }
+
+  /// Cash on hand right now (liquid cash and bank accounts, main currency).
+  double get availableCashNow => totalLiquidAccountsValue;
+
+  /// Builds the rolling three-month cash-flow plan in main currency.
+  ///
+  /// Every figure comes from data the app already keeps: account balances,
+  /// recurring payments, installment plans, loan schedules, credit-card
+  /// statements, savings goals and real spending history.
+  List<ForecastMonth> buildOutlook({int months = 3, DateTime? today}) {
+    final now = today ?? DateTime.now();
+
+    String accountCurrency(String? id) {
+      if (id == null) return settings.currency;
+      final acc = accountById(id);
+      final cur = acc?.currency ?? '';
+      return cur.isEmpty ? settings.currency : cur;
+    }
+
+    final cardStatements = <CreditCardStatement>[
+      for (final a in accounts)
+        if (a.isCredit) getCreditCardStatement(a),
+    ];
+
+    final history = <String, double>{};
+    for (var i = 3; i >= 1; i--) {
+      final m = DateTime(now.year, now.month - i, 1);
+      history[monthKey(m)] = monthTotalExpense(m);
+    }
+
+    final inputs = ForecastInputs(
+      today: now,
+      months: months,
+      openingBalance: availableCashNow,
+      recurring: recurring,
+      loans: loans,
+      cards: cardStatements,
+      savingsGoals: savingsGoals,
+      monthlyExpenseHistory: history,
+      minCashReserve: settings.minCashReserve,
+      recurringAmount: (r) => convertToMain(r.amount, accountCurrency(r.accountId)),
+      loanAmount: (l) => convertToMain(l.monthlyPayment, l.currency),
+      savingsAmount: (g) {
+        final target = g.targetDate;
+        if (target == null) return 0.0;
+        final monthsLeft = ((target.year - now.year) * 12 + (target.month - now.month));
+        if (monthsLeft <= 0) return 0.0;
+        final remaining = g.targetAmount - g.currentAmount;
+        if (remaining <= 0) return 0.0;
+        return convertToMain(remaining / monthsLeft, g.currency);
+      },
+    );
+    return buildForecast(inputs);
   }
 
   /// Computes monthly story digest metrics for Expensy Wrapped.

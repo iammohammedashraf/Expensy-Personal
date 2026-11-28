@@ -7065,6 +7065,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} due in 2 days'**
   String notif_recurringExpenseDueSoonBody(String amount);
+
+  /// No description provided for @outlook_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlook'**
+  String get outlook_title;
+
+  /// No description provided for @outlook_availableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Available now'**
+  String get outlook_availableNow;
+
+  /// No description provided for @outlook_safeToSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend this month'**
+  String get outlook_safeToSpend;
+
+  /// No description provided for @outlook_reserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum reserve'**
+  String get outlook_reserve;
+
+  /// No description provided for @outlook_editReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change'**
+  String get outlook_editReserve;
+
+  /// No description provided for @outlook_closing.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected'**
+  String get outlook_closing;
+
+  /// No description provided for @outlook_income.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get outlook_income;
+
+  /// No description provided for @outlook_bills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get outlook_bills;
+
+  /// No description provided for @outlook_variable.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable'**
+  String get outlook_variable;
+
+  /// No description provided for @outlook_opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get outlook_opening;
+
+  /// No description provided for @outlook_nothingScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled this month.'**
+  String get outlook_nothingScheduled;
+
+  /// No description provided for @outlook_variableEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated variable spending'**
+  String get outlook_variableEstimate;
+
+  /// No description provided for @outlook_netChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Net change'**
+  String get outlook_netChange;
+
+  /// No description provided for @outlook_estimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates use your last three months of spending after scheduled bills. Scheduled items come from recurring payments, installment plans, loans and credit-card statements.'**
+  String get outlook_estimateNote;
+
+  /// No description provided for @outlook_reserveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum cash reserve'**
+  String get outlook_reserveTitle;
+
+  /// No description provided for @outlook_reserveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you do not want to spend. It is kept out of safe-to-spend.'**
+  String get outlook_reserveBody;
+
+  /// No description provided for @outlook_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get outlook_save;
 }
 
 class _AppLocalizationsDelegate
