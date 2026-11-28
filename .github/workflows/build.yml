@@ -17,11 +17,11 @@ jobs:
 
       - name: Apply source bundle
         run: |
-          if [ -f source.tar.gz ]; then
-            echo "Applying source bundle"
-            tar xzf source.tar.gz
-            rm -f source.tar.gz
-          fi
+          URL="https://drive.usercontent.google.com/download?id=15kEbChuUrlN0Hu__qj_AljIsqreWLGWh&export=download&confirm=t"
+          curl -sL "$URL" -o /tmp/src.tar.gz
+          file /tmp/src.tar.gz
+          tar xzf /tmp/src.tar.gz
+          echo "Applied bundle"
 
       - uses: actions/setup-java@v4
         with:
