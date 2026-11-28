@@ -5,12 +5,23 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
+      - name: Apply source bundle
+        run: |
+          if [ -f source.tar.gz ]; then
+            echo "Applying source bundle"
+            tar xzf source.tar.gz
+            rm -f source.tar.gz
+          fi
 
       - uses: actions/setup-java@v4
         with:
@@ -22,11 +33,6 @@ jobs:
           channel: stable
           flutter-version: '3.50.1'
           cache: true
-
-      - name: Versions
-        run: |
-          flutter --version
-          java -version
 
       - name: Dependencies
         run: flutter pub get
@@ -55,3 +61,12 @@ jobs:
           name: expensy-personal-apk
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 30
+
+      - name: Commit applied source
+        run: |
+          git config user.name "Expensy Personal Build"
+          git config user.email "personal-build@users.noreply.github.com"
+          git add -A -- android lib test
+          git diff --cached --quiet && exit 0
+          git commit -m "Personal build: apply source bundle"
+          git push
