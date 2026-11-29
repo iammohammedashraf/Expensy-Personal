@@ -82,7 +82,7 @@ jobs:
           git rm -q --cached android/key.properties 2>/dev/null || true
           git config user.name "Expensy Personal Build"
           git config user.email "personal-build@users.noreply.github.com"
-          git add -A -- android/settings.gradle lib test
+          git add -A -- android/settings.gradle lib test pubspec.yaml CHANGELOG.md
           git diff --cached --quiet && exit 0
           git commit -m "Personal build: apply source bundle"
           git push || (git pull --rebase && git push)
