@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1] - 2026-11-29
+
+### One signing key from now on
+- The build now signs with a single persistent key stored as a repository secret, so a new build installs straight over the previous one and keeps its data. Previously each build used a throwaway key, which forced an uninstall.
+- No app behaviour changed in this version.
+
+
 ## [1.7.0] - 2026-11-29
 
 ### Partial debt payments and a truer net worth
