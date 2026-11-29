@@ -16,7 +16,7 @@ import '../widgets/fintech_components.dart';
 import 'add_transaction_screen.dart';
 import 'currency_converter_screen.dart';
 import 'lended_screen.dart';
-import 'yearly_analysis_screen.dart';
+import 'outlook_screen.dart';
 import 'financial_calendar_screen.dart';
 import '../utils/haptics.dart';
 import '../utils/nav_metrics.dart';
@@ -306,8 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     label: l10n.home_forecastAction,
                     onTap: () => Navigator.push(
                       context,
-                      ExpensyRoute(
-                          builder: (_) => const YearlyAnalysisScreen()),
+                      ExpensyRoute(builder: (_) => const OutlookScreen()),
                     ),
                   ),
                 ],

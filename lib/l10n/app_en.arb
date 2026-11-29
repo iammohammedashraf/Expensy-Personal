@@ -2107,5 +2107,6 @@
   "outlook_estimateNote": "Estimates use your last three months of spending after scheduled bills. Scheduled items come from recurring payments, installment plans, loans and credit-card statements.",
   "outlook_reserveTitle": "Minimum cash reserve",
   "outlook_reserveBody": "Money you do not want to spend. It is kept out of safe-to-spend.",
-  "outlook_save": "Save"
+  "outlook_save": "Save",
+  "outlook_subtitle": "Three-month cash-flow plan"
 }

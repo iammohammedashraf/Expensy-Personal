@@ -4052,4 +4052,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get outlook_save => 'حفظ';
+
+  @override
+  String get outlook_subtitle => 'خطة التدفق النقدي لثلاثة شهور';
 }

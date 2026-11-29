@@ -56,7 +56,7 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.insights_outlined,
             label: l10n.outlook_title,
-            sub: l10n.more_sectionTools,
+            sub: l10n.outlook_subtitle,
             color: const Color(0xFF006874),
             screen: const OutlookScreen(),
           ),
@@ -517,3 +517,4 @@ class _Item {
     required this.screen,
   });
 }
+

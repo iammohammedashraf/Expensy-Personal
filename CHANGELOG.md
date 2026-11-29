@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.3.0] - 2026-11-29
+
+### Personal edition: three-month cash-flow outlook
+- **Outlook screen**: a rolling three-month cash-flow plan. Shows cash available now, safe-to-spend for the current month and an editable minimum cash reserve, then three connected months (opening balance, scheduled income, bills, instalments, loan payments, credit-card statements, estimated variable spending with a low-high range, closing balance carried into the next month). Each month expands into its dated scheduled lines.
+- **Forecast engine** (`lib/providers/forecast.dart`): pure, unit-tested projection logic. Recurring schedules are reconstructed in both directions from their next due date, so past months can be measured for the spending estimate; the estimate subtracts scheduled commitments from real monthly spending so bills are not counted twice.
+- **Navigation**: Home's Forecast quick action and More > Financial Tools both open Outlook.
+- **Defaults for this build**: teal accent, pure-black dark surfaces, English interface, EGP.
+- **Build**: Android Gradle Plugin 9.1.0 -> 9.1.1 (required by Flutter 3.50.1); GitHub Actions workflow builds, tests and publishes the arm64 release APK.
+
 ## [1.2.6] - 2026-11-22
 
 ### Documentation & Release Notes

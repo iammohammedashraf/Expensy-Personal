@@ -4079,4 +4079,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get outlook_save => 'Save';
+
+  @override
+  String get outlook_subtitle => 'Three-month cash-flow plan';
 }

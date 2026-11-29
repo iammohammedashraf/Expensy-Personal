@@ -7167,6 +7167,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get outlook_save;
+
+  /// No description provided for @outlook_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Three-month cash-flow plan'**
+  String get outlook_subtitle;
 }
 
 class _AppLocalizationsDelegate
