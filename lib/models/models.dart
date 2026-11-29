@@ -4,7 +4,7 @@ import '../l10n/app_localizations.dart';
 class Account {
   final String id;
   String name;
-  String type; // bank|cash|savings|credit|wallet|gold
+  String type; // bank|cash|savings|credit|wallet|gold|paylater
   double balance;
   String currency;
   int colorValue;
@@ -29,6 +29,12 @@ class Account {
   final bool creditEarlyReminderEnabled;
   final String? linkedAccountId;
   int orderIndex;
+  // Wallet-specific: the mobile number attached to a wallet account.
+  final String? walletPhone;
+  // Savings-specific fields
+  final double? savingsTarget;
+  final double? savingsYield; // annual yield %
+  final String? savingsLockUntil; // ISO date while funds are locked
 
   Account({
     required this.id,
@@ -56,6 +62,10 @@ class Account {
     this.creditEarlyReminderEnabled = false,
     this.linkedAccountId,
     this.orderIndex = 0,
+    this.walletPhone,
+    this.savingsTarget,
+    this.savingsYield,
+    this.savingsLockUntil,
   }) : createdAt = createdAt ?? DateTime.now();
 
   /// True when this account tracks a physical gold holding.
@@ -63,6 +73,13 @@ class Account {
   bool get isDebit => type == 'debit';
   bool get isCredit => type == 'credit';
   bool get isPrepaid => type == 'prepaid';
+
+  /// Buy-now-pay-later provider account (Fawry+, Valu, ...). Behaves like a
+  /// credit facility: limit, statement day and due day.
+  bool get isPaylater => type == 'paylater';
+
+  /// Credit cards and BNPL/paylater accounts share statement/limit logic.
+  bool get isCreditLike => isCredit || isPaylater;
   bool get isCard => isDebit || isCredit || isPrepaid;
 
   /// Available credit for a credit card with a configured [creditLimit] (> 0).
@@ -100,6 +117,10 @@ class Account {
         'credit_early_reminder_enabled': creditEarlyReminderEnabled ? 1 : 0,
         'linked_account_id': linkedAccountId,
         'order_index': orderIndex,
+        'wallet_phone': walletPhone,
+        'savings_target': savingsTarget,
+        'savings_yield': savingsYield,
+        'savings_lock_until': savingsLockUntil,
       };
 
   static Account fromMap(Map<String, dynamic> m) => Account(
@@ -131,6 +152,10 @@ class Account {
             (m['credit_early_reminder_enabled'] as int? ?? 0) == 1,
         linkedAccountId: m['linked_account_id'] as String?,
         orderIndex: m['order_index'] as int? ?? 0,
+        walletPhone: m['wallet_phone'] as String?,
+        savingsTarget: (m['savings_target'] as num?)?.toDouble(),
+        savingsYield: (m['savings_yield'] as num?)?.toDouble(),
+        savingsLockUntil: m['savings_lock_until'] as String?,
       );
 
   Account copyWith({
@@ -157,9 +182,15 @@ class Account {
     bool? creditEarlyReminderEnabled,
     String? linkedAccountId,
     int? orderIndex,
+    String? walletPhone,
+    double? savingsTarget,
+    double? savingsYield,
+    String? savingsLockUntil,
     bool clearGold = false,
     bool clearCredit = false,
     bool clearLinkedAccount = false,
+    bool clearWalletPhone = false,
+    bool clearSavings = false,
   }) =>
       Account(
         id: id,
@@ -194,6 +225,14 @@ class Account {
         linkedAccountId: clearLinkedAccount
             ? null
             : (linkedAccountId ?? this.linkedAccountId),
+        walletPhone:
+            clearWalletPhone ? null : (walletPhone ?? this.walletPhone),
+        savingsTarget:
+            clearSavings ? null : (savingsTarget ?? this.savingsTarget),
+        savingsYield:
+            clearSavings ? null : (savingsYield ?? this.savingsYield),
+        savingsLockUntil:
+            clearSavings ? null : (savingsLockUntil ?? this.savingsLockUntil),
         orderIndex: orderIndex ?? this.orderIndex,
       );
 }
@@ -218,6 +257,7 @@ class AppCategory {
   bool get isSystem =>
       id == 'sys_transfer' ||
       id == 'sys_investment' ||
+      id == 'sys_transfer_fee' ||
       type == 'transfer' ||
       type == 'investment';
 
@@ -285,6 +325,11 @@ class AppTransaction {
   final String? paidViaAccountId;
   final String? certificateId;
 
+  /// Set on a transfer-fee expense row: the transfer group this fee belongs
+  /// to. Kept separate from [transferGroupId] so fees count as real expenses
+  /// in statistics while still being deleted together with their transfer.
+  final String? feeGroupId;
+
   bool get isTransfer =>
       (transferGroupId != null && transferGroupId!.isNotEmpty) ||
       categoryId == 'sys_transfer' ||
@@ -313,6 +358,7 @@ class AppTransaction {
     this.transferGroupId,
     this.paidViaAccountId,
     this.certificateId,
+    this.feeGroupId,
   });
 
   Map<String, dynamic> toMap() => {
@@ -328,6 +374,7 @@ class AppTransaction {
         'transfer_group_id': transferGroupId,
         'paid_via_account_id': paidViaAccountId,
         'certificate_id': certificateId,
+        'fee_group_id': feeGroupId,
       };
 
   static AppTransaction fromMap(Map<String, dynamic> m) => AppTransaction(
@@ -345,6 +392,7 @@ class AppTransaction {
         transferGroupId: m['transfer_group_id'] as String?,
         paidViaAccountId: m['paid_via_account_id'] as String?,
         certificateId: m['certificate_id'] as String?,
+        feeGroupId: m['fee_group_id'] as String?,
       );
 
   AppTransaction copyWith({
@@ -512,15 +560,20 @@ class RecurringPayment {
         return from.add(Duration(days: freqVal * 7));
       case 'months':
       case 'month':
+        // Anchor to the original start day so a clamped short month (e.g.
+        // the 31st landing in February) doesn't permanently shift the
+        // schedule: 31 Jan -> 28 Feb -> 31 Mar, not 28 Mar.
+        final anchor = startDate.day;
         final m = from.month + freqVal;
         final y = from.year + (m - 1) ~/ 12;
         final mon = ((m - 1) % 12) + 1;
-        final day = from.day.clamp(1, DateTime(y, mon + 1, 0).day);
+        final day = anchor.clamp(1, DateTime(y, mon + 1, 0).day);
         return DateTime(y, mon, day);
       case 'years':
       case 'year':
+        final anchor = startDate.day;
         final y = from.year + freqVal;
-        final day = from.day.clamp(1, DateTime(y, from.month + 1, 0).day);
+        final day = anchor.clamp(1, DateTime(y, from.month + 1, 0).day);
         return DateTime(y, from.month, day);
       default:
         return from.add(Duration(days: freqVal * 30));
@@ -855,6 +908,7 @@ class LendedMoney {
     String? type,
     String? accountId,
     bool? isSettled,
+    DateTime? date,
     DateTime? dueDate,
     String? notes,
     bool clearAccount = false,
@@ -871,7 +925,7 @@ class LendedMoney {
         type: type ?? this.type,
         accountId: clearAccount ? null : (accountId ?? this.accountId),
         isSettled: isSettled ?? this.isSettled,
-        date: date,
+        date: date ?? this.date,
         dueDate: clearDueDate ? null : (dueDate ?? this.dueDate),
         notes: notes ?? this.notes,
         reminderEnabled: reminderEnabled ?? this.reminderEnabled,
@@ -1336,6 +1390,9 @@ class Loan {
   bool isSettled;             // manually markable "paid off" / or auto when totalPaid >= totalOwed
   String notes;
   DateTime createdAt;
+  String interestMode;        // 'percent' | 'fixed'
+  double? interestFixed;      // total interest as a fixed amount
+  String interestTiming;      // 'amortized' | 'upfront' | 'deferred'
 
   Loan({
     required this.id,
@@ -1353,6 +1410,9 @@ class Loan {
     this.isSettled = false,
     this.notes = '',
     DateTime? createdAt,
+    this.interestMode = 'percent',
+    this.interestFixed,
+    this.interestTiming = 'amortized',
   }) : createdAt = createdAt ?? DateTime.now();
 
   /// Whole months between start and end, minimum 1, so a same-month
@@ -1363,16 +1423,46 @@ class Loan {
     return months < 1 ? 1 : months;
   }
 
-  /// Simple/flat-interest total payable: principal + (principal * annualRate/100 * years).
-  /// Only meaningful when interestRate != null.
-  double get totalPayable {
-    if (interestRate == null || interestRate == 0) return principal;
+  /// Total interest over the loan's life: a fixed amount when
+  /// [interestMode] is 'fixed', otherwise flat interest on the principal
+  /// (principal * annualRate/100 * years).
+  double get totalInterest {
+    if (interestMode == 'fixed') {
+      final f = interestFixed ?? 0;
+      return f > 0 ? f : 0;
+    }
+    if (interestRate == null || interestRate == 0) return 0;
     final years = durationMonths / 12.0;
-    final totalInterest = principal * (interestRate! / 100) * years;
-    return principal + totalInterest;
+    return principal * (interestRate! / 100) * years;
   }
 
+  /// Total payable: principal + total interest.
+  double get totalPayable => principal + totalInterest;
+
+  /// The regular monthly principal share (no interest).
+  double get monthlyPrincipal => principal / durationMonths;
+
+  /// Even-split monthly payment (principal + interest / months).
   double get monthlyPayment => totalPayable / durationMonths;
+
+  /// Amount due for the payment at zero-based [index], honoring the chosen
+  /// interest timing: 'amortized' splits interest across all payments,
+  /// 'upfront' adds it all to the first, 'deferred' adds it all to the last.
+  double paymentForMonth(int index) {
+    final months = durationMonths;
+    final base = monthlyPrincipal;
+    final interest = totalInterest;
+    if (interest <= 0) return base;
+    switch (interestTiming) {
+      case 'upfront':
+        return index == 0 ? base + interest : base;
+      case 'deferred':
+        return index == months - 1 ? base + interest : base;
+      case 'amortized':
+      default:
+        return base + interest / months;
+    }
+  }
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -1390,6 +1480,9 @@ class Loan {
         'is_settled': isSettled ? 1 : 0,
         'notes': notes,
         'created_at': createdAt.toIso8601String(),
+        'interest_mode': interestMode,
+        'interest_fixed': interestFixed,
+        'interest_timing': interestTiming,
       };
 
   static Loan fromMap(Map<String, dynamic> m) => Loan(
@@ -1414,6 +1507,9 @@ class Loan {
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
             : DateTime.now(),
+        interestMode: (m['interest_mode'] as String?) ?? 'percent',
+        interestFixed: (m['interest_fixed'] as num?)?.toDouble(),
+        interestTiming: (m['interest_timing'] as String?) ?? 'amortized',
       );
 
   Loan copyWith({
@@ -1423,6 +1519,9 @@ class Loan {
     DateTime? startDate,
     DateTime? endDate,
     double? interestRate,
+    String? interestMode,
+    double? interestFixed,
+    String? interestTiming,
     String? accountId,
     String? transferAccountId,
     bool? reminderEnabled,
@@ -1441,6 +1540,11 @@ class Loan {
         startDate: startDate ?? this.startDate,
         endDate: endDate ?? this.endDate,
         interestRate: clearInterestRate ? null : (interestRate ?? this.interestRate),
+        interestMode: interestMode ?? this.interestMode,
+        interestFixed: clearInterestRate
+            ? null
+            : (interestFixed ?? this.interestFixed),
+        interestTiming: interestTiming ?? this.interestTiming,
         accountId: clearAccount ? null : (accountId ?? this.accountId),
         transferAccountId: clearTransferAccount ? null : (transferAccountId ?? this.transferAccountId),
         reminderEnabled: reminderEnabled ?? this.reminderEnabled,
@@ -1709,6 +1813,13 @@ class Gam3ya {
   bool payoutReceived;
   String notes;
   DateTime createdAt;
+  int memberCount; // 0 = same as durationMonths (one slot per period)
+  double? adminFee; // total admin/service fee deducted from the payout
+  String frequency; // 'monthly' | 'biweekly' | 'weekly'
+  bool reminderEnabled;
+  int reminderDay;
+  String reminderTime;
+  bool autoPay;
 
   Gam3ya({
     required this.id,
@@ -1723,13 +1834,36 @@ class Gam3ya {
     this.payoutReceived = false,
     this.notes = '',
     DateTime? createdAt,
+    this.memberCount = 0,
+    this.adminFee,
+    this.frequency = 'monthly',
+    this.reminderEnabled = false,
+    this.reminderDay = 1,
+    this.reminderTime = '09:00',
+    this.autoPay = false,
   }) : createdAt = createdAt ?? DateTime.now();
 
-  double get totalToPay => monthlyAmount * durationMonths;
-  double get payoutAmount => monthlyAmount * durationMonths;
+  int get effectiveMemberCount =>
+      memberCount > 0 ? memberCount : durationMonths;
 
-  /// The due date of the circle month at [index] (0 based).
+  double get totalToPay => monthlyAmount * durationMonths;
+
+  /// The pot the user receives on their turn: contribution x members,
+  /// minus any admin/service fee.
+  double get payoutAmount =>
+      monthlyAmount * effectiveMemberCount - (adminFee ?? 0);
+
+  /// The due date of the contribution period at [index] (0 based),
+  /// stepping by the circle's frequency.
   DateTime dueDateForMonth(int index) {
+    if (frequency == 'weekly') {
+      return DateTime(startDate.year, startDate.month, startDate.day)
+          .add(Duration(days: 7 * index));
+    }
+    if (frequency == 'biweekly') {
+      return DateTime(startDate.year, startDate.month, startDate.day)
+          .add(Duration(days: 14 * index));
+    }
     final m = DateTime(startDate.year, startDate.month + index, 1);
     final lastDay = DateTime(m.year, m.month + 1, 0).day;
     final day = startDate.day < 1
@@ -1749,21 +1883,22 @@ class Gam3ya {
     return count;
   }
 
-  /// Instalments paid so far. [monthsPaid] is what the user had already paid
-  /// when the circle was entered; the elapsed schedule takes over from there,
-  /// so the two can never double count the same month.
-  int paidMonths(DateTime today) {
-    final elapsed = elapsedMonths(today);
-    final v = monthsPaid > elapsed ? monthsPaid : elapsed;
+  /// Contributions paid so far: [monthsPaid] entered manually for the
+  /// pre-tracking period plus [tracked] payments recorded in the app
+  /// (gam3ya_payments). Time passing never marks a contribution paid -
+  /// only an actual payment does.
+  int paidMonths(DateTime today, {int tracked = 0}) {
+    final v = monthsPaid + tracked;
     return v < 0 ? 0 : (v > durationMonths ? durationMonths : v);
   }
 
-  int remainingMonths(DateTime today) {
-    final v = durationMonths - paidMonths(today);
+  int remainingMonths(DateTime today, {int tracked = 0}) {
+    final v = durationMonths - paidMonths(today, tracked: tracked);
     return v < 0 ? 0 : v;
   }
 
-  double paidAmount(DateTime today) => monthlyAmount * paidMonths(today);
+  double paidAmount(DateTime today, {int tracked = 0}) =>
+      monthlyAmount * paidMonths(today, tracked: tracked);
 
   DateTime get payoutDate => dueDateForMonth(turnMonth - 1);
 
@@ -1774,10 +1909,11 @@ class Gam3ya {
     return !t.isBefore(d);
   }
 
-  bool isFinished(DateTime today) => remainingMonths(today) == 0 && payoutReceived;
+  bool isFinished(DateTime today, {int tracked = 0}) =>
+      remainingMonths(today, tracked: tracked) == 0 && payoutReceived;
 
-  DateTime? nextDueDate(DateTime today) {
-    final paid = paidMonths(today);
+  DateTime? nextDueDate(DateTime today, {int tracked = 0}) {
+    final paid = paidMonths(today, tracked: tracked);
     if (paid >= durationMonths) return null;
     return dueDateForMonth(paid);
   }
@@ -1795,6 +1931,13 @@ class Gam3ya {
         'payout_received': payoutReceived ? 1 : 0,
         'notes': notes,
         'created_at': createdAt.toIso8601String(),
+        'member_count': memberCount,
+        'admin_fee': adminFee,
+        'frequency': frequency,
+        'reminder_enabled': reminderEnabled ? 1 : 0,
+        'reminder_day': reminderDay,
+        'reminder_time': reminderTime,
+        'auto_pay': autoPay ? 1 : 0,
       };
 
   static Gam3ya fromMap(Map<String, dynamic> m) => Gam3ya(
@@ -1814,6 +1957,13 @@ class Gam3ya {
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
             : null,
+        memberCount: (m['member_count'] as num?)?.toInt() ?? 0,
+        adminFee: (m['admin_fee'] as num?)?.toDouble(),
+        frequency: (m['frequency'] as String?) ?? 'monthly',
+        reminderEnabled: (m['reminder_enabled'] as num?)?.toInt() == 1,
+        reminderDay: (m['reminder_day'] as num?)?.toInt() ?? 1,
+        reminderTime: (m['reminder_time'] as String?) ?? '09:00',
+        autoPay: (m['auto_pay'] as num?)?.toInt() == 1,
       );
 
   Gam3ya copyWith({
@@ -1827,7 +1977,15 @@ class Gam3ya {
     String? currency,
     bool? payoutReceived,
     String? notes,
+    int? memberCount,
+    double? adminFee,
+    String? frequency,
+    bool? reminderEnabled,
+    int? reminderDay,
+    String? reminderTime,
+    bool? autoPay,
     bool clearAccount = false,
+    bool clearAdminFee = false,
   }) =>
       Gam3ya(
         id: id,
@@ -1842,6 +2000,71 @@ class Gam3ya {
         payoutReceived: payoutReceived ?? this.payoutReceived,
         notes: notes ?? this.notes,
         createdAt: createdAt,
+        memberCount: memberCount ?? this.memberCount,
+        adminFee: clearAdminFee ? null : (adminFee ?? this.adminFee),
+        frequency: frequency ?? this.frequency,
+        reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+        reminderDay: reminderDay ?? this.reminderDay,
+        reminderTime: reminderTime ?? this.reminderTime,
+        autoPay: autoPay ?? this.autoPay,
+      );
+}
+
+/// One paid Gam3ya contribution. [transactionId] links the generated
+/// expense transaction for two-way sync.
+class Gam3yaPaymentRecord {
+  final String id;
+  final String gam3yaId;
+  final int monthIndex; // 0-based contribution period
+  final String? transactionId;
+  DateTime date;
+  double amount;
+  String currency;
+  String? accountId;
+  String notes;
+  DateTime createdAt;
+
+  Gam3yaPaymentRecord({
+    required this.id,
+    required this.gam3yaId,
+    required this.monthIndex,
+    this.transactionId,
+    required this.date,
+    required this.amount,
+    this.currency = 'EGP',
+    this.accountId,
+    this.notes = '',
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? DateTime.now();
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'gam3ya_id': gam3yaId,
+        'month_index': monthIndex,
+        'transaction_id': transactionId,
+        'date': date.toIso8601String(),
+        'amount': amount,
+        'currency': currency,
+        'account_id': accountId,
+        'notes': notes,
+        'created_at': createdAt.toIso8601String(),
+      };
+
+  static Gam3yaPaymentRecord fromMap(Map<String, dynamic> m) => Gam3yaPaymentRecord(
+        id: (m['id'] as String?) ?? '',
+        gam3yaId: (m['gam3ya_id'] as String?) ?? '',
+        monthIndex: (m['month_index'] as num?)?.toInt() ?? 0,
+        transactionId: m['transaction_id'] as String?,
+        date: m['date'] != null
+            ? DateTime.parse(m['date'] as String)
+            : DateTime.now(),
+        amount: (m['amount'] as num?)?.toDouble() ?? 0.0,
+        currency: (m['currency'] as String?) ?? 'EGP',
+        accountId: m['account_id'] as String?,
+        notes: (m['notes'] as String?) ?? '',
+        createdAt: m['created_at'] != null
+            ? DateTime.parse(m['created_at'] as String)
+            : null,
       );
 }
 

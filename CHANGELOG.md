@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.2] - 2026-11-29
+
+### Product feedback release: six modules upgraded
+- **Transactions**: select multiple transactions and delete them together (with undo) or change their date in one step - transfer pairs move together. The amount keypad no longer sticks open, and Add Transaction can repeat the same payment without re-entering it.
+- **Transfer fees**: transfers can carry a fee charged to the source account, the destination account, or a third account. The fee is a real expense in reports and is deleted and restored together with its transfer.
+- **Accounts & cards**: new Pay-Later account type with limit, statement day and due day; wallet accounts can store a phone number; savings accounts support a target, yield and lock-until date. Tapping a card opens a full card detail view, and card instalment rows open their plan directly.
+- **Instalment plans**: create plans with every-N-months frequency, interest or admin percentage, a down payment recorded as an expense, and a reminder. Live previews show the real instalment, and end dates clamp correctly at month ends.
+- **Loans**: interest can be a percentage or a fixed amount, timed across all payments, upfront on the first, or deferred to the last. Quick-pay and the log-payment sheet charge the correct amount for the current month, with a live preview in the loan sheet.
+- **Gam3ya (money circles)**: circle cards open a full detail view listing every contribution. Paid count follows actual payments: marking a period paid creates the expense and debits the account, deleting that transaction removes the payment, and removing a payment restores the balance. Creation supports member count, admin fee, monthly / 2-weekly / weekly frequency, linked account, reminder and auto-pay. Payout is contribution x members minus the fee.
+- **Debts**: lend/borrow entries can start on a historical date, and settling asks for confirmation with a partial-or-full choice.
+- **Your layout**: reorder or hide bottom-nav tabs (pin Loans, Instalments, Debts or Gam3ya) and reorder or hide home dashboard sections, from Settings.
+- **Database**: schema 34, one migration with safe defaults; older backups restore unchanged, and new fields are included in backups.
+- **Tests**: 40+ new tests including a real v33 to v34 upgrade, backup round trips, and Gam3ya two-way sync; 243 tests passing.
+
 ## [1.7.1] - 2026-11-29
 
 ### One signing key from now on

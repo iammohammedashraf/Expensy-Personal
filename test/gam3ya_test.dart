@@ -38,22 +38,22 @@ void main() {
       expect(g.elapsedMonths(DateTime(2027, 6, 1)), 10);
     });
 
-    test('months already paid never double count the elapsed schedule', () {
+    test('paid count is baseline plus tracked payments, never the elapsed schedule', () {
       final g = _circle(start: DateTime(2026, 1, 5), paid: 3);
-      // Before the first due date the entered count wins.
+      // Time passing never marks a contribution paid.
       expect(g.paidMonths(DateTime(2026, 1, 4)), 3);
-      // Two months later the schedule has only caught up to the entered count.
       expect(g.paidMonths(DateTime(2026, 2, 10)), 3);
-      // Once the schedule overtakes it, the schedule wins.
-      expect(g.paidMonths(DateTime(2026, 6, 10)), 6);
-      expect(g.remainingMonths(DateTime(2026, 6, 10)), 4);
-      expect(g.paidMonths(DateTime(2027, 1, 1)), 10);
+      expect(g.paidMonths(DateTime(2026, 6, 10)), 3);
+      // Tracked payments add to the baseline.
+      expect(g.paidMonths(DateTime(2026, 6, 10), tracked: 2), 5);
+      expect(g.remainingMonths(DateTime(2026, 6, 10), tracked: 2), 5);
+      expect(g.paidMonths(DateTime(2027, 1, 1), tracked: 20), 10);
     });
 
     test('next due date skips what is already paid', () {
       final g = _circle(start: DateTime(2026, 1, 5), paid: 2);
       expect(g.nextDueDate(DateTime(2026, 1, 6)), DateTime(2026, 3, 5));
-      expect(g.nextDueDate(DateTime(2027, 1, 1)), isNull);
+      expect(g.nextDueDate(DateTime(2027, 1, 1), tracked: 20), isNull);
     });
 
     test('payout is the whole pot and comes due on the turn month', () {

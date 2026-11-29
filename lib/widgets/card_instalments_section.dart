@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
+import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
 
 class CardInstalmentsSection extends StatelessWidget {
@@ -82,7 +83,18 @@ class CardInstalmentsSection extends StatelessWidget {
             for (final plan in plans)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Row(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => RecurringDetailScreen(
+                        recurring: plan,
+                        fmt: fmt,
+                      ),
+                    ),
+                  ),
+                  child: Row(
                   children: [
                     Expanded(
                       child: Column(
@@ -133,6 +145,7 @@ class CardInstalmentsSection extends StatelessWidget {
                       ],
                     ),
                   ],
+                  ),
                 ),
               ),
         ],
@@ -154,8 +167,12 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   final _nameCtrl = TextEditingController();
   final _totalCtrl = TextEditingController();
   final _monthsCtrl = TextEditingController(text: '6');
+  final _everyCtrl = TextEditingController(text: '1');
+  final _interestCtrl = TextEditingController();
+  final _downCtrl = TextEditingController();
   DateTime _first = DateTime.now();
   String? _categoryId;
+  bool _reminderEnabled = false;
   bool _submitted = false;
 
   @override
@@ -163,23 +180,63 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     _nameCtrl.dispose();
     _totalCtrl.dispose();
     _monthsCtrl.dispose();
+    _everyCtrl.dispose();
+    _interestCtrl.dispose();
+    _downCtrl.dispose();
     super.dispose();
   }
 
   double get _total =>
       double.tryParse(_totalCtrl.text.replaceAll(',', '').trim()) ?? 0;
   int get _months => int.tryParse(_monthsCtrl.text.trim()) ?? 0;
-  double get _monthly => _months <= 0 ? 0 : _total / _months;
+  int get _every {
+    final v = int.tryParse(_everyCtrl.text.trim()) ?? 1;
+    return v < 1 ? 1 : v;
+  }
+
+  double get _interestPct =>
+      double.tryParse(_interestCtrl.text.replaceAll(',', '').trim()) ?? 0;
+  double get _down =>
+      double.tryParse(_downCtrl.text.replaceAll(',', '').trim()) ?? 0;
+
+  /// Amount actually financed after the down payment, plus interest/fees.
+  double get _financed {
+    final principal = _total - _down.clamp(0, _total);
+    return principal * (1 + _interestPct / 100);
+  }
+
+  double get _monthly => _months <= 0 ? 0 : _financed / _months;
+
+  /// Last payment date, stepping with day-clamped month math so e.g. a
+  /// 31st-of-January start never overflows into the wrong month.
+  DateTime get _lastPayment {
+    final probe = RecurringPayment(
+      id: '',
+      name: '',
+      accountId: '',
+      categoryId: '',
+      amount: 0,
+      freqVal: _every,
+      freqUnit: 'months',
+      startDate: _first,
+      nextDate: _first,
+    );
+    var last = _first;
+    for (var i = 1; i < _months; i++) {
+      last = probe.advanceDateFrom(last);
+    }
+    return last;
+  }
 
   Future<void> _save() async {
     setState(() => _submitted = true);
+    final l10n = AppLocalizations.of(context)!;
     final app = context.read<AppProvider>();
     final name = _nameCtrl.text.trim();
     if (name.isEmpty || _total <= 0 || _months <= 0) return;
     final expenses = app.categories.where((c) => c.type == 'expense').toList();
     if (expenses.isEmpty) return;
     final categoryId = _categoryId ?? expenses.first.id;
-    final last = DateTime(_first.year, _first.month + _months - 1, _first.day);
     final plan = RecurringPayment(
       id: app.newId(),
       name: name,
@@ -188,14 +245,32 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       amount: _monthly,
       paymentType: 'expense',
       recurringType: 'installment',
-      freqVal: 1,
+      freqVal: _every,
       freqUnit: 'months',
       startDate: _first,
       nextDate: _first,
-      endDate: last,
+      endDate: _lastPayment,
       notes: '',
+      reminderEnabled: _reminderEnabled,
     );
     await app.addRecurring(plan);
+
+    // Record the down payment immediately as an expense on this card.
+    if (_down > 0) {
+      final currency = widget.card.currency.isEmpty
+          ? app.settings.currency
+          : widget.card.currency;
+      await app.addTransaction(AppTransaction(
+        id: app.newId(),
+        type: 'expense',
+        amount: _down,
+        description: l10n.card_instalmentDownPaymentDesc(name),
+        accountId: widget.card.id,
+        categoryId: categoryId,
+        date: DateTime.now(),
+        currency: currency,
+      ));
+    }
     if (mounted) Navigator.pop(context);
   }
 
@@ -266,6 +341,48 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _everyCtrl,
+                    keyboardType: TextInputType.number,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: l10n.card_instalmentEveryN,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _interestCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: l10n.card_instalmentInterestPct,
+                      suffixText: '%',
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _downCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l10n.card_instalmentDownPayment,
+                suffixText: currency,
+                border: const OutlineInputBorder(),
+              ),
+            ),
             const SizedBox(height: 8),
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -307,12 +424,39 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
               ],
               onChanged: (v) => setState(() => _categoryId = v),
             ),
-            const SizedBox(height: 12),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.notifications_outlined),
+              title: Text(l10n.recurring_reminder,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 14)),
+              subtitle: Text(
+                _reminderEnabled
+                    ? l10n.recurring_reminderEnabledSub
+                    : l10n.recurring_reminderDisabledSub,
+                style: const TextStyle(fontSize: 12),
+              ),
+              value: _reminderEnabled,
+              onChanged: (v) => setState(() => _reminderEnabled = v),
+            ),
+            const SizedBox(height: 4),
             if (_monthly > 0)
               Text(
                 l10n.card_instalmentPerMonth(formatAmount(_monthly, currency)),
                 style:
                     const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            if (_monthly > 0 && (_interestPct > 0 || _down > 0))
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  l10n.card_instalmentTotalCost(
+                      formatAmount(_down + _financed, currency)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: cs.onSurface.withValues(alpha: 0.65),
+                  ),
+                ),
               ),
             const SizedBox(height: 4),
             Text(

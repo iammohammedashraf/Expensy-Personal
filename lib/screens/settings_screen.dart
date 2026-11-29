@@ -12,6 +12,8 @@ import '../widgets/shared_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'nav_customize_screen.dart';
+import 'home_customize_screen.dart';
 
 // ── class SettingsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for SettingsScreen.
@@ -289,6 +291,70 @@ class SettingsScreen extends StatelessWidget {
                               );
                             }).toList()),
                       ]),
+                ),
+              ),
+
+              // ── Tabs ─────────────────────────────────────────────────────
+              SectionHeader(title: l10n.nav_customizeTabs),
+              Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: hairlineBorderColor(cs),
+                  ),
+                ),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                  leading: Icon(Icons.tab_outlined, color: cs.primary),
+                  title: Text(l10n.nav_customizeTabs,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
+                  subtitle: Text(l10n.nav_customizeTabsSubtitle,
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: cs.onSurface.withValues(alpha: 0.55))),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    AppHaptics.tap(context, HapticStrength.light);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const NavCustomizeScreen()),
+                    );
+                  },
+                ),
+              ),
+              Container(
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: hairlineBorderColor(cs),
+                  ),
+                ),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                  leading: Icon(Icons.dashboard_customize_outlined,
+                      color: cs.primary),
+                  title: Text(l10n.home_customizeSections,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
+                  subtitle: Text(l10n.home_customizeSectionsSubtitle,
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: cs.onSurface.withValues(alpha: 0.55))),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () {
+                    AppHaptics.tap(context, HapticStrength.light);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const HomeCustomizeScreen()),
+                    );
+                  },
                 ),
               ),
 

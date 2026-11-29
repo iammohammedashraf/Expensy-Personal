@@ -14,6 +14,10 @@ import 'recurring_screen.dart';
 import 'accounts_screen.dart';
 import 'budget_screen.dart';
 import 'more_screen.dart';
+import 'loans_screen.dart';
+import 'card_instalments_screen.dart';
+import 'gam3ya_screen.dart';
+import 'lended_screen.dart';
 import '../utils/haptics.dart';
 import '../widgets/rounded_square_border.dart';
 import '../utils/nav_metrics.dart';
@@ -31,14 +35,86 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _index = 0;
 
-  static const _screens = [
-    HomeScreen(),
-    TransactionsScreen(),
-    RecurringScreen(),
-    AccountsScreen(),
-    BudgetScreen(),
-    MoreScreen(),
-  ];
+  static Widget _screenFor(String id) {
+    switch (id) {
+      case 'transactions':
+        return const TransactionsScreen();
+      case 'recurring':
+        return const RecurringScreen();
+      case 'accounts':
+        return const AccountsScreen();
+      case 'budgets':
+        return const BudgetScreen();
+      case 'loans':
+        return const LoansScreen();
+      case 'instalments':
+        return const CardInstalmentsScreen();
+      case 'gam3ya':
+        return const Gam3yaScreen();
+      case 'debts':
+        return const LendedScreen();
+      case 'more':
+        return const MoreScreen();
+      case 'home':
+      default:
+        return const HomeScreen();
+    }
+  }
+
+  NavigationDestination _destinationFor(
+      String id, AppLocalizations l10n, bool isDark) {
+    final IconData icon;
+    final IconData selectedIcon;
+    final String label;
+    switch (id) {
+      case 'transactions':
+        icon = Icons.receipt_long_outlined;
+        selectedIcon = Icons.receipt_long;
+        label = l10n.main_transactions;
+      case 'recurring':
+        icon = Icons.repeat_rounded;
+        selectedIcon = Icons.repeat_rounded;
+        label = l10n.main_recurring;
+      case 'accounts':
+        icon = Icons.account_balance_wallet_outlined;
+        selectedIcon = Icons.account_balance_wallet;
+        label = l10n.main_accounts;
+      case 'budgets':
+        icon = Icons.pie_chart_outline_rounded;
+        selectedIcon = Icons.pie_chart_rounded;
+        label = l10n.main_budgets;
+      case 'loans':
+        icon = Icons.handshake_outlined;
+        selectedIcon = Icons.handshake;
+        label = l10n.loans_title;
+      case 'instalments':
+        icon = Icons.credit_card_outlined;
+        selectedIcon = Icons.credit_card;
+        label = l10n.card_instalments;
+      case 'gam3ya':
+        icon = Icons.groups_2_outlined;
+        selectedIcon = Icons.groups_2;
+        label = l10n.gam3ya_title;
+      case 'debts':
+        icon = Icons.people_alt_outlined;
+        selectedIcon = Icons.people_alt;
+        label = l10n.nav_debts;
+      case 'more':
+        icon = Icons.more_horiz_outlined;
+        selectedIcon = Icons.more_horiz;
+        label = l10n.main_more;
+      case 'home':
+      default:
+        icon = Icons.home_outlined;
+        selectedIcon = Icons.home;
+        label = l10n.main_home;
+    }
+    return NavigationDestination(
+      icon: Icon(icon, color: _getTabColor(id, isDark).withValues(alpha: 0.6)),
+      selectedIcon: Icon(selectedIcon, color: _getTabColor(id, isDark)),
+      label: label,
+    );
+  }
 
   @override
   // Initializes controllers and local state from widget parameters.
@@ -90,19 +166,27 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   // Helper method `_getTabColor`: handles user action or computes derived UI state.
-  static Color _getTabColor(int index, bool isDark) {
-    switch (index) {
-      case 0: // Home
+  static Color _getTabColor(String id, bool isDark) {
+    switch (id) {
+      case 'home':
         return isDark ? const Color(0xFF64B5F6) : const Color(0xFF1972E8);
-      case 1: // Transactions
+      case 'transactions':
         return isDark ? const Color(0xFF81C784) : kSuccessColor;
-      case 2: // Recurring
+      case 'recurring':
         return isDark ? const Color(0xFFBA68C8) : const Color(0xFF8E24AA);
-      case 3: // Accounts
+      case 'accounts':
         return isDark ? const Color(0xFFFFB74D) : const Color(0xFFF57C00);
-      case 4: // Budgets
+      case 'budgets':
         return isDark ? const Color(0xFFF06292) : const Color(0xFFD81B60);
-      case 5: // More
+      case 'loans':
+        return isDark ? const Color(0xFF7986CB) : const Color(0xFF3F51B5);
+      case 'instalments':
+        return isDark ? const Color(0xFF4DD0E1) : const Color(0xFF00838F);
+      case 'gam3ya':
+        return isDark ? const Color(0xFFFFD54F) : const Color(0xFFF9A825);
+      case 'debts':
+        return isDark ? const Color(0xFFE57373) : const Color(0xFFD32F2F);
+      case 'more':
         return isDark ? const Color(0xFF4DB6AC) : kCertificateColor;
       default:
         return isDark ? const Color(0xFF64B5F6) : const Color(0xFF1972E8);
@@ -114,6 +198,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tabs = context.watch<AppProvider>().settings.navTabs;
+    if (_index >= tabs.length) _index = 0;
 
     final overlayStyle = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -138,7 +224,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         },
         child: Scaffold(
           extendBody: true,
-          body: FadeIndexedStack(index: _index, children: _screens),
+          body: FadeIndexedStack(
+          index: _index,
+          children: [for (final id in tabs) _screenFor(id)],
+        ),
         bottomNavigationBar: NavBarFrame(
           child: Container(
               decoration: BoxDecoration(
@@ -173,7 +262,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                     child: NavigationBarTheme(
                       data: NavigationBarThemeData(
                         height: 64,
-                        indicatorColor: _getTabColor(_index, isDark)
+                        indicatorColor: _getTabColor(tabs[_index], isDark)
                             .withValues(alpha: isDark ? 0.22 : 0.16),
                         indicatorShape: const RoundedSquareBorder(
                           borderRadius: 14,
@@ -197,72 +286,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                       });
                     },
                     destinations: [
-                      NavigationDestination(
-                        icon: Icon(
-                          Icons.home_outlined,
-                          color: _getTabColor(0, isDark).withValues(alpha: 0.6),
-                        ),
-                        selectedIcon: Icon(
-                          Icons.home,
-                          color: _getTabColor(0, isDark),
-                        ),
-                        label: l10n.main_home,
-                      ),
-                      NavigationDestination(
-                        icon: Icon(
-                          Icons.receipt_long_outlined,
-                          color: _getTabColor(1, isDark).withValues(alpha: 0.6),
-                        ),
-                        selectedIcon: Icon(
-                          Icons.receipt_long,
-                          color: _getTabColor(1, isDark),
-                        ),
-                        label: l10n.main_transactions,
-                      ),
-                      NavigationDestination(
-                        icon: Icon(
-                          Icons.repeat_rounded,
-                          color: _getTabColor(2, isDark).withValues(alpha: 0.6),
-                        ),
-                        selectedIcon: Icon(
-                          Icons.repeat_rounded,
-                          color: _getTabColor(2, isDark),
-                        ),
-                        label: l10n.main_recurring,
-                      ),
-                      NavigationDestination(
-                        icon: Icon(
-                          Icons.account_balance_wallet_outlined,
-                          color: _getTabColor(3, isDark).withValues(alpha: 0.6),
-                        ),
-                        selectedIcon: Icon(
-                          Icons.account_balance_wallet,
-                          color: _getTabColor(3, isDark),
-                        ),
-                        label: l10n.main_accounts,
-                      ),
-                      NavigationDestination(
-                        icon: Icon(
-                          Icons.pie_chart_outline_rounded,
-                          color: _getTabColor(4, isDark).withValues(alpha: 0.6),
-                        ),
-                        selectedIcon: Icon(
-                          Icons.pie_chart_rounded,
-                          color: _getTabColor(4, isDark),
-                        ),
-                        label: l10n.main_budgets,
-                      ),
-                      NavigationDestination(
-                        icon: Icon(
-                          Icons.more_horiz_outlined,
-                          color: _getTabColor(5, isDark).withValues(alpha: 0.6),
-                        ),
-                        selectedIcon: Icon(
-                          Icons.more_horiz,
-                          color: _getTabColor(5, isDark),
-                        ),
-                        label: l10n.main_more,
-                      ),
+                      for (final id in tabs)
+                        _destinationFor(id, l10n, isDark),
                     ],
                   ),
                 ),

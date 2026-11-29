@@ -12,6 +12,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
+import 'gam3ya_detail_screen.dart';
 
 class Gam3yaScreen extends StatelessWidget {
   const Gam3yaScreen({super.key});
@@ -87,18 +88,31 @@ class Gam3yaScreen extends StatelessWidget {
   ) {
     final currency = g.currency.isEmpty ? app.settings.currency : g.currency;
     String fmt(double v) => formatAmount(v, currency);
-    final paid = g.paidMonths(today);
-    final remaining = g.remainingMonths(today);
-    final next = g.nextDueDate(today);
+    final tracked = app.gam3yaTrackedPaid(g.id);
+    final paid = g.paidMonths(today, tracked: tracked);
+    final remaining = g.remainingMonths(today, tracked: tracked);
+    final next = g.nextDueDate(today, tracked: tracked);
     final progress = g.durationMonths <= 0
         ? 0.0
         : (paid / g.durationMonths).clamp(0.0, 1.0);
     final payoutDue = g.payoutDue(today);
 
-    return Container(
+    return Material(
+      color: cs.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () {
+          AppHaptics.tap(context, HapticStrength.light);
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => Gam3yaDetailScreen(gam3yaId: g.id),
+            ),
+          );
+        },
+        child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: hairlineBorderColor(cs)),
       ),
@@ -261,6 +275,8 @@ class Gam3yaScreen extends StatelessWidget {
           ],
         ],
       ),
+        ),
+      ),
     );
   }
 
@@ -354,6 +370,12 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   late final TextEditingController _startCtrl;
   late final TextEditingController _paidCtrl;
   late final TextEditingController _turnCtrl;
+  late final TextEditingController _membersCtrl;
+  late final TextEditingController _feeCtrl;
+  String _frequency = 'monthly';
+  String? _accountId;
+  bool _reminder = false;
+  bool _autoPay = false;
   bool _submitted = false;
 
   @override
@@ -372,6 +394,17 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     );
     _paidCtrl = TextEditingController(text: e == null ? '0' : '${e.monthsPaid}');
     _turnCtrl = TextEditingController(text: e == null ? '1' : '${e.turnMonth}');
+    _membersCtrl = TextEditingController(
+        text: e == null || e.memberCount <= 0 ? '' : '${e.memberCount}');
+    _feeCtrl = TextEditingController(
+      text: e?.adminFee == null
+          ? ''
+          : e!.adminFee!.toStringAsFixed(2).replaceAll('.00', ''),
+    );
+    _frequency = e?.frequency ?? 'monthly';
+    _accountId = e?.accountId;
+    _reminder = e?.reminderEnabled ?? false;
+    _autoPay = e?.autoPay ?? false;
   }
 
   @override
@@ -382,6 +415,8 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     _startCtrl.dispose();
     _paidCtrl.dispose();
     _turnCtrl.dispose();
+    _membersCtrl.dispose();
+    _feeCtrl.dispose();
     super.dispose();
   }
 
@@ -405,11 +440,20 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       startDate: start,
       monthsPaid: paid < 0 ? 0 : (paid > months ? months : paid),
       turnMonth: turn < 1 ? 1 : (turn > months ? months : turn),
-      accountId: widget.existing?.accountId,
+      accountId: _accountId,
       currency: widget.existing?.currency ?? app.settings.currency,
       payoutReceived: widget.existing?.payoutReceived ?? false,
       notes: widget.existing?.notes ?? '',
       createdAt: widget.existing?.createdAt,
+      memberCount: (int.tryParse(_membersCtrl.text.trim()) ?? 0) < 0
+          ? 0
+          : (int.tryParse(_membersCtrl.text.trim()) ?? 0),
+      adminFee: double.tryParse(_feeCtrl.text.replaceAll(',', '').trim()),
+      frequency: _frequency,
+      reminderEnabled: _reminder,
+      reminderDay: widget.existing?.reminderDay ?? 1,
+      reminderTime: widget.existing?.reminderTime ?? '09:00',
+      autoPay: _autoPay,
     );
     if (widget.existing == null) {
       await app.addGam3ya(circle);
@@ -423,7 +467,8 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final currency = context.read<AppProvider>().settings.currency;
+    final app = context.watch<AppProvider>();
+    final currency = app.settings.currency;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -523,6 +568,89 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                 height: 1.35,
                 color: cs.onSurface.withValues(alpha: 0.6),
               ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _membersCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: l10n.gam3ya_members,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _feeCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: l10n.gam3ya_adminFee,
+                      suffixText: currency,
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _frequency,
+              decoration: InputDecoration(
+                labelText: l10n.gam3ya_frequency,
+                border: const OutlineInputBorder(),
+              ),
+              items: [
+                DropdownMenuItem(
+                    value: 'monthly', child: Text(l10n.gam3ya_freqMonthly)),
+                DropdownMenuItem(
+                    value: 'biweekly', child: Text(l10n.gam3ya_freqBiweekly)),
+                DropdownMenuItem(
+                    value: 'weekly', child: Text(l10n.gam3ya_freqWeekly)),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _frequency = v);
+              },
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              initialValue: _accountId,
+              decoration: InputDecoration(
+                labelText: l10n.gam3ya_linkedAccount,
+                border: const OutlineInputBorder(),
+              ),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(l10n.gam3ya_noAccount),
+                ),
+                for (final a in app.accounts)
+                  DropdownMenuItem<String?>(
+                    value: a.id,
+                    child: Text(a.name, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _accountId = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.gam3ya_reminder,
+                  style: const TextStyle(fontSize: 13.5)),
+              value: _reminder,
+              onChanged: (v) => setState(() => _reminder = v),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.gam3ya_autoPay,
+                  style: const TextStyle(fontSize: 13.5)),
+              value: _autoPay,
+              onChanged: _accountId == null
+                  ? null
+                  : (v) => setState(() => _autoPay = v),
             ),
             const SizedBox(height: 18),
             SizedBox(

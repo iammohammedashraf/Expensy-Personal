@@ -376,7 +376,7 @@ class _EntryCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     minimumSize: const Size(0, 32),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                onPressed: () => context.read<AppProvider>().settleLended(l),
+                onPressed: () => _confirmSettle(context, l),
               ),
             ],
             const Spacer(),
@@ -429,6 +429,7 @@ class _EntrySheetState extends State<_EntrySheet> {
 
   late String _type = widget.existing?.type ?? widget.initialType;
   String? _accountId;
+  DateTime _date = DateTime.now();
   DateTime? _dueDate;
   bool _reminderEnabled = false;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
@@ -472,6 +473,7 @@ class _EntrySheetState extends State<_EntrySheet> {
       _notesCtrl.text = e.notes;
       _type = e.type;
       _accountId = e.accountId;
+      _date = e.date;
       _dueDate = e.dueDate;
       _reminderEnabled = e.reminderEnabled;
       _reminderTime = _parseTime(e.reminderTime);
@@ -537,6 +539,7 @@ class _EntrySheetState extends State<_EntrySheet> {
         type: _type,
         accountId: _accountId,
         currency: entryCurrency,
+        date: _date,
         dueDate: _dueDate,
         clearDueDate: _dueDate == null,
         notes: _notesCtrl.text.trim(),
@@ -553,7 +556,7 @@ class _EntrySheetState extends State<_EntrySheet> {
         type: _type,
         accountId: _accountId,
         currency: entryCurrency,
-        date: DateTime.now(),
+        date: _date,
         dueDate: _dueDate,
         notes: _notesCtrl.text.trim(),
         reminderEnabled: effectiveReminder,
@@ -640,6 +643,24 @@ class _EntrySheetState extends State<_EntrySheet> {
             onSelected: (id) => setState(() => _accountId = id),
           ),
           const SizedBox(height: 12),
+
+          // Occurrence date (when the debt actually happened)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.history_outlined),
+            title: Text(
+                l10n.lended_person_dateColon(
+                    DateFormat('d MMM yyyy').format(_date)),
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            onTap: () async {
+              final p = await showDatePicker(
+                  context: context,
+                  initialDate: _date,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime.now().add(const Duration(days: 366)));
+              if (p != null) setState(() => _date = p);
+            },
+          ),
 
           // Due date picker
           ListTile(
@@ -776,6 +797,63 @@ class _EntrySheetState extends State<_EntrySheet> {
         ],
     );
   }
+}
+
+// ── Settle confirmation dialog ──────────────────────────────────────────────
+/// Replaces instant settlement: summarizes the remaining amount, the impact on
+/// the linked account balance and the status change, then lets the user either
+/// confirm a full settlement or switch to a partial payment instead.
+Future<void> _confirmSettle(BuildContext ctx, LendedMoney l) async {
+  final app = ctx.read<AppProvider>();
+  final l10n = AppLocalizations.of(ctx)!;
+  final currency = app.lendedCurrency(l);
+  String fmt(double v) => formatAmount(v, currency);
+  final preview = app.lendedSettlePreview(l);
+
+  await showDialog<void>(
+    context: ctx,
+    builder: (dialogCtx) => AlertDialog(
+      title: Text(l10n.lended_settle_title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.lended_settle_remaining(fmt(l.outstanding))),
+          const SizedBox(height: 8),
+          if (preview != null)
+            Text(l10n.lended_settle_impact(
+              preview.$1.name,
+              fmt(preview.$1.balance),
+              fmt(preview.$3),
+            ))
+          else
+            Text(l10n.lended_settle_impactNone),
+          const SizedBox(height: 8),
+          Text(l10n.lended_settle_status),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(dialogCtx);
+            _openPaymentDialog(ctx, l);
+          },
+          child: Text(l10n.lended_settle_partial),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogCtx),
+          child: Text(l10n.settings_cancel),
+        ),
+        FilledButton(
+          onPressed: () async {
+            Navigator.pop(dialogCtx);
+            await app.settleLended(l);
+          },
+          child: Text(l10n.lended_settle_full),
+        ),
+      ],
+    ),
+  );
 }
 
 // ── Record payment dialog (partial or full) ─────────────────────────────────

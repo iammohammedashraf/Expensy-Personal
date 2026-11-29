@@ -28,6 +28,10 @@ class Accounts extends Table {
   IntColumn get orderIndex => integer().named('order_index').nullable().withDefault(const Constant(0))();
   IntColumn get excludeFromBankTotal => integer().named('exclude_from_bank_total').withDefault(const Constant(0))();
   IntColumn get dontLinkToCard => integer().named('dont_link_to_card').withDefault(const Constant(0))();
+  TextColumn get walletPhone => text().named('wallet_phone').nullable()();
+  RealColumn get savingsTarget => real().named('savings_target').nullable()();
+  RealColumn get savingsYield => real().named('savings_yield').nullable()();
+  TextColumn get savingsLockUntil => text().named('savings_lock_until').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -61,6 +65,7 @@ class Transactions extends Table {
   TextColumn get transferGroupId => text().named('transfer_group_id').nullable()();
   TextColumn get paidViaAccountId => text().named('paid_via_account_id').nullable()();
   TextColumn get certificateId => text().named('certificate_id').nullable()();
+  TextColumn get feeGroupId => text().named('fee_group_id').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -276,6 +281,9 @@ class Loans extends Table {
   IntColumn get isSettled => integer().named('is_settled').withDefault(const Constant(0))();
   TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
   TextColumn get createdAt => text().named('created_at')();
+  TextColumn get interestMode => text().named('interest_mode').withDefault(const Constant('percent'))();
+  RealColumn get interestFixed => real().named('interest_fixed').nullable()();
+  TextColumn get interestTiming => text().named('interest_timing').withDefault(const Constant('amortized'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -375,6 +383,32 @@ class Gam3yas extends Table {
   TextColumn get accountId => text().named('account_id').nullable()();
   TextColumn get currency => text().named('currency').withDefault(const Constant('EGP'))();
   IntColumn get payoutReceived => integer().named('payout_received').withDefault(const Constant(0))();
+  TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
+  TextColumn get createdAt => text().named('created_at')();
+  IntColumn get memberCount => integer().named('member_count').withDefault(const Constant(0))();
+  RealColumn get adminFee => real().named('admin_fee').nullable()();
+  TextColumn get frequency => text().named('frequency').withDefault(const Constant('monthly'))();
+  IntColumn get reminderEnabled => integer().named('reminder_enabled').withDefault(const Constant(0))();
+  IntColumn get reminderDay => integer().named('reminder_day').withDefault(const Constant(1))();
+  TextColumn get reminderTime => text().named('reminder_time').withDefault(const Constant('09:00'))();
+  IntColumn get autoPay => integer().named('auto_pay').withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One paid contribution of a Gam3ya circle. [transactionId] links the
+/// generated expense transaction so deleting the transaction also removes
+/// the payment (two-way sync).
+class Gam3yaPayments extends Table {
+  TextColumn get id => text().named('id')();
+  TextColumn get gam3yaId => text().named('gam3ya_id')();
+  IntColumn get monthIndex => integer().named('month_index')();
+  TextColumn get transactionId => text().named('transaction_id').nullable()();
+  TextColumn get date => text().named('date')();
+  RealColumn get amount => real().named('amount')();
+  TextColumn get currency => text().named('currency').withDefault(const Constant('EGP'))();
+  TextColumn get accountId => text().named('account_id').nullable()();
   TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
   TextColumn get createdAt => text().named('created_at')();
 

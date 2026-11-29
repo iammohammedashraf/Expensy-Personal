@@ -168,6 +168,20 @@
   "accounts_bank": "Bank",
   "accounts_cash": "Cash",
   "accounts_savings": "Savings",
+  "accounts_paylater": "Paylater card",
+  "accounts_walletPhoneOptional": "Wallet phone number (optional)",
+  "accounts_savingsTargetOptional": "Savings target (optional)",
+  "accounts_savingsYieldOptional": "Annual yield (optional)",
+  "accounts_savingsLockUntilOptional": "Locked until (optional)",
+  "accounts_savingsLockedUntil": "Locked until {date}",
+  "@accounts_savingsLockedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_currentlyOwedOptional": "Currently owed (optional)",
   "accounts_creditCard": "Credit Card",
   "accounts_eWallet": "E-Wallet",
   "accounts_gold": "Gold",
@@ -224,6 +238,31 @@
       "date": {}
     }
   },
+  "lended_person_dateColon": "Date: {date}",
+  "@lended_person_dateColon": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "lended_settle_title": "Settle in full?",
+  "lended_settle_remaining": "Remaining: {amount}",
+  "@lended_settle_remaining": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "lended_settle_impact": "{account}: {before} → {after}",
+  "@lended_settle_impact": {
+    "placeholders": {
+      "account": {},
+      "before": {},
+      "after": {}
+    }
+  },
+  "lended_settle_impactNone": "No account is linked, so no balance will change.",
+  "lended_settle_status": "The record will be marked as settled.",
+  "lended_settle_full": "Settle in full",
+  "lended_settle_partial": "Partial payment",
   "lended_person_noDueDate": "No due date",
   "lended_person_setDueFirst": "Set a due date first",
   "lended_person_notifiedOnDue": "You'll be notified on the due date",
@@ -803,6 +842,20 @@
   "main_accounts": "Accounts",
   "main_budgets": "Budgets",
   "main_more": "More",
+  "nav_debts": "Debts",
+  "nav_customizeTabs": "Customize tabs",
+  "nav_customizeTabsSubtitle": "Reorder tabs and pin the modules you use most.",
+  "nav_tabShown": "Shown",
+  "nav_tabHidden": "Hidden",
+  "nav_resetTabs": "Reset to default",
+  "home_customizeSections": "Customize home",
+  "home_customizeSectionsSubtitle": "Reorder dashboard sections or hide the ones you do not use.",
+  "homeSection_quickActions": "Quick actions",
+  "homeSection_cashFlow": "Monthly cash flow",
+  "homeSection_safeToSpend": "Safe to spend",
+  "homeSection_cards": "Cards",
+  "homeSection_presets": "Quick log presets",
+  "homeSection_recentTx": "Recent transactions",
   "onboarding_chooseLanguage": "Choose Language",
   "error_required": "This field is required",
   "recurring_subscriptions": "Subscriptions ({count})",
@@ -886,6 +939,15 @@
   "loans_startDate": "Start Date",
   "loans_endDate": "End Date",
   "loans_interestRateOptional": "Interest Rate (Optional)",
+  "loans_interestModePercent": "Percentage",
+  "loans_interestModeFixed": "Fixed amount",
+  "loans_interestFixedOptional": "Total interest amount (optional)",
+  "loans_interestTiming": "Interest timing",
+  "loans_interestTimingAmortized": "Split across months",
+  "loans_interestTimingUpfront": "Upfront (first payment)",
+  "loans_interestTimingDeferred": "Deferred (last payment)",
+  "loans_firstPayment": "First payment",
+  "loans_lastPayment": "Last payment",
   "loans_account": "Linked Account",
   "loans_monthlyPayment": "Monthly Payment",
   "loans_totalPayable": "Total Payable",
@@ -2238,6 +2300,29 @@
   "savings_monthlyTargetOptional": "Monthly saving target",
   "savings_monthlyTargetHint": "Optional. Used in your cash-flow plan instead of spreading the rest to the target date.",
   "gam3ya_payoutLine": "Payout {amount} on {date}",
+  "gam3ya_periods": "Contributions",
+  "gam3ya_periodPaidBaseline": "Paid (before tracking)",
+  "gam3ya_periodPaidOn": "Paid {date}",
+  "@gam3ya_periodPaidOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "gam3ya_markPaid": "Mark paid",
+  "gam3ya_unpay": "Remove payment",
+  "gam3ya_unpayConfirm": "Remove this payment? The linked transaction will be deleted and the account balance restored.",
+  "gam3ya_chooseAccount": "Pay from account",
+  "gam3ya_members": "Members",
+  "gam3ya_adminFeeShort": "Admin fee",
+  "gam3ya_adminFee": "Admin fee (total, optional)",
+  "gam3ya_frequency": "Contribution frequency",
+  "gam3ya_freqMonthly": "Monthly",
+  "gam3ya_freqBiweekly": "Every 2 weeks",
+  "gam3ya_freqWeekly": "Weekly",
+  "gam3ya_autoPay": "Auto-pay from linked account",
+  "gam3ya_reminder": "Payment reminder",
+  "gam3ya_linkedAccount": "Linked account",
+  "gam3ya_noAccount": "No account linked",
   "@gam3ya_payoutLine": {
     "placeholders": {
       "amount": {
@@ -2249,6 +2334,32 @@
     }
   },
   "card_instalments": "Instalment plans",
+  "card_instalmentsAddCard": "Add credit card",
+  "card_instalmentEveryN": "Every (months)",
+  "card_instalmentInterestPct": "Interest / admin fee (optional)",
+  "card_instalmentDownPayment": "Down payment (optional)",
+  "card_instalmentDownPaymentDesc": "{name} (down payment)",
+  "@card_instalmentDownPaymentDesc": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentTotalCost": "Total cost {amount}",
+  "@card_instalmentTotalCost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardDetail_linkedAccount": "Linked account",
+  "cardDetail_expiry": "Expiry",
+  "cardDetail_statementDate": "Statement date",
+  "cardDetail_dueDate": "Due date",
+  "cardDetail_recentTransactions": "Recent transactions",
+  "cardDetail_noTransactions": "No transactions on this card yet.",
   "card_instalmentsNone": "No instalment plans on this card yet.",
   "card_instalmentNew": "New instalment purchase",
   "card_instalmentLeft": "{remaining} of {total} payments left",
@@ -2304,6 +2415,29 @@
     "placeholders": {
       "paid": {},
       "total": {}
+    }
+  },
+  "add_transaction_hideKeypad": "Hide keypad",
+  "add_transaction_transferFeeOptional": "Transfer fee (optional)",
+  "add_transaction_feeChargedTo": "Fee charged to",
+  "add_transaction_feeOtherAccount": "Other account",
+  "cat_sys_transfer_fee": "Transfer fee",
+  "add_transaction_repeatThis": "Repeat this payment",
+  "add_transaction_repeatCount": "{count, plural, =1{1 payment in total} other{{count} payments in total}}",
+  "@add_transaction_repeatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactions_changeDate": "Change date",
+  "transactions_dateChangedCount": "{count, plural, =1{Moved 1 item to the new date} other{Moved {count} items to the new date}}",
+  "@transactions_dateChangedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
     }
   }
 }

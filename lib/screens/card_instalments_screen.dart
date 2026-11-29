@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../widgets/card_instalments_section.dart';
+import 'accounts_screen.dart';
 
 class CardInstalmentsScreen extends StatelessWidget {
   const CardInstalmentsScreen({super.key});
@@ -23,14 +24,26 @@ class CardInstalmentsScreen extends StatelessWidget {
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(32),
-                child: Text(
-                  l10n.card_instalmentsNoCards,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.45,
-                    color: cs.onSurface.withValues(alpha: 0.65),
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.card_instalmentsNoCards,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: cs.onSurface.withValues(alpha: 0.65),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: () =>
+                          AccountsScreen.openSheet(context, isCard: true),
+                      icon: const Icon(Icons.add_card_rounded, size: 18),
+                      label: Text(l10n.card_instalmentsAddCard),
+                    ),
+                  ],
                 ),
               ),
             )

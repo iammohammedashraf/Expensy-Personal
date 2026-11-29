@@ -308,9 +308,16 @@ class _LoanCard extends StatelessWidget {
                             label: l10n.recurring_pay,
                             color: cs.primary,
                             onTap: () async {
+                              final paidCount = app.loanPayments
+                                  .where((p) => p.loanId == loan.id)
+                                  .length;
+                              final nextIdx = paidCount >= loan.durationMonths
+                                  ? loan.durationMonths - 1
+                                  : paidCount;
+                              final due = loan.paymentForMonth(nextIdx);
                               await app.payLoanInstallment(loan);
                               if (context.mounted) {
-                                showAppSnackbar(context, l10n.loans_loggedPayment(formatAmount(loan.monthlyPayment, cur)));
+                                showAppSnackbar(context, l10n.loans_loggedPayment(formatAmount(due, cur)));
                               }
                             }),
                       ],
@@ -372,6 +379,9 @@ class _LoanSheetState extends State<LoanSheet> {
   late DateTime _startDate;
   late DateTime _endDate;
   double? _interestRate;
+  String _interestMode = 'percent'; // 'percent' | 'fixed'
+  double? _interestFixed;
+  String _interestTiming = 'amortized'; // 'amortized' | 'upfront' | 'deferred'
   String? _accountId;
   String? _transferAccountId;
   late bool _reminderEnabled;
@@ -391,6 +401,9 @@ class _LoanSheetState extends State<LoanSheet> {
     _startDate = ex?.startDate ?? DateTime.now();
     _endDate = ex?.endDate ?? DateTime.now().add(const Duration(days: 365));
     _interestRate = ex?.interestRate;
+    _interestMode = ex?.interestMode ?? 'percent';
+    _interestFixed = ex?.interestFixed;
+    _interestTiming = ex?.interestTiming ?? 'amortized';
     _accountId = ex?.accountId;
     _transferAccountId = ex?.transferAccountId;
     _reminderEnabled = ex?.reminderEnabled ?? false;
@@ -404,14 +417,31 @@ class _LoanSheetState extends State<LoanSheet> {
     return months < 1 ? 1 : months;
   }
 
-  double get _totalPayable {
-    if (_interestRate == null || _interestRate == 0) return _principal;
+  double get _totalInterest {
+    if (_interestMode == 'fixed') {
+      final f = _interestFixed ?? 0;
+      return f > 0 ? f : 0;
+    }
+    if (_interestRate == null || _interestRate == 0) return 0;
     final years = _durationMonths / 12.0;
-    final totalInterest = _principal * (_interestRate! / 100) * years;
-    return _principal + totalInterest;
+    return _principal * (_interestRate! / 100) * years;
   }
 
+  double get _totalPayable => _principal + _totalInterest;
+
   double get _monthlyPayment => _totalPayable / _durationMonths;
+
+  bool get _hasInterest => _totalInterest > 0;
+
+  /// Preview amounts for the timing selector: first payment and the
+  /// regular (interest-free) monthly principal share.
+  double get _firstPayment => _interestTiming == 'upfront'
+      ? _principal / _durationMonths + _totalInterest
+      : _monthlyPayment;
+
+  double get _lastPayment => _interestTiming == 'deferred'
+      ? _principal / _durationMonths + _totalInterest
+      : _monthlyPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -564,26 +594,101 @@ class _LoanSheetState extends State<LoanSheet> {
               ),
               const SizedBox(height: 12),
 
-              // Interest Rate (Optional)
-              TextFormField(
-                initialValue: _interestRate != null ? _interestRate.toString() : '',
-                decoration: InputDecoration(
-                  labelText: l10n.loans_interestRateOptional,
-                  prefixIcon: const Icon(Icons.percent_outlined),
+              if (_interestMode == 'percent') ...[
+                // Interest Rate (Optional)
+                TextFormField(
+                  initialValue: _interestRate != null ? _interestRate.toString() : '',
+                  decoration: InputDecoration(
+                    labelText: l10n.loans_interestRateOptional,
+                    prefixIcon: const Icon(Icons.percent_outlined),
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  textInputAction: TextInputAction.next,
+                  validator: (val) {
+                    if (val != null && val.trim().isNotEmpty) {
+                      final num = double.tryParse(val);
+                      if (num == null || num < 0) return l10n.common_invalid;
+                    }
+                    return null;
+                  },
+                  onChanged: (val) {
+                    setState(() => _interestRate = double.tryParse(val));
+                  },
                 ),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                textInputAction: TextInputAction.next,
-                validator: (val) {
-                  if (val != null && val.trim().isNotEmpty) {
-                    final num = double.tryParse(val);
-                    if (num == null || num < 0) return l10n.common_invalid;
-                  }
-                  return null;
-                },
-                onChanged: (val) {
-                  setState(() => _interestRate = double.tryParse(val));
-                },
-              ),
+                const SizedBox(height: 12),
+              ],
+
+              // Interest mode: percentage of principal, or a fixed total.
+              Row(children: [
+                Expanded(
+                  child: ChoiceChip(
+                    label: Text(l10n.loans_interestModePercent),
+                    selected: _interestMode == 'percent',
+                    onSelected: (_) =>
+                        setState(() => _interestMode = 'percent'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ChoiceChip(
+                    label: Text(l10n.loans_interestModeFixed),
+                    selected: _interestMode == 'fixed',
+                    onSelected: (_) =>
+                        setState(() => _interestMode = 'fixed'),
+                  ),
+                ),
+              ]),
+              if (_interestMode == 'fixed') ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  initialValue: _interestFixed != null
+                      ? _interestFixed.toString()
+                      : '',
+                  decoration: InputDecoration(
+                    labelText: l10n.loans_interestFixedOptional,
+                    prefixIcon:
+                        const Icon(Icons.payments_outlined),
+                    suffixText: _currency,
+                  ),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  textInputAction: TextInputAction.next,
+                  validator: (val) {
+                    if (val != null && val.trim().isNotEmpty) {
+                      final num = double.tryParse(val);
+                      if (num == null || num < 0) return l10n.common_invalid;
+                    }
+                    return null;
+                  },
+                  onChanged: (val) {
+                    setState(() => _interestFixed = double.tryParse(val));
+                  },
+                ),
+              ],
+              if (_hasInterest) ...[
+                const SizedBox(height: 12),
+                AppDropdownFormField<String>(
+                  value: _interestTiming,
+                  labelText: l10n.loans_interestTiming,
+                  items: [
+                    DropdownMenuItem(
+                      value: 'amortized',
+                      child: Text(l10n.loans_interestTimingAmortized),
+                    ),
+                    DropdownMenuItem(
+                      value: 'upfront',
+                      child: Text(l10n.loans_interestTimingUpfront),
+                    ),
+                    DropdownMenuItem(
+                      value: 'deferred',
+                      child: Text(l10n.loans_interestTimingDeferred),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _interestTiming = v);
+                  },
+                ),
+              ],
               const SizedBox(height: 16),
 
               // Account Card Picker
@@ -635,7 +740,7 @@ class _LoanSheetState extends State<LoanSheet> {
                             Text(formatAmount(_monthlyPayment, _currency), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: cs.primary)),
                           ],
                         ),
-                        if (_interestRate != null && _interestRate! > 0) ...[
+                        if (_hasInterest) ...[
                           const SizedBox(height: 4),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -644,6 +749,26 @@ class _LoanSheetState extends State<LoanSheet> {
                               Text(formatAmount(_totalPayable, _currency), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                             ],
                           ),
+                          if (_interestTiming == 'upfront') ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(l10n.loans_firstPayment, style: const TextStyle(fontSize: 11)),
+                                Text(formatAmount(_firstPayment, _currency), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                              ],
+                            ),
+                          ],
+                          if (_interestTiming == 'deferred') ...[
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(l10n.loans_lastPayment, style: const TextStyle(fontSize: 11)),
+                                Text(formatAmount(_lastPayment, _currency), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                              ],
+                            ),
+                          ],
                         ],
                       ],
                     ),
@@ -743,7 +868,12 @@ class _LoanSheetState extends State<LoanSheet> {
                     currency: _currency,
                     startDate: _startDate,
                     endDate: _endDate,
-                    interestRate: _interestRate,
+                    interestRate:
+                        _interestMode == 'percent' ? _interestRate : null,
+                    interestMode: _interestMode,
+                    interestFixed:
+                        _interestMode == 'fixed' ? _interestFixed : null,
+                    interestTiming: _interestTiming,
                     accountId: _accountId,
                     transferAccountId: _transferAccountId,
                     reminderEnabled: _reminderEnabled,

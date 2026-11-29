@@ -180,6 +180,9 @@ class DBHelper {
   static Future<void> insertSavingsContribution(SavingsContribution c) =>
       AppDatabase.instance.insertSavingsContribution(c);
 
+  static Future<void> deleteSavingsContribution(String id) =>
+      AppDatabase.instance.deleteSavingsContribution(id);
+
   // ── Recurring History ─────────────────────────────────────────────────
   static Future<List<RecurringHistoryEntry>> getRecurringHistory(
           String recurringId) =>
@@ -213,6 +216,19 @@ class DBHelper {
 
   static Future<void> deleteGam3ya(String id) =>
       AppDatabase.instance.deleteGam3ya(id);
+
+  static Future<List<Gam3yaPaymentRecord>> getGam3yaPayments() =>
+      AppDatabase.instance.getGam3yaPayments();
+
+  static Future<void> insertGam3yaPayment(Gam3yaPaymentRecord p) =>
+      AppDatabase.instance.insertGam3yaPayment(p);
+
+  static Future<void> deleteGam3yaPayment(String id) =>
+      AppDatabase.instance.deleteGam3yaPayment(id);
+
+  static Future<List<Gam3yaPaymentRecord>> deleteGam3yaPaymentsByTransaction(
+          String transactionId) =>
+      AppDatabase.instance.deleteGam3yaPaymentsByTransaction(transactionId);
 
   // ── Lended payments ──────────────────────────────────────────────────
   static Future<List<LendedPayment>> getLendedPayments() =>

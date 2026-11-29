@@ -41,6 +41,7 @@ LazyDatabase _openConnection() {
   TransactionSplits,
   Certificates,
   Gam3yas,
+  Gam3yaPayments,
   LendedPayments,
 ])
 class AppDatabase extends _$AppDatabase {
@@ -54,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 33;
+  static const int currentSchemaVersion = 34;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -146,6 +147,24 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(gam3yas);
             await m.addColumn(savingsGoals, savingsGoals.monthlyTarget);
           }
+          if (from < 34) {
+            await m.addColumn(transactions, transactions.feeGroupId);
+            await m.addColumn(accounts, accounts.walletPhone);
+            await m.addColumn(accounts, accounts.savingsTarget);
+            await m.addColumn(accounts, accounts.savingsYield);
+            await m.addColumn(accounts, accounts.savingsLockUntil);
+            await m.addColumn(loans, loans.interestMode);
+            await m.addColumn(loans, loans.interestFixed);
+            await m.addColumn(loans, loans.interestTiming);
+            await m.addColumn(gam3yas, gam3yas.memberCount);
+            await m.addColumn(gam3yas, gam3yas.adminFee);
+            await m.addColumn(gam3yas, gam3yas.frequency);
+            await m.addColumn(gam3yas, gam3yas.reminderEnabled);
+            await m.addColumn(gam3yas, gam3yas.reminderDay);
+            await m.addColumn(gam3yas, gam3yas.reminderTime);
+            await m.addColumn(gam3yas, gam3yas.autoPay);
+            await m.createTable(gam3yaPayments);
+          }
           if (from < 33) {
             await m.createTable(lendedPayments);
             await m.addColumn(lendedMoneyTable, lendedMoneyTable.paidAmount);
@@ -164,6 +183,7 @@ class AppDatabase extends _$AppDatabase {
     const sysCats = [
       ('sys_transfer', 'Transfer', 'transfer', 0xFF4CAF50),
       ('sys_investment', 'Investment', 'investment', 0xFF2196F3),
+      ('sys_transfer_fee', 'Transfer fee', 'expense', 0xFF8E6E53),
     ];
     for (final c in sysCats) {
       await into(categories).insert(
@@ -196,6 +216,7 @@ class AppDatabase extends _$AppDatabase {
       ('other_exp', 'Other Expense', 'expense', 0xFF37474F),
       ('sys_transfer', 'Transfer', 'transfer', 0xFF4CAF50),
       ('sys_investment', 'Investment', 'investment', 0xFF2196F3),
+      ('sys_transfer_fee', 'Transfer fee', 'expense', 0xFF8E6E53),
     ];
     for (final c in defaultCats) {
       await into(categories).insert(
@@ -694,6 +715,9 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertSavingsContribution(SavingsContribution c) async =>
       insertMap('savings_contributions', c.toMap());
 
+  Future<void> deleteSavingsContribution(String id) async =>
+      deleteRow('savings_contributions', 'id', id);
+
   // ── Recurring History ────────────────────────────────────────────────────
   Future<List<RecurringHistoryEntry>> getRecurringHistory(
       String recurringId) async {
@@ -737,6 +761,40 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteGam3ya(String id) async {
     await customStatement('DELETE FROM gam3yas WHERE id = ?', [id]);
+    await customStatement(
+        'DELETE FROM gam3ya_payments WHERE gam3ya_id = ?', [id]);
+  }
+
+  // ── Gam3ya payments (tracked contributions, two-way linked to txs) ─────
+  Future<List<Gam3yaPaymentRecord>> getGam3yaPayments() async {
+    final rows = await customSelect(
+            'SELECT * FROM gam3ya_payments ORDER BY date ASC')
+        .get();
+    return rows.map((r) => Gam3yaPaymentRecord.fromMap(r.data)).toList();
+  }
+
+  Future<void> insertGam3yaPayment(Gam3yaPaymentRecord p) async =>
+      insertMap('gam3ya_payments', p.toMap());
+
+  Future<void> deleteGam3yaPayment(String id) async {
+    await customStatement('DELETE FROM gam3ya_payments WHERE id = ?', [id]);
+  }
+
+  /// Removes payment rows whose linked transaction was deleted. Returns the
+  /// removed rows so an undo can restore them.
+  Future<List<Gam3yaPaymentRecord>> deleteGam3yaPaymentsByTransaction(
+      String transactionId) async {
+    final rows = await customSelect(
+            'SELECT * FROM gam3ya_payments WHERE transaction_id = ?',
+            variables: [Variable.withString(transactionId)])
+        .get();
+    final found = rows.map((r) => Gam3yaPaymentRecord.fromMap(r.data)).toList();
+    if (found.isNotEmpty) {
+      await customStatement(
+          'DELETE FROM gam3ya_payments WHERE transaction_id = ?',
+          [transactionId]);
+    }
+    return found;
   }
 
   // ── Lended payments (partial payments against a lend/borrow entry) ───────
@@ -900,6 +958,7 @@ class AppDatabase extends _$AppDatabase {
     'certificates',
     'net_worth_snapshots',
     'gam3yas',
+    'gam3ya_payments',
     'lended_payments',
   ];
 

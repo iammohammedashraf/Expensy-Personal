@@ -21,6 +21,8 @@ import 'financial_calendar_screen.dart';
 import '../utils/haptics.dart';
 import '../utils/nav_metrics.dart';
 import 'accounts_screen.dart';
+import 'budget_screen.dart';
+import 'transactions_screen.dart';
 import '../widgets/presets_carousel.dart';
 import '../widgets/split_transaction_sheet.dart';
 
@@ -266,10 +268,9 @@ class _HomeScreenState extends State<HomeScreen> {
             // ── Scrollable Rest of Home Screen ─────────────────────────
             Expanded(
               child: CustomScrollView(
-                slivers: [
-
-          // ── Quick Actions Row ───────────────────────────────────────
-          SliverToBoxAdapter(
+                slivers: () {
+            final _homeSections = <String, List<Widget>>{
+              'quickActions': [SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
               child: Row(
@@ -312,10 +313,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-          ),
+          ),],
 
-          // ── Unified Monthly Cash Flow Card ──────────────────────────
-          SliverToBoxAdapter(
+              'cashFlow': [SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
               child: Container(
@@ -512,16 +512,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          ),
+          ),],
 
-          // ── Smart "Safe-to-Spend" Daily Budget Pacer ────────────────
-          SliverToBoxAdapter(
+              'safeToSpend': [SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: InkWell(
                 onTap: () {
                   AppHaptics.tap(context, HapticStrength.light);
-                  app.tabIndexNotifier.value = 4; // Budgets & Goals tab
+                  if (!app.goToTab('budgets')) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const BudgetScreen()),
+                    );
+                  }
                 },
                 borderRadius: BorderRadius.circular(16),
                 child: Container(
@@ -549,10 +552,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          ),
+          ),],
 
-          // ── Accounts Section (Realistic Cards) ───────────────────────
-          if (homeAccounts.isNotEmpty) ...[
+              'accounts': [if (homeAccounts.isNotEmpty) ...[
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
@@ -570,7 +572,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: () {
                         AppHaptics.tap(context, HapticStrength.light);
                         app.accountsTabNotifier.value = 0; // Accounts tab
-                        app.tabIndexNotifier.value = 3;
+                        if (!app.goToTab('accounts')) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const AccountsScreen()),
+                          );
+                        }
                       },
                       child: Text(
                         '${l10n.home_manage} →',
@@ -807,10 +814,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          ],
+          ],],
 
-          // ── Cards Section (Mini Cards Carousel) ─────────────────────
-          if (homeCards.isNotEmpty) ...[
+              'cards': [if (homeCards.isNotEmpty) ...[
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
@@ -828,7 +834,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: () {
                         AppHaptics.tap(context, HapticStrength.light);
                         app.accountsTabNotifier.value = 1; // Cards tab
-                        app.tabIndexNotifier.value = 3;
+                        if (!app.goToTab('accounts')) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => const AccountsScreen()),
+                          );
+                        }
                       },
                       child: Text(
                         '${l10n.home_manage} →',
@@ -1072,18 +1083,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          ],
+          ],],
 
-          // ── Quick Log Presets Carousel ──────────────────────────────
-          const SliverToBoxAdapter(
+              'presets': [const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.only(top: 10),
               child: PresetsCarousel(),
             ),
-          ),
+          ),],
 
-          // ── Contained Recent Transactions Section ───────────────────
-          SliverToBoxAdapter(
+              'recentTx': [SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Container(
@@ -1114,7 +1123,13 @@ class _HomeScreenState extends State<HomeScreen> {
                           GestureDetector(
                             onTap: () {
                               AppHaptics.tap(context, HapticStrength.light);
-                              app.tabIndexNotifier.value = 1; // Transactions tab
+                              if (!app.goToTab('transactions')) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                      builder: (_) =>
+                                          const TransactionsScreen()),
+                                );
+                              }
                             },
                             child: Text(
                               '${l10n.home_seeAll} →',
@@ -1299,12 +1314,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          ),
+          ),],
 
-          const SliverToBoxAdapter(
-            child: SizedBox(height: 150),
-          ),
-        ],
+            };
+            final _homeOrder = app.settings.homeSections;
+            return [
+              for (final id in _homeOrder)
+                if (_homeSections.containsKey(id)) ..._homeSections[id]!,
+              const SliverToBoxAdapter(
+                child: SizedBox(height: 150),
+              ),
+            ];
+          }(),
       ),
     ),
   ],

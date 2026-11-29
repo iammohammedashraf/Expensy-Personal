@@ -317,6 +317,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get accounts_savings => 'Ahorros';
 
   @override
+  String get accounts_paylater => 'Paylater card';
+
+  @override
+  String get accounts_walletPhoneOptional => 'Wallet phone number (optional)';
+
+  @override
+  String get accounts_savingsTargetOptional => 'Savings target (optional)';
+
+  @override
+  String get accounts_savingsYieldOptional => 'Annual yield (optional)';
+
+  @override
+  String get accounts_savingsLockUntilOptional => 'Locked until (optional)';
+
+  @override
+  String accounts_savingsLockedUntil(String date) {
+    return 'Locked until $date';
+  }
+
+  @override
+  String get accounts_currentlyOwedOptional => 'Currently owed (optional)';
+
+  @override
   String get accounts_creditCard => 'Tarjeta de crédito';
 
   @override
@@ -422,6 +445,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String lended_person_dueColon(Object date) {
     return 'Vencimiento:$date';
   }
+
+  @override
+  String lended_person_dateColon(Object date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String get lended_settle_title => 'Settle in full?';
+
+  @override
+  String lended_settle_remaining(Object amount) {
+    return 'Remaining: $amount';
+  }
+
+  @override
+  String lended_settle_impact(Object account, Object before, Object after) {
+    return '$account: $before → $after';
+  }
+
+  @override
+  String get lended_settle_impactNone =>
+      'No account is linked, so no balance will change.';
+
+  @override
+  String get lended_settle_status => 'The record will be marked as settled.';
+
+  @override
+  String get lended_settle_full => 'Settle in full';
+
+  @override
+  String get lended_settle_partial => 'Partial payment';
 
   @override
   String get lended_person_noDueDate => 'Sin fecha de vencimiento';
@@ -1930,6 +1984,50 @@ class AppLocalizationsEs extends AppLocalizations {
   String get main_more => 'Más';
 
   @override
+  String get nav_debts => 'Debts';
+
+  @override
+  String get nav_customizeTabs => 'Customize tabs';
+
+  @override
+  String get nav_customizeTabsSubtitle =>
+      'Reorder tabs and pin the modules you use most.';
+
+  @override
+  String get nav_tabShown => 'Shown';
+
+  @override
+  String get nav_tabHidden => 'Hidden';
+
+  @override
+  String get nav_resetTabs => 'Reset to default';
+
+  @override
+  String get home_customizeSections => 'Customize home';
+
+  @override
+  String get home_customizeSectionsSubtitle =>
+      'Reorder dashboard sections or hide the ones you do not use.';
+
+  @override
+  String get homeSection_quickActions => 'Quick actions';
+
+  @override
+  String get homeSection_cashFlow => 'Monthly cash flow';
+
+  @override
+  String get homeSection_safeToSpend => 'Safe to spend';
+
+  @override
+  String get homeSection_cards => 'Cards';
+
+  @override
+  String get homeSection_presets => 'Quick log presets';
+
+  @override
+  String get homeSection_recentTx => 'Recent transactions';
+
+  @override
   String get onboarding_chooseLanguage => 'Elija idioma';
 
   @override
@@ -2083,6 +2181,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loans_interestRateOptional => 'Tasa de interés (Opcional)';
+
+  @override
+  String get loans_interestModePercent => 'Percentage';
+
+  @override
+  String get loans_interestModeFixed => 'Fixed amount';
+
+  @override
+  String get loans_interestFixedOptional => 'Total interest amount (optional)';
+
+  @override
+  String get loans_interestTiming => 'Interest timing';
+
+  @override
+  String get loans_interestTimingAmortized => 'Split across months';
+
+  @override
+  String get loans_interestTimingUpfront => 'Upfront (first payment)';
+
+  @override
+  String get loans_interestTimingDeferred => 'Deferred (last payment)';
+
+  @override
+  String get loans_firstPayment => 'First payment';
+
+  @override
+  String get loans_lastPayment => 'Last payment';
 
   @override
   String get loans_account => 'Cuenta vinculada';
@@ -4277,7 +4402,104 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get gam3ya_periods => 'Contributions';
+
+  @override
+  String get gam3ya_periodPaidBaseline => 'Paid (before tracking)';
+
+  @override
+  String gam3ya_periodPaidOn(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get gam3ya_markPaid => 'Mark paid';
+
+  @override
+  String get gam3ya_unpay => 'Remove payment';
+
+  @override
+  String get gam3ya_unpayConfirm =>
+      'Remove this payment? The linked transaction will be deleted and the account balance restored.';
+
+  @override
+  String get gam3ya_chooseAccount => 'Pay from account';
+
+  @override
+  String get gam3ya_members => 'Members';
+
+  @override
+  String get gam3ya_adminFeeShort => 'Admin fee';
+
+  @override
+  String get gam3ya_adminFee => 'Admin fee (total, optional)';
+
+  @override
+  String get gam3ya_frequency => 'Contribution frequency';
+
+  @override
+  String get gam3ya_freqMonthly => 'Monthly';
+
+  @override
+  String get gam3ya_freqBiweekly => 'Every 2 weeks';
+
+  @override
+  String get gam3ya_freqWeekly => 'Weekly';
+
+  @override
+  String get gam3ya_autoPay => 'Auto-pay from linked account';
+
+  @override
+  String get gam3ya_reminder => 'Payment reminder';
+
+  @override
+  String get gam3ya_linkedAccount => 'Linked account';
+
+  @override
+  String get gam3ya_noAccount => 'No account linked';
+
+  @override
   String get card_instalments => 'Instalment plans';
+
+  @override
+  String get card_instalmentsAddCard => 'Add credit card';
+
+  @override
+  String get card_instalmentEveryN => 'Every (months)';
+
+  @override
+  String get card_instalmentInterestPct => 'Interest / admin fee (optional)';
+
+  @override
+  String get card_instalmentDownPayment => 'Down payment (optional)';
+
+  @override
+  String card_instalmentDownPaymentDesc(String name) {
+    return '$name (down payment)';
+  }
+
+  @override
+  String card_instalmentTotalCost(String amount) {
+    return 'Total cost $amount';
+  }
+
+  @override
+  String get cardDetail_linkedAccount => 'Linked account';
+
+  @override
+  String get cardDetail_expiry => 'Expiry';
+
+  @override
+  String get cardDetail_statementDate => 'Statement date';
+
+  @override
+  String get cardDetail_dueDate => 'Due date';
+
+  @override
+  String get cardDetail_recentTransactions => 'Recent transactions';
+
+  @override
+  String get cardDetail_noTransactions => 'No transactions on this card yet.';
 
   @override
   String get card_instalmentsNone => 'No instalment plans on this card yet.';
@@ -4349,5 +4571,48 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String lended_paidOf(Object paid, Object total) {
     return 'Paid $paid of $total';
+  }
+
+  @override
+  String get add_transaction_hideKeypad => 'Hide keypad';
+
+  @override
+  String get add_transaction_transferFeeOptional => 'Transfer fee (optional)';
+
+  @override
+  String get add_transaction_feeChargedTo => 'Fee charged to';
+
+  @override
+  String get add_transaction_feeOtherAccount => 'Other account';
+
+  @override
+  String get cat_sys_transfer_fee => 'Transfer fee';
+
+  @override
+  String get add_transaction_repeatThis => 'Repeat this payment';
+
+  @override
+  String add_transaction_repeatCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments in total',
+      one: '1 payment in total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transactions_changeDate => 'Change date';
+
+  @override
+  String transactions_dateChangedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Moved $count items to the new date',
+      one: 'Moved 1 item to the new date',
+    );
+    return '$_temp0';
   }
 }

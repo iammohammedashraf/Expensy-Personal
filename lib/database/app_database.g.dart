@@ -171,6 +171,30 @@ class $AccountsTable extends Accounts
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _walletPhoneMeta =
+      const VerificationMeta('walletPhone');
+  @override
+  late final GeneratedColumn<String> walletPhone = GeneratedColumn<String>(
+      'wallet_phone', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _savingsTargetMeta =
+      const VerificationMeta('savingsTarget');
+  @override
+  late final GeneratedColumn<double> savingsTarget = GeneratedColumn<double>(
+      'savings_target', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _savingsYieldMeta =
+      const VerificationMeta('savingsYield');
+  @override
+  late final GeneratedColumn<double> savingsYield = GeneratedColumn<double>(
+      'savings_yield', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _savingsLockUntilMeta =
+      const VerificationMeta('savingsLockUntil');
+  @override
+  late final GeneratedColumn<String> savingsLockUntil = GeneratedColumn<String>(
+      'savings_lock_until', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -197,7 +221,11 @@ class $AccountsTable extends Accounts
         linkedAccountId,
         orderIndex,
         excludeFromBankTotal,
-        dontLinkToCard
+        dontLinkToCard,
+        walletPhone,
+        savingsTarget,
+        savingsYield,
+        savingsLockUntil
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -353,6 +381,30 @@ class $AccountsTable extends Accounts
           dontLinkToCard.isAcceptableOrUnknown(
               data['dont_link_to_card']!, _dontLinkToCardMeta));
     }
+    if (data.containsKey('wallet_phone')) {
+      context.handle(
+          _walletPhoneMeta,
+          walletPhone.isAcceptableOrUnknown(
+              data['wallet_phone']!, _walletPhoneMeta));
+    }
+    if (data.containsKey('savings_target')) {
+      context.handle(
+          _savingsTargetMeta,
+          savingsTarget.isAcceptableOrUnknown(
+              data['savings_target']!, _savingsTargetMeta));
+    }
+    if (data.containsKey('savings_yield')) {
+      context.handle(
+          _savingsYieldMeta,
+          savingsYield.isAcceptableOrUnknown(
+              data['savings_yield']!, _savingsYieldMeta));
+    }
+    if (data.containsKey('savings_lock_until')) {
+      context.handle(
+          _savingsLockUntilMeta,
+          savingsLockUntil.isAcceptableOrUnknown(
+              data['savings_lock_until']!, _savingsLockUntilMeta));
+    }
     return context;
   }
 
@@ -413,6 +465,14 @@ class $AccountsTable extends Accounts
           DriftSqlType.int, data['${effectivePrefix}exclude_from_bank_total'])!,
       dontLinkToCard: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}dont_link_to_card'])!,
+      walletPhone: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}wallet_phone']),
+      savingsTarget: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}savings_target']),
+      savingsYield: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}savings_yield']),
+      savingsLockUntil: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}savings_lock_until']),
     );
   }
 
@@ -448,6 +508,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   final int? orderIndex;
   final int excludeFromBankTotal;
   final int dontLinkToCard;
+  final String? walletPhone;
+  final double? savingsTarget;
+  final double? savingsYield;
+  final String? savingsLockUntil;
   const AccountEntry(
       {required this.id,
       required this.name,
@@ -473,7 +537,11 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       this.linkedAccountId,
       this.orderIndex,
       required this.excludeFromBankTotal,
-      required this.dontLinkToCard});
+      required this.dontLinkToCard,
+      this.walletPhone,
+      this.savingsTarget,
+      this.savingsYield,
+      this.savingsLockUntil});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -531,6 +599,18 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     }
     map['exclude_from_bank_total'] = Variable<int>(excludeFromBankTotal);
     map['dont_link_to_card'] = Variable<int>(dontLinkToCard);
+    if (!nullToAbsent || walletPhone != null) {
+      map['wallet_phone'] = Variable<String>(walletPhone);
+    }
+    if (!nullToAbsent || savingsTarget != null) {
+      map['savings_target'] = Variable<double>(savingsTarget);
+    }
+    if (!nullToAbsent || savingsYield != null) {
+      map['savings_yield'] = Variable<double>(savingsYield);
+    }
+    if (!nullToAbsent || savingsLockUntil != null) {
+      map['savings_lock_until'] = Variable<String>(savingsLockUntil);
+    }
     return map;
   }
 
@@ -589,6 +669,18 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           : Value(orderIndex),
       excludeFromBankTotal: Value(excludeFromBankTotal),
       dontLinkToCard: Value(dontLinkToCard),
+      walletPhone: walletPhone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(walletPhone),
+      savingsTarget: savingsTarget == null && nullToAbsent
+          ? const Value.absent()
+          : Value(savingsTarget),
+      savingsYield: savingsYield == null && nullToAbsent
+          ? const Value.absent()
+          : Value(savingsYield),
+      savingsLockUntil: savingsLockUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(savingsLockUntil),
     );
   }
 
@@ -626,6 +718,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       excludeFromBankTotal:
           serializer.fromJson<int>(json['excludeFromBankTotal']),
       dontLinkToCard: serializer.fromJson<int>(json['dontLinkToCard']),
+      walletPhone: serializer.fromJson<String?>(json['walletPhone']),
+      savingsTarget: serializer.fromJson<double?>(json['savingsTarget']),
+      savingsYield: serializer.fromJson<double?>(json['savingsYield']),
+      savingsLockUntil: serializer.fromJson<String?>(json['savingsLockUntil']),
     );
   }
   @override
@@ -658,6 +754,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       'orderIndex': serializer.toJson<int?>(orderIndex),
       'excludeFromBankTotal': serializer.toJson<int>(excludeFromBankTotal),
       'dontLinkToCard': serializer.toJson<int>(dontLinkToCard),
+      'walletPhone': serializer.toJson<String?>(walletPhone),
+      'savingsTarget': serializer.toJson<double?>(savingsTarget),
+      'savingsYield': serializer.toJson<double?>(savingsYield),
+      'savingsLockUntil': serializer.toJson<String?>(savingsLockUntil),
     };
   }
 
@@ -686,7 +786,11 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           Value<String?> linkedAccountId = const Value.absent(),
           Value<int?> orderIndex = const Value.absent(),
           int? excludeFromBankTotal,
-          int? dontLinkToCard}) =>
+          int? dontLinkToCard,
+          Value<String?> walletPhone = const Value.absent(),
+          Value<double?> savingsTarget = const Value.absent(),
+          Value<double?> savingsYield = const Value.absent(),
+          Value<String?> savingsLockUntil = const Value.absent()}) =>
       AccountEntry(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -728,6 +832,14 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
         orderIndex: orderIndex.present ? orderIndex.value : this.orderIndex,
         excludeFromBankTotal: excludeFromBankTotal ?? this.excludeFromBankTotal,
         dontLinkToCard: dontLinkToCard ?? this.dontLinkToCard,
+        walletPhone: walletPhone.present ? walletPhone.value : this.walletPhone,
+        savingsTarget:
+            savingsTarget.present ? savingsTarget.value : this.savingsTarget,
+        savingsYield:
+            savingsYield.present ? savingsYield.value : this.savingsYield,
+        savingsLockUntil: savingsLockUntil.present
+            ? savingsLockUntil.value
+            : this.savingsLockUntil,
       );
   AccountEntry copyWithCompanion(AccountsCompanion data) {
     return AccountEntry(
@@ -784,6 +896,17 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       dontLinkToCard: data.dontLinkToCard.present
           ? data.dontLinkToCard.value
           : this.dontLinkToCard,
+      walletPhone:
+          data.walletPhone.present ? data.walletPhone.value : this.walletPhone,
+      savingsTarget: data.savingsTarget.present
+          ? data.savingsTarget.value
+          : this.savingsTarget,
+      savingsYield: data.savingsYield.present
+          ? data.savingsYield.value
+          : this.savingsYield,
+      savingsLockUntil: data.savingsLockUntil.present
+          ? data.savingsLockUntil.value
+          : this.savingsLockUntil,
     );
   }
 
@@ -814,7 +937,11 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           ..write('linkedAccountId: $linkedAccountId, ')
           ..write('orderIndex: $orderIndex, ')
           ..write('excludeFromBankTotal: $excludeFromBankTotal, ')
-          ..write('dontLinkToCard: $dontLinkToCard')
+          ..write('dontLinkToCard: $dontLinkToCard, ')
+          ..write('walletPhone: $walletPhone, ')
+          ..write('savingsTarget: $savingsTarget, ')
+          ..write('savingsYield: $savingsYield, ')
+          ..write('savingsLockUntil: $savingsLockUntil')
           ..write(')'))
         .toString();
   }
@@ -845,7 +972,11 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
         linkedAccountId,
         orderIndex,
         excludeFromBankTotal,
-        dontLinkToCard
+        dontLinkToCard,
+        walletPhone,
+        savingsTarget,
+        savingsYield,
+        savingsLockUntil
       ]);
   @override
   bool operator ==(Object other) =>
@@ -875,7 +1006,11 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           other.linkedAccountId == this.linkedAccountId &&
           other.orderIndex == this.orderIndex &&
           other.excludeFromBankTotal == this.excludeFromBankTotal &&
-          other.dontLinkToCard == this.dontLinkToCard);
+          other.dontLinkToCard == this.dontLinkToCard &&
+          other.walletPhone == this.walletPhone &&
+          other.savingsTarget == this.savingsTarget &&
+          other.savingsYield == this.savingsYield &&
+          other.savingsLockUntil == this.savingsLockUntil);
 }
 
 class AccountsCompanion extends UpdateCompanion<AccountEntry> {
@@ -904,6 +1039,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   final Value<int?> orderIndex;
   final Value<int> excludeFromBankTotal;
   final Value<int> dontLinkToCard;
+  final Value<String?> walletPhone;
+  final Value<double?> savingsTarget;
+  final Value<double?> savingsYield;
+  final Value<String?> savingsLockUntil;
   final Value<int> rowid;
   const AccountsCompanion({
     this.id = const Value.absent(),
@@ -931,6 +1070,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     this.orderIndex = const Value.absent(),
     this.excludeFromBankTotal = const Value.absent(),
     this.dontLinkToCard = const Value.absent(),
+    this.walletPhone = const Value.absent(),
+    this.savingsTarget = const Value.absent(),
+    this.savingsYield = const Value.absent(),
+    this.savingsLockUntil = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AccountsCompanion.insert({
@@ -959,6 +1102,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     this.orderIndex = const Value.absent(),
     this.excludeFromBankTotal = const Value.absent(),
     this.dontLinkToCard = const Value.absent(),
+    this.walletPhone = const Value.absent(),
+    this.savingsTarget = const Value.absent(),
+    this.savingsYield = const Value.absent(),
+    this.savingsLockUntil = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -992,6 +1139,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     Expression<int>? orderIndex,
     Expression<int>? excludeFromBankTotal,
     Expression<int>? dontLinkToCard,
+    Expression<String>? walletPhone,
+    Expression<double>? savingsTarget,
+    Expression<double>? savingsYield,
+    Expression<String>? savingsLockUntil,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1024,6 +1175,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       if (excludeFromBankTotal != null)
         'exclude_from_bank_total': excludeFromBankTotal,
       if (dontLinkToCard != null) 'dont_link_to_card': dontLinkToCard,
+      if (walletPhone != null) 'wallet_phone': walletPhone,
+      if (savingsTarget != null) 'savings_target': savingsTarget,
+      if (savingsYield != null) 'savings_yield': savingsYield,
+      if (savingsLockUntil != null) 'savings_lock_until': savingsLockUntil,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1054,6 +1209,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       Value<int?>? orderIndex,
       Value<int>? excludeFromBankTotal,
       Value<int>? dontLinkToCard,
+      Value<String?>? walletPhone,
+      Value<double?>? savingsTarget,
+      Value<double?>? savingsYield,
+      Value<String?>? savingsLockUntil,
       Value<int>? rowid}) {
     return AccountsCompanion(
       id: id ?? this.id,
@@ -1083,6 +1242,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       orderIndex: orderIndex ?? this.orderIndex,
       excludeFromBankTotal: excludeFromBankTotal ?? this.excludeFromBankTotal,
       dontLinkToCard: dontLinkToCard ?? this.dontLinkToCard,
+      walletPhone: walletPhone ?? this.walletPhone,
+      savingsTarget: savingsTarget ?? this.savingsTarget,
+      savingsYield: savingsYield ?? this.savingsYield,
+      savingsLockUntil: savingsLockUntil ?? this.savingsLockUntil,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1168,6 +1331,18 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     if (dontLinkToCard.present) {
       map['dont_link_to_card'] = Variable<int>(dontLinkToCard.value);
     }
+    if (walletPhone.present) {
+      map['wallet_phone'] = Variable<String>(walletPhone.value);
+    }
+    if (savingsTarget.present) {
+      map['savings_target'] = Variable<double>(savingsTarget.value);
+    }
+    if (savingsYield.present) {
+      map['savings_yield'] = Variable<double>(savingsYield.value);
+    }
+    if (savingsLockUntil.present) {
+      map['savings_lock_until'] = Variable<String>(savingsLockUntil.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1202,6 +1377,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
           ..write('orderIndex: $orderIndex, ')
           ..write('excludeFromBankTotal: $excludeFromBankTotal, ')
           ..write('dontLinkToCard: $dontLinkToCard, ')
+          ..write('walletPhone: $walletPhone, ')
+          ..write('savingsTarget: $savingsTarget, ')
+          ..write('savingsYield: $savingsYield, ')
+          ..write('savingsLockUntil: $savingsLockUntil, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1676,6 +1855,12 @@ class $TransactionsTable extends Transactions
   late final GeneratedColumn<String> certificateId = GeneratedColumn<String>(
       'certificate_id', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _feeGroupIdMeta =
+      const VerificationMeta('feeGroupId');
+  @override
+  late final GeneratedColumn<String> feeGroupId = GeneratedColumn<String>(
+      'fee_group_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -1689,7 +1874,8 @@ class $TransactionsTable extends Transactions
         currency,
         transferGroupId,
         paidViaAccountId,
-        certificateId
+        certificateId,
+        feeGroupId
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1772,6 +1958,12 @@ class $TransactionsTable extends Transactions
           certificateId.isAcceptableOrUnknown(
               data['certificate_id']!, _certificateIdMeta));
     }
+    if (data.containsKey('fee_group_id')) {
+      context.handle(
+          _feeGroupIdMeta,
+          feeGroupId.isAcceptableOrUnknown(
+              data['fee_group_id']!, _feeGroupIdMeta));
+    }
     return context;
   }
 
@@ -1805,6 +1997,8 @@ class $TransactionsTable extends Transactions
           DriftSqlType.string, data['${effectivePrefix}paid_via_account_id']),
       certificateId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}certificate_id']),
+      feeGroupId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}fee_group_id']),
     );
   }
 
@@ -1828,6 +2022,7 @@ class TransactionEntry extends DataClass
   final String? transferGroupId;
   final String? paidViaAccountId;
   final String? certificateId;
+  final String? feeGroupId;
   const TransactionEntry(
       {required this.id,
       required this.type,
@@ -1840,7 +2035,8 @@ class TransactionEntry extends DataClass
       required this.currency,
       this.transferGroupId,
       this.paidViaAccountId,
-      this.certificateId});
+      this.certificateId,
+      this.feeGroupId});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1861,6 +2057,9 @@ class TransactionEntry extends DataClass
     }
     if (!nullToAbsent || certificateId != null) {
       map['certificate_id'] = Variable<String>(certificateId);
+    }
+    if (!nullToAbsent || feeGroupId != null) {
+      map['fee_group_id'] = Variable<String>(feeGroupId);
     }
     return map;
   }
@@ -1885,6 +2084,9 @@ class TransactionEntry extends DataClass
       certificateId: certificateId == null && nullToAbsent
           ? const Value.absent()
           : Value(certificateId),
+      feeGroupId: feeGroupId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(feeGroupId),
     );
   }
 
@@ -1904,6 +2106,7 @@ class TransactionEntry extends DataClass
       transferGroupId: serializer.fromJson<String?>(json['transferGroupId']),
       paidViaAccountId: serializer.fromJson<String?>(json['paidViaAccountId']),
       certificateId: serializer.fromJson<String?>(json['certificateId']),
+      feeGroupId: serializer.fromJson<String?>(json['feeGroupId']),
     );
   }
   @override
@@ -1922,6 +2125,7 @@ class TransactionEntry extends DataClass
       'transferGroupId': serializer.toJson<String?>(transferGroupId),
       'paidViaAccountId': serializer.toJson<String?>(paidViaAccountId),
       'certificateId': serializer.toJson<String?>(certificateId),
+      'feeGroupId': serializer.toJson<String?>(feeGroupId),
     };
   }
 
@@ -1937,7 +2141,8 @@ class TransactionEntry extends DataClass
           String? currency,
           Value<String?> transferGroupId = const Value.absent(),
           Value<String?> paidViaAccountId = const Value.absent(),
-          Value<String?> certificateId = const Value.absent()}) =>
+          Value<String?> certificateId = const Value.absent(),
+          Value<String?> feeGroupId = const Value.absent()}) =>
       TransactionEntry(
         id: id ?? this.id,
         type: type ?? this.type,
@@ -1956,6 +2161,7 @@ class TransactionEntry extends DataClass
             : this.paidViaAccountId,
         certificateId:
             certificateId.present ? certificateId.value : this.certificateId,
+        feeGroupId: feeGroupId.present ? feeGroupId.value : this.feeGroupId,
       );
   TransactionEntry copyWithCompanion(TransactionsCompanion data) {
     return TransactionEntry(
@@ -1979,6 +2185,8 @@ class TransactionEntry extends DataClass
       certificateId: data.certificateId.present
           ? data.certificateId.value
           : this.certificateId,
+      feeGroupId:
+          data.feeGroupId.present ? data.feeGroupId.value : this.feeGroupId,
     );
   }
 
@@ -1996,7 +2204,8 @@ class TransactionEntry extends DataClass
           ..write('currency: $currency, ')
           ..write('transferGroupId: $transferGroupId, ')
           ..write('paidViaAccountId: $paidViaAccountId, ')
-          ..write('certificateId: $certificateId')
+          ..write('certificateId: $certificateId, ')
+          ..write('feeGroupId: $feeGroupId')
           ..write(')'))
         .toString();
   }
@@ -2014,7 +2223,8 @@ class TransactionEntry extends DataClass
       currency,
       transferGroupId,
       paidViaAccountId,
-      certificateId);
+      certificateId,
+      feeGroupId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2030,7 +2240,8 @@ class TransactionEntry extends DataClass
           other.currency == this.currency &&
           other.transferGroupId == this.transferGroupId &&
           other.paidViaAccountId == this.paidViaAccountId &&
-          other.certificateId == this.certificateId);
+          other.certificateId == this.certificateId &&
+          other.feeGroupId == this.feeGroupId);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
@@ -2046,6 +2257,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
   final Value<String?> transferGroupId;
   final Value<String?> paidViaAccountId;
   final Value<String?> certificateId;
+  final Value<String?> feeGroupId;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -2060,6 +2272,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     this.transferGroupId = const Value.absent(),
     this.paidViaAccountId = const Value.absent(),
     this.certificateId = const Value.absent(),
+    this.feeGroupId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -2075,6 +2288,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     this.transferGroupId = const Value.absent(),
     this.paidViaAccountId = const Value.absent(),
     this.certificateId = const Value.absent(),
+    this.feeGroupId = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         type = Value(type),
@@ -2096,6 +2310,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     Expression<String>? transferGroupId,
     Expression<String>? paidViaAccountId,
     Expression<String>? certificateId,
+    Expression<String>? feeGroupId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2111,6 +2326,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
       if (transferGroupId != null) 'transfer_group_id': transferGroupId,
       if (paidViaAccountId != null) 'paid_via_account_id': paidViaAccountId,
       if (certificateId != null) 'certificate_id': certificateId,
+      if (feeGroupId != null) 'fee_group_id': feeGroupId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2128,6 +2344,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
       Value<String?>? transferGroupId,
       Value<String?>? paidViaAccountId,
       Value<String?>? certificateId,
+      Value<String?>? feeGroupId,
       Value<int>? rowid}) {
     return TransactionsCompanion(
       id: id ?? this.id,
@@ -2142,6 +2359,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
       transferGroupId: transferGroupId ?? this.transferGroupId,
       paidViaAccountId: paidViaAccountId ?? this.paidViaAccountId,
       certificateId: certificateId ?? this.certificateId,
+      feeGroupId: feeGroupId ?? this.feeGroupId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2185,6 +2403,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     if (certificateId.present) {
       map['certificate_id'] = Variable<String>(certificateId.value);
     }
+    if (feeGroupId.present) {
+      map['fee_group_id'] = Variable<String>(feeGroupId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2206,6 +2427,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
           ..write('transferGroupId: $transferGroupId, ')
           ..write('paidViaAccountId: $paidViaAccountId, ')
           ..write('certificateId: $certificateId, ')
+          ..write('feeGroupId: $feeGroupId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7405,6 +7627,28 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, LoanEntry> {
   late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
       'created_at', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _interestModeMeta =
+      const VerificationMeta('interestMode');
+  @override
+  late final GeneratedColumn<String> interestMode = GeneratedColumn<String>(
+      'interest_mode', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('percent'));
+  static const VerificationMeta _interestFixedMeta =
+      const VerificationMeta('interestFixed');
+  @override
+  late final GeneratedColumn<double> interestFixed = GeneratedColumn<double>(
+      'interest_fixed', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _interestTimingMeta =
+      const VerificationMeta('interestTiming');
+  @override
+  late final GeneratedColumn<String> interestTiming = GeneratedColumn<String>(
+      'interest_timing', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('amortized'));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -7421,7 +7665,10 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, LoanEntry> {
         reminderTime,
         isSettled,
         notes,
-        createdAt
+        createdAt,
+        interestMode,
+        interestFixed,
+        interestTiming
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7514,6 +7761,24 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, LoanEntry> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('interest_mode')) {
+      context.handle(
+          _interestModeMeta,
+          interestMode.isAcceptableOrUnknown(
+              data['interest_mode']!, _interestModeMeta));
+    }
+    if (data.containsKey('interest_fixed')) {
+      context.handle(
+          _interestFixedMeta,
+          interestFixed.isAcceptableOrUnknown(
+              data['interest_fixed']!, _interestFixedMeta));
+    }
+    if (data.containsKey('interest_timing')) {
+      context.handle(
+          _interestTimingMeta,
+          interestTiming.isAcceptableOrUnknown(
+              data['interest_timing']!, _interestTimingMeta));
+    }
     return context;
   }
 
@@ -7553,6 +7818,12 @@ class $LoansTable extends Loans with TableInfo<$LoansTable, LoanEntry> {
           .read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+      interestMode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}interest_mode'])!,
+      interestFixed: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}interest_fixed']),
+      interestTiming: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}interest_timing'])!,
     );
   }
 
@@ -7578,6 +7849,9 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
   final int isSettled;
   final String notes;
   final String createdAt;
+  final String interestMode;
+  final double? interestFixed;
+  final String interestTiming;
   const LoanEntry(
       {required this.id,
       required this.name,
@@ -7593,7 +7867,10 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
       required this.reminderTime,
       required this.isSettled,
       required this.notes,
-      required this.createdAt});
+      required this.createdAt,
+      required this.interestMode,
+      this.interestFixed,
+      required this.interestTiming});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -7618,6 +7895,11 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
     map['is_settled'] = Variable<int>(isSettled);
     map['notes'] = Variable<String>(notes);
     map['created_at'] = Variable<String>(createdAt);
+    map['interest_mode'] = Variable<String>(interestMode);
+    if (!nullToAbsent || interestFixed != null) {
+      map['interest_fixed'] = Variable<double>(interestFixed);
+    }
+    map['interest_timing'] = Variable<String>(interestTiming);
     return map;
   }
 
@@ -7644,6 +7926,11 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
       isSettled: Value(isSettled),
       notes: Value(notes),
       createdAt: Value(createdAt),
+      interestMode: Value(interestMode),
+      interestFixed: interestFixed == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interestFixed),
+      interestTiming: Value(interestTiming),
     );
   }
 
@@ -7667,6 +7954,9 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
       isSettled: serializer.fromJson<int>(json['isSettled']),
       notes: serializer.fromJson<String>(json['notes']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
+      interestMode: serializer.fromJson<String>(json['interestMode']),
+      interestFixed: serializer.fromJson<double?>(json['interestFixed']),
+      interestTiming: serializer.fromJson<String>(json['interestTiming']),
     );
   }
   @override
@@ -7688,6 +7978,9 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
       'isSettled': serializer.toJson<int>(isSettled),
       'notes': serializer.toJson<String>(notes),
       'createdAt': serializer.toJson<String>(createdAt),
+      'interestMode': serializer.toJson<String>(interestMode),
+      'interestFixed': serializer.toJson<double?>(interestFixed),
+      'interestTiming': serializer.toJson<String>(interestTiming),
     };
   }
 
@@ -7706,7 +7999,10 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
           String? reminderTime,
           int? isSettled,
           String? notes,
-          String? createdAt}) =>
+          String? createdAt,
+          String? interestMode,
+          Value<double?> interestFixed = const Value.absent(),
+          String? interestTiming}) =>
       LoanEntry(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -7726,6 +8022,10 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
         isSettled: isSettled ?? this.isSettled,
         notes: notes ?? this.notes,
         createdAt: createdAt ?? this.createdAt,
+        interestMode: interestMode ?? this.interestMode,
+        interestFixed:
+            interestFixed.present ? interestFixed.value : this.interestFixed,
+        interestTiming: interestTiming ?? this.interestTiming,
       );
   LoanEntry copyWithCompanion(LoansCompanion data) {
     return LoanEntry(
@@ -7753,6 +8053,15 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
       isSettled: data.isSettled.present ? data.isSettled.value : this.isSettled,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      interestMode: data.interestMode.present
+          ? data.interestMode.value
+          : this.interestMode,
+      interestFixed: data.interestFixed.present
+          ? data.interestFixed.value
+          : this.interestFixed,
+      interestTiming: data.interestTiming.present
+          ? data.interestTiming.value
+          : this.interestTiming,
     );
   }
 
@@ -7773,7 +8082,10 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
           ..write('reminderTime: $reminderTime, ')
           ..write('isSettled: $isSettled, ')
           ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('interestMode: $interestMode, ')
+          ..write('interestFixed: $interestFixed, ')
+          ..write('interestTiming: $interestTiming')
           ..write(')'))
         .toString();
   }
@@ -7794,7 +8106,10 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
       reminderTime,
       isSettled,
       notes,
-      createdAt);
+      createdAt,
+      interestMode,
+      interestFixed,
+      interestTiming);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7813,7 +8128,10 @@ class LoanEntry extends DataClass implements Insertable<LoanEntry> {
           other.reminderTime == this.reminderTime &&
           other.isSettled == this.isSettled &&
           other.notes == this.notes &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.interestMode == this.interestMode &&
+          other.interestFixed == this.interestFixed &&
+          other.interestTiming == this.interestTiming);
 }
 
 class LoansCompanion extends UpdateCompanion<LoanEntry> {
@@ -7832,6 +8150,9 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
   final Value<int> isSettled;
   final Value<String> notes;
   final Value<String> createdAt;
+  final Value<String> interestMode;
+  final Value<double?> interestFixed;
+  final Value<String> interestTiming;
   final Value<int> rowid;
   const LoansCompanion({
     this.id = const Value.absent(),
@@ -7849,6 +8170,9 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
     this.isSettled = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.interestMode = const Value.absent(),
+    this.interestFixed = const Value.absent(),
+    this.interestTiming = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LoansCompanion.insert({
@@ -7867,6 +8191,9 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
     this.isSettled = const Value.absent(),
     this.notes = const Value.absent(),
     required String createdAt,
+    this.interestMode = const Value.absent(),
+    this.interestFixed = const Value.absent(),
+    this.interestTiming = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -7890,6 +8217,9 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
     Expression<int>? isSettled,
     Expression<String>? notes,
     Expression<String>? createdAt,
+    Expression<String>? interestMode,
+    Expression<double>? interestFixed,
+    Expression<String>? interestTiming,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7908,6 +8238,9 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
       if (isSettled != null) 'is_settled': isSettled,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
+      if (interestMode != null) 'interest_mode': interestMode,
+      if (interestFixed != null) 'interest_fixed': interestFixed,
+      if (interestTiming != null) 'interest_timing': interestTiming,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7928,6 +8261,9 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
       Value<int>? isSettled,
       Value<String>? notes,
       Value<String>? createdAt,
+      Value<String>? interestMode,
+      Value<double?>? interestFixed,
+      Value<String>? interestTiming,
       Value<int>? rowid}) {
     return LoansCompanion(
       id: id ?? this.id,
@@ -7945,6 +8281,9 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
       isSettled: isSettled ?? this.isSettled,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
+      interestMode: interestMode ?? this.interestMode,
+      interestFixed: interestFixed ?? this.interestFixed,
+      interestTiming: interestTiming ?? this.interestTiming,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7997,6 +8336,15 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
+    if (interestMode.present) {
+      map['interest_mode'] = Variable<String>(interestMode.value);
+    }
+    if (interestFixed.present) {
+      map['interest_fixed'] = Variable<double>(interestFixed.value);
+    }
+    if (interestTiming.present) {
+      map['interest_timing'] = Variable<String>(interestTiming.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -8021,6 +8369,9 @@ class LoansCompanion extends UpdateCompanion<LoanEntry> {
           ..write('isSettled: $isSettled, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
+          ..write('interestMode: $interestMode, ')
+          ..write('interestFixed: $interestFixed, ')
+          ..write('interestTiming: $interestTiming, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10396,6 +10747,60 @@ class $Gam3yasTable extends Gam3yas with TableInfo<$Gam3yasTable, Gam3yaEntry> {
   late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
       'created_at', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _memberCountMeta =
+      const VerificationMeta('memberCount');
+  @override
+  late final GeneratedColumn<int> memberCount = GeneratedColumn<int>(
+      'member_count', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _adminFeeMeta =
+      const VerificationMeta('adminFee');
+  @override
+  late final GeneratedColumn<double> adminFee = GeneratedColumn<double>(
+      'admin_fee', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _frequencyMeta =
+      const VerificationMeta('frequency');
+  @override
+  late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
+      'frequency', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('monthly'));
+  static const VerificationMeta _reminderEnabledMeta =
+      const VerificationMeta('reminderEnabled');
+  @override
+  late final GeneratedColumn<int> reminderEnabled = GeneratedColumn<int>(
+      'reminder_enabled', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
+  static const VerificationMeta _reminderDayMeta =
+      const VerificationMeta('reminderDay');
+  @override
+  late final GeneratedColumn<int> reminderDay = GeneratedColumn<int>(
+      'reminder_day', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _reminderTimeMeta =
+      const VerificationMeta('reminderTime');
+  @override
+  late final GeneratedColumn<String> reminderTime = GeneratedColumn<String>(
+      'reminder_time', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('09:00'));
+  static const VerificationMeta _autoPayMeta =
+      const VerificationMeta('autoPay');
+  @override
+  late final GeneratedColumn<int> autoPay = GeneratedColumn<int>(
+      'auto_pay', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -10409,7 +10814,14 @@ class $Gam3yasTable extends Gam3yas with TableInfo<$Gam3yasTable, Gam3yaEntry> {
         currency,
         payoutReceived,
         notes,
-        createdAt
+        createdAt,
+        memberCount,
+        adminFee,
+        frequency,
+        reminderEnabled,
+        reminderDay,
+        reminderTime,
+        autoPay
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10488,6 +10900,42 @@ class $Gam3yasTable extends Gam3yas with TableInfo<$Gam3yasTable, Gam3yaEntry> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('member_count')) {
+      context.handle(
+          _memberCountMeta,
+          memberCount.isAcceptableOrUnknown(
+              data['member_count']!, _memberCountMeta));
+    }
+    if (data.containsKey('admin_fee')) {
+      context.handle(_adminFeeMeta,
+          adminFee.isAcceptableOrUnknown(data['admin_fee']!, _adminFeeMeta));
+    }
+    if (data.containsKey('frequency')) {
+      context.handle(_frequencyMeta,
+          frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta));
+    }
+    if (data.containsKey('reminder_enabled')) {
+      context.handle(
+          _reminderEnabledMeta,
+          reminderEnabled.isAcceptableOrUnknown(
+              data['reminder_enabled']!, _reminderEnabledMeta));
+    }
+    if (data.containsKey('reminder_day')) {
+      context.handle(
+          _reminderDayMeta,
+          reminderDay.isAcceptableOrUnknown(
+              data['reminder_day']!, _reminderDayMeta));
+    }
+    if (data.containsKey('reminder_time')) {
+      context.handle(
+          _reminderTimeMeta,
+          reminderTime.isAcceptableOrUnknown(
+              data['reminder_time']!, _reminderTimeMeta));
+    }
+    if (data.containsKey('auto_pay')) {
+      context.handle(_autoPayMeta,
+          autoPay.isAcceptableOrUnknown(data['auto_pay']!, _autoPayMeta));
+    }
     return context;
   }
 
@@ -10521,6 +10969,20 @@ class $Gam3yasTable extends Gam3yas with TableInfo<$Gam3yasTable, Gam3yaEntry> {
           .read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+      memberCount: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}member_count'])!,
+      adminFee: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}admin_fee']),
+      frequency: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}frequency'])!,
+      reminderEnabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}reminder_enabled'])!,
+      reminderDay: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}reminder_day'])!,
+      reminderTime: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}reminder_time'])!,
+      autoPay: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}auto_pay'])!,
     );
   }
 
@@ -10543,6 +11005,13 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
   final int payoutReceived;
   final String notes;
   final String createdAt;
+  final int memberCount;
+  final double? adminFee;
+  final String frequency;
+  final int reminderEnabled;
+  final int reminderDay;
+  final String reminderTime;
+  final int autoPay;
   const Gam3yaEntry(
       {required this.id,
       required this.name,
@@ -10555,7 +11024,14 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       required this.currency,
       required this.payoutReceived,
       required this.notes,
-      required this.createdAt});
+      required this.createdAt,
+      required this.memberCount,
+      this.adminFee,
+      required this.frequency,
+      required this.reminderEnabled,
+      required this.reminderDay,
+      required this.reminderTime,
+      required this.autoPay});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -10573,6 +11049,15 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
     map['payout_received'] = Variable<int>(payoutReceived);
     map['notes'] = Variable<String>(notes);
     map['created_at'] = Variable<String>(createdAt);
+    map['member_count'] = Variable<int>(memberCount);
+    if (!nullToAbsent || adminFee != null) {
+      map['admin_fee'] = Variable<double>(adminFee);
+    }
+    map['frequency'] = Variable<String>(frequency);
+    map['reminder_enabled'] = Variable<int>(reminderEnabled);
+    map['reminder_day'] = Variable<int>(reminderDay);
+    map['reminder_time'] = Variable<String>(reminderTime);
+    map['auto_pay'] = Variable<int>(autoPay);
     return map;
   }
 
@@ -10592,6 +11077,15 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       payoutReceived: Value(payoutReceived),
       notes: Value(notes),
       createdAt: Value(createdAt),
+      memberCount: Value(memberCount),
+      adminFee: adminFee == null && nullToAbsent
+          ? const Value.absent()
+          : Value(adminFee),
+      frequency: Value(frequency),
+      reminderEnabled: Value(reminderEnabled),
+      reminderDay: Value(reminderDay),
+      reminderTime: Value(reminderTime),
+      autoPay: Value(autoPay),
     );
   }
 
@@ -10611,6 +11105,13 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       payoutReceived: serializer.fromJson<int>(json['payoutReceived']),
       notes: serializer.fromJson<String>(json['notes']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
+      memberCount: serializer.fromJson<int>(json['memberCount']),
+      adminFee: serializer.fromJson<double?>(json['adminFee']),
+      frequency: serializer.fromJson<String>(json['frequency']),
+      reminderEnabled: serializer.fromJson<int>(json['reminderEnabled']),
+      reminderDay: serializer.fromJson<int>(json['reminderDay']),
+      reminderTime: serializer.fromJson<String>(json['reminderTime']),
+      autoPay: serializer.fromJson<int>(json['autoPay']),
     );
   }
   @override
@@ -10629,6 +11130,13 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       'payoutReceived': serializer.toJson<int>(payoutReceived),
       'notes': serializer.toJson<String>(notes),
       'createdAt': serializer.toJson<String>(createdAt),
+      'memberCount': serializer.toJson<int>(memberCount),
+      'adminFee': serializer.toJson<double?>(adminFee),
+      'frequency': serializer.toJson<String>(frequency),
+      'reminderEnabled': serializer.toJson<int>(reminderEnabled),
+      'reminderDay': serializer.toJson<int>(reminderDay),
+      'reminderTime': serializer.toJson<String>(reminderTime),
+      'autoPay': serializer.toJson<int>(autoPay),
     };
   }
 
@@ -10644,7 +11152,14 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
           String? currency,
           int? payoutReceived,
           String? notes,
-          String? createdAt}) =>
+          String? createdAt,
+          int? memberCount,
+          Value<double?> adminFee = const Value.absent(),
+          String? frequency,
+          int? reminderEnabled,
+          int? reminderDay,
+          String? reminderTime,
+          int? autoPay}) =>
       Gam3yaEntry(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -10658,6 +11173,13 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
         payoutReceived: payoutReceived ?? this.payoutReceived,
         notes: notes ?? this.notes,
         createdAt: createdAt ?? this.createdAt,
+        memberCount: memberCount ?? this.memberCount,
+        adminFee: adminFee.present ? adminFee.value : this.adminFee,
+        frequency: frequency ?? this.frequency,
+        reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+        reminderDay: reminderDay ?? this.reminderDay,
+        reminderTime: reminderTime ?? this.reminderTime,
+        autoPay: autoPay ?? this.autoPay,
       );
   Gam3yaEntry copyWithCompanion(Gam3yasCompanion data) {
     return Gam3yaEntry(
@@ -10680,6 +11202,19 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
           : this.payoutReceived,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      memberCount:
+          data.memberCount.present ? data.memberCount.value : this.memberCount,
+      adminFee: data.adminFee.present ? data.adminFee.value : this.adminFee,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      reminderEnabled: data.reminderEnabled.present
+          ? data.reminderEnabled.value
+          : this.reminderEnabled,
+      reminderDay:
+          data.reminderDay.present ? data.reminderDay.value : this.reminderDay,
+      reminderTime: data.reminderTime.present
+          ? data.reminderTime.value
+          : this.reminderTime,
+      autoPay: data.autoPay.present ? data.autoPay.value : this.autoPay,
     );
   }
 
@@ -10697,7 +11232,14 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
           ..write('currency: $currency, ')
           ..write('payoutReceived: $payoutReceived, ')
           ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('memberCount: $memberCount, ')
+          ..write('adminFee: $adminFee, ')
+          ..write('frequency: $frequency, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('reminderDay: $reminderDay, ')
+          ..write('reminderTime: $reminderTime, ')
+          ..write('autoPay: $autoPay')
           ..write(')'))
         .toString();
   }
@@ -10715,7 +11257,14 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       currency,
       payoutReceived,
       notes,
-      createdAt);
+      createdAt,
+      memberCount,
+      adminFee,
+      frequency,
+      reminderEnabled,
+      reminderDay,
+      reminderTime,
+      autoPay);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10731,7 +11280,14 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
           other.currency == this.currency &&
           other.payoutReceived == this.payoutReceived &&
           other.notes == this.notes &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.memberCount == this.memberCount &&
+          other.adminFee == this.adminFee &&
+          other.frequency == this.frequency &&
+          other.reminderEnabled == this.reminderEnabled &&
+          other.reminderDay == this.reminderDay &&
+          other.reminderTime == this.reminderTime &&
+          other.autoPay == this.autoPay);
 }
 
 class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
@@ -10747,6 +11303,13 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
   final Value<int> payoutReceived;
   final Value<String> notes;
   final Value<String> createdAt;
+  final Value<int> memberCount;
+  final Value<double?> adminFee;
+  final Value<String> frequency;
+  final Value<int> reminderEnabled;
+  final Value<int> reminderDay;
+  final Value<String> reminderTime;
+  final Value<int> autoPay;
   final Value<int> rowid;
   const Gam3yasCompanion({
     this.id = const Value.absent(),
@@ -10761,6 +11324,13 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
     this.payoutReceived = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.memberCount = const Value.absent(),
+    this.adminFee = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.reminderDay = const Value.absent(),
+    this.reminderTime = const Value.absent(),
+    this.autoPay = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   Gam3yasCompanion.insert({
@@ -10776,6 +11346,13 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
     this.payoutReceived = const Value.absent(),
     this.notes = const Value.absent(),
     required String createdAt,
+    this.memberCount = const Value.absent(),
+    this.adminFee = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.reminderEnabled = const Value.absent(),
+    this.reminderDay = const Value.absent(),
+    this.reminderTime = const Value.absent(),
+    this.autoPay = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -10796,6 +11373,13 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
     Expression<int>? payoutReceived,
     Expression<String>? notes,
     Expression<String>? createdAt,
+    Expression<int>? memberCount,
+    Expression<double>? adminFee,
+    Expression<String>? frequency,
+    Expression<int>? reminderEnabled,
+    Expression<int>? reminderDay,
+    Expression<String>? reminderTime,
+    Expression<int>? autoPay,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -10811,6 +11395,13 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
       if (payoutReceived != null) 'payout_received': payoutReceived,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
+      if (memberCount != null) 'member_count': memberCount,
+      if (adminFee != null) 'admin_fee': adminFee,
+      if (frequency != null) 'frequency': frequency,
+      if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
+      if (reminderDay != null) 'reminder_day': reminderDay,
+      if (reminderTime != null) 'reminder_time': reminderTime,
+      if (autoPay != null) 'auto_pay': autoPay,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -10828,6 +11419,13 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
       Value<int>? payoutReceived,
       Value<String>? notes,
       Value<String>? createdAt,
+      Value<int>? memberCount,
+      Value<double?>? adminFee,
+      Value<String>? frequency,
+      Value<int>? reminderEnabled,
+      Value<int>? reminderDay,
+      Value<String>? reminderTime,
+      Value<int>? autoPay,
       Value<int>? rowid}) {
     return Gam3yasCompanion(
       id: id ?? this.id,
@@ -10842,6 +11440,13 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
       payoutReceived: payoutReceived ?? this.payoutReceived,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
+      memberCount: memberCount ?? this.memberCount,
+      adminFee: adminFee ?? this.adminFee,
+      frequency: frequency ?? this.frequency,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderDay: reminderDay ?? this.reminderDay,
+      reminderTime: reminderTime ?? this.reminderTime,
+      autoPay: autoPay ?? this.autoPay,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -10885,6 +11490,27 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
+    if (memberCount.present) {
+      map['member_count'] = Variable<int>(memberCount.value);
+    }
+    if (adminFee.present) {
+      map['admin_fee'] = Variable<double>(adminFee.value);
+    }
+    if (frequency.present) {
+      map['frequency'] = Variable<String>(frequency.value);
+    }
+    if (reminderEnabled.present) {
+      map['reminder_enabled'] = Variable<int>(reminderEnabled.value);
+    }
+    if (reminderDay.present) {
+      map['reminder_day'] = Variable<int>(reminderDay.value);
+    }
+    if (reminderTime.present) {
+      map['reminder_time'] = Variable<String>(reminderTime.value);
+    }
+    if (autoPay.present) {
+      map['auto_pay'] = Variable<int>(autoPay.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -10904,6 +11530,523 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
           ..write('accountId: $accountId, ')
           ..write('currency: $currency, ')
           ..write('payoutReceived: $payoutReceived, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('memberCount: $memberCount, ')
+          ..write('adminFee: $adminFee, ')
+          ..write('frequency: $frequency, ')
+          ..write('reminderEnabled: $reminderEnabled, ')
+          ..write('reminderDay: $reminderDay, ')
+          ..write('reminderTime: $reminderTime, ')
+          ..write('autoPay: $autoPay, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $Gam3yaPaymentsTable extends Gam3yaPayments
+    with TableInfo<$Gam3yaPaymentsTable, Gam3yaPayment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $Gam3yaPaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _gam3yaIdMeta =
+      const VerificationMeta('gam3yaId');
+  @override
+  late final GeneratedColumn<String> gam3yaId = GeneratedColumn<String>(
+      'gam3ya_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _monthIndexMeta =
+      const VerificationMeta('monthIndex');
+  @override
+  late final GeneratedColumn<int> monthIndex = GeneratedColumn<int>(
+      'month_index', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _transactionIdMeta =
+      const VerificationMeta('transactionId');
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+      'transaction_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+      'date', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+      'amount', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _currencyMeta =
+      const VerificationMeta('currency');
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+      'currency', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('EGP'));
+  static const VerificationMeta _accountIdMeta =
+      const VerificationMeta('accountId');
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+      'account_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        gam3yaId,
+        monthIndex,
+        transactionId,
+        date,
+        amount,
+        currency,
+        accountId,
+        notes,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'gam3ya_payments';
+  @override
+  VerificationContext validateIntegrity(Insertable<Gam3yaPayment> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('gam3ya_id')) {
+      context.handle(_gam3yaIdMeta,
+          gam3yaId.isAcceptableOrUnknown(data['gam3ya_id']!, _gam3yaIdMeta));
+    } else if (isInserting) {
+      context.missing(_gam3yaIdMeta);
+    }
+    if (data.containsKey('month_index')) {
+      context.handle(
+          _monthIndexMeta,
+          monthIndex.isAcceptableOrUnknown(
+              data['month_index']!, _monthIndexMeta));
+    } else if (isInserting) {
+      context.missing(_monthIndexMeta);
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+          _transactionIdMeta,
+          transactionId.isAcceptableOrUnknown(
+              data['transaction_id']!, _transactionIdMeta));
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+          _dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(_amountMeta,
+          amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(_currencyMeta,
+          currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta));
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(_accountIdMeta,
+          accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta));
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Gam3yaPayment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Gam3yaPayment(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      gam3yaId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}gam3ya_id'])!,
+      monthIndex: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}month_index'])!,
+      transactionId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}transaction_id']),
+      date: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}date'])!,
+      amount: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}amount'])!,
+      currency: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}currency'])!,
+      accountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}account_id']),
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $Gam3yaPaymentsTable createAlias(String alias) {
+    return $Gam3yaPaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class Gam3yaPayment extends DataClass implements Insertable<Gam3yaPayment> {
+  final String id;
+  final String gam3yaId;
+  final int monthIndex;
+  final String? transactionId;
+  final String date;
+  final double amount;
+  final String currency;
+  final String? accountId;
+  final String notes;
+  final String createdAt;
+  const Gam3yaPayment(
+      {required this.id,
+      required this.gam3yaId,
+      required this.monthIndex,
+      this.transactionId,
+      required this.date,
+      required this.amount,
+      required this.currency,
+      this.accountId,
+      required this.notes,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['gam3ya_id'] = Variable<String>(gam3yaId);
+    map['month_index'] = Variable<int>(monthIndex);
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<String>(transactionId);
+    }
+    map['date'] = Variable<String>(date);
+    map['amount'] = Variable<double>(amount);
+    map['currency'] = Variable<String>(currency);
+    if (!nullToAbsent || accountId != null) {
+      map['account_id'] = Variable<String>(accountId);
+    }
+    map['notes'] = Variable<String>(notes);
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  Gam3yaPaymentsCompanion toCompanion(bool nullToAbsent) {
+    return Gam3yaPaymentsCompanion(
+      id: Value(id),
+      gam3yaId: Value(gam3yaId),
+      monthIndex: Value(monthIndex),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
+      date: Value(date),
+      amount: Value(amount),
+      currency: Value(currency),
+      accountId: accountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountId),
+      notes: Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory Gam3yaPayment.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Gam3yaPayment(
+      id: serializer.fromJson<String>(json['id']),
+      gam3yaId: serializer.fromJson<String>(json['gam3yaId']),
+      monthIndex: serializer.fromJson<int>(json['monthIndex']),
+      transactionId: serializer.fromJson<String?>(json['transactionId']),
+      date: serializer.fromJson<String>(json['date']),
+      amount: serializer.fromJson<double>(json['amount']),
+      currency: serializer.fromJson<String>(json['currency']),
+      accountId: serializer.fromJson<String?>(json['accountId']),
+      notes: serializer.fromJson<String>(json['notes']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'gam3yaId': serializer.toJson<String>(gam3yaId),
+      'monthIndex': serializer.toJson<int>(monthIndex),
+      'transactionId': serializer.toJson<String?>(transactionId),
+      'date': serializer.toJson<String>(date),
+      'amount': serializer.toJson<double>(amount),
+      'currency': serializer.toJson<String>(currency),
+      'accountId': serializer.toJson<String?>(accountId),
+      'notes': serializer.toJson<String>(notes),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  Gam3yaPayment copyWith(
+          {String? id,
+          String? gam3yaId,
+          int? monthIndex,
+          Value<String?> transactionId = const Value.absent(),
+          String? date,
+          double? amount,
+          String? currency,
+          Value<String?> accountId = const Value.absent(),
+          String? notes,
+          String? createdAt}) =>
+      Gam3yaPayment(
+        id: id ?? this.id,
+        gam3yaId: gam3yaId ?? this.gam3yaId,
+        monthIndex: monthIndex ?? this.monthIndex,
+        transactionId:
+            transactionId.present ? transactionId.value : this.transactionId,
+        date: date ?? this.date,
+        amount: amount ?? this.amount,
+        currency: currency ?? this.currency,
+        accountId: accountId.present ? accountId.value : this.accountId,
+        notes: notes ?? this.notes,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  Gam3yaPayment copyWithCompanion(Gam3yaPaymentsCompanion data) {
+    return Gam3yaPayment(
+      id: data.id.present ? data.id.value : this.id,
+      gam3yaId: data.gam3yaId.present ? data.gam3yaId.value : this.gam3yaId,
+      monthIndex:
+          data.monthIndex.present ? data.monthIndex.value : this.monthIndex,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      date: data.date.present ? data.date.value : this.date,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Gam3yaPayment(')
+          ..write('id: $id, ')
+          ..write('gam3yaId: $gam3yaId, ')
+          ..write('monthIndex: $monthIndex, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('date: $date, ')
+          ..write('amount: $amount, ')
+          ..write('currency: $currency, ')
+          ..write('accountId: $accountId, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, gam3yaId, monthIndex, transactionId, date,
+      amount, currency, accountId, notes, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Gam3yaPayment &&
+          other.id == this.id &&
+          other.gam3yaId == this.gam3yaId &&
+          other.monthIndex == this.monthIndex &&
+          other.transactionId == this.transactionId &&
+          other.date == this.date &&
+          other.amount == this.amount &&
+          other.currency == this.currency &&
+          other.accountId == this.accountId &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class Gam3yaPaymentsCompanion extends UpdateCompanion<Gam3yaPayment> {
+  final Value<String> id;
+  final Value<String> gam3yaId;
+  final Value<int> monthIndex;
+  final Value<String?> transactionId;
+  final Value<String> date;
+  final Value<double> amount;
+  final Value<String> currency;
+  final Value<String?> accountId;
+  final Value<String> notes;
+  final Value<String> createdAt;
+  final Value<int> rowid;
+  const Gam3yaPaymentsCompanion({
+    this.id = const Value.absent(),
+    this.gam3yaId = const Value.absent(),
+    this.monthIndex = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  Gam3yaPaymentsCompanion.insert({
+    required String id,
+    required String gam3yaId,
+    required int monthIndex,
+    this.transactionId = const Value.absent(),
+    required String date,
+    required double amount,
+    this.currency = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.notes = const Value.absent(),
+    required String createdAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        gam3yaId = Value(gam3yaId),
+        monthIndex = Value(monthIndex),
+        date = Value(date),
+        amount = Value(amount),
+        createdAt = Value(createdAt);
+  static Insertable<Gam3yaPayment> custom({
+    Expression<String>? id,
+    Expression<String>? gam3yaId,
+    Expression<int>? monthIndex,
+    Expression<String>? transactionId,
+    Expression<String>? date,
+    Expression<double>? amount,
+    Expression<String>? currency,
+    Expression<String>? accountId,
+    Expression<String>? notes,
+    Expression<String>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (gam3yaId != null) 'gam3ya_id': gam3yaId,
+      if (monthIndex != null) 'month_index': monthIndex,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (date != null) 'date': date,
+      if (amount != null) 'amount': amount,
+      if (currency != null) 'currency': currency,
+      if (accountId != null) 'account_id': accountId,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  Gam3yaPaymentsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? gam3yaId,
+      Value<int>? monthIndex,
+      Value<String?>? transactionId,
+      Value<String>? date,
+      Value<double>? amount,
+      Value<String>? currency,
+      Value<String?>? accountId,
+      Value<String>? notes,
+      Value<String>? createdAt,
+      Value<int>? rowid}) {
+    return Gam3yaPaymentsCompanion(
+      id: id ?? this.id,
+      gam3yaId: gam3yaId ?? this.gam3yaId,
+      monthIndex: monthIndex ?? this.monthIndex,
+      transactionId: transactionId ?? this.transactionId,
+      date: date ?? this.date,
+      amount: amount ?? this.amount,
+      currency: currency ?? this.currency,
+      accountId: accountId ?? this.accountId,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (gam3yaId.present) {
+      map['gam3ya_id'] = Variable<String>(gam3yaId.value);
+    }
+    if (monthIndex.present) {
+      map['month_index'] = Variable<int>(monthIndex.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Gam3yaPaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('gam3yaId: $gam3yaId, ')
+          ..write('monthIndex: $monthIndex, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('date: $date, ')
+          ..write('amount: $amount, ')
+          ..write('currency: $currency, ')
+          ..write('accountId: $accountId, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
@@ -11285,6 +12428,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $TransactionSplitsTable(this);
   late final $CertificatesTable certificates = $CertificatesTable(this);
   late final $Gam3yasTable gam3yas = $Gam3yasTable(this);
+  late final $Gam3yaPaymentsTable gam3yaPayments = $Gam3yaPaymentsTable(this);
   late final $LendedPaymentsTable lendedPayments = $LendedPaymentsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -11311,6 +12455,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         transactionSplits,
         certificates,
         gam3yas,
+        gam3yaPayments,
         lendedPayments
       ];
 }
@@ -11341,6 +12486,10 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<int?> orderIndex,
   Value<int> excludeFromBankTotal,
   Value<int> dontLinkToCard,
+  Value<String?> walletPhone,
+  Value<double?> savingsTarget,
+  Value<double?> savingsYield,
+  Value<String?> savingsLockUntil,
   Value<int> rowid,
 });
 typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
@@ -11369,6 +12518,10 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<int?> orderIndex,
   Value<int> excludeFromBankTotal,
   Value<int> dontLinkToCard,
+  Value<String?> walletPhone,
+  Value<double?> savingsTarget,
+  Value<double?> savingsYield,
+  Value<String?> savingsLockUntil,
   Value<int> rowid,
 });
 
@@ -11465,6 +12618,19 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<int> get dontLinkToCard => $composableBuilder(
       column: $table.dontLinkToCard,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get walletPhone => $composableBuilder(
+      column: $table.walletPhone, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get savingsTarget => $composableBuilder(
+      column: $table.savingsTarget, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get savingsYield => $composableBuilder(
+      column: $table.savingsYield, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get savingsLockUntil => $composableBuilder(
+      column: $table.savingsLockUntil,
       builder: (column) => ColumnFilters(column));
 }
 
@@ -11563,6 +12729,21 @@ class $$AccountsTableOrderingComposer
   ColumnOrderings<int> get dontLinkToCard => $composableBuilder(
       column: $table.dontLinkToCard,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get walletPhone => $composableBuilder(
+      column: $table.walletPhone, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get savingsTarget => $composableBuilder(
+      column: $table.savingsTarget,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get savingsYield => $composableBuilder(
+      column: $table.savingsYield,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get savingsLockUntil => $composableBuilder(
+      column: $table.savingsLockUntil,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$AccountsTableAnnotationComposer
@@ -11648,6 +12829,18 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<int> get dontLinkToCard => $composableBuilder(
       column: $table.dontLinkToCard, builder: (column) => column);
+
+  GeneratedColumn<String> get walletPhone => $composableBuilder(
+      column: $table.walletPhone, builder: (column) => column);
+
+  GeneratedColumn<double> get savingsTarget => $composableBuilder(
+      column: $table.savingsTarget, builder: (column) => column);
+
+  GeneratedColumn<double> get savingsYield => $composableBuilder(
+      column: $table.savingsYield, builder: (column) => column);
+
+  GeneratedColumn<String> get savingsLockUntil => $composableBuilder(
+      column: $table.savingsLockUntil, builder: (column) => column);
 }
 
 class $$AccountsTableTableManager extends RootTableManager<
@@ -11698,6 +12891,10 @@ class $$AccountsTableTableManager extends RootTableManager<
             Value<int?> orderIndex = const Value.absent(),
             Value<int> excludeFromBankTotal = const Value.absent(),
             Value<int> dontLinkToCard = const Value.absent(),
+            Value<String?> walletPhone = const Value.absent(),
+            Value<double?> savingsTarget = const Value.absent(),
+            Value<double?> savingsYield = const Value.absent(),
+            Value<String?> savingsLockUntil = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AccountsCompanion(
@@ -11726,6 +12923,10 @@ class $$AccountsTableTableManager extends RootTableManager<
             orderIndex: orderIndex,
             excludeFromBankTotal: excludeFromBankTotal,
             dontLinkToCard: dontLinkToCard,
+            walletPhone: walletPhone,
+            savingsTarget: savingsTarget,
+            savingsYield: savingsYield,
+            savingsLockUntil: savingsLockUntil,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -11754,6 +12955,10 @@ class $$AccountsTableTableManager extends RootTableManager<
             Value<int?> orderIndex = const Value.absent(),
             Value<int> excludeFromBankTotal = const Value.absent(),
             Value<int> dontLinkToCard = const Value.absent(),
+            Value<String?> walletPhone = const Value.absent(),
+            Value<double?> savingsTarget = const Value.absent(),
+            Value<double?> savingsYield = const Value.absent(),
+            Value<String?> savingsLockUntil = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AccountsCompanion.insert(
@@ -11782,6 +12987,10 @@ class $$AccountsTableTableManager extends RootTableManager<
             orderIndex: orderIndex,
             excludeFromBankTotal: excludeFromBankTotal,
             dontLinkToCard: dontLinkToCard,
+            walletPhone: walletPhone,
+            savingsTarget: savingsTarget,
+            savingsYield: savingsYield,
+            savingsLockUntil: savingsLockUntil,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -12027,6 +13236,7 @@ typedef $$TransactionsTableCreateCompanionBuilder = TransactionsCompanion
   Value<String?> transferGroupId,
   Value<String?> paidViaAccountId,
   Value<String?> certificateId,
+  Value<String?> feeGroupId,
   Value<int> rowid,
 });
 typedef $$TransactionsTableUpdateCompanionBuilder = TransactionsCompanion
@@ -12043,6 +13253,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder = TransactionsCompanion
   Value<String?> transferGroupId,
   Value<String?> paidViaAccountId,
   Value<String?> certificateId,
+  Value<String?> feeGroupId,
   Value<int> rowid,
 });
 
@@ -12092,6 +13303,9 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get certificateId => $composableBuilder(
       column: $table.certificateId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get feeGroupId => $composableBuilder(
+      column: $table.feeGroupId, builder: (column) => ColumnFilters(column));
 }
 
 class $$TransactionsTableOrderingComposer
@@ -12141,6 +13355,9 @@ class $$TransactionsTableOrderingComposer
   ColumnOrderings<String> get certificateId => $composableBuilder(
       column: $table.certificateId,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get feeGroupId => $composableBuilder(
+      column: $table.feeGroupId, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TransactionsTableAnnotationComposer
@@ -12187,6 +13404,9 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get certificateId => $composableBuilder(
       column: $table.certificateId, builder: (column) => column);
+
+  GeneratedColumn<String> get feeGroupId => $composableBuilder(
+      column: $table.feeGroupId, builder: (column) => column);
 }
 
 class $$TransactionsTableTableManager extends RootTableManager<
@@ -12227,6 +13447,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             Value<String?> transferGroupId = const Value.absent(),
             Value<String?> paidViaAccountId = const Value.absent(),
             Value<String?> certificateId = const Value.absent(),
+            Value<String?> feeGroupId = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TransactionsCompanion(
@@ -12242,6 +13463,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             transferGroupId: transferGroupId,
             paidViaAccountId: paidViaAccountId,
             certificateId: certificateId,
+            feeGroupId: feeGroupId,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -12257,6 +13479,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             Value<String?> transferGroupId = const Value.absent(),
             Value<String?> paidViaAccountId = const Value.absent(),
             Value<String?> certificateId = const Value.absent(),
+            Value<String?> feeGroupId = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TransactionsCompanion.insert(
@@ -12272,6 +13495,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             transferGroupId: transferGroupId,
             paidViaAccountId: paidViaAccountId,
             certificateId: certificateId,
+            feeGroupId: feeGroupId,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -14898,6 +16122,9 @@ typedef $$LoansTableCreateCompanionBuilder = LoansCompanion Function({
   Value<int> isSettled,
   Value<String> notes,
   required String createdAt,
+  Value<String> interestMode,
+  Value<double?> interestFixed,
+  Value<String> interestTiming,
   Value<int> rowid,
 });
 typedef $$LoansTableUpdateCompanionBuilder = LoansCompanion Function({
@@ -14916,6 +16143,9 @@ typedef $$LoansTableUpdateCompanionBuilder = LoansCompanion Function({
   Value<int> isSettled,
   Value<String> notes,
   Value<String> createdAt,
+  Value<String> interestMode,
+  Value<double?> interestFixed,
+  Value<String> interestTiming,
   Value<int> rowid,
 });
 
@@ -14973,6 +16203,16 @@ class $$LoansTableFilterComposer extends Composer<_$AppDatabase, $LoansTable> {
 
   ColumnFilters<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get interestMode => $composableBuilder(
+      column: $table.interestMode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get interestFixed => $composableBuilder(
+      column: $table.interestFixed, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get interestTiming => $composableBuilder(
+      column: $table.interestTiming,
+      builder: (column) => ColumnFilters(column));
 }
 
 class $$LoansTableOrderingComposer
@@ -15032,6 +16272,18 @@ class $$LoansTableOrderingComposer
 
   ColumnOrderings<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get interestMode => $composableBuilder(
+      column: $table.interestMode,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get interestFixed => $composableBuilder(
+      column: $table.interestFixed,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get interestTiming => $composableBuilder(
+      column: $table.interestTiming,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$LoansTableAnnotationComposer
@@ -15087,6 +16339,15 @@ class $$LoansTableAnnotationComposer
 
   GeneratedColumn<String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get interestMode => $composableBuilder(
+      column: $table.interestMode, builder: (column) => column);
+
+  GeneratedColumn<double> get interestFixed => $composableBuilder(
+      column: $table.interestFixed, builder: (column) => column);
+
+  GeneratedColumn<String> get interestTiming => $composableBuilder(
+      column: $table.interestTiming, builder: (column) => column);
 }
 
 class $$LoansTableTableManager extends RootTableManager<
@@ -15127,6 +16388,9 @@ class $$LoansTableTableManager extends RootTableManager<
             Value<int> isSettled = const Value.absent(),
             Value<String> notes = const Value.absent(),
             Value<String> createdAt = const Value.absent(),
+            Value<String> interestMode = const Value.absent(),
+            Value<double?> interestFixed = const Value.absent(),
+            Value<String> interestTiming = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LoansCompanion(
@@ -15145,6 +16409,9 @@ class $$LoansTableTableManager extends RootTableManager<
             isSettled: isSettled,
             notes: notes,
             createdAt: createdAt,
+            interestMode: interestMode,
+            interestFixed: interestFixed,
+            interestTiming: interestTiming,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -15163,6 +16430,9 @@ class $$LoansTableTableManager extends RootTableManager<
             Value<int> isSettled = const Value.absent(),
             Value<String> notes = const Value.absent(),
             required String createdAt,
+            Value<String> interestMode = const Value.absent(),
+            Value<double?> interestFixed = const Value.absent(),
+            Value<String> interestTiming = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LoansCompanion.insert(
@@ -15181,6 +16451,9 @@ class $$LoansTableTableManager extends RootTableManager<
             isSettled: isSettled,
             notes: notes,
             createdAt: createdAt,
+            interestMode: interestMode,
+            interestFixed: interestFixed,
+            interestTiming: interestTiming,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -16329,6 +17602,13 @@ typedef $$Gam3yasTableCreateCompanionBuilder = Gam3yasCompanion Function({
   Value<int> payoutReceived,
   Value<String> notes,
   required String createdAt,
+  Value<int> memberCount,
+  Value<double?> adminFee,
+  Value<String> frequency,
+  Value<int> reminderEnabled,
+  Value<int> reminderDay,
+  Value<String> reminderTime,
+  Value<int> autoPay,
   Value<int> rowid,
 });
 typedef $$Gam3yasTableUpdateCompanionBuilder = Gam3yasCompanion Function({
@@ -16344,6 +17624,13 @@ typedef $$Gam3yasTableUpdateCompanionBuilder = Gam3yasCompanion Function({
   Value<int> payoutReceived,
   Value<String> notes,
   Value<String> createdAt,
+  Value<int> memberCount,
+  Value<double?> adminFee,
+  Value<String> frequency,
+  Value<int> reminderEnabled,
+  Value<int> reminderDay,
+  Value<String> reminderTime,
+  Value<int> autoPay,
   Value<int> rowid,
 });
 
@@ -16393,6 +17680,28 @@ class $$Gam3yasTableFilterComposer
 
   ColumnFilters<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get memberCount => $composableBuilder(
+      column: $table.memberCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get adminFee => $composableBuilder(
+      column: $table.adminFee, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get frequency => $composableBuilder(
+      column: $table.frequency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get reminderEnabled => $composableBuilder(
+      column: $table.reminderEnabled,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get reminderDay => $composableBuilder(
+      column: $table.reminderDay, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get reminderTime => $composableBuilder(
+      column: $table.reminderTime, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get autoPay => $composableBuilder(
+      column: $table.autoPay, builder: (column) => ColumnFilters(column));
 }
 
 class $$Gam3yasTableOrderingComposer
@@ -16442,6 +17751,29 @@ class $$Gam3yasTableOrderingComposer
 
   ColumnOrderings<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get memberCount => $composableBuilder(
+      column: $table.memberCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get adminFee => $composableBuilder(
+      column: $table.adminFee, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get frequency => $composableBuilder(
+      column: $table.frequency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get reminderEnabled => $composableBuilder(
+      column: $table.reminderEnabled,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get reminderDay => $composableBuilder(
+      column: $table.reminderDay, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get reminderTime => $composableBuilder(
+      column: $table.reminderTime,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get autoPay => $composableBuilder(
+      column: $table.autoPay, builder: (column) => ColumnOrderings(column));
 }
 
 class $$Gam3yasTableAnnotationComposer
@@ -16488,6 +17820,27 @@ class $$Gam3yasTableAnnotationComposer
 
   GeneratedColumn<String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get memberCount => $composableBuilder(
+      column: $table.memberCount, builder: (column) => column);
+
+  GeneratedColumn<double> get adminFee =>
+      $composableBuilder(column: $table.adminFee, builder: (column) => column);
+
+  GeneratedColumn<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
+
+  GeneratedColumn<int> get reminderEnabled => $composableBuilder(
+      column: $table.reminderEnabled, builder: (column) => column);
+
+  GeneratedColumn<int> get reminderDay => $composableBuilder(
+      column: $table.reminderDay, builder: (column) => column);
+
+  GeneratedColumn<String> get reminderTime => $composableBuilder(
+      column: $table.reminderTime, builder: (column) => column);
+
+  GeneratedColumn<int> get autoPay =>
+      $composableBuilder(column: $table.autoPay, builder: (column) => column);
 }
 
 class $$Gam3yasTableTableManager extends RootTableManager<
@@ -16525,6 +17878,13 @@ class $$Gam3yasTableTableManager extends RootTableManager<
             Value<int> payoutReceived = const Value.absent(),
             Value<String> notes = const Value.absent(),
             Value<String> createdAt = const Value.absent(),
+            Value<int> memberCount = const Value.absent(),
+            Value<double?> adminFee = const Value.absent(),
+            Value<String> frequency = const Value.absent(),
+            Value<int> reminderEnabled = const Value.absent(),
+            Value<int> reminderDay = const Value.absent(),
+            Value<String> reminderTime = const Value.absent(),
+            Value<int> autoPay = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               Gam3yasCompanion(
@@ -16540,6 +17900,13 @@ class $$Gam3yasTableTableManager extends RootTableManager<
             payoutReceived: payoutReceived,
             notes: notes,
             createdAt: createdAt,
+            memberCount: memberCount,
+            adminFee: adminFee,
+            frequency: frequency,
+            reminderEnabled: reminderEnabled,
+            reminderDay: reminderDay,
+            reminderTime: reminderTime,
+            autoPay: autoPay,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -16555,6 +17922,13 @@ class $$Gam3yasTableTableManager extends RootTableManager<
             Value<int> payoutReceived = const Value.absent(),
             Value<String> notes = const Value.absent(),
             required String createdAt,
+            Value<int> memberCount = const Value.absent(),
+            Value<double?> adminFee = const Value.absent(),
+            Value<String> frequency = const Value.absent(),
+            Value<int> reminderEnabled = const Value.absent(),
+            Value<int> reminderDay = const Value.absent(),
+            Value<String> reminderTime = const Value.absent(),
+            Value<int> autoPay = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               Gam3yasCompanion.insert(
@@ -16570,6 +17944,13 @@ class $$Gam3yasTableTableManager extends RootTableManager<
             payoutReceived: payoutReceived,
             notes: notes,
             createdAt: createdAt,
+            memberCount: memberCount,
+            adminFee: adminFee,
+            frequency: frequency,
+            reminderEnabled: reminderEnabled,
+            reminderDay: reminderDay,
+            reminderTime: reminderTime,
+            autoPay: autoPay,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -16594,6 +17975,260 @@ typedef $$Gam3yasTableProcessedTableManager = ProcessedTableManager<
     $$Gam3yasTableUpdateCompanionBuilder,
     (Gam3yaEntry, BaseReferences<_$AppDatabase, $Gam3yasTable, Gam3yaEntry>),
     Gam3yaEntry,
+    PrefetchHooks Function()>;
+typedef $$Gam3yaPaymentsTableCreateCompanionBuilder = Gam3yaPaymentsCompanion
+    Function({
+  required String id,
+  required String gam3yaId,
+  required int monthIndex,
+  Value<String?> transactionId,
+  required String date,
+  required double amount,
+  Value<String> currency,
+  Value<String?> accountId,
+  Value<String> notes,
+  required String createdAt,
+  Value<int> rowid,
+});
+typedef $$Gam3yaPaymentsTableUpdateCompanionBuilder = Gam3yaPaymentsCompanion
+    Function({
+  Value<String> id,
+  Value<String> gam3yaId,
+  Value<int> monthIndex,
+  Value<String?> transactionId,
+  Value<String> date,
+  Value<double> amount,
+  Value<String> currency,
+  Value<String?> accountId,
+  Value<String> notes,
+  Value<String> createdAt,
+  Value<int> rowid,
+});
+
+class $$Gam3yaPaymentsTableFilterComposer
+    extends Composer<_$AppDatabase, $Gam3yaPaymentsTable> {
+  $$Gam3yaPaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get gam3yaId => $composableBuilder(
+      column: $table.gam3yaId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get monthIndex => $composableBuilder(
+      column: $table.monthIndex, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get transactionId => $composableBuilder(
+      column: $table.transactionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get date => $composableBuilder(
+      column: $table.date, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get currency => $composableBuilder(
+      column: $table.currency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+      column: $table.accountId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$Gam3yaPaymentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $Gam3yaPaymentsTable> {
+  $$Gam3yaPaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get gam3yaId => $composableBuilder(
+      column: $table.gam3yaId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get monthIndex => $composableBuilder(
+      column: $table.monthIndex, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get transactionId => $composableBuilder(
+      column: $table.transactionId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get date => $composableBuilder(
+      column: $table.date, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+      column: $table.currency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+      column: $table.accountId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$Gam3yaPaymentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $Gam3yaPaymentsTable> {
+  $$Gam3yaPaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get gam3yaId =>
+      $composableBuilder(column: $table.gam3yaId, builder: (column) => column);
+
+  GeneratedColumn<int> get monthIndex => $composableBuilder(
+      column: $table.monthIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get transactionId => $composableBuilder(
+      column: $table.transactionId, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$Gam3yaPaymentsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $Gam3yaPaymentsTable,
+    Gam3yaPayment,
+    $$Gam3yaPaymentsTableFilterComposer,
+    $$Gam3yaPaymentsTableOrderingComposer,
+    $$Gam3yaPaymentsTableAnnotationComposer,
+    $$Gam3yaPaymentsTableCreateCompanionBuilder,
+    $$Gam3yaPaymentsTableUpdateCompanionBuilder,
+    (
+      Gam3yaPayment,
+      BaseReferences<_$AppDatabase, $Gam3yaPaymentsTable, Gam3yaPayment>
+    ),
+    Gam3yaPayment,
+    PrefetchHooks Function()> {
+  $$Gam3yaPaymentsTableTableManager(
+      _$AppDatabase db, $Gam3yaPaymentsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$Gam3yaPaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$Gam3yaPaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$Gam3yaPaymentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> gam3yaId = const Value.absent(),
+            Value<int> monthIndex = const Value.absent(),
+            Value<String?> transactionId = const Value.absent(),
+            Value<String> date = const Value.absent(),
+            Value<double> amount = const Value.absent(),
+            Value<String> currency = const Value.absent(),
+            Value<String?> accountId = const Value.absent(),
+            Value<String> notes = const Value.absent(),
+            Value<String> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              Gam3yaPaymentsCompanion(
+            id: id,
+            gam3yaId: gam3yaId,
+            monthIndex: monthIndex,
+            transactionId: transactionId,
+            date: date,
+            amount: amount,
+            currency: currency,
+            accountId: accountId,
+            notes: notes,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String gam3yaId,
+            required int monthIndex,
+            Value<String?> transactionId = const Value.absent(),
+            required String date,
+            required double amount,
+            Value<String> currency = const Value.absent(),
+            Value<String?> accountId = const Value.absent(),
+            Value<String> notes = const Value.absent(),
+            required String createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              Gam3yaPaymentsCompanion.insert(
+            id: id,
+            gam3yaId: gam3yaId,
+            monthIndex: monthIndex,
+            transactionId: transactionId,
+            date: date,
+            amount: amount,
+            currency: currency,
+            accountId: accountId,
+            notes: notes,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$Gam3yaPaymentsTable, Gam3yaPayment>(table),
+                    BaseReferences<_$AppDatabase, $Gam3yaPaymentsTable,
+                        Gam3yaPayment>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$Gam3yaPaymentsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $Gam3yaPaymentsTable,
+    Gam3yaPayment,
+    $$Gam3yaPaymentsTableFilterComposer,
+    $$Gam3yaPaymentsTableOrderingComposer,
+    $$Gam3yaPaymentsTableAnnotationComposer,
+    $$Gam3yaPaymentsTableCreateCompanionBuilder,
+    $$Gam3yaPaymentsTableUpdateCompanionBuilder,
+    (
+      Gam3yaPayment,
+      BaseReferences<_$AppDatabase, $Gam3yaPaymentsTable, Gam3yaPayment>
+    ),
+    Gam3yaPayment,
     PrefetchHooks Function()>;
 typedef $$LendedPaymentsTableCreateCompanionBuilder = LendedPaymentsCompanion
     Function({
@@ -16832,6 +18467,8 @@ class $AppDatabaseManager {
       $$CertificatesTableTableManager(_db, _db.certificates);
   $$Gam3yasTableTableManager get gam3yas =>
       $$Gam3yasTableTableManager(_db, _db.gam3yas);
+  $$Gam3yaPaymentsTableTableManager get gam3yaPayments =>
+      $$Gam3yaPaymentsTableTableManager(_db, _db.gam3yaPayments);
   $$LendedPaymentsTableTableManager get lendedPayments =>
       $$LendedPaymentsTableTableManager(_db, _db.lendedPayments);
 }

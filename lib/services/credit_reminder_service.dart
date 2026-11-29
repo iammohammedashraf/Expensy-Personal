@@ -155,7 +155,7 @@ class CreditReminderService {
   Future<void> rescheduleAll(List<Account> accounts) async {
     await _ensureInit();
     for (final acc in accounts) {
-      if (acc.type == 'credit') {
+      if (acc.isCreditLike) {
         await cancelReminder(acc.id);
         if (acc.creditReminderEnabled) {
           await scheduleReminder(acc);

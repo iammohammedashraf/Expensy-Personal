@@ -68,6 +68,12 @@ class AppSettings {
   /// Money the user never wants to spend; kept out of safe-to-spend.
   double minCashReserve;
 
+  /// Bottom-nav tab ids in display order. 'more' is always present.
+  List<String> navTabs;
+
+  /// Home dashboard section ids in display order; ids not listed are hidden.
+  List<String> homeSections;
+
   AppSettings({
     this.currency      = 'EGP',
     this.themeSeed     = 'teal',
@@ -86,6 +92,13 @@ class AppSettings {
     this.hapticsEnabled = true,
     this.pinnedWidgetAccountIds = const [],
     this.minCashReserve = 0,
+    this.navTabs = const [
+      'home', 'transactions', 'recurring', 'accounts', 'budgets', 'more',
+    ],
+    this.homeSections = const [
+      'quickActions', 'cashFlow', 'safeToSpend', 'accounts', 'cards',
+      'presets', 'recentTx',
+    ],
   });
 
   Map<String, dynamic> toJson() => {
@@ -100,6 +113,8 @@ class AppSettings {
     'hapticsEnabled': hapticsEnabled,
     'pinnedWidgetAccountIds': pinnedWidgetAccountIds,
     'minCashReserve': minCashReserve,
+    'navTabs': navTabs,
+    'homeSections': homeSections,
   };
 
   static const _validThemeModes = {'system', 'light', 'dark'};
@@ -168,6 +183,12 @@ class AppSettings {
       hapticsEnabled: (j['hapticsEnabled'] as bool?) ?? true,
       pinnedWidgetAccountIds: (j['pinnedWidgetAccountIds'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
       minCashReserve: (j['minCashReserve'] as num?)?.toDouble() ?? 0.0,
+      navTabs: AppProvider.sanitizeNavTabs(
+          (j['navTabs'] as List<dynamic>?)?.map((e) => e.toString()).toList()),
+      homeSections: AppProvider.sanitizeHomeSections(
+          (j['homeSections'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList()),
     );
   }
 }
@@ -232,6 +253,7 @@ class AppProvider extends ChangeNotifier {
   List<LoanPayment> loanPayments = [];
   List<Certificate> certificates = [];
   List<Gam3ya> gam3yas = [];
+  List<Gam3yaPaymentRecord> gam3yaPayments = [];
 
   final _erService = ExchangeRateService();
   final _notif       = NotificationService();
@@ -319,6 +341,7 @@ class AppProvider extends ChangeNotifier {
     splits               = results[16] as List<TransactionSplit>;
     certificates         = results[17] as List<Certificate>;
     gam3yas              = results[18] as List<Gam3ya>;
+    gam3yaPayments       = await DBHelper.getGam3yaPayments();
     lendedPayments       = results[19] as List<LendedPayment>;
     _rebuildSplitsCache();
     _loaded = true;
@@ -335,6 +358,7 @@ class AppProvider extends ChangeNotifier {
     _loadRates();
     await _recordNetWorthSnapshot();
     await checkAndProcessAutoPay();
+    await checkAndProcessGam3yaAutoPay();
     await checkAndProcessCertificates();
     try {
       await CertificateReminderService().rescheduleAllCertificates(certificates);
@@ -626,6 +650,8 @@ class AppProvider extends ChangeNotifier {
       case 'hapticsEnabled': settings.hapticsEnabled = value as bool;   break;
       case 'pinnedWidgetAccountIds': settings.pinnedWidgetAccountIds = value as List<String>; break;
       case 'minCashReserve': settings.minCashReserve = (value as num).toDouble(); break;
+      case 'navTabs': settings.navTabs = sanitizeNavTabs(value as List<String>); break;
+      case 'homeSections': settings.homeSections = sanitizeHomeSections(value as List<String>); break;
     }
 
     _saveSettings();
@@ -739,7 +765,10 @@ class AppProvider extends ChangeNotifier {
     final now = DateTime.now();
     return gam3yas
         .where((g) => !g.payoutReceived)
-        .fold(0.0, (sum, g) => sum + convertToMain(g.paidAmount(now), g.currency));
+        .fold(0.0, (sum, g) =>
+            sum +
+            convertToMain(g.paidAmount(now, tracked: gam3yaTrackedPaid(g.id)),
+                g.currency));
   }
 
   /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money + جمعية savings.
@@ -821,8 +850,18 @@ class AppProvider extends ChangeNotifier {
         colorValue: 0xFF4CAF50,
       );
 
+  AppCategory get transferFeeCategory =>
+      _categoriesById['sys_transfer_fee'] ??
+      AppCategory(
+        id: 'sys_transfer_fee',
+        name: 'Transfer fee',
+        type: 'expense',
+        colorValue: 0xFF8E6E53,
+      );
+
   AppCategory? categoryById(String id) {
     if (id == 'sys_transfer') return transferCategory;
+    if (id == 'sys_transfer_fee') return transferFeeCategory;
     return _categoriesById[id];
   }
 
@@ -897,6 +936,8 @@ class AppProvider extends ChangeNotifier {
         if (lower == 'Transfer') return loc.cat_sys_transfer;
       case 'sys_investment':
         if (lower == 'Investment') return loc.cat_sys_investment;
+      case 'sys_transfer_fee':
+        if (lower == 'Transfer fee') return loc.cat_sys_transfer_fee;
       case 'sub_food_exp_groceries':
         if (lower == 'Groceries') return loc.sub_groceries;
       case 'sub_food_exp_restaurants':
@@ -1031,7 +1072,7 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       await DBHelper.insertAccount(a);
       accounts = await DBHelper.getAccounts();
-      if (a.type == 'credit' && a.creditReminderEnabled) {
+      if (a.isCreditLike && a.creditReminderEnabled) {
         await CreditReminderService().scheduleReminder(a);
       }
       notifyListeners();
@@ -1059,7 +1100,7 @@ class AppProvider extends ChangeNotifier {
           accounts = await DBHelper.getAccounts();
         }
       }
-      if (a.type == 'credit') {
+      if (a.isCreditLike) {
         await CreditReminderService().cancelReminder(a.id);
         if (a.creditReminderEnabled) {
           await CreditReminderService().scheduleReminder(a);
@@ -1192,7 +1233,8 @@ class AppProvider extends ChangeNotifier {
 
   /// Calculates the billing cycle, statement balance, unbilled charges, and utilization for a credit card.
   CreditCardStatement getCreditCardStatement(Account acc) {
-    assert(acc.type == 'credit', 'Account must be of type credit');
+    assert(acc.isCreditLike,
+        'Account must be a credit card or paylater account');
 
     final debt = acc.balance < 0 ? -acc.balance : 0.0;
     final isFullyPaid = debt <= 0.0;
@@ -1549,6 +1591,40 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Bulk date change: moves the selected transactions to [date]. Transfer
+  /// pairs move together (both legs of the group). Dates do not affect
+  /// balances, so no balance recomputation is needed.
+  Future<void> bulkChangeTransactionDate(List<String> ids, DateTime date) async {
+    await _serializeMutation(() async {
+      final seenGroups = <String>{};
+      var changed = 0;
+      for (final id in ids) {
+        final t = transactions.where((x) => x.id == id).firstOrNull;
+        if (t == null) continue;
+        final g = t.transferGroupId;
+        if (g != null && g.isNotEmpty) {
+          if (!seenGroups.add(g)) continue;
+          for (final m
+              in transactions.where((x) => x.transferGroupId == g).toList()) {
+            final updated = m.copyWith(date: date);
+            await DBHelper.updateTransaction(updated);
+            _updateTransactionInMemory(updated);
+            changed++;
+          }
+        } else {
+          final updated = t.copyWith(date: date);
+          await DBHelper.updateTransaction(updated);
+          _updateTransactionInMemory(updated);
+          changed++;
+        }
+      }
+      if (changed > 0) {
+        notifyListeners();
+        updateHomeWidgets();
+      }
+    });
+  }
+
   final Set<String> _alertedBudgetPeriods = {};
 
   // Keys budget alert deduplication off the exact period start date (C7).
@@ -1603,7 +1679,12 @@ class AppProvider extends ChangeNotifier {
           final pair = transactions
               .where((tx) => tx.transferGroupId == t.transferGroupId)
               .toList();
-          for (final member in pair) {
+          final feeMembers = transactions
+              .where((tx) =>
+                  tx.feeGroupId != null && tx.feeGroupId == t.transferGroupId)
+              .toList();
+          final allMembers = [...pair, ...feeMembers];
+          for (final member in allMembers) {
             final delta = _txDelta(member, reverse: true);
             final balAccId = balanceAccountIdFor(member.accountId);
             await DBHelper.applyDeleteTransactionWithBalance(
@@ -1611,10 +1692,10 @@ class AppProvider extends ChangeNotifier {
             _patchAccountBalance(balAccId, delta);
             _splitsByTxId.remove(member.id);
           }
-          final pairIds = pair.map((m) => m.id).toSet();
+          final pairIds = allMembers.map((m) => m.id).toSet();
           splits = splits.where((s) => !pairIds.contains(s.transactionId)).toList();
           transactions = transactions
-              .where((tx) => tx.transferGroupId != t.transferGroupId)
+              .where((tx) => !pairIds.contains(tx.id))
               .toList();
           notifyListeners();
           updateHomeWidgets();
@@ -1631,6 +1712,12 @@ class AppProvider extends ChangeNotifier {
         await DBHelper.deleteTransaction(id);
       }
 
+      // Two-way sync: dropping a transaction that paid a Gam3ya
+      // contribution also drops the payment record.
+      if (await DBHelper.deleteGam3yaPaymentsByTransaction(id)
+          .then((r) => r.isNotEmpty)) {
+        gam3yaPayments = await DBHelper.getGam3yaPayments();
+      }
       splits = splits.where((s) => s.transactionId != id).toList();
       _splitsByTxId.remove(id);
       transactions = transactions.where((tx) => tx.id != id).toList();
@@ -1648,6 +1735,8 @@ class AppProvider extends ChangeNotifier {
     String note = '',
     String? title,
     DateTime? date,
+    double feeAmount = 0,
+    String? feeAccountId,
   }) async {
     if (fromId == toId || fromAmount <= 0) return null;
     return await _serializeMutation<AppTransaction?>(() async {
@@ -1725,6 +1814,26 @@ class AppProvider extends ChangeNotifier {
       _patchAccountBalance(effToId, creditAmount);
       _insertTransactionInMemory(debit);
       _insertTransactionInMemory(credit);
+
+      if (feeAmount > 0) {
+        final feeBalId = balanceAccountIdFor(feeAccountId ?? fromId);
+        final feeAcc = accountById(feeBalId);
+        final feeTx = AppTransaction(
+          id: newId(),
+          type: 'expense',
+          amount: feeAmount,
+          description: '',
+          accountId: feeBalId,
+          categoryId: 'sys_transfer_fee',
+          date: txDate,
+          note: note,
+          currency: feeAcc?.currency ?? settings.currency,
+          feeGroupId: transferGroupId,
+        );
+        await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
+        _patchAccountBalance(feeBalId, -feeAmount);
+        _insertTransactionInMemory(feeTx);
+      }
 
       notifyListeners();
       updateHomeWidgets();
@@ -2272,6 +2381,19 @@ class AppProvider extends ChangeNotifier {
       recordNetWorthSnapshot();
       await _lendedNotif.cancelLendedReminder(l.id); // no reminder needed after settlement
     });
+  }
+
+  /// Preview of what [settleLended] would do to the linked account: the
+  /// balance delta and the resulting balance. Null when no account is linked
+  /// or the entry is already settled.
+  (Account account, double delta, double after)? lendedSettlePreview(
+      LendedMoney l) {
+    if (l.accountId == null || l.isSettled) return null;
+    final target = balanceAccountIdFor(l.accountId!);
+    final acc = accountById(target);
+    if (acc == null) return null;
+    final delta = -_lendedBalanceEffect(l);
+    return (acc, delta, acc.balance + delta);
   }
 
   /// Payments recorded against one lend/borrow entry, newest first.
@@ -2838,6 +2960,7 @@ class AppProvider extends ChangeNotifier {
       await DBHelper.insertGam3ya(g);
       gam3yas = await DBHelper.getGam3yas();
       notifyListeners();
+      await _scheduleGam3yaReminder(g);
     });
   }
 
@@ -2846,15 +2969,136 @@ class AppProvider extends ChangeNotifier {
       await DBHelper.updateGam3ya(g);
       gam3yas = await DBHelper.getGam3yas();
       notifyListeners();
+      await _scheduleGam3yaReminder(g);
     });
+  }
+
+  Future<void> _scheduleGam3yaReminder(Gam3ya g) async {
+    try {
+      await _notif.cancelReminder(g.id);
+      if (!g.reminderEnabled) return;
+      final next = g.nextDueDate(DateTime.now(),
+          tracked: gam3yaTrackedPaid(g.id));
+      if (next != null) {
+        await _notif.scheduleGam3yaReminder(g, next, settings.currency);
+      }
+    } catch (_) {}
   }
 
   Future<void> deleteGam3ya(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deleteGam3ya(id);
       gam3yas = await DBHelper.getGam3yas();
+      gam3yaPayments = await DBHelper.getGam3yaPayments();
       notifyListeners();
+      try {
+        await _notif.cancelReminder(id);
+      } catch (_) {}
     });
+  }
+
+  /// Payments recorded against one circle, ordered by period.
+  List<Gam3yaPaymentRecord> gam3yaPaymentsFor(String gam3yaId) {
+    final rows =
+        gam3yaPayments.where((p) => p.gam3yaId == gam3yaId).toList();
+    rows.sort((a, b) => a.monthIndex.compareTo(b.monthIndex));
+    return rows;
+  }
+
+  /// Count of app-tracked paid contributions (excludes the manually
+  /// entered pre-tracking baseline).
+  int gam3yaTrackedPaid(String gam3yaId) =>
+      gam3yaPayments.where((p) => p.gam3yaId == gam3yaId).length;
+
+  String _gam3yaCategoryId() {
+    final exp = categories.where((c) => c.type == 'expense');
+    final pool = exp.isNotEmpty ? exp : categories;
+    return pool.isEmpty ? 'other' : pool.first.id;
+  }
+
+  /// Marks contribution period [monthIndex] of [g] paid: creates the
+  /// expense transaction in the linked account and records the payment.
+  Future<void> markGam3yaMonthPaid(Gam3ya g, int monthIndex,
+      {String? accountId, DateTime? date}) async {
+    if (accountId == null && g.accountId == null) return;
+    await _serializeMutation(() async {
+      final useAccount = accountId ?? g.accountId!;
+      final currency =
+          g.currency.isEmpty ? settings.currency : g.currency;
+      final tx = AppTransaction(
+        id: newId(),
+        type: 'expense',
+        amount: g.monthlyAmount,
+        description: '${g.name} (${monthIndex + 1}/${g.durationMonths})',
+        accountId: useAccount,
+        categoryId: _gam3yaCategoryId(),
+        date: date ?? DateTime.now(),
+        currency: currency,
+      );
+      final delta = _txDelta(tx, requireRates: true);
+      await DBHelper.applyTransactionWithBalance(tx, delta);
+      _patchAccountBalance(balanceAccountIdFor(tx.accountId), delta);
+      _insertTransactionInMemory(tx);
+
+      await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord(
+        id: newId(),
+        gam3yaId: g.id,
+        monthIndex: monthIndex,
+        transactionId: tx.id,
+        date: tx.date,
+        amount: tx.amount,
+        currency: currency,
+        accountId: useAccount,
+      ));
+      gam3yaPayments = await DBHelper.getGam3yaPayments();
+      notifyListeners();
+      updateHomeWidgets();
+      recordNetWorthSnapshot();
+      await _scheduleGam3yaReminder(g);
+    });
+  }
+
+  /// Removes a recorded payment and its linked transaction (reversing the
+  /// account balance).
+  Future<void> unmarkGam3yaMonthPaid(Gam3yaPaymentRecord p) async {
+    await _serializeMutation(() async {
+      final tx = transactions
+          .where((t) => t.id == p.transactionId)
+          .firstOrNull;
+      if (tx != null) {
+        final delta = _txDelta(tx, reverse: true);
+        final balAccId = balanceAccountIdFor(tx.accountId);
+        await DBHelper.applyDeleteTransactionWithBalance(
+            tx.id, balAccId, delta);
+        _patchAccountBalance(balAccId, delta);
+        transactions = transactions.where((t) => t.id != tx.id).toList();
+      } else if (p.transactionId != null) {
+        await DBHelper.deleteTransaction(p.transactionId!);
+      }
+      await DBHelper.deleteGam3yaPayment(p.id);
+      gam3yaPayments = await DBHelper.getGam3yaPayments();
+      notifyListeners();
+      updateHomeWidgets();
+      recordNetWorthSnapshot();
+    });
+  }
+
+  /// Auto-pay: for circles with autoPay on and a linked account, records
+  /// every contribution period whose due date has passed. Idempotent.
+  Future<void> checkAndProcessGam3yaAutoPay() async {
+    final now = DateTime.now();
+    for (final g in List<Gam3ya>.from(gam3yas)) {
+      if (!g.autoPay || g.accountId == null) continue;
+      final paid = gam3yaPaymentsFor(g.id)
+          .map((p) => p.monthIndex)
+          .toSet();
+      for (var i = 0; i < g.durationMonths; i++) {
+        if (paid.contains(i)) continue;
+        final due = g.dueDateForMonth(i);
+        if (due.isAfter(now)) break;
+        await markGam3yaMonthPaid(g, i, date: due);
+      }
+    }
   }
 
   /// Dated lines the forecast engine cannot derive on its own: جمعية
@@ -3136,6 +3380,79 @@ class AppProvider extends ChangeNotifier {
     return savingsContributions.where((c) => c.goalId == goalId).toList();
   }
 
+  /// Deletes a savings contribution or withdrawal, reversing its effect on
+  /// the linked account balance and the goal's saved amount.
+  Future<void> deleteSavingsContribution(String id) async {
+    await _serializeMutation(() async {
+      final c = savingsContributions.where((x) => x.id == id).firstOrNull;
+      if (c == null) return;
+      final goal = savingsGoals.where((g) => g.id == c.goalId).firstOrNull;
+      final acc = accountById(c.accountId);
+      if (acc != null) {
+        final accAmount = convertBetween(c.amount,
+                goal?.currency ?? settings.currency, acc.currency) ??
+            c.amount;
+        // A contribution moved money OUT of the account; a withdrawal moved it IN.
+        await _updateAccountBalance(
+            acc.id, c.type == 'contribution' ? accAmount : -accAmount);
+      }
+      if (goal != null) {
+        var newAmount = goal.currentAmount +
+            (c.type == 'contribution' ? -c.amount : c.amount);
+        if (newAmount < 0) newAmount = 0;
+        var updated = goal.copyWith(currentAmount: newAmount);
+        if (updated.isCompleted && updated.currentAmount < updated.targetAmount) {
+          updated =
+              updated.copyWith(isCompleted: false, clearCompletedAt: true);
+        }
+        await DBHelper.updateSavingsGoal(updated);
+        savingsGoals = await DBHelper.getSavingsGoals();
+      }
+      await DBHelper.deleteSavingsContribution(id);
+      savingsContributions = await DBHelper.getAllSavingsContributions();
+      notifyListeners();
+      recordNetWorthSnapshot();
+    });
+  }
+
+  /// [deleteSavingsContribution] with an undo callback that re-inserts the
+  /// record and re-applies its balance and goal effects.
+  Future<VoidCallback> deleteSavingsContributionWithUndo(String id) async {
+    final record = savingsContributions.firstWhere((c) => c.id == id);
+    await deleteSavingsContribution(id);
+    return () async {
+      await _serializeMutation(() async {
+        final goal =
+            savingsGoals.where((g) => g.id == record.goalId).firstOrNull;
+        final acc = accountById(record.accountId);
+        if (acc != null) {
+          final accAmount = convertBetween(record.amount,
+                  goal?.currency ?? settings.currency, acc.currency) ??
+              record.amount;
+          await _updateAccountBalance(acc.id,
+              record.type == 'contribution' ? -accAmount : accAmount);
+        }
+        if (goal != null) {
+          var newAmount = goal.currentAmount +
+              (record.type == 'contribution' ? record.amount : -record.amount);
+          if (newAmount < 0) newAmount = 0;
+          var updated = goal.copyWith(currentAmount: newAmount);
+          if (!updated.isCompleted &&
+              updated.currentAmount >= updated.targetAmount) {
+            updated = updated.copyWith(
+                isCompleted: true, completedAt: DateTime.now());
+          }
+          await DBHelper.updateSavingsGoal(updated);
+          savingsGoals = await DBHelper.getSavingsGoals();
+        }
+        await DBHelper.insertSavingsContribution(record);
+        savingsContributions = await DBHelper.getAllSavingsContributions();
+        notifyListeners();
+        recordNetWorthSnapshot();
+      });
+    };
+  }
+
   Future<void> contributeToGoal({
     required String goalId,
     required String fromAccountId,
@@ -3308,7 +3625,13 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, String notes = ''}) async {
     await _serializeMutation(() async {
-      final payAmount = amount ?? l.monthlyPayment;
+      // Default to the amount due for the next unpaid month so interest
+      // timing (upfront/deferred) lands on the right payment.
+      final paidCount =
+          loanPayments.where((p) => p.loanId == l.id).length;
+      final nextIndex =
+          paidCount >= l.durationMonths ? l.durationMonths - 1 : paidCount;
+      final payAmount = amount ?? l.paymentForMonth(nextIndex);
       final useAccount = accountId ?? l.accountId;
 
       final payment = LoanPayment(
@@ -4650,6 +4973,62 @@ class AppProvider extends ChangeNotifier {
     }
   }
   final ValueNotifier<int> tabIndexNotifier = ValueNotifier<int>(0);
+
+  /// Every tab id the bottom navigation can show.
+  static const kAllNavTabIds = [
+    'home', 'transactions', 'recurring', 'accounts', 'budgets',
+    'loans', 'instalments', 'gam3ya', 'debts', 'more',
+  ];
+
+  static const _defaultNavTabs = [
+    'home', 'transactions', 'recurring', 'accounts', 'budgets', 'more',
+  ];
+
+  /// Keeps known ids only, drops duplicates, and guarantees 'more' is
+  /// present (it is the only route back to every hidden module).
+  static List<String> sanitizeNavTabs(List<String>? tabs) {
+    if (tabs == null || tabs.isEmpty) return List.of(_defaultNavTabs);
+    final out = <String>[];
+    for (final t in tabs) {
+      if (kAllNavTabIds.contains(t) && !out.contains(t)) out.add(t);
+    }
+    if (!out.contains('more')) out.add('more');
+    return out.length < 2 ? List.of(_defaultNavTabs) : out;
+  }
+
+  /// Every home dashboard section id.
+  static const kAllHomeSectionIds = [
+    'quickActions', 'cashFlow', 'safeToSpend', 'accounts', 'cards',
+    'presets', 'recentTx',
+  ];
+
+  /// Keeps known section ids only and drops duplicates.
+  static List<String> sanitizeHomeSections(List<String>? sections) {
+    if (sections == null || sections.isEmpty) {
+      return List.of(kAllHomeSectionIds);
+    }
+    final out = <String>[];
+    for (final s in sections) {
+      if (kAllHomeSectionIds.contains(s) && !out.contains(s)) out.add(s);
+    }
+    return out.isEmpty ? List.of(kAllHomeSectionIds) : out;
+  }
+
+  /// Index of tab [id] in the user's current layout, or null when hidden.
+  int? navTabIndexOf(String id) {
+    final i = settings.navTabs.indexOf(id);
+    return i < 0 ? null : i;
+  }
+
+  /// Navigates the bottom nav to tab [id] when it is visible. Returns
+  /// false when the tab is hidden so the caller can push the screen as a
+  /// route instead.
+  bool goToTab(String id) {
+    final i = navTabIndexOf(id);
+    if (i == null) return false;
+    tabIndexNotifier.value = i;
+    return true;
+  }
   final ValueNotifier<int> accountsTabNotifier = ValueNotifier<int>(0);
 
   Set<String> get _linkedBankAccountIds => accounts
@@ -4795,7 +5174,9 @@ class AppProvider extends ChangeNotifier {
     final tx = transactions.firstWhere((t) => t.id == id);
     if (tx.transferGroupId != null && tx.transferGroupId!.isNotEmpty) {
       final groupMembers = transactions
-          .where((t) => t.transferGroupId == tx.transferGroupId)
+          .where((t) =>
+              t.transferGroupId == tx.transferGroupId ||
+              (t.feeGroupId != null && t.feeGroupId == tx.transferGroupId))
           .toList();
       final groupSplits = <String, List<TransactionSplit>>{
         for (final m in groupMembers)
@@ -4825,9 +5206,19 @@ class AppProvider extends ChangeNotifier {
     }
 
     final txSplits = List<TransactionSplit>.from(getSplits(id));
+    final gam3yaRows = gam3yaPayments
+        .where((p) => p.transactionId == id)
+        .toList();
     await deleteTransaction(id);
     return () async {
       await addTransaction(tx, splits: txSplits.isNotEmpty ? txSplits : null);
+      for (final p in gam3yaRows) {
+        await DBHelper.insertGam3yaPayment(p);
+      }
+      if (gam3yaRows.isNotEmpty) {
+        gam3yaPayments = await DBHelper.getGam3yaPayments();
+        notifyListeners();
+      }
     };
   }
 
