@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: apk-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -81,4 +85,4 @@ jobs:
           git add -A -- android/settings.gradle lib test
           git diff --cached --quiet && exit 0
           git commit -m "Personal build: apply source bundle"
-          git push
+          git push || (git pull --rebase && git push)
