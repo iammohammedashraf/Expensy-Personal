@@ -233,5 +233,151 @@ void main() {
       expect(plan[0].items.single.kind, ForecastItemKind.card);
     });
   });
+
+  group('cash-flow plan', () {
+    test('takes the biggest income as payday and stops commitments there', () {
+      final today = DateTime(2026, 3, 5);
+      final plan = buildCashFlowPlan(_inputs(
+        today: today,
+        opening: 5000,
+        recurring: [
+          _rec(
+            id: 'salary',
+            name: 'Salary',
+            amount: 9000,
+            type: 'income',
+            nextDate: DateTime(2026, 3, 25),
+          ),
+          _rec(
+            id: 'rent',
+            name: 'Rent',
+            amount: 3000,
+            nextDate: DateTime(2026, 3, 10),
+          ),
+          _rec(
+            id: 'after',
+            name: 'After payday bill',
+            amount: 700,
+            nextDate: DateTime(2026, 3, 28),
+          ),
+        ],
+      ));
+
+      expect(plan.nextPayday, isNotNull);
+      expect(plan.nextPayday!.date, DateTime(2026, 3, 25));
+      expect(plan.nextPayday!.amount, 9000);
+      expect(plan.horizonEnd, DateTime(2026, 3, 25));
+      // Only the rent falls before payday.
+      expect(plan.committed, 3000);
+      expect(plan.safeToSpend, 2000);
+      // The list still shows what comes after payday, including next month's
+      // rent inside the 45-day window.
+      expect(plan.upcoming.length, 3);
+      expect(plan.upcoming.last.date, DateTime(2026, 4, 10));
+    });
+
+    test('subtracts the reserve and reports a shortfall instead of hiding it',
+        () {
+      final plan = buildCashFlowPlan(_inputs(
+        today: DateTime(2026, 3, 5),
+        opening: 2000,
+        reserve: 1500,
+        recurring: [
+          _rec(
+            id: 'rent',
+            name: 'Rent',
+            amount: 1000,
+            nextDate: DateTime(2026, 3, 10),
+          ),
+        ],
+      ));
+
+      expect(plan.nextPayday, isNull);
+      expect(plan.horizonEnd, DateTime(2026, 3, 31));
+      expect(plan.committed, 1000);
+      expect(plan.safeToSpend, 0);
+      expect(plan.hasShortfall, isTrue);
+      expect(plan.shortfall, 500);
+    });
+
+    test('extra obligations from a person join the plan', () {
+      final plan = buildCashFlowPlan(
+        _inputs(today: DateTime(2026, 3, 5), opening: 1000),
+        extraObligations: [
+          ForecastItem(
+            label: 'Ahmed',
+            date: DateTime(2026, 3, 12),
+            amount: 400,
+            kind: ForecastItemKind.loan,
+          ),
+        ],
+      );
+      expect(plan.committed, 400);
+      expect(plan.safeToSpend, 600);
+    });
+
+    test('what-if spending can break the reserve', () {
+      final plan = buildCashFlowPlan(_inputs(
+        today: DateTime(2026, 3, 5),
+        opening: 1000,
+        reserve: 300,
+        recurring: [
+          _rec(
+            id: 'rent',
+            name: 'Rent',
+            amount: 200,
+            nextDate: DateTime(2026, 3, 10),
+          ),
+        ],
+      ));
+      final ok = simulateWhatIf(plan, extraSpend: 400);
+      expect(ok.safeToSpend, 100);
+      expect(ok.breaksReserve, isFalse);
+
+      final tooMuch = simulateWhatIf(plan, extraSpend: 700);
+      expect(tooMuch.safeToSpend, 0);
+      expect(tooMuch.breaksReserve, isTrue);
+      expect(tooMuch.shortfall, 200);
+    });
+
+    test('what-if income adds to free money', () {
+      final plan = buildCashFlowPlan(
+        _inputs(today: DateTime(2026, 3, 5), opening: 500, reserve: 100),
+      );
+      final r = simulateWhatIf(plan, extraIncome: 250);
+      expect(r.safeToSpend, 650);
+      expect(r.breaksReserve, isFalse);
+    });
+  });
+
+  group('extra items', () {
+    test('a جمعية instalment counts in both the plan and the month', () {
+      final today = DateTime(2026, 3, 5);
+      final inputs = ForecastInputs(
+        today: today,
+        months: 2,
+        openingBalance: 5000,
+        recurringAmount: (r) => r.amount,
+        loanAmount: (l) => l.monthlyPayment,
+        savingsAmount: (g) => 0,
+        extraItems: [
+          ForecastItem(
+            label: 'Family circle',
+            date: DateTime(2026, 3, 10),
+            amount: 1000,
+            kind: ForecastItemKind.recurring,
+          ),
+        ],
+      );
+
+      final plan = buildCashFlowPlan(inputs);
+      expect(plan.committed, 1000);
+      expect(plan.safeToSpend, 4000);
+
+      final month = buildForecast(inputs).first;
+      expect(month.commitments, 1000);
+      expect(month.items.first.label, 'Family circle');
+    });
+  });
 }
 

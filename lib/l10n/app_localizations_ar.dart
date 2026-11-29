@@ -4055,4 +4055,192 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get outlook_subtitle => 'خطة التدفق النقدي لثلاثة شهور';
+
+  @override
+  String get outlook_safeToSpendNow => 'آمن للإنفاق';
+
+  @override
+  String get outlook_committed => 'محجوز';
+
+  @override
+  String outlook_committedOf(String committed, String available) {
+    return '$committed من $available محجوز بالفعل';
+  }
+
+  @override
+  String outlook_untilPayday(String date, int days) {
+    return 'حتى الراتب في $date، باقي $days يوم';
+  }
+
+  @override
+  String get outlook_untilMonthEnd => 'حتى آخر الشهر';
+
+  @override
+  String get outlook_nextPayday => 'الراتب القادم';
+
+  @override
+  String get outlook_noPayday =>
+      'أضف دخلًا متكررًا (الراتب) لتحسب الخطة حتى يوم الراتب';
+
+  @override
+  String outlook_inDays(int days) {
+    return 'بعد $days يوم';
+  }
+
+  @override
+  String get outlook_whatIf => 'ماذا لو';
+
+  @override
+  String get outlook_spend => 'أصرف';
+
+  @override
+  String get outlook_receive => 'أستلم';
+
+  @override
+  String get outlook_whatIfHint => 'اكتب مبلغًا لترى أثره على أموالك الحرة.';
+
+  @override
+  String outlook_afterThat(String amount) {
+    return 'بعد ذلك: $amount حر';
+  }
+
+  @override
+  String get outlook_keepsReserve => 'احتياطيك يبقى كما هو.';
+
+  @override
+  String outlook_dipsReserve(String amount) {
+    return 'هذا يدخل في احتياطيك بمقدار $amount.';
+  }
+
+  @override
+  String get outlook_upcoming => 'القادم';
+
+  @override
+  String get outlook_next45 => 'خلال ٤٥ يومًا';
+
+  @override
+  String get outlook_nothingUpcoming => 'لا شيء مجدول خلال ٤٥ يومًا القادمة.';
+
+  @override
+  String get outlook_projection => 'نظرة أبعد';
+
+  @override
+  String get outlook_projectionSub =>
+      'ثلاثة أشهر من الفواتير المجدولة مقابل مصروفك';
+
+  @override
+  String outlook_shortfall(String amount) {
+    return 'ناقص $amount قبل الراتب. قلّل التزامًا أو اخفض الاحتياطي.';
+  }
+
+  @override
+  String get outlook_kindIncome => 'دخل';
+
+  @override
+  String get outlook_kindBill => 'فاتورة';
+
+  @override
+  String get outlook_kindInstallment => 'قسط';
+
+  @override
+  String get outlook_kindLoan => 'سلفة';
+
+  @override
+  String get outlook_kindCard => 'بطاقة';
+
+  @override
+  String get outlook_kindSavings => 'توفير';
+
+  @override
+  String get gam3ya_title => 'الجمعيات';
+
+  @override
+  String get gam3ya_subtitle => 'جمعيات الادخار الدوارة';
+
+  @override
+  String get gam3ya_empty =>
+      'لا توجد جمعيات بعد. أضف الجمعية التي تشترك فيها وستظهر أقساطها في خطتك.';
+
+  @override
+  String get gam3ya_add => 'جمعية جديدة';
+
+  @override
+  String get gam3ya_edit => 'تعديل الجمعية';
+
+  @override
+  String get gam3ya_name => 'الاسم';
+
+  @override
+  String get gam3ya_monthly => 'المبلغ الشهري';
+
+  @override
+  String get gam3ya_months => 'عدد الشهور';
+
+  @override
+  String get gam3ya_start => 'أول شهر';
+
+  @override
+  String get gam3ya_paid => 'شهور مدفوعة';
+
+  @override
+  String get gam3ya_turn => 'دورك (الشهر)';
+
+  @override
+  String get gam3ya_turnHint =>
+      'الشهر الذي تستلم فيه المبلغ، محسوبًا من أول شهر.';
+
+  @override
+  String get gam3ya_remaining => 'الباقي';
+
+  @override
+  String get gam3ya_payout => 'المبلغ المستلم';
+
+  @override
+  String gam3ya_dueSoon(String date) {
+    return 'القسط القادم $date';
+  }
+
+  @override
+  String get gam3ya_finished => 'تم دفع كل الأقساط';
+
+  @override
+  String gam3ya_payoutReady(String amount, String date) {
+    return 'مبلغك $amount مستحق منذ $date.';
+  }
+
+  @override
+  String get gam3ya_payoutReceived => 'تم استلام المبلغ.';
+
+  @override
+  String get gam3ya_markReceived => 'تم الاستلام';
+
+  @override
+  String gam3ya_ofPaid(int paid, int total) {
+    return '$paid من $total شهرًا مدفوعة';
+  }
+
+  @override
+  String get gam3ya_delete => 'حذف';
+
+  @override
+  String get gam3ya_deleteBody =>
+      'حذف هذه الجمعية؟ ستتوقف أقساطها عن الظهور في خطتك.';
+
+  @override
+  String get gam3ya_cancel => 'إلغاء';
+
+  @override
+  String get gam3ya_save => 'حفظ';
+
+  @override
+  String get savings_monthlyTargetOptional => 'هدف التوفير الشهري';
+
+  @override
+  String get savings_monthlyTargetHint =>
+      'اختياري. يُستخدم في خطة التدفق النقدي بدل توزيع المتبقي على تاريخ الهدف.';
+
+  @override
+  String gam3ya_payoutLine(String amount, String date) {
+    return 'المبلغ $amount في $date';
+  }
 }

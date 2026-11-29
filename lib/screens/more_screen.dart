@@ -12,6 +12,7 @@ import '../widgets/fintech_components.dart';
 import 'statistics_screen.dart';
 import 'insights_screen.dart';
 import 'net_worth_screen.dart';
+import 'gam3ya_screen.dart';
 import 'outlook_screen.dart';
 import 'yearly_analysis_screen.dart';
 import 'financial_calendar_screen.dart';
@@ -103,6 +104,13 @@ class MoreScreen extends StatelessWidget {
             ),
             color: kCertificateColor,
             screen: const CertificatesScreen(),
+          ),
+          _Item(
+            icon: Icons.groups_2_outlined,
+            label: l10n.gam3ya_title,
+            sub: l10n.gam3ya_subtitle,
+            color: const Color(0xFF00695C),
+            screen: const Gam3yaScreen(),
           ),
         ],
       ),

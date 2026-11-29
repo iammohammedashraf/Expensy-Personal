@@ -230,6 +230,7 @@ class AppProvider extends ChangeNotifier {
   List<Loan> loans = [];
   List<LoanPayment> loanPayments = [];
   List<Certificate> certificates = [];
+  List<Gam3ya> gam3yas = [];
 
   final _erService = ExchangeRateService();
   final _notif       = NotificationService();
@@ -295,6 +296,7 @@ class AppProvider extends ChangeNotifier {
       DBHelper.getPresets(),
       DBHelper.getAllSplits(),
       DBHelper.getCertificates(),
+      DBHelper.getGam3yas(),
     ]);
     accounts             = results[0] as List<Account>;
     categories           = results[1] as List<AppCategory>;
@@ -314,6 +316,7 @@ class AppProvider extends ChangeNotifier {
     presets              = results[15] as List<TransactionPreset>;
     splits               = results[16] as List<TransactionSplit>;
     certificates         = results[17] as List<Certificate>;
+    gam3yas              = results[18] as List<Gam3ya>;
     _rebuildSplitsCache();
     _loaded = true;
     notifyListeners();
@@ -2767,6 +2770,70 @@ class AppProvider extends ChangeNotifier {
   /// Every figure comes from data the app already keeps: account balances,
   /// recurring payments, installment plans, loan schedules, credit-card
   /// statements, savings goals and real spending history.
+  // ── Gam3ya ───────────────────────────────────────────────────────────
+  Future<void> addGam3ya(Gam3ya g) async {
+    await _serializeMutation(() async {
+      await DBHelper.insertGam3ya(g);
+      gam3yas = await DBHelper.getGam3yas();
+      notifyListeners();
+    });
+  }
+
+  Future<void> updateGam3ya(Gam3ya g) async {
+    await _serializeMutation(() async {
+      await DBHelper.updateGam3ya(g);
+      gam3yas = await DBHelper.getGam3yas();
+      notifyListeners();
+    });
+  }
+
+  Future<void> deleteGam3ya(String id) async {
+    await _serializeMutation(() async {
+      await DBHelper.deleteGam3ya(id);
+      gam3yas = await DBHelper.getGam3yas();
+      notifyListeners();
+    });
+  }
+
+  /// Dated lines the forecast engine cannot derive on its own: جمعية
+  /// instalments for the next 18 months and money borrowed from a person with
+  /// a due date.
+  List<ForecastItem> plannedExtras({DateTime? today}) {
+    final now = today ?? DateTime.now();
+    final out = <ForecastItem>[];
+    for (final g in gam3yas) {
+      if (g.monthlyAmount <= 0) continue;
+      final amount = convertToMain(
+        g.monthlyAmount,
+        g.currency.isNotEmpty ? g.currency : settings.currency,
+      );
+      for (var i = 0; i < g.durationMonths; i++) {
+        final due = g.dueDateForMonth(i);
+        if (due.isBefore(DateTime(now.year, now.month, now.day))) continue;
+        if (due.isAfter(DateTime(now.year, now.month + 18, now.day))) break;
+        out.add(ForecastItem(
+          label: g.name,
+          date: due,
+          amount: amount,
+          kind: ForecastItemKind.recurring,
+        ));
+      }
+    }
+    for (final l in lended) {
+      if (l.type != 'borrowed' || l.isSettled || l.dueDate == null) continue;
+      out.add(ForecastItem(
+        label: personById(l.personId)?.name ?? '',
+        date: l.dueDate!,
+        amount: convertToMain(
+          l.amount,
+          l.currency.isNotEmpty ? l.currency : settings.currency,
+        ),
+        kind: ForecastItemKind.loan,
+      ));
+    }
+    return out;
+  }
+
   List<ForecastMonth> buildOutlook({int months = 3, DateTime? today}) {
     final now = today ?? DateTime.now();
 
@@ -2801,16 +2868,74 @@ class AppProvider extends ChangeNotifier {
       recurringAmount: (r) => convertToMain(r.amount, accountCurrency(r.accountId)),
       loanAmount: (l) => convertToMain(l.monthlyPayment, l.currency),
       savingsAmount: (g) {
+        final remaining = g.targetAmount - g.currentAmount;
+        if (remaining <= 0) return 0.0;
+        final planned = g.monthlyTarget;
+        if (planned != null && planned > 0) {
+          return convertToMain(
+            planned > remaining ? remaining : planned,
+            g.currency,
+          );
+        }
         final target = g.targetDate;
         if (target == null) return 0.0;
         final monthsLeft = ((target.year - now.year) * 12 + (target.month - now.month));
         if (monthsLeft <= 0) return 0.0;
-        final remaining = g.targetAmount - g.currentAmount;
-        if (remaining <= 0) return 0.0;
         return convertToMain(remaining / monthsLeft, g.currency);
       },
+      extraItems: plannedExtras(today: now),
     );
     return buildForecast(inputs);
+  }
+
+  /// The practical cash-flow view: what is committed until the next payday,
+  /// what is genuinely free after the reserve, and what is coming up.
+  CashFlowPlan buildCashFlowPlanView({DateTime? today}) {
+    final now = today ?? DateTime.now();
+
+    String accountCurrency(String? id) {
+      if (id == null) return settings.currency;
+      final acc = accountById(id);
+      final cur = acc?.currency ?? '';
+      return cur.isEmpty ? settings.currency : cur;
+    }
+
+    final cardStatements = <CreditCardStatement>[
+      for (final a in accounts)
+        if (a.isCredit) getCreditCardStatement(a),
+    ];
+
+    final inputs = ForecastInputs(
+      today: now,
+      months: 2,
+      openingBalance: availableCashNow,
+      recurring: recurring,
+      loans: loans,
+      cards: cardStatements,
+      savingsGoals: savingsGoals,
+      monthlyExpenseHistory: const {},
+      minCashReserve: settings.minCashReserve,
+      recurringAmount: (r) => convertToMain(r.amount, accountCurrency(r.accountId)),
+      loanAmount: (l) => convertToMain(l.monthlyPayment, l.currency),
+      savingsAmount: (g) {
+        final remaining = g.targetAmount - g.currentAmount;
+        if (remaining <= 0) return 0.0;
+        final planned = g.monthlyTarget;
+        if (planned != null && planned > 0) {
+          return convertToMain(
+            planned > remaining ? remaining : planned,
+            g.currency,
+          );
+        }
+        final target = g.targetDate;
+        if (target == null) return 0.0;
+        final monthsLeft = ((target.year - now.year) * 12 + (target.month - now.month));
+        if (monthsLeft <= 0) return 0.0;
+        return convertToMain(remaining / monthsLeft, g.currency);
+      },
+      extraItems: plannedExtras(today: now),
+    );
+    return buildCashFlowPlan(inputs);
   }
 
   /// Computes monthly story digest metrics for Expensy Wrapped.

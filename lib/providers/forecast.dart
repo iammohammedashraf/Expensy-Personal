@@ -83,6 +83,10 @@ class ForecastInputs {
   final Map<String, double> monthlyExpenseHistory; // 'yyyy-MM' -> expenses
   final double minCashReserve;
 
+  /// Dated lines the caller knows about but the engine does not model itself,
+  /// such as a جمعية instalment or money borrowed from a person.
+  final List<ForecastItem> extraItems;
+
   const ForecastInputs({
     required this.today,
     this.months = 3,
@@ -96,6 +100,7 @@ class ForecastInputs {
     required this.savingsAmount,
     this.monthlyExpenseHistory = const {},
     this.minCashReserve = 0,
+    this.extraItems = const [],
   });
 }
 
@@ -273,6 +278,12 @@ List<ForecastItem> expandMonth(
     ));
   }
 
+  for (final e in inputs.extraItems) {
+    if (e.date.isBefore(from) || !e.date.isBefore(to)) continue;
+    if (!keep(e.date)) continue;
+    items.add(e);
+  }
+
   items.sort((a, b) => a.date.compareTo(b.date));
   return items;
 }
@@ -393,4 +404,171 @@ List<ForecastMonth> buildForecast(ForecastInputs inputs) {
     opening = closing;
   }
   return out;
+}
+
+// ── Payday-to-payday plan ───────────────────────────────────────────────────
+// The practical view: what is already spoken for between now and the next time
+// money comes in, and what is genuinely free after the reserve is set aside.
+
+class PaydayInfo {
+  final DateTime date;
+  final double amount;
+  final String label;
+
+  const PaydayInfo({
+    required this.date,
+    required this.amount,
+    required this.label,
+  });
+
+  int daysFrom(DateTime today) {
+    final t = DateTime(today.year, today.month, today.day);
+    final d = DateTime(date.year, date.month, date.day);
+    return d.difference(t).inDays;
+  }
+}
+
+class CashFlowPlan {
+  final DateTime today;
+  final DateTime horizonEnd;
+  final PaydayInfo? nextPayday;
+  final double availableNow;
+
+  /// Everything already committed between now and [horizonEnd].
+  final double committed;
+  final double minReserve;
+
+  /// Available cash minus commitments minus the reserve, never below zero.
+  final double safeToSpend;
+
+  /// The same figure before clamping, so a shortfall stays visible.
+  final double rawSafe;
+
+  final List<ForecastItem> obligations;
+  final List<ForecastItem> upcoming;
+  final List<ForecastItem> inflows;
+
+  const CashFlowPlan({
+    required this.today,
+    required this.horizonEnd,
+    required this.nextPayday,
+    required this.availableNow,
+    required this.committed,
+    required this.minReserve,
+    required this.safeToSpend,
+    required this.rawSafe,
+    required this.obligations,
+    required this.upcoming,
+    required this.inflows,
+  });
+
+  bool get hasShortfall => rawSafe < 0;
+  double get shortfall => rawSafe < 0 ? -rawSafe : 0;
+  bool get usesPayday => nextPayday != null;
+
+  int get daysLeft {
+    final end = DateTime(horizonEnd.year, horizonEnd.month, horizonEnd.day);
+    final start = DateTime(today.year, today.month, today.day);
+    final d = end.difference(start).inDays;
+    return d < 0 ? 0 : d;
+  }
+
+  /// Share of available cash already committed, for the progress bar.
+  double get committedShare {
+    if (availableNow <= 0) return committed > 0 ? 1 : 0;
+    final s = committed / availableNow;
+    return s.clamp(0.0, 1.0);
+  }
+}
+
+/// Builds the payday-to-payday plan. [extraObligations] lets callers add dated
+/// commitments the forecast engine does not model itself (money borrowed from
+/// a person, for example).
+CashFlowPlan buildCashFlowPlan(
+  ForecastInputs inputs, {
+  List<ForecastItem> extraObligations = const [],
+  List<ForecastItem> extraInflows = const [],
+  int upcomingDays = 45,
+}) {
+  final today = DateTime(inputs.today.year, inputs.today.month, inputs.today.day);
+  final horizon = today.add(Duration(days: upcomingDays));
+  final cur = monthStartOf(today);
+
+  final all = <ForecastItem>[
+    ...expandMonth(inputs, cur, onlyUpcoming: true),
+    ...expandMonth(inputs, addMonths(cur, 1), onlyUpcoming: false),
+    ...extraObligations,
+    ...extraInflows,
+  ].where((i) => !i.date.isBefore(today) && !i.date.isAfter(horizon)).toList()
+    ..sort((a, b) => a.date.compareTo(b.date));
+
+  final incomes = all.where((i) => i.isIncome).toList();
+  PaydayInfo? payday;
+  if (incomes.isNotEmpty) {
+    final biggest = incomes.reduce((a, b) => b.amount > a.amount ? b : a);
+    payday = PaydayInfo(
+      date: biggest.date,
+      amount: biggest.amount,
+      label: biggest.label,
+    );
+  }
+
+  final horizonEnd = payday?.date ??
+      DateTime(today.year, today.month, daysInMonth(today));
+
+  final obligations = all
+      .where((i) => !i.isIncome && !i.date.isAfter(horizonEnd))
+      .toList();
+  final committed = obligations.fold<double>(0, (s, i) => s + i.amount);
+  final rawSafe = inputs.openingBalance - committed - inputs.minCashReserve;
+
+  return CashFlowPlan(
+    today: today,
+    horizonEnd: horizonEnd,
+    nextPayday: payday,
+    availableNow: inputs.openingBalance,
+    committed: committed,
+    minReserve: inputs.minCashReserve,
+    safeToSpend: rawSafe < 0 ? 0 : rawSafe,
+    rawSafe: rawSafe,
+    obligations: obligations,
+    upcoming: all.where((i) => !i.isIncome).toList(),
+    inflows: incomes,
+  );
+}
+
+/// Result of a "what if" question asked against the plan.
+class WhatIfResult {
+  final double safeToSpend;
+  final double shortfall;
+  final double balanceAfter;
+  final double reserve;
+
+  const WhatIfResult({
+    required this.safeToSpend,
+    required this.shortfall,
+    required this.balanceAfter,
+    required this.reserve,
+  });
+
+  bool get breaksReserve => shortfall > 0;
+}
+
+/// "What if I spend this now / get this extra?" - recomputes the same plan
+/// without touching stored data.
+WhatIfResult simulateWhatIf(
+  CashFlowPlan plan, {
+  double extraSpend = 0,
+  double extraIncome = 0,
+  double? reserveOverride,
+}) {
+  final reserve = reserveOverride ?? plan.minReserve;
+  final balanceAfter = plan.availableNow + extraIncome - extraSpend;
+  final raw = balanceAfter - plan.committed - reserve;
+  return WhatIfResult(
+    safeToSpend: raw < 0 ? 0 : raw,
+    shortfall: raw < 0 ? -raw : 0,
+    balanceAfter: balanceAfter,
+    reserve: reserve,
+  );
 }

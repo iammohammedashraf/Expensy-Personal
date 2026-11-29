@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.5.0] - 2026-11-29
+
+### Gam3ya circles and planned savings contributions
+- **Gam3ya** (More > Financial Tools): track rotating savings circles. Each circle stores the monthly instalment, how many months it runs, the first month, instalments already paid before you started tracking, and the month you take the pot. The screen shows months paid, remaining, next instalment date, the payout amount and its date, and marks the payout as received when you take it. Instalments feed the cash-flow plan and the three-month projection as dated commitments, so a جمعية no longer has to be remembered by hand.
+- **Savings goals**: an optional monthly saving target per goal. When set, plans use it instead of spreading the remainder over the months to the target date.
+- **Database**: schema 32 (new `gam3yas` table, `savings_goals.monthly_target`), with a migration and backup support. Older backups restore unchanged and simply have no circles.
+- **Tests**: 6 new Gam3ya schedule tests, an extra-items forecast test, and the backup table check now tracks the growing table list instead of a hardcoded count.
+
+## [1.4.0] - 2026-11-29
+
+### Outlook becomes a payday-to-payday cash-flow planner
+- **Safe to spend, now**: the top of Outlook answers one question - what is genuinely free right now. It takes the cash in your spendable accounts, subtracts everything already committed before your next payday, then subtracts your minimum reserve. A shortfall is shown as a shortfall instead of a silent zero.
+- **Committed money**: a progress bar and a figure show how much of your available cash is already spoken for, with the reserve moved to its own editable row.
+- **Next payday**: the plan finds your next income (the largest scheduled one, normally the salary), shows the date, how many days away it is and how much is expected, and ends the commitment window there.
+- **What if**: type an amount and switch between spending it and receiving it. The card immediately shows what your free money becomes and whether the amount would eat into your reserve.
+- **Upcoming**: the next 45 days of dated obligations (recurring bills, instalment plans, loan payments, card statements, savings targets, money borrowed from a person with a due date), with the ones that fall before payday marked.
+- **Longer view**: the three-month projection is still there, collapsed under the planner, for the wider picture.
+- **Engine**: `buildCashFlowPlan` and `simulateWhatIf` in `lib/providers/forecast.dart`, pure and unit-tested (5 new tests; 16 in the forecast suite).
+
 ## [1.3.0] - 2026-11-29
 
 ### Personal edition: three-month cash-flow outlook

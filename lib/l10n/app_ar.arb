@@ -1174,5 +1174,144 @@
   "outlook_reserveTitle": "حد الاحتياطي النقدي",
   "outlook_reserveBody": "مبلغ لا تريد المساس به، ويُستبعد من الآمن للإنفاق.",
   "outlook_save": "حفظ",
-  "outlook_subtitle": "خطة التدفق النقدي لثلاثة شهور"
+  "outlook_subtitle": "خطة التدفق النقدي لثلاثة شهور",
+  "outlook_safeToSpendNow": "آمن للإنفاق",
+  "outlook_committed": "محجوز",
+  "outlook_committedOf": "{committed} من {available} محجوز بالفعل",
+  "@outlook_committedOf": {
+    "placeholders": {
+      "committed": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_untilPayday": "حتى الراتب في {date}، باقي {days} يوم",
+  "@outlook_untilPayday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_untilMonthEnd": "حتى آخر الشهر",
+  "outlook_nextPayday": "الراتب القادم",
+  "outlook_noPayday": "أضف دخلًا متكررًا (الراتب) لتحسب الخطة حتى يوم الراتب",
+  "outlook_inDays": "بعد {days} يوم",
+  "@outlook_inDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_whatIf": "ماذا لو",
+  "outlook_spend": "أصرف",
+  "outlook_receive": "أستلم",
+  "outlook_whatIfHint": "اكتب مبلغًا لترى أثره على أموالك الحرة.",
+  "outlook_afterThat": "بعد ذلك: {amount} حر",
+  "@outlook_afterThat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_keepsReserve": "احتياطيك يبقى كما هو.",
+  "outlook_dipsReserve": "هذا يدخل في احتياطيك بمقدار {amount}.",
+  "@outlook_dipsReserve": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_upcoming": "القادم",
+  "outlook_next45": "خلال ٤٥ يومًا",
+  "outlook_nothingUpcoming": "لا شيء مجدول خلال ٤٥ يومًا القادمة.",
+  "outlook_projection": "نظرة أبعد",
+  "outlook_projectionSub": "ثلاثة أشهر من الفواتير المجدولة مقابل مصروفك",
+  "outlook_shortfall": "ناقص {amount} قبل الراتب. قلّل التزامًا أو اخفض الاحتياطي.",
+  "@outlook_shortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_kindIncome": "دخل",
+  "outlook_kindBill": "فاتورة",
+  "outlook_kindInstallment": "قسط",
+  "outlook_kindLoan": "سلفة",
+  "outlook_kindCard": "بطاقة",
+  "outlook_kindSavings": "توفير",
+  "gam3ya_title": "الجمعيات",
+  "gam3ya_subtitle": "جمعيات الادخار الدوارة",
+  "gam3ya_empty": "لا توجد جمعيات بعد. أضف الجمعية التي تشترك فيها وستظهر أقساطها في خطتك.",
+  "gam3ya_add": "جمعية جديدة",
+  "gam3ya_edit": "تعديل الجمعية",
+  "gam3ya_name": "الاسم",
+  "gam3ya_monthly": "المبلغ الشهري",
+  "gam3ya_months": "عدد الشهور",
+  "gam3ya_start": "أول شهر",
+  "gam3ya_paid": "شهور مدفوعة",
+  "gam3ya_turn": "دورك (الشهر)",
+  "gam3ya_turnHint": "الشهر الذي تستلم فيه المبلغ، محسوبًا من أول شهر.",
+  "gam3ya_remaining": "الباقي",
+  "gam3ya_payout": "المبلغ المستلم",
+  "gam3ya_dueSoon": "القسط القادم {date}",
+  "@gam3ya_dueSoon": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_finished": "تم دفع كل الأقساط",
+  "gam3ya_payoutReady": "مبلغك {amount} مستحق منذ {date}.",
+  "@gam3ya_payoutReady": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_payoutReceived": "تم استلام المبلغ.",
+  "gam3ya_markReceived": "تم الاستلام",
+  "gam3ya_ofPaid": "{paid} من {total} شهرًا مدفوعة",
+  "@gam3ya_ofPaid": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gam3ya_delete": "حذف",
+  "gam3ya_deleteBody": "حذف هذه الجمعية؟ ستتوقف أقساطها عن الظهور في خطتك.",
+  "gam3ya_cancel": "إلغاء",
+  "gam3ya_save": "حفظ",
+  "savings_monthlyTargetOptional": "هدف التوفير الشهري",
+  "savings_monthlyTargetHint": "اختياري. يُستخدم في خطة التدفق النقدي بدل توزيع المتبقي على تاريخ الهدف.",
+  "gam3ya_payoutLine": "المبلغ {amount} في {date}",
+  "@gam3ya_payoutLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

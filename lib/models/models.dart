@@ -1098,6 +1098,9 @@ class SavingsGoal {
   double currentAmount;
   String currency;
   DateTime? targetDate;
+  /// What the user intends to put aside every month. When set, it wins over the
+  /// amount derived from the target date in plans and forecasts.
+  double? monthlyTarget;
   int colorValue;
   bool isCompleted;
   DateTime createdAt;
@@ -1111,6 +1114,7 @@ class SavingsGoal {
     this.currentAmount = 0.0,
     required this.currency,
     this.targetDate,
+    this.monthlyTarget,
     required this.colorValue,
     this.isCompleted = false,
     DateTime? createdAt,
@@ -1125,6 +1129,7 @@ class SavingsGoal {
         'current_amount': currentAmount,
         'currency': currency,
         'target_date': targetDate?.toIso8601String(),
+        'monthly_target': monthlyTarget,
         'color_value': colorValue,
         'is_completed': isCompleted ? 1 : 0,
         'created_at': createdAt.toIso8601String(),
@@ -1141,6 +1146,7 @@ class SavingsGoal {
         targetDate: m['target_date'] != null
             ? DateTime.parse(m['target_date'] as String)
             : null,
+        monthlyTarget: (m['monthly_target'] as num?)?.toDouble(),
         colorValue: (m['color_value'] as int?) ?? 0xFF6750A4,
         isCompleted: (m['is_completed'] as int? ?? 0) == 1,
         createdAt: m['created_at'] != null
@@ -1158,11 +1164,13 @@ class SavingsGoal {
     double? currentAmount,
     String? currency,
     DateTime? targetDate,
+    double? monthlyTarget,
     int? colorValue,
     bool? isCompleted,
     DateTime? completedAt,
     String? wishlistItemId,
     bool clearTargetDate = false,
+    bool clearMonthlyTarget = false,
     bool clearCompletedAt = false,
     bool clearWishlistItemId = false,
   }) =>
@@ -1173,6 +1181,8 @@ class SavingsGoal {
         currentAmount: currentAmount ?? this.currentAmount,
         currency: currency ?? this.currency,
         targetDate: clearTargetDate ? null : (targetDate ?? this.targetDate),
+        monthlyTarget:
+            clearMonthlyTarget ? null : (monthlyTarget ?? this.monthlyTarget),
         colorValue: colorValue ?? this.colorValue,
         isCompleted: isCompleted ?? this.isCompleted,
         createdAt: createdAt,
@@ -1619,6 +1629,160 @@ class CreditCardStatement {
 }
 
 /// Monthly story review / digest snapshot model for Expensy Wrapped.
+
+// ── Gam3ya (rotating savings circle) ────────────────────────────────────────
+/// A جمعية: everyone pays [monthlyAmount] for [durationMonths], and each member
+/// takes the whole pot on their turn. This model only tracks the schedule; the
+/// money itself still moves through ordinary transactions.
+class Gam3ya {
+  final String id;
+  String name;
+  double monthlyAmount;
+  int durationMonths;
+  DateTime startDate;
+  int monthsPaid; // months already paid before the app started tracking
+  int turnMonth; // 1-based month in which the pot is received
+  String? accountId;
+  String currency;
+  bool payoutReceived;
+  String notes;
+  DateTime createdAt;
+
+  Gam3ya({
+    required this.id,
+    required this.name,
+    required this.monthlyAmount,
+    required this.durationMonths,
+    required this.startDate,
+    this.monthsPaid = 0,
+    this.turnMonth = 1,
+    this.accountId,
+    this.currency = 'EGP',
+    this.payoutReceived = false,
+    this.notes = '',
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? DateTime.now();
+
+  double get totalToPay => monthlyAmount * durationMonths;
+  double get payoutAmount => monthlyAmount * durationMonths;
+
+  /// The due date of the circle month at [index] (0 based).
+  DateTime dueDateForMonth(int index) {
+    final m = DateTime(startDate.year, startDate.month + index, 1);
+    final lastDay = DateTime(m.year, m.month + 1, 0).day;
+    final day = startDate.day < 1
+        ? 1
+        : (startDate.day > lastDay ? lastDay : startDate.day);
+    return DateTime(m.year, m.month, day);
+  }
+
+  /// Circle months whose due date has already arrived by [today].
+  int elapsedMonths(DateTime today) {
+    final t = DateTime(today.year, today.month, today.day);
+    var count = 0;
+    for (var i = 0; i < durationMonths; i++) {
+      if (dueDateForMonth(i).isAfter(t)) break;
+      count++;
+    }
+    return count;
+  }
+
+  /// Instalments paid so far. [monthsPaid] is what the user had already paid
+  /// when the circle was entered; the elapsed schedule takes over from there,
+  /// so the two can never double count the same month.
+  int paidMonths(DateTime today) {
+    final elapsed = elapsedMonths(today);
+    final v = monthsPaid > elapsed ? monthsPaid : elapsed;
+    return v < 0 ? 0 : (v > durationMonths ? durationMonths : v);
+  }
+
+  int remainingMonths(DateTime today) {
+    final v = durationMonths - paidMonths(today);
+    return v < 0 ? 0 : v;
+  }
+
+  double paidAmount(DateTime today) => monthlyAmount * paidMonths(today);
+
+  DateTime get payoutDate => dueDateForMonth(turnMonth - 1);
+
+  bool payoutDue(DateTime today) {
+    if (payoutReceived) return false;
+    final d = DateTime(payoutDate.year, payoutDate.month, payoutDate.day);
+    final t = DateTime(today.year, today.month, today.day);
+    return !t.isBefore(d);
+  }
+
+  bool isFinished(DateTime today) => remainingMonths(today) == 0 && payoutReceived;
+
+  DateTime? nextDueDate(DateTime today) {
+    final paid = paidMonths(today);
+    if (paid >= durationMonths) return null;
+    return dueDateForMonth(paid);
+  }
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'name': name,
+        'monthly_amount': monthlyAmount,
+        'duration_months': durationMonths,
+        'start_date': startDate.toIso8601String(),
+        'months_paid': monthsPaid,
+        'turn_month': turnMonth,
+        'account_id': accountId,
+        'currency': currency,
+        'payout_received': payoutReceived ? 1 : 0,
+        'notes': notes,
+        'created_at': createdAt.toIso8601String(),
+      };
+
+  static Gam3ya fromMap(Map<String, dynamic> m) => Gam3ya(
+        id: (m['id'] as String?) ?? '',
+        name: (m['name'] as String?) ?? '',
+        monthlyAmount: (m['monthly_amount'] as num?)?.toDouble() ?? 0.0,
+        durationMonths: (m['duration_months'] as num?)?.toInt() ?? 1,
+        startDate: m['start_date'] != null
+            ? DateTime.parse(m['start_date'] as String)
+            : DateTime.now(),
+        monthsPaid: (m['months_paid'] as num?)?.toInt() ?? 0,
+        turnMonth: (m['turn_month'] as num?)?.toInt() ?? 1,
+        accountId: m['account_id'] as String?,
+        currency: (m['currency'] as String?) ?? 'EGP',
+        payoutReceived: (m['payout_received'] as num?)?.toInt() == 1,
+        notes: (m['notes'] as String?) ?? '',
+        createdAt: m['created_at'] != null
+            ? DateTime.parse(m['created_at'] as String)
+            : null,
+      );
+
+  Gam3ya copyWith({
+    String? name,
+    double? monthlyAmount,
+    int? durationMonths,
+    DateTime? startDate,
+    int? monthsPaid,
+    int? turnMonth,
+    String? accountId,
+    String? currency,
+    bool? payoutReceived,
+    String? notes,
+    bool clearAccount = false,
+  }) =>
+      Gam3ya(
+        id: id,
+        name: name ?? this.name,
+        monthlyAmount: monthlyAmount ?? this.monthlyAmount,
+        durationMonths: durationMonths ?? this.durationMonths,
+        startDate: startDate ?? this.startDate,
+        monthsPaid: monthsPaid ?? this.monthsPaid,
+        turnMonth: turnMonth ?? this.turnMonth,
+        accountId: clearAccount ? null : (accountId ?? this.accountId),
+        currency: currency ?? this.currency,
+        payoutReceived: payoutReceived ?? this.payoutReceived,
+        notes: notes ?? this.notes,
+        createdAt: createdAt,
+      );
+}
+
 class ExpensyWrappedData {
   final DateTime month;
   final double totalInflow;

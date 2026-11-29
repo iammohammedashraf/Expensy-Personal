@@ -7173,6 +7173,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Three-month cash-flow plan'**
   String get outlook_subtitle;
+
+  /// No description provided for @outlook_safeToSpendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend'**
+  String get outlook_safeToSpendNow;
+
+  /// No description provided for @outlook_committed.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed'**
+  String get outlook_committed;
+
+  /// No description provided for @outlook_committedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{committed} of {available} already committed'**
+  String outlook_committedOf(String committed, String available);
+
+  /// No description provided for @outlook_untilPayday.
+  ///
+  /// In en, this message translates to:
+  /// **'Until payday on {date}, {days} days away'**
+  String outlook_untilPayday(String date, int days);
+
+  /// No description provided for @outlook_untilMonthEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Until the end of the month'**
+  String get outlook_untilMonthEnd;
+
+  /// No description provided for @outlook_nextPayday.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payday'**
+  String get outlook_nextPayday;
+
+  /// No description provided for @outlook_noPayday.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a recurring income so the plan can count to your payday'**
+  String get outlook_noPayday;
+
+  /// No description provided for @outlook_inDays.
+  ///
+  /// In en, this message translates to:
+  /// **'in {days} days'**
+  String outlook_inDays(int days);
+
+  /// No description provided for @outlook_whatIf.
+  ///
+  /// In en, this message translates to:
+  /// **'What if'**
+  String get outlook_whatIf;
+
+  /// No description provided for @outlook_spend.
+  ///
+  /// In en, this message translates to:
+  /// **'I spend'**
+  String get outlook_spend;
+
+  /// No description provided for @outlook_receive.
+  ///
+  /// In en, this message translates to:
+  /// **'I receive'**
+  String get outlook_receive;
+
+  /// No description provided for @outlook_whatIfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount to see what it does to your free money.'**
+  String get outlook_whatIfHint;
+
+  /// No description provided for @outlook_afterThat.
+  ///
+  /// In en, this message translates to:
+  /// **'After that: {amount} free'**
+  String outlook_afterThat(String amount);
+
+  /// No description provided for @outlook_keepsReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reserve stays untouched.'**
+  String get outlook_keepsReserve;
+
+  /// No description provided for @outlook_dipsReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {amount} into your reserve.'**
+  String outlook_dipsReserve(String amount);
+
+  /// No description provided for @outlook_upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get outlook_upcoming;
+
+  /// No description provided for @outlook_next45.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 45 days'**
+  String get outlook_next45;
+
+  /// No description provided for @outlook_nothingUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled in the next 45 days.'**
+  String get outlook_nothingUpcoming;
+
+  /// No description provided for @outlook_projection.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer view'**
+  String get outlook_projection;
+
+  /// No description provided for @outlook_projectionSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Three months of scheduled bills against your spending'**
+  String get outlook_projectionSub;
+
+  /// No description provided for @outlook_shortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Short by {amount} before payday. Reduce a commitment or lower your reserve.'**
+  String outlook_shortfall(String amount);
+
+  /// No description provided for @outlook_kindIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get outlook_kindIncome;
+
+  /// No description provided for @outlook_kindBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get outlook_kindBill;
+
+  /// No description provided for @outlook_kindInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment'**
+  String get outlook_kindInstallment;
+
+  /// No description provided for @outlook_kindLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get outlook_kindLoan;
+
+  /// No description provided for @outlook_kindCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get outlook_kindCard;
+
+  /// No description provided for @outlook_kindSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get outlook_kindSavings;
+
+  /// No description provided for @gam3ya_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gam3ya'**
+  String get gam3ya_title;
+
+  /// No description provided for @gam3ya_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotating savings circles'**
+  String get gam3ya_subtitle;
+
+  /// No description provided for @gam3ya_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.'**
+  String get gam3ya_empty;
+
+  /// No description provided for @gam3ya_add.
+  ///
+  /// In en, this message translates to:
+  /// **'New circle'**
+  String get gam3ya_add;
+
+  /// No description provided for @gam3ya_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit circle'**
+  String get gam3ya_edit;
+
+  /// No description provided for @gam3ya_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get gam3ya_name;
+
+  /// No description provided for @gam3ya_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly amount'**
+  String get gam3ya_monthly;
+
+  /// No description provided for @gam3ya_months.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get gam3ya_months;
+
+  /// No description provided for @gam3ya_start.
+  ///
+  /// In en, this message translates to:
+  /// **'First month'**
+  String get gam3ya_start;
+
+  /// No description provided for @gam3ya_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Months already paid'**
+  String get gam3ya_paid;
+
+  /// No description provided for @gam3ya_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn (month)'**
+  String get gam3ya_turn;
+
+  /// No description provided for @gam3ya_turnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The month you take the pot, counted from the first month.'**
+  String get gam3ya_turnHint;
+
+  /// No description provided for @gam3ya_remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get gam3ya_remaining;
+
+  /// No description provided for @gam3ya_payout.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get gam3ya_payout;
+
+  /// No description provided for @gam3ya_dueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Next instalment {date}'**
+  String gam3ya_dueSoon(String date);
+
+  /// No description provided for @gam3ya_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'All instalments paid'**
+  String get gam3ya_finished;
+
+  /// No description provided for @gam3ya_payoutReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payout of {amount} is due since {date}.'**
+  String gam3ya_payoutReady(String amount, String date);
+
+  /// No description provided for @gam3ya_payoutReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout received.'**
+  String get gam3ya_payoutReceived;
+
+  /// No description provided for @gam3ya_markReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark received'**
+  String get gam3ya_markReceived;
+
+  /// No description provided for @gam3ya_ofPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {total} months paid'**
+  String gam3ya_ofPaid(int paid, int total);
+
+  /// No description provided for @gam3ya_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get gam3ya_delete;
+
+  /// No description provided for @gam3ya_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this circle? Its instalments stop showing in your plan.'**
+  String get gam3ya_deleteBody;
+
+  /// No description provided for @gam3ya_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get gam3ya_cancel;
+
+  /// No description provided for @gam3ya_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get gam3ya_save;
+
+  /// No description provided for @savings_monthlyTargetOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly saving target'**
+  String get savings_monthlyTargetOptional;
+
+  /// No description provided for @savings_monthlyTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Used in your cash-flow plan instead of spreading the rest to the target date.'**
+  String get savings_monthlyTargetHint;
+
+  /// No description provided for @gam3ya_payoutLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout {amount} on {date}'**
+  String gam3ya_payoutLine(String amount, String date);
 }
 
 class _AppLocalizationsDelegate

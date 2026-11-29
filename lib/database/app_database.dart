@@ -40,6 +40,7 @@ LazyDatabase _openConnection() {
   TransactionPresets,
   TransactionSplits,
   Certificates,
+  Gam3yas,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
@@ -52,7 +53,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 31;
+  static const int currentSchemaVersion = 32;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -139,6 +140,10 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(recurringPayments, recurringPayments.toAmount);
             await m.addColumn(transactionPresets, transactionPresets.toAccountId);
             await m.addColumn(transactionPresets, transactionPresets.toAmount);
+          }
+          if (from < 32) {
+            await m.createTable(gam3yas);
+            await m.addColumn(savingsGoals, savingsGoals.monthlyTarget);
           }
         },
         beforeOpen: (details) async {
@@ -713,6 +718,22 @@ class AppDatabase extends _$AppDatabase {
           variables: [Variable<String>(recurringId)]);
 
   // ── Loans ────────────────────────────────────────────────────────────────
+  Future<List<Gam3ya>> getGam3yas() async {
+    final rows = await customSelect(
+            'SELECT * FROM gam3yas ORDER BY created_at ASC')
+        .get();
+    return rows.map((r) => Gam3ya.fromMap(r.data)).toList();
+  }
+
+  Future<void> insertGam3ya(Gam3ya g) async => insertMap('gam3yas', g.toMap());
+
+  Future<void> updateGam3ya(Gam3ya g) async =>
+      updateMap('gam3yas', g.toMap(), 'id', g.id);
+
+  Future<void> deleteGam3ya(String id) async {
+    await customStatement('DELETE FROM gam3yas WHERE id = ?', [id]);
+  }
+
   Future<List<Loan>> getLoans() async {
     final rows =
         await customSelect('SELECT * FROM loans ORDER BY created_at ASC').get();
@@ -853,6 +874,7 @@ class AppDatabase extends _$AppDatabase {
     'transaction_splits',
     'certificates',
     'net_worth_snapshots',
+    'gam3yas',
   ];
 
   /// Executes idempotent data-integrity repairs.

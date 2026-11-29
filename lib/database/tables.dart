@@ -222,6 +222,7 @@ class SavingsGoals extends Table {
   TextColumn get createdAt => text().named('created_at')();
   TextColumn get completedAt => text().named('completed_at').nullable()();
   TextColumn get wishlistItemId => text().named('wishlist_item_id').nullable()();
+  RealColumn get monthlyTarget => real().named('monthly_target').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -343,4 +344,23 @@ class Certificates extends Table {
 
   @override
   String get tableName => 'certificates';
+}
+
+@DataClassName('Gam3yaEntry')
+class Gam3yas extends Table {
+  TextColumn get id => text().named('id')();
+  TextColumn get name => text().named('name')();
+  RealColumn get monthlyAmount => real().named('monthly_amount')();
+  IntColumn get durationMonths => integer().named('duration_months')();
+  TextColumn get startDate => text().named('start_date')();
+  IntColumn get monthsPaid => integer().named('months_paid').withDefault(const Constant(0))();
+  IntColumn get turnMonth => integer().named('turn_month').withDefault(const Constant(1))();
+  TextColumn get accountId => text().named('account_id').nullable()();
+  TextColumn get currency => text().named('currency').withDefault(const Constant('EGP'))();
+  IntColumn get payoutReceived => integer().named('payout_received').withDefault(const Constant(0))();
+  TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
+  TextColumn get createdAt => text().named('created_at')();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

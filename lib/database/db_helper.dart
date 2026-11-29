@@ -201,6 +201,19 @@ class DBHelper {
   static Future<List<Loan>> getLoans() =>
       AppDatabase.instance.getLoans();
 
+  // ── Gam3ya ───────────────────────────────────────────────────────────
+  static Future<List<Gam3ya>> getGam3yas() =>
+      AppDatabase.instance.getGam3yas();
+
+  static Future<void> insertGam3ya(Gam3ya g) =>
+      AppDatabase.instance.insertGam3ya(g);
+
+  static Future<void> updateGam3ya(Gam3ya g) =>
+      AppDatabase.instance.updateGam3ya(g);
+
+  static Future<void> deleteGam3ya(String id) =>
+      AppDatabase.instance.deleteGam3ya(id);
+
   static Future<void> insertLoan(Loan l) =>
       AppDatabase.instance.insertLoan(l);
 

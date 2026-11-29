@@ -35,7 +35,7 @@ class SavingsGoalSheet extends StatefulWidget {
 // ── class _SavingsGoalSheetState ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for _SavingsGoalSheetState.
 class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
-  late TextEditingController _nameCtrl, _amountCtrl, _dateCtrl;
+  late TextEditingController _nameCtrl, _amountCtrl, _dateCtrl, _monthlyCtrl;
   int? _colorValue;
   late List<int> _colors;
   bool _submitted = false;
@@ -80,6 +80,10 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
         text: e?.targetDate != null
             ? DateFormat('yyyy-MM-dd').format(e!.targetDate!)
             : '');
+    _monthlyCtrl = TextEditingController(
+        text: e?.monthlyTarget != null && e!.monthlyTarget! > 0
+            ? e.monthlyTarget!.toStringAsFixed(2).replaceAll('.00', '')
+            : '');
   }
 
   @override
@@ -88,6 +92,7 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
     _nameCtrl.dispose();
     _amountCtrl.dispose();
     _dateCtrl.dispose();
+    _monthlyCtrl.dispose();
     super.dispose();
   }
 
@@ -112,6 +117,12 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
       targetDate: _dateCtrl.text.trim().isEmpty
           ? null
           : DateTime.tryParse(_dateCtrl.text.trim()),
+      monthlyTarget: (double.tryParse(
+                  _monthlyCtrl.text.replaceAll(',', '').trim()) ??
+              0) >
+          0
+          ? double.parse(_monthlyCtrl.text.replaceAll(',', '').trim())
+          : null,
       colorValue: _colorValue!,
       isCompleted: widget.existing?.isCompleted ?? false,
       createdAt: widget.existing?.createdAt ?? DateTime.now(),
@@ -275,6 +286,21 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
                           },
                         )
                       : null,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _monthlyCtrl,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: l10n.savings_monthlyTargetOptional,
+                  helperText: l10n.savings_monthlyTargetHint,
+                  suffixText: widget.existing?.currency ??
+                      context.read<AppProvider>().settings.currency,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                  prefixIcon: const Icon(Icons.savings_outlined),
                 ),
               ),
               const SizedBox(height: 24),
