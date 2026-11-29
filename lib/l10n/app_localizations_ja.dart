@@ -4140,4 +4140,56 @@ class AppLocalizationsJa extends AppLocalizations {
   String gam3ya_payoutLine(String amount, String date) {
     return 'Payout $amount on $date';
   }
+
+  @override
+  String get card_instalments => 'Instalment plans';
+
+  @override
+  String get card_instalmentsNone => 'No instalment plans on this card yet.';
+
+  @override
+  String get card_instalmentNew => 'New instalment purchase';
+
+  @override
+  String card_instalmentLeft(int remaining, int total) {
+    return '$remaining of $total payments left';
+  }
+
+  @override
+  String card_instalmentMonthly(String amount) {
+    return '$amount / month';
+  }
+
+  @override
+  String get card_instalmentTotal => 'Total amount';
+
+  @override
+  String get card_instalmentMonths => 'Months';
+
+  @override
+  String card_instalmentFirst(String date) {
+    return 'First payment $date';
+  }
+
+  @override
+  String get card_instalmentCategory => 'Category';
+
+  @override
+  String card_instalmentPerMonth(String amount) {
+    return '$amount per month';
+  }
+
+  @override
+  String get card_instalmentSave => 'Create plan';
+
+  @override
+  String get card_instalmentHint =>
+      'Each monthly instalment is recorded as an expense on this card when it comes due.';
+
+  @override
+  String get card_instalmentDesc => 'What did you buy?';
+
+  @override
+  String get card_instalmentsNoCards =>
+      'Add a credit card first, then instalment purchases can be planned here.';
 }

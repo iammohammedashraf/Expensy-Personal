@@ -1313,5 +1313,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "card_instalments": "خطط التقسيط",
+  "card_instalmentsNone": "لا توجد خطط تقسيط على هذه البطاقة بعد.",
+  "card_instalmentNew": "شراء بالتقسيط",
+  "card_instalmentLeft": "باقي {remaining} من {total} أقساط",
+  "@card_instalmentLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "card_instalmentMonthly": "{amount} / شهر",
+  "@card_instalmentMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentTotal": "المبلغ الإجمالي",
+  "card_instalmentMonths": "عدد الشهور",
+  "card_instalmentFirst": "أول قسط {date}",
+  "@card_instalmentFirst": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentCategory": "التصنيف",
+  "card_instalmentPerMonth": "{amount} شهريًا",
+  "@card_instalmentPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentSave": "إنشاء الخطة",
+  "card_instalmentHint": "كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.",
+  "card_instalmentDesc": "اشتريت إيه؟",
+  "card_instalmentsNoCards": "أضف بطاقة ائتمان أولًا، وبعدها يمكن تخطيط الأقساط من هنا."
 }

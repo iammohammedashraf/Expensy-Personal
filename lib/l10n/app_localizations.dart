@@ -7497,6 +7497,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payout {amount} on {date}'**
   String gam3ya_payoutLine(String amount, String date);
+
+  /// No description provided for @card_instalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment plans'**
+  String get card_instalments;
+
+  /// No description provided for @card_instalmentsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No instalment plans on this card yet.'**
+  String get card_instalmentsNone;
+
+  /// No description provided for @card_instalmentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New instalment purchase'**
+  String get card_instalmentNew;
+
+  /// No description provided for @card_instalmentLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {total} payments left'**
+  String card_instalmentLeft(int remaining, int total);
+
+  /// No description provided for @card_instalmentMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} / month'**
+  String card_instalmentMonthly(String amount);
+
+  /// No description provided for @card_instalmentTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get card_instalmentTotal;
+
+  /// No description provided for @card_instalmentMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get card_instalmentMonths;
+
+  /// No description provided for @card_instalmentFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First payment {date}'**
+  String card_instalmentFirst(String date);
+
+  /// No description provided for @card_instalmentCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get card_instalmentCategory;
+
+  /// No description provided for @card_instalmentPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per month'**
+  String card_instalmentPerMonth(String amount);
+
+  /// No description provided for @card_instalmentSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Create plan'**
+  String get card_instalmentSave;
+
+  /// No description provided for @card_instalmentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each monthly instalment is recorded as an expense on this card when it comes due.'**
+  String get card_instalmentHint;
+
+  /// No description provided for @card_instalmentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you buy?'**
+  String get card_instalmentDesc;
+
+  /// No description provided for @card_instalmentsNoCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a credit card first, then instalment purchases can be planned here.'**
+  String get card_instalmentsNoCards;
 }
 
 class _AppLocalizationsDelegate

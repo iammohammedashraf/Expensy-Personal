@@ -12,6 +12,7 @@ import '../widgets/fintech_components.dart';
 import 'statistics_screen.dart';
 import 'insights_screen.dart';
 import 'net_worth_screen.dart';
+import 'card_instalments_screen.dart';
 import 'gam3ya_screen.dart';
 import 'outlook_screen.dart';
 import 'yearly_analysis_screen.dart';
@@ -111,6 +112,13 @@ class MoreScreen extends StatelessWidget {
             sub: l10n.gam3ya_subtitle,
             color: const Color(0xFF00695C),
             screen: const Gam3yaScreen(),
+          ),
+          _Item(
+            icon: Icons.credit_score_outlined,
+            label: l10n.card_instalments,
+            sub: l10n.card_instalmentNew,
+            color: const Color(0xFF7D5260),
+            screen: const CardInstalmentsScreen(),
           ),
         ],
       ),

@@ -2247,5 +2247,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "card_instalments": "Instalment plans",
+  "card_instalmentsNone": "No instalment plans on this card yet.",
+  "card_instalmentNew": "New instalment purchase",
+  "card_instalmentLeft": "{remaining} of {total} payments left",
+  "@card_instalmentLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "card_instalmentMonthly": "{amount} / month",
+  "@card_instalmentMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentTotal": "Total amount",
+  "card_instalmentMonths": "Months",
+  "card_instalmentFirst": "First payment {date}",
+  "@card_instalmentFirst": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentCategory": "Category",
+  "card_instalmentPerMonth": "{amount} per month",
+  "@card_instalmentPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentSave": "Create plan",
+  "card_instalmentHint": "Each monthly instalment is recorded as an expense on this card when it comes due.",
+  "card_instalmentDesc": "What did you buy?",
+  "card_instalmentsNoCards": "Add a credit card first, then instalment purchases can be planned here."
 }

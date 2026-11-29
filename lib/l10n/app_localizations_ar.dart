@@ -4243,4 +4243,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String gam3ya_payoutLine(String amount, String date) {
     return 'المبلغ $amount في $date';
   }
+
+  @override
+  String get card_instalments => 'خطط التقسيط';
+
+  @override
+  String get card_instalmentsNone => 'لا توجد خطط تقسيط على هذه البطاقة بعد.';
+
+  @override
+  String get card_instalmentNew => 'شراء بالتقسيط';
+
+  @override
+  String card_instalmentLeft(int remaining, int total) {
+    return 'باقي $remaining من $total أقساط';
+  }
+
+  @override
+  String card_instalmentMonthly(String amount) {
+    return '$amount / شهر';
+  }
+
+  @override
+  String get card_instalmentTotal => 'المبلغ الإجمالي';
+
+  @override
+  String get card_instalmentMonths => 'عدد الشهور';
+
+  @override
+  String card_instalmentFirst(String date) {
+    return 'أول قسط $date';
+  }
+
+  @override
+  String get card_instalmentCategory => 'التصنيف';
+
+  @override
+  String card_instalmentPerMonth(String amount) {
+    return '$amount شهريًا';
+  }
+
+  @override
+  String get card_instalmentSave => 'إنشاء الخطة';
+
+  @override
+  String get card_instalmentHint =>
+      'كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.';
+
+  @override
+  String get card_instalmentDesc => 'اشتريت إيه؟';
+
+  @override
+  String get card_instalmentsNoCards =>
+      'أضف بطاقة ائتمان أولًا، وبعدها يمكن تخطيط الأقساط من هنا.';
 }

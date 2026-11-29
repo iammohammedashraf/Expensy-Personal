@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0] - 2026-11-29
+
+### Credit-card instalment purchases
+- **Card instalments screen** (More > Financial Tools): every instalment purchase across your credit cards in one place, grouped per card, showing how many payments are left, the monthly commitment and the next payment date.
+- **New instalment purchase**: pick the card, what you bought, the total, the number of months and the first payment. The app creates the monthly instalment plan on that card, so it appears in the card list, the recurring screen and the cash-flow plan immediately. The monthly figure is the total divided by the months, shown before you save.
+- Plans are ordinary recurring instalment expenses on the card, so no accounting rule changes: each instalment is still recorded as an expense when it comes due.
+
 ## [1.5.0] - 2026-11-29
 
 ### Gam3ya circles and planned savings contributions
