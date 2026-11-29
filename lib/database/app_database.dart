@@ -41,6 +41,7 @@ LazyDatabase _openConnection() {
   TransactionSplits,
   Certificates,
   Gam3yas,
+  LendedPayments,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
@@ -53,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 32;
+  static const int currentSchemaVersion = 33;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -144,6 +145,10 @@ class AppDatabase extends _$AppDatabase {
           if (from < 32) {
             await m.createTable(gam3yas);
             await m.addColumn(savingsGoals, savingsGoals.monthlyTarget);
+          }
+          if (from < 33) {
+            await m.createTable(lendedPayments);
+            await m.addColumn(lendedMoneyTable, lendedMoneyTable.paidAmount);
           }
         },
         beforeOpen: (details) async {
@@ -734,6 +739,26 @@ class AppDatabase extends _$AppDatabase {
     await customStatement('DELETE FROM gam3yas WHERE id = ?', [id]);
   }
 
+  // ── Lended payments (partial payments against a lend/borrow entry) ───────
+  Future<List<LendedPayment>> getLendedPayments() async {
+    final rows = await customSelect(
+            'SELECT * FROM lended_payments ORDER BY date ASC')
+        .get();
+    return rows.map((r) => LendedPayment.fromMap(r.data)).toList();
+  }
+
+  Future<void> insertLendedPayment(LendedPayment p) async =>
+      insertMap('lended_payments', p.toMap());
+
+  Future<void> deleteLendedPayment(String id) async {
+    await customStatement('DELETE FROM lended_payments WHERE id = ?', [id]);
+  }
+
+  Future<void> deleteLendedPaymentsFor(String lendedId) async {
+    await customStatement(
+        'DELETE FROM lended_payments WHERE lended_id = ?', [lendedId]);
+  }
+
   Future<List<Loan>> getLoans() async {
     final rows =
         await customSelect('SELECT * FROM loans ORDER BY created_at ASC').get();
@@ -875,6 +900,7 @@ class AppDatabase extends _$AppDatabase {
     'certificates',
     'net_worth_snapshots',
     'gam3yas',
+    'lended_payments',
   ];
 
   /// Executes idempotent data-integrity repairs.

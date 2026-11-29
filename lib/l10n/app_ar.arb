@@ -1358,5 +1358,12 @@
   "card_instalmentSave": "إنشاء الخطة",
   "card_instalmentHint": "كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.",
   "card_instalmentDesc": "اشتريت إيه؟",
-  "card_instalmentsNoCards": "أضف بطاقة ائتمان أولًا، وبعدها يمكن تخطيط الأقساط من هنا."
+  "card_instalmentsNoCards": "أضف بطاقة ائتمان أولًا، وبعدها يمكن تخطيط الأقساط من هنا.",
+  "netWorth_gam3yaSavings": "مدخرات الجمعية",
+  "lended_payment_record": "تسجيل سداد",
+  "lended_payment_amount": "المبلغ",
+  "lended_payment_date": "التاريخ",
+  "lended_payment_note": "ملاحظة (اختياري)",
+  "lended_payment_saved": "تم تسجيل السداد",
+  "lended_paidOf": "سُدّد {paid} من {total}"
 }

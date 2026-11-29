@@ -195,6 +195,7 @@ class AppProvider extends ChangeNotifier {
   List<WishlistItem>          wishlist     = [];
   List<LendedPerson>          lendedPeople = [];
   List<LendedMoney>           lended       = [];
+  List<LendedPayment>         lendedPayments = [];
   List<AssetItem>             assets       = [];
   List<Budget>                budgets      = [];
   List<SavingsGoal>           savingsGoals = [];
@@ -297,6 +298,7 @@ class AppProvider extends ChangeNotifier {
       DBHelper.getAllSplits(),
       DBHelper.getCertificates(),
       DBHelper.getGam3yas(),
+      DBHelper.getLendedPayments(),
     ]);
     accounts             = results[0] as List<Account>;
     categories           = results[1] as List<AppCategory>;
@@ -317,6 +319,7 @@ class AppProvider extends ChangeNotifier {
     splits               = results[16] as List<TransactionSplit>;
     certificates         = results[17] as List<Certificate>;
     gam3yas              = results[18] as List<Gam3ya>;
+    lendedPayments       = results[19] as List<LendedPayment>;
     _rebuildSplitsCache();
     _loaded = true;
     notifyListeners();
@@ -454,8 +457,10 @@ class AppProvider extends ChangeNotifier {
           id: existing?.id ?? const Uuid().v4(),
           date: today,
           totalAccounts: totalLiquidAccountsValue + totalGoldValue,
-          totalAssets:
-              totalAssetsValue + totalLentMoneyValue + totalCertificatesValue,
+          totalAssets: totalAssetsValue +
+              totalLentMoneyValue +
+              totalCertificatesValue +
+              totalGam3yaValue,
           netWorth: liveNetWorth,
           currency: settings.currency,
         );
@@ -726,15 +731,25 @@ class AppProvider extends ChangeNotifier {
   /// Unsettled money lent to others (receivables) converted to main currency.
   double get totalLentMoneyValue => lended
       .where((l) => !l.isSettled && l.type == 'lent')
-      .fold(0.0, (sum, l) => sum + convertToMain(l.amount, lendedCurrency(l)));
+      .fold(0.0, (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
 
-  /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money.
+  /// Money already paid into a جمعية that has not paid out yet. It left the
+  /// account but is still the user's money, so it counts as an asset.
+  double get totalGam3yaValue {
+    final now = DateTime.now();
+    return gam3yas
+        .where((g) => !g.payoutReceived)
+        .fold(0.0, (sum, g) => sum + convertToMain(g.paidAmount(now), g.currency));
+  }
+
+  /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money + جمعية savings.
   double get totalWealthAssets =>
       totalLiquidAccountsValue +
       totalGoldValue +
       totalAssetsValue +
       totalCertificatesValue +
-      totalLentMoneyValue;
+      totalLentMoneyValue +
+      totalGam3yaValue;
 
   /// Credit card debt and overdraft accounts (accounts with negative balances) converted to main currency.
   double get totalDebtAccounts => accounts
@@ -744,7 +759,7 @@ class AppProvider extends ChangeNotifier {
   /// Unsettled money borrowed from others (payables) converted to main currency.
   double get totalBorrowedMoneyValue => lended
       .where((l) => !l.isSettled && l.type == 'borrowed')
-      .fold(0.0, (sum, l) => sum + convertToMain(l.amount, lendedCurrency(l)));
+      .fold(0.0, (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
 
   /// Total combined liabilities: credit/overdraft debt + outstanding loan debt + borrowed money.
   double get totalWealthLiabilities =>
@@ -2156,7 +2171,7 @@ class AppProvider extends ChangeNotifier {
   double personBalance(String personId) => lended
       .where((l) => l.personId == personId && !l.isSettled)
       .fold(0.0, (sum, l) {
-        final converted = convertToMain(l.amount, lendedCurrency(l));
+        final converted = convertToMain(l.outstanding, lendedCurrency(l));
         return sum + (l.type == 'lent' ? converted : -converted);
       });
 
@@ -2176,9 +2191,10 @@ class AppProvider extends ChangeNotifier {
     final targetAcc = accountById(targetId);
     final entryCur = lendedCurrency(entry);
     final accCur = targetAcc?.currency ?? settings.currency;
+    final open = entry.outstanding;
     final amt = (entryCur == accCur)
-        ? entry.amount
-        : (convertBetween(entry.amount, entryCur, accCur) ?? entry.amount);
+        ? open
+        : (convertBetween(open, entryCur, accCur) ?? open);
     return entry.type == 'lent' ? -amt : amt;
   }
 
@@ -2258,6 +2274,45 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Payments recorded against one lend/borrow entry, newest first.
+  List<LendedPayment> paymentsFor(String lendedId) => lendedPayments
+      .where((p) => p.lendedId == lendedId)
+      .toList()
+    ..sort((a, b) => b.date.compareTo(a.date));
+
+  /// Records a (possibly partial) payment against [l]. The entry's paid amount
+  /// grows, its linked account moves by the same amount, and a payment that
+  /// covers the rest settles the entry.
+  Future<void> recordLendedPayment(
+    LendedMoney l,
+    double amount, {
+    DateTime? date,
+    String notes = '',
+  }) async {
+    if (amount <= 0) return;
+    await _serializeMutation(() async {
+      final applied = amount > l.outstanding ? l.outstanding : amount;
+      if (applied <= 0) return;
+      final paid = l.paidAmount + applied;
+      final cleared = l.amount - paid <= 0.005;
+      final payment = LendedPayment(
+        id: 'lp_${DateTime.now().microsecondsSinceEpoch}',
+        lendedId: l.id,
+        amount: applied,
+        date: date ?? DateTime.now(),
+        notes: notes,
+      );
+      await DBHelper.insertLendedPayment(payment);
+      lendedPayments = await DBHelper.getLendedPayments();
+      final updated = l.copyWith(
+        paidAmount: cleared ? l.amount : paid,
+        isSettled: cleared ? true : l.isSettled,
+      );
+      await updateLended(updated, l);
+      if (cleared) await _lendedNotif.cancelLendedReminder(l.id);
+    });
+  }
+
   Future<void> deleteLended(String id) async {
     await _serializeMutation(() async {
       final idx = lended.indexWhere((l) => l.id == id);
@@ -2273,7 +2328,9 @@ class AppProvider extends ChangeNotifier {
       }
       await _lendedNotif.cancelLendedReminder(id);
       await DBHelper.deleteLended(id);
+      await DBHelper.deleteLendedPaymentsFor(id);
       lended   = await DBHelper.getLended();
+      lendedPayments = await DBHelper.getLendedPayments();
       accounts = await DBHelper.getAccounts();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -2282,10 +2339,15 @@ class AppProvider extends ChangeNotifier {
 
   Future<VoidCallback> deleteLendedWithUndo(String id) async {
     final record = lended.firstWhere((l) => l.id == id);
+    final payments = paymentsFor(id);
     await deleteLended(id);
     return () async {
       await _serializeMutation(() async {
         await DBHelper.insertLended(record);
+        for (final pay in payments) {
+          await DBHelper.insertLendedPayment(pay);
+        }
+        lendedPayments = await DBHelper.getLendedPayments();
         if (record.accountId != null && !record.isSettled) {
           final delta = _lendedBalanceEffect(record);
           if (delta != 0) {
@@ -2825,7 +2887,7 @@ class AppProvider extends ChangeNotifier {
         label: personById(l.personId)?.name ?? '',
         date: l.dueDate!,
         amount: convertToMain(
-          l.amount,
+          l.outstanding,
           l.currency.isNotEmpty ? l.currency : settings.currency,
         ),
         kind: ForecastItemKind.loan,
@@ -2934,6 +2996,10 @@ class AppProvider extends ChangeNotifier {
         return convertToMain(remaining / monthsLeft, g.currency);
       },
       extraItems: plannedExtras(today: now),
+      salaryLabels: [
+        for (final r in recurring)
+          if (r.paymentType == 'income' && r.freqUnit == 'months') r.name,
+      ],
     );
     return buildCashFlowPlan(inputs);
   }

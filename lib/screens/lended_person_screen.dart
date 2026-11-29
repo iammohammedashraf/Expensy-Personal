@@ -220,6 +220,7 @@ class _EntryCard extends StatelessWidget {
         !l.isSettled &&
         l.dueDate!.isBefore(DateTime(now.year, now.month, now.day));
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final payments = context.watch<AppProvider>().paymentsFor(l.id);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -264,11 +265,24 @@ class _EntryCard extends StatelessWidget {
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(
                   formatAmount(
-                    l.amount,
+                    l.outstanding,
                     context.read<AppProvider>().lendedCurrency(l),
                   ),
                   style: TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w800, color: color)),
+              if (l.paidAmount > 0.005)
+                Text(
+                  l10n.lended_paidOf(
+                    formatAmount(l.paidAmount,
+                        context.read<AppProvider>().lendedCurrency(l)),
+                    formatAmount(l.amount,
+                        context.read<AppProvider>().lendedCurrency(l)),
+                  ),
+                  style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurface.withValues(alpha: 0.55)),
+                ),
               if (l.dueDate != null)
                 Text(
                   isOverdue
@@ -284,6 +298,31 @@ class _EntryCard extends StatelessWidget {
                 ),
             ]),
           ]),
+          if (payments.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            for (final pay in payments.take(3))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Row(children: [
+                  Icon(Icons.history, size: 12,
+                      color: cs.onSurface.withValues(alpha: 0.45)),
+                  const SizedBox(width: 6),
+                  Text(DateFormat('d MMM yy').format(pay.date),
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: cs.onSurface.withValues(alpha: 0.55))),
+                  const Spacer(),
+                  Text(
+                      formatAmount(
+                          pay.amount,
+                          context.read<AppProvider>().lendedCurrency(l)),
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface.withValues(alpha: 0.7))),
+                ]),
+              ),
+          ],
           if (l.notes.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(l.notes,
@@ -318,13 +357,28 @@ class _EntryCard extends StatelessWidget {
                 label: l10n.lended_person_settled,
                 color: kSuccessColor,
               )
-            else
+            else ...[
+              TextButton.icon(
+                icon: const Icon(Icons.payments_outlined, size: 16),
+                label: Text(l10n.lended_payment_record,
+                    style: const TextStyle(fontSize: 12)),
+                style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                onPressed: () => _openPaymentDialog(context, l),
+              ),
               TextButton.icon(
                 icon: const Icon(Icons.check_circle_outline, size: 16),
                 label: Text(l10n.lended_person_settle,
                     style: const TextStyle(fontSize: 12)),
+                style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 onPressed: () => context.read<AppProvider>().settleLended(l),
               ),
+            ],
             const Spacer(),
             IconButton(
                 icon: const Icon(Icons.edit_outlined, size: 18),
@@ -722,4 +776,79 @@ class _EntrySheetState extends State<_EntrySheet> {
         ],
     );
   }
+}
+
+// ── Record payment dialog (partial or full) ─────────────────────────────────
+Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
+  final app = ctx.read<AppProvider>();
+  final l10n = AppLocalizations.of(ctx)!;
+  final controller =
+      TextEditingController(text: l.outstanding.toStringAsFixed(2));
+  final noteController = TextEditingController();
+  var date = DateTime.now();
+
+  await showDialog<void>(
+    context: ctx,
+    builder: (dialogCtx) => StatefulBuilder(
+      builder: (dialogCtx, setLocal) => AlertDialog(
+        title: Text(l10n.lended_payment_record),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: controller,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.lended_payment_amount,
+                suffixText: app.lendedCurrency(l),
+              ),
+            ),
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: dialogCtx,
+                  initialDate: date,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime.now().add(const Duration(days: 3650)),
+                );
+                if (picked != null) setLocal(() => date = picked);
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(labelText: l10n.lended_payment_date),
+                child: Text(DateFormat('d MMM yyyy').format(date)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: noteController,
+              decoration: InputDecoration(labelText: l10n.lended_payment_note),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogCtx),
+            child: Text(l10n.settings_cancel),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final amount = double.tryParse(
+                      controller.text.trim().replaceAll(',', '')) ??
+                  0;
+              if (amount <= 0) return;
+              Navigator.pop(dialogCtx);
+              await app.recordLendedPayment(l, amount,
+                  date: date, notes: noteController.text.trim());
+              if (ctx.mounted) {
+                showAppSnackbar(ctx, l10n.lended_payment_saved);
+              }
+            },
+            child: Text(l10n.settings_save),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -7581,6 +7581,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a credit card first, then instalment purchases can be planned here.'**
   String get card_instalmentsNoCards;
+
+  /// No description provided for @netWorth_gam3yaSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Gam3ya savings'**
+  String get netWorth_gam3yaSavings;
+
+  /// No description provided for @lended_payment_record.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get lended_payment_record;
+
+  /// No description provided for @lended_payment_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get lended_payment_amount;
+
+  /// No description provided for @lended_payment_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get lended_payment_date;
+
+  /// No description provided for @lended_payment_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get lended_payment_note;
+
+  /// No description provided for @lended_payment_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get lended_payment_saved;
+
+  /// No description provided for @lended_paidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {paid} of {total}'**
+  String lended_paidOf(Object paid, Object total);
 }
 
 class _AppLocalizationsDelegate

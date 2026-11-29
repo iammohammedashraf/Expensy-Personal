@@ -4295,4 +4295,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get card_instalmentsNoCards =>
       'أضف بطاقة ائتمان أولًا، وبعدها يمكن تخطيط الأقساط من هنا.';
+
+  @override
+  String get netWorth_gam3yaSavings => 'مدخرات الجمعية';
+
+  @override
+  String get lended_payment_record => 'تسجيل سداد';
+
+  @override
+  String get lended_payment_amount => 'المبلغ';
+
+  @override
+  String get lended_payment_date => 'التاريخ';
+
+  @override
+  String get lended_payment_note => 'ملاحظة (اختياري)';
+
+  @override
+  String get lended_payment_saved => 'تم تسجيل السداد';
+
+  @override
+  String lended_paidOf(Object paid, Object total) {
+    return 'سُدّد $paid من $total';
+  }
 }

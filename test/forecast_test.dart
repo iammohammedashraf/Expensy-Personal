@@ -379,5 +379,41 @@ void main() {
       expect(month.items.first.label, 'Family circle');
     });
   });
+
+  group('payday choice', () {
+    test('a monthly recurring income beats a bigger one-off inflow', () {
+      final today = DateTime(2026, 3, 5);
+      final inputs = ForecastInputs(
+        today: today,
+        months: 2,
+        openingBalance: 1000,
+        recurring: [
+          _rec(
+            id: 'salary',
+            name: 'Salary',
+            amount: 9000,
+            type: 'income',
+            nextDate: DateTime(2026, 3, 28),
+          ),
+        ],
+        extraItems: [
+          ForecastItem(
+            label: 'Selling a phone',
+            date: DateTime(2026, 3, 12),
+            amount: 20000,
+            kind: ForecastItemKind.income,
+          ),
+        ],
+        salaryLabels: const ['Salary'],
+        recurringAmount: (r) => r.amount,
+        loanAmount: (l) => l.monthlyPayment,
+        savingsAmount: (g) => 0,
+      );
+      final plan = buildCashFlowPlan(inputs);
+      expect(plan.nextPayday!.label, 'Salary');
+      expect(plan.nextPayday!.date, DateTime(2026, 3, 28));
+      expect(plan.nextPayday!.amount, 9000);
+    });
+  });
 }
 

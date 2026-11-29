@@ -17,6 +17,7 @@ import 'accounts_screen.dart';
 import 'assets_screen.dart';
 import 'certificates_screen.dart';
 import 'loans_screen.dart';
+import 'gam3ya_screen.dart';
 import 'lended_screen.dart';
 
 // ── class NetWorthScreen ──────────────────────────────────────────────────────────
@@ -577,6 +578,20 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                   onTap: () => Navigator.push(
                     context,
                     ExpensyRoute(builder: (_) => const CertificatesScreen()),
+                  ),
+                ),
+              if (app.totalGam3yaValue > 0)
+                _BreakdownItem(
+                  icon: Icons.groups_2_outlined,
+                  color: cs.primary,
+                  label: l10n.netWorth_gam3yaSavings,
+                  amountFormatted: fmt(app.totalGam3yaValue),
+                  percentage: totalAssets > 0
+                      ? app.totalGam3yaValue / totalAssets
+                      : 0,
+                  onTap: () => Navigator.push(
+                    context,
+                    ExpensyRoute(builder: (_) => const Gam3yaScreen()),
                   ),
                 ),
               if (app.totalLentMoneyValue > 0)

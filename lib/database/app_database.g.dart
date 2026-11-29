@@ -4704,6 +4704,14 @@ class $LendedMoneyTableTable extends LendedMoneyTable
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       defaultValue: const Constant(''));
+  static const VerificationMeta _paidAmountMeta =
+      const VerificationMeta('paidAmount');
+  @override
+  late final GeneratedColumn<double> paidAmount = GeneratedColumn<double>(
+      'paid_amount', aliasedName, false,
+      type: DriftSqlType.double,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -4717,7 +4725,8 @@ class $LendedMoneyTableTable extends LendedMoneyTable
         notes,
         reminderEnabled,
         reminderTime,
-        currency
+        currency,
+        paidAmount
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4790,6 +4799,12 @@ class $LendedMoneyTableTable extends LendedMoneyTable
       context.handle(_currencyMeta,
           currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta));
     }
+    if (data.containsKey('paid_amount')) {
+      context.handle(
+          _paidAmountMeta,
+          paidAmount.isAcceptableOrUnknown(
+              data['paid_amount']!, _paidAmountMeta));
+    }
     return context;
   }
 
@@ -4823,6 +4838,8 @@ class $LendedMoneyTableTable extends LendedMoneyTable
           .read(DriftSqlType.string, data['${effectivePrefix}reminder_time'])!,
       currency: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}currency'])!,
+      paidAmount: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}paid_amount'])!,
     );
   }
 
@@ -4846,6 +4863,7 @@ class LendedMoneyEntry extends DataClass
   final int reminderEnabled;
   final String reminderTime;
   final String currency;
+  final double paidAmount;
   const LendedMoneyEntry(
       {required this.id,
       required this.personId,
@@ -4858,7 +4876,8 @@ class LendedMoneyEntry extends DataClass
       required this.notes,
       required this.reminderEnabled,
       required this.reminderTime,
-      required this.currency});
+      required this.currency,
+      required this.paidAmount});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -4878,6 +4897,7 @@ class LendedMoneyEntry extends DataClass
     map['reminder_enabled'] = Variable<int>(reminderEnabled);
     map['reminder_time'] = Variable<String>(reminderTime);
     map['currency'] = Variable<String>(currency);
+    map['paid_amount'] = Variable<double>(paidAmount);
     return map;
   }
 
@@ -4899,6 +4919,7 @@ class LendedMoneyEntry extends DataClass
       reminderEnabled: Value(reminderEnabled),
       reminderTime: Value(reminderTime),
       currency: Value(currency),
+      paidAmount: Value(paidAmount),
     );
   }
 
@@ -4918,6 +4939,7 @@ class LendedMoneyEntry extends DataClass
       reminderEnabled: serializer.fromJson<int>(json['reminderEnabled']),
       reminderTime: serializer.fromJson<String>(json['reminderTime']),
       currency: serializer.fromJson<String>(json['currency']),
+      paidAmount: serializer.fromJson<double>(json['paidAmount']),
     );
   }
   @override
@@ -4936,6 +4958,7 @@ class LendedMoneyEntry extends DataClass
       'reminderEnabled': serializer.toJson<int>(reminderEnabled),
       'reminderTime': serializer.toJson<String>(reminderTime),
       'currency': serializer.toJson<String>(currency),
+      'paidAmount': serializer.toJson<double>(paidAmount),
     };
   }
 
@@ -4951,7 +4974,8 @@ class LendedMoneyEntry extends DataClass
           String? notes,
           int? reminderEnabled,
           String? reminderTime,
-          String? currency}) =>
+          String? currency,
+          double? paidAmount}) =>
       LendedMoneyEntry(
         id: id ?? this.id,
         personId: personId ?? this.personId,
@@ -4965,6 +4989,7 @@ class LendedMoneyEntry extends DataClass
         reminderEnabled: reminderEnabled ?? this.reminderEnabled,
         reminderTime: reminderTime ?? this.reminderTime,
         currency: currency ?? this.currency,
+        paidAmount: paidAmount ?? this.paidAmount,
       );
   LendedMoneyEntry copyWithCompanion(LendedMoneyTableCompanion data) {
     return LendedMoneyEntry(
@@ -4984,6 +5009,8 @@ class LendedMoneyEntry extends DataClass
           ? data.reminderTime.value
           : this.reminderTime,
       currency: data.currency.present ? data.currency.value : this.currency,
+      paidAmount:
+          data.paidAmount.present ? data.paidAmount.value : this.paidAmount,
     );
   }
 
@@ -5001,14 +5028,27 @@ class LendedMoneyEntry extends DataClass
           ..write('notes: $notes, ')
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('reminderTime: $reminderTime, ')
-          ..write('currency: $currency')
+          ..write('currency: $currency, ')
+          ..write('paidAmount: $paidAmount')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, personId, amount, type, accountId,
-      isSettled, date, dueDate, notes, reminderEnabled, reminderTime, currency);
+  int get hashCode => Object.hash(
+      id,
+      personId,
+      amount,
+      type,
+      accountId,
+      isSettled,
+      date,
+      dueDate,
+      notes,
+      reminderEnabled,
+      reminderTime,
+      currency,
+      paidAmount);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5024,7 +5064,8 @@ class LendedMoneyEntry extends DataClass
           other.notes == this.notes &&
           other.reminderEnabled == this.reminderEnabled &&
           other.reminderTime == this.reminderTime &&
-          other.currency == this.currency);
+          other.currency == this.currency &&
+          other.paidAmount == this.paidAmount);
 }
 
 class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
@@ -5040,6 +5081,7 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
   final Value<int> reminderEnabled;
   final Value<String> reminderTime;
   final Value<String> currency;
+  final Value<double> paidAmount;
   final Value<int> rowid;
   const LendedMoneyTableCompanion({
     this.id = const Value.absent(),
@@ -5054,6 +5096,7 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
     this.reminderEnabled = const Value.absent(),
     this.reminderTime = const Value.absent(),
     this.currency = const Value.absent(),
+    this.paidAmount = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LendedMoneyTableCompanion.insert({
@@ -5069,6 +5112,7 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
     this.reminderEnabled = const Value.absent(),
     this.reminderTime = const Value.absent(),
     this.currency = const Value.absent(),
+    this.paidAmount = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         personId = Value(personId),
@@ -5088,6 +5132,7 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
     Expression<int>? reminderEnabled,
     Expression<String>? reminderTime,
     Expression<String>? currency,
+    Expression<double>? paidAmount,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5103,6 +5148,7 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
       if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
       if (reminderTime != null) 'reminder_time': reminderTime,
       if (currency != null) 'currency': currency,
+      if (paidAmount != null) 'paid_amount': paidAmount,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5120,6 +5166,7 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
       Value<int>? reminderEnabled,
       Value<String>? reminderTime,
       Value<String>? currency,
+      Value<double>? paidAmount,
       Value<int>? rowid}) {
     return LendedMoneyTableCompanion(
       id: id ?? this.id,
@@ -5134,6 +5181,7 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       reminderTime: reminderTime ?? this.reminderTime,
       currency: currency ?? this.currency,
+      paidAmount: paidAmount ?? this.paidAmount,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5177,6 +5225,9 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
     if (currency.present) {
       map['currency'] = Variable<String>(currency.value);
     }
+    if (paidAmount.present) {
+      map['paid_amount'] = Variable<double>(paidAmount.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5198,6 +5249,7 @@ class LendedMoneyTableCompanion extends UpdateCompanion<LendedMoneyEntry> {
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('reminderTime: $reminderTime, ')
           ..write('currency: $currency, ')
+          ..write('paidAmount: $paidAmount, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10860,6 +10912,349 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
   }
 }
 
+class $LendedPaymentsTable extends LendedPayments
+    with TableInfo<$LendedPaymentsTable, LendedPaymentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LendedPaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _lendedIdMeta =
+      const VerificationMeta('lendedId');
+  @override
+  late final GeneratedColumn<String> lendedId = GeneratedColumn<String>(
+      'lended_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+      'amount', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+      'date', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, lendedId, amount, date, notes, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lended_payments';
+  @override
+  VerificationContext validateIntegrity(Insertable<LendedPaymentRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('lended_id')) {
+      context.handle(_lendedIdMeta,
+          lendedId.isAcceptableOrUnknown(data['lended_id']!, _lendedIdMeta));
+    } else if (isInserting) {
+      context.missing(_lendedIdMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(_amountMeta,
+          amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+          _dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LendedPaymentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LendedPaymentRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      lendedId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}lended_id'])!,
+      amount: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}amount'])!,
+      date: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}date'])!,
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $LendedPaymentsTable createAlias(String alias) {
+    return $LendedPaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class LendedPaymentRow extends DataClass
+    implements Insertable<LendedPaymentRow> {
+  final String id;
+  final String lendedId;
+  final double amount;
+  final String date;
+  final String notes;
+  final String createdAt;
+  const LendedPaymentRow(
+      {required this.id,
+      required this.lendedId,
+      required this.amount,
+      required this.date,
+      required this.notes,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['lended_id'] = Variable<String>(lendedId);
+    map['amount'] = Variable<double>(amount);
+    map['date'] = Variable<String>(date);
+    map['notes'] = Variable<String>(notes);
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  LendedPaymentsCompanion toCompanion(bool nullToAbsent) {
+    return LendedPaymentsCompanion(
+      id: Value(id),
+      lendedId: Value(lendedId),
+      amount: Value(amount),
+      date: Value(date),
+      notes: Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LendedPaymentRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LendedPaymentRow(
+      id: serializer.fromJson<String>(json['id']),
+      lendedId: serializer.fromJson<String>(json['lendedId']),
+      amount: serializer.fromJson<double>(json['amount']),
+      date: serializer.fromJson<String>(json['date']),
+      notes: serializer.fromJson<String>(json['notes']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'lendedId': serializer.toJson<String>(lendedId),
+      'amount': serializer.toJson<double>(amount),
+      'date': serializer.toJson<String>(date),
+      'notes': serializer.toJson<String>(notes),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  LendedPaymentRow copyWith(
+          {String? id,
+          String? lendedId,
+          double? amount,
+          String? date,
+          String? notes,
+          String? createdAt}) =>
+      LendedPaymentRow(
+        id: id ?? this.id,
+        lendedId: lendedId ?? this.lendedId,
+        amount: amount ?? this.amount,
+        date: date ?? this.date,
+        notes: notes ?? this.notes,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  LendedPaymentRow copyWithCompanion(LendedPaymentsCompanion data) {
+    return LendedPaymentRow(
+      id: data.id.present ? data.id.value : this.id,
+      lendedId: data.lendedId.present ? data.lendedId.value : this.lendedId,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      date: data.date.present ? data.date.value : this.date,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LendedPaymentRow(')
+          ..write('id: $id, ')
+          ..write('lendedId: $lendedId, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, lendedId, amount, date, notes, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LendedPaymentRow &&
+          other.id == this.id &&
+          other.lendedId == this.lendedId &&
+          other.amount == this.amount &&
+          other.date == this.date &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
+  final Value<String> id;
+  final Value<String> lendedId;
+  final Value<double> amount;
+  final Value<String> date;
+  final Value<String> notes;
+  final Value<String> createdAt;
+  final Value<int> rowid;
+  const LendedPaymentsCompanion({
+    this.id = const Value.absent(),
+    this.lendedId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.date = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LendedPaymentsCompanion.insert({
+    required String id,
+    required String lendedId,
+    required double amount,
+    required String date,
+    this.notes = const Value.absent(),
+    required String createdAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        lendedId = Value(lendedId),
+        amount = Value(amount),
+        date = Value(date),
+        createdAt = Value(createdAt);
+  static Insertable<LendedPaymentRow> custom({
+    Expression<String>? id,
+    Expression<String>? lendedId,
+    Expression<double>? amount,
+    Expression<String>? date,
+    Expression<String>? notes,
+    Expression<String>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (lendedId != null) 'lended_id': lendedId,
+      if (amount != null) 'amount': amount,
+      if (date != null) 'date': date,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LendedPaymentsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? lendedId,
+      Value<double>? amount,
+      Value<String>? date,
+      Value<String>? notes,
+      Value<String>? createdAt,
+      Value<int>? rowid}) {
+    return LendedPaymentsCompanion(
+      id: id ?? this.id,
+      lendedId: lendedId ?? this.lendedId,
+      amount: amount ?? this.amount,
+      date: date ?? this.date,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (lendedId.present) {
+      map['lended_id'] = Variable<String>(lendedId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LendedPaymentsCompanion(')
+          ..write('id: $id, ')
+          ..write('lendedId: $lendedId, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10890,6 +11285,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $TransactionSplitsTable(this);
   late final $CertificatesTable certificates = $CertificatesTable(this);
   late final $Gam3yasTable gam3yas = $Gam3yasTable(this);
+  late final $LendedPaymentsTable lendedPayments = $LendedPaymentsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10914,7 +11310,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         transactionPresets,
         transactionSplits,
         certificates,
-        gam3yas
+        gam3yas,
+        lendedPayments
       ];
 }
 
@@ -13133,6 +13530,7 @@ typedef $$LendedMoneyTableTableCreateCompanionBuilder
   Value<int> reminderEnabled,
   Value<String> reminderTime,
   Value<String> currency,
+  Value<double> paidAmount,
   Value<int> rowid,
 });
 typedef $$LendedMoneyTableTableUpdateCompanionBuilder
@@ -13149,6 +13547,7 @@ typedef $$LendedMoneyTableTableUpdateCompanionBuilder
   Value<int> reminderEnabled,
   Value<String> reminderTime,
   Value<String> currency,
+  Value<double> paidAmount,
   Value<int> rowid,
 });
 
@@ -13197,6 +13596,9 @@ class $$LendedMoneyTableTableFilterComposer
 
   ColumnFilters<String> get currency => $composableBuilder(
       column: $table.currency, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get paidAmount => $composableBuilder(
+      column: $table.paidAmount, builder: (column) => ColumnFilters(column));
 }
 
 class $$LendedMoneyTableTableOrderingComposer
@@ -13245,6 +13647,9 @@ class $$LendedMoneyTableTableOrderingComposer
 
   ColumnOrderings<String> get currency => $composableBuilder(
       column: $table.currency, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get paidAmount => $composableBuilder(
+      column: $table.paidAmount, builder: (column) => ColumnOrderings(column));
 }
 
 class $$LendedMoneyTableTableAnnotationComposer
@@ -13291,6 +13696,9 @@ class $$LendedMoneyTableTableAnnotationComposer
 
   GeneratedColumn<String> get currency =>
       $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<double> get paidAmount => $composableBuilder(
+      column: $table.paidAmount, builder: (column) => column);
 }
 
 class $$LendedMoneyTableTableTableManager extends RootTableManager<
@@ -13332,6 +13740,7 @@ class $$LendedMoneyTableTableTableManager extends RootTableManager<
             Value<int> reminderEnabled = const Value.absent(),
             Value<String> reminderTime = const Value.absent(),
             Value<String> currency = const Value.absent(),
+            Value<double> paidAmount = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LendedMoneyTableCompanion(
@@ -13347,6 +13756,7 @@ class $$LendedMoneyTableTableTableManager extends RootTableManager<
             reminderEnabled: reminderEnabled,
             reminderTime: reminderTime,
             currency: currency,
+            paidAmount: paidAmount,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -13362,6 +13772,7 @@ class $$LendedMoneyTableTableTableManager extends RootTableManager<
             Value<int> reminderEnabled = const Value.absent(),
             Value<String> reminderTime = const Value.absent(),
             Value<String> currency = const Value.absent(),
+            Value<double> paidAmount = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LendedMoneyTableCompanion.insert(
@@ -13377,6 +13788,7 @@ class $$LendedMoneyTableTableTableManager extends RootTableManager<
             reminderEnabled: reminderEnabled,
             reminderTime: reminderTime,
             currency: currency,
+            paidAmount: paidAmount,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -16183,6 +16595,199 @@ typedef $$Gam3yasTableProcessedTableManager = ProcessedTableManager<
     (Gam3yaEntry, BaseReferences<_$AppDatabase, $Gam3yasTable, Gam3yaEntry>),
     Gam3yaEntry,
     PrefetchHooks Function()>;
+typedef $$LendedPaymentsTableCreateCompanionBuilder = LendedPaymentsCompanion
+    Function({
+  required String id,
+  required String lendedId,
+  required double amount,
+  required String date,
+  Value<String> notes,
+  required String createdAt,
+  Value<int> rowid,
+});
+typedef $$LendedPaymentsTableUpdateCompanionBuilder = LendedPaymentsCompanion
+    Function({
+  Value<String> id,
+  Value<String> lendedId,
+  Value<double> amount,
+  Value<String> date,
+  Value<String> notes,
+  Value<String> createdAt,
+  Value<int> rowid,
+});
+
+class $$LendedPaymentsTableFilterComposer
+    extends Composer<_$AppDatabase, $LendedPaymentsTable> {
+  $$LendedPaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lendedId => $composableBuilder(
+      column: $table.lendedId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get date => $composableBuilder(
+      column: $table.date, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LendedPaymentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LendedPaymentsTable> {
+  $$LendedPaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lendedId => $composableBuilder(
+      column: $table.lendedId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get date => $composableBuilder(
+      column: $table.date, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LendedPaymentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LendedPaymentsTable> {
+  $$LendedPaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get lendedId =>
+      $composableBuilder(column: $table.lendedId, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$LendedPaymentsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LendedPaymentsTable,
+    LendedPaymentRow,
+    $$LendedPaymentsTableFilterComposer,
+    $$LendedPaymentsTableOrderingComposer,
+    $$LendedPaymentsTableAnnotationComposer,
+    $$LendedPaymentsTableCreateCompanionBuilder,
+    $$LendedPaymentsTableUpdateCompanionBuilder,
+    (
+      LendedPaymentRow,
+      BaseReferences<_$AppDatabase, $LendedPaymentsTable, LendedPaymentRow>
+    ),
+    LendedPaymentRow,
+    PrefetchHooks Function()> {
+  $$LendedPaymentsTableTableManager(
+      _$AppDatabase db, $LendedPaymentsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LendedPaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LendedPaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LendedPaymentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> lendedId = const Value.absent(),
+            Value<double> amount = const Value.absent(),
+            Value<String> date = const Value.absent(),
+            Value<String> notes = const Value.absent(),
+            Value<String> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LendedPaymentsCompanion(
+            id: id,
+            lendedId: lendedId,
+            amount: amount,
+            date: date,
+            notes: notes,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String lendedId,
+            required double amount,
+            required String date,
+            Value<String> notes = const Value.absent(),
+            required String createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LendedPaymentsCompanion.insert(
+            id: id,
+            lendedId: lendedId,
+            amount: amount,
+            date: date,
+            notes: notes,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$LendedPaymentsTable, LendedPaymentRow>(table),
+                    BaseReferences<_$AppDatabase, $LendedPaymentsTable,
+                        LendedPaymentRow>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LendedPaymentsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $LendedPaymentsTable,
+    LendedPaymentRow,
+    $$LendedPaymentsTableFilterComposer,
+    $$LendedPaymentsTableOrderingComposer,
+    $$LendedPaymentsTableAnnotationComposer,
+    $$LendedPaymentsTableCreateCompanionBuilder,
+    $$LendedPaymentsTableUpdateCompanionBuilder,
+    (
+      LendedPaymentRow,
+      BaseReferences<_$AppDatabase, $LendedPaymentsTable, LendedPaymentRow>
+    ),
+    LendedPaymentRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -16227,4 +16832,6 @@ class $AppDatabaseManager {
       $$CertificatesTableTableManager(_db, _db.certificates);
   $$Gam3yasTableTableManager get gam3yas =>
       $$Gam3yasTableTableManager(_db, _db.gam3yas);
+  $$LendedPaymentsTableTableManager get lendedPayments =>
+      $$LendedPaymentsTableTableManager(_db, _db.lendedPayments);
 }

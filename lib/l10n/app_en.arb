@@ -2292,5 +2292,18 @@
   "card_instalmentSave": "Create plan",
   "card_instalmentHint": "Each monthly instalment is recorded as an expense on this card when it comes due.",
   "card_instalmentDesc": "What did you buy?",
-  "card_instalmentsNoCards": "Add a credit card first, then instalment purchases can be planned here."
+  "card_instalmentsNoCards": "Add a credit card first, then instalment purchases can be planned here.",
+  "netWorth_gam3yaSavings": "Gam3ya savings",
+  "lended_payment_record": "Record payment",
+  "lended_payment_amount": "Amount",
+  "lended_payment_date": "Date",
+  "lended_payment_note": "Note (optional)",
+  "lended_payment_saved": "Payment recorded",
+  "lended_paidOf": "Paid {paid} of {total}",
+  "@lended_paidOf": {
+    "placeholders": {
+      "paid": {},
+      "total": {}
+    }
+  }
 }

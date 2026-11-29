@@ -165,6 +165,23 @@ class LendedMoneyTable extends Table {
   IntColumn get reminderEnabled => integer().named('reminder_enabled').withDefault(const Constant(0))();
   TextColumn get reminderTime => text().named('reminder_time').withDefault(const Constant('09:00'))();
   TextColumn get currency => text().named('currency').withDefault(const Constant(''))();
+  RealColumn get paidAmount => real().named('paid_amount').withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LendedPaymentRow')
+class LendedPayments extends Table {
+  @override
+  String get tableName => 'lended_payments';
+
+  TextColumn get id => text().named('id')();
+  TextColumn get lendedId => text().named('lended_id')();
+  RealColumn get amount => real().named('amount')();
+  TextColumn get date => text().named('date')();
+  TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
+  TextColumn get createdAt => text().named('created_at')();
 
   @override
   Set<Column> get primaryKey => {id};

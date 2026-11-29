@@ -87,6 +87,11 @@ class ForecastInputs {
   /// such as a جمعية instalment or money borrowed from a person.
   final List<ForecastItem> extraItems;
 
+  /// Names of the recurring incomes that behave like a salary (monthly). The
+  /// plan prefers one of these as the next payday so a one-off larger inflow
+  /// cannot hijack the date.
+  final List<String> salaryLabels;
+
   const ForecastInputs({
     required this.today,
     this.months = 3,
@@ -101,6 +106,7 @@ class ForecastInputs {
     this.monthlyExpenseHistory = const {},
     this.minCashReserve = 0,
     this.extraItems = const [],
+    this.salaryLabels = const [],
   });
 }
 
@@ -505,7 +511,12 @@ CashFlowPlan buildCashFlowPlan(
   final incomes = all.where((i) => i.isIncome).toList();
   PaydayInfo? payday;
   if (incomes.isNotEmpty) {
-    final biggest = incomes.reduce((a, b) => b.amount > a.amount ? b : a);
+    // A salary-like recurring income wins over a bigger one-off inflow.
+    final salary = incomes
+        .where((i) => inputs.salaryLabels.contains(i.label))
+        .toList();
+    final pool = salary.isNotEmpty ? salary : incomes;
+    final biggest = pool.reduce((a, b) => b.amount > a.amount ? b : a);
     payday = PaydayInfo(
       date: biggest.date,
       amount: biggest.amount,

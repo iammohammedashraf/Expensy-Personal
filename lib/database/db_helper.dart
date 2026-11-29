@@ -214,6 +214,19 @@ class DBHelper {
   static Future<void> deleteGam3ya(String id) =>
       AppDatabase.instance.deleteGam3ya(id);
 
+  // ── Lended payments ──────────────────────────────────────────────────
+  static Future<List<LendedPayment>> getLendedPayments() =>
+      AppDatabase.instance.getLendedPayments();
+
+  static Future<void> insertLendedPayment(LendedPayment p) =>
+      AppDatabase.instance.insertLendedPayment(p);
+
+  static Future<void> deleteLendedPayment(String id) =>
+      AppDatabase.instance.deleteLendedPayment(id);
+
+  static Future<void> deleteLendedPaymentsFor(String lendedId) =>
+      AppDatabase.instance.deleteLendedPaymentsFor(lendedId);
+
   static Future<void> insertLoan(Loan l) =>
       AppDatabase.instance.insertLoan(l);
 

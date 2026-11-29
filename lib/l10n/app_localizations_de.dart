@@ -4336,4 +4336,27 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get card_instalmentsNoCards =>
       'Add a credit card first, then instalment purchases can be planned here.';
+
+  @override
+  String get netWorth_gam3yaSavings => 'Gam3ya savings';
+
+  @override
+  String get lended_payment_record => 'Record payment';
+
+  @override
+  String get lended_payment_amount => 'Amount';
+
+  @override
+  String get lended_payment_date => 'Date';
+
+  @override
+  String get lended_payment_note => 'Note (optional)';
+
+  @override
+  String get lended_payment_saved => 'Payment recorded';
+
+  @override
+  String lended_paidOf(Object paid, Object total) {
+    return 'Paid $paid of $total';
+  }
 }

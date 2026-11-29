@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.0] - 2026-11-29
+
+### Partial debt payments and a truer net worth
+- **Record payment on any lend or borrow entry**: a payment can be part of the amount. The entry shows what is still outstanding, how much has already been paid, and the payment history with dates. The linked account moves by the amount received or paid, and the entry settles itself once the last instalment covers the rest. A payment never counts as income or expense, so reports stay clean.
+- **Outstanding, not original, everywhere**: person balances, net worth assets and liabilities, and the cash-flow plan all use what is still owed, so a half-paid loan no longer overstates what is due.
+- **جمعية savings count as an asset**: money already paid into a circle that has not paid out yet is the user's money, so it now appears in the net-worth breakdown (and opens the circles screen) instead of silently dropping out of the total.
+- **Payday prefers salary**: the next-payday card picks a monthly recurring income over a bigger one-off inflow, so selling something does not move payday.
+- **Database**: schema 33 (new `lended_payments` table, `lended_money.paid_amount`), with a migration and backup support. Older backups restore unchanged.
+- **Tests**: 6 new partial-payment tests (outstanding maths, database round-trip, backup table list), plus a payday-choice test.
+
 ## [1.6.0] - 2026-11-29
 
 ### Credit-card instalment purchases

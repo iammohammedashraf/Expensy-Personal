@@ -782,6 +782,10 @@ class LendedMoney {
   String reminderTime;
   String currency;
 
+  /// How much of [amount] has already been paid back / repaid. Kept below
+  /// [amount]; a full payment settles the entry instead.
+  double paidAmount;
+
   LendedMoney({
     required this.id,
     required this.personId,
@@ -795,7 +799,19 @@ class LendedMoney {
     this.reminderEnabled = false,
     this.reminderTime = '09:00',
     this.currency = '',
+    this.paidAmount = 0,
   });
+
+  /// What is still owed on this entry.
+  double get outstanding {
+    final v = amount - paidAmount;
+    return v < 0 ? 0 : v;
+  }
+
+  /// True when payments have covered the full amount.
+  bool get isCleared => outstanding <= 0.005;
+
+  bool get hasPartialPayments => paidAmount > 0.005 && !isCleared;
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -810,6 +826,7 @@ class LendedMoney {
         'reminder_enabled': reminderEnabled ? 1 : 0,
         'reminder_time': reminderTime,
         'currency': currency,
+        'paid_amount': paidAmount,
       };
 
   static LendedMoney fromMap(Map<String, dynamic> m) => LendedMoney(
@@ -829,6 +846,7 @@ class LendedMoney {
         reminderEnabled: (m['reminder_enabled'] as int? ?? 0) == 1,
         reminderTime: (m['reminder_time'] as String?) ?? '09:00',
         currency: (m['currency'] as String?) ?? '',
+        paidAmount: (m['paid_amount'] as num?)?.toDouble() ?? 0.0,
       );
 
   LendedMoney copyWith({
@@ -844,6 +862,7 @@ class LendedMoney {
     bool? reminderEnabled,
     String? reminderTime,
     String? currency,
+    double? paidAmount,
   }) =>
       LendedMoney(
         id: id,
@@ -858,6 +877,49 @@ class LendedMoney {
         reminderEnabled: reminderEnabled ?? this.reminderEnabled,
         reminderTime: reminderTime ?? this.reminderTime,
         currency: currency ?? this.currency,
+        paidAmount: paidAmount ?? this.paidAmount,
+      );
+}
+
+/// One payment against a [LendedMoney] entry: money received back on a loan
+/// the user gave, or money the user paid back on one they took.
+class LendedPayment {
+  final String id;
+  final String lendedId;
+  final double amount;
+  final DateTime date;
+  final String notes;
+  final DateTime createdAt;
+
+  LendedPayment({
+    required this.id,
+    required this.lendedId,
+    required this.amount,
+    required this.date,
+    this.notes = '',
+    DateTime? createdAt,
+  }) : createdAt = createdAt ?? DateTime.now();
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'lended_id': lendedId,
+        'amount': amount,
+        'date': date.toIso8601String(),
+        'notes': notes,
+        'created_at': createdAt.toIso8601String(),
+      };
+
+  static LendedPayment fromMap(Map<String, dynamic> m) => LendedPayment(
+        id: (m['id'] as String?) ?? '',
+        lendedId: (m['lended_id'] as String?) ?? '',
+        amount: (m['amount'] as num?)?.toDouble() ?? 0.0,
+        date: m['date'] != null
+            ? DateTime.parse(m['date'] as String)
+            : DateTime.now(),
+        notes: (m['notes'] as String?) ?? '',
+        createdAt: m['created_at'] != null
+            ? DateTime.parse(m['created_at'] as String)
+            : DateTime.now(),
       );
 }
 
