@@ -260,6 +260,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                           kSuccessColor,
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: _mini(
                           cs,
@@ -268,6 +269,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                           cs.onSurface,
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: _mini(
                           cs,
@@ -367,11 +369,14 @@ class _OutlookScreenState extends State<OutlookScreen> {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color),
+          ),
         ),
       ],
     );
