@@ -90,7 +90,7 @@ void main() {
 
       await provider.restoreSelective(data, {'accounts', 'categories', 'recurring', 'assets'});
       expect(provider.accounts.length, 8);
-      expect(provider.categories.where((c) => !c.id.startsWith('sys_')).length, 11);
+      expect(provider.categories.where((c) => !c.id.startsWith('sys_') && !c.id.startsWith('cw_')).length, 11);
       expect(provider.recurring.length, 14);
       expect(provider.assets.length, 6);
     });

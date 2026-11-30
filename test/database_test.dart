@@ -23,7 +23,7 @@ void main() {
     test('Database initializes and default categories are seeded', () async {
       final categories = await db.getCategories();
       expect(categories.isNotEmpty, isTrue);
-      expect(categories.any((c) => c.name == 'Food & Dining'), isTrue);
+      expect(categories.any((c) => c.name == 'Food & Drinks'), isTrue);
       expect(categories.any((c) => c.name == 'Salary'), isTrue);
     });
 

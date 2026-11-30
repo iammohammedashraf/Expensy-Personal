@@ -5399,7 +5399,7 @@ class AppProvider extends ChangeNotifier {
 
       // Smart parent category aliases (TrackWallet -> Expensy default names).
       const parentAliases = <String, List<String>>{
-        'food': ['food & dining', 'food'],
+        'food': ['food & drinks', 'food & dining', 'food'],
         'bills': ['bills & utilities', 'bills'],
         'transport': ['transport', 'transportation'],
         'shopping': ['shopping'],

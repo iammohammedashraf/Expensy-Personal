@@ -34,11 +34,11 @@ void main() {
   group('Subcategories & Roll-up (#26)', () {
     test('seedDefaultSubcategories adds curated subcategories idempotently', () async {
       final initialSubs = provider.categories.where((c) => c.isSubcategory).length;
-      expect(initialSubs, 0);
+      // His Cashew tree already ships with sub-categories.
+      expect(initialSubs, greaterThan(15));
+      expect(provider.subcategoriesOf('cw_food').length, greaterThan(3));
 
-      final added = await provider.seedDefaultSubcategories();
-      expect(added, greaterThan(15));
-      expect(provider.subcategoriesOf('food_exp').length, 4);
+      await provider.seedDefaultSubcategories();
 
       // Second call must be idempotent (0 added).
       final addedAgain = await provider.seedDefaultSubcategories();
@@ -59,14 +59,14 @@ void main() {
         name: 'Groceries',
         type: 'expense',
         colorValue: 0xFFE65100,
-        parentId: 'food_exp',
+        parentId: 'cw_food',
       ));
       await provider.addCategory(AppCategory(
         id: 'sub_delivery',
         name: 'Delivery',
         type: 'expense',
         colorValue: 0xFFE65100,
-        parentId: 'food_exp',
+        parentId: 'cw_food',
       ));
 
       final now = DateTime.now();
@@ -114,13 +114,13 @@ void main() {
         getSplits: (id) =>
             provider.isTransactionSplit(id) ? provider.getSplits(id) : const [],
       );
-      expect(rolledUp['food_exp'], closeTo(200.0, 0.01));
+      expect(rolledUp['cw_food'], closeTo(200.0, 0.01));
       expect(rolledUp['transport'], closeTo(50.0, 0.01));
 
       // Parent budget + child budget: no double-count in nonOverlappingBudgets
       final parentBudget = Budget(
         id: 'b_food',
-        categoryId: 'food_exp',
+        categoryId: 'cw_food',
         amount: 500,
         period: 'monthly',
         createdAt: DateTime(now.year, now.month, 1),
@@ -139,32 +139,38 @@ void main() {
       expect(provider.budgetSpent(childBudget), closeTo(120.0, 0.01));
       expect(provider.nonOverlappingBudgets.map((b) => b.id).toList(), ['b_food']);
 
-      // Wrapped rolls up top category to Food & Dining
+      // Wrapped rolls up top category to Food & Drinks
       final wrapped = provider.getWrappedData(DateTime(now.year, now.month));
-      expect(wrapped.topCategoryId, 'food_exp');
+      expect(wrapped.topCategoryId, 'cw_food');
       expect(wrapped.topCategoryAmount, closeTo(200.0, 0.01));
 
       // Display name helper
-      expect(provider.categoryDisplayName('sub_groceries'), 'Food & Dining › Groceries');
+      expect(provider.categoryDisplayName('sub_groceries'), 'Food & Drinks › Groceries');
     });
 
     test('Deleting a parent category promotes its subcategories, and undo restores the link', () async {
+      await provider.addCategory(AppCategory(
+        id: 'par_test',
+        name: 'Parent',
+        type: 'expense',
+        colorValue: 0xFFE65100,
+      ));
       await provider.addCategory(AppCategory(
         id: 'sub_test',
         name: 'Snacks',
         type: 'expense',
         colorValue: 0xFFE65100,
-        parentId: 'food_exp',
+        parentId: 'par_test',
       ));
-      expect(provider.categoryById('sub_test')?.parentId, 'food_exp');
+      expect(provider.categoryById('sub_test')?.parentId, 'par_test');
 
-      final undo = await provider.deleteCategoryWithUndo('food_exp');
-      expect(provider.categoryById('food_exp'), isNull);
+      final undo = await provider.deleteCategoryWithUndo('par_test');
+      expect(provider.categoryById('par_test'), isNull);
       expect(provider.categoryById('sub_test')?.parentId, isNull);
 
       undo();
-      expect(provider.categoryById('food_exp'), isNotNull);
-      expect(provider.categoryById('sub_test')?.parentId, 'food_exp');
+      expect(provider.categoryById('par_test'), isNotNull);
+      expect(provider.categoryById('sub_test')?.parentId, 'par_test');
     });
   });
 
@@ -281,9 +287,9 @@ void main() {
       expect(slice.balance, closeTo(-600 - 80 - 80 + 1000 + 250, 0.01));
       expect(mainBank.balance, closeTo(5000 - 1000, 0.01));
 
-      // Subcategories created under matched Food & Dining parent
+      // Subcategories created under matched Food & Drinks parent
       final groceriesSub = provider.categories
-          .where((c) => c.name == 'Groceries' && c.parentId == 'food_exp')
+          .where((c) => c.name == 'Groceries' && c.parentId == 'cw_food')
           .firstOrNull;
       expect(groceriesSub, isNotNull);
 

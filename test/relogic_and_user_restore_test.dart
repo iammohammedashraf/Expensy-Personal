@@ -142,7 +142,7 @@ void main() {
       expect(ver, 27);
       expect(provider.accounts.length, 8);
       expect(provider.transactions.length, greaterThanOrEqualTo(108));
-      expect(provider.categories.where((c) => !c.id.startsWith('sys_')).length, 11);
+      expect(provider.categories.where((c) => !c.id.startsWith('sys_') && !c.id.startsWith('cw_')).length, 11);
     });
 
     test('Restore expensy_auto_20261023_064842.json successfully', () async {
@@ -164,7 +164,7 @@ void main() {
       final selectedGroups = {'accounts', 'categories', 'recurring', 'assets'};
       await provider.restoreSelective(data, selectedGroups);
       expect(provider.accounts.length, 8);
-      expect(provider.categories.where((c) => !c.id.startsWith('sys_')).length, 11);
+      expect(provider.categories.where((c) => !c.id.startsWith('sys_') && !c.id.startsWith('cw_')).length, 11);
       expect(provider.recurring.length, 14);
       expect(provider.assets.length, 6);
     });
