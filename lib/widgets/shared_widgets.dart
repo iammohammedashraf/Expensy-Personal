@@ -281,7 +281,7 @@ Future<bool> showDeleteConfirm(BuildContext context, String name) async {
   return ok == true;
 }
 
-// ── Account cards (horizontal scroll) ────────────────────────────────────────
+// ── Account picker (vertical grouped list) ───────────────────────────────────
 /// Child accounts hang under a parent of the same brand: "Fawry+" is the
 /// credit card of "Fawry", so it is not a separate peer card.
 Map<String, List<Account>> accountChildrenByParent(List<Account> accounts) {
@@ -298,11 +298,12 @@ Map<String, List<Account>> accountChildrenByParent(List<Account> accounts) {
   return out;
 }
 
-class AccountCardPicker extends StatefulWidget {
+class AccountCardPicker extends StatelessWidget {
   final List<Account> accounts;
   final String? selectedId;
   final String? disabledId;
   final bool allowNone;
+  final bool excludePaylater;
   final void Function(String?) onSelected;
 
   const AccountCardPicker({
@@ -311,232 +312,211 @@ class AccountCardPicker extends StatefulWidget {
     required this.selectedId,
     this.disabledId,
     this.allowNone = false,
+    this.excludePaylater = false,
     required this.onSelected,
   });
 
-  @override
-  State<AccountCardPicker> createState() => _AccountCardPickerState();
-}
+  static String _group(Account a) {
+    switch (a.type) {
+      case 'wallet':
+        return 'E-wallets';
+      case 'savings':
+        return 'Savings';
+      case 'credit':
+      case 'paylater':
+        return 'Cards & Paylater';
+      default:
+        return 'Cash & Bank';
+    }
+  }
 
-class _AccountCardPickerState extends State<AccountCardPicker> {
-  final Set<String> _expanded = {};
-  bool _seeded = false;
-
-  bool sel0(Account a) => selectedId == a.id;
-  List<Account> get accounts => widget.accounts;
-  String? get selectedId => widget.selectedId;
-  String? get disabledId => widget.disabledId;
-  bool get allowNone => widget.allowNone;
-  void Function(String?) get onSelected => widget.onSelected;
+  static const _groupOrder = [
+    'Cash & Bank',
+    'E-wallets',
+    'Savings',
+    'Cards & Paylater'
+  ];
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final app = Provider.of<AppProvider?>(context);
-    final children = accountChildrenByParent(accounts);
+    final usable = excludePaylater
+        ? accounts.where((a) => !a.isPaylater).toList()
+        : accounts;
+    final children = accountChildrenByParent(usable);
     final childIds = {for (final l in children.values) ...l.map((a) => a.id)};
-    final top = accounts.where((a) => !childIds.contains(a.id)).toList();
-    final items = allowNone
-        ? [null, ...top.map((a) => a as Account?)]
-        : top.map((a) => a as Account?).toList();
-    if (!_seeded) {
-      _seeded = true;
-      // Only a preselected Fawry+ starts expanded; otherwise hidden.
-      for (final e in children.entries) {
-        if (e.value.any((k) => k.id == selectedId)) _expanded.add(e.key);
+    final top = usable.where((a) => !childIds.contains(a.id)).toList();
+    final groups = <String, List<Account>>{};
+    for (final a in top) {
+      groups.putIfAbsent(_group(a), () => []).add(a);
+    }
+    final order = _groupOrder.where(groups.containsKey).toList();
+    final showHeaders = order.length > 1;
+
+    final rows = <Widget>[];
+    if (allowNone) {
+      rows.add(_PickerRow(
+        key: const Key('acc_none'),
+        icon: Icons.block_outlined,
+        color: cs.onSurface.withValues(alpha: 0.6),
+        title: AppLocalizations.of(context)?.shared_widgets_none ?? 'None',
+        subtitle: null,
+        selected: selectedId == null,
+        disabled: false,
+        indent: 0,
+        onTap: () => onSelected(null),
+      ));
+    }
+    Widget row(Account a, {required bool child}) {
+      final disabled = disabledId != null && a.id == disabledId;
+      final balance = app != null
+          ? app.getPickerDisplayBalance(a)
+          : ((a.isCredit && (a.creditLimit ?? 0) > 0)
+              ? a.availableCredit
+              : a.balance);
+      final prefix = AppLocalizations.of(context)?.picker_balancePrefix ??
+          'Balance';
+      return _PickerRow(
+        key: Key(child ? 'childAcc_${a.id}' : 'acc_${a.id}'),
+        icon: null,
+        accountType: a.type,
+        color: Color(a.colorValue),
+        title: a.name,
+        subtitle: '$prefix: ${formatAmount(balance, a.currency)}',
+        selected: !disabled && selectedId == a.id,
+        disabled: disabled,
+        indent: child ? 26 : 0,
+        onTap: disabled ? null : () => onSelected(a.id),
+      );
+    }
+
+    for (final g in order) {
+      if (showHeaders) {
+        rows.add(Padding(
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+          child: Text(g.toUpperCase(),
+              style: TextStyle(
+                  fontSize: 10,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.w700,
+                  color: cs.onSurface.withValues(alpha: 0.45))),
+        ));
+      }
+      for (final a in groups[g]!) {
+        rows.add(row(a, child: false));
+        for (final k in children[a.id] ?? const <Account>[]) {
+          rows.add(row(k, child: true));
+        }
       }
     }
-    final openParents = [
-      for (final id in _expanded)
-        if (children.containsKey(id)) id
-    ];
 
-    Widget row = SizedBox(
-      height: 70,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: items.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final acc = items[i];
-          if (acc == null) {
-            final sel = selectedId == null;
-            return _NoneCard(sel: sel, cs: cs, onTap: () => onSelected(null));
-          }
-          final isDisabled = disabledId != null && acc.id == disabledId;
-          final sel = !isDisabled && selectedId == acc.id;
-          final color = Color(acc.colorValue);
-          final balance = app != null
-              ? app.getPickerDisplayBalance(acc)
-              : ((acc.isCredit && (acc.creditLimit ?? 0) > 0)
-                  ? acc.availableCredit
-                  : acc.balance);
-          final kids = children[acc.id] ?? const <Account>[];
-          final open = _expanded.contains(acc.id);
-          final tile = GestureDetector(
-            onTap: isDisabled ? null : () => onSelected(acc.id),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 100),
-              width: 125,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: isDisabled
-                    ? cs.surfaceContainerHigh
-                    : sel
-                        ? color
-                        : color.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                    color: isDisabled
-                        ? Colors.transparent
-                        : sel
-                            ? color
-                            : color.withValues(alpha: 0.35),
-                    width: sel ? 2 : 1),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AccountTypeIcon(
-                      type: acc.type,
-                      size: 14,
-                      color: isDisabled
-                          ? cs.onSurface.withValues(alpha: 0.3)
-                          : sel
-                              ? Colors.white
-                              : color),
-                  const SizedBox(height: 3),
-                  Text(acc.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: isDisabled
-                              ? cs.onSurface.withValues(alpha: 0.3)
-                              : sel
-                                  ? Colors.white
-                                  : color)),
-                  Text(
-                      '${(AppLocalizations.of(context)?.picker_balancePrefix ?? 'Balance')}: ${formatAmount(balance, acc.currency)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 9,
-                          color: isDisabled
-                              ? cs.onSurface.withValues(alpha: 0.2)
-                              : sel
-                                  ? Colors.white.withValues(alpha: 0.8)
-                                  : cs.onSurface.withValues(alpha: 0.5))),
-                ],
-              ),
-            ),
-          );
-          if (kids.isEmpty) return tile;
-          // Parent card with a "+N" chevron badge that expands the children.
-          return Stack(clipBehavior: Clip.none, children: [
-            tile,
-            Positioned(
-              right: 6,
-              top: 6,
-              child: GestureDetector(
-                key: Key('expandChildren_${acc.id}'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() {
-                  open ? _expanded.remove(acc.id) : _expanded.add(acc.id);
-                }),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: (sel0(acc) ? Colors.white : color)
-                        .withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('+${kids.length}',
-                        style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            color: sel0(acc) ? Colors.white : color)),
-                    Icon(
-                        open
-                            ? Icons.expand_less_rounded
-                            : Icons.expand_more_rounded,
-                        size: 13,
-                        color: sel0(acc) ? Colors.white : color),
-                  ]),
-                ),
-              ),
-            ),
-          ]);
-        },
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 280),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(6, 2, 6, 6),
+          children: rows,
+        ),
       ),
     );
-    if (openParents.isEmpty) return row;
-    final shown = <Account>[
-      for (final id in openParents) ...?children[id]
-    ];
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      row,
-      const SizedBox(height: 6),
-      Padding(
-        padding: const EdgeInsetsDirectional.only(start: 18),
-        child: Wrap(spacing: 8, runSpacing: 6, children: [
-          for (final k in shown)
-            ChoiceChip(
-              key: Key('childAcc_${k.id}'),
-              visualDensity: VisualDensity.compact,
-              avatar: AccountTypeIcon(
-                  type: k.type, size: 14, color: Color(k.colorValue)),
-              label: Text(
-                  '${k.name} · ${formatAmount(app != null ? app.getPickerDisplayBalance(k) : k.balance, k.currency)}',
-                  style: const TextStyle(fontSize: 11)),
-              selected: selectedId == k.id,
-              onSelected: (_) => onSelected(k.id),
-            ),
-        ]),
-      ),
-    ]);
   }
 }
 
-class _NoneCard extends StatelessWidget {
-  final bool sel;
-  final ColorScheme cs;
-  final VoidCallback onTap;
-  const _NoneCard({required this.sel, required this.cs, required this.onTap});
+class _PickerRow extends StatelessWidget {
+  final IconData? icon;
+  final String? accountType;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final bool selected;
+  final bool disabled;
+  final double indent;
+  final VoidCallback? onTap;
+  const _PickerRow({
+    super.key,
+    this.icon,
+    this.accountType,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.disabled,
+    required this.indent,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
-        width: 90,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        decoration: BoxDecoration(
-          color: sel
-              ? cs.primary.withValues(alpha: 0.15)
-              : cs.surfaceContainerHigh,
+    final cs = Theme.of(context).colorScheme;
+    final fg = disabled ? cs.onSurface.withValues(alpha: 0.3) : cs.onSurface;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: indent, top: 3),
+      child: Material(
+        color: selected ? color.withValues(alpha: 0.14) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: sel ? cs.primary : Colors.transparent, width: sel ? 2 : 1),
+          onTap: onTap,
+          child: Container(
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                  color: selected
+                      ? color.withValues(alpha: 0.7)
+                      : Colors.transparent,
+                  width: 1.2),
+            ),
+            child: Row(children: [
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: disabled ? 0.05 : 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: icon != null
+                    ? Icon(icon, size: 16, color: color)
+                    : AccountTypeIcon(
+                        type: accountType ?? 'bank',
+                        size: 16,
+                        color: disabled ? fg : color),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: fg)),
+                    if (subtitle != null)
+                      Text(subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: fg.withValues(alpha: 0.6))),
+                  ],
+                ),
+              ),
+              if (selected)
+                Icon(Icons.check_circle_rounded, size: 20, color: color),
+            ]),
+          ),
         ),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(Icons.block_outlined,
-              size: 16,
-              color: sel ? cs.primary : cs.onSurface.withValues(alpha: 0.5)),
-          const SizedBox(height: 4),
-          Text(l10n.shared_widgets_none,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      sel ? cs.primary : cs.onSurface.withValues(alpha: 0.6))),
-        ]),
       ),
     );
   }

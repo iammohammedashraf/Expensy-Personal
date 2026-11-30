@@ -203,6 +203,7 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
               const SizedBox(height: 6),
               AccountCardPicker(
                 accounts: app.spendableAccounts,
+                excludePaylater: _isPayout,
                 selectedId: _accountId,
                 onSelected: (id) => setState(() => _accountId = id),
               ),

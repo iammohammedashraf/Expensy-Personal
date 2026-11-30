@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Fawry+ child is hidden until the +1 chevron is tapped',
+  testWidgets('Fawry+ child is listed under Fawry and selectable',
       (tester) async {
     final accts = [
       Account(id: 'f', name: 'Fawry', type: 'bank', balance: 68, colorValue: 0xFFE0B04F),
@@ -19,15 +19,10 @@ void main() {
         ),
       ),
     ));
-    expect(find.byKey(const Key('childAcc_fp')), findsNothing);
-    await tester.tap(find.byKey(const Key('expandChildren_f')));
-    await tester.pump();
+    // Child is always listed under its parent, so the sheet never jumps.
     expect(find.byKey(const Key('childAcc_fp')), findsOneWidget);
     await tester.tap(find.byKey(const Key('childAcc_fp')));
     await tester.pump();
     expect(sel, 'fp');
-    await tester.tap(find.byKey(const Key('expandChildren_f')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('childAcc_fp')), findsNothing);
   });
 }
