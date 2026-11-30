@@ -3843,6 +3843,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loans_paymentDeleted => 'تم حذف الدفعة';
 
   @override
+  String get loans_editPayment => 'تعديل الدفعة';
+
+  @override
+  String get loans_paymentUpdated => 'تم تحديث الدفعة';
+
+  @override
+  String get loans_confirmPaymentTitle => 'تسجيل هذه الدفعة؟';
+
+  @override
+  String get loans_confirmEditPaymentTitle => 'حفظ هذه التعديلات؟';
+
+  @override
+  String loans_confirmPaymentCharge(String amount, String account) {
+    return 'سيُخصَم $amount من $account.';
+  }
+
+  @override
+  String get loans_confirmPaymentNoCharge => 'لن يُخصَم أي مبلغ من أي حساب.';
+
+  @override
+  String loans_confirmPaymentRemaining(String amount) {
+    return 'المتبقي على هذا القرض بعد الدفع: $amount.';
+  }
+
+  @override
   String certificates_collectionDayLabel(String frequency, int day) {
     return '$frequency (يوم $day)';
   }
@@ -4499,6 +4524,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get card_instalmentStatementCycle => 'الخصم يوم إصدار الكشف';
+
+  @override
+  String card_instalmentStatementCycleSub(int day) {
+    return 'يُسجَّل كل قسط يوم $day من الشهر، وهو يوم إصدار كشف هذه البطاقة.';
+  }
+
+  @override
   String get card_instalmentCategory => 'التصنيف';
 
   @override
@@ -4836,4 +4869,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bulkEdit_tapToChoose => 'اضغط للاختيار';
+
+  @override
+  String get accounts_linkedCard => 'بطاقة مرتبطة';
+
+  @override
+  String get accounts_linkedCardSub =>
+      'أضف بطاقة خصم أو ائتمان مرتبطة بهذا البنك';
 }

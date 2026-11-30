@@ -77,11 +77,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
         app.accounts.any((a) => a.currency != app.settings.currency);
 
     final regularAccounts = app.accounts
-        .where((a) => !a.isCard)
+        .where((a) => !a.isCard && !a.isPaylater)
         .toList();
 
     final cardAccounts = app.accounts
-        .where((a) => a.isCard)
+        .where((a) => a.isCard || a.isPaylater)
         .toList();
 
     return Scaffold(
@@ -348,11 +348,15 @@ class _AccountCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Text(acc.name,
-                      style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                          color: color)),
+                  Flexible(
+                    child: Text(acc.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            color: color)),
+                  ),
                   if (acc.excludeFromTotal) ...[
                     const SizedBox(width: 6),
                     Container(
@@ -481,7 +485,7 @@ class _AccountCard extends StatelessWidget {
                 icon: const Icon(Icons.edit_outlined, size: 20),
                 color: color,
                 onPressed: () =>
-                    AccountsScreen.openSheet(context, existing: acc, isCard: acc.isCard)),
+                    AccountsScreen.openSheet(context, existing: acc, isCard: acc.isCard || acc.isPaylater)),
             IconButton(
                 icon: const Icon(Icons.delete_outline_rounded, size: 20),
                 color: cs.error,
@@ -745,6 +749,12 @@ class _AccountSheetState extends State<_AccountSheet> {
   bool _excludeFromTotal = false;
   int _goldKarat = 24;
 
+  // Linked card for new bank accounts.
+  bool _hasLinkedCard = false;
+  String _linkedCardType = 'debit';
+  final _linkedCardNumberCtrl = TextEditingController();
+  final _linkedCardExpiryCtrl = TextEditingController();
+
   bool _submitted = false;
 
   bool get isEdit => widget.existing != null;
@@ -797,6 +807,8 @@ class _AccountSheetState extends State<_AccountSheet> {
     _limitCtrl.dispose();
     _stmtDayCtrl.dispose();
     _dueDayCtrl.dispose();
+    _linkedCardNumberCtrl.dispose();
+    _linkedCardExpiryCtrl.dispose();
     super.dispose();
   }
 
@@ -868,6 +880,30 @@ class _AccountSheetState extends State<_AccountSheet> {
               .abs())
           : rawAmount ?? (isEdit ? widget.existing!.balance : 0.0);
 
+      // Validate the linked credit card's days up front so a bad value
+      // never leaves the bank created without its card.
+      if (_type == 'bank' &&
+          !isEdit &&
+          _hasLinkedCard &&
+          _linkedCardType == 'credit') {
+        final stmtTxt = _stmtDayCtrl.text.trim();
+        if (stmtTxt.isNotEmpty) {
+          final d = int.tryParse(stmtTxt);
+          if (d == null || d < 1 || d > 31) {
+            showAppSnackbar(context, l10n.common_invalid);
+            return;
+          }
+        }
+        final dueTxt = _dueDayCtrl.text.trim();
+        if (dueTxt.isNotEmpty) {
+          final d = int.tryParse(dueTxt);
+          if (d == null || d < 1 || d > 31) {
+            showAppSnackbar(context, l10n.common_invalid);
+            return;
+          }
+        }
+      }
+
       int? stmtDay;
       int? dueDay;
       if (_type == 'paylater') {
@@ -923,8 +959,9 @@ class _AccountSheetState extends State<_AccountSheet> {
           clearSavings: _type != 'savings',
         ));
       } else {
+        final newAccId = app.newId();
         await app.addAccount(Account(
-          id: app.newId(),
+          id: newAccId,
           name: name,
           type: _type,
           currency: _currency,
@@ -940,6 +977,34 @@ class _AccountSheetState extends State<_AccountSheet> {
           savingsYield: savingsYield,
           savingsLockUntil: lockUntil?.toIso8601String(),
         ));
+
+        // Bank + linked card: create the card alongside the bank.
+        if (_type == 'bank' && _hasLinkedCard) {
+          final cardNumber = _linkedCardNumberCtrl.text.trim();
+          final cardExpiry = _linkedCardExpiryCtrl.text.trim();
+          int? cardStmtDay;
+          int? cardDueDay;
+          if (_linkedCardType == 'credit') {
+            cardStmtDay = int.tryParse(_stmtDayCtrl.text.trim());
+            cardDueDay = int.tryParse(_dueDayCtrl.text.trim());
+          }
+          await app.addAccount(Account(
+            id: app.newId(),
+            name: '$name ${_linkedCardType == 'credit' ? l10n.accounts_creditCard : l10n.accounts_debitCard}',
+            type: _linkedCardType,
+            balance: 0,
+            currency: _currency,
+            colorValue: _color,
+            cardNumberLast4: cardNumber.isEmpty ? null : cardNumber,
+            cardExpiry: cardExpiry.isEmpty ? null : cardExpiry,
+            creditLimit: _linkedCardType == 'credit'
+                ? double.tryParse(_limitCtrl.text)
+                : null,
+            statementDay: cardStmtDay,
+            dueDay: cardDueDay,
+            linkedAccountId: newAccId,
+          ));
+        }
       }
     }
     if (mounted) Navigator.pop(context);
@@ -954,13 +1019,14 @@ class _AccountSheetState extends State<_AccountSheet> {
     final preview = isGold ? _previewGoldValue(app) : null;
 
     final typeOptions = [
-      ['bank', l10n.accounts_bank],
       ['cash', l10n.accounts_cash],
-      ['savings', l10n.accounts_savings],
+      ['bank', l10n.accounts_bank],
       ['wallet', l10n.accounts_eWallet],
-      ['paylater', l10n.accounts_paylater],
-      // Gold is a legacy type: existing gold accounts keep their option so
-      // they stay editable, but new gold accounts can no longer be created.
+      ['savings', l10n.accounts_savings],
+      // Paylater and gold are legacy types: existing accounts keep their
+      // option so they stay editable, but new ones live under Cards / are
+      // no longer creatable.
+      if (_type == 'paylater') ['paylater', l10n.accounts_paylater],
       if (_type == 'gold') ['gold', l10n.accounts_gold],
     ];
 
@@ -1183,6 +1249,104 @@ class _AccountSheetState extends State<_AccountSheet> {
             ),
           ],
           if (_type != 'gold') const SizedBox(height: 6),
+
+          // ── Bank: linked card (new accounts only) ──────────────────
+          if (_type == 'bank' && !isEdit) ...[
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.accounts_linkedCard,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 14)),
+              subtitle: Text(l10n.accounts_linkedCardSub,
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: cs.onSurface.withValues(alpha: 0.5))),
+              value: _hasLinkedCard,
+              onChanged: (v) => setState(() => _hasLinkedCard = v),
+            ),
+            if (_hasLinkedCard) ...[
+              Row(children: [
+                Expanded(
+                  child: ChoiceChip(
+                    label: Text(l10n.accounts_debitCard),
+                    selected: _linkedCardType == 'debit',
+                    onSelected: (_) =>
+                        setState(() => _linkedCardType = 'debit'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ChoiceChip(
+                    label: Text(l10n.accounts_creditCard),
+                    selected: _linkedCardType == 'credit',
+                    onSelected: (_) =>
+                        setState(() => _linkedCardType = 'credit'),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _linkedCardNumberCtrl,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    decoration: InputDecoration(
+                      labelText: l10n.accounts_last4Digits,
+                      counterText: '',
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: _linkedCardExpiryCtrl,
+                    keyboardType: TextInputType.datetime,
+                    decoration: InputDecoration(
+                      labelText: l10n.accounts_expiryDate,
+                    ),
+                  ),
+                ),
+              ]),
+              if (_linkedCardType == 'credit') ...[
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _limitCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true),
+                  decoration: InputDecoration(
+                    labelText: l10n.accounts_creditLimitOptional,
+                    prefixText: '${currencyInfo(_currency).symbol} ',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _stmtDayCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.accounts_statementDayOptional,
+                        hintText: l10n.accounts_statementDayExample,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: _dueDayCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.accounts_dueDayOptional,
+                        hintText: l10n.accounts_dueDayExample,
+                      ),
+                    ),
+                  ),
+                ]),
+              ],
+              const SizedBox(height: 6),
+            ],
+          ],
 
           // ── Wallet phone ────────────────────────────────────────────
           if (_type == 'wallet') ...[
@@ -1417,6 +1581,8 @@ class _CardSheetState extends State<_CardSheet> {
   bool get isCredit => _type == 'credit';
   bool get isDebit => _type == 'debit';
   bool get isPrepaid => _type == 'prepaid';
+  bool get isPaylater => _type == 'paylater';
+  bool get isCreditLike => isCredit || isPaylater;
   bool get isCard => widget.isCard;
 
   @override
@@ -1433,14 +1599,14 @@ class _CardSheetState extends State<_CardSheet> {
       _currency = e.currency;
       _color = e.colorValue;
       _excludeFromTotal = e.excludeFromTotal;
-      _balCtrl.text = (e.type == 'credit' && e.balance < 0)
+      _balCtrl.text = (e.isCreditLike && e.balance < 0)
           ? (-e.balance).toStringAsFixed(2)
           : e.balance.toStringAsFixed(2);
       _cardHolderNameCtrl.text = e.cardHolderName ?? '';
       _cardNumberLast4Ctrl.text = e.cardNumberLast4 ?? '';
       _cardExpiryCtrl.text = e.cardExpiry ?? '';
       _linkedAccountId = e.linkedAccountId;
-      if (e.type == 'credit') {
+      if (e.isCreditLike) {
         _creditLimitCtrl.text = e.creditLimit?.toString() ?? '';
         _statementDayCtrl.text = e.statementDay?.toString() ?? '';
         _dueDayCtrl.text = e.dueDay?.toString() ?? '';
@@ -1500,7 +1666,7 @@ class _CardSheetState extends State<_CardSheet> {
     final double balance;
     if (isDebit) {
       balance = isEdit ? widget.existing!.balance : 0.0;
-    } else if (isCredit) {
+    } else if (isCreditLike) {
       final owed = rawAmount?.abs() ?? (isEdit ? (widget.existing!.balance < 0 ? -widget.existing!.balance : 0.0) : 0.0);
       balance = owed > 0 ? -owed : 0.0;
     } else {
@@ -1514,7 +1680,7 @@ class _CardSheetState extends State<_CardSheet> {
     final cardNumberLast4 = _cardNumberLast4Ctrl.text.trim();
     final cardExpiry = _cardExpiryCtrl.text.trim();
     final linkedAccountId = isPrepaid ? null : _linkedAccountId;
-    if (isCredit) {
+    if (isCreditLike) {
       creditLimit = double.tryParse(_creditLimitCtrl.text);
       final dueTxt = _dueDayCtrl.text.trim();
       if (dueTxt.isNotEmpty) {
@@ -1532,7 +1698,9 @@ class _CardSheetState extends State<_CardSheet> {
           return;
         }
       }
-      minPaymentAmount = double.tryParse(_minPaymentAmountCtrl.text);
+      if (isCredit) {
+        minPaymentAmount = double.tryParse(_minPaymentAmountCtrl.text);
+      }
     }
 
     final reminderTimeStr =
@@ -1561,7 +1729,7 @@ class _CardSheetState extends State<_CardSheet> {
         linkedAccountId: linkedAccountId,
         clearLinkedAccount: linkedAccountId == null,
         clearGold: true,
-        clearCredit: !isCredit,
+        clearCredit: !isCreditLike,
       ));
     } else {
       await app.addAccount(Account(
@@ -1599,6 +1767,7 @@ class _CardSheetState extends State<_CardSheet> {
       ['credit', l10n.accounts_creditCard],
       ['debit', l10n.accounts_debitCard],
       ['prepaid', l10n.accounts_prepaidCard],
+      ['paylater', l10n.accounts_paylater],
     ];
 
     return SheetShell(
@@ -1801,7 +1970,7 @@ class _CardSheetState extends State<_CardSheet> {
             const SizedBox(height: 16),
           ],
 
-          if (isCredit) ...[
+          if (isCreditLike) ...[
             Row(
               children: [
                 Expanded(
@@ -1926,7 +2095,7 @@ class _CardSheetState extends State<_CardSheet> {
             const SizedBox(height: 4),
           ],
 
-          if (isCredit) ...[
+          if (isCreditLike) ...[
             const SizedBox(height: 8),
             _CreditReminderSection(
               enabled: _creditReminderEnabled,

@@ -1100,6 +1100,30 @@
   "common_splitCaps": "مقسم",
   "budget_deletedCategory": "تم حذف {name}",
   "loans_paymentDeleted": "تم حذف الدفعة",
+  "loans_editPayment": "تعديل الدفعة",
+  "loans_paymentUpdated": "تم تحديث الدفعة",
+  "loans_confirmPaymentTitle": "تسجيل هذه الدفعة؟",
+  "loans_confirmEditPaymentTitle": "حفظ هذه التعديلات؟",
+  "loans_confirmPaymentCharge": "سيُخصَم {amount} من {account}.",
+  "@loans_confirmPaymentCharge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_confirmPaymentNoCharge": "لن يُخصَم أي مبلغ من أي حساب.",
+  "loans_confirmPaymentRemaining": "المتبقي على هذا القرض بعد الدفع: {amount}.",
+  "@loans_confirmPaymentRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "certificates_collectionDayLabel": "{frequency} (يوم {day})",
   "add_transaction_duplicateItem": "• {amount} في {date}{desc}",
   "creditCard_billPaymentDesc": "سداد فاتورة البطاقة الائتمانية — {name}",
@@ -1414,6 +1438,15 @@
       }
     }
   },
+  "card_instalmentStatementCycle": "الخصم يوم إصدار الكشف",
+  "card_instalmentStatementCycleSub": "يُسجَّل كل قسط يوم {day} من الشهر، وهو يوم إصدار كشف هذه البطاقة.",
+  "@card_instalmentStatementCycleSub": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "card_instalmentCategory": "التصنيف",
   "card_instalmentPerMonth": "{amount} شهريًا",
   "@card_instalmentPerMonth": {
@@ -1569,5 +1602,7 @@
     }
   },
   "bulkEdit_noEligible": "لا يمكن تغيير هذا في أي من المعاملات المحددة",
-  "bulkEdit_tapToChoose": "اضغط للاختيار"
+  "bulkEdit_tapToChoose": "اضغط للاختيار",
+  "accounts_linkedCard": "بطاقة مرتبطة",
+  "accounts_linkedCardSub": "أضف بطاقة خصم أو ائتمان مرتبطة بهذا البنك"
 }

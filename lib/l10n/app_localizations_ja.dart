@@ -3737,6 +3737,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loans_paymentDeleted => '支払いを削除しました';
 
   @override
+  String get loans_editPayment => 'Edit payment';
+
+  @override
+  String get loans_paymentUpdated => 'Payment updated';
+
+  @override
+  String get loans_confirmPaymentTitle => 'Log this payment?';
+
+  @override
+  String get loans_confirmEditPaymentTitle => 'Save these changes?';
+
+  @override
+  String loans_confirmPaymentCharge(String amount, String account) {
+    return '$amount will be taken from $account.';
+  }
+
+  @override
+  String get loans_confirmPaymentNoCharge => 'No account will be charged.';
+
+  @override
+  String loans_confirmPaymentRemaining(String amount) {
+    return 'Remaining on this loan after the payment: $amount.';
+  }
+
+  @override
   String certificates_collectionDayLabel(String frequency, int day) {
     return '$frequency ($day日)';
   }
@@ -4394,6 +4419,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get card_instalmentStatementCycle => 'Bill on statement day';
+
+  @override
+  String card_instalmentStatementCycleSub(int day) {
+    return 'Each instalment posts on day $day of the month, this card\'s statement day.';
+  }
+
+  @override
   String get card_instalmentCategory => 'Category';
 
   @override
@@ -4720,4 +4753,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get bulkEdit_tapToChoose => 'Tap to choose';
+
+  @override
+  String get accounts_linkedCard => 'Linked card';
+
+  @override
+  String get accounts_linkedCardSub =>
+      'Add a debit or credit card linked to this bank';
 }

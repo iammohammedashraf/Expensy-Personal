@@ -173,6 +173,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   DateTime _first = DateTime.now();
   String? _categoryId;
   bool _reminderEnabled = false;
+  bool _alignToStatement = false;
   bool _submitted = false;
 
   @override
@@ -207,6 +208,25 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
 
   double get _monthly => _months <= 0 ? 0 : _financed / _months;
 
+  /// First payment date actually used for the plan. When the user turns on
+  /// statement-cycle billing, the plan posts on the card's statement day:
+  /// the next statement day on or after the picked date. Day-clamped so a
+  /// 31st statement day still lands inside short months.
+  DateTime get _effectiveFirst {
+    final sd = widget.card.statementDay;
+    if (!_alignToStatement || sd == null) return _first;
+    final picked = DateTime(_first.year, _first.month, _first.day);
+    var month = DateTime(picked.year, picked.month, 1);
+    var day = sd.clamp(1, DateTime(month.year, month.month + 1, 0).day);
+    var candidate = DateTime(month.year, month.month, day);
+    if (candidate.isBefore(picked)) {
+      month = DateTime(month.year, month.month + 1, 1);
+      day = sd.clamp(1, DateTime(month.year, month.month + 1, 0).day);
+      candidate = DateTime(month.year, month.month, day);
+    }
+    return candidate;
+  }
+
   /// Last payment date, stepping with day-clamped month math so e.g. a
   /// 31st-of-January start never overflows into the wrong month.
   DateTime get _lastPayment {
@@ -218,10 +238,10 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       amount: 0,
       freqVal: _every,
       freqUnit: 'months',
-      startDate: _first,
-      nextDate: _first,
+      startDate: _effectiveFirst,
+      nextDate: _effectiveFirst,
     );
-    var last = _first;
+    var last = _effectiveFirst;
     for (var i = 1; i < _months; i++) {
       last = probe.advanceDateFrom(last);
     }
@@ -247,8 +267,8 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       recurringType: 'installment',
       freqVal: _every,
       freqUnit: 'months',
-      startDate: _first,
-      nextDate: _first,
+      startDate: _effectiveFirst,
+      nextDate: _effectiveFirst,
       endDate: _lastPayment,
       notes: '',
       reminderEnabled: _reminderEnabled,
@@ -389,7 +409,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
               leading: const Icon(Icons.event_outlined),
               title: Text(
                 l10n.card_instalmentFirst(
-                  DateFormat('d MMM yyyy').format(_first),
+                  DateFormat('d MMM yyyy').format(_effectiveFirst),
                 ),
                 style:
                     const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
@@ -404,6 +424,23 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                 if (picked != null) setState(() => _first = picked);
               },
             ),
+            if (widget.card.statementDay != null)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.receipt_long_outlined),
+                title: Text(
+                  l10n.card_instalmentStatementCycle,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 14),
+                ),
+                subtitle: Text(
+                  l10n.card_instalmentStatementCycleSub(
+                      widget.card.statementDay!),
+                  style: const TextStyle(fontSize: 12),
+                ),
+                value: _alignToStatement,
+                onChanged: (v) => setState(() => _alignToStatement = v),
+              ),
             DropdownButtonFormField<String>(
               initialValue: _categoryId,
               isExpanded: true,

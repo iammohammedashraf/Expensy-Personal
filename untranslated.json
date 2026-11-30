@@ -38,6 +38,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -148,6 +155,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -223,7 +232,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "de": [
@@ -265,6 +276,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -375,6 +393,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -450,7 +470,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "es": [
@@ -492,6 +514,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -602,6 +631,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -677,7 +708,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "fr": [
@@ -719,6 +752,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -829,6 +869,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -904,7 +946,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "hi": [
@@ -946,6 +990,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -1056,6 +1107,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -1131,7 +1184,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "it": [
@@ -1173,6 +1228,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -1283,6 +1345,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -1358,7 +1422,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "ja": [
@@ -1400,6 +1466,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -1510,6 +1583,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -1585,7 +1660,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "pt": [
@@ -1627,6 +1704,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -1737,6 +1821,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -1812,7 +1898,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "ru": [
@@ -1854,6 +1942,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -1964,6 +2059,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -2039,7 +2136,9 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ],
 
   "zh": [
@@ -2081,6 +2180,13 @@
     "loans_interestTimingDeferred",
     "loans_firstPayment",
     "loans_lastPayment",
+    "loans_editPayment",
+    "loans_paymentUpdated",
+    "loans_confirmPaymentTitle",
+    "loans_confirmEditPaymentTitle",
+    "loans_confirmPaymentCharge",
+    "loans_confirmPaymentNoCharge",
+    "loans_confirmPaymentRemaining",
     "outlook_title",
     "outlook_availableNow",
     "outlook_safeToSpend",
@@ -2191,6 +2297,8 @@
     "card_instalmentTotal",
     "card_instalmentMonths",
     "card_instalmentFirst",
+    "card_instalmentStatementCycle",
+    "card_instalmentStatementCycleSub",
     "card_instalmentCategory",
     "card_instalmentPerMonth",
     "card_instalmentSave",
@@ -2266,6 +2374,8 @@
     "bulkEdit_appliesTo",
     "bulkEdit_updatedCount",
     "bulkEdit_noEligible",
-    "bulkEdit_tapToChoose"
+    "bulkEdit_tapToChoose",
+    "accounts_linkedCard",
+    "accounts_linkedCardSub"
   ]
 }

@@ -42,7 +42,8 @@ class AccountCircles extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final hideBalance = app.settings.hideBalance;
 
-    final accounts = app.accounts.where((a) => !a.isCard).toList();
+    final accounts =
+        app.accounts.where((a) => !a.isCard && !a.isPaylater).toList();
     if (accounts.isEmpty) return const SizedBox.shrink();
 
     final balances = accounts.map((a) => _balanceOf(app, a).abs()).toList();

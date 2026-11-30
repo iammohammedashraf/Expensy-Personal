@@ -4032,7 +4032,7 @@ class AppProvider extends ChangeNotifier {
     };
   }
 
-  Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, String notes = ''}) async {
+  Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, String notes = '', DateTime? date}) async {
     await _serializeMutation(() async {
       // Default to the amount due for the next unpaid month so interest
       // timing (upfront/deferred) lands on the right payment.
@@ -4046,7 +4046,7 @@ class AppProvider extends ChangeNotifier {
       final payment = LoanPayment(
         id: newId(),
         loanId: l.id,
-        date: DateTime.now(),
+        date: date ?? DateTime.now(),
         amount: payAmount,
         currency: l.currency,
         accountId: useAccount,
@@ -4065,6 +4065,42 @@ class AppProvider extends ChangeNotifier {
         await DBHelper.updateLoan(settled);
         loans = await DBHelper.getLoans();
         await _loanNotif.cancelReminder(l.id);
+      }
+      notifyListeners();
+      recordNetWorthSnapshot();
+    });
+  }
+
+  /// Edits a logged loan payment: reverses the old account debit, applies
+  /// the new one, then re-evaluates settlement in both directions.
+  Future<void> updateLoanPayment(LoanPayment updated) async {
+    await _serializeMutation(() async {
+      final old = loanPayments.firstWhere((x) => x.id == updated.id);
+      if (old.accountId != null) {
+        await _updateAccountBalance(old.accountId!, old.amount);
+      }
+      if (updated.accountId != null) {
+        await _updateAccountBalance(updated.accountId!, -updated.amount);
+      }
+      await DBHelper.updateLoanPayment(updated);
+      loanPayments = await DBHelper.getAllLoanPayments();
+
+      final loan = loans.where((l) => l.id == updated.loanId).firstOrNull;
+      if (loan != null) {
+        final paid = loanTotalPaid(loan);
+        if (!loan.isSettled && paid >= loan.totalPayable) {
+          final settled = loan.copyWith(isSettled: true);
+          await DBHelper.updateLoan(settled);
+          loans = await DBHelper.getLoans();
+          await _loanNotif.cancelReminder(loan.id);
+        } else if (loan.isSettled && paid < loan.totalPayable) {
+          final unsettled = loan.copyWith(isSettled: false);
+          await DBHelper.updateLoan(unsettled);
+          loans = await DBHelper.getLoans();
+          if (unsettled.reminderEnabled) {
+            await _loanNotif.scheduleReminder(unsettled);
+          }
+        }
       }
       notifyListeners();
       recordNetWorthSnapshot();

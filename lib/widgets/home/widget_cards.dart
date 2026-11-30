@@ -70,9 +70,10 @@ class HomeWidgetCards extends StatelessWidget {
                 g.remainingMonths(now, tracked: app.gam3yaTrackedPaid(g.id)));
 
     // Cards.
-    final cards = app.accounts.where((a) => a.isCard).toList();
+    final cards =
+        app.accounts.where((a) => a.isCard || a.isPaylater).toList();
     final availableCredit = cards
-        .where((a) => a.isCredit)
+        .where((a) => a.isCreditLike)
         .fold<double>(
             0, (s, a) => s + app.getCreditCardStatement(a).availableCredit);
 

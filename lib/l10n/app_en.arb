@@ -1905,6 +1905,30 @@
     }
   },
   "loans_paymentDeleted": "Payment deleted",
+  "loans_editPayment": "Edit payment",
+  "loans_paymentUpdated": "Payment updated",
+  "loans_confirmPaymentTitle": "Log this payment?",
+  "loans_confirmEditPaymentTitle": "Save these changes?",
+  "loans_confirmPaymentCharge": "{amount} will be taken from {account}.",
+  "@loans_confirmPaymentCharge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "loans_confirmPaymentNoCharge": "No account will be charged.",
+  "loans_confirmPaymentRemaining": "Remaining on this loan after the payment: {amount}.",
+  "@loans_confirmPaymentRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "certificates_collectionDayLabel": "{frequency} (Day {day})",
   "@certificates_collectionDayLabel": {
     "placeholders": {
@@ -2393,6 +2417,15 @@
       }
     }
   },
+  "card_instalmentStatementCycle": "Bill on statement day",
+  "card_instalmentStatementCycleSub": "Each instalment posts on day {day} of the month, this card's statement day.",
+  "@card_instalmentStatementCycleSub": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "card_instalmentCategory": "Category",
   "card_instalmentPerMonth": "{amount} per month",
   "@card_instalmentPerMonth": {
@@ -2568,5 +2601,7 @@
     }
   },
   "bulkEdit_noEligible": "None of the selected transactions can change this",
-  "bulkEdit_tapToChoose": "Tap to choose"
+  "bulkEdit_tapToChoose": "Tap to choose",
+  "accounts_linkedCard": "Linked card",
+  "accounts_linkedCardSub": "Add a debit or credit card linked to this bank"
 }

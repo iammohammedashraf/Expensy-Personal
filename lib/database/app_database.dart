@@ -860,6 +860,9 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertLoanPayment(LoanPayment p) async =>
       insertMap('loan_payments', p.toMap());
 
+  Future<void> updateLoanPayment(LoanPayment p) async =>
+      updateMap('loan_payments', p.toMap(), 'id', p.id);
+
   Future<void> deleteLoanPayment(String id) async =>
       deleteRow('loan_payments', 'id', id);
 

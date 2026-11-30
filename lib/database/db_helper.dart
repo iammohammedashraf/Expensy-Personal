@@ -262,6 +262,9 @@ class DBHelper {
   static Future<void> insertLoanPayment(LoanPayment p) =>
       AppDatabase.instance.insertLoanPayment(p);
 
+  static Future<void> updateLoanPayment(LoanPayment p) =>
+      AppDatabase.instance.updateLoanPayment(p);
+
   static Future<void> deleteLoanPayment(String id) =>
       AppDatabase.instance.deleteLoanPayment(id);
 

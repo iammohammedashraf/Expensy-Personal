@@ -27,11 +27,95 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
     _loan = widget.loan;
   }
 
-  void _openLogPaymentSheet(BuildContext context) {
+  void _openLogPaymentSheet(BuildContext context, {LoanPayment? existing}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _LogPaymentSheet(loan: _loan),
+      builder: (_) => _LogPaymentSheet(loan: _loan, existing: existing),
+    );
+  }
+
+  /// Tap on a history row: view the payment, with Edit and Delete (undoable).
+  void _showPaymentDetails(
+      BuildContext context, AppProvider app, LoanPayment p, DateFormat df) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final acc = p.accountId != null ? app.accountById(p.accountId!) : null;
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                formatAmount(p.amount, p.currency),
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                [
+                  df.format(p.date),
+                  DateFormat('HH:mm').format(p.date),
+                  if (acc != null) acc.name,
+                ].join('  ·  '),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+              if (p.notes.trim().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(p.notes, textAlign: TextAlign.center),
+              ],
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: Text(l10n.loans_editPayment),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _openLogPaymentSheet(context, existing: p);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: cs.error,
+                        foregroundColor: cs.onError,
+                      ),
+                      icon: const Icon(Icons.delete_outline, size: 18),
+                      label: Text(l10n.shared_widgets_delete_),
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        final undo =
+                            await app.deleteLoanPaymentWithUndo(p.id);
+                        if (context.mounted) {
+                          showAppSnackbar(
+                            context,
+                            l10n.loans_paymentDeleted,
+                            onUndo: undo,
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -439,6 +523,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                             }
                           },
                           child: ListTile(
+                            onTap: () =>
+                                _showPaymentDetails(context, app, p, df),
                             leading: Container(
                               width: 36,
                               height: 36,
@@ -485,7 +571,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
 
 class _LogPaymentSheet extends StatefulWidget {
   final Loan loan;
-  const _LogPaymentSheet({required this.loan});
+  final LoanPayment? existing;
+  const _LogPaymentSheet({required this.loan, this.existing});
 
   @override
   State<_LogPaymentSheet> createState() => _LogPaymentSheetState();
@@ -496,10 +583,21 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   late double _amount;
   String? _accountId;
   String _notes = '';
+  late DateTime _date;
+
+  bool get _isEdit => widget.existing != null;
 
   @override
   void initState() {
     super.initState();
+    final e = widget.existing;
+    if (e != null) {
+      _amount = e.amount;
+      _accountId = e.accountId;
+      _notes = e.notes;
+      _date = e.date;
+      return;
+    }
     final app = context.read<AppProvider>();
     final paidCount = app.loanPayments
         .where((p) => p.loanId == widget.loan.id)
@@ -508,6 +606,71 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
     _amount = widget.loan
         .paymentForMonth(paidCount >= months ? months - 1 : paidCount);
     _accountId = widget.loan.accountId;
+    _date = DateTime.now();
+  }
+
+  /// Asks first and spells out what the payment will change before applying.
+  Future<bool> _confirm(AppProvider app, AppLocalizations l10n) async {
+    final currency = widget.loan.currency;
+    final acc = _accountId != null ? app.accountById(_accountId!) : null;
+    final paidSoFar = app.loanTotalPaid(widget.loan) -
+        (_isEdit ? widget.existing!.amount : 0);
+    var remaining = widget.loan.totalPayable - (paidSoFar + _amount);
+    if (remaining < 0) remaining = 0;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(
+          _isEdit
+              ? l10n.loans_confirmEditPaymentTitle
+              : l10n.loans_confirmPaymentTitle,
+          textAlign: TextAlign.center,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              acc != null
+                  ? l10n.loans_confirmPaymentCharge(
+                      formatAmount(_amount, currency), acc.name)
+                  : l10n.loans_confirmPaymentNoCharge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.loans_confirmPaymentRemaining(
+                  formatAmount(remaining, currency)),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(c).colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(c, false),
+                  child: Text(l10n.shared_widgets_cancel),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(c, true),
+                  child: Text(l10n.loans_logPayment),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
   }
 
   @override
@@ -521,7 +684,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
       key: _formKey,
       child: SheetShell(
         showHandle: true,
-        title: l10n.loans_logPayment,
+        title: _isEdit ? l10n.loans_editPayment : l10n.loans_logPayment,
         children: [
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -564,8 +727,47 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
               ),
               const SizedBox(height: 16),
 
+              // Date & time (backdating allowed)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.calendar_today_outlined),
+                title: Text(
+                  DateFormat('EEEE, d MMM yyyy').format(_date),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+                trailing: TextButton.icon(
+                  icon: const Icon(Icons.schedule_outlined, size: 18),
+                  label: Text(DateFormat('HH:mm').format(_date)),
+                  onPressed: () async {
+                    final t = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.fromDateTime(_date),
+                    );
+                    if (t != null) {
+                      setState(() => _date = DateTime(_date.year, _date.month,
+                          _date.day, t.hour, t.minute));
+                    }
+                  },
+                ),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _date,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+                  if (picked != null) {
+                    setState(() => _date = DateTime(picked.year, picked.month,
+                        picked.day, _date.hour, _date.minute));
+                  }
+                },
+              ),
+              const SizedBox(height: 8),
+
               // Notes
               TextFormField(
+                initialValue: _notes,
                 decoration: InputDecoration(
                   labelText: l10n.loans_notes,
                   border: const OutlineInputBorder(),
@@ -580,26 +782,48 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
               FilledButton(
                 onPressed: () async {
                   if (!_formKey.currentState!.validate()) return;
+                  if (!await _confirm(app, l10n)) return;
                   final nav = Navigator.of(context);
                   final messenger = ScaffoldMessenger.of(context);
-                  final msg = l10n.loans_loggedPayment(
-                      formatAmount(_amount, widget.loan.currency));
 
-                  await app.payLoanInstallment(
-                    widget.loan,
-                    amount: _amount,
-                    accountId: _accountId,
-                    notes: _notes,
-                  );
-
-                  if (mounted) {
-                    nav.pop();
-                    messenger.showSnackBar(
-                      SnackBar(content: Text(msg)),
+                  if (_isEdit) {
+                    final e = widget.existing!;
+                    await app.updateLoanPayment(LoanPayment(
+                      id: e.id,
+                      loanId: e.loanId,
+                      date: _date,
+                      amount: _amount,
+                      currency: widget.loan.currency,
+                      accountId: _accountId,
+                      notes: _notes,
+                    ));
+                    if (mounted) {
+                      nav.pop();
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(l10n.loans_paymentUpdated)),
+                      );
+                    }
+                  } else {
+                    final msg = l10n.loans_loggedPayment(
+                        formatAmount(_amount, widget.loan.currency));
+                    await app.payLoanInstallment(
+                      widget.loan,
+                      amount: _amount,
+                      accountId: _accountId,
+                      notes: _notes,
+                      date: _date,
                     );
+                    if (mounted) {
+                      nav.pop();
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(msg)),
+                      );
+                    }
                   }
                 },
-                child: Text(l10n.loans_logPayment),
+                child: Text(_isEdit
+                    ? l10n.loans_editPayment
+                    : l10n.loans_logPayment),
               ),
             ],
           ),

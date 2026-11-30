@@ -149,12 +149,14 @@ void main() {
     // Switch to Title and apply.
     await tester.tap(find.widgetWithText(ChoiceChip, 'Title'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-        find.descendant(
-            of: find.byType(BottomSheet), matching: find.byType(TextField)),
-        'Groceries run');
+    await tester.enterText(find.byType(TextField).last, 'Groceries run');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    // The provider mutation hits the real DB, which needs real async.
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+      await tester.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
     await tester.pumpAndSettle();
 
     expect(

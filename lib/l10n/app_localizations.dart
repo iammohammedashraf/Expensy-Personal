@@ -6808,6 +6808,48 @@ abstract class AppLocalizations {
   /// **'Payment deleted'**
   String get loans_paymentDeleted;
 
+  /// No description provided for @loans_editPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment'**
+  String get loans_editPayment;
+
+  /// No description provided for @loans_paymentUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment updated'**
+  String get loans_paymentUpdated;
+
+  /// No description provided for @loans_confirmPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log this payment?'**
+  String get loans_confirmPaymentTitle;
+
+  /// No description provided for @loans_confirmEditPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save these changes?'**
+  String get loans_confirmEditPaymentTitle;
+
+  /// No description provided for @loans_confirmPaymentCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be taken from {account}.'**
+  String loans_confirmPaymentCharge(String amount, String account);
+
+  /// No description provided for @loans_confirmPaymentNoCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'No account will be charged.'**
+  String get loans_confirmPaymentNoCharge;
+
+  /// No description provided for @loans_confirmPaymentRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining on this loan after the payment: {amount}.'**
+  String loans_confirmPaymentRemaining(String amount);
+
   /// No description provided for @certificates_collectionDayLabel.
   ///
   /// In en, this message translates to:
@@ -7954,6 +7996,18 @@ abstract class AppLocalizations {
   /// **'First payment {date}'**
   String card_instalmentFirst(String date);
 
+  /// No description provided for @card_instalmentStatementCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill on statement day'**
+  String get card_instalmentStatementCycle;
+
+  /// No description provided for @card_instalmentStatementCycleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each instalment posts on day {day} of the month, this card\'s statement day.'**
+  String card_instalmentStatementCycleSub(int day);
+
   /// No description provided for @card_instalmentCategory.
   ///
   /// In en, this message translates to:
@@ -8409,6 +8463,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to choose'**
   String get bulkEdit_tapToChoose;
+
+  /// No description provided for @accounts_linkedCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked card'**
+  String get accounts_linkedCard;
+
+  /// No description provided for @accounts_linkedCardSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a debit or credit card linked to this bank'**
+  String get accounts_linkedCardSub;
 }
 
 class _AppLocalizationsDelegate
