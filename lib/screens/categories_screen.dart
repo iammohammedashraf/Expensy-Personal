@@ -342,13 +342,23 @@ class _CategorySheetState extends State<_CategorySheet> {
     if (_nameCtrl.text.trim().isEmpty) return;
     final app = context.read<AppProvider>();
     if (isEdit) {
-      await app.updateCategory(widget.existing!.copyWith(
+      final before = widget.existing!;
+      await app.updateCategory(before.copyWith(
         name: _nameCtrl.text.trim(),
         colorValue: _color,
         iconCodePoint: _iconIndex, // 1-based index stored as iconCodePoint
         parentId: _parentId,
         clearParentId: _parentId == null,
       ));
+      // Sub-categories inherit the parent's colour. A sub-category that was
+      // given its own colour keeps it (override); only those still sharing
+      // the old parent colour follow the change.
+      if (before.parentId == null && before.colorValue != _color) {
+        for (final sub in app.categories.where((c) =>
+            c.parentId == before.id && c.colorValue == before.colorValue)) {
+          await app.updateCategory(sub.copyWith(colorValue: _color));
+        }
+      }
     } else {
       await app.addCategory(AppCategory(
         id: app.newId(),

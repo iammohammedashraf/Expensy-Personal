@@ -584,9 +584,20 @@ class CategoryChipPicker extends StatelessWidget {
         ? null
         : (selectedCat.isSubcategory ? selectedCat.parentId : selectedCat.id);
     final activeRoot = roots.where((c) => c.id == activeRootId).firstOrNull;
-    final subs = (showSubcategories && activeRoot != null)
-        ? visible.where((c) => c.parentId == activeRoot.id).toList()
-        : const <AppCategory>[];
+    // One chip per name under a parent: a repeated sub-category name is a
+    // duplicate row, so only one is listed (the selected one wins).
+    final subs = <AppCategory>[];
+    if (showSubcategories && activeRoot != null) {
+      for (final c in visible.where((c) => c.parentId == activeRoot.id)) {
+        final key = c.name.trim().toLowerCase();
+        final at = subs.indexWhere((x) => x.name.trim().toLowerCase() == key);
+        if (at < 0) {
+          subs.add(c);
+        } else if (c.id == selectedId) {
+          subs[at] = c;
+        }
+      }
+    }
 
     // If a category list only contains flat/orphan items, fall back to rendering visible.
     final topList = roots.isNotEmpty ? roots : visible;
