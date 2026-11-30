@@ -320,6 +320,7 @@ class AccountCardPicker extends StatefulWidget {
 
 class _AccountCardPickerState extends State<AccountCardPicker> {
   final Set<String> _expanded = {};
+  bool _seeded = false;
 
   bool sel0(Account a) => selectedId == a.id;
   List<Account> get accounts => widget.accounts;
@@ -338,6 +339,13 @@ class _AccountCardPickerState extends State<AccountCardPicker> {
     final items = allowNone
         ? [null, ...top.map((a) => a as Account?)]
         : top.map((a) => a as Account?).toList();
+    if (!_seeded) {
+      _seeded = true;
+      // Only a preselected Fawry+ starts expanded; otherwise hidden.
+      for (final e in children.entries) {
+        if (e.value.any((k) => k.id == selectedId)) _expanded.add(e.key);
+      }
+    }
     final openParents = [
       for (final id in _expanded)
         if (children.containsKey(id)) id
@@ -364,7 +372,6 @@ class _AccountCardPickerState extends State<AccountCardPicker> {
                   ? acc.availableCredit
                   : acc.balance);
           final kids = children[acc.id] ?? const <Account>[];
-          final kidSelected = kids.any((k) => k.id == selectedId);
           final open = _expanded.contains(acc.id);
           final tile = GestureDetector(
             onTap: isDisabled ? null : () => onSelected(acc.id),
@@ -454,7 +461,7 @@ class _AccountCardPickerState extends State<AccountCardPicker> {
                             fontWeight: FontWeight.w800,
                             color: sel0(acc) ? Colors.white : color)),
                     Icon(
-                        (open || kidSelected)
+                        open
                             ? Icons.expand_less_rounded
                             : Icons.expand_more_rounded,
                         size: 13,
@@ -467,18 +474,9 @@ class _AccountCardPickerState extends State<AccountCardPicker> {
         },
       ),
     );
-    if (openParents.isEmpty &&
-        !children.values.any((l) => l.any((k) => k.id == selectedId))) {
-      return row;
-    }
+    if (openParents.isEmpty) return row;
     final shown = <Account>[
-      for (final id in {
-        ...openParents,
-        ...children.entries
-            .where((e) => e.value.any((k) => k.id == selectedId))
-            .map((e) => e.key)
-      })
-        ...?children[id]
+      for (final id in openParents) ...?children[id]
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       row,

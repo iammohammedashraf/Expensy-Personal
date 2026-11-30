@@ -1624,7 +1624,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       ),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           _SpringPress(
             onTap: isLocked || _isSplit || _isNeutral
                 ? null
@@ -1646,8 +1646,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     },
             child: _isSplit
                 ? Container(
-                    width: 64,
-                    height: 64,
+                    width: 76,
+                    height: 76,
                     decoration: BoxDecoration(
                       color: cs.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(16),
@@ -1655,49 +1655,20 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     child: Icon(Icons.call_split_rounded,
                         color: cs.primary, size: 30),
                   )
-                : CategoryDot(category: cat, size: 64),
+                : CategoryDot(category: cat, size: 76),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-          if (!isLocked)
-            InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () async {
-                final picked = await showCurrencyPicker(context,
-                    current: _currency.isNotEmpty
-                        ? _currency
-                        : accCurrency);
-                if (picked != null) {
-                  setState(() => _currency = picked);
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                      color: cs.outline.withValues(alpha: 0.4)),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(displayCurrency,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 13)),
-                      const Icon(Icons.arrow_drop_down, size: 18),
-                    ]),
-              ),
-            ),
-                  ],
-                ),
-        TextField(
+        SizedBox(
+          height: 76,
+          child: TextField(
+          expands: true,
+          maxLines: null,
+          minLines: null,
+          textAlignVertical: TextAlignVertical.center,
           controller: _amtCtrl,
           focusNode: _amtFocusNode,
           keyboardType: TextInputType.none,
@@ -1713,7 +1684,20 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             _amtFocusNode.requestFocus();
           },
           decoration: InputDecoration(
-            border: InputBorder.none,
+            filled: true,
+            fillColor: catColor.withValues(alpha: 0.10),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(19),
+                borderSide: BorderSide.none),
+            enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(19),
+                borderSide: BorderSide.none),
+            focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(19),
+                borderSide:
+                    BorderSide(color: catColor.withValues(alpha: 0.6))),
             prefixText: '$sym ',
             hintText: '0',
             errorText: _submitted &&
@@ -1728,12 +1712,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         _amtCtrl.text.contains('×') ||
                         _amtCtrl.text.contains('÷')) &&
                     evalAmount != null
-                ? '= \${formatAmount(evalAmount, displayCurrency)}'
-                : ' ',
+                ? '= ${formatAmount(evalAmount, displayCurrency)}'
+                : null,
           ),
           textAlign: TextAlign.end,
           style: const TextStyle(
               fontSize: 28, fontWeight: FontWeight.w800),
+        ),
         ),
               ],
             ),

@@ -21,7 +21,6 @@ import 'yearly_analysis_screen.dart';
 import 'financial_calendar_screen.dart';
 import 'wrapped_screen.dart';
 
-import 'currency_converter_screen.dart';
 import 'wishlist_screen.dart';
 import 'debts_loans_screen.dart';
 import 'assets_screen.dart';
@@ -101,13 +100,6 @@ class MoreScreen extends StatelessWidget {
             sub: l10n.outlook_subtitle,
             color: const Color(0xFF006874),
             screen: const OutlookScreen(),
-          ),
-          _Item(
-            icon: Icons.currency_exchange_rounded,
-            label: l10n.more_currencyConverter,
-            sub: l10n.more_currencyConverterSub,
-            color: const Color(0xFF6750A4),
-            screen: const CurrencyConverterScreen(),
           ),
           _Item(
             icon: Icons.star_outline_rounded,
