@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
+import '../shared_widgets.dart' show accountChildrenByParent;
 import '../../providers/app_provider.dart';
 import '../../screens/account_detail_screen.dart';
 import '../../theme/app_theme.dart';
@@ -139,8 +140,14 @@ class _AccountCirclesState extends State<AccountCircles>
     final cs = Theme.of(context).colorScheme;
     final hideBalance = app.settings.hideBalance;
 
-    final accounts =
+    final allRegular =
         app.accounts.where((a) => !a.isCard && !a.isPaylater).toList();
+    final childIds = {
+      for (final l in accountChildrenByParent(allRegular).values)
+        for (final c in l) c.id
+    };
+    final accounts =
+        allRegular.where((a) => !childIds.contains(a.id)).toList();
     if (accounts.isEmpty) return const SizedBox.shrink();
 
     final balances = accounts.map((a) => _balanceOf(app, a).abs()).toList();

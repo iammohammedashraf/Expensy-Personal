@@ -110,6 +110,10 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     // Cards that point at this account.
     final linkedCards =
         app.accounts.where((a) => a.linkedAccountId == acc.id).toList();
+    final childAccounts = accountChildrenByParent(
+            app.accounts.where((a) => !a.isCard && !a.isPaylater).toList())[
+        acc.id] ??
+        const <Account>[];
     final linkedAccount = acc.linkedAccountId == null
         ? null
         : app.accountById(acc.linkedAccountId!);
@@ -400,6 +404,20 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                           builder: (_) => CardDetailScreen(account: card)),
                     );
                   },
+                )),
+          ],
+          if (childAccounts.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            _SectionLabel(text: l10n.accountDetail_linkedItems),
+            ...childAccounts.map((c) => _LinkTile(
+                  icon: Icons.subdirectory_arrow_right_rounded,
+                  title: c.name,
+                  subtitle: formatAmount(balanceOf(c), c.currency),
+                  color: Color(c.colorValue),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => AccountDetailScreen(accountId: c.id))),
                 )),
           ],
           if (linkedAccount != null) ...[

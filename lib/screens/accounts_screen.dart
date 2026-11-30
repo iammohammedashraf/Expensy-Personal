@@ -335,6 +335,10 @@ class _AccountCard extends StatelessWidget {
     final app = context.watch<AppProvider>();
     final color = Color(acc.colorValue);
     final showConverted = app.canShowConverted(acc);
+    final kids = accountChildrenByParent(
+            app.accounts.where((a) => !a.isCard && !a.isPaylater).toList())[
+        acc.id] ??
+        const <Account>[];
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
