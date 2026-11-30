@@ -2640,5 +2640,20 @@
   "payEdit_deleted": "Restored to Upcoming",
   "payEdit_paidAmount": "Amount",
   "debts_borrowed": "Borrowed",
-  "debts_lent": "Lent"
+  "debts_lent": "Lent",
+  "gam3ya_logPaymentTitle": "Log payment",
+  "gam3ya_logPayoutTitle": "Log payout",
+  "gam3ya_editPeriodTitle": "Edit contribution",
+  "gam3ya_skip": "Skip",
+  "gam3ya_skipped": "Skipped",
+  "gam3ya_amount": "Amount",
+  "gam3ya_account": "Account",
+  "gam3ya_payoutTo": "Receive into",
+  "gam3ya_note": "Note",
+  "gam3ya_markAsPaid": "Mark as paid",
+  "gam3ya_periodSkipped": "Skipped {date}",
+  "@gam3ya_periodSkipped": {"placeholders": {"date": {"type": "String"}}},
+  "gam3ya_perMonthActive": "per month",
+  "gam3ya_totalAmount": "Total amount",
+  "gam3ya_endDate": "End date"
 }

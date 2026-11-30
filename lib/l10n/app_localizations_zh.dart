@@ -4808,4 +4808,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get debts_lent => 'Lent';
+
+  @override
+  String get gam3ya_logPaymentTitle => 'Log payment';
+
+  @override
+  String get gam3ya_logPayoutTitle => 'Log payout';
+
+  @override
+  String get gam3ya_editPeriodTitle => 'Edit contribution';
+
+  @override
+  String get gam3ya_skip => 'Skip';
+
+  @override
+  String get gam3ya_skipped => 'Skipped';
+
+  @override
+  String get gam3ya_amount => 'Amount';
+
+  @override
+  String get gam3ya_account => 'Account';
+
+  @override
+  String get gam3ya_payoutTo => 'Receive into';
+
+  @override
+  String get gam3ya_note => 'Note';
+
+  @override
+  String get gam3ya_markAsPaid => 'Mark as paid';
+
+  @override
+  String gam3ya_periodSkipped(String date) {
+    return 'Skipped $date';
+  }
+
+  @override
+  String get gam3ya_perMonthActive => 'per month';
+
+  @override
+  String get gam3ya_totalAmount => 'Total amount';
+
+  @override
+  String get gam3ya_endDate => 'End date';
 }

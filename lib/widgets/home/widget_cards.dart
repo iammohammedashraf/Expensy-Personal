@@ -55,18 +55,15 @@ class HomeWidgetCards extends StatelessWidget {
         .toList();
     final instalMonthly = plans.fold<double>(0, (s, r) => s + _monthlyOf(r));
 
-    // Gam3ya: active = payout not received and months still remaining.
+    // Gam3ya: a circle stays active until every contribution is paid AND
+    // the payout has been received.
     final activeCircles = app.gam3yas
         .where((g) =>
-            !g.payoutReceived &&
+            !g.payoutReceived ||
             g.remainingMonths(now, tracked: app.gam3yaTrackedPaid(g.id)) > 0)
         .toList();
-    final gam3yaRemaining = activeCircles.fold<double>(
-        0,
-        (s, g) =>
-            s +
-            g.monthlyAmount *
-                g.remainingMonths(now, tracked: app.gam3yaTrackedPaid(g.id)));
+    final gam3yaMonthly =
+        activeCircles.fold<double>(0, (s, g) => s + g.monthlyAmount);
 
     // Cards.
     final cards =
@@ -117,8 +114,9 @@ class HomeWidgetCards extends StatelessWidget {
                 child: _MiniCard(
                   icon: Icons.groups_2_outlined,
                   title: l10n.gam3ya_title,
-                  value: hideBalance ? '• • •' : fmt(gam3yaRemaining),
-                  subtitle: l10n.home_circlesCount(activeCircles.length),
+                  value: hideBalance ? '• • •' : fmt(gam3yaMonthly),
+                  subtitle:
+                      '${l10n.home_perMonth} · ${l10n.home_activeCount(activeCircles.length)}',
                   onTap: () => open(const Gam3yaScreen()),
                 ),
               ),

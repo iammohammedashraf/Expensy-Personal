@@ -1156,7 +1156,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600)),
                 trailing: TextButton.icon(
                   icon: const Icon(Icons.schedule_outlined, size: 18),
-                  label: Text(DateFormat('HH:mm').format(_date)),
+                  label: Text(DateFormat('h:mm a').format(_date)),
                   onPressed: () async {
                     final t = await showTimePicker(
                         context: context,

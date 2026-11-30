@@ -8595,6 +8595,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lent'**
   String get debts_lent;
+
+  /// No description provided for @gam3ya_logPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log payment'**
+  String get gam3ya_logPaymentTitle;
+
+  /// No description provided for @gam3ya_logPayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log payout'**
+  String get gam3ya_logPayoutTitle;
+
+  /// No description provided for @gam3ya_editPeriodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit contribution'**
+  String get gam3ya_editPeriodTitle;
+
+  /// No description provided for @gam3ya_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get gam3ya_skip;
+
+  /// No description provided for @gam3ya_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get gam3ya_skipped;
+
+  /// No description provided for @gam3ya_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get gam3ya_amount;
+
+  /// No description provided for @gam3ya_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get gam3ya_account;
+
+  /// No description provided for @gam3ya_payoutTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive into'**
+  String get gam3ya_payoutTo;
+
+  /// No description provided for @gam3ya_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get gam3ya_note;
+
+  /// No description provided for @gam3ya_markAsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as paid'**
+  String get gam3ya_markAsPaid;
+
+  /// No description provided for @gam3ya_periodSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped {date}'**
+  String gam3ya_periodSkipped(String date);
+
+  /// No description provided for @gam3ya_perMonthActive.
+  ///
+  /// In en, this message translates to:
+  /// **'per month'**
+  String get gam3ya_perMonthActive;
+
+  /// No description provided for @gam3ya_totalAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get gam3ya_totalAmount;
+
+  /// No description provided for @gam3ya_endDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get gam3ya_endDate;
 }
 
 class _AppLocalizationsDelegate

@@ -258,6 +258,7 @@ class AppCategory {
       id == 'sys_transfer' ||
       id == 'sys_investment' ||
       id == 'sys_transfer_fee' ||
+      kNeutralFlowCategories.contains(id) ||
       type == 'transfer' ||
       type == 'investment';
 
@@ -309,6 +310,15 @@ class AppCategory {
           parentId: clearParentId ? null : (parentId ?? this.parentId));
 }
 
+const Set<String> kNeutralFlowCategories = {
+  'sys_deposit',
+  'sys_withdraw',
+  'sys_gam3ya_contribution',
+  'sys_gam3ya_payout',
+  'sys_loan_instalment',
+  'sys_loan_disbursement',
+};
+
 class AppTransaction {
   final String id;
   String type; // income|expense
@@ -339,6 +349,11 @@ class AppTransaction {
       description.endsWith('(Transfer out)') ||
       description.endsWith('(Transfer in)') ||
       description.startsWith('Credit card bill payment');
+
+  /// Money that moves between places without being real income or spending:
+  /// deposits, withdrawals, gam3ya contributions and payouts, loan principal.
+  /// They change balances and show in the log but stay out of the totals.
+  bool get isNeutralFlow => kNeutralFlowCategories.contains(categoryId);
 
   bool get isInvestment =>
       categoryId == 'sys_investment' ||
@@ -2063,6 +2078,9 @@ class Gam3yaPaymentRecord {
   String? accountId;
   String notes;
   DateTime createdAt;
+
+  /// A skipped period: recorded, but no money moved.
+  bool get isSkipped => transactionId == null && amount <= 0;
 
   Gam3yaPaymentRecord({
     required this.id,

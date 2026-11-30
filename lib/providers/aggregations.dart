@@ -25,7 +25,7 @@ class PeriodTotals {
 class FinancialAggregations {
   /// Excludes transfers, debt settlements, and investments from standard income/expense cashflow.
   static bool isExcludedFromTotals(AppTransaction t) {
-    return t.isTransfer || t.isInvestment;
+    return t.isTransfer || t.isInvestment || t.isNeutralFlow;
   }
 
   /// Calculates total income and expense within a date range [start, end),

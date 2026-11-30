@@ -227,8 +227,49 @@ ThemeData _base(ColorScheme cs, String appFont) {
   final baseTextTheme = ThemeData(brightness: cs.brightness).textTheme;
   final fontTextTheme = _applyFont(appFont, baseTextTheme);
 
+  // Warm gold highlight for every date and time picker.
+  const gold = Color(0xFFE0B04F);
+  final onGold = Colors.black.withValues(alpha: 0.87);
   return ThemeData(
     colorScheme: cs,
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: popupBg,
+      surfaceTintColor: Colors.transparent,
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: popupBorder,
+      ),
+      todayForegroundColor: WidgetStateProperty.all(gold),
+      todayBorder: const BorderSide(color: gold),
+      dayBackgroundColor: WidgetStateProperty.resolveWith(
+          (st) => st.contains(WidgetState.selected) ? gold : null),
+      dayForegroundColor: WidgetStateProperty.resolveWith((st) =>
+          st.contains(WidgetState.selected) ? onGold : null),
+      yearBackgroundColor: WidgetStateProperty.resolveWith(
+          (st) => st.contains(WidgetState.selected) ? gold : null),
+      yearForegroundColor: WidgetStateProperty.resolveWith((st) =>
+          st.contains(WidgetState.selected) ? onGold : null),
+      rangeSelectionBackgroundColor: gold.withValues(alpha: 0.2),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: popupBg,
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: popupBorder,
+      ),
+      hourMinuteColor: WidgetStateColor.resolveWith((st) =>
+          st.contains(WidgetState.selected)
+              ? gold.withValues(alpha: 0.25)
+              : cs.surfaceContainerHighest),
+      dayPeriodColor: WidgetStateColor.resolveWith((st) =>
+          st.contains(WidgetState.selected)
+              ? gold.withValues(alpha: 0.25)
+              : Colors.transparent),
+      dialHandColor: gold,
+      entryModeIconColor: gold,
+    ),
     scaffoldBackgroundColor: cs.surface,
     useMaterial3: true,
     textTheme: fontTextTheme,
@@ -325,23 +366,6 @@ ThemeData _base(ColorScheme cs, String appFont) {
       elevation: 10,
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        side: popupBorder,
-      ),
-    ),
-    datePickerTheme: DatePickerThemeData(
-      backgroundColor: popupBg,
-      surfaceTintColor: Colors.transparent,
-      elevation: 8,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: popupBorder,
-      ),
-    ),
-    timePickerTheme: TimePickerThemeData(
-      backgroundColor: popupBg,
-      elevation: 8,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
         side: popupBorder,
       ),
     ),

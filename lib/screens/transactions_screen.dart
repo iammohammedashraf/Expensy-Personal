@@ -910,7 +910,7 @@ class _TxTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
           Text(
-            DateFormat('d MMM · HH:mm').format(t.date),
+            DateFormat('d MMM · h:mm a').format(t.date),
             style: TextStyle(
                 fontSize: 10.5,
                 color: cs.onSurface.withValues(alpha: 0.5)),

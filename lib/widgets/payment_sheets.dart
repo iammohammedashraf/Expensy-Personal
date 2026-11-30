@@ -86,7 +86,7 @@ class DateTimeFields extends StatelessWidget {
         key: const Key('payTime'),
         icon: Icons.schedule_outlined,
         label: l10n.payConfirm_time,
-        text: DateFormat('HH:mm').format(value),
+        text: DateFormat('h:mm a').format(value),
         onTap: () async {
           final t = await showTimePicker(
               context: context, initialTime: TimeOfDay.fromDateTime(value));

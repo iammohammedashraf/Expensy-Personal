@@ -254,7 +254,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "de": [
@@ -512,7 +526,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "es": [
@@ -770,7 +798,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "fr": [
@@ -1028,7 +1070,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "hi": [
@@ -1286,7 +1342,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "it": [
@@ -1544,7 +1614,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "ja": [
@@ -1802,7 +1886,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "pt": [
@@ -2060,7 +2158,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "ru": [
@@ -2318,7 +2430,21 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ],
 
   "zh": [
@@ -2576,6 +2702,20 @@
     "payEdit_deleted",
     "payEdit_paidAmount",
     "debts_borrowed",
-    "debts_lent"
+    "debts_lent",
+    "gam3ya_logPaymentTitle",
+    "gam3ya_logPayoutTitle",
+    "gam3ya_editPeriodTitle",
+    "gam3ya_skip",
+    "gam3ya_skipped",
+    "gam3ya_amount",
+    "gam3ya_account",
+    "gam3ya_payoutTo",
+    "gam3ya_note",
+    "gam3ya_markAsPaid",
+    "gam3ya_periodSkipped",
+    "gam3ya_perMonthActive",
+    "gam3ya_totalAmount",
+    "gam3ya_endDate"
   ]
 }

@@ -290,7 +290,7 @@ class _RatesBanner extends StatelessWidget {
     } else {
       final lastFetched = app.ratesLastFetched;
       final timeStr = lastFetched != null
-          ? DateFormat('d MMM, HH:mm').format(lastFetched)
+          ? DateFormat('d MMM, h:mm a').format(lastFetched)
           : l10n.accounts_unknown;
       label = l10n.accounts_ratesUpdated(timeStr);
       bgColor = cs.surfaceContainerHigh;

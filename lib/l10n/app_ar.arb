@@ -1624,5 +1624,19 @@
   "payEdit_deleted": "تمت الإعادة إلى القادمة",
   "payEdit_paidAmount": "المبلغ",
   "debts_borrowed": "مقترض",
-  "debts_lent": "مُقرَض"
+  "debts_lent": "مُقرَض",
+  "gam3ya_logPaymentTitle": "تسجيل دفعة",
+  "gam3ya_logPayoutTitle": "تسجيل القبض",
+  "gam3ya_editPeriodTitle": "تعديل القسط",
+  "gam3ya_skip": "تخطي",
+  "gam3ya_skipped": "تم التخطي",
+  "gam3ya_amount": "المبلغ",
+  "gam3ya_account": "الحساب",
+  "gam3ya_payoutTo": "استلام في",
+  "gam3ya_note": "ملاحظة",
+  "gam3ya_markAsPaid": "تحديد كمدفوع",
+  "gam3ya_periodSkipped": "تم التخطي {date}",
+  "gam3ya_perMonthActive": "في الشهر",
+  "gam3ya_totalAmount": "المبلغ الإجمالي",
+  "gam3ya_endDate": "تاريخ الانتهاء"
 }

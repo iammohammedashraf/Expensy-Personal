@@ -362,6 +362,9 @@ class AppProvider extends ChangeNotifier {
       settings = AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     }
     ServiceLocalizations.setLanguageCode(settings.languageCode);
+    try {
+      await AppDatabase.instance.ensureSystemCategories();
+    } catch (_) {}
     final results = await Future.wait<dynamic>([
       DBHelper.getAccounts(),
       DBHelper.getCategories(),
@@ -3517,19 +3520,97 @@ class AppProvider extends ChangeNotifier {
 
   /// Count of app-tracked paid contributions (excludes the manually
   /// entered pre-tracking baseline).
-  int gam3yaTrackedPaid(String gam3yaId) =>
-      gam3yaPayments.where((p) => p.gam3yaId == gam3yaId).length;
+  int gam3yaTrackedPaid(String gam3yaId) => gam3yaPayments
+      .where((p) => p.gam3yaId == gam3yaId && !p.isSkipped)
+      .length;
 
-  String _gam3yaCategoryId() {
-    final exp = categories.where((c) => c.type == 'expense');
-    final pool = exp.isNotEmpty ? exp : categories;
-    return pool.isEmpty ? 'other' : pool.first.id;
+  /// Category for a gam3ya contribution: by source, never the last used one.
+  String _gam3yaCategoryId() => 'sys_gam3ya_contribution';
+
+  /// Skips contribution period [monthIndex] on its own due date, with no
+  /// transaction. A skipped period never counts as paid.
+  Future<void> skipGam3yaMonth(Gam3ya g, int monthIndex,
+      {DateTime? date}) async {
+    await _serializeMutation(() async {
+      await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord(
+        id: newId(),
+        gam3yaId: g.id,
+        monthIndex: monthIndex,
+        transactionId: null,
+        date: date ?? g.dueDateForMonth(monthIndex),
+        amount: 0,
+        currency: g.currency.isEmpty ? settings.currency : g.currency,
+        notes: 'skipped',
+      ));
+      gam3yaPayments = await DBHelper.getGam3yaPayments();
+      notifyListeners();
+      updateHomeWidgets();
+    });
+  }
+
+  /// Records the payout the user receives on their turn: an income-side
+  /// transaction in [accountId] that raises its balance, then marks the
+  /// circle's payout received.
+  Future<void> receiveGam3yaPayout(Gam3ya g,
+      {required String accountId,
+      required DateTime date,
+      double? amount,
+      String notes = ''}) async {
+    await _serializeMutation(() async {
+      final currency = g.currency.isEmpty ? settings.currency : g.currency;
+      final tx = AppTransaction(
+        id: newId(),
+        type: 'income',
+        amount: amount ?? g.payoutAmount,
+        description: '${g.name} payout',
+        accountId: accountId,
+        categoryId: 'sys_gam3ya_payout',
+        date: date,
+        currency: currency,
+        note: notes,
+      );
+      final delta = _txDelta(tx, requireRates: true);
+      await DBHelper.applyTransactionWithBalance(tx, delta);
+      _patchAccountBalance(balanceAccountIdFor(tx.accountId), delta);
+      _insertTransactionInMemory(tx);
+      final updated = g.copyWith(payoutReceived: true);
+      await DBHelper.updateGam3ya(updated);
+      gam3yas = await DBHelper.getGam3yas();
+      notifyListeners();
+      updateHomeWidgets();
+      recordNetWorthSnapshot();
+    });
+  }
+
+  /// Edits a recorded period: replaces its transaction with the new values
+  /// (or turns it into a skip / back into a payment).
+  Future<void> editGam3yaPeriod(Gam3yaPaymentRecord p,
+      {required bool paid,
+      required DateTime date,
+      double? amount,
+      String? accountId,
+      String notes = ''}) async {
+    final g = gam3yas.where((x) => x.id == p.gam3yaId).firstOrNull;
+    if (g == null) return;
+    await unmarkGam3yaMonthPaid(p);
+    if (paid) {
+      await markGam3yaMonthPaid(g, p.monthIndex,
+          accountId: accountId ?? p.accountId ?? g.accountId,
+          date: date,
+          amount: amount,
+          notes: notes);
+    } else {
+      await skipGam3yaMonth(g, p.monthIndex, date: date);
+    }
   }
 
   /// Marks contribution period [monthIndex] of [g] paid: creates the
   /// expense transaction in the linked account and records the payment.
   Future<void> markGam3yaMonthPaid(Gam3ya g, int monthIndex,
-      {String? accountId, DateTime? date}) async {
+      {String? accountId,
+      DateTime? date,
+      double? amount,
+      String notes = ''}) async {
     if (accountId == null && g.accountId == null) return;
     await _serializeMutation(() async {
       final useAccount = accountId ?? g.accountId!;
@@ -3538,12 +3619,13 @@ class AppProvider extends ChangeNotifier {
       final tx = AppTransaction(
         id: newId(),
         type: 'expense',
-        amount: g.monthlyAmount,
+        amount: amount ?? g.monthlyAmount,
         description: '${g.name} (${monthIndex + 1}/${g.durationMonths})',
         accountId: useAccount,
         categoryId: _gam3yaCategoryId(),
         date: date ?? DateTime.now(),
         currency: currency,
+        note: notes,
       );
       final delta = _txDelta(tx, requireRates: true);
       await DBHelper.applyTransactionWithBalance(tx, delta);
@@ -3559,6 +3641,7 @@ class AppProvider extends ChangeNotifier {
         amount: tx.amount,
         currency: currency,
         accountId: useAccount,
+        notes: notes,
       ));
       gam3yaPayments = await DBHelper.getGam3yaPayments();
       notifyListeners();

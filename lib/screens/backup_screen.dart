@@ -1017,7 +1017,7 @@ class _AutoBackupSectionState extends State<_AutoBackupSection> {
                     const SizedBox(height: 8),
                     Text(
                       l10n.backup_lastSuccess(
-                        DateFormat('yyyy-MM-dd HH:mm').format(
+                        DateFormat('yyyy-MM-dd h:mm a').format(
                           DateTime.fromMillisecondsSinceEpoch(auto.lastSuccessMs),
                         ),
                         (auto.lastSize / 1024).toStringAsFixed(1),

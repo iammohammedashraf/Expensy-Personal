@@ -5,6 +5,7 @@
 // itself still moves through ordinary transactions; this screen only keeps the
 // schedule and shows it honestly (paid, remaining, next due, payout).
 import 'package:flutter/material.dart';
+import '../widgets/gam3ya_sheets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
@@ -265,7 +266,8 @@ class Gam3yaScreen extends StatelessWidget {
                     TextButton(
                       onPressed: () {
                         AppHaptics.tap(context, HapticStrength.light);
-                        app.updateGam3ya(g.copyWith(payoutReceived: true));
+                        showGam3yaLogSheet(context,
+                            circle: g, mode: Gam3yaSheetMode.payout);
                       },
                       child: Text(l10n.gam3ya_markReceived),
                     ),
@@ -370,7 +372,10 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   late final TextEditingController _startCtrl;
   late final TextEditingController _paidCtrl;
   late final TextEditingController _turnCtrl;
-  late final TextEditingController _membersCtrl;
+  late final TextEditingController _totalCtrl;
+  late final TextEditingController _endCtrl;
+  late final TextEditingController _noteCtrl;
+  bool _endManual = false;
   late final TextEditingController _feeCtrl;
   String _frequency = 'monthly';
   String? _accountId;
@@ -394,8 +399,14 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     );
     _paidCtrl = TextEditingController(text: e == null ? '0' : '${e.monthsPaid}');
     _turnCtrl = TextEditingController(text: e == null ? '1' : '${e.turnMonth}');
-    _membersCtrl = TextEditingController(
-        text: e == null || e.memberCount <= 0 ? '' : '${e.memberCount}');
+    _totalCtrl = TextEditingController(
+        text: e == null
+            ? ''
+            : (e.monthlyAmount * e.durationMonths)
+                .toStringAsFixed(2)
+                .replaceAll('.00', ''));
+    _endCtrl = TextEditingController();
+    _noteCtrl = TextEditingController(text: e?.notes ?? '');
     _feeCtrl = TextEditingController(
       text: e?.adminFee == null
           ? ''
@@ -405,6 +416,83 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     _accountId = e?.accountId;
     _reminder = e?.reminderEnabled ?? false;
     _autoPay = e?.autoPay ?? false;
+    _syncEnd();
+  }
+
+  static String _fmtNum(double v) =>
+      v.toStringAsFixed(2).replaceAll(RegExp(r'\.00$'), '');
+
+  DateTime _dueAt(DateTime start, int i) {
+    if (_frequency == 'weekly') return start.add(Duration(days: 7 * i));
+    if (_frequency == 'biweekly') return start.add(Duration(days: 14 * i));
+    final m = DateTime(start.year, start.month + i, 1);
+    final last = DateTime(m.year, m.month + 1, 0).day;
+    return DateTime(m.year, m.month, start.day > last ? last : start.day);
+  }
+
+  /// End date = the due date of the last cycle (start + cycles x frequency).
+  void _syncEnd() {
+    if (_endManual) return;
+    final start = DateTime.tryParse(_startCtrl.text.trim());
+    final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
+    _endCtrl.text = (start == null || months <= 0)
+        ? ''
+        : DateFormat('yyyy-MM-dd').format(_dueAt(start, months - 1));
+  }
+
+  /// Keeps total, monthly amount and cycles consistent: whichever two are
+  /// known fill the third.
+  void _onMoney(String edited) {
+    final monthly = double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0;
+    final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
+    final total = double.tryParse(_totalCtrl.text.replaceAll(',', '')) ?? 0;
+    if (edited == 'total') {
+      if (total > 0 && monthly > 0) {
+        _monthsCtrl.text = '${(total / monthly).round().clamp(1, 999)}';
+      } else if (total > 0 && months > 0) {
+        _amountCtrl.text = _fmtNum(total / months);
+      }
+    } else if (monthly > 0 && months > 0) {
+      _totalCtrl.text = _fmtNum(monthly * months);
+    }
+    setState(_syncEnd);
+  }
+
+  Future<DateTime?> _pick(DateTime initial) => showDatePicker(
+        context: context,
+        initialDate: initial,
+        firstDate: DateTime(2000),
+        lastDate: DateTime(2100),
+      );
+
+  Future<void> _pickStart() async {
+    final cur = DateTime.tryParse(_startCtrl.text.trim()) ?? DateTime.now();
+    final d = await _pick(cur);
+    if (d == null) return;
+    setState(() {
+      _startCtrl.text = DateFormat('yyyy-MM-dd').format(d);
+      _syncEnd();
+    });
+  }
+
+  Future<void> _pickEnd() async {
+    final start = DateTime.tryParse(_startCtrl.text.trim()) ?? DateTime.now();
+    final d = await _pick(DateTime.tryParse(_endCtrl.text.trim()) ?? start);
+    if (d == null || d.isBefore(start)) return;
+    // Manual override: the end date decides how many cycles there are.
+    var n = 1;
+    while (_dueAt(start, n).isBefore(d) || _dueAt(start, n) == d) {
+      n++;
+      if (n > 999) break;
+    }
+    setState(() {
+      _endManual = true;
+      _endCtrl.text = DateFormat('yyyy-MM-dd').format(d);
+      _monthsCtrl.text = '$n';
+      final monthly =
+          double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0;
+      if (monthly > 0) _totalCtrl.text = _fmtNum(monthly * n);
+    });
   }
 
   @override
@@ -415,7 +503,9 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     _startCtrl.dispose();
     _paidCtrl.dispose();
     _turnCtrl.dispose();
-    _membersCtrl.dispose();
+    _totalCtrl.dispose();
+    _endCtrl.dispose();
+    _noteCtrl.dispose();
     _feeCtrl.dispose();
     super.dispose();
   }
@@ -443,11 +533,9 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       accountId: _accountId,
       currency: widget.existing?.currency ?? app.settings.currency,
       payoutReceived: widget.existing?.payoutReceived ?? false,
-      notes: widget.existing?.notes ?? '',
+      notes: _noteCtrl.text.trim(),
       createdAt: widget.existing?.createdAt,
-      memberCount: (int.tryParse(_membersCtrl.text.trim()) ?? 0) < 0
-          ? 0
-          : (int.tryParse(_membersCtrl.text.trim()) ?? 0),
+      memberCount: widget.existing?.memberCount ?? 0,
       adminFee: double.tryParse(_feeCtrl.text.replaceAll(',', '').trim()),
       frequency: _frequency,
       reminderEnabled: _reminder,
@@ -498,13 +586,28 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               ),
             ),
             const SizedBox(height: 12),
+            TextField(
+              key: const Key('gam3yaTotal'),
+              controller: _totalCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => _onMoney('total'),
+              decoration: InputDecoration(
+                labelText: l10n.gam3ya_totalAmount,
+                suffixText: currency,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: TextField(
+                    key: const Key('gam3yaMonthly'),
                     controller: _amountCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (_) => _onMoney('monthly'),
                     decoration: InputDecoration(
                       labelText: l10n.gam3ya_monthly,
                       suffixText: currency,
@@ -515,8 +618,13 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
+                    key: const Key('gam3yaMonths'),
                     controller: _monthsCtrl,
                     keyboardType: TextInputType.number,
+                    onChanged: (_) {
+                      _endManual = false;
+                      _onMoney('months');
+                    },
                     decoration: InputDecoration(
                       labelText: l10n.gam3ya_months,
                       border: const OutlineInputBorder(),
@@ -526,13 +634,74 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               ],
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _startCtrl,
+            DropdownButtonFormField<String>(
+              initialValue: _frequency,
               decoration: InputDecoration(
-                labelText: l10n.gam3ya_start,
+                labelText: l10n.gam3ya_frequency,
                 border: const OutlineInputBorder(),
-                hintText: 'yyyy-MM-dd',
               ),
+              items: [
+                DropdownMenuItem(
+                    value: 'monthly', child: Text(l10n.gam3ya_freqMonthly)),
+                DropdownMenuItem(
+                    value: 'biweekly', child: Text(l10n.gam3ya_freqBiweekly)),
+                DropdownMenuItem(
+                    value: 'weekly', child: Text(l10n.gam3ya_freqWeekly)),
+              ],
+              onChanged: (v) {
+                if (v != null) {
+                  setState(() {
+                    _frequency = v;
+                    _syncEnd();
+                  });
+                }
+              },
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('gam3yaNote'),
+              controller: _noteCtrl,
+              minLines: 2,
+              maxLines: 5,
+              keyboardType: TextInputType.multiline,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.gam3ya_note,
+                alignLabelWithHint: true,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('gam3yaStart'),
+                    controller: _startCtrl,
+                    readOnly: true,
+                    onTap: _pickStart,
+                    decoration: InputDecoration(
+                      labelText: l10n.gam3ya_start,
+                      border: const OutlineInputBorder(),
+                      suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    key: const Key('gam3yaEnd'),
+                    controller: _endCtrl,
+                    readOnly: true,
+                    onTap: _pickEnd,
+                    decoration: InputDecoration(
+                      labelText: l10n.gam3ya_endDate,
+                      border: const OutlineInputBorder(),
+                      suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Row(
@@ -570,51 +739,15 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _membersCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: l10n.gam3ya_members,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _feeCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: l10n.gam3ya_adminFee,
-                      suffixText: currency,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _frequency,
+            TextField(
+              controller: _feeCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                labelText: l10n.gam3ya_frequency,
+                labelText: l10n.gam3ya_adminFee,
+                suffixText: currency,
                 border: const OutlineInputBorder(),
               ),
-              items: [
-                DropdownMenuItem(
-                    value: 'monthly', child: Text(l10n.gam3ya_freqMonthly)),
-                DropdownMenuItem(
-                    value: 'biweekly', child: Text(l10n.gam3ya_freqBiweekly)),
-                DropdownMenuItem(
-                    value: 'weekly', child: Text(l10n.gam3ya_freqWeekly)),
-              ],
-              onChanged: (v) {
-                if (v != null) setState(() => _frequency = v);
-              },
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(

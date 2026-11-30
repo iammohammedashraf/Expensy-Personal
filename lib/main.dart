@@ -166,6 +166,11 @@ class _ExpensyAppState extends State<ExpensyApp> {
           title: 'Expensy',
           navigatorKey: rootNavigatorKey,
           debugShowCheckedModeBanner: false,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(alwaysUse24HourFormat: false),
+            child: child ?? const SizedBox.shrink(),
+          ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: languageCode == 'system' ? null : Locale(languageCode),

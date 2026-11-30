@@ -4941,4 +4941,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get debts_lent => 'مُقرَض';
+
+  @override
+  String get gam3ya_logPaymentTitle => 'تسجيل دفعة';
+
+  @override
+  String get gam3ya_logPayoutTitle => 'تسجيل القبض';
+
+  @override
+  String get gam3ya_editPeriodTitle => 'تعديل القسط';
+
+  @override
+  String get gam3ya_skip => 'تخطي';
+
+  @override
+  String get gam3ya_skipped => 'تم التخطي';
+
+  @override
+  String get gam3ya_amount => 'المبلغ';
+
+  @override
+  String get gam3ya_account => 'الحساب';
+
+  @override
+  String get gam3ya_payoutTo => 'استلام في';
+
+  @override
+  String get gam3ya_note => 'ملاحظة';
+
+  @override
+  String get gam3ya_markAsPaid => 'تحديد كمدفوع';
+
+  @override
+  String gam3ya_periodSkipped(String date) {
+    return 'تم التخطي $date';
+  }
+
+  @override
+  String get gam3ya_perMonthActive => 'في الشهر';
+
+  @override
+  String get gam3ya_totalAmount => 'المبلغ الإجمالي';
+
+  @override
+  String get gam3ya_endDate => 'تاريخ الانتهاء';
 }

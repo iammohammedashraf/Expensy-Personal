@@ -185,8 +185,28 @@ class AppDatabase extends _$AppDatabase {
         },
       );
 
+  /// Makes sure the system categories exist (older installs may lack the
+  /// newer neutral-flow ones).
+  Future<void> ensureSystemCategories() async {
+    await _insertSystemCategories();
+    // Contributions recorded before this build landed in whatever category
+    // was last used. Re-file them by source.
+    try {
+      await customStatement(
+          "UPDATE transactions SET category_id = 'sys_gam3ya_contribution' "
+          "WHERE id IN (SELECT transaction_id FROM gam3ya_payments "
+          "WHERE transaction_id IS NOT NULL)");
+    } catch (_) {}
+  }
+
   Future<void> _insertSystemCategories() async {
     const sysCats = [
+      ('sys_deposit', 'Deposit', 'transfer', 0xFF26A69A),
+      ('sys_withdraw', 'Withdraw', 'transfer', 0xFFEF6C00),
+      ('sys_gam3ya_contribution', 'Gam3ya contribution', 'transfer', 0xFFB8860B),
+      ('sys_gam3ya_payout', 'Gam3ya payout', 'transfer', 0xFFB8860B),
+      ('sys_loan_instalment', 'Loan instalment', 'transfer', 0xFF6A1B9A),
+      ('sys_loan_disbursement', 'Loan disbursement', 'transfer', 0xFF6A1B9A),
       ('sys_transfer', 'Transfer', 'transfer', 0xFF4CAF50),
       ('sys_investment', 'Investment', 'investment', 0xFF2196F3),
       ('sys_transfer_fee', 'Transfer fee', 'expense', 0xFF8E6E53),

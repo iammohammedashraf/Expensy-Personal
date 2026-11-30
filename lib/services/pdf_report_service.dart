@@ -88,7 +88,7 @@ class PdfReportService {
 
     final dateRangeStr =
         '${DateFormat('yyyy-MM-dd').format(from)} - ${DateFormat('yyyy-MM-dd').format(to)}';
-    final generatedOnStr = DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now());
+    final generatedOnStr = DateFormat('yyyy-MM-dd h:mm a').format(DateTime.now());
 
     final primaryColor = PdfColor.fromHex('#1E88E5');
     final incomeColor = PdfColor.fromHex('#2E7D32');

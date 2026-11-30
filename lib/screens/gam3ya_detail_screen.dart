@@ -3,6 +3,7 @@
 // contribution periods. Paying a period creates the expense transaction;
 // removing a payment deletes it - the two stay in strict two-way sync.
 import 'package:flutter/material.dart';
+import '../widgets/gam3ya_sheets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
@@ -175,7 +176,13 @@ class Gam3yaDetailScreen extends StatelessWidget {
     final baselinePaid = payment == null && index < g.monthsPaid;
 
     Widget status;
-    if (payment != null) {
+    if (payment != null && payment.isSkipped) {
+      status = Text(
+        l10n.gam3ya_periodSkipped(
+            DateFormat('d MMM yyyy').format(payment.date)),
+        style: const TextStyle(fontSize: 11.5, color: kWarningColor),
+      );
+    } else if (payment != null) {
       status = Text(
         l10n.gam3ya_periodPaidOn(DateFormat('d MMM yyyy').format(payment.date)),
         style: const TextStyle(fontSize: 11.5, color: kSuccessColor),
@@ -224,20 +231,36 @@ class Gam3yaDetailScreen extends StatelessWidget {
           style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
         ),
         subtitle: status,
+        onTap: payment != null
+            ? () => showGam3yaLogSheet(context,
+                circle: g,
+                mode: Gam3yaSheetMode.edit,
+                index: index,
+                record: payment)
+            : null,
         trailing: payment != null
-            ? IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: Icon(Icons.remove_circle_outline,
-                    size: 19, color: cs.error.withValues(alpha: 0.8)),
-                onPressed: () =>
-                    _confirmUnpay(context, l10n, app, payment),
-              )
+            ? Icon(Icons.edit_outlined,
+                size: 18, color: cs.onSurface.withValues(alpha: 0.5))
             : baselinePaid
                 ? null
-                : TextButton(
-                    onPressed: () =>
-                        _markPaid(context, l10n, app, g, index),
-                    child: Text(l10n.gam3ya_markPaid),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        key: Key('gam3yaSkip$index'),
+                        onPressed: () {
+                          AppHaptics.tap(context, HapticStrength.light);
+                          app.skipGam3yaMonth(g, index,
+                              date: g.dueDateForMonth(index));
+                        },
+                        child: Text(l10n.gam3ya_skip),
+                      ),
+                      TextButton(
+                        key: Key('gam3yaPay$index'),
+                        onPressed: () => _markPaid(context, l10n, app, g, index),
+                        child: Text(l10n.gam3ya_markPaid),
+                      ),
+                    ],
                   ),
       ),
     );
@@ -251,12 +274,8 @@ class Gam3yaDetailScreen extends StatelessWidget {
     int index,
   ) async {
     AppHaptics.tap(context, HapticStrength.light);
-    var accountId = g.accountId;
-    if (accountId == null) {
-      accountId = await _pickAccount(context, l10n, app);
-      if (accountId == null) return;
-    }
-    await app.markGam3yaMonthPaid(g, index, accountId: accountId);
+    await showGam3yaLogSheet(context,
+        circle: g, mode: Gam3yaSheetMode.pay, index: index);
   }
 
   Future<String?> _pickAccount(

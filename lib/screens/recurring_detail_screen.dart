@@ -869,7 +869,7 @@ class _HistoryRow extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
         ),
         subtitle: Text(
-          DateFormat('MMM dd, yyyy · HH:mm').format(entry.date),
+          DateFormat('MMM dd, yyyy · h:mm a').format(entry.date),
           style: TextStyle(
             fontSize: 11,
             color: cs.onSurface.withValues(alpha: 0.5),

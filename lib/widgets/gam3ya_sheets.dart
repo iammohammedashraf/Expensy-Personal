@@ -1,0 +1,236 @@
+// lib/widgets/gam3ya_sheets.dart
+// note: Gam3ya payment log sheet (pre-filled with the period's due date, with
+// editable amount, account, date, time and note), the payout log sheet, and
+// the edit sheet for a recorded period (status switch, delete).
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../l10n/app_localizations.dart';
+import '../models/models.dart';
+import '../providers/app_provider.dart';
+import '../theme/app_theme.dart';
+import 'payment_sheets.dart';
+import 'shared_widgets.dart';
+
+enum Gam3yaSheetMode { pay, payout, edit }
+
+Future<void> showGam3yaLogSheet(
+  BuildContext context, {
+  required Gam3ya circle,
+  required Gam3yaSheetMode mode,
+  int? index,
+  Gam3yaPaymentRecord? record,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _Gam3yaLogSheet(
+        circle: circle, mode: mode, index: index, record: record),
+  );
+}
+
+class _Gam3yaLogSheet extends StatefulWidget {
+  final Gam3ya circle;
+  final Gam3yaSheetMode mode;
+  final int? index;
+  final Gam3yaPaymentRecord? record;
+  const _Gam3yaLogSheet(
+      {required this.circle, required this.mode, this.index, this.record});
+
+  @override
+  State<_Gam3yaLogSheet> createState() => _Gam3yaLogSheetState();
+}
+
+class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
+  late DateTime _at;
+  late bool _paid;
+  String? _accountId;
+  late final TextEditingController _amountCtrl;
+  late final TextEditingController _noteCtrl;
+
+  bool get _isPayout => widget.mode == Gam3yaSheetMode.payout;
+  bool get _isEdit => widget.mode == Gam3yaSheetMode.edit;
+
+  @override
+  void initState() {
+    super.initState();
+    final g = widget.circle;
+    final r = widget.record;
+    final now = DateTime.now();
+    if (r != null) {
+      _at = r.date;
+      _paid = !r.isSkipped;
+      _accountId = r.accountId ?? g.accountId;
+      _amountCtrl = TextEditingController(
+          text: (r.isSkipped ? g.monthlyAmount : r.amount).toStringAsFixed(2));
+      _noteCtrl = TextEditingController(text: r.isSkipped ? '' : r.notes);
+    } else if (_isPayout) {
+      _at = now;
+      _paid = true;
+      _accountId = g.accountId;
+      _amountCtrl = TextEditingController(text: g.payoutAmount.toStringAsFixed(2));
+      _noteCtrl = TextEditingController();
+    } else {
+      // Pre-filled with the period's own due date, current time of day.
+      final due = g.dueDateForMonth(widget.index ?? 0);
+      _at = DateTime(due.year, due.month, due.day, now.hour, now.minute);
+      _paid = true;
+      _accountId = g.accountId;
+      _amountCtrl = TextEditingController(text: g.monthlyAmount.toStringAsFixed(2));
+      _noteCtrl = TextEditingController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _amountCtrl.dispose();
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final app = context.read<AppProvider>();
+    final nav = Navigator.of(context);
+    final amount = double.tryParse(_amountCtrl.text.replaceAll(',', '.'));
+    final g = widget.circle;
+    if (_isPayout) {
+      if (_accountId == null || amount == null || amount <= 0) return;
+      await app.receiveGam3yaPayout(g,
+          accountId: _accountId!,
+          date: _at,
+          amount: amount,
+          notes: _noteCtrl.text.trim());
+    } else if (_isEdit) {
+      if (_paid && (_accountId == null || amount == null || amount <= 0)) return;
+      await app.editGam3yaPeriod(widget.record!,
+          paid: _paid,
+          date: _at,
+          amount: amount,
+          accountId: _accountId,
+          notes: _noteCtrl.text.trim());
+    } else {
+      if (_accountId == null || amount == null || amount <= 0) return;
+      await app.markGam3yaMonthPaid(g, widget.index!,
+          accountId: _accountId,
+          date: _at,
+          amount: amount,
+          notes: _noteCtrl.text.trim());
+    }
+    if (mounted) nav.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final app = context.watch<AppProvider>();
+    final title = _isPayout
+        ? l10n.gam3ya_logPayoutTitle
+        : (_isEdit ? l10n.gam3ya_editPeriodTitle : l10n.gam3ya_logPaymentTitle);
+    final showMoney = _isPayout || _paid;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+            20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(widget.circle.name,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 12, color: cs.onSurface.withValues(alpha: 0.6))),
+            const SizedBox(height: 14),
+            if (_isEdit) ...[
+              SegmentedButton<bool>(
+                key: const Key('gam3yaStatus'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                      value: true,
+                      icon: const Icon(Icons.check_rounded, size: 16),
+                      label: Text(l10n.gam3ya_markAsPaid)),
+                  ButtonSegment(
+                      value: false,
+                      icon: const Icon(Icons.skip_next_rounded, size: 16),
+                      label: Text(l10n.gam3ya_skip)),
+                ],
+                selected: {_paid},
+                onSelectionChanged: (s) => setState(() => _paid = s.first),
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (showMoney) ...[
+              TextField(
+                key: const Key('gam3yaAmount'),
+                controller: _amountCtrl,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: l10n.gam3ya_amount,
+                  suffixText: widget.circle.currency,
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(_isPayout ? l10n.gam3ya_payoutTo : l10n.gam3ya_account,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              AccountCardPicker(
+                accounts: app.spendableAccounts,
+                selectedId: _accountId,
+                onSelected: (id) => setState(() => _accountId = id),
+              ),
+              const SizedBox(height: 14),
+            ],
+            DateTimeFields(value: _at, onChanged: (v) => setState(() => _at = v)),
+            const SizedBox(height: 14),
+            if (showMoney)
+              TextField(
+                controller: _noteCtrl,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  labelText: l10n.gam3ya_note,
+                  border: const OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+            const SizedBox(height: 18),
+            FilledButton(
+              key: const Key('gam3yaSave'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+              onPressed: _save,
+              child: Text(_isPayout
+                  ? l10n.gam3ya_logPayoutTitle
+                  : (_isEdit ? l10n.gam3ya_save : l10n.gam3ya_logPaymentTitle)),
+            ),
+            if (_isEdit) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('gam3yaDelete'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: kDangerColor,
+                  minimumSize: const Size.fromHeight(46),
+                  side: BorderSide(color: kDangerColor.withValues(alpha: 0.5)),
+                ),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: Text(l10n.payEdit_delete),
+                onPressed: () async {
+                  final nav = Navigator.of(context);
+                  await app.unmarkGam3yaMonthPaid(widget.record!);
+                  nav.pop();
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
