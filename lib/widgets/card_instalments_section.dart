@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
+import 'shared_widgets.dart' show CategoryChipPicker;
 
 class CardInstalmentsSection extends StatelessWidget {
   final Account card;
@@ -175,6 +176,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   bool _reminderEnabled = false;
   bool _alignToStatement = false;
   bool _submitted = false;
+  bool _feeFixed = false; // false = percent, true = fixed amount added once
 
   @override
   void dispose() {
@@ -203,7 +205,9 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   /// Amount actually financed after the down payment, plus interest/fees.
   double get _financed {
     final principal = _total - _down.clamp(0, _total);
-    return principal * (1 + _interestPct / 100);
+    return _feeFixed
+        ? principal + _interestPct
+        : principal * (1 + _interestPct / 100);
   }
 
   double get _monthly => _months <= 0 ? 0 : _financed / _months;
@@ -254,9 +258,8 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     final app = context.read<AppProvider>();
     final name = _nameCtrl.text.trim();
     if (name.isEmpty || _total <= 0 || _months <= 0) return;
-    final expenses = app.categories.where((c) => c.type == 'expense').toList();
-    if (expenses.isEmpty) return;
-    final categoryId = _categoryId ?? expenses.first.id;
+    final categoryId = _categoryId ??
+        app.autoCategoryFor(source: 'instalment', title: name);
     final plan = RecurringPayment(
       id: app.newId(),
       name: name,
@@ -301,7 +304,8 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     final app = context.watch<AppProvider>();
     final currency =
         widget.card.currency.isEmpty ? app.settings.currency : widget.card.currency;
-    final cats = app.categories.where((c) => c.type == 'expense').toList();
+    final cats =
+        app.userCategories.where((c) => c.type == 'expense').toList();
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -384,12 +388,22 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: l10n.card_instalmentInterestPct,
-                      suffixText: '%',
+                      suffixText: _feeFixed ? currency : '%',
                       border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<bool>(
+              key: const ValueKey('feeModeToggle'),
+              segments: [
+                const ButtonSegment(value: false, label: Text('%')),
+                ButtonSegment(value: true, label: Text(currency)),
+              ],
+              selected: {_feeFixed},
+              onSelectionChanged: (v) => setState(() => _feeFixed = v.first),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -441,25 +455,13 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                 value: _alignToStatement,
                 onChanged: (v) => setState(() => _alignToStatement = v),
               ),
-            DropdownButtonFormField<String>(
-              initialValue: _categoryId,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: l10n.card_instalmentCategory,
-                border: const OutlineInputBorder(),
-              ),
-              items: [
-                for (final c in cats)
-                  DropdownMenuItem(
-                    value: c.id,
-                    child: Text(
-                      c.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-              ],
-              onChanged: (v) => setState(() => _categoryId = v),
+            Text(l10n.card_instalmentCategory,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            CategoryChipPicker(
+              categories: cats,
+              selectedId: _categoryId,
+              onSelected: (id) => setState(() => _categoryId = id),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
