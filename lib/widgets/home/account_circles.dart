@@ -28,11 +28,14 @@ class AccountCircles extends StatefulWidget {
 
 class _AccountCirclesState extends State<AccountCircles>
     with SingleTickerProviderStateMixin {
-  static const double _minR = 30;
+  static const double _minR = 34;
   static const double _maxR = 52;
   static const double _gap = 7;
 
   late final AnimationController _orbit;
+  late final AnimationController _release;
+  int? _dragIndex;
+  Offset _dragDelta = Offset.zero;
   bool _paused = false;
   int _resumeToken = 0;
 
@@ -44,11 +47,22 @@ class _AccountCirclesState extends State<AccountCircles>
       duration: const Duration(seconds: 22),
     );
     if (AccountCircles.motionEnabled) _orbit.repeat();
+    _release = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900))
+      ..addStatusListener((st) {
+        if (st == AnimationStatus.completed && mounted) {
+          setState(() {
+            _dragIndex = null;
+            _dragDelta = Offset.zero;
+          });
+        }
+      });
   }
 
   @override
   void dispose() {
     _orbit.dispose();
+    _release.dispose();
     super.dispose();
   }
 
@@ -146,8 +160,7 @@ class _AccountCirclesState extends State<AccountCircles>
       for (final l in accountChildrenByParent(allRegular).values)
         for (final c in l) c.id
     };
-    final accounts =
-        allRegular.where((a) => !childIds.contains(a.id)).toList();
+    final accounts = allRegular.where((a) => !childIds.contains(a.id)).toList();
     if (accounts.isEmpty) return const SizedBox.shrink();
 
     final balances = accounts.map((a) => _balanceOf(app, a).abs()).toList();
@@ -205,9 +218,30 @@ class _AccountCirclesState extends State<AccountCircles>
                   height: size.height,
                   width: size.width,
                   child: AnimatedBuilder(
-                    animation: _orbit,
+                    animation: Listenable.merge([_orbit, _release]),
                     builder: (context, _) {
                       final t = _orbit.value * 2 * math.pi;
+                      final f = _dragIndex == null
+                          ? 0.0
+                          : (_release.isAnimating || _release.value > 0
+                              ? 1 - Curves.elasticOut.transform(_release.value)
+                              : 1.0);
+                      Offset extraFor(int i) {
+                        final di = _dragIndex;
+                        if (di == null || di >= accounts.length) {
+                          return Offset.zero;
+                        }
+                        final cd = spots[byIndex[di]!] + _dragDelta * f;
+                        final rd = radii[byIndex[di]!];
+                        if (i == di) return _dragDelta * f;
+                        final ci = spots[byIndex[i]!];
+                        final v = ci - cd;
+                        final dist = v.distance;
+                        final minD = radii[byIndex[i]!] + rd + _gap;
+                        if (dist >= minD || dist < 0.001) return Offset.zero;
+                        return v / dist * (minD - dist);
+                      }
+
                       return Stack(
                         clipBehavior: Clip.none,
                         children: [
@@ -224,6 +258,8 @@ class _AccountCirclesState extends State<AccountCircles>
                               radius: radii[byIndex[i]!],
                               phase: i * 1.7,
                               t: t,
+                              extra: extraFor(i),
+                              index: i,
                             ),
                         ],
                       );
@@ -250,6 +286,8 @@ class _AccountCirclesState extends State<AccountCircles>
     required double radius,
     required double phase,
     required double t,
+    required Offset extra,
+    required int index,
   }) {
     // Slow orbital drift; the amplitude stays well inside the packing gap so
     // bubbles never collide.
@@ -261,11 +299,27 @@ class _AccountCirclesState extends State<AccountCircles>
     final count = _txCount(app, account);
 
     return Positioned(
-      left: center.dx - radius + dx,
-      top: center.dy - radius + dy,
+      left: center.dx - radius + dx + extra.dx,
+      top: center.dy - radius + dy + extra.dy,
       width: d,
       height: d,
       child: GestureDetector(
+        onLongPressStart: (_) {
+          AppHaptics.tap(context, HapticStrength.light);
+          _pause();
+          _release.stop();
+          _release.value = 0;
+          setState(() {
+            _dragIndex = index;
+            _dragDelta = Offset.zero;
+          });
+        },
+        onLongPressMoveUpdate: (d) =>
+            setState(() => _dragDelta = d.offsetFromOrigin),
+        onLongPressEnd: (_) {
+          _release.forward(from: 0.0001);
+          _resumeSoon();
+        },
         onTap: () {
           AppHaptics.tap(context, HapticStrength.light);
           Navigator.push(
@@ -278,62 +332,72 @@ class _AccountCirclesState extends State<AccountCircles>
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [color.withValues(alpha: 0.9), color],
+            gradient: RadialGradient(
+              center: const Alignment(-0.4, -0.5),
+              radius: 1.0,
+              colors: [
+                Color.lerp(color, Colors.white, 0.28)!,
+                color,
+                Color.lerp(color, Colors.black, 0.35)!,
+              ],
+              stops: const [0.0, 0.55, 1.0],
             ),
             border: Border.all(color: cs.surface, width: 2.5),
             boxShadow: [
               BoxShadow(
-                color: color.withValues(alpha: 0.28),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
+                color: Colors.black.withValues(alpha: 0.35),
+                blurRadius: 14,
+                offset: const Offset(0, 7),
               ),
             ],
           ),
           child: Padding(
             padding: EdgeInsets.all(radius * 0.22),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  account.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: radius > 42 ? 11.5 : 10,
-                    fontWeight: FontWeight.w700,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  hideBalance ? '• • •' : formatAmount(balance, account.currency),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: radius > 44 ? 14 : (radius > 36 ? 12 : 10.5),
-                    fontWeight: FontWeight.w900,
-                    height: 1.1,
-                  ),
-                ),
-                if (radius >= 38)
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                   Text(
-                    l10n.home_transactionsCount(count),
+                    account.name,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.78),
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      fontSize: radius > 42 ? 11.5 : 10,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
                     ),
                   ),
-              ],
+                  const SizedBox(height: 2),
+                  Text(
+                    hideBalance
+                        ? '• • •'
+                        : formatAmount(balance, account.currency),
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: radius > 44 ? 14 : (radius > 36 ? 12 : 10.5),
+                      fontWeight: FontWeight.w900,
+                      height: 1.1,
+                    ),
+                  ),
+                  if (radius >= 38)
+                    Text(
+                      l10n.home_transactionsCount(count),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
