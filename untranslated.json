@@ -268,7 +268,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "de": [
@@ -540,7 +542,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "es": [
@@ -812,7 +816,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "fr": [
@@ -1084,7 +1090,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "hi": [
@@ -1356,7 +1364,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "it": [
@@ -1628,7 +1638,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "ja": [
@@ -1900,7 +1912,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "pt": [
@@ -2172,7 +2186,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "ru": [
@@ -2444,7 +2460,9 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ],
 
   "zh": [
@@ -2716,6 +2734,8 @@
     "gam3ya_periodSkipped",
     "gam3ya_perMonthActive",
     "gam3ya_totalAmount",
-    "gam3ya_endDate"
+    "gam3ya_endDate",
+    "add_transaction_deposit",
+    "add_transaction_withdraw"
   ]
 }

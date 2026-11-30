@@ -80,7 +80,9 @@ class CategoryDot extends StatelessWidget {
     } else {
       icon = _catIcon(category?.name ?? '');
     }
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
       width: size,
       height: size,
       decoration: BoxDecoration(

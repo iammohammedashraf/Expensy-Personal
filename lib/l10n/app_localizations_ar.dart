@@ -4985,4 +4985,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gam3ya_endDate => 'تاريخ الانتهاء';
+
+  @override
+  String get add_transaction_deposit => 'إيداع (ليس دخلاً)';
+
+  @override
+  String get add_transaction_withdraw => 'سحب (ليس إنفاقاً)';
 }

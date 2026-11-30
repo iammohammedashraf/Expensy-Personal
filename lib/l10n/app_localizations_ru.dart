@@ -4997,4 +4997,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gam3ya_endDate => 'End date';
+
+  @override
+  String get add_transaction_deposit => 'Deposit (not income)';
+
+  @override
+  String get add_transaction_withdraw => 'Withdraw (not spending)';
 }

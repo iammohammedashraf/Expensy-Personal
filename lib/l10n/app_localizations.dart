@@ -8679,6 +8679,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End date'**
   String get gam3ya_endDate;
+
+  /// No description provided for @add_transaction_deposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit (not income)'**
+  String get add_transaction_deposit;
+
+  /// No description provided for @add_transaction_withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw (not spending)'**
+  String get add_transaction_withdraw;
 }
 
 class _AppLocalizationsDelegate

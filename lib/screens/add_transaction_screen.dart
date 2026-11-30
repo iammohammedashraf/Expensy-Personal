@@ -118,6 +118,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   String? _fromId;
   String? _toId;
   String? _categoryId;
+  bool get _isNeutral =>
+      _type != 'transfer' &&
+      (_categoryId == 'sys_deposit' || _categoryId == 'sys_withdraw');
   DateTime _date = DateTime.now();
 
   /// Currency the user entered the amount in. Empty = use account's currency.
@@ -897,6 +900,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 verticalPadding: 12,
                 onChanged: _setType,
               ),
+              if (_type != 'transfer' && !_isSplit) ...[
+                const SizedBox(height: 10),
+                _buildFlowChip(l10n, cs),
+              ],
               const SizedBox(height: 16),
 
               // ── Amount: category block (regular) or amount row (transfer) ──
@@ -1617,13 +1624,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       ),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: isLocked || _isSplit
-                  ? null
-                  : () async {
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _SpringPress(
+            onTap: isLocked || _isSplit || _isNeutral
+                ? null
+                : () async {
                       AppHaptics.tap(context, HapticStrength.light);
                       final effCat = app.categoryById(_categoryId ?? '');
                       final parentId =
@@ -1639,28 +1644,27 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         setState(() => _categoryId = picked);
                       }
                     },
-              child:
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                if (_isSplit)
-                  Container(
-                    width: 40,
-                    height: 40,
+            child: _isSplit
+                ? Container(
+                    width: 64,
+                    height: 64,
                     decoration: BoxDecoration(
                       color: cs.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Icon(Icons.call_split_rounded,
-                        color: cs.primary, size: 20),
+                        color: cs.primary, size: 30),
                   )
-                else
-                  CategoryDot(category: cat, size: 40),
-                if (!isLocked && !_isSplit)
-                  Icon(Icons.expand_more_rounded,
-                      size: 18,
-                      color: cs.onSurface.withValues(alpha: 0.45)),
-              ]),
-            ),
+                : CategoryDot(category: cat, size: 64),
           ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
           if (!isLocked)
             InkWell(
               borderRadius: BorderRadius.circular(10),
@@ -1691,7 +1695,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     ]),
               ),
             ),
-        ]),
+                  ],
+                ),
         TextField(
           controller: _amtCtrl,
           focusNode: _amtFocusNode,
@@ -1726,10 +1731,50 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 ? '= \${formatAmount(evalAmount, displayCurrency)}'
                 : ' ',
           ),
+          textAlign: TextAlign.end,
           style: const TextStyle(
               fontSize: 28, fontWeight: FontWeight.w800),
         ),
+              ],
+            ),
+          ),
+        ]),
       ]),
+    );
+  }
+
+  // Deposit / Withdraw: money crossing into or out of the user's accounts
+  // that is neither income nor spending. Stored as an income / expense row
+  // with a neutral system category, so balances move but totals do not.
+  Widget _buildFlowChip(AppLocalizations l10n, ColorScheme cs) {
+    final isIncome = _type == 'income';
+    final id = isIncome ? 'sys_deposit' : 'sys_withdraw';
+    final selected = _categoryId == id;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: FilterChip(
+        key: Key('flowChip_$id'),
+        avatar: Icon(
+            isIncome ? Icons.south_west_rounded : Icons.north_east_rounded,
+            size: 16),
+        label: Text(isIncome
+            ? l10n.add_transaction_deposit
+            : l10n.add_transaction_withdraw),
+        selected: selected,
+        onSelected: (v) {
+          AppHaptics.tap(context, HapticStrength.light);
+          final app = context.read<AppProvider>();
+          setState(() {
+            if (v) {
+              _categoryId = id;
+            } else {
+              final cats =
+                  app.userCategories.where((c) => c.type == _type).toList();
+              _categoryId = cats.isNotEmpty ? cats.first.id : null;
+            }
+          });
+        },
+      ),
     );
   }
 
@@ -2228,5 +2273,36 @@ class _TransferBalanceCol extends StatelessWidget {
           style: TextStyle(
               fontSize: 12, color: cs.primary, fontWeight: FontWeight.w600)),
     ]);
+  }
+}
+
+/// Wraps a tappable child with a springy press-down / release animation.
+class _SpringPress extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  const _SpringPress({required this.child, this.onTap});
+
+  @override
+  State<_SpringPress> createState() => _SpringPressState();
+}
+
+class _SpringPressState extends State<_SpringPress> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: widget.onTap == null ? null : (_) => setState(() => _down = true),
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) => setState(() => _down = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _down ? 0.88 : 1.0,
+        duration: const Duration(milliseconds: 420),
+        curve: _down ? Curves.easeOut : Curves.elasticOut,
+        child: widget.child,
+      ),
+    );
   }
 }
