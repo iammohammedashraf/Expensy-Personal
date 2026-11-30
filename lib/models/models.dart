@@ -578,7 +578,12 @@ class RecurringPayment {
         // Anchor to the original start day so a clamped short month (e.g.
         // the 31st landing in February) doesn't permanently shift the
         // schedule: 31 Jan -> 28 Feb -> 31 Mar, not 28 Mar.
-        final anchor = startDate.day;
+        // When the first payment was set on a different day than the plan's
+        // start (start 1 Sep, first payment 29 Nov), the schedule follows
+        // the first payment's day instead of snapping back to the start day.
+        final lastOfFrom = DateTime(from.year, from.month + 1, 0).day;
+        final onSchedule = from.day == startDate.day.clamp(1, lastOfFrom);
+        final anchor = onSchedule ? startDate.day : from.day;
         final m = from.month + freqVal;
         final y = from.year + (m - 1) ~/ 12;
         final mon = ((m - 1) % 12) + 1;

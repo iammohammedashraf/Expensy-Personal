@@ -81,6 +81,7 @@ void main() {
     expect(provider.transactions.length, 1);
   });
 
+  firstPaymentTests();
   test('Fawry+ groups under Fawry', () {
     final a = [
       Account(id: 'f', name: 'Fawry', type: 'bank', balance: 1, colorValue: 1),
@@ -95,5 +96,23 @@ void main() {
   test('auto category: source first, then keywords, never sticky', () {
     expect(provider.autoCategoryFor(source: 'gam3ya_payout'), 'sys_gam3ya_payout');
     expect(provider.autoCategoryFor(source: 'loan_instalment'), 'sys_loan_instalment');
+  });
+}
+
+void firstPaymentTests() {
+  test('first payment on a different day than start keeps its day', () {
+    final r = RecurringPayment(
+      id: 'p', name: 'Plan', accountId: 'a', categoryId: 'c', amount: 100,
+      freqVal: 1, freqUnit: 'months',
+      startDate: DateTime(2026, 9, 1), nextDate: DateTime(2026, 11, 29),
+      endDate: DateTime(2027, 3, 1), recurringType: 'installment');
+    expect(r.advanceDateFrom(DateTime(2026, 11, 29)), DateTime(2026, 12, 29));
+    final t = RecurringPayment(
+      id: 'q', name: 'Plan', accountId: 'a', categoryId: 'c', amount: 100,
+      freqVal: 1, freqUnit: 'months',
+      startDate: DateTime(2026, 1, 31), nextDate: DateTime(2026, 1, 31),
+      recurringType: 'installment');
+    expect(t.advanceDateFrom(DateTime(2026, 1, 31)), DateTime(2026, 2, 28));
+    expect(t.advanceDateFrom(DateTime(2026, 2, 28)), DateTime(2026, 3, 31));
   });
 }
