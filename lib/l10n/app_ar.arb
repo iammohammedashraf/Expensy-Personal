@@ -1643,5 +1643,11 @@
   "add_transaction_withdraw": "سحب (ليس إنفاقاً)",
   "picker_balancePrefix": "الرصيد",
   "gam3ya_editPayoutTitle": "تعديل سجل القبض",
-  "gam3ya_markUnreceived": "إلغاء القبض"
+  "gam3ya_markUnreceived": "إلغاء القبض",
+  "accountDetail_net": "الصافي",
+  "accountDetail_transfers": "التحويلات",
+  "accountDetail_linkedItems": "الجمعيات والقروض والمتكرر المرتبطة",
+  "accountDetail_filterAll": "الكل",
+  "accountDetail_filterDw": "إيداعات وسحوبات",
+  "accountDetail_search": "ابحث في المعاملات"
 }

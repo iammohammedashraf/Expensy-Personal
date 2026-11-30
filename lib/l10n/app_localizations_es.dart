@@ -5019,4 +5019,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gam3ya_markUnreceived => 'Mark unreceived (undo)';
+
+  @override
+  String get accountDetail_net => 'Net';
+
+  @override
+  String get accountDetail_transfers => 'Transfers';
+
+  @override
+  String get accountDetail_linkedItems => 'Linked gam3ya, loans & recurring';
+
+  @override
+  String get accountDetail_filterAll => 'All';
+
+  @override
+  String get accountDetail_filterDw => 'Deposits & Withdrawals';
+
+  @override
+  String get accountDetail_search => 'Search transactions';
 }

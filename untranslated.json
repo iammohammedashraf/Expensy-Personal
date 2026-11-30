@@ -273,7 +273,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "de": [
@@ -550,7 +556,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "es": [
@@ -827,7 +839,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "fr": [
@@ -1104,7 +1122,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "hi": [
@@ -1381,7 +1405,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "it": [
@@ -1658,7 +1688,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "ja": [
@@ -1935,7 +1971,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "pt": [
@@ -2212,7 +2254,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "ru": [
@@ -2489,7 +2537,13 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ],
 
   "zh": [
@@ -2766,6 +2820,12 @@
     "add_transaction_withdraw",
     "picker_balancePrefix",
     "gam3ya_editPayoutTitle",
-    "gam3ya_markUnreceived"
+    "gam3ya_markUnreceived",
+    "accountDetail_net",
+    "accountDetail_transfers",
+    "accountDetail_linkedItems",
+    "accountDetail_filterAll",
+    "accountDetail_filterDw",
+    "accountDetail_search"
   ]
 }

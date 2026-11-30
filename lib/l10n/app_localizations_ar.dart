@@ -5000,4 +5000,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gam3ya_markUnreceived => 'إلغاء القبض';
+
+  @override
+  String get accountDetail_net => 'الصافي';
+
+  @override
+  String get accountDetail_transfers => 'التحويلات';
+
+  @override
+  String get accountDetail_linkedItems => 'الجمعيات والقروض والمتكرر المرتبطة';
+
+  @override
+  String get accountDetail_filterAll => 'الكل';
+
+  @override
+  String get accountDetail_filterDw => 'إيداعات وسحوبات';
+
+  @override
+  String get accountDetail_search => 'ابحث في المعاملات';
 }

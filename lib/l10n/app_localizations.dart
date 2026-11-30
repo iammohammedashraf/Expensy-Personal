@@ -8709,6 +8709,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark unreceived (undo)'**
   String get gam3ya_markUnreceived;
+
+  /// No description provided for @accountDetail_net.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get accountDetail_net;
+
+  /// No description provided for @accountDetail_transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get accountDetail_transfers;
+
+  /// No description provided for @accountDetail_linkedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked gam3ya, loans & recurring'**
+  String get accountDetail_linkedItems;
+
+  /// No description provided for @accountDetail_filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get accountDetail_filterAll;
+
+  /// No description provided for @accountDetail_filterDw.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits & Withdrawals'**
+  String get accountDetail_filterDw;
+
+  /// No description provided for @accountDetail_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search transactions'**
+  String get accountDetail_search;
 }
 
 class _AppLocalizationsDelegate

@@ -2660,5 +2660,11 @@
   "add_transaction_withdraw": "Withdraw (not spending)",
   "picker_balancePrefix": "Balance",
   "gam3ya_editPayoutTitle": "Edit payout log",
-  "gam3ya_markUnreceived": "Mark unreceived (undo)"
+  "gam3ya_markUnreceived": "Mark unreceived (undo)",
+  "accountDetail_net": "Net",
+  "accountDetail_transfers": "Transfers",
+  "accountDetail_linkedItems": "Linked gam3ya, loans & recurring",
+  "accountDetail_filterAll": "All",
+  "accountDetail_filterDw": "Deposits & Withdrawals",
+  "accountDetail_search": "Search transactions"
 }

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import 'account_detail_screen.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/credit_card_settlement_sheet.dart';
@@ -332,7 +333,14 @@ class _AccountCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
-      child: Column(children: [
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('accountCard_${acc.id}'),
+        onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => AccountDetailScreen(accountId: acc.id))),
+        child: Column(children: [
         // Header
         Container(
           padding: const EdgeInsets.all(14),
@@ -544,6 +552,7 @@ class _AccountCard extends StatelessWidget {
               : _regularStatsRow(context, app, cs, color, showConverted),
         ),
       ]),
+      ),
     );
   }
 

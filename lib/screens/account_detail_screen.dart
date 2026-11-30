@@ -14,13 +14,26 @@ import '../widgets/home/select_period_sheet.dart';
 import '../widgets/shared_widgets.dart';
 import 'accounts_screen.dart';
 import 'card_detail_screen.dart';
+import 'add_transaction_screen.dart';
+import 'gam3ya_detail_screen.dart';
+import 'loan_detail_screen.dart';
+import 'recurring_detail_screen.dart';
 
-class AccountDetailScreen extends StatelessWidget {
+class AccountDetailScreen extends StatefulWidget {
   final String accountId;
   const AccountDetailScreen({super.key, required this.accountId});
 
   @override
+  State<AccountDetailScreen> createState() => _AccountDetailScreenState();
+}
+
+class _AccountDetailScreenState extends State<AccountDetailScreen> {
+  String _filter = 'all'; // all | income | expense | dw
+  String _query = '';
+
+  @override
   Widget build(BuildContext context) {
+    final accountId = widget.accountId;
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
@@ -56,13 +69,43 @@ class AccountDetailScreen extends StatelessWidget {
 
     double inSum = 0;
     double outSum = 0;
+    double moved = 0;
     for (final t in txs) {
-      if (t.type == 'income') {
+      if (t.isTransfer) {
+        moved += t.amount;
+      } else if (t.type == 'income') {
         inSum += t.amount;
       } else if (t.type == 'expense') {
         outSum += t.amount;
       }
     }
+    final periodCount = txs.length;
+    bool isDw(AppTransaction t) =>
+        t.categoryId == 'sys_deposit' || t.categoryId == 'sys_withdraw';
+    final shown = txs.where((t) {
+      switch (_filter) {
+        case 'income':
+          return t.type == 'income' && !t.isTransfer;
+        case 'expense':
+          return t.type == 'expense' && !t.isTransfer;
+        case 'dw':
+          return isDw(t);
+      }
+      return true;
+    }).where((t) {
+      if (_query.trim().isEmpty) return true;
+      final q = _query.trim().toLowerCase();
+      return t.description.toLowerCase().contains(q) ||
+          t.amount.toString().contains(q) ||
+          (app.categoryById(t.categoryId)?.name.toLowerCase().contains(q) ??
+              false);
+    }).toList();
+
+    final linkedGam3yas =
+        app.gam3yas.where((g) => g.accountId == acc.id).toList();
+    final linkedLoans = app.loans.where((l) => l.accountId == acc.id).toList();
+    final linkedRecurring =
+        app.recurring.where((r) => r.accountId == acc.id).toList();
 
     // Cards that point at this account.
     final linkedCards =
@@ -223,37 +266,119 @@ class AccountDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _StatTile(
-                  label: l10n.accounts_income,
-                  value: hideBalance
-                      ? '• • •'
-                      : formatAmount(inSum, acc.currency),
-                  color: kSuccessColor,
-                ),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const AddTransactionScreen(
+                            initialType: 'income'))),
+                icon: const Icon(Icons.south_west_rounded, size: 18),
+                label: Text(l10n.accounts_income),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _StatTile(
-                  label: l10n.accounts_expense,
-                  value: hideBalance
-                      ? '• • •'
-                      : formatAmount(outSum, acc.currency),
-                  color: kDangerColor,
-                ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton.tonalIcon(
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const AddTransactionScreen())),
+                icon: const Icon(Icons.north_east_rounded, size: 18),
+                label: Text(l10n.accounts_expense),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _StatTile(
-                  label: l10n.accounts_txs,
-                  value: '${txs.length}',
+            ),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: _StatTile(
+                label: l10n.accounts_income,
+                value: hideBalance ? '• • •' : formatAmount(inSum, acc.currency),
+                color: kSuccessColor,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _StatTile(
+                label: l10n.accounts_expense,
+                value:
+                    hideBalance ? '• • •' : formatAmount(outSum, acc.currency),
+                color: kDangerColor,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _StatTile(
+                label: l10n.accountDetail_net,
+                value: hideBalance
+                    ? '• • •'
+                    : formatAmount(inSum - outSum, acc.currency),
+                color: inSum - outSum >= 0 ? kSuccessColor : kDangerColor,
+              ),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: _StatTile(
+                label: l10n.accountDetail_transfers,
+                value:
+                    hideBalance ? '• • •' : formatAmount(moved, acc.currency),
+                color: cs.secondary,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _StatTile(
+                label: l10n.accounts_txs,
+                value: '$periodCount',
+                color: cs.primary,
+              ),
+            ),
+          ]),
+
+          // ── Linked gam3ya / loans / recurring ───────────────────────
+          if (linkedGam3yas.isNotEmpty ||
+              linkedLoans.isNotEmpty ||
+              linkedRecurring.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            _SectionLabel(text: l10n.accountDetail_linkedItems),
+            ...linkedGam3yas.map((g) => _LinkTile(
+                  icon: Icons.groups_2_outlined,
+                  title: g.name,
+                  subtitle: formatAmount(g.monthlyAmount, g.currency),
+                  color: kGoldColor,
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => Gam3yaDetailScreen(gam3yaId: g.id))),
+                )),
+            ...linkedLoans.map((l) => _LinkTile(
+                  icon: Icons.account_balance_outlined,
+                  title: l.name,
+                  subtitle: formatAmount(l.principal, l.currency),
                   color: cs.primary,
-                ),
-              ),
-            ],
-          ),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => LoanDetailScreen(loan: l))),
+                )),
+            ...linkedRecurring.map((r) => _LinkTile(
+                  icon: Icons.repeat_rounded,
+                  title: r.name,
+                  subtitle: formatAmount(r.amount, acc.currency),
+                  color: cs.secondary,
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => RecurringDetailScreen(
+                              recurring: r,
+                              fmt: (v) => formatAmount(v, acc.currency)))),
+                )),
+          ],
 
           // ── Linked cards / account ──────────────────────────────────
           if (linkedCards.isNotEmpty) ...[
@@ -300,7 +425,44 @@ class AccountDetailScreen extends StatelessWidget {
           // ── History ─────────────────────────────────────────────────
           const SizedBox(height: 18),
           _SectionLabel(text: l10n.accountDetail_transactions),
-          if (txs.isEmpty)
+          SizedBox(
+            height: 38,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final f in const ['all', 'income', 'expense', 'dw'])
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      key: ValueKey('accFilter_$f'),
+                      label: Text(f == 'all'
+                          ? l10n.accountDetail_filterAll
+                          : f == 'income'
+                              ? l10n.accounts_income
+                              : f == 'expense'
+                                  ? l10n.accounts_expense
+                                  : l10n.accountDetail_filterDw),
+                      selected: _filter == f,
+                      onSelected: (_) => setState(() => _filter = f),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const ValueKey('accSearch'),
+            onChanged: (v) => setState(() => _query = v),
+            decoration: InputDecoration(
+              isDense: true,
+              prefixIcon: const Icon(Icons.search_rounded, size: 20),
+              hintText: l10n.accountDetail_search,
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (shown.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Center(
@@ -314,7 +476,7 @@ class AccountDetailScreen extends StatelessWidget {
               ),
             )
           else
-            ..._buildHistory(context, app, l10n, txs, acc, hideBalance),
+            ..._buildHistory(context, app, l10n, shown, acc, hideBalance),
         ],
       ),
     );
