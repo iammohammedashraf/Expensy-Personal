@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.8.0] - 2026-11-30
+
+### New navigation, rebuilt Home, and deeper editing everywhere
+- **Navigation**: the bottom bar is now just Home, Transactions and More, with one floating + button to add a transaction. Accounts, Cards, Instalments, Loans, Gam3ya, Debts, Recurring, Insights and Settings live under More. The rearrangeable dashboard and customizable tabs are gone in favour of one fixed, predictable layout.
+- **Home, rebuilt**: a Net Worth card shows your total, transaction count and the active period with its dates. Accounts appear as overlapping circles sized by balance - tap one to open it. Compact widget cards for Debts & Loans, Instalments, Gam3ya, Cards and Recurring each show one or two numbers and open their screen. Recent Transactions moved to the Transactions screen, and the shortcut row is gone.
+- **Select Period**: one period picker shared by Home and Insights - All Time, a repeating Cycle (every N weeks, months or years from a beginning date), Past Days, or a custom Date Range. The Insights chart and the new by-account numbers follow the same period.
+- **Transactions**: bulk edit changes any one of date, category, amount, account, title or note across everything selected, and tells you how many transactions it applies to before you confirm. Every transaction stays selectable, editable and deletable.
+- **Add Transaction**: Expense, Income and Transfer tabs with Default, Upcoming and Repetitive sub-types. The category and amount sit in one block that takes the category's icon and colour; sub-category chips appear under it. Transfers can carry extra fees charged to any account, and the keypad can be dismissed. Repetitive payments run every N days, weeks, months or years, forever, until a date, or for a set count.
+- **Split transactions**: one expense can split across categories (each with its own amount and note, with a balanced check) and across accounts, paying parts from several accounts at once.
+- **Accounts**: a fixed order of Cash, Bank, E-Wallet and Savings. Bank accounts can link a debit or credit card (credit adds limit, statement day and due day), e-wallets and savings keep their own fields, and long account names no longer collide with the pin icon.
+- **Cards**: credit, debit and Pay-Later cards live together. Every card opens a detail screen with its transactions, statement, due date and active instalment plans, and you can add a credit card straight from the instalment plans empty state.
+- **Instalment plans**: creation now offers every-N-months frequency, interest, a down payment, statement-cycle billing that posts each instalment on the card's statement day, and reminders. The picked first payment date is honored exactly.
+- **Loans**: logging a payment lets you change its date and time for backdating, asks for confirmation first, and shows exactly what will change - the account charged and the remaining balance. Payment history rows open to view, edit or undo a payment.
+- **Database**: schema 35 adds account-split storage; older backups restore unchanged.
+- **Tests**: 272 passing, including a full create-plan regression through the real date picker.
+
 ## [1.7.2] - 2026-11-29
 
 ### Product feedback release: six modules upgraded
