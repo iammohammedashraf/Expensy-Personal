@@ -116,8 +116,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           if (t.isTransfer || t.type != _filter) continue;
         }
         if (_accFilter != null &&
-            t.accountId != _accFilter &&
-            t.paidViaAccountId != _accFilter) {
+            !_accountFamily(app, _accFilter!).contains(t.accountId) &&
+            !_accountFamily(app, _accFilter!).contains(t.paidViaAccountId)) {
           continue;
         }
         if (_minAmount != null && t.amount < _minAmount!) continue;
@@ -802,6 +802,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
   }
 
+  /// The account plus any debit cards linked to it.
+  Set<String> _accountFamily(AppProvider app, String id) => {
+        id,
+        for (final a in app.accounts)
+          if (a.isDebit && a.linkedAccountId == id) a.id,
+      };
+
   // Helper method `_openAdvancedFilter`: handles user action or computes derived UI state.
   void _openAdvancedFilter(BuildContext context, AppProvider app) {
     showModalBottomSheet(
@@ -1396,6 +1403,15 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   String? _accId;
   TextEditingController? _activeNumericCtrl;
   bool _showKeypad = false;
+  String get _cur => widget.app.settings.currency;
+
+  /// One chip per real account: a debit card linked to a bank is the same
+  /// money as that bank (it used to show up as a second NBE / CIB chip).
+  List<Account> get _filterAccounts => widget.app.accounts
+      .where((a) => !(a.isDebit &&
+          a.linkedAccountId != null &&
+          a.linkedAccountId!.isNotEmpty))
+      .toList();
 
   @override
   // Initializes controllers and local state from widget parameters.
@@ -1464,8 +1480,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                   });
                 },
                 decoration: InputDecoration(
-                  labelText: l10n.transactions_minAmount,
-                  prefixIcon: const Icon(Icons.attach_money),
+                  labelText: 'Min $_cur',
                   suffixIcon: IconButton(
                     icon: Icon(
                       showPad && _activeNumericCtrl == _minCtrl
@@ -1504,8 +1519,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                   });
                 },
                 decoration: InputDecoration(
-                  labelText: l10n.transactions_maxAmount,
-                  prefixIcon: const Icon(Icons.attach_money),
+                  labelText: 'Max $_cur',
                   suffixIcon: IconButton(
                     icon: Icon(
                       showPad && _activeNumericCtrl == _maxCtrl
@@ -1537,23 +1551,38 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
             style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final a in widget.app.accounts)
+          for (final a in _filterAccounts)
             ChoiceChip(
+              avatar: CircleAvatar(
+                  radius: 5, backgroundColor: Color(a.colorValue)),
               label: Text(a.name),
               selected: _accId == a.id,
+              selectedColor: Color(a.colorValue).withValues(alpha: 0.25),
+              side: BorderSide(
+                  color: Color(a.colorValue)
+                      .withValues(alpha: _accId == a.id ? 0.9 : 0.35)),
               onSelected: (v) => setState(() => _accId = v ? a.id : null),
             ),
         ]),
         const SizedBox(height: 16),
+        const Text('Debts & Lending',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
         Wrap(spacing: 8, children: [
           ChoiceChip(
+            avatar: const CircleAvatar(
+                radius: 5, backgroundColor: Color(0xFF2E9E6B)),
             label: Text(l10n.transactions_lent),
             selected: _debt == 'lent',
+            selectedColor: const Color(0xFF2E9E6B).withValues(alpha: 0.25),
             onSelected: (v) => setState(() => _debt = v ? 'lent' : null),
           ),
           ChoiceChip(
+            avatar: const CircleAvatar(
+                radius: 5, backgroundColor: Color(0xFFE08A3C)),
             label: Text(l10n.transactions_borrowed),
             selected: _debt == 'borrowed',
+            selectedColor: const Color(0xFFE08A3C).withValues(alpha: 0.25),
             onSelected: (v) => setState(() => _debt = v ? 'borrowed' : null),
           ),
         ]),
@@ -1562,10 +1591,26 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
             style: const TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         CategoryChipPicker(
-          categories: widget.app.userCategories,
+          categories: widget.app.userCategories
+              .where((c) => c.id != 'cw_balance')
+              .toList(),
           selectedId: _catId,
           onSelected: (id) => setState(() => _catId = id),
         ),
+        const SizedBox(height: 16),
+        const Text('Adjustments (not real income or spending)',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, children: [
+          ChoiceChip(
+            avatar: const CircleAvatar(
+                radius: 5, backgroundColor: Color(0xFF8A8A8A)),
+            label: const Text('Balance Correction'),
+            selected: _catId == 'cw_balance',
+            onSelected: (v) =>
+                setState(() => _catId = v ? 'cw_balance' : null),
+          ),
+        ]),
         if (showPad && _activeNumericCtrl != null) ...[
           const SizedBox(height: 12),
           AppNumericKeypad(
