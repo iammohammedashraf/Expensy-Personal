@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import 'account_detail_screen.dart';
 import '../widgets/card_instalments_section.dart';
 import 'accounts_screen.dart';
 import 'add_transaction_screen.dart';
@@ -160,9 +161,15 @@ class CardDetailScreen extends StatelessWidget {
                     leading: const Icon(Icons.link_rounded, size: 20),
                     title: Text(l10n.cardDetail_linkedAccount,
                         style: const TextStyle(fontSize: 13)),
-                    trailing: Text(linked.name,
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600)),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.arrow_forward_rounded, size: 16),
+                      const SizedBox(width: 6),
+                      Text(linked.name,
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600)),
+                    ]),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => AccountDetailScreen(accountId: linked.id))),
                   ),
                 if (acc.cardExpiry != null && acc.cardExpiry!.isNotEmpty)
                   ListTile(
