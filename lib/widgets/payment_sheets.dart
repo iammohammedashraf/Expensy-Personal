@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/snackbar.dart';
 
 const _kSkipColor = Color(0xFF785900);
 
@@ -107,13 +108,45 @@ Future<DateTime?> showPaymentConfirmSheet(
   required bool skip,
   required String summary,
   DateTime? initial,
-}) {
-  return showModalBottomSheet<DateTime>(
+}) async {
+  final r = await showModalBottomSheet<PaymentConfirmResult>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _PaymentConfirmSheet(
         skip: skip, summary: summary, initial: initial ?? DateTime.now()),
+  );
+  return r?.at;
+}
+
+class PaymentConfirmResult {
+  final DateTime at;
+  final double? amount;
+  const PaymentConfirmResult(this.at, this.amount);
+}
+
+/// Confirm sheet with an editable amount, for variable-amount recurring items
+/// and income deposits. [amount] 0 means "type it now" (required).
+Future<PaymentConfirmResult?> showAmountConfirmSheet(
+  BuildContext context, {
+  required String summary,
+  required double amount,
+  required String currency,
+  bool deposit = false,
+  DateTime? initial,
+}) {
+  return showModalBottomSheet<PaymentConfirmResult>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _PaymentConfirmSheet(
+        skip: false,
+        summary: summary,
+        initial: initial ?? DateTime.now(),
+        askAmount: true,
+        amount: amount,
+        currency: currency,
+        deposit: deposit),
   );
 }
 
@@ -121,8 +154,18 @@ class _PaymentConfirmSheet extends StatefulWidget {
   final bool skip;
   final String summary;
   final DateTime initial;
+  final bool askAmount;
+  final double amount;
+  final String currency;
+  final bool deposit;
   const _PaymentConfirmSheet(
-      {required this.skip, required this.summary, required this.initial});
+      {required this.skip,
+      required this.summary,
+      required this.initial,
+      this.askAmount = false,
+      this.amount = 0,
+      this.currency = '',
+      this.deposit = false});
 
   @override
   State<_PaymentConfirmSheet> createState() => _PaymentConfirmSheetState();
@@ -130,6 +173,14 @@ class _PaymentConfirmSheet extends StatefulWidget {
 
 class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
   late DateTime _at = widget.initial;
+  late final TextEditingController _amtCtrl = TextEditingController(
+      text: widget.amount > 0 ? widget.amount.toStringAsFixed(2) : '');
+
+  @override
+  void dispose() {
+    _amtCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +196,9 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              widget.skip ? l10n.payConfirm_skipTitle : l10n.payConfirm_payTitle,
+              widget.skip
+                  ? l10n.payConfirm_skipTitle
+                  : (widget.deposit ? 'Confirm deposit' : l10n.payConfirm_payTitle),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
@@ -162,6 +215,23 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                       fontSize: 11, color: cs.onSurface.withValues(alpha: 0.5))),
             ],
             const SizedBox(height: 16),
+            if (widget.askAmount) ...[
+              TextField(
+                key: const Key('confirmAmount'),
+                controller: _amtCtrl,
+                autofocus: widget.amount <= 0,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [ThousandsFormatter()],
+                decoration: InputDecoration(
+                  labelText: widget.deposit ? 'Amount received' : 'Amount',
+                  suffixText: widget.currency,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+            ],
             DateTimeFields(value: _at, onChanged: (v) => setState(() => _at = v)),
             const SizedBox(height: 18),
             Row(children: [
@@ -180,7 +250,16 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                   style: FilledButton.styleFrom(
                       backgroundColor: color,
                       minimumSize: const Size.fromHeight(46)),
-                  onPressed: () => Navigator.pop(context, _at),
+                  onPressed: widget.askAmount &&
+                          (parseAmountText(_amtCtrl.text) ?? 0) <= 0
+                      ? null
+                      : () => Navigator.pop(
+                          context,
+                          PaymentConfirmResult(
+                              _at,
+                              widget.askAmount
+                                  ? parseAmountText(_amtCtrl.text)
+                                  : null)),
                   child: Text(widget.skip ? l10n.recurring_skip : l10n.recurring_pay),
                 ),
               ),
@@ -303,5 +382,36 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
         ),
       ),
     );
+  }
+}
+
+
+/// Pay flow for one recurring item. Variable-amount items (amount 0) and
+/// income items (deposits) ask for the real amount first; everything else
+/// keeps the date/time confirmation. Returns true when a payment was made.
+Future<bool> payRecurringWithConfirm(
+    BuildContext context, AppProvider app, RecurringPayment r) async {
+  final cur = app.accountById(r.accountId)?.currency ?? app.settings.currency;
+  final summary = '${r.name} · ${formatAmount(r.amount, cur)}';
+  DateTime? at;
+  double? amount;
+  if (r.amount <= 0 || r.paymentType == 'income') {
+    final res = await showAmountConfirmSheet(context,
+        summary: r.amount <= 0 ? r.name : summary,
+        amount: r.amount,
+        currency: cur,
+        deposit: r.paymentType == 'income');
+    at = res?.at;
+    amount = res?.amount;
+  } else {
+    at = await showPaymentConfirmSheet(context, skip: false, summary: summary);
+  }
+  if (at == null || !context.mounted) return false;
+  try {
+    await app.markRecurringPaid(r, paidAt: at, amount: amount);
+    return true;
+  } on RatesUnavailableException catch (e) {
+    if (context.mounted) showAppSnackbar(context, e.message);
+    return false;
   }
 }

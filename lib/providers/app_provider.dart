@@ -2414,8 +2414,13 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> markRecurringPaid(RecurringPayment r,
-      {DateTime? occurrenceDate, DateTime? paidAt}) async {
+  Future<void> markRecurringPaid(RecurringPayment r0,
+      {DateTime? occurrenceDate, DateTime? paidAt, double? amount}) async {
+    // A variable-amount item (amount 0) is paid with the amount confirmed now.
+    final r = (amount != null && amount > 0 && amount != r0.amount)
+        ? r0.copyWith(amount: amount)
+        : r0;
+    if (r.amount <= 0) return;
     await _serializeMutation(() async {
       final effectiveDate = occurrenceDate ?? r.nextDate;
       // Idempotency guard (B10): skip if this cycle date was already paid (e.g. by auto-pay)
@@ -2455,19 +2460,21 @@ class AppProvider extends ChangeNotifier {
       }
       await _recordHistory(r, 'paid', date: paidAt ?? effectiveDate);
 
-      final updated = r.copyWith(
-        nextDate: r.calcNextDate(),
-        paidPayments: r.paidPayments + 1,
+      // Keep the stored amount (0 stays "variable"); only this payment used
+      // the confirmed amount.
+      final updated = r0.copyWith(
+        nextDate: r0.calcNextDate(),
+        paidPayments: r0.paidPayments + 1,
       );
       await DBHelper.updateRecurring(updated);
-      final idx = recurring.indexWhere((item) => item.id == r.id);
+      final idx = recurring.indexWhere((item) => item.id == r0.id);
       if (idx != -1) {
         final nextRec = List<RecurringPayment>.from(recurring);
         nextRec[idx] = updated;
         recurring = nextRec;
       }
       notifyListeners();
-      await _notif.cancelReminder(r.id);
+      await _notif.cancelReminder(r0.id);
       await _notif.scheduleReminder(updated, settings.currency);
     });
   }

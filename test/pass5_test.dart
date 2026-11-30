@@ -80,4 +80,27 @@ void main() {
     expect(provider.transactions.length, txBefore);
     expect(provider.accountById('acc-1')!.balance, 10000);
   });
+
+  test('variable-amount recurring: paid with the confirmed amount, stays variable',
+      () async {
+    final r = RecurringPayment(
+        id: 'rv',
+        name: 'Electricity',
+        accountId: 'acc-1',
+        categoryId: 'cw_bills',
+        amount: 0,
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: DateTime(2026, 11, 1),
+        nextDate: DateTime(2026, 11, 1));
+    await provider.addRecurring(r);
+    final stored = provider.recurring.firstWhere((x) => x.id == 'rv');
+    // No amount, no payment.
+    await provider.markRecurringPaid(stored);
+    expect(provider.accountById('acc-1')!.balance, 10000);
+    await provider.markRecurringPaid(stored,
+        paidAt: DateTime(2026, 11, 2), amount: 350.5);
+    expect(provider.accountById('acc-1')!.balance, closeTo(10000 - 350.5, 0.001));
+    expect(provider.recurring.firstWhere((x) => x.id == 'rv').amount, 0);
+  });
 }

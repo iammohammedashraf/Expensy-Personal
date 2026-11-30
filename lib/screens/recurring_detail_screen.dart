@@ -523,16 +523,8 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                         fmt: nativeFmt,
                         isFirst: i == 0,
                         onPay: () async {
-                          final at = await showPaymentConfirmSheet(context,
-                              skip: false, summary: '${r.name} · ${formatAmount(r.amount, app.accountById(r.accountId)?.currency ?? app.settings.currency)}');
-                          if (at == null || !context.mounted) return;
-                          try {
-                            await app.markRecurringPaid(r, paidAt: at);
+                          if (await payRecurringWithConfirm(context, app, r)) {
                             await _loadHistory();
-                          } on RatesUnavailableException catch (e) {
-                            if (context.mounted) {
-                              showAppSnackbar(context, e.toString());
-                            }
                           }
                         },
                         onSkip: () async {

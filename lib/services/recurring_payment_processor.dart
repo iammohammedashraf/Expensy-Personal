@@ -15,6 +15,8 @@ class RecurringPaymentProcessor {
   /// Checks if a payment is due based on nextDate, endDate, and autoPayTime.
   static bool isPaymentDue(RecurringPayment r, DateTime now) {
     if (!r.autoPayEnabled) return false;
+    // Variable amount (0): the amount is asked for at payment time.
+    if (r.amount <= 0) return false;
     if (r.endDate != null && r.nextDate.isAfter(r.endDate!)) return false;
 
     final today = DateTime(now.year, now.month, now.day);
@@ -62,7 +64,7 @@ class RecurringPaymentProcessor {
     final accountMap = {for (final a in accountsList) a.id: a};
 
     for (var r in recurringList) {
-      if (!r.autoPayEnabled) continue;
+      if (!r.autoPayEnabled || r.amount <= 0) continue;
 
       int catchUpCycles = 0;
       const maxCycles = 24;

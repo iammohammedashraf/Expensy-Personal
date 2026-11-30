@@ -546,7 +546,7 @@ class _RecurringCardState extends State<_RecurringCard> {
                       style: const TextStyle(
                           fontWeight: FontWeight.w700, fontSize: 16)),
                   Text(
-                      '${formatAmount(r.amount, nativeCur)} · ${r.localizedFrequencyLabel(l10n)}',
+                      '${r.amount <= 0 ? 'Varies' : formatAmount(r.amount, nativeCur)} · ${r.localizedFrequencyLabel(l10n)}',
                       style: TextStyle(
                           fontSize: 13,
                           color: cs.onSurface.withValues(alpha: 0.6))),
@@ -704,15 +704,8 @@ class _RecurringCardState extends State<_RecurringCard> {
                 label: l10n.recurring_pay,
                 color: cs.primary,
                 onTap: () async {
-                  final app0 = context.read<AppProvider>();
-                  final at = await showPaymentConfirmSheet(context,
-                      skip: false, summary: '${r.name} · ${formatAmount(r.amount, app0.accountById(r.accountId)?.currency ?? app0.settings.currency)}');
-                  if (at == null || !context.mounted) return;
-                  try {
-                    await app0.markRecurringPaid(r, paidAt: at);
-                  } on RatesUnavailableException catch (e) {
-                    if (context.mounted) showAppSnackbar(context, e.message);
-                  }
+                  await payRecurringWithConfirm(
+                      context, context.read<AppProvider>(), r);
                 }),
             ]),
           ]),
@@ -829,6 +822,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
     if (e != null) {
       _nameCtrl.text = e.name;
       _amtCtrl.text = e.amount.toStringAsFixed(2);
+      _variable = e.amount <= 0;
       if (e.toAmount != null) _toAmtCtrl.text = e.toAmount!.toStringAsFixed(2);
       _freqCtrl.text = '${e.freqVal}';
       _payType = e.paymentType;
@@ -849,6 +843,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
   }
 
   bool _submitted = false;
+  bool _variable = false;
 
   @override
   // Disposes controllers and listeners to prevent memory leaks.
@@ -958,7 +953,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
     setState(() => _submitted = true);
     if (_nameCtrl.text.trim().isEmpty) return;
     final amount = parseAmountText(_amtCtrl.text);
-    if (amount == null || amount <= 0) return;
+    if (!_variable && (amount == null || amount <= 0)) return;
     if (_accountId == null) return;
 
     final app = context.read<AppProvider>();
@@ -1003,7 +998,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
       toAccountId: toAccId,
       toAmount: toAmt,
       categoryId: catId,
-      amount: amount,
+      amount: _variable ? 0 : amount!,
       paymentType: _payType,
       recurringType: _payType == 'expense' ? _recurringType : 'subscription',
       freqVal: freq,
@@ -1133,6 +1128,17 @@ class _RecurringSheetState extends State<_RecurringSheet> {
             ),
           ),
           const SizedBox(height: 12),
+          SwitchListTile(
+            key: const Key('recurringVariable'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Amount varies each time',
+                style: TextStyle(fontSize: 13.5)),
+            subtitle: const Text('Asked when you pay; never auto-paid',
+                style: TextStyle(fontSize: 11)),
+            value: _variable,
+            onChanged: (v) => setState(() => _variable = v),
+          ),
+          if (!_variable)
           TextField(
               controller: _amtCtrl,
               textInputAction: TextInputAction.next,
