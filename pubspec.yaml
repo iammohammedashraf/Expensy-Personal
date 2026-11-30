@@ -52,6 +52,116 @@ flutter:
   assets:
     - assets/splash_icon.png
 
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+          weight: 400
+        - asset: assets/fonts/Inter.ttf
+          weight: 500
+        - asset: assets/fonts/Inter.ttf
+          weight: 600
+        - asset: assets/fonts/Inter.ttf
+          weight: 700
+        - asset: assets/fonts/Inter.ttf
+          weight: 800
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans.ttf
+          weight: 600
+        - asset: assets/fonts/DMSans.ttf
+          weight: 700
+        - asset: assets/fonts/DMSans.ttf
+          weight: 800
+    - family: Nunito Sans
+      fonts:
+        - asset: assets/fonts/NunitoSans.ttf
+          weight: 400
+        - asset: assets/fonts/NunitoSans.ttf
+          weight: 500
+        - asset: assets/fonts/NunitoSans.ttf
+          weight: 600
+        - asset: assets/fonts/NunitoSans.ttf
+          weight: 700
+        - asset: assets/fonts/NunitoSans.ttf
+          weight: 800
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito.ttf
+          weight: 400
+        - asset: assets/fonts/Nunito.ttf
+          weight: 500
+        - asset: assets/fonts/Nunito.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito.ttf
+          weight: 700
+        - asset: assets/fonts/Nunito.ttf
+          weight: 800
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit.ttf
+          weight: 400
+        - asset: assets/fonts/Outfit.ttf
+          weight: 500
+        - asset: assets/fonts/Outfit.ttf
+          weight: 600
+        - asset: assets/fonts/Outfit.ttf
+          weight: 700
+        - asset: assets/fonts/Outfit.ttf
+          weight: 800
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans.ttf
+          weight: 800
+    - family: Sora
+      fonts:
+        - asset: assets/fonts/Sora.ttf
+          weight: 400
+        - asset: assets/fonts/Sora.ttf
+          weight: 500
+        - asset: assets/fonts/Sora.ttf
+          weight: 600
+        - asset: assets/fonts/Sora.ttf
+          weight: 700
+        - asset: assets/fonts/Sora.ttf
+          weight: 800
+    - family: Space Grotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk.ttf
+          weight: 400
+        - asset: assets/fonts/SpaceGrotesk.ttf
+          weight: 500
+        - asset: assets/fonts/SpaceGrotesk.ttf
+          weight: 600
+        - asset: assets/fonts/SpaceGrotesk.ttf
+          weight: 700
+        - asset: assets/fonts/SpaceGrotesk.ttf
+          weight: 800
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 800
+
 dependency_overrides:
   home_widget:
     path: plugins/home_widget

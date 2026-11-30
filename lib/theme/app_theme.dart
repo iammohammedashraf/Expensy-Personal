@@ -119,29 +119,36 @@ const Map<String, String> kFonts = {
   'nunito': 'Nunito',
 };
 
-TextTheme _applyFont(String font, TextTheme base) {
+/// Bundled font families (see pubspec). Fonts ship inside the app, so they
+/// apply offline and on every screen, including dialogs and sheets.
+String? _fontFamilyFor(String font) {
   switch (font) {
     case 'plus_jakarta_sans':
-      return GoogleFonts.plusJakartaSansTextTheme(base);
+      return 'Plus Jakarta Sans';
     case 'dm_sans':
-      return GoogleFonts.dmSansTextTheme(base);
+      return 'DM Sans';
     case 'inter':
-      return GoogleFonts.interTextTheme(base);
+      return 'Inter';
     case 'nunito_sans':
-      return GoogleFonts.nunitoSansTextTheme(base);
+      return 'Nunito Sans';
     case 'space_grotesk':
-      return GoogleFonts.spaceGroteskTextTheme(base);
+      return 'Space Grotesk';
     case 'outfit':
-      return GoogleFonts.outfitTextTheme(base);
+      return 'Outfit';
     case 'sora':
-      return GoogleFonts.soraTextTheme(base);
+      return 'Sora';
     case 'poppins':
-      return GoogleFonts.poppinsTextTheme(base);
+      return 'Poppins';
     case 'nunito':
-      return GoogleFonts.nunitoTextTheme(base);
+      return 'Nunito';
     default:
-      return base; // Flutter/Roboto default
+      return null; // Flutter/Roboto default
   }
+}
+
+TextTheme _applyFont(String font, TextTheme base) {
+  final family = _fontFamilyFor(font);
+  return family == null ? base : base.apply(fontFamily: family);
 }
 
 /// themeMode: 'system' | 'light' | 'dark'
@@ -231,6 +238,7 @@ ThemeData _base(ColorScheme cs, String appFont) {
   const gold = Color(0xFFE0B04F);
   final onGold = Colors.black.withValues(alpha: 0.87);
   return ThemeData(
+    fontFamily: _fontFamilyFor(appFont),
     colorScheme: cs,
     datePickerTheme: DatePickerThemeData(
       backgroundColor: popupBg,
