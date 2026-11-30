@@ -527,7 +527,7 @@ class _EntrySheetState extends State<_EntrySheet> {
 
   Future<void> _submit() async {
     setState(() => _submitted = true);
-    final amount = double.tryParse(_amtCtrl.text);
+    final amount = parseAmountText(_amtCtrl.text);
     if (amount == null || amount <= 0) return;
     final app = context.read<AppProvider>();
 
@@ -618,7 +618,7 @@ class _EntrySheetState extends State<_EntrySheet> {
                     )
                   : null,
               errorText:
-                  _submitted && (double.tryParse(_amtCtrl.text) ?? 0) <= 0
+                  _submitted && (parseAmountText(_amtCtrl.text) ?? 0) <= 0
                       ? l10n.error_required
                       : null,
             ),
@@ -883,12 +883,13 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
               onChanged: (_) => setLocal(() {}),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [ThousandsFormatter()],
               decoration: InputDecoration(
                 labelText: l10n.lended_payment_amount,
                 suffixText: app.lendedCurrency(l),
               ),
             ),
-            if ((double.tryParse(controller.text.trim().replaceAll(',', '')) ??
+            if ((parseAmountText(controller.text.trim().replaceAll(',', '')) ??
                     0) >
                 l.outstanding + 0.005)
               Padding(
@@ -931,8 +932,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
           ),
           FilledButton(
             onPressed: () async {
-              final amount = double.tryParse(
-                      controller.text.trim().replaceAll(',', '')) ??
+              final amount = parseAmountText(controller.text.trim().replaceAll(',', '')) ??
                   0;
               if (amount <= 0) return;
               Navigator.pop(dialogCtx);

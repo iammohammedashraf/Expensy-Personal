@@ -525,6 +525,59 @@ String formatAmount(double amount, String code) {
   return '${neg ? '-' : ''}$body $code';
 }
 
+/// Parses what the user typed in an amount field: thousands commas and
+/// spaces are ignored ("12,768,999.81" -> 12768999.81).
+double? parseAmountText(String? s) {
+  if (s == null) return null;
+  return double.tryParse(s.replaceAll(',', '').replaceAll(' ', '').trim());
+}
+
+final RegExp _numRun = RegExp(r'\d[\d,]*(\.\d*)?');
+
+/// Adds comma thousands separators to every number in [s], leaving
+/// operators, spaces and the decimal part alone ("1234.5 + 2000" ->
+/// "1,234.5 + 2,000").
+String groupThousandsText(String s) => s.replaceAllMapped(_numRun, (m) {
+      final raw = m.group(0)!;
+      final dot = raw.indexOf('.');
+      final intPart = (dot < 0 ? raw : raw.substring(0, dot)).replaceAll(',', '');
+      final frac = dot < 0 ? '' : raw.substring(dot);
+      final b = StringBuffer();
+      for (var i = 0; i < intPart.length; i++) {
+        if (i > 0 && (intPart.length - i) % 3 == 0) b.write(',');
+        b.write(intPart[i]);
+      }
+      return '$b$frac';
+    });
+
+/// Live thousands grouping while typing in an amount field.
+class ThousandsFormatter extends TextInputFormatter {
+  const ThousandsFormatter();
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    final text = newValue.text;
+    final grouped = groupThousandsText(text);
+    if (grouped == text) return newValue;
+    // Keep the caret after the same number of digits/dots it followed.
+    final caret = newValue.selection.baseOffset.clamp(0, text.length);
+    final sig = RegExp(r'[^,]');
+    final before = sig.allMatches(text.substring(0, caret)).length;
+    var seen = 0;
+    var pos = grouped.length;
+    for (var i = 0; i < grouped.length; i++) {
+      if (seen == before) {
+        pos = i;
+        break;
+      }
+      if (grouped[i] != ',') seen++;
+    }
+    if (seen < before) pos = grouped.length;
+    return TextEditingValue(
+        text: grouped, selection: TextSelection.collapsed(offset: pos));
+  }
+}
+
 // ── Chart Category Color Resolution (#24) ────────────────────────────────────
 const List<Color> kChartFallbackPalette = [
   Color(0xFF1565C0), // Cobalt

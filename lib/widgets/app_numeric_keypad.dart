@@ -8,7 +8,7 @@ class ExpressionEvaluator {
   static double? evaluate(String raw) {
     if (raw.trim().isEmpty) return null;
 
-    final trimmed = raw.trim();
+    final trimmed = raw.replaceAll(',', '').trim();
     if (trimmed.endsWith('%')) {
       return calculatePercentage(trimmed);
     }
@@ -18,7 +18,7 @@ class ExpressionEvaluator {
         .replaceAll('×', '*')
         .replaceAll('÷', '/')
         .replaceAll('−', '-')
-        .replaceAll(',', '.')
+        .replaceAll(',', '')
         .replaceAll(' ', '');
 
     // Trim trailing operators if incomplete
@@ -111,12 +111,12 @@ class ExpressionEvaluator {
   static String formatResult(double value) {
     if (value.isInfinite || value.isNaN) return '0';
     if (value == value.roundToDouble()) {
-      return value.toInt().toString();
+      return groupThousandsText(value.toInt().toString());
     }
     // Limit to 4 decimal places without unnecessary trailing zeros
     final str = value.toStringAsFixed(4);
     final trimmed = str.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '');
-    return trimmed;
+    return groupThousandsText(trimmed);
   }
 
   /// Calculates percentage on the current numeric input or expression.
@@ -129,7 +129,7 @@ class ExpressionEvaluator {
   static double? calculatePercentage(String raw) {
     if (raw.trim().isEmpty) return null;
 
-    final trimmedRaw = raw.trim();
+    final trimmedRaw = raw.replaceAll(',', '').trim();
     // Do not calculate on incomplete trailing operators
     if (trimmedRaw.endsWith('+') ||
         trimmedRaw.endsWith('-') ||
@@ -204,6 +204,16 @@ class AppNumericKeypad extends StatelessWidget {
   });
 
   void _onKeyPress(BuildContext context, String key) {
+    _onKeyPressRaw(context, key);
+    // Live thousands grouping: "1234567" shows as "1,234,567".
+    final grouped = groupThousandsText(controller.text);
+    if (grouped != controller.text) {
+      controller.text = grouped;
+      onChanged?.call(grouped);
+    }
+  }
+
+  void _onKeyPressRaw(BuildContext context, String key) {
     AppHaptics.tap(context, HapticStrength.light);
 
     String current = controller.text;

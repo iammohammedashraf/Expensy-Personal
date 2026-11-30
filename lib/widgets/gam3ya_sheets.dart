@@ -101,7 +101,7 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
   Future<void> _save() async {
     final app = context.read<AppProvider>();
     final nav = Navigator.of(context);
-    final amount = double.tryParse(_amountCtrl.text.replaceAll(',', '.'));
+    final amount = parseAmountText(_amountCtrl.text);
     final g = widget.circle;
     if (_isPayout) {
       if (_accountId == null || amount == null || amount <= 0) return;
@@ -190,6 +190,7 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                 controller: _amountCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [ThousandsFormatter()],
                 decoration: InputDecoration(
                   labelText: l10n.gam3ya_amount,
                   suffixText: widget.circle.currency,

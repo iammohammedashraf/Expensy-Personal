@@ -229,7 +229,7 @@ class _AssetSheetState extends State<_AssetSheet> {
   Future<void> _submit() async {
     setState(() => _submitted = true);
     if (_nameCtrl.text.trim().isEmpty) return;
-    final value = double.tryParse(_valueCtrl.text);
+    final value = parseAmountText(_valueCtrl.text);
     if (value == null || value < 0) return;
     final app = context.read<AppProvider>();
 
@@ -315,8 +315,8 @@ class _AssetSheetState extends State<_AssetSheet> {
                         setState(() => _showKeypad = !_showKeypad);
                       },
                     ),
-                    errorText: _submitted && (double.tryParse(_valueCtrl.text) == null || double.parse(_valueCtrl.text) < 0) ? l10n.error_required : null,
-                    helperText: _submitted && (double.tryParse(_valueCtrl.text) == null || double.parse(_valueCtrl.text) < 0) ? null : ' ',
+                    errorText: _submitted && (parseAmountText(_valueCtrl.text) == null || parseAmountText(_valueCtrl.text)! < 0) ? l10n.error_required : null,
+                    helperText: _submitted && (parseAmountText(_valueCtrl.text) == null || parseAmountText(_valueCtrl.text)! < 0) ? null : ' ',
                   ),
                   style: const TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w700),

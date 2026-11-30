@@ -490,9 +490,9 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   /// Keeps total, monthly amount and cycles consistent: whichever two are
   /// known fill the third.
   void _onMoney(String edited) {
-    final monthly = double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0;
+    final monthly = parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0;
     final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
-    final total = double.tryParse(_totalCtrl.text.replaceAll(',', '')) ?? 0;
+    final total = parseAmountText(_totalCtrl.text.replaceAll(',', '')) ?? 0;
     if (edited == 'total') {
       if (total > 0 && monthly > 0) {
         _monthsCtrl.text = '${(total / monthly).round().clamp(1, 999)}';
@@ -537,7 +537,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       _endCtrl.text = DateFormat('yyyy-MM-dd').format(d);
       _monthsCtrl.text = '$n';
       final monthly =
-          double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0;
+          parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0;
       if (monthly > 0) _totalCtrl.text = _fmtNum(monthly * n);
     });
   }
@@ -562,7 +562,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     final app = context.read<AppProvider>();
     final name = _nameCtrl.text.trim();
     final amount =
-        double.tryParse(_amountCtrl.text.replaceAll(',', '').trim()) ?? 0;
+        parseAmountText(_amountCtrl.text.replaceAll(',', '').trim()) ?? 0;
     final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
     final start = DateTime.tryParse(_startCtrl.text.trim());
     final paid = int.tryParse(_paidCtrl.text.trim()) ?? 0;
@@ -583,7 +583,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       notes: _noteCtrl.text.trim(),
       createdAt: widget.existing?.createdAt,
       memberCount: widget.existing?.memberCount ?? 0,
-      adminFee: double.tryParse(_feeCtrl.text.replaceAll(',', '').trim()),
+      adminFee: parseAmountText(_feeCtrl.text.replaceAll(',', '').trim()),
       frequency: _frequency,
       reminderEnabled: _reminder,
       reminderDay: widget.existing?.reminderDay ?? 1,
@@ -638,6 +638,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               controller: _totalCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [ThousandsFormatter()],
               onChanged: (_) => _onMoney('total'),
               decoration: InputDecoration(
                 labelText: l10n.gam3ya_totalAmount,
@@ -654,6 +655,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                     controller: _amountCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: const [ThousandsFormatter()],
                     onChanged: (_) => _onMoney('monthly'),
                     decoration: InputDecoration(
                       labelText: l10n.gam3ya_monthly,
@@ -790,6 +792,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               controller: _feeCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [ThousandsFormatter()],
               decoration: InputDecoration(
                 labelText: l10n.gam3ya_adminFee,
                 suffixText: currency,

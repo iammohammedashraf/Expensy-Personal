@@ -484,16 +484,17 @@ class _LoanSheetState extends State<LoanSheet> {
                   prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [ThousandsFormatter()],
                 textInputAction: TextInputAction.next,
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
                     return l10n.error_required;
                   }
-                  final num = double.tryParse(val);
+                  final num = parseAmountText(val);
                   if (num == null || num <= 0) return l10n.common_invalid;
                   return null;
                 },
-                onChanged: (val) => setState(() => _principal = double.tryParse(val) ?? 0.0),
+                onChanged: (val) => setState(() => _principal = parseAmountText(val) ?? 0.0),
               ),
               const SizedBox(height: 16),
 
@@ -603,16 +604,17 @@ class _LoanSheetState extends State<LoanSheet> {
                     prefixIcon: const Icon(Icons.percent_outlined),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [ThousandsFormatter()],
                   textInputAction: TextInputAction.next,
                   validator: (val) {
                     if (val != null && val.trim().isNotEmpty) {
-                      final num = double.tryParse(val);
+                      final num = parseAmountText(val);
                       if (num == null || num < 0) return l10n.common_invalid;
                     }
                     return null;
                   },
                   onChanged: (val) {
-                    setState(() => _interestRate = double.tryParse(val));
+                    setState(() => _interestRate = parseAmountText(val));
                   },
                 ),
                 const SizedBox(height: 12),
@@ -652,16 +654,17 @@ class _LoanSheetState extends State<LoanSheet> {
                   ),
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [ThousandsFormatter()],
                   textInputAction: TextInputAction.next,
                   validator: (val) {
                     if (val != null && val.trim().isNotEmpty) {
-                      final num = double.tryParse(val);
+                      final num = parseAmountText(val);
                       if (num == null || num < 0) return l10n.common_invalid;
                     }
                     return null;
                   },
                   onChanged: (val) {
-                    setState(() => _interestFixed = double.tryParse(val));
+                    setState(() => _interestFixed = parseAmountText(val));
                   },
                 ),
               ],

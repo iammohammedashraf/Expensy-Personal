@@ -30,7 +30,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
   }
 
   double get _whatIfAmount {
-    final v = double.tryParse(_whatIfController.text.trim().replaceAll(',', ''));
+    final v = parseAmountText(_whatIfController.text.trim().replaceAll(',', ''));
     return (v == null || v < 0) ? 0 : v;
   }
 
@@ -332,6 +332,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                   controller: _whatIfController,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [ThousandsFormatter()],
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(fontSize: 14),
                   decoration: InputDecoration(
@@ -868,6 +869,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               controller: controller,
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [ThousandsFormatter()],
               decoration: InputDecoration(
                 labelText: l10n.outlook_reserve,
                 suffixText: app.settings.currency,
@@ -879,7 +881,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () {
-                  final v = double.tryParse(controller.text.trim()) ?? 0;
+                  final v = parseAmountText(controller.text.trim()) ?? 0;
                   app.updateSetting('minCashReserve', v < 0 ? 0 : v);
                   AppHaptics.tap(ctx, HapticStrength.light);
                   Navigator.pop(ctx);

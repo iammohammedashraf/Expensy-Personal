@@ -4,6 +4,7 @@
 // selection the change actually applies to (transfers, fee rows and split
 // transactions can be ineligible for some fields).
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -80,7 +81,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
       case _BulkField.category:
         return _category != null;
       case _BulkField.amount:
-        return (double.tryParse(_amountCtrl.text) ?? 0) > 0;
+        return (parseAmountText(_amountCtrl.text) ?? 0) > 0;
       case _BulkField.account:
         return _account != null;
       case _BulkField.title:
@@ -95,7 +96,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
       widget.ids,
       categoryId: _field == _BulkField.category ? _category!.id : null,
       amount: _field == _BulkField.amount
-          ? double.tryParse(_amountCtrl.text)
+          ? parseAmountText(_amountCtrl.text)
           : null,
       accountId: _field == _BulkField.account ? _account!.id : null,
       title: _field == _BulkField.title ? _titleCtrl.text.trim() : null,
@@ -194,6 +195,7 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
             controller: _amountCtrl,
             keyboardType:
                 const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [ThousandsFormatter()],
             decoration: InputDecoration(
               isDense: true,
               hintText: l10n.bulkEdit_amount,

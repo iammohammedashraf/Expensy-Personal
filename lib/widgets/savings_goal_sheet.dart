@@ -100,7 +100,7 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
   Future<void> _save() async {
     setState(() => _submitted = true);
     final name = _nameCtrl.text.trim();
-    final amount = double.tryParse(_amountCtrl.text.replaceAll(',', '')) ?? 0.0;
+    final amount = parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0.0;
     if (name.isEmpty || amount <= 0) return;
 
     final app = context.read<AppProvider>();
@@ -117,11 +117,10 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
       targetDate: _dateCtrl.text.trim().isEmpty
           ? null
           : DateTime.tryParse(_dateCtrl.text.trim()),
-      monthlyTarget: (double.tryParse(
-                  _monthlyCtrl.text.replaceAll(',', '').trim()) ??
+      monthlyTarget: (parseAmountText(_monthlyCtrl.text.replaceAll(',', '').trim()) ??
               0) >
           0
-          ? double.parse(_monthlyCtrl.text.replaceAll(',', '').trim())
+          ? parseAmountText(_monthlyCtrl.text)!
           : null,
       colorValue: _colorValue!,
       isCompleted: widget.existing?.isCompleted ?? false,
@@ -233,8 +232,7 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
                         )
                       : null,
                   errorText: _submitted &&
-                          (double.tryParse(
-                                      _amountCtrl.text.replaceAll(',', '')) ??
+                          (parseAmountText(_amountCtrl.text.replaceAll(',', '')) ??
                                   0.0) <=
                               0
                       ? l10n.error_required
@@ -293,6 +291,7 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
                 controller: _monthlyCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [ThousandsFormatter()],
                 decoration: InputDecoration(
                   labelText: l10n.savings_monthlyTargetOptional,
                   helperText: l10n.savings_monthlyTargetHint,

@@ -124,12 +124,13 @@ class _CertificateSheetState extends State<CertificateSheet> {
                           _amount > 0 ? _amount.toStringAsFixed(2) : '',
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: const [ThousandsFormatter()],
                       decoration: InputDecoration(
                         labelText: l10n.certificates_amount,
                         prefixText: '${currencyInfo(_currency).symbol} ',
                       ),
                       validator: (val) {
-                        final parsed = double.tryParse(val ?? '');
+                        final parsed = parseAmountText(val ?? '');
                         if (parsed == null || parsed <= 0) {
                           return l10n.error_required;
                         }
@@ -137,10 +138,10 @@ class _CertificateSheetState extends State<CertificateSheet> {
                       },
                       onChanged: (val) {
                         setState(() {
-                          _amount = double.tryParse(val) ?? 0.0;
+                          _amount = parseAmountText(val) ?? 0.0;
                         });
                       },
-                      onSaved: (val) => _amount = double.parse(val!),
+                      onSaved: (val) => _amount = parseAmountText(val)!,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -187,12 +188,13 @@ class _CertificateSheetState extends State<CertificateSheet> {
                       initialValue: _interestRate.toString(),
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: const [ThousandsFormatter()],
                       decoration: InputDecoration(
                         labelText: l10n.certificates_interestRate,
                         suffixText: '%',
                       ),
                       validator: (val) {
-                        final parsed = double.tryParse(val ?? '');
+                        final parsed = parseAmountText(val ?? '');
                         if (parsed == null || parsed < 0) {
                           return l10n.error_required;
                         }
@@ -200,10 +202,10 @@ class _CertificateSheetState extends State<CertificateSheet> {
                       },
                       onChanged: (val) {
                         setState(() {
-                          _interestRate = double.tryParse(val) ?? 0.0;
+                          _interestRate = parseAmountText(val) ?? 0.0;
                         });
                       },
-                      onSaved: (val) => _interestRate = double.parse(val!),
+                      onSaved: (val) => _interestRate = parseAmountText(val)!,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -213,13 +215,14 @@ class _CertificateSheetState extends State<CertificateSheet> {
                           _customPayoutAmount?.toStringAsFixed(2) ?? '',
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: const [ThousandsFormatter()],
                       decoration: InputDecoration(
                         labelText: l10n.certificates_payoutOverride,
                         prefixText: '${currencyInfo(_currency).symbol} ',
                       ),
                       onChanged: (val) {
                         setState(() {
-                          _customPayoutAmount = double.tryParse(val);
+                          _customPayoutAmount = parseAmountText(val);
                         });
                       },
                     ),

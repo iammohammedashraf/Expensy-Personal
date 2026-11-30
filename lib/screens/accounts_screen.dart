@@ -838,7 +838,7 @@ class _AccountSheetState extends State<_AccountSheet> {
 
   /// Live-preview the gold value in the selected currency.
   double? _previewGoldValue(AppProvider app) {
-    final grams = double.tryParse(_gramsCtrl.text);
+    final grams = parseAmountText(_gramsCtrl.text);
     if (grams == null || grams <= 0) return null;
     return app.computeGoldValue(
       grams: grams,
@@ -855,7 +855,7 @@ class _AccountSheetState extends State<_AccountSheet> {
     final app = context.read<AppProvider>();
 
     if (isGold) {
-      final grams = double.tryParse(_gramsCtrl.text);
+      final grams = parseAmountText(_gramsCtrl.text);
       if (grams == null || grams <= 0) return;
 
       // Guard: gold price must be available before saving.
@@ -896,7 +896,7 @@ class _AccountSheetState extends State<_AccountSheet> {
         ));
       }
     } else {
-      final rawAmount = double.tryParse(_balCtrl.text);
+      final rawAmount = parseAmountText(_balCtrl.text);
       // Paylater balance is entered as the amount currently owed and stored
       // negative, mirroring credit cards, so limit/utilization math works.
       final balance = _type == 'paylater'
@@ -953,9 +953,9 @@ class _AccountSheetState extends State<_AccountSheet> {
           ? _phoneCtrl.text.trim()
           : null;
       final savingsTarget =
-          _type == 'savings' ? double.tryParse(_targetCtrl.text) : null;
+          _type == 'savings' ? parseAmountText(_targetCtrl.text) : null;
       final savingsYield =
-          _type == 'savings' ? double.tryParse(_yieldCtrl.text) : null;
+          _type == 'savings' ? parseAmountText(_yieldCtrl.text) : null;
       final lockUntil = _type == 'savings' ? _lockUntil : null;
 
       if (isEdit) {
@@ -971,7 +971,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           clearGold: true,
           clearCredit: _type != 'paylater',
           creditLimit:
-              _type == 'paylater' ? double.tryParse(_limitCtrl.text) : null,
+              _type == 'paylater' ? parseAmountText(_limitCtrl.text) : null,
           statementDay: stmtDay,
           dueDay: dueDay,
           walletPhone: walletPhone,
@@ -992,7 +992,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           colorValue: _color,
           excludeFromTotal: _excludeFromTotal,
           creditLimit:
-              _type == 'paylater' ? double.tryParse(_limitCtrl.text) : null,
+              _type == 'paylater' ? parseAmountText(_limitCtrl.text) : null,
           statementDay: stmtDay,
           dueDay: dueDay,
           walletPhone: walletPhone,
@@ -1022,7 +1022,7 @@ class _AccountSheetState extends State<_AccountSheet> {
             cardNumberLast4: cardNumber.isEmpty ? null : cardNumber,
             cardExpiry: cardExpiry.isEmpty ? null : cardExpiry,
             creditLimit: _linkedCardType == 'credit'
-                ? double.tryParse(_limitCtrl.text)
+                ? parseAmountText(_limitCtrl.text)
                 : null,
             statementDay: cardStmtDay,
             dueDay: cardDueDay,
@@ -1217,12 +1217,13 @@ class _AccountSheetState extends State<_AccountSheet> {
             onSubmitted: (_) => _submit(),
             controller: _gramsCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [ThousandsFormatter()],
             decoration: InputDecoration(
               labelText: l10n.accounts_weightInGrams,
               prefixIcon: const Icon(Icons.scale_outlined),
               suffixText: 'g',
               errorText:
-                  _submitted && (double.tryParse(_gramsCtrl.text) ?? 0) <= 0
+                  _submitted && (parseAmountText(_gramsCtrl.text) ?? 0) <= 0
                       ? l10n.error_required
                       : null,
             ),
@@ -1239,7 +1240,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                     preview: preview,
                     currency: _currency,
                     karat: _goldKarat,
-                    grams: double.tryParse(_gramsCtrl.text),
+                    grams: parseAmountText(_gramsCtrl.text),
                     app: app,
                   )
                 : _GoldRatesUnavailableBanner(
@@ -1255,6 +1256,7 @@ class _AccountSheetState extends State<_AccountSheet> {
             onSubmitted: (_) => _submit(),
             controller: _balCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [ThousandsFormatter()],
             decoration: InputDecoration(
                 labelText: _type == 'paylater'
                     ? l10n.accounts_currentlyOwedOptional
@@ -1327,6 +1329,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                 controller: _limitCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [ThousandsFormatter()],
                 decoration: InputDecoration(
                   labelText: l10n.accounts_creditLimitOptional,
                   prefixText: '${currencyInfo(_currency).symbol} ',
@@ -1381,6 +1384,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           TextField(
             controller: _targetCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [ThousandsFormatter()],
             decoration: InputDecoration(
               labelText: l10n.accounts_savingsTargetOptional,
               prefixText: '${currencyInfo(_currency).symbol} ',
@@ -1390,6 +1394,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           TextField(
             controller: _yieldCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [ThousandsFormatter()],
             decoration: InputDecoration(
               labelText: l10n.accounts_savingsYieldOptional,
               suffixText: '%',
@@ -1430,6 +1435,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           TextField(
             controller: _limitCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [ThousandsFormatter()],
             decoration: InputDecoration(
               labelText: l10n.accounts_creditLimitOptional,
               prefixText: '${currencyInfo(_currency).symbol} ',
@@ -1667,7 +1673,7 @@ class _CardSheetState extends State<_CardSheet> {
       return;
     }
 
-    final rawAmount = double.tryParse(_balCtrl.text);
+    final rawAmount = parseAmountText(_balCtrl.text);
     final double balance;
     if (isDebit) {
       balance = isEdit ? widget.existing!.balance : 0.0;
@@ -1689,7 +1695,7 @@ class _CardSheetState extends State<_CardSheet> {
     final cardExpiry = _cardExpiryCtrl.text.trim();
     final linkedAccountId = isPrepaid ? null : _linkedAccountId;
     if (isCreditLike) {
-      creditLimit = double.tryParse(_creditLimitCtrl.text);
+      creditLimit = parseAmountText(_creditLimitCtrl.text);
       final dueTxt = _dueDayCtrl.text.trim();
       if (dueTxt.isNotEmpty) {
         dueDay = int.tryParse(dueTxt);
@@ -1707,7 +1713,7 @@ class _CardSheetState extends State<_CardSheet> {
         }
       }
       if (isCredit) {
-        minPaymentAmount = double.tryParse(_minPaymentAmountCtrl.text);
+        minPaymentAmount = parseAmountText(_minPaymentAmountCtrl.text);
       }
     }
 
@@ -1917,6 +1923,7 @@ class _CardSheetState extends State<_CardSheet> {
             textInputAction: TextInputAction.next,
             controller: _balCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [ThousandsFormatter()],
             decoration: InputDecoration(
                 labelText: isCredit
                     ? (isEdit
@@ -1990,6 +1997,7 @@ class _CardSheetState extends State<_CardSheet> {
                   controller: _creditLimitCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [ThousandsFormatter()],
                   decoration: InputDecoration(
                     labelText: l10n.accounts_creditLimitOptional,
                     prefixText: '${currencyInfo(_currency).symbol} ',
@@ -2003,6 +2011,7 @@ class _CardSheetState extends State<_CardSheet> {
                   controller: _minPaymentAmountCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [ThousandsFormatter()],
                   decoration: InputDecoration(
                     labelText: l10n.accounts_minPaymentOptional,
                     prefixText: '${currencyInfo(_currency).symbol} ',

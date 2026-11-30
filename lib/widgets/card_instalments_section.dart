@@ -190,7 +190,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   }
 
   double get _total =>
-      double.tryParse(_totalCtrl.text.replaceAll(',', '').trim()) ?? 0;
+      parseAmountText(_totalCtrl.text.replaceAll(',', '').trim()) ?? 0;
   int get _months => int.tryParse(_monthsCtrl.text.trim()) ?? 0;
   int get _every {
     final v = int.tryParse(_everyCtrl.text.trim()) ?? 1;
@@ -198,9 +198,9 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   }
 
   double get _interestPct =>
-      double.tryParse(_interestCtrl.text.replaceAll(',', '').trim()) ?? 0;
+      parseAmountText(_interestCtrl.text.replaceAll(',', '').trim()) ?? 0;
   double get _down =>
-      double.tryParse(_downCtrl.text.replaceAll(',', '').trim()) ?? 0;
+      parseAmountText(_downCtrl.text.replaceAll(',', '').trim()) ?? 0;
 
   /// Amount actually financed after the down payment, plus interest/fees.
   double get _financed {
@@ -343,6 +343,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                     controller: _totalCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: const [ThousandsFormatter()],
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: l10n.card_instalmentTotal,
@@ -385,6 +386,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                     controller: _interestCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: const [ThousandsFormatter()],
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: l10n.card_instalmentInterestPct,
@@ -410,6 +412,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
               controller: _downCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [ThousandsFormatter()],
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.card_instalmentDownPayment,

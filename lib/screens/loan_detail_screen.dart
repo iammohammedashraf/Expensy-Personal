@@ -655,15 +655,16 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                   isDense: true,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [ThousandsFormatter()],
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
                     return l10n.error_required;
                   }
-                  final num = double.tryParse(val);
+                  final num = parseAmountText(val);
                   if (num == null || num <= 0) return l10n.common_invalid;
                   return null;
                 },
-                onChanged: (val) => setState(() => _amount = double.tryParse(val) ?? 0.0),
+                onChanged: (val) => setState(() => _amount = parseAmountText(val) ?? 0.0),
               ),
               const SizedBox(height: 16),
 

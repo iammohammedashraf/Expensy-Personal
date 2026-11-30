@@ -37,7 +37,7 @@ class _SplitDraft {
 
   double get amount {
     final eval = ExpressionEvaluator.evaluate(amountCtrl.text);
-    return eval ?? double.tryParse(amountCtrl.text) ?? 0.0;
+    return eval ?? parseAmountText(amountCtrl.text) ?? 0.0;
   }
 
   void dispose() {
@@ -59,7 +59,7 @@ class _AccSplitDraft {
 
   double get amount {
     final eval = ExpressionEvaluator.evaluate(amountCtrl.text);
-    return eval ?? double.tryParse(amountCtrl.text) ?? 0.0;
+    return eval ?? parseAmountText(amountCtrl.text) ?? 0.0;
   }
 
   void dispose() {
@@ -303,7 +303,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       if (_isSplit) {
         if (_splits.isEmpty) {
           final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-          final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+          final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
           final half = total > 0 ? (total / 2) : 0.0;
           final cat1 = _categoryId ?? (cats.isNotEmpty ? cats.first.id : '');
           final cat2 = cats.length > 1
@@ -336,7 +336,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   void _addSplit(List<AppCategory> cats) {
     AppHaptics.tap(context, HapticStrength.light);
     final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
     final allocated = _splits.fold(0.0, (s, item) => s + item.amount);
     final remaining = total - allocated;
 
@@ -372,7 +372,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   void _fillRemaining() {
     AppHaptics.tap(context, HapticStrength.light);
     final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
     final allocated = _splits.fold(0.0, (s, item) => s + item.amount);
     final remaining = total - allocated;
     if (remaining <= 0) return;
@@ -395,7 +395,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       if (_isAccSplit) {
         if (_accSplits.isEmpty) {
           final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-          final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+          final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
           final half = total > 0 ? (total / 2) : 0.0;
           final accs = app.spendableAccounts;
           final first = _accountId ?? (accs.isNotEmpty ? accs.first.id : '');
@@ -433,7 +433,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     AppHaptics.tap(context, HapticStrength.light);
     final app = context.read<AppProvider>();
     final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
     final allocated = _accSplits.fold(0.0, (s, item) => s + item.amount);
     final remaining = total - allocated;
 
@@ -584,7 +584,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   Future<void> _submit() async {
     setState(() => _submitted = true);
     final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final amount = evalAmount ?? double.tryParse(_amtCtrl.text);
+    final amount = evalAmount ?? parseAmountText(_amtCtrl.text);
     final l10n = AppLocalizations.of(context)!;
     if (amount == null || amount <= 0) {
       showAppSnackbar(context, l10n.error_required);
@@ -617,7 +617,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       }
 
       final feeEval = ExpressionEvaluator.evaluate(_feeCtrl.text);
-      final feeAmount = feeEval ?? double.tryParse(_feeCtrl.text) ?? 0;
+      final feeAmount = feeEval ?? parseAmountText(_feeCtrl.text) ?? 0;
       final feeAccountId = _feeSource == 'to'
           ? _toId
           : _feeSource == 'other'
@@ -782,7 +782,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
 
     final txFeeEval = ExpressionEvaluator.evaluate(_feeCtrl.text);
-    final txFeeAmount = txFeeEval ?? double.tryParse(_feeCtrl.text) ?? 0;
+    final txFeeAmount = txFeeEval ?? parseAmountText(_feeCtrl.text) ?? 0;
     final txFeeAccountId =
         _txFeeTarget == 'other' ? (_txFeeOtherId ?? _accountId) : _accountId;
 
@@ -863,7 +863,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         _currency != accCurrency &&
         app.exchangeRates.isNotEmpty;
     final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final inputAmount = evalAmount ?? double.tryParse(_amtCtrl.text);
+    final inputAmount = evalAmount ?? parseAmountText(_amtCtrl.text);
     final convertedPreview = showConversion && inputAmount != null
         ? app.convertBetween(inputAmount, _currency, accCurrency)
         : null;
@@ -960,7 +960,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         borderSide: BorderSide(color: cs.primary, width: 2),
                       ),
                       errorText: _submitted &&
-                              ((evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0) <= 0)
+                              ((evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0) <= 0)
                           ? l10n.error_required
                           : null,
                       helperText: (_amtCtrl.text.contains('+') ||
@@ -1741,7 +1741,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             hintText: '0',
             errorText: _submitted &&
                     ((evalAmount ??
-                                double.tryParse(_amtCtrl.text) ??
+                                parseAmountText(_amtCtrl.text) ??
                                 0) <=
                             0)
                 ? l10n.error_required
@@ -1849,7 +1849,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   Widget _buildAccountSplitEditor(AppProvider app, String sym) {
     final l10n = AppLocalizations.of(context)!;
     final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
     final allocated = _accSplits.fold(0.0, (sum, sp) => sum + sp.amount);
     final remaining = total - allocated;
     final isBalanced = remaining.abs() < 0.005;
@@ -1978,7 +1978,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
     final allocated = _splits.fold(0.0, (sum, s) => sum + s.amount);
     final remaining = total - allocated;
     final isBalanced = remaining.abs() < 0.005;

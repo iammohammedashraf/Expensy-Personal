@@ -957,7 +957,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
   Future<void> _submit() async {
     setState(() => _submitted = true);
     if (_nameCtrl.text.trim().isEmpty) return;
-    final amount = double.tryParse(_amtCtrl.text);
+    final amount = parseAmountText(_amtCtrl.text);
     if (amount == null || amount <= 0) return;
     if (_accountId == null) return;
 
@@ -978,7 +978,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
       final toAcc = app.accountById(toAccId!);
       final isCross =
           fromAcc != null && toAcc != null && fromAcc.currency != toAcc.currency;
-      final parsedTo = double.tryParse(_toAmtCtrl.text.trim());
+      final parsedTo = parseAmountText(_toAmtCtrl.text.trim());
       if (isCross && parsedTo != null && parsedTo > 0) {
         toAmt = parsedTo;
       }
@@ -1041,7 +1041,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
         currencyInfo(selectedAcc?.currency ?? app.settings.currency).symbol;
     final cats = app.userCategories.where((c) => c.type == _payType).toList();
     final est = _estimate;
-    final amt = double.tryParse(_amtCtrl.text) ?? 0;
+    final amt = parseAmountText(_amtCtrl.text) ?? 0;
 
 
     // Render SheetShell layout container.
@@ -1138,11 +1138,12 @@ class _RecurringSheetState extends State<_RecurringSheet> {
               textInputAction: TextInputAction.next,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [ThousandsFormatter()],
               decoration: InputDecoration(
                 labelText: l10n.recurring_amountPerPayment,
                 prefixText: '$sym ',
                 errorText:
-                    _submitted && (double.tryParse(_amtCtrl.text) ?? 0) <= 0
+                    _submitted && (parseAmountText(_amtCtrl.text) ?? 0) <= 0
                         ? l10n.error_required
                         : null,
               ),
@@ -1344,6 +1345,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
                     controller: _toAmtCtrl,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: const [ThousandsFormatter()],
                     decoration: InputDecoration(
                       labelText: l10n.presets_targetAmountOptional(toAcc.currency),
                       prefixIcon: const Icon(Icons.currency_exchange),

@@ -137,7 +137,7 @@ class _PresetSheetState extends State<PresetSheet> {
     setState(() => _submitted = true);
     final l10n = AppLocalizations.of(context)!;
     final title = _titleCtrl.text.trim();
-    final amount = double.tryParse(_amountCtrl.text);
+    final amount = parseAmountText(_amountCtrl.text);
 
     if (title.isEmpty || amount == null || amount <= 0) return;
     if (_accountId == null) return;
@@ -161,7 +161,7 @@ class _PresetSheetState extends State<PresetSheet> {
       final toAcc = app.accountById(toAccId!);
       final isCrossCurrency =
           acc != null && toAcc != null && acc.currency != toAcc.currency;
-      final parsedTo = double.tryParse(_toAmtCtrl.text.trim());
+      final parsedTo = parseAmountText(_toAmtCtrl.text.trim());
       if (isCrossCurrency && parsedTo != null && parsedTo > 0) {
         toAmt = parsedTo;
       }
@@ -306,7 +306,7 @@ class _PresetSheetState extends State<PresetSheet> {
                       )
                     : null,
                 errorText: _submitted &&
-                        (double.tryParse(_amountCtrl.text) ?? 0) <= 0
+                        (parseAmountText(_amountCtrl.text) ?? 0) <= 0
                     ? l10n.error_required
                     : null,
               ),

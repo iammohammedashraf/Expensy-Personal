@@ -95,7 +95,7 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
             ? statement.minPaymentAmount
             : statement.totalOutstandingDebt;
       case _PaymentType.custom:
-        return double.tryParse(_customAmountCtrl.text.trim()) ?? 0.0;
+        return parseAmountText(_customAmountCtrl.text.trim()) ?? 0.0;
     }
   }
 
