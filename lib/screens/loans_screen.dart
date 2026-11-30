@@ -130,7 +130,7 @@ class _LoansScreenState extends State<LoansScreen> {
       ),
       floatingActionButton: FintechFab(
         tooltip: l10n.loans_addLoan,
-        color: const Color(0xFF4A148C),
+        color: Theme.of(context).colorScheme.primary,
         onPressed: () => _openSheet(context),
       ),
     );

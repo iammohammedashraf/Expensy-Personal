@@ -32,7 +32,10 @@ const List<int> kLendedPersonColors = [
 
 class LendedScreen extends StatelessWidget {
   final bool embedded;
-  const LendedScreen({super.key, this.embedded = false});
+
+  /// 0 = everyone, 1 = only people who owe me, 2 = only people I owe.
+  final int filter;
+  const LendedScreen({super.key, this.embedded = false, this.filter = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +57,13 @@ class LendedScreen extends StatelessWidget {
 
     // Sort: people with an overdue balance first, then by |balance| desc,
     // then alphabetically for settled/zero-balance people.
-    final people = [...app.lendedPeople];
+    final people = [
+      for (final p in app.lendedPeople)
+        if (filter == 0 ||
+            (filter == 1 && app.personBalance(p.id) > 0) ||
+            (filter == 2 && app.personBalance(p.id) < 0))
+          p
+    ];
     people.sort((a, b) {
       final overdueA = app.personHasOverdue(a.id);
       final overdueB = app.personHasOverdue(b.id);
@@ -112,7 +121,7 @@ class LendedScreen extends StatelessWidget {
       floatingActionButton: FintechFab(
         tooltip: l10n.lended_addPerson,
         icon: Icons.person_add_alt_1_rounded,
-        color: const Color(0xFFE65140),
+        color: Theme.of(context).colorScheme.primary,
         onPressed: () => _openPersonSheet(context),
       ),
     );

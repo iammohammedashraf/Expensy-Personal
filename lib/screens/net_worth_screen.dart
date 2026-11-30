@@ -16,9 +16,8 @@ import '../widgets/fintech_components.dart';
 import 'accounts_screen.dart';
 import 'assets_screen.dart';
 import 'certificates_screen.dart';
-import 'loans_screen.dart';
+import 'debts_loans_screen.dart';
 import 'gam3ya_screen.dart';
-import 'lended_screen.dart';
 
 // ── class NetWorthScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for NetWorthScreen.
@@ -499,19 +498,11 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                     ),
                   ),
                   _QuickNavButton(
-                    icon: Icons.account_balance_outlined,
-                    label: l10n.backup_loans,
-                    onTap: () => Navigator.push(
-                      context,
-                      ExpensyRoute(builder: (_) => const LoansScreen()),
-                    ),
-                  ),
-                  _QuickNavButton(
                     icon: Icons.handshake_outlined,
-                    label: l10n.netWorth_lentDebts,
+                    label: l10n.home_debtsLoans,
                     onTap: () => Navigator.push(
                       context,
-                      ExpensyRoute(builder: (_) => const LendedScreen()),
+                      ExpensyRoute(builder: (_) => const DebtsLoansScreen()),
                     ),
                   ),
                 ],
@@ -591,7 +582,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                       : 0,
                   onTap: () => Navigator.push(
                     context,
-                    ExpensyRoute(builder: (_) => const LendedScreen()),
+                    ExpensyRoute(builder: (_) => const DebtsLoansScreen()),
                   ),
                 ),
             ],
@@ -631,7 +622,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                             : 0,
                         onTap: () => Navigator.push(
                           context,
-                          ExpensyRoute(builder: (_) => const LoansScreen()),
+                          ExpensyRoute(builder: (_) => const DebtsLoansScreen(initialTab: 3)),
                         ),
                       ),
                     if (app.totalBorrowedMoneyValue > 0)
@@ -645,7 +636,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                             : 0,
                         onTap: () => Navigator.push(
                           context,
-                          ExpensyRoute(builder: (_) => const LendedScreen()),
+                          ExpensyRoute(builder: (_) => const DebtsLoansScreen()),
                         ),
                       ),
                   ],

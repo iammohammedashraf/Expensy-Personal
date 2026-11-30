@@ -165,13 +165,16 @@ void main() {
     expect(result, DateTime(2026, 11, 30, 10, 0));
   });
 
-  testWidgets('Debts & Loans has a Borrowed / Lent toggle', (tester) async {
+  testWidgets('Debts & Loans is one hub with All / Owed to me / I owe / Loans tabs',
+      (tester) async {
     await tester.pumpWidget(harness(const DebtsLoansScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Borrowed'), findsOneWidget);
-    expect(find.text('Lent'), findsOneWidget);
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Owed to me'), findsOneWidget);
+    expect(find.text('I owe'), findsOneWidget);
+    expect(find.text('Loans & instalments'), findsOneWidget);
     expect(find.text('Debts & Loans'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('debtsLent')));
+    await tester.tap(find.byKey(const Key('debtsTab3')));
     await tester.pumpAndSettle();
     expect(find.text('Lent Money'), findsNothing);
   });

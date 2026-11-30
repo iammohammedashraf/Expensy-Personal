@@ -5,10 +5,9 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import 'lended_screen.dart';
 import 'loans_screen.dart';
-import 'recurring_screen.dart' show FilterCard;
 
 class DebtsLoansScreen extends StatefulWidget {
-  /// 0 = Borrowed (loans you owe), 1 = Lent (money owed to you).
+  /// 0 = All, 1 = Owed to me, 2 = I owe, 3 = Loans & instalments.
   final int initialTab;
   const DebtsLoansScreen({super.key, this.initialTab = 0});
 
@@ -29,40 +28,39 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-            child: Row(
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
               children: [
-                Expanded(
-                  child: FilterCard(
-                    key: const Key('debtsBorrowed'),
-                    label: l10n.debts_borrowed,
-                    icon: Icons.north_east_rounded,
-                    selected: _tab == 0,
-                    onTap: () => setState(() => _tab = 0),
-                    color: const Color(0xFF4A148C),
+                for (final e in const [
+                  (0, 'All'),
+                  (1, 'Owed to me'),
+                  (2, 'I owe'),
+                  (3, 'Loans & instalments'),
+                ])
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      key: Key('debtsTab${e.$1}'),
+                      label: Text(e.$2),
+                      selected: _tab == e.$1,
+                      onSelected: (_) => setState(() => _tab = e.$1),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: FilterCard(
-                    key: const Key('debtsLent'),
-                    label: l10n.debts_lent,
-                    icon: Icons.south_west_rounded,
-                    selected: _tab == 1,
-                    onTap: () => setState(() => _tab = 1),
-                    color: const Color(0xFFE65140),
-                  ),
-                ),
               ],
             ),
           ),
           Expanded(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
-              child: _tab == 0
-                  ? const LoansScreen(key: ValueKey('b'), embedded: true)
-                  : const LendedScreen(key: ValueKey('l'), embedded: true),
+              child: _tab == 3
+                  ? const LoansScreen(key: ValueKey('loans'), embedded: true)
+                  : LendedScreen(
+                      key: ValueKey('people$_tab'),
+                      embedded: true,
+                      filter: _tab),
             ),
           ),
         ],
