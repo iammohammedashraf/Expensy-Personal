@@ -48,7 +48,7 @@ void main() {
         accountId: 'acc-1', date: DateTime(2026, 10, 1, 15, 30), amount: 4500, notes: 'x');
     expect(bal(), 5500);
     final tx = provider.transactions.single;
-    expect(tx.categoryId, 'sys_gam3ya_contribution');
+    expect(tx.categoryId, 'cw_fin_gam3ya');
     expect(tx.date.hour, 15);
     expect(FinancialAggregations.isExcludedFromTotals(tx), isTrue);
   });
@@ -81,6 +81,21 @@ void main() {
     expect(provider.transactions.length, 1);
   });
 
+  test('legacy categories merge into the Cashew tree without orphaning data', () async {
+    await db.customStatement("DELETE FROM categories WHERE id LIKE 'cw_%'");
+    await db.customStatement(
+        "INSERT OR IGNORE INTO categories (id,name,type,color_value) VALUES ('food_exp','Food & Dining','expense',1)");
+    await provider.addTransaction(AppTransaction(
+        id: 't1', type: 'expense', amount: 10, description: 'x',
+        accountId: 'acc-1', categoryId: 'food_exp', date: DateTime(2026, 11, 1)));
+    await db.ensureSystemCategories();
+    await provider.load();
+    expect(provider.transactions.firstWhere((t) => t.id == 't1').categoryId, 'cw_food');
+    expect(provider.categories.any((c) => c.id == 'food_exp'), isFalse);
+    expect(provider.categories.where((c) => c.id.startsWith('cw_')).length, 54);
+    expect(provider.categoryById('cw_food_fastfood')!.parentId, 'cw_food');
+  });
+
   firstPaymentTests();
   test('Fawry+ groups under Fawry', () {
     final a = [
@@ -95,7 +110,8 @@ void main() {
 
   test('auto category: source first, then keywords, never sticky', () {
     expect(provider.autoCategoryFor(source: 'gam3ya_payout'), 'sys_gam3ya_payout');
-    expect(provider.autoCategoryFor(source: 'loan_instalment'), 'sys_loan_instalment');
+    expect(provider.autoCategoryFor(source: 'loan_instalment'), 'cw_fin_loans');
+    expect(provider.autoCategoryFor(source: 'gam3ya_contribution'), 'cw_fin_gam3ya');
   });
 }
 

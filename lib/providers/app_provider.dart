@@ -2437,7 +2437,10 @@ class AppProvider extends ChangeNotifier {
           accountId: r.accountId,
           categoryId: categories.any((c) => c.id == r.categoryId)
               ? r.categoryId
-              : autoCategoryFor(title: r.name, type: r.paymentType),
+              : autoCategoryFor(
+                  source: r.recurringType == 'installment' ? 'instalment' : null,
+                  title: r.name,
+                  type: r.paymentType),
           date: txDate,
         );
         await addTransaction(t);
@@ -2589,7 +2592,10 @@ class AppProvider extends ChangeNotifier {
           accountId: r.accountId,
           categoryId: categories.any((c) => c.id == r.categoryId)
               ? r.categoryId
-              : autoCategoryFor(title: r.name, type: r.paymentType),
+              : autoCategoryFor(
+                  source: r.recurringType == 'installment' ? 'instalment' : null,
+                  title: r.name,
+                  type: r.paymentType),
           date: date,
         ));
       }
@@ -3529,19 +3535,35 @@ class AppProvider extends ChangeNotifier {
       .length;
 
   /// Category for a gam3ya contribution: by source, never the last used one.
-  static const _keywordRules = <String, List<String>>{
-    'electric|water|gas bill|internet|wifi|phone|mobile|vodafone|orange|etisalat|we ': ['bill', 'utilit'],
-    'rent|landlord': ['rent', 'hous', 'home'],
-    'netflix|spotify|youtube|shahid|subscription|icloud|google one': ['subscri', 'entertain'],
-    'insurance': ['insur'],
-    'school|tuition|course|university': ['educ'],
-    'gym|club': ['health', 'fitness', 'sport'],
-    'uber|careem|fuel|petrol|metro': ['transport', 'car'],
+  // Title keywords -> his Cashew categories (checked after the source).
+  static const _keywordRules = <String, String>{
+    r'electric|water bill|gas bill|utilit': 'cw_bills_utilities',
+    r'internet|wifi|landline|telecom|vodafone|orange|etisalat|\bwe\b': 'cw_bills_telecom',
+    r'recharge|top.?up|mobile': 'cw_bills_mobile',
+    r'netflix|spotify|youtube|shahid|subscription|icloud|google one|anghami': 'cw_bills_subs',
+    r'grocer|supermarket|carrefour|spinneys|hyper': 'cw_food_grocery',
+    r'cafe|coffee|starbucks|tea\b': 'cw_food_cafes',
+    r'pizza|burger|kfc|mcdonald|fast food': 'cw_food_fastfood',
+    r'restaurant|lunch|dinner|breakfast|food': 'cw_food_restaurants',
+    r'pharmacy|medicine|drug': 'cw_health_pharmacy',
+    r'hospital|clinic|doctor': 'cw_health_hospitals',
+    r'gym|fitness': 'cw_health_fitness',
+    r'uber|careem|taxi|metro|microbus|bus\b': 'cw_transport_public',
+    r'fuel|petrol|benzine|gas station': 'cw_vehicle_fuel',
+    r'zakat|charity|sadaqa': 'cw_general_zakat',
+    r'fine|tax|fees': 'cw_general_taxes',
+    r'gam3ya|gameya|جمعية': 'cw_fin_gam3ya',
+    r'taqseet|installment|instalment|valu|قسط|تقسيط': 'cw_fin_taqseet',
+    r'loan|debt|repay': 'cw_fin_loans',
+    r'salary|مرتب': 'cw_inc_salary',
+    r'bonus': 'cw_inc_bonus',
+    r'commission': 'cw_inc_commission',
+    r'refund': 'cw_inc_refunds',
   };
 
-  /// Category for an auto-generated transaction: source first, then title
-  /// keywords against the user's own category names, then [fallbackId] (or
-  /// the first category of the type). Never the last-used category.
+  /// Category for an auto-generated transaction: source first (his Financial
+  /// Obligations folder), then title keywords, then [fallbackId], then the
+  /// type's General/Misc bucket. Never the last-used category.
   String autoCategoryFor({
     String? source,
     String title = '',
@@ -3550,34 +3572,30 @@ class AppProvider extends ChangeNotifier {
   }) {
     switch (source) {
       case 'gam3ya_contribution':
-        return 'sys_gam3ya_contribution';
+        return 'cw_fin_gam3ya';
       case 'gam3ya_payout':
         return 'sys_gam3ya_payout';
       case 'loan_instalment':
-        return 'sys_loan_instalment';
       case 'loan_disbursement':
-        return 'sys_loan_disbursement';
+        return 'cw_fin_loans';
+      case 'instalment':
+        return 'cw_fin_taqseet';
     }
     final t = title.toLowerCase();
-    final pool = categories
-        .where((c) => c.type == type && !c.isSystem && !c.isSubcategory)
-        .toList();
     for (final e in _keywordRules.entries) {
       if (!RegExp(e.key).hasMatch(t)) continue;
-      for (final frag in e.value) {
-        final hit = pool.where((c) => c.name.toLowerCase().contains(frag));
-        if (hit.isNotEmpty) return hit.first.id;
-      }
+      final cat = categories.where((c) => c.id == e.value).firstOrNull;
+      if (cat != null && cat.type == type) return cat.id;
     }
     if (fallbackId != null &&
         fallbackId.isNotEmpty &&
         categories.any((c) => c.id == fallbackId)) {
       return fallbackId;
     }
-    return pool.isNotEmpty ? pool.first.id : (fallbackId ?? '');
+    return type == 'income' ? 'cw_inc_received' : 'cw_general_misc';
   }
 
-  String _gam3yaCategoryId() => 'sys_gam3ya_contribution';
+  String _gam3yaCategoryId() => 'cw_fin_gam3ya';
 
   /// Skips contribution period [monthIndex] on its own due date, with no
   /// transaction. A skipped period never counts as paid.

@@ -1,4 +1,6 @@
 // lib/database/app_database.dart
+import '../widgets/shared_widgets.dart' show kCategoryIconOptions;
+import 'cashew_categories.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:drift/drift.dart';
@@ -189,11 +191,12 @@ class AppDatabase extends _$AppDatabase {
   /// newer neutral-flow ones).
   Future<void> ensureSystemCategories() async {
     await _insertSystemCategories();
+    await _migrateToCashewCategories();
     // Contributions recorded before this build landed in whatever category
     // was last used. Re-file them by source.
     try {
       await customStatement(
-          "UPDATE transactions SET category_id = 'sys_gam3ya_contribution' "
+          "UPDATE transactions SET category_id = 'cw_fin_gam3ya' "
           "WHERE id IN (SELECT transaction_id FROM gam3ya_payments "
           "WHERE transaction_id IS NOT NULL)");
     } catch (_) {}
@@ -225,26 +228,12 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> _insertDefaultCategories() async {
-    const defaultCats = [
-      ('food_exp', 'Food & Dining', 'expense', 0xFFE65100),
-      ('transport', 'Transport', 'expense', 0xFF1565C0),
-      ('shopping', 'Shopping', 'expense', 0xFF7D5260),
-      ('bills', 'Bills & Utilities', 'expense', 0xFF827717),
-      ('health', 'Health', 'expense', 0xFF2E7D32),
-      ('entertainment', 'Entertainment', 'expense', 0xFF00838F),
-      ('education', 'Education', 'expense', 0xFF283593),
-      ('personal', 'Personal Care', 'expense', 0xFF4E342E),
-      ('salary', 'Salary', 'income', 0xFF2E7D32),
-      ('freelance', 'Freelance', 'income', 0xFF1565C0),
-      ('investments', 'Investments', 'income', 0xFF6A1B9A),
-      ('gifts', 'Gifts', 'income', 0xFFC2185B),
-      ('other_inc', 'Other Income', 'income', 0xFF00695C),
-      ('other_exp', 'Other Expense', 'expense', 0xFF37474F),
+    const systemCats = [
       ('sys_transfer', 'Transfer', 'transfer', 0xFF4CAF50),
       ('sys_investment', 'Investment', 'investment', 0xFF2196F3),
       ('sys_transfer_fee', 'Transfer fee', 'expense', 0xFF8E6E53),
     ];
-    for (final c in defaultCats) {
+    for (final c in systemCats) {
       await into(categories).insert(
         CategoriesCompanion.insert(
           id: c.$1,
@@ -254,6 +243,60 @@ class AppDatabase extends _$AppDatabase {
         ),
         mode: InsertMode.insertOrIgnore,
       );
+    }
+    await _insertCashewCategories();
+  }
+
+  static int _iconIndex(String label) {
+    final i = kCategoryIconOptions.indexWhere((o) => o.label == label);
+    return i < 0 ? 0 : i + 1; // stored 1-based, 0 = auto
+  }
+
+  Future<void> _insertCashewCategories() async {
+    var order = 0;
+    for (final c in kCashewCategories) {
+      await into(categories).insert(
+        CategoriesCompanion.insert(
+          id: c.id,
+          name: c.name,
+          type: c.type,
+          colorValue: c.color,
+          iconCodePoint: Value(_iconIndex(c.icon)),
+          orderIndex: Value(order++),
+          parentId: Value(c.parent),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+    }
+  }
+
+  /// One-time move from the upstream default categories to the Cashew tree.
+  /// Rows used by data are merged into their Cashew equivalent (transactions,
+  /// recurring, budgets, presets, splits), so nothing is orphaned.
+  Future<void> _migrateToCashewCategories() async {
+    final existing = await (select(categories)
+          ..where((c) => c.id.equals('cw_food')))
+        .getSingleOrNull();
+    if (existing != null) return;
+    await _insertCashewCategories();
+    for (final e in kLegacyCategoryMap.entries) {
+      for (final t in const [
+        'transactions',
+        'recurring_payments',
+        'budgets',
+        'transaction_presets',
+        'transaction_splits'
+      ]) {
+        try {
+          await customStatement(
+              'UPDATE OR IGNORE $t SET category_id = ? WHERE category_id = ?',
+              [e.value, e.key]);
+        } catch (_) {}
+      }
+      await customStatement(
+          'UPDATE categories SET parent_id = ? WHERE parent_id = ?',
+          [e.value, e.key]);
+      await customStatement('DELETE FROM categories WHERE id = ?', [e.key]);
     }
   }
 

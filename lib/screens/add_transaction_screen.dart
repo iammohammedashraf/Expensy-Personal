@@ -153,7 +153,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       _fromId = transferable[0].id;
     }
     final cats = app.userCategories.where((c) => c.type == _type).toList();
-    if (cats.isNotEmpty) _categoryId = cats.first.id;
+    // Category starts empty: nothing preselected, nothing last-used.
 
     final e = widget.existing;
     if (e != null) {
@@ -256,7 +256,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       _type = t;
       _submitted = false;
       if (t != 'transfer') {
-        _categoryId = cats.isNotEmpty ? cats.first.id : null;
+        _categoryId = null;
       }
       if (t != 'expense' && _isSplit) {
         _isSplit = false;
@@ -658,7 +658,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       }
       _categoryId = _splits.first.categoryId;
     } else {
-      if (_categoryId == null) return;
+      if (_categoryId == null) {
+        setState(() => _submitted = true);
+        showAppSnackbar(context, l10n.add_transaction_selectCategory);
+        return;
+      }
     }
 
     if (_isAccSplit) {
@@ -1033,6 +1037,30 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               ])
               else ...[
                 _buildCategoryAmountBlock(app, sym, displayCurrency, accCurrency),
+                if (!_isSplit && _categoryId == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ActionChip(
+                        key: const Key('pickCategoryHint'),
+                        avatar: Icon(Icons.category_outlined,
+                            size: 16,
+                            color: _submitted ? kDangerColor : cs.primary),
+                        label: Text(l10n.add_transaction_selectCategory,
+                            style: TextStyle(
+                                color:
+                                    _submitted ? kDangerColor : cs.primary)),
+                        onPressed: () async {
+                          final picked = await showCategoryGridSheet(context,
+                              type: _type, selectedId: null);
+                          if (picked != null && mounted) {
+                            setState(() => _categoryId = picked);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
                 if (!_isSplit) _buildSubcategoryChips(app),
               ],
               // Conversion preview banner
@@ -1755,7 +1783,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             } else {
               final cats =
                   app.userCategories.where((c) => c.type == _type).toList();
-              _categoryId = cats.isNotEmpty ? cats.first.id : null;
+              _categoryId = null;
             }
           });
         },

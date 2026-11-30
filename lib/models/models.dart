@@ -353,7 +353,9 @@ class AppTransaction {
   /// Money that moves between places without being real income or spending:
   /// deposits, withdrawals, gam3ya contributions and payouts, loan principal.
   /// They change balances and show in the log but stay out of the totals.
-  bool get isNeutralFlow => kNeutralFlowCategories.contains(categoryId);
+  bool get isNeutralFlow =>
+      kNeutralFlowCategories.contains(categoryId) ||
+      categoryId == 'cw_fin_gam3ya';
 
   bool get isInvestment =>
       categoryId == 'sys_investment' ||
