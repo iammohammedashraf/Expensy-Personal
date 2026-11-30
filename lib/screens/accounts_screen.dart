@@ -2298,12 +2298,16 @@ class _CardDeckState extends State<_CardDeck> {
         GestureDetector(
           key: const ValueKey('cardDeck'),
           behavior: HitTestBehavior.translucent,
-          onVerticalDragUpdate: (d) => _dy += d.delta.dy,
-          onVerticalDragEnd: (_) {
-            if (_dy > 30 && !_fanned) setState(() => _fanned = true);
-            if (_dy < -30 && _fanned) setState(() => _fanned = false);
-            _dy = 0;
-          },
+          // Only the collapsed deck listens for the pull-down. When fanned the
+          // drag is left to the page so it keeps scrolling; the chevron below
+          // folds the deck back up.
+          onVerticalDragUpdate: _fanned ? null : (d) => _dy += d.delta.dy,
+          onVerticalDragEnd: _fanned
+              ? null
+              : (_) {
+                  if (_dy > 30) setState(() => _fanned = true);
+                  _dy = 0;
+                },
           onHorizontalDragEnd: (d) {
             if (_fanned) return;
             final v = d.primaryVelocity ?? 0;
@@ -2339,6 +2343,51 @@ class _CardDeckState extends State<_CardDeck> {
       ],
     );
   }
+}
+
+/// Face of a Paylater/BNPL card: what is owed, what is still available and
+/// when the next payment is due. No card number or holder name.
+List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) {
+  final owed = app.getEffectiveBalance(acc).abs();
+  final limit = acc.creditLimit ?? 0;
+  final available = limit > 0 ? acc.availableCredit : null;
+  Widget stat(String label, String value) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white54, fontSize: 9, letterSpacing: 1)),
+          const SizedBox(height: 2),
+          Text(value,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700)),
+        ],
+      );
+  return [
+    const Text('OWED',
+        style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1)),
+    const SizedBox(height: 2),
+    Text(formatAmount(owed, acc.currency),
+        style: const TextStyle(
+            color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+    const SizedBox(height: 10),
+    Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        stat(
+            l10n.creditCard_availableCredit.toUpperCase(),
+            available == null
+                ? '-'
+                : formatAmount(available, acc.currency)),
+        if (limit > 0)
+          stat(l10n.creditCard_limit.toUpperCase(),
+              formatAmount(limit, acc.currency)),
+        if (acc.dueDay != null) stat('DUE DAY', '${acc.dueDay}'),
+      ],
+    ),
+  ];
 }
 
 class _RealWorldCard extends StatelessWidget {
@@ -2515,6 +2564,9 @@ class _RealWorldCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
+                  if (acc.isPaylater)
+                    ..._bnplFaceRows(acc, app, l10n)
+                  else ...[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -2609,6 +2661,7 @@ class _RealWorldCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  ],
                 ],
               ),
             ),
