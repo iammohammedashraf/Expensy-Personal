@@ -152,8 +152,12 @@ class LendedNotificationService {
 
   /// Cancel the lended reminder for [lendedId].
   Future<void> cancelLendedReminder(String lendedId) async {
-    await _ensureInit();
-    await _plugin.cancel(id: _notifId(lendedId));
+    try {
+      await _ensureInit();
+      await _plugin.cancel(id: _notifId(lendedId));
+    } catch (_) {
+      // A reminder that can't be cancelled must not block the money change.
+    }
   }
 
   /// Cancel all pending lended notifications and reschedule only the enabled,

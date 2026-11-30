@@ -1,0 +1,56 @@
+// Pass 5: open-balance debts.
+// (setup copied from pass 4)
+// neutral flows, Gam3ya payout/skip/edit, Fawry+ grouping, auto categories.
+import 'package:drift/native.dart';
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/aggregations.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+  late AppProvider provider;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+    provider = AppProvider();
+    await provider.addAccount(Account(
+        id: 'acc-1', name: 'CIB', type: 'bank', balance: 10000, colorValue: 0xFF2A9D8F));
+  });
+  tearDown(() async {
+    provider.dispose();
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  test('overpaying a borrowed debt flips the extra to a lent balance', () async {
+    await provider.addLendedPerson(
+        LendedPerson(id: 'p1', name: 'Dad', colorValue: 0xFF2A9D8F));
+    final b = LendedMoney(
+        id: 'b1',
+        personId: 'p1',
+        amount: 100,
+        type: 'borrowed',
+        accountId: 'acc-1',
+        date: DateTime(2026, 11, 1),
+        currency: 'EGP');
+    await provider.addLended(b);
+    expect(provider.accountById('acc-1')!.balance, 10100);
+    await provider.recordLendedPayment(provider.lended.first, 150);
+    final entries = provider.lendedFor('p1');
+    expect(entries.length, 2);
+    final orig = entries.firstWhere((e) => e.id == 'b1');
+    expect(orig.isSettled, true);
+    final flipped = entries.firstWhere((e) => e.id != 'b1');
+    expect(flipped.type, 'lent');
+    expect(flipped.amount, 50);
+    expect(provider.accountById('acc-1')!.balance, 9950);
+    expect(provider.personBalance('p1'), 50);
+  });
+}

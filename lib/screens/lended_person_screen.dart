@@ -360,7 +360,10 @@ class _EntryCard extends StatelessWidget {
             else ...[
               TextButton.icon(
                 icon: const Icon(Icons.payments_outlined, size: 16),
-                label: Text(l10n.lended_payment_record,
+                label: Text(
+                    l.type == 'lent'
+                        ? l10n.lended_payment_receive
+                        : l10n.lended_payment_repay,
                     style: const TextStyle(fontSize: 12)),
                 style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -869,12 +872,15 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
     context: ctx,
     builder: (dialogCtx) => StatefulBuilder(
       builder: (dialogCtx, setLocal) => AlertDialog(
-        title: Text(l10n.lended_payment_record),
+        title: Text(l.type == 'lent'
+            ? l10n.lended_payment_receive
+            : l10n.lended_payment_repay),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: controller,
+              onChanged: (_) => setLocal(() {}),
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
@@ -882,6 +888,19 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                 suffixText: app.lendedCurrency(l),
               ),
             ),
+            if ((double.tryParse(controller.text.trim().replaceAll(',', '')) ??
+                    0) >
+                l.outstanding + 0.005)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  l.type == 'lent'
+                      ? l10n.lended_payment_flipToBorrowed
+                      : l10n.lended_payment_flipToLent,
+                  key: const ValueKey('flipHint'),
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
             const SizedBox(height: 8),
             InkWell(
               onTap: () async {

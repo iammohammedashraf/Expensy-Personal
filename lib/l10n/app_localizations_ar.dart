@@ -5018,4 +5018,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountDetail_search => 'ابحث في المعاملات';
+
+  @override
+  String get lended_payment_repay => 'سداد دين';
+
+  @override
+  String get lended_payment_receive => 'استلام دفعة';
+
+  @override
+  String get lended_payment_flipToLent =>
+      'المبلغ الزائد سيتحول إلى مبلغ أقرضته';
+
+  @override
+  String get lended_payment_flipToBorrowed =>
+      'المبلغ الزائد سيتحول إلى مبلغ اقترضته';
 }

@@ -8745,6 +8745,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search transactions'**
   String get accountDetail_search;
+
+  /// No description provided for @lended_payment_repay.
+  ///
+  /// In en, this message translates to:
+  /// **'Repay debt'**
+  String get lended_payment_repay;
+
+  /// No description provided for @lended_payment_receive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive debt payment'**
+  String get lended_payment_receive;
+
+  /// No description provided for @lended_payment_flipToLent.
+  ///
+  /// In en, this message translates to:
+  /// **'The extra amount turns this into money you lent'**
+  String get lended_payment_flipToLent;
+
+  /// No description provided for @lended_payment_flipToBorrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The extra amount turns this into money you borrowed'**
+  String get lended_payment_flipToBorrowed;
 }
 
 class _AppLocalizationsDelegate

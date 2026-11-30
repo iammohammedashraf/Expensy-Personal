@@ -279,7 +279,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "de": [
@@ -562,7 +566,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "es": [
@@ -845,7 +853,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "fr": [
@@ -1128,7 +1140,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "hi": [
@@ -1411,7 +1427,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "it": [
@@ -1694,7 +1714,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "ja": [
@@ -1977,7 +2001,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "pt": [
@@ -2260,7 +2288,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "ru": [
@@ -2543,7 +2575,11 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ],
 
   "zh": [
@@ -2826,6 +2862,10 @@
     "accountDetail_linkedItems",
     "accountDetail_filterAll",
     "accountDetail_filterDw",
-    "accountDetail_search"
+    "accountDetail_search",
+    "lended_payment_repay",
+    "lended_payment_receive",
+    "lended_payment_flipToLent",
+    "lended_payment_flipToBorrowed"
   ]
 }

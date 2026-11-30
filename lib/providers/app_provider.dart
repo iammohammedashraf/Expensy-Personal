@@ -2947,6 +2947,9 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       final applied = amount > l.outstanding ? l.outstanding : amount;
       if (applied <= 0) return;
+      // Open balance: paying more than is owed flips the remainder to the
+      // opposite direction (borrowed -> lent, lent -> borrowed).
+      final excess = amount - applied;
       final paid = l.paidAmount + applied;
       final cleared = l.amount - paid <= 0.005;
       final payment = LendedPayment(
@@ -2963,7 +2966,23 @@ class AppProvider extends ChangeNotifier {
         isSettled: cleared ? true : l.isSettled,
       );
       await updateLended(updated, l);
-      if (cleared) await _lendedNotif.cancelLendedReminder(l.id);
+      if (cleared) {
+        try {
+          await _lendedNotif.cancelLendedReminder(l.id);
+        } catch (_) {}
+      }
+      if (excess > 0.005) {
+        await addLended(LendedMoney(
+          id: 'ld_flip_${DateTime.now().microsecondsSinceEpoch}',
+          personId: l.personId,
+          amount: excess,
+          type: l.type == 'lent' ? 'borrowed' : 'lent',
+          accountId: l.accountId,
+          date: date ?? DateTime.now(),
+          currency: l.currency,
+          notes: notes,
+        ));
+      }
     });
   }
 

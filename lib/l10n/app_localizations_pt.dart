@@ -5030,4 +5030,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountDetail_search => 'Search transactions';
+
+  @override
+  String get lended_payment_repay => 'Repay debt';
+
+  @override
+  String get lended_payment_receive => 'Receive debt payment';
+
+  @override
+  String get lended_payment_flipToLent =>
+      'The extra amount turns this into money you lent';
+
+  @override
+  String get lended_payment_flipToBorrowed =>
+      'The extra amount turns this into money you borrowed';
 }

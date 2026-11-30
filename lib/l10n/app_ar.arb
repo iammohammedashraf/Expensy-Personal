@@ -1649,5 +1649,9 @@
   "accountDetail_linkedItems": "الجمعيات والقروض والمتكرر المرتبطة",
   "accountDetail_filterAll": "الكل",
   "accountDetail_filterDw": "إيداعات وسحوبات",
-  "accountDetail_search": "ابحث في المعاملات"
+  "accountDetail_search": "ابحث في المعاملات",
+  "lended_payment_repay": "سداد دين",
+  "lended_payment_receive": "استلام دفعة",
+  "lended_payment_flipToLent": "المبلغ الزائد سيتحول إلى مبلغ أقرضته",
+  "lended_payment_flipToBorrowed": "المبلغ الزائد سيتحول إلى مبلغ اقترضته"
 }
