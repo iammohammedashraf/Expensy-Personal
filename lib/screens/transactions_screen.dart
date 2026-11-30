@@ -35,8 +35,8 @@ class TransactionsScreen extends StatefulWidget {
 // ── class _TransactionsScreenState ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for _TransactionsScreenState.
 class _TransactionsScreenState extends State<TransactionsScreen> {
-  String  _search    = '';
-  String  _filter    = 'all';   // all|income|expense
+  String _search = '';
+  String _filter = 'all'; // all|income|expense
   late String? _accFilter = widget.initialAccountId;
 
   // New selections & advanced filters
@@ -44,6 +44,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   double? _minAmount;
   double? _maxAmount;
   String? _advCategoryFilter;
+
+  int get _activeFilterCount =>
+      (_minAmount != null || _maxAmount != null ? 1 : 0) +
+      (_advCategoryFilter != null ? 1 : 0) +
+      (_accFilter != null ? 1 : 0) +
+      (_filter == 'lent' || _filter == 'borrowed' ? 1 : 0);
 
   // Helper method `_toggleSelection`: handles user action or computes derived UI state.
   void _toggleSelection(String id) {
@@ -56,7 +62,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       }
     });
     if (wasEmpty != _selectedIds.isEmpty) {
-      context.read<AppProvider>().setTransactionSelectionMode(_selectedIds.isNotEmpty);
+      context
+          .read<AppProvider>()
+          .setTransactionSelectionMode(_selectedIds.isNotEmpty);
     }
   }
 
@@ -114,14 +122,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           final family = app.categoryFamilyIds(_advCategoryFilter!);
           final matchesTx = family.contains(t.categoryId) ||
               (app.isTransactionSplit(t.id) &&
-                  app.getSplits(t.id).any((s) => family.contains(s.categoryId)));
+                  app
+                      .getSplits(t.id)
+                      .any((s) => family.contains(s.categoryId)));
           if (!matchesTx) continue;
         }
         if (_search.isNotEmpty) {
           final q = _search.toLowerCase();
-          final cat = app
-              .categoryDisplayName(t.categoryId)
-              .toLowerCase();
+          final cat = app.categoryDisplayName(t.categoryId).toLowerCase();
           final acc = app
                   .accountById(t.paidViaAccountId ?? t.accountId)
                   ?.name
@@ -181,7 +189,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         if (_advCategoryFilter != null) continue;
         if (_search.isNotEmpty) {
           final q = _search.toLowerCase();
-          final goal = app.savingsGoals.where((g) => g.id == c.goalId).firstOrNull?.name.toLowerCase() ?? '';
+          final goal = app.savingsGoals
+                  .where((g) => g.id == c.goalId)
+                  .firstOrNull
+                  ?.name
+                  .toLowerCase() ??
+              '';
           final note = c.note.toLowerCase();
           if (!goal.contains(q) && !note.contains(q)) continue;
         }
@@ -198,11 +211,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         if (_advCategoryFilter != null) continue;
         if (_search.isNotEmpty) {
           final q = _search.toLowerCase();
-          final loan = app.loans.where((l) => l.id == p.loanId).firstOrNull?.name.toLowerCase() ?? '';
+          final loan = app.loans
+                  .where((l) => l.id == p.loanId)
+                  .firstOrNull
+                  ?.name
+                  .toLowerCase() ??
+              '';
           final acc = p.accountId != null
               ? (app.accountById(p.accountId!)?.name.toLowerCase() ?? '')
               : '';
-          if (!loan.contains(q) && !acc.contains(q) && !p.notes.toLowerCase().contains(q)) continue;
+          if (!loan.contains(q) &&
+              !acc.contains(q) &&
+              !p.notes.toLowerCase().contains(q)) continue;
         }
         allItems.add(_TxItem.fromLoanPayment(p));
       }
@@ -229,7 +249,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs  = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
 
     // ── Memoized filtered item list ─────────────────────────────────────
     final allItems = _getFilteredItems(app);
@@ -260,14 +280,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             if (_selectedIds.isNotEmpty)
               FintechHeader(
                 title: l10n.transactions_selectedCount(_selectedIds.length),
-                subtitle: l10n.transactions_selectedItemsCount(_selectedIds.length),
+                subtitle:
+                    l10n.transactions_selectedItemsCount(_selectedIds.length),
                 leading: FintechCircleButton(
                   icon: Icons.close_rounded,
                   tooltip: l10n.transactions_clearSelection,
                   onTap: _clearSelection,
                 ),
                 actions: [
-                  if (_selectedIds.every((id) => app.transactions.any((t) => t.id == id))) ...[
+                  if (_selectedIds.every(
+                      (id) => app.transactions.any((t) => t.id == id))) ...[
                     FintechCircleButton(
                       icon: Icons.edit_outlined,
                       tooltip: l10n.transactions_bulkEdit,
@@ -291,16 +313,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 title: l10n.transactions_transactions,
                 subtitle: l10n.transactions_entriesCount(allItems.length),
                 actions: [
-                  FintechCircleButton(
-                    icon: Icons.filter_alt_outlined,
-                    tooltip: l10n.transactions_advancedFilters,
-                    color: (_minAmount != null || _maxAmount != null || _advCategoryFilter != null)
-                        ? tabGreen.withValues(alpha: isDark ? 0.25 : 0.15)
-                        : null,
-                    iconColor: (_minAmount != null || _maxAmount != null || _advCategoryFilter != null)
-                        ? tabGreen
-                        : null,
-                    onPressed: () => _openAdvancedFilter(context, app),
+                  Badge(
+                    isLabelVisible: _activeFilterCount > 0,
+                    label: Text('$_activeFilterCount'),
+                    child: FintechCircleButton(
+                      icon: Icons.filter_alt_outlined,
+                      tooltip: l10n.transactions_advancedFilters,
+                      color: (_activeFilterCount > 0)
+                          ? tabGreen.withValues(alpha: isDark ? 0.25 : 0.15)
+                          : null,
+                      iconColor: (_activeFilterCount > 0) ? tabGreen : null,
+                      onPressed: () => _openAdvancedFilter(context, app),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   FintechCircleButton(
@@ -364,15 +388,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               height: 42,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                 children: [
                   for (final f in [
-                    ('all',      l10n.transactions_all,              kSuccessColorValue),
-                    ('income',   l10n.transactions_income,           kSuccessColorValue),
-                    ('expense',  l10n.transactions_expenses,         kDangerColorValue),
-                    ('transfer', l10n.transactions_transfers,        cs.primary.toARGB32()),
-                    ('lent',     l10n.transactions_lent,             kAssetsColorValue),
-                    ('borrowed', l10n.transactions_borrowed,         0xFFE65140),
+                    ('all', l10n.transactions_all, kSuccessColorValue),
+                    ('income', l10n.transactions_income, kSuccessColorValue),
+                    ('expense', l10n.transactions_expenses, kDangerColorValue),
+                    (
+                      'transfer',
+                      l10n.transactions_transfers,
+                      cs.primary.toARGB32()
+                    ),
                   ])
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
@@ -383,18 +410,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         onTap: () => setState(() => _filter = f.$1),
                       ),
                     ),
-                  if (app.accounts.isNotEmpty)
-                    for (final acc in app.accounts)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: _FilterPill(
-                          label: acc.name,
-                          color: Color(acc.colorValue),
-                          selected: _accFilter == acc.id,
-                          onTap: () => setState(() =>
-                              _accFilter = _accFilter == acc.id ? null : acc.id),
-                        ),
-                      ),
                 ],
               ),
             ),
@@ -411,15 +426,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       padding: const EdgeInsets.fromLTRB(0, 6, 0, 140),
                       itemCount: keys.length,
                       itemBuilder: (_, i) {
-                        final key   = keys[i];
+                        final key = keys[i];
                         final items = groups[key]!;
-                        final date  = DateFormat('yyyy-MM-dd').parse(key);
-                        final now   = DateTime.now();
+                        final date = DateFormat('yyyy-MM-dd').parse(key);
+                        final now = DateTime.now();
                         String label;
                         if (DateFormat('yyyy-MM-dd').format(now) == key) {
                           label = l10n.transactions_today;
                         } else if (DateFormat('yyyy-MM-dd').format(
-                            now.subtract(const Duration(days: 1))) == key) {
+                                now.subtract(const Duration(days: 1))) ==
+                            key) {
                           label = l10n.transactions_yesterday;
                         } else {
                           label = DateFormat('d MMMM yyyy').format(date);
@@ -428,7 +444,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         double dayTotal = 0.0;
                         for (final item in items) {
                           if (item.isTx) {
-                            if (FinancialAggregations.isExcludedFromTotals(item.tx!)) continue;
+                            if (FinancialAggregations.isExcludedFromTotals(
+                                item.tx!)) continue;
                             final amt = app.convertToMain(
                               item.tx!.amount,
                               app.txCurrency(item.tx!),
@@ -439,26 +456,34 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               item.lended!.amount,
                               app.lendedCurrency(item.lended!),
                             );
-                            dayTotal += item.lended!.type == 'borrowed' ? amt : -amt;
+                            dayTotal +=
+                                item.lended!.type == 'borrowed' ? amt : -amt;
                           } else if (item.isContribution) {
                             final goal = app.savingsGoals
                                 .where((g) => g.id == item.contribution!.goalId)
                                 .firstOrNull;
-                            final cCur = goal?.currency ?? app.settings.currency;
-                            final amt = app.convertToMain(item.contribution!.amount, cCur);
-                            dayTotal += item.contribution!.type == 'withdrawal' ? amt : -amt;
+                            final cCur =
+                                goal?.currency ?? app.settings.currency;
+                            final amt = app.convertToMain(
+                                item.contribution!.amount, cCur);
+                            dayTotal += item.contribution!.type == 'withdrawal'
+                                ? amt
+                                : -amt;
                           } else if (item.isLoanPayment) {
                             final loan = app.loans
                                 .where((l) => l.id == item.loanPayment!.loanId)
                                 .firstOrNull;
-                            final lCur = loan?.currency ?? app.settings.currency;
-                            final amt = app.convertToMain(item.loanPayment!.amount, lCur);
+                            final lCur =
+                                loan?.currency ?? app.settings.currency;
+                            final amt = app.convertToMain(
+                                item.loanPayment!.amount, lCur);
                             dayTotal -= amt;
                           }
                         }
 
                         return FintechContainedLedger(
-                          margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 6),
                           dividerIndent: 66,
                           header: Padding(
                             padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
@@ -483,7 +508,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                         ? kSuccessColor
                                         : (dayTotal < 0
                                             ? kDangerColor
-                                            : cs.onSurface.withValues(alpha: 0.5)),
+                                            : cs.onSurface
+                                                .withValues(alpha: 0.5)),
                                   ),
                                 ),
                               ],
@@ -523,7 +549,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 color: kDangerColor.withValues(alpha: isDark ? 0.2 : 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.arrow_upward_rounded, color: kDangerColor),
+              child:
+                  const Icon(Icons.arrow_upward_rounded, color: kDangerColor),
             ),
             title: Text(
               l10n.add_transaction_expense,
@@ -658,7 +685,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             if (person != null) {
               Navigator.push(
                 context,
-                ExpensyRoute(builder: (_) => LendedPersonScreen(person: person)),
+                ExpensyRoute(
+                    builder: (_) => LendedPersonScreen(person: person)),
               );
             }
           }
@@ -705,7 +733,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           if (_selectedIds.isNotEmpty) {
             _toggleSelection(item.loanPayment!.id);
           } else {
-            final loan = app.loans.where((l) => l.id == item.loanPayment!.loanId).firstOrNull;
+            final loan = app.loans
+                .where((l) => l.id == item.loanPayment!.loanId)
+                .firstOrNull;
             if (loan != null) {
               Navigator.push(
                 context,
@@ -757,7 +787,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     if (context.mounted) {
       final l10n = AppLocalizations.of(context)!;
       showAppSnackbar(
-        context, 
+        context,
         l10n.transactions_deletedCount(idsToDelete.length),
         onUndo: () {
           for (final undo in undoActions.reversed) {
@@ -777,9 +807,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         initialMinAmount: _minAmount,
         initialMaxAmount: _maxAmount,
         initialCategory: _advCategoryFilter,
+        initialDebt:
+            (_filter == 'lent' || _filter == 'borrowed') ? _filter : null,
+        initialAccountId: _accFilter,
         app: app,
-        onApply: (minAmt, maxAmt, catId) {
+        onApply: (minAmt, maxAmt, catId, debt, accId) {
           setState(() {
+            if (debt != null) {
+              _filter = debt;
+            } else if (_filter == 'lent' || _filter == 'borrowed') {
+              _filter = 'all';
+            }
+            _accFilter = accId;
             _minAmount = minAmt;
             _maxAmount = maxAmt;
             _advCategoryFilter = catId;
@@ -793,14 +832,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 // ── Transaction tile ────────────────────────────────────────────────────────
 class _TxTile extends StatelessWidget {
   final AppTransaction t;
-  final AppProvider    app;
+  final AppProvider app;
   final bool isSelected;
   final bool selectionMode;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
   const _TxTile({
-    required this.t, 
+    required this.t,
     required this.app,
     required this.isSelected,
     required this.selectionMode,
@@ -812,10 +851,10 @@ class _TxTile extends StatelessWidget {
   // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs    = Theme.of(context).colorScheme;
-    final cat   = app.categoryById(t.categoryId);
+    final cs = Theme.of(context).colorScheme;
+    final cat = app.categoryById(t.categoryId);
     final isInc = t.type == 'income';
-    final acc   = app.accountById(t.paidViaAccountId ?? t.accountId);
+    final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
     final accCurrency = acc?.currency ?? app.settings.currency;
     final displayCurrency = t.currency.isNotEmpty ? t.currency : accCurrency;
 
@@ -835,8 +874,7 @@ class _TxTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         leading: selectionMode
             ? Checkbox(value: isSelected, onChanged: (_) => onTap())
             : (isSplit
@@ -850,16 +888,13 @@ class _TxTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(Icons.call_split_rounded,
-                        color: isDark
-                            ? const Color(0xFF81C784)
-                            : kSuccessColor,
+                        color: isDark ? const Color(0xFF81C784) : kSuccessColor,
                         size: 20),
                   )
                 : CategoryDot(category: cat, size: 40)),
         title: Text(
-          t.description.isNotEmpty ? t.description : (cat?.name ?? t.type),
-          style:
-              const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+            t.description.isNotEmpty ? t.description : (cat?.name ?? t.type),
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
         subtitle: isSplit
             ? Row(
                 children: [
@@ -909,28 +944,25 @@ class _TxTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-          Text(
-            DateFormat('d MMM · h:mm a').format(t.date),
-            style: TextStyle(
-                fontSize: 10.5,
-                color: cs.onSurface.withValues(alpha: 0.5)),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${isInc ? '+' : '-'}${formatAmount(t.amount, displayCurrency)}',
-            style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-                color: isInc
-                    ? kSuccessColor
-                    : (isDark
-                        ? const Color(0xFFE57373)
-                        : kDangerColor)),
-          ),
-          if (t.note.isNotEmpty)
-            Icon(Icons.sticky_note_2_outlined,
-                size: 12, color: cs.onSurface.withValues(alpha: 0.4)),
-        ]),
+              Text(
+                DateFormat('d MMM · h:mm a').format(t.date),
+                style: TextStyle(
+                    fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${isInc ? '+' : '-'}${formatAmount(t.amount, displayCurrency)}',
+                style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: isInc
+                        ? kSuccessColor
+                        : (isDark ? const Color(0xFFE57373) : kDangerColor)),
+              ),
+              if (t.note.isNotEmpty)
+                Icon(Icons.sticky_note_2_outlined,
+                    size: 12, color: cs.onSurface.withValues(alpha: 0.4)),
+            ]),
         onTap: onTap,
         onLongPress: onLongPress,
       ),
@@ -1016,7 +1048,7 @@ class _LendedTile extends StatelessWidget {
   final VoidCallback onLongPress;
 
   const _LendedTile({
-    required this.l, 
+    required this.l,
     required this.app,
     required this.isSelected,
     required this.selectionMode,
@@ -1035,8 +1067,8 @@ class _LendedTile extends StatelessWidget {
     final accCurrency = acc?.currency ?? app.settings.currency;
     final displayCurrency = accCurrency;
 
-    final personColor = Color(
-        person?.colorValue ?? (isLent ? kAssetsColorValue : 0xFFE65140));
+    final personColor =
+        Color(person?.colorValue ?? (isLent ? kAssetsColorValue : 0xFFE65140));
     final amountColor = isLent ? kAssetsColor : const Color(0xFFE65140);
 
     return Material(
@@ -1047,39 +1079,49 @@ class _LendedTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         leading: selectionMode
             ? Checkbox(value: isSelected, onChanged: (_) => onTap())
             : Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: personColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(
-            isLent ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
-            color: personColor,
-            size: 20,
-          ),
-        ),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: personColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  isLent
+                      ? Icons.arrow_upward_rounded
+                      : Icons.arrow_downward_rounded,
+                  color: personColor,
+                  size: 20,
+                ),
+              ),
         title: Text(
           l.notes.isNotEmpty
               ? l.notes
-              : (isLent ? l10n.transactions_lentTo(person?.name ?? l10n.transactions_unknown) : l10n.transactions_borrowedFrom(person?.name ?? l10n.transactions_unknown)),
+              : (isLent
+                  ? l10n.transactions_lentTo(
+                      person?.name ?? l10n.transactions_unknown)
+                  : l10n.transactions_borrowedFrom(
+                      person?.name ?? l10n.transactions_unknown)),
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
         subtitle: Text(
           [
             if (l.notes.isNotEmpty)
-              (isLent ? l10n.transactions_lentTo(person?.name ?? l10n.transactions_unknown) : l10n.transactions_borrowedFrom(person?.name ?? l10n.transactions_unknown)),
+              (isLent
+                  ? l10n.transactions_lentTo(
+                      person?.name ?? l10n.transactions_unknown)
+                  : l10n.transactions_borrowedFrom(
+                      person?.name ?? l10n.transactions_unknown)),
             if (acc != null) acc.name,
             isLent ? l10n.transactions_lent : l10n.transactions_borrowed,
             l.isSettled
                 ? l10n.transactions_settled
                 : (l.dueDate != null
-                    ? l10n.transactions_due(DateFormat('d MMM yyyy').format(l.dueDate!))
+                    ? l10n.transactions_due(
+                        DateFormat('d MMM yyyy').format(l.dueDate!))
                     : l10n.transactions_unsettled),
           ].join('  ·  '),
           style: TextStyle(
@@ -1102,7 +1144,8 @@ class _LendedTile extends StatelessWidget {
               ),
             ),
             if (l.isSettled)
-              Text(l10n.transactions_settled,
+              Text(
+                l10n.transactions_settled,
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -1132,10 +1175,26 @@ class _TxItem {
   final LoanPayment? loanPayment;
   final DateTime date;
 
-  _TxItem.fromTx(this.tx) : lended = null, contribution = null, loanPayment = null, date = tx!.date;
-  _TxItem.fromLended(this.lended) : tx = null, contribution = null, loanPayment = null, date = lended!.date;
-  _TxItem.fromContribution(this.contribution) : tx = null, lended = null, loanPayment = null, date = contribution!.date;
-  _TxItem.fromLoanPayment(this.loanPayment) : tx = null, lended = null, contribution = null, date = loanPayment!.date;
+  _TxItem.fromTx(this.tx)
+      : lended = null,
+        contribution = null,
+        loanPayment = null,
+        date = tx!.date;
+  _TxItem.fromLended(this.lended)
+      : tx = null,
+        contribution = null,
+        loanPayment = null,
+        date = lended!.date;
+  _TxItem.fromContribution(this.contribution)
+      : tx = null,
+        lended = null,
+        loanPayment = null,
+        date = contribution!.date;
+  _TxItem.fromLoanPayment(this.loanPayment)
+      : tx = null,
+        lended = null,
+        contribution = null,
+        date = loanPayment!.date;
 
   bool get isTx => tx != null;
   bool get isLended => lended != null;
@@ -1174,7 +1233,9 @@ class _LoanPaymentTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Material(
-      color: isSelected ? cs.primaryContainer.withValues(alpha: 0.28) : Colors.transparent,
+      color: isSelected
+          ? cs.primaryContainer.withValues(alpha: 0.28)
+          : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
@@ -1183,20 +1244,25 @@ class _LoanPaymentTile extends StatelessWidget {
         leading: selectionMode
             ? Checkbox(value: isSelected, onChanged: (_) => onTap())
             : Container(
-                width: 40, height: 40,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                     color: loanColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.account_balance_outlined, color: loanColor, size: 20),
+                child: const Icon(Icons.account_balance_outlined,
+                    color: loanColor, size: 20),
               ),
         title: Text(loan?.name ?? l10n.transactions_loanFallback,
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
         subtitle: Text(
-          [if (acc != null) acc.name, l10n.transactions_loanPayment].join('  ·  '),
-          style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.5)),
+          [if (acc != null) acc.name, l10n.transactions_loanPayment]
+              .join('  ·  '),
+          style: TextStyle(
+              fontSize: 11, color: cs.onSurface.withValues(alpha: 0.5)),
         ),
         trailing: Text('-${formatAmount(p.amount, displayCurrency)}',
-            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: loanColor)),
+            style: const TextStyle(
+                fontSize: 13.5, fontWeight: FontWeight.w800, color: loanColor)),
         onTap: onTap,
         onLongPress: onLongPress,
       ),
@@ -1230,10 +1296,11 @@ class _ContributionTile extends StatelessWidget {
     final isContrib = c.type == 'contribution';
     final goal = app.savingsGoals.where((g) => g.id == c.goalId).firstOrNull;
     final acc = app.accountById(c.accountId);
-    
+
     final color = goal != null ? Color(goal.colorValue) : cs.primary;
-    final amountColor = isContrib ? cs.error : kSuccessColor; // Contrib is money OUT of account
-    
+    final amountColor =
+        isContrib ? cs.error : kSuccessColor; // Contrib is money OUT of account
+
     return Material(
       color: isSelected
           ? cs.primaryContainer.withValues(alpha: 0.28)
@@ -1246,18 +1313,18 @@ class _ContributionTile extends StatelessWidget {
         leading: selectionMode
             ? Checkbox(value: isSelected, onChanged: (_) => onTap())
             : Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(
-            Icons.savings_outlined,
-            color: color,
-            size: 20,
-          ),
-        ),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.savings_outlined,
+                  color: color,
+                  size: 20,
+                ),
+              ),
         title: Text(
           isContrib
               ? l10n.transactions_goalContribution
@@ -1295,13 +1362,18 @@ class _AdvancedFilterSheet extends StatefulWidget {
   final double? initialMinAmount;
   final double? initialMaxAmount;
   final String? initialCategory;
+  final String? initialDebt;
+  final String? initialAccountId;
   final AppProvider app;
-  final void Function(double? min, double? max, String? category) onApply;
+  final void Function(double? min, double? max, String? category, String? debt,
+      String? accountId) onApply;
 
   const _AdvancedFilterSheet({
     this.initialMinAmount,
     this.initialMaxAmount,
     this.initialCategory,
+    this.initialDebt,
+    this.initialAccountId,
     required this.app,
     required this.onApply,
   });
@@ -1316,6 +1388,8 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   final _minCtrl = TextEditingController();
   final _maxCtrl = TextEditingController();
   String? _catId;
+  String? _debt;
+  String? _accId;
   TextEditingController? _activeNumericCtrl;
   bool _showKeypad = false;
 
@@ -1323,9 +1397,13 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   // Initializes controllers and local state from widget parameters.
   void initState() {
     super.initState();
-    if (widget.initialMinAmount != null) _minCtrl.text = widget.initialMinAmount.toString();
-    if (widget.initialMaxAmount != null) _maxCtrl.text = widget.initialMaxAmount.toString();
+    if (widget.initialMinAmount != null)
+      _minCtrl.text = widget.initialMinAmount.toString();
+    if (widget.initialMaxAmount != null)
+      _maxCtrl.text = widget.initialMaxAmount.toString();
     _catId = widget.initialCategory;
+    _debt = widget.initialDebt;
+    _accId = widget.initialAccountId;
   }
 
   @override
@@ -1348,140 +1426,167 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
       showHandle: true,
       maxHeightFactor: 0.85,
       children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(l10n.transactions_advancedFilters, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  TextButton(
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(l10n.transactions_advancedFilters,
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            TextButton(
+              onPressed: () {
+                widget.onApply(null, null, null, null, null);
+                Navigator.pop(context);
+              },
+              child: Text(l10n.transactions_clearAll),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.transactions_amountRange,
+            style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _minCtrl,
+                readOnly: true,
+                showCursor: true,
+                onTap: () {
+                  FocusScope.of(context).unfocus();
+                  setState(() {
+                    _activeNumericCtrl = _minCtrl;
+                    _showKeypad = true;
+                  });
+                },
+                decoration: InputDecoration(
+                  labelText: l10n.transactions_minAmount,
+                  prefixIcon: const Icon(Icons.attach_money),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      showPad && _activeNumericCtrl == _minCtrl
+                          ? Icons.keyboard_hide_outlined
+                          : Icons.dialpad_outlined,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                     onPressed: () {
-                      widget.onApply(null, null, null);
-                      Navigator.pop(context);
-                    },
-                    child: Text(l10n.transactions_clearAll),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.transactions_amountRange, style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _minCtrl,
-                      readOnly: true,
-                      showCursor: true,
-                      onTap: () {
-                        FocusScope.of(context).unfocus();
-                        setState(() {
+                      AppHaptics.tap(context, HapticStrength.light);
+                      FocusScope.of(context).unfocus();
+                      setState(() {
+                        if (_showKeypad && _activeNumericCtrl == _minCtrl) {
+                          _showKeypad = false;
+                        } else {
                           _activeNumericCtrl = _minCtrl;
                           _showKeypad = true;
-                        });
-                      },
-                      decoration: InputDecoration(
-                        labelText: l10n.transactions_minAmount,
-                        prefixIcon: const Icon(Icons.attach_money),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            showPad && _activeNumericCtrl == _minCtrl
-                                ? Icons.keyboard_hide_outlined
-                                : Icons.dialpad_outlined,
-                            size: 20,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          onPressed: () {
-                            AppHaptics.tap(context, HapticStrength.light);
-                            FocusScope.of(context).unfocus();
-                            setState(() {
-                              if (_showKeypad && _activeNumericCtrl == _minCtrl) {
-                                _showKeypad = false;
-                              } else {
-                                _activeNumericCtrl = _minCtrl;
-                                _showKeypad = true;
-                              }
-                            });
-                          },
-                        ),
-                      ),
-                    ),
+                        }
+                      });
+                    },
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: TextField(
-                      controller: _maxCtrl,
-                      readOnly: true,
-                      showCursor: true,
-                      onTap: () {
-                        FocusScope.of(context).unfocus();
-                        setState(() {
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: TextField(
+                controller: _maxCtrl,
+                readOnly: true,
+                showCursor: true,
+                onTap: () {
+                  FocusScope.of(context).unfocus();
+                  setState(() {
+                    _activeNumericCtrl = _maxCtrl;
+                    _showKeypad = true;
+                  });
+                },
+                decoration: InputDecoration(
+                  labelText: l10n.transactions_maxAmount,
+                  prefixIcon: const Icon(Icons.attach_money),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      showPad && _activeNumericCtrl == _maxCtrl
+                          ? Icons.keyboard_hide_outlined
+                          : Icons.dialpad_outlined,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    onPressed: () {
+                      AppHaptics.tap(context, HapticStrength.light);
+                      FocusScope.of(context).unfocus();
+                      setState(() {
+                        if (_showKeypad && _activeNumericCtrl == _maxCtrl) {
+                          _showKeypad = false;
+                        } else {
                           _activeNumericCtrl = _maxCtrl;
                           _showKeypad = true;
-                        });
-                      },
-                      decoration: InputDecoration(
-                        labelText: l10n.transactions_maxAmount,
-                        prefixIcon: const Icon(Icons.attach_money),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            showPad && _activeNumericCtrl == _maxCtrl
-                                ? Icons.keyboard_hide_outlined
-                                : Icons.dialpad_outlined,
-                            size: 20,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          onPressed: () {
-                            AppHaptics.tap(context, HapticStrength.light);
-                            FocusScope.of(context).unfocus();
-                            setState(() {
-                              if (_showKeypad && _activeNumericCtrl == _maxCtrl) {
-                                _showKeypad = false;
-                              } else {
-                                _activeNumericCtrl = _maxCtrl;
-                                _showKeypad = true;
-                              }
-                            });
-                          },
-                        ),
-                      ),
-                    ),
+                        }
+                      });
+                    },
                   ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.recurring_category, style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              CategoryChipPicker(
-                categories: widget.app.userCategories,
-                selectedId: _catId,
-                onSelected: (id) => setState(() => _catId = id),
-              ),
-              if (showPad && _activeNumericCtrl != null) ...[
-                const SizedBox(height: 12),
-                AppNumericKeypad(
-                  controller: _activeNumericCtrl!,
-                  compact: true,
-                  onChanged: (_) => setState(() {}),
-                ),
-              ],
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton(
-                  onPressed: () {
-                    AppHaptics.tap(context, HapticStrength.light);
-                    final minAmt = ExpressionEvaluator.evaluate(_minCtrl.text);
-                    final maxAmt = ExpressionEvaluator.evaluate(_maxCtrl.text);
-                    widget.onApply(minAmt, maxAmt, _catId);
-                    Navigator.pop(context);
-                  },
-                  child: Text(l10n.transactions_applyFilters),
                 ),
               ),
-              const SizedBox(height: 8),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l10n.home_accounts,
+            style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final a in widget.app.accounts)
+            ChoiceChip(
+              label: Text(a.name),
+              selected: _accId == a.id,
+              onSelected: (v) => setState(() => _accId = v ? a.id : null),
+            ),
+        ]),
+        const SizedBox(height: 16),
+        Wrap(spacing: 8, children: [
+          ChoiceChip(
+            label: Text(l10n.transactions_lent),
+            selected: _debt == 'lent',
+            onSelected: (v) => setState(() => _debt = v ? 'lent' : null),
+          ),
+          ChoiceChip(
+            label: Text(l10n.transactions_borrowed),
+            selected: _debt == 'borrowed',
+            onSelected: (v) => setState(() => _debt = v ? 'borrowed' : null),
+          ),
+        ]),
+        const SizedBox(height: 16),
+        Text(l10n.recurring_category,
+            style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        CategoryChipPicker(
+          categories: widget.app.userCategories,
+          selectedId: _catId,
+          onSelected: (id) => setState(() => _catId = id),
+        ),
+        if (showPad && _activeNumericCtrl != null) ...[
+          const SizedBox(height: 12),
+          AppNumericKeypad(
+            controller: _activeNumericCtrl!,
+            compact: true,
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+        const SizedBox(height: 20),
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: FilledButton(
+            onPressed: () {
+              AppHaptics.tap(context, HapticStrength.light);
+              final minAmt = ExpressionEvaluator.evaluate(_minCtrl.text);
+              final maxAmt = ExpressionEvaluator.evaluate(_maxCtrl.text);
+              widget.onApply(minAmt, maxAmt, _catId, _debt, _accId);
+              Navigator.pop(context);
+            },
+            child: Text(l10n.transactions_applyFilters),
+          ),
+        ),
+        const SizedBox(height: 8),
       ],
     );
   }
 }
-
-
