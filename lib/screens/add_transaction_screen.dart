@@ -1654,28 +1654,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   )
                 else
                   CategoryDot(category: cat, size: 40),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _isSplit
-                              ? l10n.split_transactions_title
-                              : (cat != null
-                                  ? app.categoryDisplayName(cat.id)
-                                  : l10n.add_transaction_category),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 15),
-                        ),
-                        if (!isLocked && !_isSplit)
-                          Icon(Icons.expand_more_rounded,
-                              size: 16,
-                              color: cs.onSurface.withValues(alpha: 0.45)),
-                      ]),
-                ),
+                if (!isLocked && !_isSplit)
+                  Icon(Icons.expand_more_rounded,
+                      size: 18,
+                      color: cs.onSurface.withValues(alpha: 0.45)),
               ]),
             ),
           ),
@@ -1727,7 +1709,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           },
           decoration: InputDecoration(
             border: InputBorder.none,
-            prefixText: '\$sym ',
+            prefixText: '$sym ',
             hintText: '0',
             errorText: _submitted &&
                     ((evalAmount ??
@@ -1764,11 +1746,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final sub in subs)
+        for (var i = 0; i < subs.length; i++)
           ChoiceChip(
-            label: Text(app.categoryDisplayName(sub.id)),
-            selected: _categoryId == sub.id,
-            onSelected: (_) => setState(() => _categoryId = sub.id),
+            avatar: SubcategoryDot(
+                color: subcategoryDotColor(subs[i], parent, i)),
+            label: Text(app.categoryDisplayName(subs[i].id)),
+            selected: _categoryId == subs[i].id,
+            onSelected: (_) => setState(() => _categoryId = subs[i].id),
           ),
         ActionChip(
           avatar: const Icon(Icons.add_rounded, size: 16),
@@ -1885,7 +1869,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           _accSplits[i].amountCtrl),
                   decoration: InputDecoration(
                     isDense: true,
-                    prefixText: '\$sym ',
+                    prefixText: '$sym ',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),

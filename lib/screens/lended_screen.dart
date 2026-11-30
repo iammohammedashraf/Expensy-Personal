@@ -31,7 +31,8 @@ const List<int> kLendedPersonColors = [
 ];
 
 class LendedScreen extends StatelessWidget {
-  const LendedScreen({super.key});
+  final bool embedded;
+  const LendedScreen({super.key, this.embedded = false});
 
   @override
   Widget build(BuildContext context) {
@@ -65,10 +66,12 @@ class LendedScreen extends StatelessWidget {
     });
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.lended_lentMoney,
-            style: const TextStyle(fontWeight: FontWeight.w800)),
-      ),
+      appBar: embedded
+          ? null
+          : AppBar(
+              title: Text(l10n.lended_lentMoney,
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
       body: Column(children: [
         if (app.lendedPeople.isNotEmpty)
           Padding(

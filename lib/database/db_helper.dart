@@ -197,6 +197,13 @@ class DBHelper {
   static Future<void> insertRecurringHistory(RecurringHistoryEntry e) =>
       AppDatabase.instance.insertRecurringHistory(e);
 
+  static Future<void> updateRecurringHistoryEntry(
+          String id, String action, DateTime date) =>
+      AppDatabase.instance.updateRecurringHistoryEntry(id, action, date);
+
+  static Future<void> deleteRecurringHistoryEntry(String id) =>
+      AppDatabase.instance.deleteRecurringHistoryEntry(id);
+
   static Future<void> deleteRecurringHistoryFor(String recurringId) =>
       AppDatabase.instance.deleteRecurringHistoryFor(recurringId);
 

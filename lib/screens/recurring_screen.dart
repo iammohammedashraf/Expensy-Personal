@@ -15,6 +15,7 @@ import '../widgets/fintech_components.dart';
 import '../services/notification_service.dart';
 import '../utils/haptics.dart';
 import 'recurring_detail_screen.dart';
+import '../widgets/payment_sheets.dart';
 import '../utils/nav_metrics.dart';
 
 // ── class RecurringScreen ──────────────────────────────────────────────────────────
@@ -266,7 +267,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: _FilterCard(
+                          child: FilterCard(
                             label: l10n.recurring_subscriptions(_expenses
                                 .where((e) => e.recurringType == 'subscription')
                                 .length
@@ -280,7 +281,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: _FilterCard(
+                          child: FilterCard(
                             label: l10n.recurring_installments(_expenses
                                 .where((e) => e.recurringType == 'installment')
                                 .length
@@ -354,16 +355,17 @@ void openRecurringSheet(BuildContext ctx,
   );
 }
 
-// ── class _FilterCard ──────────────────────────────────────────────────────────
-// Encapsulates UI state and rendering logic for _FilterCard.
-class _FilterCard extends StatelessWidget {
+// ── class FilterCard ──────────────────────────────────────────────────────────
+// Encapsulates UI state and rendering logic for FilterCard.
+class FilterCard extends StatelessWidget {
   final String label;
   final IconData icon;
   final bool selected;
   final VoidCallback onTap;
   final Color color;
 
-  const _FilterCard({
+  const FilterCard({
+    super.key,
     required this.label,
     required this.icon,
     required this.selected,
@@ -481,7 +483,7 @@ class _RecurringCardState extends State<_RecurringCard> {
     final nativeCur = acc?.currency ?? app.settings.currency;
     final total = r.totalPayments;
     final progress = (total != null && total > 0)
-        ? (r.paidPayments / total).clamp(0.0, 1.0)
+        ? (app.paidProgressFor(r) / total).clamp(0.0, 1.0)
         : null;
     final catColor =
         r.isTransfer ? cs.primary : (cat != null ? Color(cat.colorValue) : cs.primary);
@@ -643,7 +645,7 @@ class _RecurringCardState extends State<_RecurringCard> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  l10n.recurring_paidPayments(r.paidPayments.toString(), total.toString()),
+                  l10n.recurring_paidPayments(app.paidProgressFor(r).toString(), total.toString()),
                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
                 ),
                 Text(
@@ -689,71 +691,11 @@ class _RecurringCardState extends State<_RecurringCard> {
                 label: l10n.recurring_skipBtn,
                 color: const Color(0xFF785900),
                 onTap: () async {
-                  final ok = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                            icon: Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF785900)
-                                    .withValues(alpha: 0.12),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(Icons.skip_next_rounded,
-                                  color: Color(0xFF785900), size: 26),
-                            ),
-                            title: Text(l10n.recurring_skipNextPayment,
-                                textAlign: TextAlign.center),
-                            content: Text(
-                              l10n.recurring_nextDate(DateFormat('d MMM yyyy')
-                                  .format(r.calcNextDate())),
-                              textAlign: TextAlign.center,
-                            ),
-                            actionsAlignment: MainAxisAlignment.center,
-                            actions: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      style: OutlinedButton.styleFrom(
-                                        minimumSize:
-                                            const Size.fromHeight(46),
-                                        side: BorderSide(
-                                            color: cs.outlineVariant
-                                                .withValues(alpha: 0.6)),
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14)),
-                                      ),
-                                      onPressed: () =>
-                                          Navigator.pop(ctx, false),
-                                      child: Text(l10n.recurring_cancel),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: FilledButton(
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor:
-                                            const Color(0xFF785900),
-                                        minimumSize:
-                                            const Size.fromHeight(46),
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14)),
-                                      ),
-                                      onPressed: () =>
-                                          Navigator.pop(ctx, true),
-                                      child: Text(l10n.recurring_skip),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ));
-                  if (ok == true && context.mounted) {
-                    await context.read<AppProvider>().skipNextRecurring(r);
+                  final app0 = context.read<AppProvider>();
+                  final at = await showPaymentConfirmSheet(context,
+                      skip: true, summary: '${r.name} · ${formatAmount(r.amount, app0.accountById(r.accountId)?.currency ?? app0.settings.currency)}');
+                  if (at != null && context.mounted) {
+                    await app0.skipNextRecurring(r, at: at);
                   }
                 }),
             const SizedBox(width: 6),
@@ -762,8 +704,12 @@ class _RecurringCardState extends State<_RecurringCard> {
                 label: l10n.recurring_pay,
                 color: cs.primary,
                 onTap: () async {
+                  final app0 = context.read<AppProvider>();
+                  final at = await showPaymentConfirmSheet(context,
+                      skip: false, summary: '${r.name} · ${formatAmount(r.amount, app0.accountById(r.accountId)?.currency ?? app0.settings.currency)}');
+                  if (at == null || !context.mounted) return;
                   try {
-                    await context.read<AppProvider>().markRecurringPaid(r);
+                    await app0.markRecurringPaid(r, paidAt: at);
                   } on RatesUnavailableException catch (e) {
                     if (context.mounted) showAppSnackbar(context, e.message);
                   }

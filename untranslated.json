@@ -240,7 +240,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "de": [
@@ -484,7 +498,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "es": [
@@ -728,7 +756,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "fr": [
@@ -972,7 +1014,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "hi": [
@@ -1216,7 +1272,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "it": [
@@ -1460,7 +1530,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "ja": [
@@ -1704,7 +1788,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "pt": [
@@ -1948,7 +2046,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "ru": [
@@ -2192,7 +2304,21 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ],
 
   "zh": [
@@ -2436,6 +2562,20 @@
     "accountDetail_linkedAccount",
     "accountDetail_empty",
     "accounts_linkedCard",
-    "accounts_linkedCardSub"
+    "accounts_linkedCardSub",
+    "payConfirm_payTitle",
+    "payConfirm_skipTitle",
+    "payConfirm_date",
+    "payConfirm_time",
+    "payConfirm_skipNote",
+    "payEdit_title",
+    "payEdit_status",
+    "payEdit_save",
+    "payEdit_delete",
+    "payEdit_alsoRemoveExpense",
+    "payEdit_deleted",
+    "payEdit_paidAmount",
+    "debts_borrowed",
+    "debts_lent"
   ]
 }

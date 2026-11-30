@@ -1565,6 +1565,10 @@ class LoanPayment {
   final String? accountId;   // account debited for this payment, if any
   final String notes;
 
+  /// A skipped instalment is stored as a zero-amount payment. It advances
+  /// the schedule but never counts toward paid progress.
+  bool get isSkipped => amount <= 0;
+
   const LoanPayment({
     required this.id,
     required this.loanId,

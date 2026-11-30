@@ -1508,3 +1508,61 @@ Future<String?> showBackupPasswordDialog(BuildContext context) async {
   ctrl.dispose();
   return result;
 }
+
+/// Colour for a subcategory dot. Uses the subcategory's own colour; when it
+/// just repeats the parent's, a shade of the parent is derived from its
+/// position so siblings stay distinguishable without any setup.
+Color subcategoryDotColor(AppCategory sub, AppCategory parent, int index) {
+  if (sub.colorValue != parent.colorValue) return Color(sub.colorValue);
+  final hsl = HSLColor.fromColor(Color(parent.colorValue));
+  final shift = ((index % 5) - 2) * 0.09;
+  return hsl
+      .withLightness((hsl.lightness + shift).clamp(0.25, 0.75))
+      .withHue((hsl.hue + (index % 5) * 6) % 360)
+      .toColor();
+}
+
+/// Small filled dot used beside subcategory names.
+class SubcategoryDot extends StatelessWidget {
+  final Color color;
+  final double size;
+  const SubcategoryDot({super.key, required this.color, this.size = 10});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      );
+}
+
+/// Small rounded tag tinted with [color]: used for the account and main
+/// category tags on transaction rows.
+class TintedPill extends StatelessWidget {
+  final String label;
+  final Color color;
+  const TintedPill({super.key, required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 130),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: dark ? 0.2 : 0.14),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+          color: dark ? Color.lerp(color, Colors.white, 0.35) : color,
+        ),
+      ),
+    );
+  }
+}

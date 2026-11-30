@@ -8511,6 +8511,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a debit or credit card linked to this bank'**
   String get accounts_linkedCardSub;
+
+  /// No description provided for @payConfirm_payTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm payment'**
+  String get payConfirm_payTitle;
+
+  /// No description provided for @payConfirm_skipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm skip'**
+  String get payConfirm_skipTitle;
+
+  /// No description provided for @payConfirm_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get payConfirm_date;
+
+  /// No description provided for @payConfirm_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get payConfirm_time;
+
+  /// No description provided for @payConfirm_skipNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A skipped payment moves the schedule on but does not count as paid.'**
+  String get payConfirm_skipNote;
+
+  /// No description provided for @payEdit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payment'**
+  String get payEdit_title;
+
+  /// No description provided for @payEdit_status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get payEdit_status;
+
+  /// No description provided for @payEdit_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get payEdit_save;
+
+  /// No description provided for @payEdit_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete and restore to Upcoming'**
+  String get payEdit_delete;
+
+  /// No description provided for @payEdit_alsoRemoveExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Also remove the expense it recorded'**
+  String get payEdit_alsoRemoveExpense;
+
+  /// No description provided for @payEdit_deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored to Upcoming'**
+  String get payEdit_deleted;
+
+  /// No description provided for @payEdit_paidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get payEdit_paidAmount;
+
+  /// No description provided for @debts_borrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed'**
+  String get debts_borrowed;
+
+  /// No description provided for @debts_lent.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent'**
+  String get debts_lent;
 }
 
 class _AppLocalizationsDelegate

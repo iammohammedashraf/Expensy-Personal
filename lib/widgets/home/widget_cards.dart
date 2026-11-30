@@ -10,8 +10,7 @@ import '../../providers/app_provider.dart';
 import '../../screens/accounts_screen.dart';
 import '../../screens/card_instalments_screen.dart';
 import '../../screens/gam3ya_screen.dart';
-import '../../screens/lended_screen.dart';
-import '../../screens/loans_screen.dart';
+import '../../screens/debts_loans_screen.dart';
 import '../../screens/recurring_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
@@ -166,7 +165,7 @@ class HomeWidgetCards extends StatelessWidget {
   }
 }
 
-  /// Debts & Loans is one bucket, so the tap picks which side to open.
+  /// Debts & Loans is one bucket: opens the module with its Borrowed / Lent toggle.
   void _showDebtsSheet(
     BuildContext context,
     AppLocalizations l10n, {
@@ -174,63 +173,8 @@ class HomeWidgetCards extends StatelessWidget {
     String? youOwe,
   }) {
     AppHaptics.tap(context, HapticStrength.light);
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) {
-        final cs = Theme.of(ctx).colorScheme;
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Row(
-                  children: [
-                    Icon(Icons.handshake_outlined, size: 18, color: cs.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      l10n.home_debtsLoans,
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w800),
-                    ),
-                  ],
-                ),
-              ),
-              ListTile(
-                leading: Icon(Icons.south_west_rounded, color: kSuccessColor),
-                title: Text(l10n.home_owedToYou),
-                trailing: Text(
-                  owedToYou ?? '• • •',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, color: kSuccessColor),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const LendedScreen()));
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.north_east_rounded, color: kDangerColor),
-                title: Text(l10n.home_youOwe),
-                trailing: Text(
-                  youOwe ?? '• • •',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, color: kDangerColor),
-                ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const LoansScreen()));
-                },
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
-    );
+    Navigator.push(context,
+        MaterialPageRoute(builder: (_) => const DebtsLoansScreen()));
   }
 
 class _DebtsLoansCard extends StatelessWidget {

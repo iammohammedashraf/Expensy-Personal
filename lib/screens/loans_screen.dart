@@ -10,9 +10,11 @@ import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import '../utils/notification_permissions.dart';
 import 'loan_detail_screen.dart';
+import '../widgets/payment_sheets.dart';
 
 class LoansScreen extends StatefulWidget {
-  const LoansScreen({super.key});
+  final bool embedded;
+  const LoansScreen({super.key, this.embedded = false});
 
   @override
   State<LoansScreen> createState() => _LoansScreenState();
@@ -44,9 +46,11 @@ class _LoansScreenState extends State<LoansScreen> {
     final settledLoans = app.loans.where((l) => l.isSettled).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.loans_title, style: const TextStyle(fontWeight: FontWeight.w800)),
-      ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(l10n.loans_title, style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
       body: Column(
         children: [
           // Summary row
@@ -229,7 +233,7 @@ class _LoanCard extends StatelessWidget {
                 children: [
                   Text(
                     l10n.recurring_paidPayments(
-                        app.loanPaymentsFor(loan.id).length.toString(),
+                        app.loanPaidCount(loan).toString(),
                         loan.durationMonths.toString()),
                     style: TextStyle(
                       fontSize: 11,
@@ -281,22 +285,12 @@ class _LoanCard extends StatelessWidget {
                             label: l10n.recurring_skipBtn,
                             color: const Color(0xFF785900),
                             onTap: () async {
-                              final ok = await showDialog<bool>(
-                                  context: context,
-                                  builder: (ctx) => AlertDialog(
-                                        title: Text(l10n.recurring_skipNextPayment),
-                                        content: Text(l10n.loans_skipInstallment),
-                                        actions: [
-                                          TextButton(
-                                              onPressed: () => Navigator.pop(ctx, false),
-                                              child: Text(l10n.recurring_cancel)),
-                                          FilledButton(
-                                              onPressed: () => Navigator.pop(ctx, true),
-                                              child: Text(l10n.recurring_skip)),
-                                        ],
-                                      ));
-                              if (ok == true && context.mounted) {
-                                await app.skipLoanInstallment(loan);
+                              final at = await showPaymentConfirmSheet(context,
+                                  skip: true,
+                                  summary:
+                                      '${loan.name} · ${formatAmount(loan.paymentForMonth(app.loanPayments.where((p) => p.loanId == loan.id).length >= loan.durationMonths ? loan.durationMonths - 1 : app.loanPayments.where((p) => p.loanId == loan.id).length), cur)}');
+                              if (at != null && context.mounted) {
+                                await app.skipLoanInstallment(loan, date: at);
                                 if (context.mounted) {
                                   showAppSnackbar(context, l10n.loans_skippedInstallment);
                                 }
@@ -315,7 +309,13 @@ class _LoanCard extends StatelessWidget {
                                   ? loan.durationMonths - 1
                                   : paidCount;
                               final due = loan.paymentForMonth(nextIdx);
-                              await app.payLoanInstallment(loan);
+                              final at = await showPaymentConfirmSheet(
+                                  context,
+                                  skip: false,
+                                  summary:
+                                      '${loan.name} · ${formatAmount(due, cur)}');
+                              if (at == null || !context.mounted) return;
+                              await app.payLoanInstallment(loan, date: at);
                               if (context.mounted) {
                                 showAppSnackbar(context, l10n.loans_loggedPayment(formatAmount(due, cur)));
                               }

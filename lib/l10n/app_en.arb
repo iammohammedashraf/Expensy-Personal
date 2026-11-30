@@ -2626,5 +2626,19 @@
   "accountDetail_linkedAccount": "Linked account",
   "accountDetail_empty": "No transactions in this period",
   "accounts_linkedCard": "Linked card",
-  "accounts_linkedCardSub": "Add a debit or credit card linked to this bank"
+  "accounts_linkedCardSub": "Add a debit or credit card linked to this bank",
+  "payConfirm_payTitle": "Confirm payment",
+  "payConfirm_skipTitle": "Confirm skip",
+  "payConfirm_date": "Date",
+  "payConfirm_time": "Time",
+  "payConfirm_skipNote": "A skipped payment moves the schedule on but does not count as paid.",
+  "payEdit_title": "Edit payment",
+  "payEdit_status": "Status",
+  "payEdit_save": "Save",
+  "payEdit_delete": "Delete and restore to Upcoming",
+  "payEdit_alsoRemoveExpense": "Also remove the expense it recorded",
+  "payEdit_deleted": "Restored to Upcoming",
+  "payEdit_paidAmount": "Amount",
+  "debts_borrowed": "Borrowed",
+  "debts_lent": "Lent"
 }

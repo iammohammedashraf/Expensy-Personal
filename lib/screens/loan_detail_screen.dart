@@ -35,90 +35,6 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
     );
   }
 
-  /// Tap on a history row: view the payment, with Edit and Delete (undoable).
-  void _showPaymentDetails(
-      BuildContext context, AppProvider app, LoanPayment p, DateFormat df) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final acc = p.accountId != null ? app.accountById(p.accountId!) : null;
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                formatAmount(p.amount, p.currency),
-                textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                [
-                  df.format(p.date),
-                  DateFormat('HH:mm').format(p.date),
-                  if (acc != null) acc.name,
-                ].join('  ·  '),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: cs.onSurface.withValues(alpha: 0.55),
-                ),
-              ),
-              if (p.notes.trim().isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(p.notes, textAlign: TextAlign.center),
-              ],
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: Text(l10n.loans_editPayment),
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _openLogPaymentSheet(context, existing: p);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: cs.error,
-                        foregroundColor: cs.onError,
-                      ),
-                      icon: const Icon(Icons.delete_outline, size: 18),
-                      label: Text(l10n.shared_widgets_delete_),
-                      onPressed: () async {
-                        Navigator.pop(ctx);
-                        final undo =
-                            await app.deleteLoanPaymentWithUndo(p.id);
-                        if (context.mounted) {
-                          showAppSnackbar(
-                            context,
-                            l10n.loans_paymentDeleted,
-                            onUndo: undo,
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
@@ -523,20 +439,25 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                             }
                           },
                           child: ListTile(
-                            onTap: () =>
-                                _showPaymentDetails(context, app, p, df),
+                            onTap: () => _openLogPaymentSheet(context, existing: p),
                             leading: Container(
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: cs.primary.withValues(alpha: 0.1),
+                                color: (p.isSkipped ? const Color(0xFF785900) : cs.primary).withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Icon(Icons.payment, color: cs.primary, size: 18),
+                              child: Icon(p.isSkipped ? Icons.skip_next_rounded : Icons.payment,
+                                  color: p.isSkipped ? const Color(0xFF785900) : cs.primary, size: 18),
                             ),
                             title: Text(
-                              formatAmount(p.amount, p.currency),
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                              p.isSkipped
+                                  ? l10n.recurring_paymentSkipped
+                                  : formatAmount(p.amount, p.currency),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  color: p.isSkipped ? const Color(0xFF785900) : null),
                             ),
                             subtitle: Text(
                               [
@@ -584,6 +505,8 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   String? _accountId;
   String _notes = '';
   late DateTime _date;
+  bool _skipped = false;
+  late double _due;
 
   bool get _isEdit => widget.existing != null;
 
@@ -596,6 +519,13 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
       _accountId = e.accountId;
       _notes = e.notes;
       _date = e.date;
+      _skipped = e.isSkipped;
+      final app0 = context.read<AppProvider>();
+      final all = app0.loanPayments.where((x) => x.loanId == widget.loan.id).toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
+      final idx = all.indexWhere((x) => x.id == e.id).clamp(0, widget.loan.durationMonths - 1);
+      _due = widget.loan.paymentForMonth(idx);
+      if (_skipped) _amount = _due;
       return;
     }
     final app = context.read<AppProvider>();
@@ -605,6 +535,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
     final months = widget.loan.durationMonths;
     _amount = widget.loan
         .paymentForMonth(paidCount >= months ? months - 1 : paidCount);
+    _due = _amount;
     _accountId = widget.loan.accountId;
     _date = DateTime.now();
   }
@@ -691,8 +622,31 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
 
+              SegmentedButton<bool>(
+                key: const Key('loanPayStatus'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                      value: false,
+                      icon: const Icon(Icons.check_rounded, size: 16),
+                      label: Text(l10n.recurring_pay)),
+                  ButtonSegment(
+                      value: true,
+                      icon: const Icon(Icons.skip_next_rounded, size: 16),
+                      label: Text(l10n.recurring_skip)),
+                ],
+                selected: {_skipped},
+                onSelectionChanged: (v) => setState(() {
+                  _skipped = v.first;
+                  if (!_skipped && _amount <= 0) _amount = _due;
+                }),
+              ),
+              const SizedBox(height: 16),
+
               // Amount Form Field
+              if (!_skipped) ...[
               TextFormField(
+                key: ValueKey('amt$_skipped'),
                 initialValue: _amount.toStringAsFixed(2),
                 decoration: InputDecoration(
                   labelText: l10n.loans_amount,
@@ -726,6 +680,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                 onSelected: (id) => setState(() => _accountId = id),
               ),
               const SizedBox(height: 16),
+              ],
 
               // Date & time (backdating allowed)
               ListTile(
@@ -782,7 +737,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
               FilledButton(
                 onPressed: () async {
                   if (!_formKey.currentState!.validate()) return;
-                  if (!await _confirm(app, l10n)) return;
+                  if (!_skipped && !await _confirm(app, l10n)) return;
                   final nav = Navigator.of(context);
                   final messenger = ScaffoldMessenger.of(context);
 
@@ -792,9 +747,9 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                       id: e.id,
                       loanId: e.loanId,
                       date: _date,
-                      amount: _amount,
+                      amount: _skipped ? 0.0 : _amount,
                       currency: widget.loan.currency,
-                      accountId: _accountId,
+                      accountId: _skipped ? null : _accountId,
                       notes: _notes,
                     ));
                     if (mounted) {
@@ -802,6 +757,15 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                       messenger.showSnackBar(
                         SnackBar(content: Text(l10n.loans_paymentUpdated)),
                       );
+                    }
+                  } else if (_skipped) {
+                    await app.skipLoanInstallment(widget.loan,
+                        date: _date,
+                        notes: _notes.trim().isEmpty ? 'Skipped' : _notes);
+                    if (mounted) {
+                      nav.pop();
+                      messenger.showSnackBar(SnackBar(
+                          content: Text(l10n.loans_skippedInstallment)));
                     }
                   } else {
                     final msg = l10n.loans_loggedPayment(
@@ -823,8 +787,28 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                 },
                 child: Text(_isEdit
                     ? l10n.loans_editPayment
-                    : l10n.loans_logPayment),
+                    : (_skipped ? l10n.recurring_skip : l10n.loans_logPayment)),
               ),
+              if (_isEdit) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  key: const Key('loanPayDelete'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: kDangerColor,
+                    side: BorderSide(color: kDangerColor.withValues(alpha: 0.5)),
+                  ),
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: Text(l10n.payEdit_delete),
+                  onPressed: () async {
+                    final nav = Navigator.of(context);
+                    final messenger = ScaffoldMessenger.of(context);
+                    await app.deleteLoanPayment(widget.existing!.id);
+                    nav.pop();
+                    messenger.showSnackBar(
+                        SnackBar(content: Text(l10n.payEdit_deleted)));
+                  },
+                ),
+              ],
             ],
           ),
         ],

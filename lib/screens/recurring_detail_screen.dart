@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 import 'package:flutter/material.dart';
+import '../widgets/payment_sheets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
@@ -65,7 +66,7 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
         r.isTransfer ? cs.primary : (cat != null ? Color(cat.colorValue) : cs.primary);
     final total = r.totalPayments;
     final progress = (total != null && total > 0)
-        ? (r.paidPayments / total).clamp(0.0, 1.0)
+        ? (app.paidProgressFor(r) / total).clamp(0.0, 1.0)
         : null;
 
     final days = r.nextDate.difference(DateTime.now()).inDays;
@@ -234,7 +235,7 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          l10n.recurring_paidPayments(r.paidPayments.toString(), total.toString()),
+                          l10n.recurring_paidPayments(app.paidProgressFor(r).toString(), total.toString()),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -522,8 +523,11 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                         fmt: nativeFmt,
                         isFirst: i == 0,
                         onPay: () async {
+                          final at = await showPaymentConfirmSheet(context,
+                              skip: false, summary: '${r.name} · ${formatAmount(r.amount, app.accountById(r.accountId)?.currency ?? app.settings.currency)}');
+                          if (at == null || !context.mounted) return;
                           try {
-                            await app.markRecurringPaid(r);
+                            await app.markRecurringPaid(r, paidAt: at);
                             await _loadHistory();
                           } on RatesUnavailableException catch (e) {
                             if (context.mounted) {
@@ -532,61 +536,10 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                           }
                         },
                         onSkip: () async {
-                          final ok = await showDialog<bool>(
-                            context: context,
-                            builder: (ctx) => AlertDialog(
-                              icon: Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF785900).withValues(alpha: 0.12),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(Icons.skip_next_rounded,
-                                    color: Color(0xFF785900), size: 26),
-                              ),
-                              title: Text(l10n.recurring_skipNextPayment, textAlign: TextAlign.center),
-                              content: Text(
-                                l10n.recurring_nextDate(DateFormat('d MMM yyyy').format(r.calcNextDate())),
-                                textAlign: TextAlign.center,
-                              ),
-                              actionsAlignment: MainAxisAlignment.center,
-                              actions: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: OutlinedButton(
-                                        style: OutlinedButton.styleFrom(
-                                          minimumSize: const Size.fromHeight(46),
-                                          side: BorderSide(
-                                              color: cs.outlineVariant.withValues(alpha: 0.6)),
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(14)),
-                                        ),
-                                        onPressed: () => Navigator.pop(ctx, false),
-                                        child: Text(l10n.recurring_cancel),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: FilledButton(
-                                        style: FilledButton.styleFrom(
-                                          backgroundColor: const Color(0xFF785900),
-                                          minimumSize: const Size.fromHeight(46),
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(14)),
-                                        ),
-                                        onPressed: () => Navigator.pop(ctx, true),
-                                        child: Text(l10n.recurring_skip),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          );
-                          if (ok == true && mounted) {
-                            await app.skipNextRecurring(r);
+                          final at = await showPaymentConfirmSheet(context,
+                              skip: true, summary: '${r.name} · ${formatAmount(r.amount, app.accountById(r.accountId)?.currency ?? app.settings.currency)}');
+                          if (at != null && mounted) {
+                            await app.skipNextRecurring(r, at: at);
                             await _loadHistory();
                           }
                         },
@@ -638,7 +591,13 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
               child: Column(
                 children: [
                   for (final h in _history!)
-                    _HistoryRow(entry: h),
+                    _HistoryRow(
+                      entry: h,
+                      onTap: () async {
+                        await showRecurringHistoryEditSheet(context, h);
+                        await _loadHistory();
+                      },
+                    ),
                 ],
               ),
             ),
@@ -867,7 +826,8 @@ class _UpcomingRow extends StatelessWidget {
 // Encapsulates UI state and rendering logic for _HistoryRow.
 class _HistoryRow extends StatelessWidget {
   final RecurringHistoryEntry entry;
-  const _HistoryRow({required this.entry});
+  final VoidCallback onTap;
+  const _HistoryRow({required this.entry, required this.onTap});
 
   @override
   // Builds the widget subtree using theme-adaptive colors and localization.
@@ -889,6 +849,7 @@ class _HistoryRow extends StatelessWidget {
         ),
       ),
       child: ListTile(
+        onTap: onTap,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         leading: Container(
           width: 36,

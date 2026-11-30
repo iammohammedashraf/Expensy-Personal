@@ -4898,4 +4898,47 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get accounts_linkedCardSub =>
       'أضف بطاقة خصم أو ائتمان مرتبطة بهذا البنك';
+
+  @override
+  String get payConfirm_payTitle => 'تأكيد الدفع';
+
+  @override
+  String get payConfirm_skipTitle => 'تأكيد التخطي';
+
+  @override
+  String get payConfirm_date => 'التاريخ';
+
+  @override
+  String get payConfirm_time => 'الوقت';
+
+  @override
+  String get payConfirm_skipNote =>
+      'الدفعة المتخطاة تحرّك الجدول ولا تُحسب كمدفوعة.';
+
+  @override
+  String get payEdit_title => 'تعديل الدفعة';
+
+  @override
+  String get payEdit_status => 'الحالة';
+
+  @override
+  String get payEdit_save => 'حفظ';
+
+  @override
+  String get payEdit_delete => 'حذف وإعادتها إلى القادمة';
+
+  @override
+  String get payEdit_alsoRemoveExpense => 'حذف المصروف المسجّل لها أيضاً';
+
+  @override
+  String get payEdit_deleted => 'تمت الإعادة إلى القادمة';
+
+  @override
+  String get payEdit_paidAmount => 'المبلغ';
+
+  @override
+  String get debts_borrowed => 'مقترض';
+
+  @override
+  String get debts_lent => 'مُقرَض';
 }

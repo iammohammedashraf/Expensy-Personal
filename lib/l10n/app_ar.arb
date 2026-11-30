@@ -1610,5 +1610,19 @@
   "accountDetail_linkedAccount": "الحساب المرتبط",
   "accountDetail_empty": "لا توجد حركات في هذه الفترة",
   "accounts_linkedCard": "بطاقة مرتبطة",
-  "accounts_linkedCardSub": "أضف بطاقة خصم أو ائتمان مرتبطة بهذا البنك"
+  "accounts_linkedCardSub": "أضف بطاقة خصم أو ائتمان مرتبطة بهذا البنك",
+  "payConfirm_payTitle": "تأكيد الدفع",
+  "payConfirm_skipTitle": "تأكيد التخطي",
+  "payConfirm_date": "التاريخ",
+  "payConfirm_time": "الوقت",
+  "payConfirm_skipNote": "الدفعة المتخطاة تحرّك الجدول ولا تُحسب كمدفوعة.",
+  "payEdit_title": "تعديل الدفعة",
+  "payEdit_status": "الحالة",
+  "payEdit_save": "حفظ",
+  "payEdit_delete": "حذف وإعادتها إلى القادمة",
+  "payEdit_alsoRemoveExpense": "حذف المصروف المسجّل لها أيضاً",
+  "payEdit_deleted": "تمت الإعادة إلى القادمة",
+  "payEdit_paidAmount": "المبلغ",
+  "debts_borrowed": "مقترض",
+  "debts_lent": "مُقرَض"
 }

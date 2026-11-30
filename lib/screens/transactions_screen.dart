@@ -821,6 +821,9 @@ class _TxTile extends StatelessWidget {
 
     final isSplit = app.isTransactionSplit(t.id);
     final splits = isSplit ? app.getSplits(t.id) : const <TransactionSplit>[];
+    final mainCat = (cat != null && cat.isSubcategory)
+        ? (app.categoryById(cat.parentId!) ?? cat)
+        : cat;
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -890,15 +893,29 @@ class _TxTile extends StatelessWidget {
                   ),
                 ],
               )
-            : Text(
-                '${acc?.name ?? ''}  ·  ${app.categoryDisplayName(t.categoryId, fallback: cat?.name ?? '')}',
-                style: TextStyle(
-                    fontSize: 11,
-                    color: cs.onSurface.withValues(alpha: 0.5))),
+            : Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Wrap(spacing: 6, runSpacing: 3, children: [
+                  if (acc != null)
+                    TintedPill(label: acc.name, color: Color(acc.colorValue)),
+                  if (mainCat != null)
+                    TintedPill(
+                        label: app.categoryDisplayName(mainCat.id,
+                            fallback: mainCat.name),
+                        color: Color(mainCat.colorValue)),
+                ]),
+              ),
         trailing: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+          Text(
+            DateFormat('d MMM · HH:mm').format(t.date),
+            style: TextStyle(
+                fontSize: 10.5,
+                color: cs.onSurface.withValues(alpha: 0.5)),
+          ),
+          const SizedBox(height: 2),
           Text(
             '${isInc ? '+' : '-'}${formatAmount(t.amount, displayCurrency)}',
             style: TextStyle(

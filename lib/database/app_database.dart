@@ -748,6 +748,20 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertRecurringHistory(RecurringHistoryEntry e) async =>
       insertMap('recurring_history', e.toMap());
 
+  Future<void> updateRecurringHistoryEntry(
+          String id, String action, DateTime date) async =>
+      customUpdate(
+          'UPDATE recurring_history SET action = ?, date = ? WHERE id = ?',
+          variables: [
+            Variable<String>(action),
+            Variable<String>(date.toIso8601String()),
+            Variable<String>(id)
+          ]);
+
+  Future<void> deleteRecurringHistoryEntry(String id) async =>
+      customUpdate('DELETE FROM recurring_history WHERE id = ?',
+          variables: [Variable<String>(id)]);
+
   Future<void> deleteRecurringHistoryFor(String recurringId) async =>
       customUpdate('DELETE FROM recurring_history WHERE recurring_id = ?',
           variables: [Variable<String>(recurringId)]);

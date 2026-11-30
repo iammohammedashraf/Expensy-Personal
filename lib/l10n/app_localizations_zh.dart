@@ -4765,4 +4765,47 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get accounts_linkedCardSub =>
       'Add a debit or credit card linked to this bank';
+
+  @override
+  String get payConfirm_payTitle => 'Confirm payment';
+
+  @override
+  String get payConfirm_skipTitle => 'Confirm skip';
+
+  @override
+  String get payConfirm_date => 'Date';
+
+  @override
+  String get payConfirm_time => 'Time';
+
+  @override
+  String get payConfirm_skipNote =>
+      'A skipped payment moves the schedule on but does not count as paid.';
+
+  @override
+  String get payEdit_title => 'Edit payment';
+
+  @override
+  String get payEdit_status => 'Status';
+
+  @override
+  String get payEdit_save => 'Save';
+
+  @override
+  String get payEdit_delete => 'Delete and restore to Upcoming';
+
+  @override
+  String get payEdit_alsoRemoveExpense => 'Also remove the expense it recorded';
+
+  @override
+  String get payEdit_deleted => 'Restored to Upcoming';
+
+  @override
+  String get payEdit_paidAmount => 'Amount';
+
+  @override
+  String get debts_borrowed => 'Borrowed';
+
+  @override
+  String get debts_lent => 'Lent';
 }

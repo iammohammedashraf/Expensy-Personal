@@ -23,10 +23,9 @@ import 'wrapped_screen.dart';
 
 import 'currency_converter_screen.dart';
 import 'wishlist_screen.dart';
-import 'lended_screen.dart';
+import 'debts_loans_screen.dart';
 import 'assets_screen.dart';
 import 'categories_screen.dart';
-import 'loans_screen.dart';
 import 'certificates_screen.dart';
 import 'export_screen.dart';
 import 'backup_screen.dart';
@@ -119,10 +118,10 @@ class MoreScreen extends StatelessWidget {
           ),
           _Item(
             icon: Icons.handshake_outlined,
-            label: l10n.more_lentMoney,
-            sub: l10n.more_lentMoneySub(lendedLen),
+            label: l10n.home_debtsLoans,
+            sub: l10n.more_activeCount(lendedLen + loansLen),
             color: const Color(0xFFE65140),
-            screen: const LendedScreen(),
+            screen: const DebtsLoansScreen(),
           ),
           _Item(
             icon: Icons.inventory_2_outlined,
@@ -130,13 +129,6 @@ class MoreScreen extends StatelessWidget {
             sub: l10n.more_assetsSub(assetsLen),
             color: kAssetsColor,
             screen: const AssetsScreen(),
-          ),
-          _Item(
-            icon: Icons.account_balance_outlined,
-            label: l10n.more_loans,
-            sub: l10n.more_loansSub(loansLen),
-            color: const Color(0xFF4A148C),
-            screen: const LoansScreen(),
           ),
           _Item(
             icon: Icons.card_membership_rounded,

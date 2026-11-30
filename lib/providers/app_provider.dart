@@ -283,6 +283,23 @@ class AppProvider extends ChangeNotifier {
   /// (e.g. the Backup screen's "what's included" list) without needing to
   /// load every history row for every recurring payment into memory.
   int recurringHistoryCount = 0;
+  Map<String, int> recurringSkippedCounts = {};
+
+  int skippedCountFor(String id) => recurringSkippedCounts[id] ?? 0;
+
+  /// Paid progress for a recurring/instalment plan. Skipped cycles move the
+  /// schedule on but are not counted as paid.
+  int paidProgressFor(RecurringPayment r) =>
+      (r.paidPayments - skippedCountFor(r.id)).clamp(0, r.paidPayments);
+
+  Future<void> _refreshSkippedCounts() async {
+    final all = await DBHelper.getAllRecurringHistory();
+    final m = <String, int>{};
+    for (final h in all) {
+      if (h.action == 'skipped') m[h.recurringId] = (m[h.recurringId] ?? 0) + 1;
+    }
+    recurringSkippedCounts = m;
+  }
   int get schemaVersion => AppDatabase.currentSchemaVersion;
 
   // ── Exchange rates ────────────────────────────────────────────────────
@@ -383,6 +400,7 @@ class AppProvider extends ChangeNotifier {
     loanPayments         = results[12] as List<LoanPayment>;
     netWorthSnapshots    = results[13] as List<NetWorthSnapshot>;
     recurringHistoryCount = results[14] as int;
+    await _refreshSkippedCounts();
     presets              = results[15] as List<TransactionPreset>;
     splits               = results[16] as List<TransactionSplit>;
     certificates         = results[17] as List<Certificate>;
@@ -2385,7 +2403,8 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> markRecurringPaid(RecurringPayment r, {DateTime? occurrenceDate}) async {
+  Future<void> markRecurringPaid(RecurringPayment r,
+      {DateTime? occurrenceDate, DateTime? paidAt}) async {
     await _serializeMutation(() async {
       final effectiveDate = occurrenceDate ?? r.nextDate;
       // Idempotency guard (B10): skip if this cycle date was already paid (e.g. by auto-pay)
@@ -2394,7 +2413,7 @@ class AppProvider extends ChangeNotifier {
         return;
       }
 
-      final txDate = occurrenceDate ?? DateTime.now();
+      final txDate = paidAt ?? occurrenceDate ?? DateTime.now();
       if (r.isTransfer) {
         if (r.toAccountId == null || r.toAccountId!.isEmpty) return;
         await addTransfer(
@@ -2418,7 +2437,7 @@ class AppProvider extends ChangeNotifier {
         );
         await addTransaction(t);
       }
-      await _recordHistory(r, 'paid', date: effectiveDate);
+      await _recordHistory(r, 'paid', date: paidAt ?? effectiveDate);
 
       final updated = r.copyWith(
         nextDate: r.calcNextDate(),
@@ -2437,13 +2456,13 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> skipNextRecurring(RecurringPayment r) async {
+  Future<void> skipNextRecurring(RecurringPayment r, {DateTime? at}) async {
     await _serializeMutation(() async {
       final processor = RecurringPaymentProcessor(AppDatabase.instance);
       if (await processor.hasHistoryForDate(r.id, r.nextDate)) {
         return;
       }
-      await _recordHistory(r, 'skipped', date: r.nextDate);
+      await _recordHistory(r, 'skipped', date: at ?? r.nextDate);
 
       final updated = r.copyWith(
         nextDate: r.calcNextDate(),
@@ -2510,6 +2529,7 @@ class AppProvider extends ChangeNotifier {
     await DBHelper.insertRecurringHistory(entry);
     _historyCache.remove(r.id); // invalidate cache for this payment
     recurringHistoryCount = await DBHelper.getRecurringHistoryCount();
+    await _refreshSkippedCounts();
   }
 
   /// Loads history for [recurringId] from DB, caching in memory.
@@ -2521,6 +2541,87 @@ class AppProvider extends ChangeNotifier {
     final entries = await DBHelper.getRecurringHistory(recurringId);
     _historyCache[recurringId] = entries;
     return entries;
+  }
+
+  /// The expense/income a 'paid' history entry recorded, if it can be found.
+  AppTransaction? _findRecurringTx(
+      RecurringPayment r, RecurringHistoryEntry e) {
+    if (r.isTransfer) return null;
+    AppTransaction? best;
+    Duration? bestGap;
+    for (final t in transactions) {
+      if (t.description != '${r.name} (recurring)') continue;
+      if (t.accountId != r.accountId || t.type != r.paymentType) continue;
+      if ((t.amount - e.amount).abs() > 0.005) continue;
+      final gap = t.date.difference(e.date).abs();
+      if (gap > const Duration(days: 45)) continue;
+      if (bestGap == null || gap < bestGap) {
+        best = t;
+        bestGap = gap;
+      }
+    }
+    return best;
+  }
+
+  /// Switches a history entry between paid and skipped and/or moves its
+  /// date. Paid to skipped removes the recorded expense; skipped to paid
+  /// records it on the entry's date.
+  Future<void> editRecurringHistory(RecurringHistoryEntry e,
+      {required bool paid, required DateTime date}) async {
+    await _serializeMutation(() async {
+      final r = recurring.where((x) => x.id == e.recurringId).firstOrNull;
+      if (r == null) return;
+      final wasPaid = e.action == 'paid';
+      if (wasPaid && !paid) {
+        final t = _findRecurringTx(r, e);
+        if (t != null) await deleteTransaction(t.id);
+      } else if (!wasPaid && paid && !r.isTransfer) {
+        await addTransaction(AppTransaction(
+          id: newId(),
+          type: r.paymentType,
+          amount: e.amount,
+          description: '${r.name} (recurring)',
+          accountId: r.accountId,
+          categoryId: r.categoryId,
+          date: date,
+        ));
+      }
+      await DBHelper.updateRecurringHistoryEntry(
+          e.id, paid ? 'paid' : 'skipped', date);
+      _historyCache.remove(e.recurringId);
+      await _refreshSkippedCounts();
+      notifyListeners();
+    });
+  }
+
+  /// Deletes a history entry and puts that cycle back under Upcoming.
+  Future<void> deleteRecurringHistoryEntry(RecurringHistoryEntry e,
+      {bool removeTransaction = true}) async {
+    await _serializeMutation(() async {
+      final r = recurring.where((x) => x.id == e.recurringId).firstOrNull;
+      if (r == null) return;
+      if (e.action == 'paid' && removeTransaction) {
+        final t = _findRecurringTx(r, e);
+        if (t != null) await deleteTransaction(t.id);
+      }
+      await DBHelper.deleteRecurringHistoryEntry(e.id);
+      final newPaid = (r.paidPayments - 1).clamp(0, r.paidPayments);
+      var next = r.startDate;
+      for (var i = 0; i < newPaid; i++) {
+        next = r.advanceDateFrom(next);
+      }
+      final updated = r.copyWith(nextDate: next, paidPayments: newPaid);
+      await DBHelper.updateRecurring(updated);
+      recurring = await DBHelper.getRecurring();
+      _historyCache.remove(e.recurringId);
+      recurringHistoryCount = await DBHelper.getRecurringHistoryCount();
+      await _refreshSkippedCounts();
+      notifyListeners();
+      try {
+        await _notif.cancelReminder(r.id);
+        await _notif.scheduleReminder(updated, settings.currency);
+      } catch (_) {}
+    });
   }
 
   // ── Wishlist ──────────────────────────────────────────────────────────
@@ -4107,12 +4208,13 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> skipLoanInstallment(Loan l, {String notes = 'Skipped'}) async {
+  Future<void> skipLoanInstallment(Loan l,
+      {String notes = 'Skipped', DateTime? date}) async {
     await _serializeMutation(() async {
       final payment = LoanPayment(
         id: newId(),
         loanId: l.id,
-        date: DateTime.now(),
+        date: date ?? DateTime.now(),
         amount: 0.0,
         currency: l.currency,
         accountId: null,
@@ -4181,6 +4283,10 @@ class AppProvider extends ChangeNotifier {
   List<LoanPayment> loanPaymentsFor(String loanId) =>
       loanPayments.where((p) => p.loanId == loanId).toList()
         ..sort((a, b) => b.date.compareTo(a.date));
+
+  /// Instalments actually paid. Skipped ones are excluded.
+  int loanPaidCount(Loan l) =>
+      loanPayments.where((p) => p.loanId == l.id && !p.isSkipped).length;
 
   double loanTotalPaid(Loan l) =>
       loanPaymentsFor(l.id).fold(0.0, (s, p) => s + p.amount);
