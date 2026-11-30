@@ -58,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 35;
+  static const int currentSchemaVersion = 36;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -176,6 +176,12 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(transactionAccountSplits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_tas_transaction_id ON transaction_account_splits(transaction_id);');
+          }
+          if (from < 36) {
+            final cols = await customSelect('PRAGMA table_info(lended_people)').get();
+            if (!cols.any((c) => c.data['name'] == 'folder')) {
+              await m.addColumn(lendedPeople, lendedPeople.folder);
+            }
           }
         },
         beforeOpen: (details) async {

@@ -801,6 +801,8 @@ class LendedPerson {
   int colorValue;
   String notes;
   DateTime createdAt;
+  /// Optional folder name (e.g. "Family Home") that groups several people.
+  String? folder;
 
   LendedPerson({
     required this.id,
@@ -808,6 +810,7 @@ class LendedPerson {
     required this.colorValue,
     this.notes = '',
     DateTime? createdAt,
+    this.folder,
   }) : createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toMap() => {
@@ -816,6 +819,7 @@ class LendedPerson {
         'color_value': colorValue,
         'notes': notes,
         'created_at': createdAt.toIso8601String(),
+        'folder': folder,
       };
 
   static LendedPerson fromMap(Map<String, dynamic> m) => LendedPerson(
@@ -826,15 +830,24 @@ class LendedPerson {
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
             : DateTime.now(),
+        folder: (m['folder'] as String?)?.trim().isEmpty ?? true
+            ? null
+            : (m['folder'] as String).trim(),
       );
 
-  LendedPerson copyWith({String? name, int? colorValue, String? notes}) =>
+  LendedPerson copyWith(
+          {String? name,
+          int? colorValue,
+          String? notes,
+          String? folder,
+          bool clearFolder = false}) =>
       LendedPerson(
         id: id,
         name: name ?? this.name,
         colorValue: colorValue ?? this.colorValue,
         notes: notes ?? this.notes,
         createdAt: createdAt,
+        folder: clearFolder ? null : (folder ?? this.folder),
       );
 }
 

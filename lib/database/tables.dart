@@ -148,6 +148,8 @@ class LendedPeople extends Table {
   IntColumn get colorValue => integer().named('color_value')();
   TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
   TextColumn get createdAt => text().named('created_at')();
+  // Optional folder (e.g. "Family Home") grouping several people.
+  TextColumn get folder => text().named('folder').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

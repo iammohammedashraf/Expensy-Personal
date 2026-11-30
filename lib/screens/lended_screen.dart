@@ -111,11 +111,9 @@ class LendedScreen extends StatelessWidget {
                     icon: Icons.handshake_outlined,
                     message: l10n.lended_noOneYet,
                     subMessage: l10n.lended_noOneYetSub)
-                : ListView.builder(
+                : ListView(
                     padding: const EdgeInsets.fromLTRB(14, 8, 14, 110),
-                    itemCount: people.length,
-                    itemBuilder: (_, i) =>
-                        _PersonCard(person: people[i], fmt: fmt),
+                    children: _entries(people, app, fmt),
                   )),
       ]),
       floatingActionButton: FintechFab(
@@ -127,11 +125,66 @@ class LendedScreen extends StatelessWidget {
     );
   }
 
+  /// People without a folder stay as cards; people sharing a folder collapse
+  /// into one expandable folder row showing the combined balance.
+  static List<Widget> _entries(List<LendedPerson> people, AppProvider app,
+      String Function(double) fmt) {
+    final out = <Widget>[];
+    final done = <String>{};
+    for (final p in people) {
+      final f = p.folder;
+      if (f == null) {
+        out.add(_PersonCard(person: p, fmt: fmt));
+        continue;
+      }
+      if (!done.add(f)) continue;
+      final members = [for (final q in people) if (q.folder == f) q];
+      out.add(_FolderCard(name: f, members: members, fmt: fmt));
+    }
+    return out;
+  }
+
   static void _openPersonSheet(BuildContext ctx, {LendedPerson? existing}) {
     showModalBottomSheet(
       context: ctx,
       isScrollControlled: true,
       builder: (_) => LendedPersonSheet(existing: existing),
+    );
+  }
+}
+
+class _FolderCard extends StatelessWidget {
+  final String name;
+  final List<LendedPerson> members;
+  final String Function(double) fmt;
+  const _FolderCard(
+      {required this.name, required this.members, required this.fmt});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    final cs = Theme.of(context).colorScheme;
+    final total =
+        members.fold<double>(0, (a, m) => a + app.personBalance(m.id));
+    final color = total > 0
+        ? kSuccessColor
+        : (total < 0 ? kDangerColor : cs.onSurface.withValues(alpha: 0.6));
+    return Card(
+      key: Key('debtFolder_$name'),
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          leading: Icon(Icons.folder_rounded, color: cs.primary),
+          title: Text(name,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text('${members.length} people'),
+          trailing: Text(fmt(total.abs()),
+              style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+          childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          children: [for (final m in members) _PersonCard(person: m, fmt: fmt)],
+        ),
+      ),
     );
   }
 }
@@ -266,6 +319,7 @@ class LendedPersonSheet extends StatefulWidget {
 class _LendedPersonSheetState extends State<LendedPersonSheet> {
   final _nameCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
+  final _folderCtrl = TextEditingController();
   int _color = kLendedPersonColors.first;
   bool _submitted = false;
 
@@ -279,6 +333,7 @@ class _LendedPersonSheetState extends State<LendedPersonSheet> {
       _nameCtrl.text = e.name;
       _notesCtrl.text = e.notes;
       _color = e.colorValue;
+      _folderCtrl.text = e.folder ?? '';
     }
   }
 
@@ -286,6 +341,7 @@ class _LendedPersonSheetState extends State<LendedPersonSheet> {
   void dispose() {
     _nameCtrl.dispose();
     _notesCtrl.dispose();
+    _folderCtrl.dispose();
     super.dispose();
   }
 
@@ -300,6 +356,8 @@ class _LendedPersonSheetState extends State<LendedPersonSheet> {
         name: name,
         colorValue: _color,
         notes: _notesCtrl.text.trim(),
+        folder: _folderCtrl.text.trim().isEmpty ? null : _folderCtrl.text.trim(),
+        clearFolder: _folderCtrl.text.trim().isEmpty,
       ));
     } else {
       await app.addLendedPerson(LendedPerson(
@@ -307,6 +365,7 @@ class _LendedPersonSheetState extends State<LendedPersonSheet> {
         name: name,
         colorValue: _color,
         notes: _notesCtrl.text.trim(),
+        folder: _folderCtrl.text.trim().isEmpty ? null : _folderCtrl.text.trim(),
       ));
     }
     if (mounted) Navigator.pop(context);
@@ -333,6 +392,36 @@ class _LendedPersonSheetState extends State<LendedPersonSheet> {
                   : null,
             ),
           ),
+          const SizedBox(height: 14),
+          TextField(
+            key: const Key('personFolder'),
+            controller: _folderCtrl,
+            textInputAction: TextInputAction.next,
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              labelText: 'Folder (optional, e.g. Family Home)',
+              prefixIcon: Icon(Icons.folder_outlined),
+            ),
+          ),
+          Builder(builder: (ctx) {
+            final names = {
+              for (final p in ctx.read<AppProvider>().lendedPeople)
+                if (p.folder != null) p.folder!
+            }.toList()
+              ..sort();
+            if (names.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Wrap(spacing: 6, children: [
+                for (final n in names)
+                  ChoiceChip(
+                    label: Text(n),
+                    selected: _folderCtrl.text.trim() == n,
+                    onSelected: (_) => setState(() => _folderCtrl.text = n),
+                  ),
+              ]),
+            );
+          }),
           const SizedBox(height: 14),
           Text(l10n.lended_color,
               style: Theme.of(context)

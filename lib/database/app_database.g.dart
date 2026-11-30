@@ -4568,9 +4568,14 @@ class $LendedPeopleTable extends LendedPeople
   late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
       'created_at', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _folderMeta = const VerificationMeta('folder');
+  @override
+  late final GeneratedColumn<String> folder = GeneratedColumn<String>(
+      'folder', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, name, colorValue, notes, createdAt];
+      [id, name, colorValue, notes, createdAt, folder];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4610,6 +4615,10 @@ class $LendedPeopleTable extends LendedPeople
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('folder')) {
+      context.handle(_folderMeta,
+          folder.isAcceptableOrUnknown(data['folder']!, _folderMeta));
+    }
     return context;
   }
 
@@ -4629,6 +4638,8 @@ class $LendedPeopleTable extends LendedPeople
           .read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+      folder: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}folder']),
     );
   }
 
@@ -4645,12 +4656,14 @@ class LendedPersonEntry extends DataClass
   final int colorValue;
   final String notes;
   final String createdAt;
+  final String? folder;
   const LendedPersonEntry(
       {required this.id,
       required this.name,
       required this.colorValue,
       required this.notes,
-      required this.createdAt});
+      required this.createdAt,
+      this.folder});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -4659,6 +4672,9 @@ class LendedPersonEntry extends DataClass
     map['color_value'] = Variable<int>(colorValue);
     map['notes'] = Variable<String>(notes);
     map['created_at'] = Variable<String>(createdAt);
+    if (!nullToAbsent || folder != null) {
+      map['folder'] = Variable<String>(folder);
+    }
     return map;
   }
 
@@ -4669,6 +4685,8 @@ class LendedPersonEntry extends DataClass
       colorValue: Value(colorValue),
       notes: Value(notes),
       createdAt: Value(createdAt),
+      folder:
+          folder == null && nullToAbsent ? const Value.absent() : Value(folder),
     );
   }
 
@@ -4681,6 +4699,7 @@ class LendedPersonEntry extends DataClass
       colorValue: serializer.fromJson<int>(json['colorValue']),
       notes: serializer.fromJson<String>(json['notes']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
+      folder: serializer.fromJson<String?>(json['folder']),
     );
   }
   @override
@@ -4692,6 +4711,7 @@ class LendedPersonEntry extends DataClass
       'colorValue': serializer.toJson<int>(colorValue),
       'notes': serializer.toJson<String>(notes),
       'createdAt': serializer.toJson<String>(createdAt),
+      'folder': serializer.toJson<String?>(folder),
     };
   }
 
@@ -4700,13 +4720,15 @@ class LendedPersonEntry extends DataClass
           String? name,
           int? colorValue,
           String? notes,
-          String? createdAt}) =>
+          String? createdAt,
+          Value<String?> folder = const Value.absent()}) =>
       LendedPersonEntry(
         id: id ?? this.id,
         name: name ?? this.name,
         colorValue: colorValue ?? this.colorValue,
         notes: notes ?? this.notes,
         createdAt: createdAt ?? this.createdAt,
+        folder: folder.present ? folder.value : this.folder,
       );
   LendedPersonEntry copyWithCompanion(LendedPeopleCompanion data) {
     return LendedPersonEntry(
@@ -4716,6 +4738,7 @@ class LendedPersonEntry extends DataClass
           data.colorValue.present ? data.colorValue.value : this.colorValue,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      folder: data.folder.present ? data.folder.value : this.folder,
     );
   }
 
@@ -4726,13 +4749,15 @@ class LendedPersonEntry extends DataClass
           ..write('name: $name, ')
           ..write('colorValue: $colorValue, ')
           ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('folder: $folder')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, colorValue, notes, createdAt);
+  int get hashCode =>
+      Object.hash(id, name, colorValue, notes, createdAt, folder);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4741,7 +4766,8 @@ class LendedPersonEntry extends DataClass
           other.name == this.name &&
           other.colorValue == this.colorValue &&
           other.notes == this.notes &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.folder == this.folder);
 }
 
 class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
@@ -4750,6 +4776,7 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
   final Value<int> colorValue;
   final Value<String> notes;
   final Value<String> createdAt;
+  final Value<String?> folder;
   final Value<int> rowid;
   const LendedPeopleCompanion({
     this.id = const Value.absent(),
@@ -4757,6 +4784,7 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
     this.colorValue = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.folder = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LendedPeopleCompanion.insert({
@@ -4765,6 +4793,7 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
     required int colorValue,
     this.notes = const Value.absent(),
     required String createdAt,
+    this.folder = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -4776,6 +4805,7 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
     Expression<int>? colorValue,
     Expression<String>? notes,
     Expression<String>? createdAt,
+    Expression<String>? folder,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4784,6 +4814,7 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
       if (colorValue != null) 'color_value': colorValue,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
+      if (folder != null) 'folder': folder,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4794,6 +4825,7 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
       Value<int>? colorValue,
       Value<String>? notes,
       Value<String>? createdAt,
+      Value<String?>? folder,
       Value<int>? rowid}) {
     return LendedPeopleCompanion(
       id: id ?? this.id,
@@ -4801,6 +4833,7 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
       colorValue: colorValue ?? this.colorValue,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
+      folder: folder ?? this.folder,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4823,6 +4856,9 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
+    if (folder.present) {
+      map['folder'] = Variable<String>(folder.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4837,6 +4873,7 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
           ..write('colorValue: $colorValue, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
+          ..write('folder: $folder, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14854,6 +14891,7 @@ typedef $$LendedPeopleTableCreateCompanionBuilder = LendedPeopleCompanion
   required int colorValue,
   Value<String> notes,
   required String createdAt,
+  Value<String?> folder,
   Value<int> rowid,
 });
 typedef $$LendedPeopleTableUpdateCompanionBuilder = LendedPeopleCompanion
@@ -14863,6 +14901,7 @@ typedef $$LendedPeopleTableUpdateCompanionBuilder = LendedPeopleCompanion
   Value<int> colorValue,
   Value<String> notes,
   Value<String> createdAt,
+  Value<String?> folder,
   Value<int> rowid,
 });
 
@@ -14889,6 +14928,9 @@ class $$LendedPeopleTableFilterComposer
 
   ColumnFilters<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get folder => $composableBuilder(
+      column: $table.folder, builder: (column) => ColumnFilters(column));
 }
 
 class $$LendedPeopleTableOrderingComposer
@@ -14914,6 +14956,9 @@ class $$LendedPeopleTableOrderingComposer
 
   ColumnOrderings<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get folder => $composableBuilder(
+      column: $table.folder, builder: (column) => ColumnOrderings(column));
 }
 
 class $$LendedPeopleTableAnnotationComposer
@@ -14939,6 +14984,9 @@ class $$LendedPeopleTableAnnotationComposer
 
   GeneratedColumn<String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get folder =>
+      $composableBuilder(column: $table.folder, builder: (column) => column);
 }
 
 class $$LendedPeopleTableTableManager extends RootTableManager<
@@ -14972,6 +15020,7 @@ class $$LendedPeopleTableTableManager extends RootTableManager<
             Value<int> colorValue = const Value.absent(),
             Value<String> notes = const Value.absent(),
             Value<String> createdAt = const Value.absent(),
+            Value<String?> folder = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LendedPeopleCompanion(
@@ -14980,6 +15029,7 @@ class $$LendedPeopleTableTableManager extends RootTableManager<
             colorValue: colorValue,
             notes: notes,
             createdAt: createdAt,
+            folder: folder,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -14988,6 +15038,7 @@ class $$LendedPeopleTableTableManager extends RootTableManager<
             required int colorValue,
             Value<String> notes = const Value.absent(),
             required String createdAt,
+            Value<String?> folder = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LendedPeopleCompanion.insert(
@@ -14996,6 +15047,7 @@ class $$LendedPeopleTableTableManager extends RootTableManager<
             colorValue: colorValue,
             notes: notes,
             createdAt: createdAt,
+            folder: folder,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
