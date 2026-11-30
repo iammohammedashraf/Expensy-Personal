@@ -89,9 +89,13 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () {
+              () async {
+              final posted = await app.postedTransactionsFor(r);
+              var alsoPayments = false;
+              if (!context.mounted) return;
               showDialog(
                 context: context,
-                builder: (c) => AlertDialog(
+                builder: (c) => StatefulBuilder(builder: (c, setD) => AlertDialog(
                   icon: Container(
                     width: 48,
                     height: 48,
@@ -104,8 +108,21 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                   ),
                   title:
                       Text(l10n.recurring_del, textAlign: TextAlign.center),
-                  content: Text(l10n.recurring_confirmDelete,
-                      textAlign: TextAlign.center),
+                  content: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text(l10n.recurring_confirmDelete,
+                        textAlign: TextAlign.center),
+                    if (posted.isNotEmpty)
+                      CheckboxListTile(
+                        key: const Key('alsoRemovePayments'),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: alsoPayments,
+                        onChanged: (v) => setD(() => alsoPayments = v ?? false),
+                        title: Text(
+                            'Also remove ${posted.length} posted payment(s) (${formatAmount(posted.fold<double>(0, (a, t) => a + t.amount), app.accountById(r.accountId)?.currency ?? app.settings.currency)}) from the account',
+                            style: const TextStyle(fontSize: 13)),
+                      ),
+                  ]),
                   actionsAlignment: MainAxisAlignment.center,
                   actions: [
                     Row(
@@ -137,6 +154,14 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                             onPressed: () async {
                               Navigator.pop(c); // close dialog
                               Navigator.pop(context); // close screen
+                              if (alsoPayments) {
+                                await app.deleteRecurringWithPayments(r.id);
+                                if (context.mounted) {
+                                  showAppSnackbar(context,
+                                      l10n.common_itemDeleted(r.name));
+                                }
+                                return;
+                              }
                               final undo =
                                   await app.deleteRecurringWithUndo(r.id);
                               if (context.mounted) {
@@ -153,8 +178,9 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                       ],
                     ),
                   ],
-                ),
+                )),
               );
+              }();
             },
           ),
         ],

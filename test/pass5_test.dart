@@ -103,4 +103,29 @@ void main() {
     expect(provider.accountById('acc-1')!.balance, closeTo(10000 - 350.5, 0.001));
     expect(provider.recurring.firstWhere((x) => x.id == 'rv').amount, 0);
   });
+
+  test('deleting an instalment plan can also remove its posted payments',
+      () async {
+    final r = RecurringPayment(
+        id: 'ri',
+        name: 'Phone',
+        accountId: 'acc-1',
+        categoryId: 'cw_general_misc',
+        amount: 54,
+        recurringType: 'installment',
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: DateTime(2026, 11, 1),
+        nextDate: DateTime(2026, 11, 1),
+        endDate: DateTime(2027, 4, 1));
+    await provider.addRecurring(r);
+    final stored = provider.recurring.firstWhere((x) => x.id == 'ri');
+    final before = provider.accountById('acc-1')!.balance;
+    await provider.markRecurringPaid(stored, paidAt: DateTime(2026, 11, 2));
+    expect(provider.accountById('acc-1')!.balance, closeTo(before - 54, 0.001));
+    final removed = await provider.deleteRecurringWithPayments('ri');
+    expect(removed, 1);
+    expect(provider.accountById('acc-1')!.balance, closeTo(before, 0.001));
+    expect(provider.recurring.any((x) => x.id == 'ri'), isFalse);
+  });
 }

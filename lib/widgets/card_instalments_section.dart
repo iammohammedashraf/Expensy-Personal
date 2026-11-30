@@ -288,6 +288,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         type: 'expense',
         amount: _down,
         description: l10n.card_instalmentDownPaymentDesc(name),
+        note: '[instalment:${plan.id}]',
         accountId: widget.card.id,
         categoryId: categoryId,
         date: DateTime.now(),

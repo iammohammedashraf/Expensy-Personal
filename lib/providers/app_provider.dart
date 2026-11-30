@@ -2402,6 +2402,36 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Transactions this plan already posted: its paid occurrences plus an
+  /// instalment down payment tagged with the plan id.
+  Future<List<AppTransaction>> postedTransactionsFor(RecurringPayment r) async {
+    final out = <String, AppTransaction>{};
+    final history = await DBHelper.getRecurringHistory(r.id);
+    for (final h in history) {
+      if (h.action != 'paid') continue;
+      final t = _findRecurringTx(r, h);
+      if (t != null) out[t.id] = t;
+    }
+    for (final t in transactions) {
+      if (t.note.contains('[instalment:${r.id}]')) out[t.id] = t;
+    }
+    return out.values.toList();
+  }
+
+  /// Deletes the plan AND the payments it already posted, so the card balance
+  /// goes back to what it was before the plan existed. Returns how many
+  /// transactions were removed.
+  Future<int> deleteRecurringWithPayments(String id) async {
+    final r = recurring.where((x) => x.id == id).firstOrNull;
+    if (r == null) return 0;
+    final posted = await postedTransactionsFor(r);
+    for (final t in posted) {
+      await deleteTransaction(t.id);
+    }
+    await deleteRecurring(id);
+    return posted.length;
+  }
+
   Future<void> deleteRecurring(String id) async {
     await _serializeMutation(() async {
       await _notif.cancelReminder(id);
