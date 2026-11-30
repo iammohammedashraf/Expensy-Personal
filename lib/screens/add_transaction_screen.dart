@@ -1406,8 +1406,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   controller: _feeCtrl,
                   readOnly: true,
                   showCursor: true,
-                  onTap: () =>
-                      setState(() => _activeAmountController = _feeCtrl),
+                  onTap: () => setState(() {
+                    _activeAmountController = _feeCtrl;
+                    _keypadVisible = true;
+                  }),
                   decoration: InputDecoration(
                     labelText: l10n.add_transaction_transferFeeOptional,
                     prefixIcon:
@@ -1516,8 +1518,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     controller: _feeCtrl,
                     readOnly: true,
                     showCursor: true,
-                    onTap: () =>
-                        setState(() => _activeAmountController = _feeCtrl),
+                    onTap: () => setState(() {
+                    _activeAmountController = _feeCtrl;
+                    _keypadVisible = true;
+                  }),
                     decoration: InputDecoration(
                       labelText: l10n.add_transaction_extraFeeOptional,
                       prefixIcon:
