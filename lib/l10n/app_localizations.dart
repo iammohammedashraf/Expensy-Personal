@@ -8691,6 +8691,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Withdraw (not spending)'**
   String get add_transaction_withdraw;
+
+  /// No description provided for @picker_balancePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get picker_balancePrefix;
 }
 
 class _AppLocalizationsDelegate

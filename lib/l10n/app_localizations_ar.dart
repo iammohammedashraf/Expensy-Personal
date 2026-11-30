@@ -4991,4 +4991,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get add_transaction_withdraw => 'سحب (ليس إنفاقاً)';
+
+  @override
+  String get picker_balancePrefix => 'الرصيد';
 }

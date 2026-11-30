@@ -2435,7 +2435,9 @@ class AppProvider extends ChangeNotifier {
           amount: r.amount,
           description: '${r.name} (recurring)',
           accountId: r.accountId,
-          categoryId: r.categoryId,
+          categoryId: categories.any((c) => c.id == r.categoryId)
+              ? r.categoryId
+              : autoCategoryFor(title: r.name, type: r.paymentType),
           date: txDate,
         );
         await addTransaction(t);
@@ -2585,7 +2587,9 @@ class AppProvider extends ChangeNotifier {
           amount: e.amount,
           description: '${r.name} (recurring)',
           accountId: r.accountId,
-          categoryId: r.categoryId,
+          categoryId: categories.any((c) => c.id == r.categoryId)
+              ? r.categoryId
+              : autoCategoryFor(title: r.name, type: r.paymentType),
           date: date,
         ));
       }
@@ -3525,6 +3529,54 @@ class AppProvider extends ChangeNotifier {
       .length;
 
   /// Category for a gam3ya contribution: by source, never the last used one.
+  static const _keywordRules = <String, List<String>>{
+    'electric|water|gas bill|internet|wifi|phone|mobile|vodafone|orange|etisalat|we ': ['bill', 'utilit'],
+    'rent|landlord': ['rent', 'hous', 'home'],
+    'netflix|spotify|youtube|shahid|subscription|icloud|google one': ['subscri', 'entertain'],
+    'insurance': ['insur'],
+    'school|tuition|course|university': ['educ'],
+    'gym|club': ['health', 'fitness', 'sport'],
+    'uber|careem|fuel|petrol|metro': ['transport', 'car'],
+  };
+
+  /// Category for an auto-generated transaction: source first, then title
+  /// keywords against the user's own category names, then [fallbackId] (or
+  /// the first category of the type). Never the last-used category.
+  String autoCategoryFor({
+    String? source,
+    String title = '',
+    String type = 'expense',
+    String? fallbackId,
+  }) {
+    switch (source) {
+      case 'gam3ya_contribution':
+        return 'sys_gam3ya_contribution';
+      case 'gam3ya_payout':
+        return 'sys_gam3ya_payout';
+      case 'loan_instalment':
+        return 'sys_loan_instalment';
+      case 'loan_disbursement':
+        return 'sys_loan_disbursement';
+    }
+    final t = title.toLowerCase();
+    final pool = categories
+        .where((c) => c.type == type && !c.isSystem && !c.isSubcategory)
+        .toList();
+    for (final e in _keywordRules.entries) {
+      if (!RegExp(e.key).hasMatch(t)) continue;
+      for (final frag in e.value) {
+        final hit = pool.where((c) => c.name.toLowerCase().contains(frag));
+        if (hit.isNotEmpty) return hit.first.id;
+      }
+    }
+    if (fallbackId != null &&
+        fallbackId.isNotEmpty &&
+        categories.any((c) => c.id == fallbackId)) {
+      return fallbackId;
+    }
+    return pool.isNotEmpty ? pool.first.id : (fallbackId ?? '');
+  }
+
   String _gam3yaCategoryId() => 'sys_gam3ya_contribution';
 
   /// Skips contribution period [monthIndex] on its own due date, with no

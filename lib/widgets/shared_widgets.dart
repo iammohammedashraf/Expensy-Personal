@@ -110,8 +110,10 @@ class CategoryDot extends StatelessWidget {
       return Icons.local_gas_station_outlined;
     }
     if (n.contains('parking')) return Icons.local_parking_outlined;
-    if (n.contains('maint') || n.contains('repair')) return Icons.build_outlined;
-    if (n.contains('taxi') || n.contains('ride')) return Icons.local_taxi_outlined;
+    if (n.contains('maint') || n.contains('repair'))
+      return Icons.build_outlined;
+    if (n.contains('taxi') || n.contains('ride'))
+      return Icons.local_taxi_outlined;
     if (n.contains('public') || n.contains('bus') || n.contains('train')) {
       return Icons.directions_bus_outlined;
     }
@@ -119,28 +121,42 @@ class CategoryDot extends StatelessWidget {
       return Icons.directions_car_outlined;
     }
     if (n.contains('cloth')) return Icons.checkroom_outlined;
-    if (n.contains('electron') || n.contains('tech')) return Icons.devices_outlined;
-    if (n.contains('home') || n.contains('rent') || n.contains('furnit') || n.contains('housing')) {
+    if (n.contains('electron') || n.contains('tech'))
+      return Icons.devices_outlined;
+    if (n.contains('home') ||
+        n.contains('rent') ||
+        n.contains('furnit') ||
+        n.contains('housing')) {
       return Icons.home_outlined;
     }
     if (n.contains('shop')) return Icons.shopping_bag_outlined;
-    if (n.contains('internet') || n.contains('wifi')) return Icons.wifi_outlined;
+    if (n.contains('internet') || n.contains('wifi'))
+      return Icons.wifi_outlined;
     if (n.contains('elec')) return Icons.electrical_services_outlined;
     if (n.contains('water')) return Icons.water_drop_outlined;
-    if (n.contains('phone') || n.contains('mobile')) return Icons.phone_android_outlined;
+    if (n.contains('phone') || n.contains('mobile'))
+      return Icons.phone_android_outlined;
     if (n.contains('bill') || n.contains('util') || n.contains('emi')) {
       return Icons.receipt_outlined;
     }
-    if (n.contains('health') || n.contains('med') || n.contains('doctor') || n.contains('docter')) {
+    if (n.contains('health') ||
+        n.contains('med') ||
+        n.contains('doctor') ||
+        n.contains('docter')) {
       return Icons.favorite_outline;
     }
     if (n.contains('game')) return Icons.sports_esports_outlined;
     if (n.contains('sport')) return Icons.sports_soccer_outlined;
-    if (n.contains('entertain') || n.contains('movie') || n.contains('leisure')) {
+    if (n.contains('entertain') ||
+        n.contains('movie') ||
+        n.contains('leisure')) {
       return Icons.movie_outlined;
     }
-    if (n.contains('baby') || n.contains('child')) return Icons.child_care_outlined;
-    if (n.contains('salon') || n.contains('cosmetic') || n.contains('personal')) {
+    if (n.contains('baby') || n.contains('child'))
+      return Icons.child_care_outlined;
+    if (n.contains('salon') ||
+        n.contains('cosmetic') ||
+        n.contains('personal')) {
       return Icons.spa_outlined;
     }
     if (n.contains('subscrip')) return Icons.subscriptions_outlined;
@@ -266,7 +282,23 @@ Future<bool> showDeleteConfirm(BuildContext context, String name) async {
 }
 
 // ── Account cards (horizontal scroll) ────────────────────────────────────────
-class AccountCardPicker extends StatelessWidget {
+/// Child accounts hang under a parent of the same brand: "Fawry+" is the
+/// credit card of "Fawry", so it is not a separate peer card.
+Map<String, List<Account>> accountChildrenByParent(List<Account> accounts) {
+  final out = <String, List<Account>>{};
+  for (final a in accounts) {
+    final n = a.name.trim();
+    if (!n.endsWith('+') || n.length < 2) continue;
+    final base = n.substring(0, n.length - 1).trim().toLowerCase();
+    final parent = accounts
+        .where((p) => p.id != a.id && p.name.trim().toLowerCase() == base);
+    if (parent.isEmpty) continue;
+    out.putIfAbsent(parent.first.id, () => []).add(a);
+  }
+  return out;
+}
+
+class AccountCardPicker extends StatefulWidget {
   final List<Account> accounts;
   final String? selectedId;
   final String? disabledId;
@@ -283,15 +315,36 @@ class AccountCardPicker extends StatelessWidget {
   });
 
   @override
+  State<AccountCardPicker> createState() => _AccountCardPickerState();
+}
+
+class _AccountCardPickerState extends State<AccountCardPicker> {
+  final Set<String> _expanded = {};
+
+  bool sel0(Account a) => selectedId == a.id;
+  List<Account> get accounts => widget.accounts;
+  String? get selectedId => widget.selectedId;
+  String? get disabledId => widget.disabledId;
+  bool get allowNone => widget.allowNone;
+  void Function(String?) get onSelected => widget.onSelected;
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final app = Provider.of<AppProvider?>(context);
+    final children = accountChildrenByParent(accounts);
+    final childIds = {for (final l in children.values) ...l.map((a) => a.id)};
+    final top = accounts.where((a) => !childIds.contains(a.id)).toList();
     final items = allowNone
-        ? [null, ...accounts.map((a) => a as Account?)]
-        : accounts.map((a) => a as Account?).toList();
+        ? [null, ...top.map((a) => a as Account?)]
+        : top.map((a) => a as Account?).toList();
+    final openParents = [
+      for (final id in _expanded)
+        if (children.containsKey(id)) id
+    ];
 
-    return SizedBox(
-      height: 76,
+    Widget row = SizedBox(
+      height: 70,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
@@ -310,7 +363,10 @@ class AccountCardPicker extends StatelessWidget {
               : ((acc.isCredit && (acc.creditLimit ?? 0) > 0)
                   ? acc.availableCredit
                   : acc.balance);
-          return GestureDetector(
+          final kids = children[acc.id] ?? const <Account>[];
+          final kidSelected = kids.any((k) => k.id == selectedId);
+          final open = _expanded.contains(acc.id);
+          final tile = GestureDetector(
             onTap: isDisabled ? null : () => onSelected(acc.id),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 100),
@@ -355,7 +411,8 @@ class AccountCardPicker extends StatelessWidget {
                               : sel
                                   ? Colors.white
                                   : color)),
-                  Text(formatAmount(balance, acc.currency),
+                  Text(
+                      '${(AppLocalizations.of(context)?.picker_balancePrefix ?? 'Balance')}: ${formatAmount(balance, acc.currency)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -369,9 +426,81 @@ class AccountCardPicker extends StatelessWidget {
               ),
             ),
           );
+          if (kids.isEmpty) return tile;
+          // Parent card with a "+N" chevron badge that expands the children.
+          return Stack(clipBehavior: Clip.none, children: [
+            tile,
+            Positioned(
+              right: 6,
+              top: 6,
+              child: GestureDetector(
+                key: Key('expandChildren_${acc.id}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() {
+                  open ? _expanded.remove(acc.id) : _expanded.add(acc.id);
+                }),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: (sel0(acc) ? Colors.white : color)
+                        .withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text('+${kids.length}',
+                        style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: sel0(acc) ? Colors.white : color)),
+                    Icon(
+                        (open || kidSelected)
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                        size: 13,
+                        color: sel0(acc) ? Colors.white : color),
+                  ]),
+                ),
+              ),
+            ),
+          ]);
         },
       ),
     );
+    if (openParents.isEmpty &&
+        !children.values.any((l) => l.any((k) => k.id == selectedId))) {
+      return row;
+    }
+    final shown = <Account>[
+      for (final id in {
+        ...openParents,
+        ...children.entries
+            .where((e) => e.value.any((k) => k.id == selectedId))
+            .map((e) => e.key)
+      })
+        ...?children[id]
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      row,
+      const SizedBox(height: 6),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(start: 18),
+        child: Wrap(spacing: 8, runSpacing: 6, children: [
+          for (final k in shown)
+            ChoiceChip(
+              key: Key('childAcc_${k.id}'),
+              visualDensity: VisualDensity.compact,
+              avatar: AccountTypeIcon(
+                  type: k.type, size: 14, color: Color(k.colorValue)),
+              label: Text(
+                  '${k.name} · ${formatAmount(app != null ? app.getPickerDisplayBalance(k) : k.balance, k.currency)}',
+                  style: const TextStyle(fontSize: 11)),
+              selected: selectedId == k.id,
+              onSelected: (_) => onSelected(k.id),
+            ),
+        ]),
+      ),
+    ]);
   }
 }
 
@@ -455,8 +584,7 @@ class CategoryChipPicker extends StatelessWidget {
               width: 8,
               height: 8,
               decoration: BoxDecoration(
-                  color: sel ? Colors.white : color,
-                  shape: BoxShape.circle)),
+                  color: sel ? Colors.white : color, shape: BoxShape.circle)),
           const SizedBox(width: 6),
           Text(label,
               style: TextStyle(
@@ -477,8 +605,7 @@ class CategoryChipPicker extends StatelessWidget {
     final activeRootId = selectedCat == null
         ? null
         : (selectedCat.isSubcategory ? selectedCat.parentId : selectedCat.id);
-    final activeRoot =
-        roots.where((c) => c.id == activeRootId).firstOrNull;
+    final activeRoot = roots.where((c) => c.id == activeRootId).firstOrNull;
     final subs = (showSubcategories && activeRoot != null)
         ? visible.where((c) => c.parentId == activeRoot.id).toList()
         : const <AppCategory>[];
@@ -781,27 +908,28 @@ class _ExpandableFabState extends State<ExpandableFab>
     final cs = Theme.of(context).colorScheme;
     final primaryColor = widget.color ?? cs.primary;
 
-    final List<ExpandableFabItem> actions = widget.items ?? [
-      if (widget.onTransfer != null)
-        ExpandableFabItem(
-          label: l10n.transfer_transfer,
-          icon: Icons.swap_horiz_rounded,
-          color: cs.primary,
-          onTap: widget.onTransfer!,
-        ),
-      ExpandableFabItem(
-        label: l10n.add_transaction_expense,
-        icon: Icons.arrow_upward_rounded,
-        color: kDangerColor,
-        onTap: widget.onExpense ?? () {},
-      ),
-      ExpandableFabItem(
-        label: l10n.add_transaction_income,
-        icon: Icons.arrow_downward_rounded,
-        color: kSuccessColor,
-        onTap: widget.onIncome ?? () {},
-      ),
-    ];
+    final List<ExpandableFabItem> actions = widget.items ??
+        [
+          if (widget.onTransfer != null)
+            ExpandableFabItem(
+              label: l10n.transfer_transfer,
+              icon: Icons.swap_horiz_rounded,
+              color: cs.primary,
+              onTap: widget.onTransfer!,
+            ),
+          ExpandableFabItem(
+            label: l10n.add_transaction_expense,
+            icon: Icons.arrow_upward_rounded,
+            color: kDangerColor,
+            onTap: widget.onExpense ?? () {},
+          ),
+          ExpandableFabItem(
+            label: l10n.add_transaction_income,
+            icon: Icons.arrow_downward_rounded,
+            color: kSuccessColor,
+            onTap: widget.onIncome ?? () {},
+          ),
+        ];
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -825,7 +953,8 @@ class _ExpandableFabState extends State<ExpandableFab>
         }),
         Material(
           color: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: _toggle,
@@ -839,7 +968,8 @@ class _ExpandableFabState extends State<ExpandableFab>
                   end: Alignment.bottomRight,
                   colors: [
                     primaryColor,
-                    Color.lerp(primaryColor, Colors.black, isDark ? 0.25 : 0.15)!,
+                    Color.lerp(
+                        primaryColor, Colors.black, isDark ? 0.25 : 0.15)!,
                   ],
                 ),
                 border: Border.all(
@@ -871,7 +1001,8 @@ class _ExpandableFabState extends State<ExpandableFab>
                   AnimatedRotation(
                     turns: _open ? 0.125 : 0,
                     duration: const Duration(milliseconds: 180),
-                    child: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+                    child: const Icon(Icons.add_rounded,
+                        color: Colors.white, size: 22),
                   ),
                 ],
               ),
@@ -914,7 +1045,8 @@ class _ExpandableFabState extends State<ExpandableFab>
             padding: const EdgeInsets.only(bottom: 10),
             child: Material(
               color: Colors.transparent,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: onTap,
@@ -932,7 +1064,8 @@ class _ExpandableFabState extends State<ExpandableFab>
                       ],
                     ),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: isDark ? 0.25 : 0.35),
+                      color:
+                          Colors.white.withValues(alpha: isDark ? 0.25 : 0.35),
                       width: 1.1,
                     ),
                     boxShadow: [
@@ -1019,7 +1152,8 @@ class AppDropdownFormField<T> extends StatelessWidget {
         hintText: hintText,
         prefixIcon: prefixIcon,
         filled: true,
-        fillColor: cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.35 : 0.45),
+        fillColor:
+            cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.35 : 0.45),
         contentPadding: contentPadding ??
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         border: OutlineInputBorder(
@@ -1071,9 +1205,11 @@ class AppDropdown<T> extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding:
+          padding ?? const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.35 : 0.45),
+        color:
+            cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.35 : 0.45),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: cs.outlineVariant.withValues(alpha: isDark ? 0.35 : 0.45),
@@ -1281,7 +1417,8 @@ class TypeToggleChips extends StatelessWidget {
         onTap: () => onChanged(value),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          padding: EdgeInsets.symmetric(vertical: verticalPadding, horizontal: 6),
+          padding:
+              EdgeInsets.symmetric(vertical: verticalPadding, horizontal: 6),
           decoration: BoxDecoration(
             color: sel ? color : unselectedBg,
             borderRadius: BorderRadius.circular(12),

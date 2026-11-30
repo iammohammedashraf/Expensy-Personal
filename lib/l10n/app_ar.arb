@@ -1640,5 +1640,6 @@
   "gam3ya_totalAmount": "المبلغ الإجمالي",
   "gam3ya_endDate": "تاريخ الانتهاء",
   "add_transaction_deposit": "إيداع (ليس دخلاً)",
-  "add_transaction_withdraw": "سحب (ليس إنفاقاً)"
+  "add_transaction_withdraw": "سحب (ليس إنفاقاً)",
+  "picker_balancePrefix": "الرصيد"
 }

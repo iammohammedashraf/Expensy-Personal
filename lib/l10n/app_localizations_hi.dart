@@ -4992,4 +4992,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get add_transaction_withdraw => 'Withdraw (not spending)';
+
+  @override
+  String get picker_balancePrefix => 'Balance';
 }

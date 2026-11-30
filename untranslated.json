@@ -270,7 +270,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "de": [
@@ -544,7 +545,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "es": [
@@ -818,7 +820,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "fr": [
@@ -1092,7 +1095,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "hi": [
@@ -1366,7 +1370,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "it": [
@@ -1640,7 +1645,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "ja": [
@@ -1914,7 +1920,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "pt": [
@@ -2188,7 +2195,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "ru": [
@@ -2462,7 +2470,8 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ],
 
   "zh": [
@@ -2736,6 +2745,7 @@
     "gam3ya_totalAmount",
     "gam3ya_endDate",
     "add_transaction_deposit",
-    "add_transaction_withdraw"
+    "add_transaction_withdraw",
+    "picker_balancePrefix"
   ]
 }

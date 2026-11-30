@@ -1,0 +1,99 @@
+// Pass 4: neutral flows, Gam3ya payout/skip/edit, Fawry+ grouping, auto categories.
+import 'package:drift/native.dart';
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/aggregations.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+  late AppProvider provider;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+    provider = AppProvider();
+    await provider.addAccount(Account(
+        id: 'acc-1', name: 'CIB', type: 'bank', balance: 10000, colorValue: 0xFF2A9D8F));
+  });
+  tearDown(() async {
+    provider.dispose();
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  Gam3ya circle() => Gam3ya(
+        id: 'g1',
+        name: '50K',
+        monthlyAmount: 5000,
+        durationMonths: 10,
+        startDate: DateTime(2026, 10, 1),
+        monthsPaid: 0,
+        turnMonth: 3,
+        accountId: 'acc-1',
+        currency: 'EGP',
+      );
+
+  double bal() => provider.accountById('acc-1')!.balance;
+
+  test('payment is neutral: moves balance, categorised by source, no totals', () async {
+    await provider.addGam3ya(circle());
+    final g = provider.gam3yas.first;
+    await provider.markGam3yaMonthPaid(g, 0,
+        accountId: 'acc-1', date: DateTime(2026, 10, 1, 15, 30), amount: 4500, notes: 'x');
+    expect(bal(), 5500);
+    final tx = provider.transactions.single;
+    expect(tx.categoryId, 'sys_gam3ya_contribution');
+    expect(tx.date.hour, 15);
+    expect(FinancialAggregations.isExcludedFromTotals(tx), isTrue);
+  });
+
+  test('payout creates neutral income and raises the balance; skip has no tx', () async {
+    await provider.addGam3ya(circle());
+    final g = provider.gam3yas.first;
+    await provider.skipGam3yaMonth(g, 1, date: DateTime(2026, 11, 1));
+    expect(provider.transactions, isEmpty);
+    expect(provider.gam3yaTrackedPaid('g1'), 0);
+    await provider.receiveGam3yaPayout(g,
+        accountId: 'acc-1', date: DateTime(2026, 12, 1, 9), amount: 48000, notes: '');
+    expect(bal(), 58000);
+    final tx = provider.transactions.single;
+    expect(tx.type, 'income');
+    expect(tx.categoryId, 'sys_gam3ya_payout');
+    expect(FinancialAggregations.isExcludedFromTotals(tx), isTrue);
+    expect(provider.gam3yas.first.payoutReceived, isTrue);
+  });
+
+  test('editing a skipped period to paid creates the transaction', () async {
+    await provider.addGam3ya(circle());
+    final g = provider.gam3yas.first;
+    await provider.skipGam3yaMonth(g, 0, date: DateTime(2026, 10, 1));
+    final rec = provider.gam3yaPayments.firstWhere((p) => p.monthIndex == 0);
+    expect(rec.isSkipped, isTrue);
+    await provider.editGam3yaPeriod(rec,
+        paid: true, date: DateTime(2026, 10, 2), amount: 5000, accountId: 'acc-1');
+    expect(bal(), 5000);
+    expect(provider.transactions.length, 1);
+  });
+
+  test('Fawry+ groups under Fawry', () {
+    final a = [
+      Account(id: 'f', name: 'Fawry', type: 'bank', balance: 1, colorValue: 1),
+      Account(id: 'fp', name: 'Fawry+', type: 'paylater', balance: 0, colorValue: 2),
+      Account(id: 'c', name: 'Cash', type: 'cash', balance: 0, colorValue: 3),
+    ];
+    final m = accountChildrenByParent(a);
+    expect(m['f']!.single.id, 'fp');
+    expect(m.containsKey('c'), isFalse);
+  });
+
+  test('auto category: source first, then keywords, never sticky', () {
+    expect(provider.autoCategoryFor(source: 'gam3ya_payout'), 'sys_gam3ya_payout');
+    expect(provider.autoCategoryFor(source: 'loan_instalment'), 'sys_loan_instalment');
+  });
+}

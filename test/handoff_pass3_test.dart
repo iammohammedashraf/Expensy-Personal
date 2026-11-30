@@ -159,7 +159,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Confirm payment'), findsOneWidget);
     expect(find.text('30 Nov 2026'), findsOneWidget);
-    expect(find.text('10:00'), findsOneWidget);
+    expect(find.text('10:00 AM'), findsOneWidget);
     await tester.tap(find.byKey(const Key('payConfirmBtn')));
     await tester.pumpAndSettle();
     expect(result, DateTime(2026, 11, 30, 10, 0));

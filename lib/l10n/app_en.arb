@@ -2657,5 +2657,6 @@
   "gam3ya_totalAmount": "Total amount",
   "gam3ya_endDate": "End date",
   "add_transaction_deposit": "Deposit (not income)",
-  "add_transaction_withdraw": "Withdraw (not spending)"
+  "add_transaction_withdraw": "Withdraw (not spending)",
+  "picker_balancePrefix": "Balance"
 }
