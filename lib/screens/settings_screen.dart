@@ -595,7 +595,7 @@ class SettingsScreen extends StatelessWidget {
                           size: 18, color: cs.onSurface.withValues(alpha: 0.4)),
                       onTap: () async {
                         final uri = Uri.parse(
-                            'https://github.com/mina-android/Expensy');
+                            'https://github.com/iammohammedashraf/Expensy-Personal');
                         if (await canLaunchUrl(uri)) {
                           await launchUrl(uri,
                               mode: LaunchMode.externalApplication);
@@ -608,7 +608,7 @@ class SettingsScreen extends StatelessWidget {
                           Icon(Icons.person_outline_rounded, color: cs.primary),
                       title: Text(l10n.settings_developer,
                           style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(l10n.settings_developerSubtitle),
+                      subtitle: const Text('Mohamed Ashraf'),
                       trailing: Icon(Icons.open_in_new_rounded,
                           size: 18, color: cs.onSurface.withValues(alpha: 0.4)),
                       onTap: () {
@@ -626,10 +626,11 @@ class SettingsScreen extends StatelessWidget {
                                 ListTile(
                                   leading: const Icon(Icons.code_rounded),
                                   title: Text(l10n.settings_githubProfile),
+                                  subtitle: const Text('Mohamed Ashraf'),
                                   onTap: () async {
                                     Navigator.pop(ctx);
                                     final uri = Uri.parse(
-                                        'https://github.com/mina-android');
+                                        'https://github.com/iammohammedashraf');
                                     if (await canLaunchUrl(uri)) {
                                       await launchUrl(uri,
                                           mode: LaunchMode.externalApplication);
@@ -637,12 +638,14 @@ class SettingsScreen extends StatelessWidget {
                                   },
                                 ),
                                 ListTile(
-                                  leading: const Icon(Icons.language_rounded),
-                                  title: Text(l10n.settings_developerWebsite),
+                                  leading: const Icon(Icons.info_outline_rounded),
+                                  title: const Text('Based on Expensy'),
+                                  subtitle: const Text(
+                                      'Original project by Mina Android, GPL-3.0'),
                                   onTap: () async {
                                     Navigator.pop(ctx);
                                     final uri = Uri.parse(
-                                        'https://portfolio.minaashraf285.workers.dev');
+                                        'https://github.com/mina-android/Expensy');
                                     if (await canLaunchUrl(uri)) {
                                       await launchUrl(uri,
                                           mode: LaunchMode.externalApplication);
