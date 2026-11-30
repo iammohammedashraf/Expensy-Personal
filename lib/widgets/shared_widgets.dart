@@ -354,47 +354,67 @@ class AccountCardPicker extends StatelessWidget {
     final order = _groupOrder.where(groups.containsKey).toList();
     final showHeaders = order.length > 1;
 
-    final rows = <Widget>[];
-    if (allowNone) {
-      rows.add(_PickerRow(
-        key: const Key('acc_none'),
-        icon: Icons.block_outlined,
-        color: cs.onSurface.withValues(alpha: 0.6),
-        title: AppLocalizations.of(context)?.shared_widgets_none ?? 'None',
-        subtitle: null,
-        selected: selectedId == null,
-        disabled: false,
-        indent: 0,
-        onTap: () => onSelected(null),
-      ));
-    }
-    Widget row(Account a, {required bool child}) {
-      final disabled = disabledId != null && a.id == disabledId;
-      final balance = app != null
-          ? app.getPickerDisplayBalance(a)
-          : ((a.isCredit && (a.creditLimit ?? 0) > 0)
-              ? a.availableCredit
-              : a.balance);
-      final prefix = AppLocalizations.of(context)?.picker_balancePrefix ??
-          'Balance';
-      return _PickerRow(
-        key: Key(child ? 'childAcc_${a.id}' : 'acc_${a.id}'),
-        icon: null,
-        accountType: a.type,
-        color: Color(a.colorValue),
-        title: a.name,
-        subtitle: '$prefix: ${formatAmount(balance, a.currency)}',
-        selected: !disabled && selectedId == a.id,
-        disabled: disabled,
-        indent: child ? 26 : 0,
-        onTap: disabled ? null : () => onSelected(a.id),
+    Widget chip(Account? a, {required bool child, Key? key}) {
+      final disabled = a != null && disabledId != null && a.id == disabledId;
+      final sel = a == null ? selectedId == null : (!disabled && selectedId == a.id);
+      final col = a == null
+          ? cs.onSurface.withValues(alpha: 0.6)
+          : Color(a.colorValue);
+      final label = a == null
+          ? (AppLocalizations.of(context)?.shared_widgets_none ?? 'None')
+          : a.name;
+      return Opacity(
+        opacity: disabled ? 0.35 : 1,
+        child: Material(
+          key: key ??
+              Key(a == null
+                  ? 'acc_none'
+                  : (child ? 'childAcc_${a.id}' : 'acc_${a.id}')),
+          color: sel ? col.withValues(alpha: 0.18) : Colors.transparent,
+          shape: StadiumBorder(
+              side: BorderSide(
+                  color: sel ? col : cs.outlineVariant.withValues(alpha: 0.5),
+                  width: sel ? 1.6 : 1)),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: disabled ? null : () => onSelected(a?.id),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (child)
+                  Icon(Icons.subdirectory_arrow_right_rounded,
+                      size: 14, color: cs.onSurface.withValues(alpha: 0.5)),
+                Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(color: col, shape: BoxShape.circle)),
+                const SizedBox(width: 7),
+                Text(label,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
+                if (sel) ...[
+                  const SizedBox(width: 6),
+                  Icon(Icons.check_rounded, size: 15, color: col),
+                ],
+              ]),
+            ),
+          ),
+        ),
       );
     }
 
+    final blocks = <Widget>[];
+    if (allowNone) {
+      blocks.add(Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Wrap(children: [chip(null, child: false)]),
+      ));
+    }
     for (final g in order) {
       if (showHeaders) {
-        rows.add(Padding(
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+        blocks.add(Padding(
+          padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
           child: Text(g.toUpperCase(),
               style: TextStyle(
                   fontSize: 10,
@@ -403,28 +423,16 @@ class AccountCardPicker extends StatelessWidget {
                   color: cs.onSurface.withValues(alpha: 0.45))),
         ));
       }
-      for (final a in groups[g]!) {
-        rows.add(row(a, child: false));
-        for (final k in children[a.id] ?? const <Account>[]) {
-          rows.add(row(k, child: true));
-        }
-      }
+      blocks.add(Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final a in groups[g]!) ...[
+          chip(a, child: false),
+          for (final k in children[a.id] ?? const <Account>[])
+            chip(k, child: true),
+        ]
+      ]));
     }
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 280),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: cs.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(6, 2, 6, 6),
-          children: rows,
-        ),
-      ),
-    );
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start, children: blocks);
   }
 }
 

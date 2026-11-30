@@ -341,8 +341,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sapphire Reserve'), findsOneWidget);
-    expect(find.textContaining('4,800'), findsOneWidget);
+    // The picker is compact now: names only, no balances.
+    expect(find.textContaining('4,800'), findsNothing);
     expect(find.text('Legacy Credit'), findsOneWidget);
-    expect(find.textContaining('150.00'), findsOneWidget);
+    expect(find.textContaining('150.00'), findsNothing);
   });
 }
