@@ -2670,5 +2670,6 @@
   "lended_payment_repay": "Repay debt",
   "lended_payment_receive": "Receive debt payment",
   "lended_payment_flipToLent": "The extra amount turns this into money you lent",
-  "lended_payment_flipToBorrowed": "The extra amount turns this into money you borrowed"
+  "lended_payment_flipToBorrowed": "The extra amount turns this into money you borrowed",
+  "netWorth_gam3yaPendingNote": "pending payout, not counted in net worth"
 }

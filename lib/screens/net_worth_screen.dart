@@ -580,20 +580,6 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                     ExpensyRoute(builder: (_) => const CertificatesScreen()),
                   ),
                 ),
-              if (app.totalGam3yaValue > 0)
-                _BreakdownItem(
-                  icon: Icons.groups_2_outlined,
-                  color: cs.primary,
-                  label: l10n.netWorth_gam3yaSavings,
-                  amountFormatted: fmt(app.totalGam3yaValue),
-                  percentage: totalAssets > 0
-                      ? app.totalGam3yaValue / totalAssets
-                      : 0,
-                  onTap: () => Navigator.push(
-                    context,
-                    ExpensyRoute(builder: (_) => const Gam3yaScreen()),
-                  ),
-                ),
               if (app.totalLentMoneyValue > 0)
                 _BreakdownItem(
                   icon: Icons.handshake_outlined,

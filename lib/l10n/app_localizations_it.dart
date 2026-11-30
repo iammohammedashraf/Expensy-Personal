@@ -5048,4 +5048,8 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get lended_payment_flipToBorrowed =>
       'The extra amount turns this into money you borrowed';
+
+  @override
+  String get netWorth_gam3yaPendingNote =>
+      'pending payout, not counted in net worth';
 }

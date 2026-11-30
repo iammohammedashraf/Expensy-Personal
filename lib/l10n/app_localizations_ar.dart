@@ -5032,4 +5032,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get lended_payment_flipToBorrowed =>
       'المبلغ الزائد سيتحول إلى مبلغ اقترضته';
+
+  @override
+  String get netWorth_gam3yaPendingNote =>
+      'بانتظار القبض، غير محسوب في صافي الثروة';
 }

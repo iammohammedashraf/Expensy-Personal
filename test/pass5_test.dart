@@ -9,6 +9,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:expensy/theme/app_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +28,19 @@ void main() {
     provider.dispose();
     await db.close();
     AppDatabase.setInstanceForTesting(null);
+  });
+
+  test('currency suffix, grouping and decimals', () {
+    expect(formatAmount(123, 'EGP'), '123.00 EGP');
+    expect(formatAmount(-1234.56, 'EGP'), '-1,234.56 EGP');
+  });
+
+  test('pending gam3ya is not net worth', () async {
+    final before = provider.totalWealthAssets;
+    provider.gam3yas = [Gam3ya(id: 'gp', name: 'Pending', monthlyAmount: 100,
+      durationMonths: 10, startDate: DateTime(2026, 1, 1), monthsPaid: 2,
+      turnMonth: 5, currency: 'EGP')];
+    expect(provider.totalWealthAssets, before);
   });
 
   test('overpaying a borrowed debt flips the extra to a lent balance', () async {

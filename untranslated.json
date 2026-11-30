@@ -283,7 +283,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "de": [
@@ -570,7 +571,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "es": [
@@ -857,7 +859,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "fr": [
@@ -1144,7 +1147,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "hi": [
@@ -1431,7 +1435,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "it": [
@@ -1718,7 +1723,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "ja": [
@@ -2005,7 +2011,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "pt": [
@@ -2292,7 +2299,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "ru": [
@@ -2579,7 +2587,8 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ],
 
   "zh": [
@@ -2866,6 +2875,7 @@
     "lended_payment_repay",
     "lended_payment_receive",
     "lended_payment_flipToLent",
-    "lended_payment_flipToBorrowed"
+    "lended_payment_flipToBorrowed",
+    "netWorth_gam3yaPendingNote"
   ]
 }

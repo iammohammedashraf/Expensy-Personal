@@ -8769,6 +8769,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The extra amount turns this into money you borrowed'**
   String get lended_payment_flipToBorrowed;
+
+  /// No description provided for @netWorth_gam3yaPendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'pending payout, not counted in net worth'**
+  String get netWorth_gam3yaPendingNote;
 }
 
 class _AppLocalizationsDelegate

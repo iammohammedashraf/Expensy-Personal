@@ -1653,5 +1653,6 @@
   "lended_payment_repay": "سداد دين",
   "lended_payment_receive": "استلام دفعة",
   "lended_payment_flipToLent": "المبلغ الزائد سيتحول إلى مبلغ أقرضته",
-  "lended_payment_flipToBorrowed": "المبلغ الزائد سيتحول إلى مبلغ اقترضته"
+  "lended_payment_flipToBorrowed": "المبلغ الزائد سيتحول إلى مبلغ اقترضته",
+  "netWorth_gam3yaPendingNote": "بانتظار القبض، غير محسوب في صافي الثروة"
 }

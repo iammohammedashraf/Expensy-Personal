@@ -552,8 +552,7 @@ class AppProvider extends ChangeNotifier {
           totalAccounts: totalLiquidAccountsValue + totalGoldValue,
           totalAssets: totalAssetsValue +
               totalLentMoneyValue +
-              totalCertificatesValue +
-              totalGam3yaValue,
+              totalCertificatesValue,
           netWorth: liveNetWorth,
           currency: settings.currency,
         );
@@ -828,8 +827,9 @@ class AppProvider extends ChangeNotifier {
       .where((l) => !l.isSettled && l.type == 'lent')
       .fold(0.0, (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
 
-  /// Money already paid into a جمعية that has not paid out yet. It left the
-  /// account but is still the user's money, so it counts as an asset.
+  /// Money already paid into a جمعية that has not paid out yet. Shown as a
+  /// pending item only: it is NOT part of assets or net worth (the payout,
+  /// once received, is already cash in the receiving account).
   double get totalGam3yaValue {
     final now = DateTime.now();
     return gam3yas
@@ -846,8 +846,7 @@ class AppProvider extends ChangeNotifier {
       totalGoldValue +
       totalAssetsValue +
       totalCertificatesValue +
-      totalLentMoneyValue +
-      totalGam3yaValue;
+      totalLentMoneyValue;
 
   /// Credit card debt and overdraft accounts (accounts with negative balances) converted to main currency.
   double get totalDebtAccounts => accounts

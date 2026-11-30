@@ -512,18 +512,17 @@ const List<CurrencyInfo> kCurrencies = [
 CurrencyInfo currencyInfo(String code) => kCurrencies
     .firstWhere((c) => c.code == code, orElse: () => kCurrencies.first);
 
-final Map<String, NumberFormat> _numberFormatCache = {};
+final NumberFormat _amountFormat = NumberFormat('#,##0.00', 'en_US');
 
+/// "1,234.56 EGP" / "-1,234.56 EGP": number first, currency code after a
+/// space, comma thousands, always two decimals, minus before the number.
 String formatAmount(double amount, String code) {
-  final info = currencyInfo(code);
-  final fmt = _numberFormatCache.putIfAbsent(
-    code,
-    () => NumberFormat.currency(
-      symbol: '${info.symbol} ',
-      decimalDigits: 2,
-    ),
-  );
-  return fmt.format(amount);
+  var v = amount;
+  if (v.isNaN || v.isInfinite) v = 0;
+  final rounded = (v.abs() * 100).round() / 100;
+  final neg = v < 0 && rounded > 0;
+  final body = _amountFormat.format(rounded);
+  return '${neg ? '-' : ''}$body $code';
 }
 
 // ── Chart Category Color Resolution (#24) ────────────────────────────────────

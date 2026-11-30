@@ -1536,7 +1536,8 @@ class _RecurringSheetState extends State<_RecurringSheet> {
           const SizedBox(height: 12),
           TextField(
             controller: _notesCtrl,
-            maxLines: 2,
+            minLines: 1,
+            maxLines: null,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               labelText: l10n.recurring_notes,
