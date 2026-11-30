@@ -28,8 +28,8 @@ class AccountCircles extends StatefulWidget {
 
 class _AccountCirclesState extends State<AccountCircles>
     with TickerProviderStateMixin {
-  static const double _minR = 34;
-  static const double _maxR = 52;
+  static const double _minR = 26;
+  static const double _maxR = 62;
   static const double _gap = 7;
 
   late final AnimationController _orbit;
@@ -197,8 +197,12 @@ class _AccountCirclesState extends State<AccountCircles>
               for (var attempt = 0; attempt < 7; attempt++) {
                 final scale = 1.0 - attempt * 0.11;
                 radii = [
-                  for (final w in order)
-                    (_minR + (_maxR - _minR) * math.sqrt(w)) * scale,
+                  // Area follows the balance: the biggest account is 100% and
+                  // every other bubble is its share of that (radius is the
+                  // square root of the ratio). Only _minR keeps tiny balances
+                  // readable.
+                  for (final i in order)
+                    math.max(_minR, _maxR * math.sqrt(weights[i])) * scale,
                 ];
                 spots = _pack(radii, size);
                 if (spots.isNotEmpty) break;
