@@ -188,3 +188,7 @@ Distributed under the **GNU General Public License v3.0**. See the [`LICENSE`](L
 Copyright (c) 2026 mina-android
 Licensed under the GNU General Public License v3.0.
 ```
+
+## Bundled fonts
+
+The Settings font choices ship inside the app (assets/fonts) under the SIL Open Font License 1.1: Inter, DM Sans, Nunito, Nunito Sans, Outfit, Plus Jakarta Sans, Sora, Space Grotesk and Poppins. Copyright belongs to their respective authors; see fonts.google.com for each family's license and credits.
