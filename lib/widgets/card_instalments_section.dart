@@ -13,9 +13,42 @@ import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
 import 'shared_widgets.dart' show CategoryChipPicker;
 
-class CardInstalmentsSection extends StatelessWidget {
+/// Instalment dates of [plan] that fall inside month [m] (first of month).
+List<DateTime> planDatesInMonth(RecurringPayment plan, DateTime m) {
+  final out = <DateTime>[];
+  var d = plan.nextDate;
+  final end = plan.endDate;
+  for (var i = 0; i < 240; i++) {
+    if (end != null && d.isAfter(DateTime(end.year, end.month, end.day, 23, 59))) {
+      break;
+    }
+    if (d.year == m.year && d.month == m.month) out.add(d);
+    if (d.year > m.year || (d.year == m.year && d.month > m.month)) break;
+    d = plan.advanceDateFrom(d);
+  }
+  return out;
+}
+
+/// Default month: this month while any instalment is still pending in it,
+/// otherwise the next month.
+DateTime defaultInstalmentMonth(List<RecurringPayment> plans, DateTime now) {
+  final cur = DateTime(now.year, now.month);
+  final pending = plans.any((p) => planDatesInMonth(p, cur).isNotEmpty);
+  return pending ? cur : DateTime(now.year, now.month + 1);
+}
+
+class CardInstalmentsSection extends StatefulWidget {
   final Account card;
   const CardInstalmentsSection({super.key, required this.card});
+
+  @override
+  State<CardInstalmentsSection> createState() => _CardInstalmentsSectionState();
+}
+
+class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
+  DateTime? _month; // null = automatic (current while pending, else next)
+
+  Account get card => widget.card;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +66,25 @@ class CardInstalmentsSection extends StatelessWidget {
             r.paymentType == 'expense' &&
             !r.isInstallmentEnded)
         .toList();
+
+    final now = DateTime.now();
+    final auto = defaultInstalmentMonth(plans, now);
+    final month = _month ?? auto;
+    final isAuto = _month == null;
+    final curMonth = DateTime(now.year, now.month);
+    final dueRows = <MapEntry<RecurringPayment, List<DateTime>>>[
+      for (final p in plans)
+        if (planDatesInMonth(p, month).isNotEmpty)
+          MapEntry(p, planDatesInMonth(p, month))
+    ];
+    final monthTotal = dueRows.fold<double>(
+        0, (a, e) => a + e.key.amount * e.value.length);
+    final monthLabel = DateFormat('MMMM yyyy').format(month);
+    final caption = month == curMonth
+        ? 'This month, with pending instalments'
+        : (month == DateTime(now.year, now.month + 1) && isAuto
+            ? 'Next month, all of this month is paid'
+            : (month.isBefore(curMonth) ? 'Past month' : 'Upcoming month'));
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
@@ -71,6 +123,61 @@ class CardInstalmentsSection extends StatelessWidget {
               ),
             ],
           ),
+          if (plans.isNotEmpty) ...[
+            Row(children: [
+              IconButton(
+                key: const Key('instMonthPrev'),
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.chevron_left_rounded),
+                onPressed: () => setState(
+                    () => _month = DateTime(month.year, month.month - 1)),
+              ),
+              Expanded(
+                child: Column(children: [
+                  Text(monthLabel,
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w800)),
+                  Text(caption,
+                      style: TextStyle(
+                          fontSize: 11,
+                          decoration: TextDecoration.underline,
+                          color: cs.primary)),
+                ]),
+              ),
+              IconButton(
+                key: const Key('instMonthNext'),
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.chevron_right_rounded),
+                onPressed: () => setState(
+                    () => _month = DateTime(month.year, month.month + 1)),
+              ),
+            ]),
+            Container(
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: cs.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(children: [
+                Text('Due in $monthLabel',
+                    style: const TextStyle(fontSize: 12.5)),
+                const Spacer(),
+                Text(fmt(monthTotal),
+                    key: const Key('instMonthTotal'),
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w800)),
+              ]),
+            ),
+            if (dueRows.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text('No instalments fall in $monthLabel.',
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: cs.onSurface.withValues(alpha: 0.6))),
+              ),
+          ],
           if (plans.isEmpty)
             Text(
               l10n.card_instalmentsNone,
@@ -81,8 +188,10 @@ class CardInstalmentsSection extends StatelessWidget {
               ),
             )
           else
-            for (final plan in plans)
-              Padding(
+            for (final entry in dueRows)
+              Builder(builder: (_) {
+                final plan = entry.key;
+                return Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(10),
@@ -137,7 +246,7 @@ class CardInstalmentsSection extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          DateFormat('d MMM').format(plan.nextDate),
+                          DateFormat('d MMM').format(entry.value.first),
                           style: TextStyle(
                             fontSize: 11,
                             color: cs.onSurface.withValues(alpha: 0.6),
@@ -148,7 +257,8 @@ class CardInstalmentsSection extends StatelessWidget {
                   ],
                   ),
                 ),
-              ),
+              );
+              }),
         ],
       ),
     );
