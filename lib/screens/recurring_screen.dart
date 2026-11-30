@@ -693,7 +693,7 @@ class _RecurringCardState extends State<_RecurringCard> {
                 onTap: () async {
                   final app0 = context.read<AppProvider>();
                   final at = await showPaymentConfirmSheet(context,
-                      skip: true, summary: '${r.name} · ${formatAmount(r.amount, app0.accountById(r.accountId)?.currency ?? app0.settings.currency)}');
+                      skip: true, initial: r.nextDate, summary: '${r.name} · ${r.amount <= 0 ? 'Varies' : formatAmount(r.amount, app0.accountById(r.accountId)?.currency ?? app0.settings.currency)}');
                   if (at != null && context.mounted) {
                     await app0.skipNextRecurring(r, at: at);
                   }

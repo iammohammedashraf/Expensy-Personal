@@ -287,6 +287,17 @@ class _LoanCard extends StatelessWidget {
                             onTap: () async {
                               final at = await showPaymentConfirmSheet(context,
                                   skip: true,
+                                  initial: () {
+                                    final n = app.loanPayments
+                                        .where((p) => p.loanId == loan.id)
+                                        .length;
+                                    final m = loan.startDate.month - 1 + n;
+                                    final y = loan.startDate.year + m ~/ 12;
+                                    final mo = m % 12 + 1;
+                                    final last = DateTime(y, mo + 1, 0).day;
+                                    final d = loan.reminderDay.clamp(1, last);
+                                    return DateTime(y, mo, d, 12);
+                                  }(),
                                   summary:
                                       '${loan.name} · ${formatAmount(loan.paymentForMonth(app.loanPayments.where((p) => p.loanId == loan.id).length >= loan.durationMonths ? loan.durationMonths - 1 : app.loanPayments.where((p) => p.loanId == loan.id).length), cur)}');
                               if (at != null && context.mounted) {

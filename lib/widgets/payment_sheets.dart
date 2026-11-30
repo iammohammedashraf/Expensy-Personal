@@ -232,7 +232,9 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
               ),
               const SizedBox(height: 12),
             ],
-            DateTimeFields(value: _at, onChanged: (v) => setState(() => _at = v)),
+            if (!widget.skip)
+              DateTimeFields(
+                  value: _at, onChanged: (v) => setState(() => _at = v)),
             const SizedBox(height: 18),
             Row(children: [
               Expanded(

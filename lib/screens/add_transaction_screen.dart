@@ -1565,10 +1565,26 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 controller: _descCtrl,
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                     labelText: l10n.add_transaction_descriptionOptional,
                     prefixIcon: const Icon(Icons.notes_outlined)),
               ),
+              if (!isEdit &&
+                  _type != 'transfer' &&
+                  RegExp(r'\b(deposit|withdraw(al)?|atm)\b|ايداع|إيداع|سحب',
+                          caseSensitive: false)
+                      .hasMatch(_descCtrl.text))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ActionChip(
+                    key: const Key('suggestTransfer'),
+                    avatar: const Icon(Icons.swap_horiz_rounded, size: 18),
+                    label: const Text(
+                        'Looks like a deposit/withdrawal: use Transfer'),
+                    onPressed: () => _setType('transfer'),
+                  ),
+                ),
               const SizedBox(height: 16),
 
               // ── Note ──────────────────────────────────────────────────────

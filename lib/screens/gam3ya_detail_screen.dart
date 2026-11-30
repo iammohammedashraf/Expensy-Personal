@@ -3,6 +3,7 @@
 // contribution periods. Paying a period creates the expense transaction;
 // removing a payment deletes it - the two stay in strict two-way sync.
 import 'package:flutter/material.dart';
+import '../widgets/payment_sheets.dart';
 import '../widgets/gam3ya_sheets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -248,10 +249,17 @@ class Gam3yaDetailScreen extends StatelessWidget {
                     children: [
                       TextButton(
                         key: Key('gam3yaSkip$index'),
-                        onPressed: () {
+                        onPressed: () async {
                           AppHaptics.tap(context, HapticStrength.light);
-                          app.skipGam3yaMonth(g, index,
-                              date: g.dueDateForMonth(index));
+                          final ok = await showPaymentConfirmSheet(context,
+                              skip: true,
+                              initial: g.dueDateForMonth(index),
+                              summary:
+                                  '${g.name} · ${formatAmount(g.monthlyAmount, g.currency.isEmpty ? app.settings.currency : g.currency)}');
+                          if (ok != null && context.mounted) {
+                            await app.skipGam3yaMonth(g, index,
+                                date: g.dueDateForMonth(index));
+                          }
                         },
                         child: Text(l10n.gam3ya_skip),
                       ),
