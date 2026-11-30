@@ -3686,6 +3686,17 @@ class AppProvider extends ChangeNotifier {
         accountId: accountId, date: date, amount: amount, notes: notes);
   }
 
+  /// Flags the payout received without creating a transaction or touching any
+  /// account (status only, no money deposited).
+  Future<void> markGam3yaPayoutReceivedOnly(Gam3ya g) async {
+    await _serializeMutation(() async {
+      await DBHelper.updateGam3ya(g.copyWith(payoutReceived: true));
+      gam3yas = await DBHelper.getGam3yas();
+      notifyListeners();
+      updateHomeWidgets();
+    });
+  }
+
   Future<void> receiveGam3yaPayout(Gam3ya g,
       {required String accountId,
       required DateTime date,

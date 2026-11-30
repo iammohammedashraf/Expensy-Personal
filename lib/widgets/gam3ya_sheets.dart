@@ -232,6 +232,21 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                   ? l10n.gam3ya_logPayoutTitle
                   : (_isEdit ? l10n.gam3ya_save : l10n.gam3ya_logPaymentTitle)),
             ),
+            if (_isPayout && !_isEditPayout) ...[
+              const SizedBox(height: 10),
+              OutlinedButton(
+                key: const Key('gam3yaReceivedOnly'),
+                style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46)),
+                onPressed: () async {
+                  final app = context.read<AppProvider>();
+                  final nav = Navigator.of(context);
+                  await app.markGam3yaPayoutReceivedOnly(widget.circle);
+                  if (mounted) nav.pop();
+                },
+                child: const Text('Mark received only (no transaction)'),
+              ),
+            ],
             if (_isEditPayout) ...[
               const SizedBox(height: 10),
               OutlinedButton.icon(
