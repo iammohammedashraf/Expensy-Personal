@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
+import '../widgets/home/select_period_sheet.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
@@ -28,6 +29,8 @@ class _ComputePayload {
   final Map<String, String> accountCurrencies;
   final DateTime now;
   final Map<String, String> parentByCatId;
+  final DateTime? periodFrom;
+  final DateTime? periodTo;
 
   _ComputePayload({
     required this.txs,
@@ -37,6 +40,8 @@ class _ComputePayload {
     required this.accountCurrencies,
     required this.now,
     required this.parentByCatId,
+    this.periodFrom,
+    this.periodTo,
   });
 }
 
@@ -60,6 +65,10 @@ class _InsightsData {
   final List<DateTime> months12;
   final List<FlSpot> expSpots;
   final List<FlSpot> incSpots;
+  final List<DateTime> periodBuckets;
+  final List<FlSpot> periodExpSpots;
+  final List<FlSpot> periodIncSpots;
+  final Map<String, List<double>> accountPeriodTotals;
 
   _InsightsData({
     required this.thisMonth, required this.lastMonth, required this.thisExp, required this.lastExp,
@@ -67,6 +76,8 @@ class _InsightsData {
     required this.thisCatMap, required this.lastCatMap, required this.thisSubcatMap, required this.topCats,
     this.biggestTx, required this.biggestAmt,
     required this.months12, required this.expSpots, required this.incSpots,
+    required this.periodBuckets, required this.periodExpSpots, required this.periodIncSpots,
+    required this.accountPeriodTotals,
   });
 }
 
@@ -172,11 +183,84 @@ _InsightsData _computeInsights(_ComputePayload p) {
     incSpots.add(FlSpot(i.toDouble(), sum(ts, 'income')));
   }
 
+  // ── Shared Home/Insights period: bucketed chart + by-account totals ──
+  DateTime pFrom;
+  if (p.periodFrom != null) {
+    pFrom = p.periodFrom!;
+  } else if (p.txs.isEmpty) {
+    pFrom = DateTime(p.now.year, p.now.month, 1);
+  } else {
+    pFrom = p.txs
+        .map((t) => t.date)
+        .reduce((a, b) => a.isBefore(b) ? a : b);
+  }
+  DateTime pTo = p.periodTo ?? p.now;
+  pFrom = DateTime(pFrom.year, pFrom.month, pFrom.day);
+  pTo = DateTime(pTo.year, pTo.month, pTo.day);
+  if (pTo.isBefore(pFrom)) pTo = pFrom;
+  final spanDays = pTo.difference(pFrom).inDays + 1;
+
+  // Bucket granularity: daily up to ~2 months, weekly up to ~13 months,
+  // monthly beyond that.
+  final periodBuckets = <DateTime>[];
+  final periodBucketEnds = <DateTime>[];
+  if (spanDays <= 62) {
+    for (var d = pFrom;
+        !d.isAfter(pTo);
+        d = d.add(const Duration(days: 1))) {
+      periodBuckets.add(d);
+      periodBucketEnds.add(d.add(const Duration(days: 1)));
+    }
+  } else if (spanDays <= 400) {
+    for (var d = pFrom;
+        !d.isAfter(pTo);
+        d = d.add(const Duration(days: 7))) {
+      periodBuckets.add(d);
+      final e = d.add(const Duration(days: 7));
+      periodBucketEnds.add(e.isAfter(pTo) ? pTo.add(const Duration(days: 1)) : e);
+    }
+  } else {
+    for (var d = DateTime(pFrom.year, pFrom.month, 1);
+        !d.isAfter(pTo);
+        d = DateTime(d.year, d.month + 1, 1)) {
+      periodBuckets.add(d);
+      periodBucketEnds.add(DateTime(d.year, d.month + 1, 1));
+    }
+  }
+
+  final periodExpSpots = <FlSpot>[];
+  final periodIncSpots = <FlSpot>[];
+  for (var i = 0; i < periodBuckets.length; i++) {
+    final bStart = periodBuckets[i];
+    final bEnd = periodBucketEnds[i];
+    final ts = p.txs.where(
+        (t) => !t.date.isBefore(bStart) && t.date.isBefore(bEnd)).toList();
+    periodExpSpots.add(FlSpot(i.toDouble(), sum(ts, 'expense')));
+    periodIncSpots.add(FlSpot(i.toDouble(), sum(ts, 'income')));
+  }
+
+  final accountPeriodTotals = <String, List<double>>{};
+  final pEnd = pTo.add(const Duration(days: 1));
+  for (final t in p.txs) {
+    if (FinancialAggregations.isExcludedFromTotals(t)) continue;
+    if (t.date.isBefore(pFrom) || !t.date.isBefore(pEnd)) continue;
+    final key = t.paidViaAccountId ?? t.accountId;
+    final entry =
+        accountPeriodTotals.putIfAbsent(key, () => [0.0, 0.0]);
+    if (t.type == 'income') {
+      entry[0] += converted(t);
+    } else if (t.type == 'expense') {
+      entry[1] += converted(t);
+    }
+  }
+
   return _InsightsData(
     thisMonth: thisMonth, lastMonth: lastMonth, thisExp: thisExp, lastExp: lastExp,
     thisInc: thisInc, pctChange: pctChange, dailyAverage: dailyAverage, daysElapsed: daysElapsed,
     thisCatMap: thisCatMap, lastCatMap: lastCatMap, thisSubcatMap: thisSubcatMap, topCats: topCats, biggestTx: biggestTx, biggestAmt: biggestAmt,
     months12: months12, expSpots: expSpots, incSpots: incSpots,
+    periodBuckets: periodBuckets, periodExpSpots: periodExpSpots, periodIncSpots: periodIncSpots,
+    accountPeriodTotals: accountPeriodTotals,
   );
 }
 
@@ -200,6 +284,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
   String? _lastCurrency;
   List<AppCategory>? _lastCategories;
   int _lastLoadTime = 0;
+  String? _lastPeriodKey;
   final Set<String> _expandedTopCats = {};
 
   // Helper method `_loadData`: handles user action or computes derived UI state.
@@ -224,6 +309,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
         for (var c in app.categories)
           if (c.isSubcategory) c.id: c.parentId!,
       },
+      periodFrom: app.periodRange.from,
+      periodTo: app.periodRange.to,
     );
 
     final data = await compute(_computeInsights, payload);
@@ -248,15 +335,21 @@ class _InsightsScreenState extends State<InsightsScreen> {
     String fmt(double v) => formatAmount(v, cur);
 
     // Trigger reload if transactions, splits, rates, currency, or categories changed
+    final periodRange = app.periodRange;
+    final periodKey = '${app.settings.periodType}|'
+        '${periodRange.from?.toIso8601String() ?? ''}|'
+        '${periodRange.to?.toIso8601String() ?? ''}';
     if (!identical(_lastTxs, app.transactions) ||
         !identical(_lastSplits, app.splits) ||
         !identical(_lastRates, app.exchangeRates) ||
         _lastCurrency != app.settings.currency ||
+        _lastPeriodKey != periodKey ||
         !identical(_lastCategories, app.categories)) {
       _lastTxs = app.transactions;
       _lastSplits = app.splits;
       _lastRates = app.exchangeRates;
       _lastCurrency = app.settings.currency;
+      _lastPeriodKey = periodKey;
       _lastCategories = app.categories;
       if (DateTime.now().millisecondsSinceEpoch - _lastLoadTime > 100) {
         Future.microtask(_loadData);
@@ -304,9 +397,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final topCats = data.topCats;
     final biggestTx = data.biggestTx;
     final biggestAmt = data.biggestAmt;
-    final months12 = data.months12;
-    final incSpots = data.incSpots;
-    final expSpots = data.expSpots;
+    final periodBuckets = data.periodBuckets;
+    final incSpots = data.periodIncSpots;
+    final expSpots = data.periodExpSpots;
+    final accountTotals = data.accountPeriodTotals;
 
     final daysInMonth = DateUtils.getDaysInMonth(now.year, now.month);
     final projectedTotal = dailyAverage * daysInMonth;
@@ -343,6 +437,48 @@ class _InsightsScreenState extends State<InsightsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 60),
         children: [
+          // ── Period bar (shared with Home) ──────────────────────────
+          Material(
+            color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () {
+                AppHaptics.tap(context);
+                showSelectPeriodSheet(context);
+              },
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                child: Row(
+                  children: [
+                    Icon(Icons.filter_alt_outlined,
+                        size: 16, color: cs.primary),
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.period_selectPeriod,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      periodLabel(context, app),
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.expand_more_rounded,
+                        size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
           // ── Expensy Wrapped Banner ──────────────────────────────────
           Container(
             clipBehavior: Clip.antiAlias,
@@ -1023,8 +1159,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
             const SizedBox(height: 12),
           ],
 
-          // ── 12-month trend chart ─────────────────────────────────────
-          _SectionLabel(label: l10n.insights_12MonthTrend),
+          // ── Period trend chart (follows the shared period) ───────────
+          _SectionLabel(label: periodLabel(context, app)),
           Container(
             decoration: BoxDecoration(
               color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
@@ -1086,14 +1222,21 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       sideTitles: SideTitles(
                         showTitles: true,
                         reservedSize: 22,
-                        interval: 2,
+                        interval:
+                            (periodBuckets.length / 5).ceilToDouble(),
                         getTitlesWidget: (val, _) {
                           final idx = val.toInt();
-                          if (idx < 0 || idx >= months12.length) {
+                          if (idx < 0 || idx >= periodBuckets.length) {
                             return const SizedBox();
                           }
+                          final b = periodBuckets[idx];
+                          final label = periodBuckets.length <= 62
+                              ? DateFormat('d MMM').format(b)
+                              : (periodBuckets.length <= 60
+                                  ? DateFormat('d MMM').format(b)
+                                  : DateFormat('MMM yy').format(b));
                           return Text(
-                            DateFormat('MMM').format(months12[idx]),
+                            label,
                             style: const TextStyle(fontSize: 9),
                           );
                         },
@@ -1104,6 +1247,109 @@ class _InsightsScreenState extends State<InsightsScreen> {
               ),
             ]),
           )),
+
+          // ── By Account (follows the shared period) ───────────────────
+          Builder(builder: (context) {
+            final rows = app.accounts
+                .where((a) {
+                  final t = accountTotals[a.id];
+                  return t != null && (t[0] != 0 || t[1] != 0);
+                })
+                .toList();
+            if (rows.isEmpty) return const SizedBox.shrink();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _SectionLabel(label: l10n.insights_byAccount),
+                Container(
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainer
+                        .withValues(alpha: isDark ? 0.45 : 0.65),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.black.withValues(alpha: 0.05),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 6),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < rows.length; i++) ...[
+                          Builder(builder: (context) {
+                            final a = rows[i];
+                            final t = accountTotals[a.id]!;
+                            final net = t[0] - t[1];
+                            return Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 10),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: Color(a.colorValue),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      a.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700),
+                                    ),
+                                  ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        '${net >= 0 ? '+' : ''}${fmt(net)}',
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: net >= 0
+                                              ? kSuccessColor
+                                              : kDangerColor,
+                                        ),
+                                      ),
+                                      Text(
+                                        '+${fmt(t[0])} · -${fmt(t[1])}',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: cs.onSurface
+                                              .withValues(alpha: 0.5),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                          if (i < rows.length - 1)
+                            Divider(
+                              height: 1,
+                              thickness: 0.6,
+                              color: cs.outlineVariant
+                                  .withValues(alpha: 0.25),
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }),
 
           // ── Net Worth ───────────────────────────────────────────────
           if (app.netWorthSnapshots.isNotEmpty || liveNetWorth != 0) ...[

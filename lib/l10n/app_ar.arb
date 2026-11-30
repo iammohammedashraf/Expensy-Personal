@@ -88,6 +88,13 @@
   "accounts_bank": "بنك",
   "accounts_cash": "نقدي",
   "accounts_savings": "مدخرات",
+  "accounts_paylater": "بطاقة اشترِ الآن",
+  "accounts_walletPhoneOptional": "رقم هاتف المحفظة (اختياري)",
+  "accounts_savingsTargetOptional": "هدف التوفير (اختياري)",
+  "accounts_savingsYieldOptional": "العائد السنوي (اختياري)",
+  "accounts_savingsLockUntilOptional": "مقفل حتى (اختياري)",
+  "accounts_savingsLockedUntil": "مقفل حتى {date}",
+  "accounts_currentlyOwedOptional": "المبلغ المستحق حالياً (اختياري)",
   "accounts_creditCard": "بطاقة ائتمان",
   "accounts_eWallet": "محفظة إلكترونية",
   "accounts_gold": "ذهب",
@@ -119,6 +126,14 @@
   "lended_person_addRecord": "إضافة سجل",
   "lended_person_amount": "المبلغ",
   "lended_person_dueColon": "الاستحقاق: {date}",
+  "lended_person_dateColon": "التاريخ: {date}",
+  "lended_settle_title": "تسوية كاملة؟",
+  "lended_settle_remaining": "المتبقي: {amount}",
+  "lended_settle_impact": "{account}: من {before} إلى {after}",
+  "lended_settle_impactNone": "لا يوجد حساب مرتبط، لن تتغير أي أرصدة.",
+  "lended_settle_status": "سيتم وضع هذا السجل كمسوّى.",
+  "lended_settle_full": "تسوية كاملة",
+  "lended_settle_partial": "دفعة جزئية",
   "lended_person_noDueDate": "لا يوجد تاريخ استحقاق",
   "lended_person_setDueFirst": "قم بتعيين تاريخ استحقاق أولاً",
   "lended_person_notifiedOnDue": "سيتم إعلامك في تاريخ الاستحقاق",
@@ -605,6 +620,15 @@
   "loans_startDate": "تاريخ البدء",
   "loans_endDate": "تاريخ الانتهاء",
   "loans_interestRateOptional": "نسبة الفائدة (اختياري)",
+  "loans_interestModePercent": "نسبة مئوية",
+  "loans_interestModeFixed": "مبلغ ثابت",
+  "loans_interestFixedOptional": "إجمالي مبلغ الفائدة (اختياري)",
+  "loans_interestTiming": "توقيت الفائدة",
+  "loans_interestTimingAmortized": "موزعة على الأقساط",
+  "loans_interestTimingUpfront": "مقدماً (القسط الأول)",
+  "loans_interestTimingDeferred": "مؤجلة (القسط الأخير)",
+  "loans_firstPayment": "القسط الأول",
+  "loans_lastPayment": "القسط الأخير",
   "loans_account": "الحساب المرتبط",
   "loans_monthlyPayment": "القسط الشهري",
   "loans_totalPayable": "إجمالي المستحق",
@@ -1156,5 +1180,394 @@
   "notif_lendedBorrowedDueBody": "مبلغ {amount} الذي اقترضته من {name} مستحق اليوم",
   "notif_recurringTransferDueSoonBody": "تحويل بقيمة {amount} مستحق خلال يومين",
   "notif_recurringIncomeDueSoonBody": "دخل بقيمة {amount} متوقع خلال يومين",
-  "notif_recurringExpenseDueSoonBody": "دفعة بقيمة {amount} مستحقة خلال يومين"
+  "notif_recurringExpenseDueSoonBody": "دفعة بقيمة {amount} مستحقة خلال يومين",
+  "outlook_title": "التوقعات",
+  "outlook_availableNow": "المتاح الآن",
+  "outlook_safeToSpend": "الآمن للإنفاق هذا الشهر",
+  "outlook_reserve": "حد الاحتياطي",
+  "outlook_editReserve": "اضغط للتعديل",
+  "outlook_closing": "الرصيد المتوقع",
+  "outlook_income": "الداخل",
+  "outlook_bills": "الالتزامات",
+  "outlook_variable": "المتغير",
+  "outlook_opening": "رصيد البداية",
+  "outlook_nothingScheduled": "لا توجد مدفوعات مجدولة هذا الشهر.",
+  "outlook_variableEstimate": "تقدير الإنفاق المتغير",
+  "outlook_netChange": "صافي التغيير",
+  "outlook_estimateNote": "التقديرات مبنية على آخر ثلاثة شهور من إنفاقك بعد استبعاد الفواتير المجدولة. البنود المجدولة تأتي من المدفوعات المتكررة والأقساط والقروض وكشوف البطاقات.",
+  "outlook_reserveTitle": "حد الاحتياطي النقدي",
+  "outlook_reserveBody": "مبلغ لا تريد المساس به، ويُستبعد من الآمن للإنفاق.",
+  "outlook_save": "حفظ",
+  "outlook_subtitle": "خطة التدفق النقدي لثلاثة شهور",
+  "outlook_safeToSpendNow": "آمن للإنفاق",
+  "outlook_committed": "محجوز",
+  "outlook_committedOf": "{committed} من {available} محجوز بالفعل",
+  "@outlook_committedOf": {
+    "placeholders": {
+      "committed": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_untilPayday": "حتى الراتب في {date}، باقي {days} يوم",
+  "@outlook_untilPayday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_untilMonthEnd": "حتى آخر الشهر",
+  "outlook_nextPayday": "الراتب القادم",
+  "outlook_noPayday": "أضف دخلًا متكررًا (الراتب) لتحسب الخطة حتى يوم الراتب",
+  "outlook_inDays": "بعد {days} يوم",
+  "@outlook_inDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_whatIf": "ماذا لو",
+  "outlook_spend": "أصرف",
+  "outlook_receive": "أستلم",
+  "outlook_whatIfHint": "اكتب مبلغًا لترى أثره على أموالك الحرة.",
+  "outlook_afterThat": "بعد ذلك: {amount} حر",
+  "@outlook_afterThat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_keepsReserve": "احتياطيك يبقى كما هو.",
+  "outlook_dipsReserve": "هذا يدخل في احتياطيك بمقدار {amount}.",
+  "@outlook_dipsReserve": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_upcoming": "القادم",
+  "outlook_next45": "خلال ٤٥ يومًا",
+  "outlook_nothingUpcoming": "لا شيء مجدول خلال ٤٥ يومًا القادمة.",
+  "outlook_projection": "نظرة أبعد",
+  "outlook_projectionSub": "ثلاثة أشهر من الفواتير المجدولة مقابل مصروفك",
+  "outlook_shortfall": "ناقص {amount} قبل الراتب. قلّل التزامًا أو اخفض الاحتياطي.",
+  "@outlook_shortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_kindIncome": "دخل",
+  "outlook_kindBill": "فاتورة",
+  "outlook_kindInstallment": "قسط",
+  "outlook_kindLoan": "سلفة",
+  "outlook_kindCard": "بطاقة",
+  "outlook_kindSavings": "توفير",
+  "gam3ya_title": "الجمعيات",
+  "gam3ya_subtitle": "جمعيات الادخار الدوارة",
+  "gam3ya_empty": "لا توجد جمعيات بعد. أضف الجمعية التي تشترك فيها وستظهر أقساطها في خطتك.",
+  "gam3ya_add": "جمعية جديدة",
+  "gam3ya_edit": "تعديل الجمعية",
+  "gam3ya_name": "الاسم",
+  "gam3ya_monthly": "المبلغ الشهري",
+  "gam3ya_months": "عدد الشهور",
+  "gam3ya_start": "أول شهر",
+  "gam3ya_paid": "شهور مدفوعة",
+  "gam3ya_turn": "دورك (الشهر)",
+  "gam3ya_turnHint": "الشهر الذي تستلم فيه المبلغ، محسوبًا من أول شهر.",
+  "gam3ya_remaining": "الباقي",
+  "gam3ya_payout": "المبلغ المستلم",
+  "gam3ya_dueSoon": "القسط القادم {date}",
+  "@gam3ya_dueSoon": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_finished": "تم دفع كل الأقساط",
+  "gam3ya_payoutReady": "مبلغك {amount} مستحق منذ {date}.",
+  "@gam3ya_payoutReady": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_payoutReceived": "تم استلام المبلغ.",
+  "gam3ya_markReceived": "تم الاستلام",
+  "gam3ya_ofPaid": "{paid} من {total} شهرًا مدفوعة",
+  "@gam3ya_ofPaid": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gam3ya_delete": "حذف",
+  "gam3ya_deleteBody": "حذف هذه الجمعية؟ ستتوقف أقساطها عن الظهور في خطتك.",
+  "gam3ya_cancel": "إلغاء",
+  "gam3ya_save": "حفظ",
+  "savings_monthlyTargetOptional": "هدف التوفير الشهري",
+  "savings_monthlyTargetHint": "اختياري. يُستخدم في خطة التدفق النقدي بدل توزيع المتبقي على تاريخ الهدف.",
+  "gam3ya_payoutLine": "المبلغ {amount} في {date}",
+  "nav_debts": "الديون",
+  "nav_customizeTabs": "تخصيص التبويبات",
+  "nav_customizeTabsSubtitle": "أعد ترتيب التبويبات وثبّت الوحدات الأكثر استخداماً.",
+  "nav_tabShown": "ظاهر",
+  "nav_tabHidden": "مخفي",
+  "nav_resetTabs": "إعادة الضبط الافتراضي",
+  "home_customizeSections": "تخصيص الرئيسية",
+  "home_customizeSectionsSubtitle": "أعد ترتيب أقسام الصفحة الرئيسية أو أخفِ ما لا تستخدمه.",
+  "homeSection_quickActions": "إجراءات سريعة",
+  "homeSection_cashFlow": "التدفق النقدي الشهري",
+  "homeSection_safeToSpend": "المتاح للإنفاق",
+  "homeSection_cards": "البطاقات",
+  "homeSection_presets": "إضافات جاهزة",
+  "homeSection_recentTx": "المعاملات الأخيرة",
+  "gam3ya_periods": "المساهمات",
+  "gam3ya_periodPaidBaseline": "مدفوع (قبل التتبع)",
+  "gam3ya_periodPaidOn": "مدفوع في {date}",
+  "gam3ya_markPaid": "تسجيل الدفع",
+  "gam3ya_unpay": "إزالة الدفعة",
+  "gam3ya_unpayConfirm": "إزالة هذه الدفعة؟ سيتم حذف المعاملة المرتبطة واستعادة رصيد الحساب.",
+  "gam3ya_chooseAccount": "الدفع من حساب",
+  "gam3ya_members": "الأعضاء",
+  "gam3ya_adminFeeShort": "رسوم إدارية",
+  "gam3ya_adminFee": "رسوم إدارية (إجمالي، اختياري)",
+  "gam3ya_frequency": "تكرار المساهمة",
+  "gam3ya_freqMonthly": "شهري",
+  "gam3ya_freqBiweekly": "كل أسبوعين",
+  "gam3ya_freqWeekly": "أسبوعي",
+  "gam3ya_autoPay": "دفع تلقائي من الحساب المرتبط",
+  "gam3ya_reminder": "تذكير بالدفع",
+  "gam3ya_linkedAccount": "الحساب المرتبط",
+  "gam3ya_noAccount": "لا يوجد حساب مرتبط",
+  "@gam3ya_payoutLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalments": "خطط التقسيط",
+  "card_instalmentsAddCard": "إضافة بطاقة ائتمان",
+  "card_instalmentEveryN": "كل (شهور)",
+  "card_instalmentInterestPct": "فائدة / رسوم إدارية (اختياري)",
+  "card_instalmentDownPayment": "دفعة مقدمة (اختياري)",
+  "card_instalmentDownPaymentDesc": "{name} (دفعة مقدمة)",
+  "card_instalmentTotalCost": "التكلفة الإجمالية {amount}",
+  "cardDetail_linkedAccount": "الحساب المرتبط",
+  "cardDetail_expiry": "تاريخ الانتهاء",
+  "cardDetail_statementDate": "تاريخ كشف الحساب",
+  "cardDetail_dueDate": "تاريخ الاستحقاق",
+  "cardDetail_recentTransactions": "أحدث المعاملات",
+  "cardDetail_noTransactions": "لا توجد معاملات على هذه البطاقة بعد.",
+  "card_instalmentsNone": "لا توجد خطط تقسيط على هذه البطاقة بعد.",
+  "card_instalmentNew": "شراء بالتقسيط",
+  "card_instalmentLeft": "باقي {remaining} من {total} أقساط",
+  "@card_instalmentLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "card_instalmentMonthly": "{amount} / شهر",
+  "@card_instalmentMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentTotal": "المبلغ الإجمالي",
+  "card_instalmentMonths": "عدد الشهور",
+  "card_instalmentFirst": "أول قسط {date}",
+  "@card_instalmentFirst": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentCategory": "التصنيف",
+  "card_instalmentPerMonth": "{amount} شهريًا",
+  "@card_instalmentPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentSave": "إنشاء الخطة",
+  "card_instalmentHint": "كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.",
+  "card_instalmentDesc": "اشتريت إيه؟",
+  "card_instalmentsNoCards": "أضف بطاقة ائتمان أولًا، وبعدها يمكن تخطيط الأقساط من هنا.",
+  "netWorth_gam3yaSavings": "مدخرات الجمعية",
+  "lended_payment_record": "تسجيل سداد",
+  "lended_payment_amount": "المبلغ",
+  "lended_payment_date": "التاريخ",
+  "lended_payment_note": "ملاحظة (اختياري)",
+  "lended_payment_saved": "تم تسجيل السداد",
+  "lended_paidOf": "سُدّد {paid} من {total}",
+  "add_transaction_hideKeypad": "إخفاء لوحة الأرقام",
+  "add_transaction_transferFeeOptional": "رسوم التحويل (اختياري)",
+  "add_transaction_feeChargedTo": "تُخصم الرسوم من",
+  "add_transaction_feeOtherAccount": "حساب آخر",
+  "cat_sys_transfer_fee": "رسوم تحويل",
+  "add_transaction_repeatThis": "تكرار هذه المعاملة",
+  "add_transaction_repeatCount": "{count, plural, =0{لا مدفوعات} =1{دفعة واحدة إجمالاً} =2{دفعتان إجمالاً} few{{count} دفعات إجمالاً} many{{count} دفعة إجمالاً} other{{count} دفعة إجمالاً}}",
+  "transactions_changeDate": "تغيير التاريخ",
+  "transactions_dateChangedCount": "{count, plural, =0{لم يتم نقل عناصر} =1{تم نقل عنصر واحد للتاريخ الجديد} =2{تم نقل عنصرين للتاريخ الجديد} few{تم نقل {count} عناصر للتاريخ الجديد} many{تم نقل {count} عنصراً للتاريخ الجديد} other{تم نقل {count} عنصر للتاريخ الجديد}}",
+  "add_transaction_selectCategory": "اختر الفئة",
+  "add_transaction_selectSubcategory": "اختر الفئة الفرعية",
+  "add_transaction_subDefault": "عادي",
+  "add_transaction_subUpcoming": "قادم",
+  "add_transaction_subRepetitive": "متكرر",
+  "add_transaction_upcomingHint": "سيُجدول في التاريخ المحدد. لا يُسجَّل شيء الآن.",
+  "add_transaction_splitAccounts": "تقسيم على الحسابات",
+  "add_transaction_splitAccountsAdd": "إضافة حساب",
+  "add_transaction_extraFeeOptional": "رسوم إضافية (اختياري)",
+  "add_transaction_feePaidFrom": "الرسوم تُدفع من",
+  "add_transaction_sameAccount": "نفس الحساب",
+  "add_transaction_time": "الوقت",
+  "add_transaction_accountSplitNeedTwo": "اختر حسابين على الأقل",
+  "add_transaction_accountSplitUnique": "لا يمكن استخدام الحساب نفسه مرتين",
+  "more_sectionMoney": "الأموال",
+  "more_accountsSub": "{count, plural, =1{حساب واحد} other{{count} حسابات}}",
+  "@more_accountsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "more_cards": "البطاقات",
+  "more_cardsSub": "{count, plural, =1{بطاقة واحدة} other{{count} بطاقات}}",
+  "@more_cardsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "more_recurringSub": "{count, plural, =1{دفعة واحدة} other{{count} دفعات}}",
+  "@more_recurringSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "period_selectPeriod": "اختر الفترة",
+  "period_allTime": "كل الوقت",
+  "period_cycle": "دورة",
+  "period_pastDays": "الأيام الماضية",
+  "period_dateRange": "نطاق التاريخ",
+  "period_beginning": "البداية",
+  "period_from": "من",
+  "period_to": "إلى",
+  "period_clear": "مسح",
+  "period_apply": "تطبيق",
+  "period_pastNDays": "{count, plural, =1{آخر يوم} other{آخر {count} أيام}}",
+  "@period_pastNDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "period_today": "اليوم",
+  "period_every": "كل",
+  "home_netWorth": "صافي الثروة",
+  "home_transactionsCount": "{count, plural, =1{معاملة واحدة} =2{معاملتان} few{{count} معاملات} other{{count} معاملة}}",
+  "@home_transactionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_debtsLoans": "الديون والقروض",
+  "home_owedToYou": "مستحق لك",
+  "home_youOwe": "مستحق عليك",
+  "home_activeCount": "{count, plural, =1{واحدة نشطة} other{{count} نشطة}}",
+  "@home_activeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_circlesCount": "{count, plural, =1{جمعية واحدة} other{{count} جمعيات}}",
+  "@home_circlesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_cardsCount": "{count, plural, =1{بطاقة واحدة} other{{count} بطاقات}}",
+  "@home_cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_perMonth": "شهرياً",
+  "insights_byAccount": "حسب الحساب",
+  "transactions_bulkEdit": "تعديل",
+  "bulkEdit_chooseField": "غيّر شيئًا واحدًا لكل المحددة",
+  "bulkEdit_date": "التاريخ",
+  "bulkEdit_category": "الفئة",
+  "bulkEdit_amount": "المبلغ",
+  "bulkEdit_account": "الحساب",
+  "bulkEdit_title": "العنوان",
+  "bulkEdit_note": "الملاحظة",
+  "bulkEdit_appliesTo": "ينطبق على {applied} من {total} محددة",
+  "@bulkEdit_appliesTo": {
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEdit_updatedCount": "{count, plural, =1{تم تحديث معاملة واحدة} =2{تم تحديث معاملتين} few{تم تحديث {count} معاملات} other{تم تحديث {count} معاملة}}",
+  "@bulkEdit_updatedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEdit_noEligible": "لا يمكن تغيير هذا في أي من المعاملات المحددة",
+  "bulkEdit_tapToChoose": "اضغط للاختيار"
 }

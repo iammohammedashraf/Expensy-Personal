@@ -168,6 +168,20 @@
   "accounts_bank": "Bank",
   "accounts_cash": "Cash",
   "accounts_savings": "Savings",
+  "accounts_paylater": "Paylater card",
+  "accounts_walletPhoneOptional": "Wallet phone number (optional)",
+  "accounts_savingsTargetOptional": "Savings target (optional)",
+  "accounts_savingsYieldOptional": "Annual yield (optional)",
+  "accounts_savingsLockUntilOptional": "Locked until (optional)",
+  "accounts_savingsLockedUntil": "Locked until {date}",
+  "@accounts_savingsLockedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts_currentlyOwedOptional": "Currently owed (optional)",
   "accounts_creditCard": "Credit Card",
   "accounts_eWallet": "E-Wallet",
   "accounts_gold": "Gold",
@@ -224,6 +238,31 @@
       "date": {}
     }
   },
+  "lended_person_dateColon": "Date: {date}",
+  "@lended_person_dateColon": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "lended_settle_title": "Settle in full?",
+  "lended_settle_remaining": "Remaining: {amount}",
+  "@lended_settle_remaining": {
+    "placeholders": {
+      "amount": {}
+    }
+  },
+  "lended_settle_impact": "{account}: {before} → {after}",
+  "@lended_settle_impact": {
+    "placeholders": {
+      "account": {},
+      "before": {},
+      "after": {}
+    }
+  },
+  "lended_settle_impactNone": "No account is linked, so no balance will change.",
+  "lended_settle_status": "The record will be marked as settled.",
+  "lended_settle_full": "Settle in full",
+  "lended_settle_partial": "Partial payment",
   "lended_person_noDueDate": "No due date",
   "lended_person_setDueFirst": "Set a due date first",
   "lended_person_notifiedOnDue": "You'll be notified on the due date",
@@ -803,6 +842,20 @@
   "main_accounts": "Accounts",
   "main_budgets": "Budgets",
   "main_more": "More",
+  "nav_debts": "Debts",
+  "nav_customizeTabs": "Customize tabs",
+  "nav_customizeTabsSubtitle": "Reorder tabs and pin the modules you use most.",
+  "nav_tabShown": "Shown",
+  "nav_tabHidden": "Hidden",
+  "nav_resetTabs": "Reset to default",
+  "home_customizeSections": "Customize home",
+  "home_customizeSectionsSubtitle": "Reorder dashboard sections or hide the ones you do not use.",
+  "homeSection_quickActions": "Quick actions",
+  "homeSection_cashFlow": "Monthly cash flow",
+  "homeSection_safeToSpend": "Safe to spend",
+  "homeSection_cards": "Cards",
+  "homeSection_presets": "Quick log presets",
+  "homeSection_recentTx": "Recent transactions",
   "onboarding_chooseLanguage": "Choose Language",
   "error_required": "This field is required",
   "recurring_subscriptions": "Subscriptions ({count})",
@@ -886,6 +939,15 @@
   "loans_startDate": "Start Date",
   "loans_endDate": "End Date",
   "loans_interestRateOptional": "Interest Rate (Optional)",
+  "loans_interestModePercent": "Percentage",
+  "loans_interestModeFixed": "Fixed amount",
+  "loans_interestFixedOptional": "Total interest amount (optional)",
+  "loans_interestTiming": "Interest timing",
+  "loans_interestTimingAmortized": "Split across months",
+  "loans_interestTimingUpfront": "Upfront (first payment)",
+  "loans_interestTimingDeferred": "Deferred (last payment)",
+  "loans_firstPayment": "First payment",
+  "loans_lastPayment": "Last payment",
   "loans_account": "Linked Account",
   "loans_monthlyPayment": "Monthly Payment",
   "loans_totalPayable": "Total Payable",
@@ -2090,5 +2152,421 @@
         "type": "String"
       }
     }
-  }
+  },
+  "outlook_title": "Outlook",
+  "outlook_availableNow": "Available now",
+  "outlook_safeToSpend": "Safe to spend this month",
+  "outlook_reserve": "Minimum reserve",
+  "outlook_editReserve": "Tap to change",
+  "outlook_closing": "Projected",
+  "outlook_income": "In",
+  "outlook_bills": "Bills",
+  "outlook_variable": "Variable",
+  "outlook_opening": "Opening balance",
+  "outlook_nothingScheduled": "Nothing scheduled this month.",
+  "outlook_variableEstimate": "Estimated variable spending",
+  "outlook_netChange": "Net change",
+  "outlook_estimateNote": "Estimates use your last three months of spending after scheduled bills. Scheduled items come from recurring payments, installment plans, loans and credit-card statements.",
+  "outlook_reserveTitle": "Minimum cash reserve",
+  "outlook_reserveBody": "Money you do not want to spend. It is kept out of safe-to-spend.",
+  "outlook_save": "Save",
+  "outlook_subtitle": "Three-month cash-flow plan",
+  "outlook_safeToSpendNow": "Safe to spend",
+  "outlook_committed": "Committed",
+  "outlook_committedOf": "{committed} of {available} already committed",
+  "@outlook_committedOf": {
+    "placeholders": {
+      "committed": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_untilPayday": "Until payday on {date}, {days} days away",
+  "@outlook_untilPayday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_untilMonthEnd": "Until the end of the month",
+  "outlook_nextPayday": "Next payday",
+  "outlook_noPayday": "Add a recurring income so the plan can count to your payday",
+  "outlook_inDays": "in {days} days",
+  "@outlook_inDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_whatIf": "What if",
+  "outlook_spend": "I spend",
+  "outlook_receive": "I receive",
+  "outlook_whatIfHint": "Enter an amount to see what it does to your free money.",
+  "outlook_afterThat": "After that: {amount} free",
+  "@outlook_afterThat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_keepsReserve": "Your reserve stays untouched.",
+  "outlook_dipsReserve": "That is {amount} into your reserve.",
+  "@outlook_dipsReserve": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_upcoming": "Upcoming",
+  "outlook_next45": "Next 45 days",
+  "outlook_nothingUpcoming": "Nothing scheduled in the next 45 days.",
+  "outlook_projection": "Longer view",
+  "outlook_projectionSub": "Three months of scheduled bills against your spending",
+  "outlook_shortfall": "Short by {amount} before payday. Reduce a commitment or lower your reserve.",
+  "@outlook_shortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_kindIncome": "Income",
+  "outlook_kindBill": "Bill",
+  "outlook_kindInstallment": "Instalment",
+  "outlook_kindLoan": "Loan",
+  "outlook_kindCard": "Card",
+  "outlook_kindSavings": "Savings",
+  "gam3ya_title": "Gam3ya",
+  "gam3ya_subtitle": "Rotating savings circles",
+  "gam3ya_empty": "No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.",
+  "gam3ya_add": "New circle",
+  "gam3ya_edit": "Edit circle",
+  "gam3ya_name": "Name",
+  "gam3ya_monthly": "Monthly amount",
+  "gam3ya_months": "Months",
+  "gam3ya_start": "First month",
+  "gam3ya_paid": "Months already paid",
+  "gam3ya_turn": "Your turn (month)",
+  "gam3ya_turnHint": "The month you take the pot, counted from the first month.",
+  "gam3ya_remaining": "Remaining",
+  "gam3ya_payout": "Payout",
+  "gam3ya_dueSoon": "Next instalment {date}",
+  "@gam3ya_dueSoon": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_finished": "All instalments paid",
+  "gam3ya_payoutReady": "Your payout of {amount} is due since {date}.",
+  "@gam3ya_payoutReady": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_payoutReceived": "Payout received.",
+  "gam3ya_markReceived": "Mark received",
+  "gam3ya_ofPaid": "{paid} of {total} months paid",
+  "@gam3ya_ofPaid": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gam3ya_delete": "Delete",
+  "gam3ya_deleteBody": "Remove this circle? Its instalments stop showing in your plan.",
+  "gam3ya_cancel": "Cancel",
+  "gam3ya_save": "Save",
+  "savings_monthlyTargetOptional": "Monthly saving target",
+  "savings_monthlyTargetHint": "Optional. Used in your cash-flow plan instead of spreading the rest to the target date.",
+  "gam3ya_payoutLine": "Payout {amount} on {date}",
+  "gam3ya_periods": "Contributions",
+  "gam3ya_periodPaidBaseline": "Paid (before tracking)",
+  "gam3ya_periodPaidOn": "Paid {date}",
+  "@gam3ya_periodPaidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_markPaid": "Mark paid",
+  "gam3ya_unpay": "Remove payment",
+  "gam3ya_unpayConfirm": "Remove this payment? The linked transaction will be deleted and the account balance restored.",
+  "gam3ya_chooseAccount": "Pay from account",
+  "gam3ya_members": "Members",
+  "gam3ya_adminFeeShort": "Admin fee",
+  "gam3ya_adminFee": "Admin fee (total, optional)",
+  "gam3ya_frequency": "Contribution frequency",
+  "gam3ya_freqMonthly": "Monthly",
+  "gam3ya_freqBiweekly": "Every 2 weeks",
+  "gam3ya_freqWeekly": "Weekly",
+  "gam3ya_autoPay": "Auto-pay from linked account",
+  "gam3ya_reminder": "Payment reminder",
+  "gam3ya_linkedAccount": "Linked account",
+  "gam3ya_noAccount": "No account linked",
+  "@gam3ya_payoutLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalments": "Instalment plans",
+  "card_instalmentsAddCard": "Add credit card",
+  "card_instalmentEveryN": "Every (months)",
+  "card_instalmentInterestPct": "Interest / admin fee (optional)",
+  "card_instalmentDownPayment": "Down payment (optional)",
+  "card_instalmentDownPaymentDesc": "{name} (down payment)",
+  "@card_instalmentDownPaymentDesc": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentTotalCost": "Total cost {amount}",
+  "@card_instalmentTotalCost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardDetail_linkedAccount": "Linked account",
+  "cardDetail_expiry": "Expiry",
+  "cardDetail_statementDate": "Statement date",
+  "cardDetail_dueDate": "Due date",
+  "cardDetail_recentTransactions": "Recent transactions",
+  "cardDetail_noTransactions": "No transactions on this card yet.",
+  "card_instalmentsNone": "No instalment plans on this card yet.",
+  "card_instalmentNew": "New instalment purchase",
+  "card_instalmentLeft": "{remaining} of {total} payments left",
+  "@card_instalmentLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "card_instalmentMonthly": "{amount} / month",
+  "@card_instalmentMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentTotal": "Total amount",
+  "card_instalmentMonths": "Months",
+  "card_instalmentFirst": "First payment {date}",
+  "@card_instalmentFirst": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentCategory": "Category",
+  "card_instalmentPerMonth": "{amount} per month",
+  "@card_instalmentPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "card_instalmentSave": "Create plan",
+  "card_instalmentHint": "Each monthly instalment is recorded as an expense on this card when it comes due.",
+  "card_instalmentDesc": "What did you buy?",
+  "card_instalmentsNoCards": "Add a credit card first, then instalment purchases can be planned here.",
+  "netWorth_gam3yaSavings": "Gam3ya savings",
+  "lended_payment_record": "Record payment",
+  "lended_payment_amount": "Amount",
+  "lended_payment_date": "Date",
+  "lended_payment_note": "Note (optional)",
+  "lended_payment_saved": "Payment recorded",
+  "lended_paidOf": "Paid {paid} of {total}",
+  "@lended_paidOf": {
+    "placeholders": {
+      "paid": {},
+      "total": {}
+    }
+  },
+  "add_transaction_hideKeypad": "Hide keypad",
+  "add_transaction_transferFeeOptional": "Transfer fee (optional)",
+  "add_transaction_feeChargedTo": "Fee charged to",
+  "add_transaction_feeOtherAccount": "Other account",
+  "cat_sys_transfer_fee": "Transfer fee",
+  "add_transaction_repeatThis": "Repeat this payment",
+  "add_transaction_repeatCount": "{count, plural, =1{1 payment in total} other{{count} payments in total}}",
+  "@add_transaction_repeatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactions_changeDate": "Change date",
+  "transactions_dateChangedCount": "{count, plural, =1{Moved 1 item to the new date} other{Moved {count} items to the new date}}",
+  "@transactions_dateChangedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "add_transaction_selectCategory": "Select Category",
+  "add_transaction_selectSubcategory": "Select Subcategory",
+  "add_transaction_subDefault": "Default",
+  "add_transaction_subUpcoming": "Upcoming",
+  "add_transaction_subRepetitive": "Repetitive",
+  "add_transaction_upcomingHint": "Scheduled for the picked date. Nothing is logged yet.",
+  "add_transaction_splitAccounts": "Split across accounts",
+  "add_transaction_splitAccountsAdd": "Add account",
+  "add_transaction_extraFeeOptional": "Extra fee (optional)",
+  "add_transaction_feePaidFrom": "Fee paid from",
+  "add_transaction_sameAccount": "Same account",
+  "add_transaction_time": "Time",
+  "add_transaction_accountSplitNeedTwo": "Pick at least two accounts",
+  "add_transaction_accountSplitUnique": "Each account can be used once",
+  "more_sectionMoney": "Money",
+  "more_accountsSub": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "@more_accountsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "more_cards": "Cards",
+  "more_cardsSub": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@more_cardsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "more_recurringSub": "{count, plural, =1{1 payment} other{{count} payments}}",
+  "@more_recurringSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "period_selectPeriod": "Select Period",
+  "period_allTime": "All Time",
+  "period_cycle": "Cycle",
+  "period_pastDays": "Past Days",
+  "period_dateRange": "Date Range",
+  "period_beginning": "Beginning",
+  "period_from": "From",
+  "period_to": "To",
+  "period_clear": "Clear",
+  "period_apply": "Apply",
+  "period_pastNDays": "Past {count, plural, =1{1 day} other{{count} days}}",
+  "@period_pastNDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "period_today": "Today",
+  "period_every": "Every",
+  "home_netWorth": "Net Worth",
+  "home_transactionsCount": "{count, plural, =1{1 transaction} other{{count} transactions}}",
+  "@home_transactionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_debtsLoans": "Debts & Loans",
+  "home_owedToYou": "Owed to you",
+  "home_youOwe": "You owe",
+  "home_activeCount": "{count, plural, =1{1 active} other{{count} active}}",
+  "@home_activeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_circlesCount": "{count, plural, =1{1 circle} other{{count} circles}}",
+  "@home_circlesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_cardsCount": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@home_cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "home_perMonth": "per month",
+  "insights_byAccount": "By Account",
+  "transactions_bulkEdit": "Edit",
+  "bulkEdit_chooseField": "Change one thing for all selected",
+  "bulkEdit_date": "Date",
+  "bulkEdit_category": "Category",
+  "bulkEdit_amount": "Amount",
+  "bulkEdit_account": "Account",
+  "bulkEdit_title": "Title",
+  "bulkEdit_note": "Note",
+  "bulkEdit_appliesTo": "Applies to {applied} of {total} selected",
+  "@bulkEdit_appliesTo": {
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEdit_updatedCount": "{count, plural, =1{Updated 1 transaction} other{Updated {count} transactions}}",
+  "@bulkEdit_updatedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEdit_noEligible": "None of the selected transactions can change this",
+  "bulkEdit_tapToChoose": "Tap to choose"
 }

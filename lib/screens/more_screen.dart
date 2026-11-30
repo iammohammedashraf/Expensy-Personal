@@ -10,8 +10,13 @@ import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import '../widgets/fintech_components.dart';
 import 'statistics_screen.dart';
+import 'accounts_screen.dart';
+import 'recurring_screen.dart';
 import 'insights_screen.dart';
 import 'net_worth_screen.dart';
+import 'card_instalments_screen.dart';
+import 'gam3ya_screen.dart';
+import 'outlook_screen.dart';
 import 'yearly_analysis_screen.dart';
 import 'financial_calendar_screen.dart';
 import 'wrapped_screen.dart';
@@ -48,10 +53,56 @@ class MoreScreen extends StatelessWidget {
     final loansLen = app.loans.where((l) => !l.isSettled).length;
 
     final sections = [
+      // ── Section 0: Money hubs (left the bottom bar in 1.8.0) ─────────────
+      _Section(
+        title: l10n.more_sectionMoney,
+        items: [
+          _Item(
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.main_accounts,
+            sub: l10n.more_accountsSub(app.accounts.length),
+            color: const Color(0xFFF57C00),
+            screen: const AccountsScreen(),
+            beforeOpen: (ctx) =>
+                ctx.read<AppProvider>().accountsTabNotifier.value = 0,
+          ),
+          _Item(
+            icon: Icons.credit_card_outlined,
+            label: l10n.more_cards,
+            sub: l10n.more_cardsSub(
+                app.accounts.where((a) => a.isCard).length),
+            color: const Color(0xFF00838F),
+            screen: const AccountsScreen(),
+            beforeOpen: (ctx) =>
+                ctx.read<AppProvider>().accountsTabNotifier.value = 1,
+          ),
+          _Item(
+            icon: Icons.repeat_rounded,
+            label: l10n.main_recurring,
+            sub: l10n.more_recurringSub(app.recurring.length),
+            color: const Color(0xFF8E24AA),
+            screen: const RecurringScreen(),
+          ),
+          _Item(
+            icon: Icons.settings_outlined,
+            label: l10n.settings_title,
+            sub: '',
+            color: const Color(0xFF546E7A),
+            screen: const SettingsScreen(),
+          ),
+        ],
+      ),
       // ── Section 1: Financial Tools ─────────────────────────────────────────
       _Section(
         title: l10n.more_sectionTools,
         items: [
+          _Item(
+            icon: Icons.insights_outlined,
+            label: l10n.outlook_title,
+            sub: l10n.outlook_subtitle,
+            color: const Color(0xFF006874),
+            screen: const OutlookScreen(),
+          ),
           _Item(
             icon: Icons.currency_exchange_rounded,
             label: l10n.more_currencyConverter,
@@ -95,6 +146,20 @@ class MoreScreen extends StatelessWidget {
             ),
             color: kCertificateColor,
             screen: const CertificatesScreen(),
+          ),
+          _Item(
+            icon: Icons.groups_2_outlined,
+            label: l10n.gam3ya_title,
+            sub: l10n.gam3ya_subtitle,
+            color: const Color(0xFF00695C),
+            screen: const Gam3yaScreen(),
+          ),
+          _Item(
+            icon: Icons.credit_score_outlined,
+            label: l10n.card_instalments,
+            sub: l10n.card_instalmentNew,
+            color: const Color(0xFF7D5260),
+            screen: const CardInstalmentsScreen(),
           ),
         ],
       ),
@@ -430,6 +495,7 @@ class MoreScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: () {
             AppHaptics.tap(context, HapticStrength.selection);
+            item.beforeOpen?.call(context);
             Navigator.push(context, ExpensyRoute(builder: (_) => item.screen));
           },
           child: Padding(
@@ -501,11 +567,14 @@ class _Item {
   final String label, sub;
   final Color color;
   final Widget screen;
+  final void Function(BuildContext)? beforeOpen;
   const _Item({
     required this.icon,
     required this.label,
     required this.sub,
     required this.color,
     required this.screen,
+    this.beforeOpen,
   });
 }
+

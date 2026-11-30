@@ -313,6 +313,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_savings => 'مدخرات';
 
   @override
+  String get accounts_paylater => 'بطاقة اشترِ الآن';
+
+  @override
+  String get accounts_walletPhoneOptional => 'رقم هاتف المحفظة (اختياري)';
+
+  @override
+  String get accounts_savingsTargetOptional => 'هدف التوفير (اختياري)';
+
+  @override
+  String get accounts_savingsYieldOptional => 'العائد السنوي (اختياري)';
+
+  @override
+  String get accounts_savingsLockUntilOptional => 'مقفل حتى (اختياري)';
+
+  @override
+  String accounts_savingsLockedUntil(String date) {
+    return 'مقفل حتى $date';
+  }
+
+  @override
+  String get accounts_currentlyOwedOptional =>
+      'المبلغ المستحق حالياً (اختياري)';
+
+  @override
   String get accounts_creditCard => 'بطاقة ائتمان';
 
   @override
@@ -418,6 +442,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String lended_person_dueColon(Object date) {
     return 'الاستحقاق: $date';
   }
+
+  @override
+  String lended_person_dateColon(Object date) {
+    return 'التاريخ: $date';
+  }
+
+  @override
+  String get lended_settle_title => 'تسوية كاملة؟';
+
+  @override
+  String lended_settle_remaining(Object amount) {
+    return 'المتبقي: $amount';
+  }
+
+  @override
+  String lended_settle_impact(Object account, Object before, Object after) {
+    return '$account: من $before إلى $after';
+  }
+
+  @override
+  String get lended_settle_impactNone =>
+      'لا يوجد حساب مرتبط، لن تتغير أي أرصدة.';
+
+  @override
+  String get lended_settle_status => 'سيتم وضع هذا السجل كمسوّى.';
+
+  @override
+  String get lended_settle_full => 'تسوية كاملة';
+
+  @override
+  String get lended_settle_partial => 'دفعة جزئية';
 
   @override
   String get lended_person_noDueDate => 'لا يوجد تاريخ استحقاق';
@@ -1907,6 +1962,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get main_more => 'المزيد';
 
   @override
+  String get nav_debts => 'الديون';
+
+  @override
+  String get nav_customizeTabs => 'تخصيص التبويبات';
+
+  @override
+  String get nav_customizeTabsSubtitle =>
+      'أعد ترتيب التبويبات وثبّت الوحدات الأكثر استخداماً.';
+
+  @override
+  String get nav_tabShown => 'ظاهر';
+
+  @override
+  String get nav_tabHidden => 'مخفي';
+
+  @override
+  String get nav_resetTabs => 'إعادة الضبط الافتراضي';
+
+  @override
+  String get home_customizeSections => 'تخصيص الرئيسية';
+
+  @override
+  String get home_customizeSectionsSubtitle =>
+      'أعد ترتيب أقسام الصفحة الرئيسية أو أخفِ ما لا تستخدمه.';
+
+  @override
+  String get homeSection_quickActions => 'إجراءات سريعة';
+
+  @override
+  String get homeSection_cashFlow => 'التدفق النقدي الشهري';
+
+  @override
+  String get homeSection_safeToSpend => 'المتاح للإنفاق';
+
+  @override
+  String get homeSection_cards => 'البطاقات';
+
+  @override
+  String get homeSection_presets => 'إضافات جاهزة';
+
+  @override
+  String get homeSection_recentTx => 'المعاملات الأخيرة';
+
+  @override
   String get onboarding_chooseLanguage => 'اختر اللغة';
 
   @override
@@ -2064,6 +2163,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loans_interestRateOptional => 'نسبة الفائدة (اختياري)';
+
+  @override
+  String get loans_interestModePercent => 'نسبة مئوية';
+
+  @override
+  String get loans_interestModeFixed => 'مبلغ ثابت';
+
+  @override
+  String get loans_interestFixedOptional => 'إجمالي مبلغ الفائدة (اختياري)';
+
+  @override
+  String get loans_interestTiming => 'توقيت الفائدة';
+
+  @override
+  String get loans_interestTimingAmortized => 'موزعة على الأقساط';
+
+  @override
+  String get loans_interestTimingUpfront => 'مقدماً (القسط الأول)';
+
+  @override
+  String get loans_interestTimingDeferred => 'مؤجلة (القسط الأخير)';
+
+  @override
+  String get loans_firstPayment => 'القسط الأول';
+
+  @override
+  String get loans_lastPayment => 'القسط الأخير';
 
   @override
   String get loans_account => 'الحساب المرتبط';
@@ -3999,4 +4125,715 @@ class AppLocalizationsAr extends AppLocalizations {
   String notif_recurringExpenseDueSoonBody(String amount) {
     return 'دفعة بقيمة $amount مستحقة خلال يومين';
   }
+
+  @override
+  String get outlook_title => 'التوقعات';
+
+  @override
+  String get outlook_availableNow => 'المتاح الآن';
+
+  @override
+  String get outlook_safeToSpend => 'الآمن للإنفاق هذا الشهر';
+
+  @override
+  String get outlook_reserve => 'حد الاحتياطي';
+
+  @override
+  String get outlook_editReserve => 'اضغط للتعديل';
+
+  @override
+  String get outlook_closing => 'الرصيد المتوقع';
+
+  @override
+  String get outlook_income => 'الداخل';
+
+  @override
+  String get outlook_bills => 'الالتزامات';
+
+  @override
+  String get outlook_variable => 'المتغير';
+
+  @override
+  String get outlook_opening => 'رصيد البداية';
+
+  @override
+  String get outlook_nothingScheduled => 'لا توجد مدفوعات مجدولة هذا الشهر.';
+
+  @override
+  String get outlook_variableEstimate => 'تقدير الإنفاق المتغير';
+
+  @override
+  String get outlook_netChange => 'صافي التغيير';
+
+  @override
+  String get outlook_estimateNote =>
+      'التقديرات مبنية على آخر ثلاثة شهور من إنفاقك بعد استبعاد الفواتير المجدولة. البنود المجدولة تأتي من المدفوعات المتكررة والأقساط والقروض وكشوف البطاقات.';
+
+  @override
+  String get outlook_reserveTitle => 'حد الاحتياطي النقدي';
+
+  @override
+  String get outlook_reserveBody =>
+      'مبلغ لا تريد المساس به، ويُستبعد من الآمن للإنفاق.';
+
+  @override
+  String get outlook_save => 'حفظ';
+
+  @override
+  String get outlook_subtitle => 'خطة التدفق النقدي لثلاثة شهور';
+
+  @override
+  String get outlook_safeToSpendNow => 'آمن للإنفاق';
+
+  @override
+  String get outlook_committed => 'محجوز';
+
+  @override
+  String outlook_committedOf(String committed, String available) {
+    return '$committed من $available محجوز بالفعل';
+  }
+
+  @override
+  String outlook_untilPayday(String date, int days) {
+    return 'حتى الراتب في $date، باقي $days يوم';
+  }
+
+  @override
+  String get outlook_untilMonthEnd => 'حتى آخر الشهر';
+
+  @override
+  String get outlook_nextPayday => 'الراتب القادم';
+
+  @override
+  String get outlook_noPayday =>
+      'أضف دخلًا متكررًا (الراتب) لتحسب الخطة حتى يوم الراتب';
+
+  @override
+  String outlook_inDays(int days) {
+    return 'بعد $days يوم';
+  }
+
+  @override
+  String get outlook_whatIf => 'ماذا لو';
+
+  @override
+  String get outlook_spend => 'أصرف';
+
+  @override
+  String get outlook_receive => 'أستلم';
+
+  @override
+  String get outlook_whatIfHint => 'اكتب مبلغًا لترى أثره على أموالك الحرة.';
+
+  @override
+  String outlook_afterThat(String amount) {
+    return 'بعد ذلك: $amount حر';
+  }
+
+  @override
+  String get outlook_keepsReserve => 'احتياطيك يبقى كما هو.';
+
+  @override
+  String outlook_dipsReserve(String amount) {
+    return 'هذا يدخل في احتياطيك بمقدار $amount.';
+  }
+
+  @override
+  String get outlook_upcoming => 'القادم';
+
+  @override
+  String get outlook_next45 => 'خلال ٤٥ يومًا';
+
+  @override
+  String get outlook_nothingUpcoming => 'لا شيء مجدول خلال ٤٥ يومًا القادمة.';
+
+  @override
+  String get outlook_projection => 'نظرة أبعد';
+
+  @override
+  String get outlook_projectionSub =>
+      'ثلاثة أشهر من الفواتير المجدولة مقابل مصروفك';
+
+  @override
+  String outlook_shortfall(String amount) {
+    return 'ناقص $amount قبل الراتب. قلّل التزامًا أو اخفض الاحتياطي.';
+  }
+
+  @override
+  String get outlook_kindIncome => 'دخل';
+
+  @override
+  String get outlook_kindBill => 'فاتورة';
+
+  @override
+  String get outlook_kindInstallment => 'قسط';
+
+  @override
+  String get outlook_kindLoan => 'سلفة';
+
+  @override
+  String get outlook_kindCard => 'بطاقة';
+
+  @override
+  String get outlook_kindSavings => 'توفير';
+
+  @override
+  String get gam3ya_title => 'الجمعيات';
+
+  @override
+  String get gam3ya_subtitle => 'جمعيات الادخار الدوارة';
+
+  @override
+  String get gam3ya_empty =>
+      'لا توجد جمعيات بعد. أضف الجمعية التي تشترك فيها وستظهر أقساطها في خطتك.';
+
+  @override
+  String get gam3ya_add => 'جمعية جديدة';
+
+  @override
+  String get gam3ya_edit => 'تعديل الجمعية';
+
+  @override
+  String get gam3ya_name => 'الاسم';
+
+  @override
+  String get gam3ya_monthly => 'المبلغ الشهري';
+
+  @override
+  String get gam3ya_months => 'عدد الشهور';
+
+  @override
+  String get gam3ya_start => 'أول شهر';
+
+  @override
+  String get gam3ya_paid => 'شهور مدفوعة';
+
+  @override
+  String get gam3ya_turn => 'دورك (الشهر)';
+
+  @override
+  String get gam3ya_turnHint =>
+      'الشهر الذي تستلم فيه المبلغ، محسوبًا من أول شهر.';
+
+  @override
+  String get gam3ya_remaining => 'الباقي';
+
+  @override
+  String get gam3ya_payout => 'المبلغ المستلم';
+
+  @override
+  String gam3ya_dueSoon(String date) {
+    return 'القسط القادم $date';
+  }
+
+  @override
+  String get gam3ya_finished => 'تم دفع كل الأقساط';
+
+  @override
+  String gam3ya_payoutReady(String amount, String date) {
+    return 'مبلغك $amount مستحق منذ $date.';
+  }
+
+  @override
+  String get gam3ya_payoutReceived => 'تم استلام المبلغ.';
+
+  @override
+  String get gam3ya_markReceived => 'تم الاستلام';
+
+  @override
+  String gam3ya_ofPaid(int paid, int total) {
+    return '$paid من $total شهرًا مدفوعة';
+  }
+
+  @override
+  String get gam3ya_delete => 'حذف';
+
+  @override
+  String get gam3ya_deleteBody =>
+      'حذف هذه الجمعية؟ ستتوقف أقساطها عن الظهور في خطتك.';
+
+  @override
+  String get gam3ya_cancel => 'إلغاء';
+
+  @override
+  String get gam3ya_save => 'حفظ';
+
+  @override
+  String get savings_monthlyTargetOptional => 'هدف التوفير الشهري';
+
+  @override
+  String get savings_monthlyTargetHint =>
+      'اختياري. يُستخدم في خطة التدفق النقدي بدل توزيع المتبقي على تاريخ الهدف.';
+
+  @override
+  String gam3ya_payoutLine(String amount, String date) {
+    return 'المبلغ $amount في $date';
+  }
+
+  @override
+  String get gam3ya_periods => 'المساهمات';
+
+  @override
+  String get gam3ya_periodPaidBaseline => 'مدفوع (قبل التتبع)';
+
+  @override
+  String gam3ya_periodPaidOn(String date) {
+    return 'مدفوع في $date';
+  }
+
+  @override
+  String get gam3ya_markPaid => 'تسجيل الدفع';
+
+  @override
+  String get gam3ya_unpay => 'إزالة الدفعة';
+
+  @override
+  String get gam3ya_unpayConfirm =>
+      'إزالة هذه الدفعة؟ سيتم حذف المعاملة المرتبطة واستعادة رصيد الحساب.';
+
+  @override
+  String get gam3ya_chooseAccount => 'الدفع من حساب';
+
+  @override
+  String get gam3ya_members => 'الأعضاء';
+
+  @override
+  String get gam3ya_adminFeeShort => 'رسوم إدارية';
+
+  @override
+  String get gam3ya_adminFee => 'رسوم إدارية (إجمالي، اختياري)';
+
+  @override
+  String get gam3ya_frequency => 'تكرار المساهمة';
+
+  @override
+  String get gam3ya_freqMonthly => 'شهري';
+
+  @override
+  String get gam3ya_freqBiweekly => 'كل أسبوعين';
+
+  @override
+  String get gam3ya_freqWeekly => 'أسبوعي';
+
+  @override
+  String get gam3ya_autoPay => 'دفع تلقائي من الحساب المرتبط';
+
+  @override
+  String get gam3ya_reminder => 'تذكير بالدفع';
+
+  @override
+  String get gam3ya_linkedAccount => 'الحساب المرتبط';
+
+  @override
+  String get gam3ya_noAccount => 'لا يوجد حساب مرتبط';
+
+  @override
+  String get card_instalments => 'خطط التقسيط';
+
+  @override
+  String get card_instalmentsAddCard => 'إضافة بطاقة ائتمان';
+
+  @override
+  String get card_instalmentEveryN => 'كل (شهور)';
+
+  @override
+  String get card_instalmentInterestPct => 'فائدة / رسوم إدارية (اختياري)';
+
+  @override
+  String get card_instalmentDownPayment => 'دفعة مقدمة (اختياري)';
+
+  @override
+  String card_instalmentDownPaymentDesc(String name) {
+    return '$name (دفعة مقدمة)';
+  }
+
+  @override
+  String card_instalmentTotalCost(String amount) {
+    return 'التكلفة الإجمالية $amount';
+  }
+
+  @override
+  String get cardDetail_linkedAccount => 'الحساب المرتبط';
+
+  @override
+  String get cardDetail_expiry => 'تاريخ الانتهاء';
+
+  @override
+  String get cardDetail_statementDate => 'تاريخ كشف الحساب';
+
+  @override
+  String get cardDetail_dueDate => 'تاريخ الاستحقاق';
+
+  @override
+  String get cardDetail_recentTransactions => 'أحدث المعاملات';
+
+  @override
+  String get cardDetail_noTransactions =>
+      'لا توجد معاملات على هذه البطاقة بعد.';
+
+  @override
+  String get card_instalmentsNone => 'لا توجد خطط تقسيط على هذه البطاقة بعد.';
+
+  @override
+  String get card_instalmentNew => 'شراء بالتقسيط';
+
+  @override
+  String card_instalmentLeft(int remaining, int total) {
+    return 'باقي $remaining من $total أقساط';
+  }
+
+  @override
+  String card_instalmentMonthly(String amount) {
+    return '$amount / شهر';
+  }
+
+  @override
+  String get card_instalmentTotal => 'المبلغ الإجمالي';
+
+  @override
+  String get card_instalmentMonths => 'عدد الشهور';
+
+  @override
+  String card_instalmentFirst(String date) {
+    return 'أول قسط $date';
+  }
+
+  @override
+  String get card_instalmentCategory => 'التصنيف';
+
+  @override
+  String card_instalmentPerMonth(String amount) {
+    return '$amount شهريًا';
+  }
+
+  @override
+  String get card_instalmentSave => 'إنشاء الخطة';
+
+  @override
+  String get card_instalmentHint =>
+      'كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.';
+
+  @override
+  String get card_instalmentDesc => 'اشتريت إيه؟';
+
+  @override
+  String get card_instalmentsNoCards =>
+      'أضف بطاقة ائتمان أولًا، وبعدها يمكن تخطيط الأقساط من هنا.';
+
+  @override
+  String get netWorth_gam3yaSavings => 'مدخرات الجمعية';
+
+  @override
+  String get lended_payment_record => 'تسجيل سداد';
+
+  @override
+  String get lended_payment_amount => 'المبلغ';
+
+  @override
+  String get lended_payment_date => 'التاريخ';
+
+  @override
+  String get lended_payment_note => 'ملاحظة (اختياري)';
+
+  @override
+  String get lended_payment_saved => 'تم تسجيل السداد';
+
+  @override
+  String lended_paidOf(Object paid, Object total) {
+    return 'سُدّد $paid من $total';
+  }
+
+  @override
+  String get add_transaction_hideKeypad => 'إخفاء لوحة الأرقام';
+
+  @override
+  String get add_transaction_transferFeeOptional => 'رسوم التحويل (اختياري)';
+
+  @override
+  String get add_transaction_feeChargedTo => 'تُخصم الرسوم من';
+
+  @override
+  String get add_transaction_feeOtherAccount => 'حساب آخر';
+
+  @override
+  String get cat_sys_transfer_fee => 'رسوم تحويل';
+
+  @override
+  String get add_transaction_repeatThis => 'تكرار هذه المعاملة';
+
+  @override
+  String add_transaction_repeatCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة إجمالاً',
+      many: '$count دفعة إجمالاً',
+      few: '$count دفعات إجمالاً',
+      two: 'دفعتان إجمالاً',
+      one: 'دفعة واحدة إجمالاً',
+      zero: 'لا مدفوعات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transactions_changeDate => 'تغيير التاريخ';
+
+  @override
+  String transactions_dateChangedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم نقل $count عنصر للتاريخ الجديد',
+      many: 'تم نقل $count عنصراً للتاريخ الجديد',
+      few: 'تم نقل $count عناصر للتاريخ الجديد',
+      two: 'تم نقل عنصرين للتاريخ الجديد',
+      one: 'تم نقل عنصر واحد للتاريخ الجديد',
+      zero: 'لم يتم نقل عناصر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get add_transaction_selectCategory => 'اختر الفئة';
+
+  @override
+  String get add_transaction_selectSubcategory => 'اختر الفئة الفرعية';
+
+  @override
+  String get add_transaction_subDefault => 'عادي';
+
+  @override
+  String get add_transaction_subUpcoming => 'قادم';
+
+  @override
+  String get add_transaction_subRepetitive => 'متكرر';
+
+  @override
+  String get add_transaction_upcomingHint =>
+      'سيُجدول في التاريخ المحدد. لا يُسجَّل شيء الآن.';
+
+  @override
+  String get add_transaction_splitAccounts => 'تقسيم على الحسابات';
+
+  @override
+  String get add_transaction_splitAccountsAdd => 'إضافة حساب';
+
+  @override
+  String get add_transaction_extraFeeOptional => 'رسوم إضافية (اختياري)';
+
+  @override
+  String get add_transaction_feePaidFrom => 'الرسوم تُدفع من';
+
+  @override
+  String get add_transaction_sameAccount => 'نفس الحساب';
+
+  @override
+  String get add_transaction_time => 'الوقت';
+
+  @override
+  String get add_transaction_accountSplitNeedTwo => 'اختر حسابين على الأقل';
+
+  @override
+  String get add_transaction_accountSplitUnique =>
+      'لا يمكن استخدام الحساب نفسه مرتين';
+
+  @override
+  String get more_sectionMoney => 'الأموال';
+
+  @override
+  String more_accountsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حسابات',
+      one: 'حساب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get more_cards => 'البطاقات';
+
+  @override
+  String more_cardsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بطاقات',
+      one: 'بطاقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String more_recurringSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعات',
+      one: 'دفعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get period_selectPeriod => 'اختر الفترة';
+
+  @override
+  String get period_allTime => 'كل الوقت';
+
+  @override
+  String get period_cycle => 'دورة';
+
+  @override
+  String get period_pastDays => 'الأيام الماضية';
+
+  @override
+  String get period_dateRange => 'نطاق التاريخ';
+
+  @override
+  String get period_beginning => 'البداية';
+
+  @override
+  String get period_from => 'من';
+
+  @override
+  String get period_to => 'إلى';
+
+  @override
+  String get period_clear => 'مسح';
+
+  @override
+  String get period_apply => 'تطبيق';
+
+  @override
+  String period_pastNDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'آخر $count أيام',
+      one: 'آخر يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get period_today => 'اليوم';
+
+  @override
+  String get period_every => 'كل';
+
+  @override
+  String get home_netWorth => 'صافي الثروة';
+
+  @override
+  String home_transactionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معاملة',
+      few: '$count معاملات',
+      two: 'معاملتان',
+      one: 'معاملة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get home_debtsLoans => 'الديون والقروض';
+
+  @override
+  String get home_owedToYou => 'مستحق لك';
+
+  @override
+  String get home_youOwe => 'مستحق عليك';
+
+  @override
+  String home_activeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نشطة',
+      one: 'واحدة نشطة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String home_circlesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جمعيات',
+      one: 'جمعية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String home_cardsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count بطاقات',
+      one: 'بطاقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get home_perMonth => 'شهرياً';
+
+  @override
+  String get insights_byAccount => 'حسب الحساب';
+
+  @override
+  String get transactions_bulkEdit => 'تعديل';
+
+  @override
+  String get bulkEdit_chooseField => 'غيّر شيئًا واحدًا لكل المحددة';
+
+  @override
+  String get bulkEdit_date => 'التاريخ';
+
+  @override
+  String get bulkEdit_category => 'الفئة';
+
+  @override
+  String get bulkEdit_amount => 'المبلغ';
+
+  @override
+  String get bulkEdit_account => 'الحساب';
+
+  @override
+  String get bulkEdit_title => 'العنوان';
+
+  @override
+  String get bulkEdit_note => 'الملاحظة';
+
+  @override
+  String bulkEdit_appliesTo(int applied, int total) {
+    return 'ينطبق على $applied من $total محددة';
+  }
+
+  @override
+  String bulkEdit_updatedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديث $count معاملة',
+      few: 'تم تحديث $count معاملات',
+      two: 'تم تحديث معاملتين',
+      one: 'تم تحديث معاملة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bulkEdit_noEligible =>
+      'لا يمكن تغيير هذا في أي من المعاملات المحددة';
+
+  @override
+  String get bulkEdit_tapToChoose => 'اضغط للاختيار';
 }

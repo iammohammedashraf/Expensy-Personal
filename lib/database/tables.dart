@@ -28,6 +28,10 @@ class Accounts extends Table {
   IntColumn get orderIndex => integer().named('order_index').nullable().withDefault(const Constant(0))();
   IntColumn get excludeFromBankTotal => integer().named('exclude_from_bank_total').withDefault(const Constant(0))();
   IntColumn get dontLinkToCard => integer().named('dont_link_to_card').withDefault(const Constant(0))();
+  TextColumn get walletPhone => text().named('wallet_phone').nullable()();
+  RealColumn get savingsTarget => real().named('savings_target').nullable()();
+  RealColumn get savingsYield => real().named('savings_yield').nullable()();
+  TextColumn get savingsLockUntil => text().named('savings_lock_until').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -61,6 +65,7 @@ class Transactions extends Table {
   TextColumn get transferGroupId => text().named('transfer_group_id').nullable()();
   TextColumn get paidViaAccountId => text().named('paid_via_account_id').nullable()();
   TextColumn get certificateId => text().named('certificate_id').nullable()();
+  TextColumn get feeGroupId => text().named('fee_group_id').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -165,6 +170,23 @@ class LendedMoneyTable extends Table {
   IntColumn get reminderEnabled => integer().named('reminder_enabled').withDefault(const Constant(0))();
   TextColumn get reminderTime => text().named('reminder_time').withDefault(const Constant('09:00'))();
   TextColumn get currency => text().named('currency').withDefault(const Constant(''))();
+  RealColumn get paidAmount => real().named('paid_amount').withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('LendedPaymentRow')
+class LendedPayments extends Table {
+  @override
+  String get tableName => 'lended_payments';
+
+  TextColumn get id => text().named('id')();
+  TextColumn get lendedId => text().named('lended_id')();
+  RealColumn get amount => real().named('amount')();
+  TextColumn get date => text().named('date')();
+  TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
+  TextColumn get createdAt => text().named('created_at')();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -222,6 +244,7 @@ class SavingsGoals extends Table {
   TextColumn get createdAt => text().named('created_at')();
   TextColumn get completedAt => text().named('completed_at').nullable()();
   TextColumn get wishlistItemId => text().named('wishlist_item_id').nullable()();
+  RealColumn get monthlyTarget => real().named('monthly_target').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -258,6 +281,9 @@ class Loans extends Table {
   IntColumn get isSettled => integer().named('is_settled').withDefault(const Constant(0))();
   TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
   TextColumn get createdAt => text().named('created_at')();
+  TextColumn get interestMode => text().named('interest_mode').withDefault(const Constant('percent'))();
+  RealColumn get interestFixed => real().named('interest_fixed').nullable()();
+  TextColumn get interestTiming => text().named('interest_timing').withDefault(const Constant('amortized'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -316,6 +342,23 @@ class TransactionSplits extends Table {
   String get tableName => 'transaction_splits';
 }
 
+/// One account's share of a transaction paid from several accounts. When a
+/// transaction has rows here, its balance movement is split across these
+/// accounts (each by [amount]) instead of debiting the main account in full.
+@DataClassName('TransactionAccountSplitEntry')
+class TransactionAccountSplits extends Table {
+  TextColumn get id => text().named('id')();
+  TextColumn get transactionId => text().named('transaction_id')();
+  TextColumn get accountId => text().named('account_id')();
+  RealColumn get amount => real().named('amount')();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  String get tableName => 'transaction_account_splits';
+}
+
 @DataClassName('CertificateEntry')
 class Certificates extends Table {
   TextColumn get id => text().named('id')();
@@ -343,4 +386,49 @@ class Certificates extends Table {
 
   @override
   String get tableName => 'certificates';
+}
+
+@DataClassName('Gam3yaEntry')
+class Gam3yas extends Table {
+  TextColumn get id => text().named('id')();
+  TextColumn get name => text().named('name')();
+  RealColumn get monthlyAmount => real().named('monthly_amount')();
+  IntColumn get durationMonths => integer().named('duration_months')();
+  TextColumn get startDate => text().named('start_date')();
+  IntColumn get monthsPaid => integer().named('months_paid').withDefault(const Constant(0))();
+  IntColumn get turnMonth => integer().named('turn_month').withDefault(const Constant(1))();
+  TextColumn get accountId => text().named('account_id').nullable()();
+  TextColumn get currency => text().named('currency').withDefault(const Constant('EGP'))();
+  IntColumn get payoutReceived => integer().named('payout_received').withDefault(const Constant(0))();
+  TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
+  TextColumn get createdAt => text().named('created_at')();
+  IntColumn get memberCount => integer().named('member_count').withDefault(const Constant(0))();
+  RealColumn get adminFee => real().named('admin_fee').nullable()();
+  TextColumn get frequency => text().named('frequency').withDefault(const Constant('monthly'))();
+  IntColumn get reminderEnabled => integer().named('reminder_enabled').withDefault(const Constant(0))();
+  IntColumn get reminderDay => integer().named('reminder_day').withDefault(const Constant(1))();
+  TextColumn get reminderTime => text().named('reminder_time').withDefault(const Constant('09:00'))();
+  IntColumn get autoPay => integer().named('auto_pay').withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One paid contribution of a Gam3ya circle. [transactionId] links the
+/// generated expense transaction so deleting the transaction also removes
+/// the payment (two-way sync).
+class Gam3yaPayments extends Table {
+  TextColumn get id => text().named('id')();
+  TextColumn get gam3yaId => text().named('gam3ya_id')();
+  IntColumn get monthIndex => integer().named('month_index')();
+  TextColumn get transactionId => text().named('transaction_id').nullable()();
+  TextColumn get date => text().named('date')();
+  RealColumn get amount => real().named('amount')();
+  TextColumn get currency => text().named('currency').withDefault(const Constant('EGP'))();
+  TextColumn get accountId => text().named('account_id').nullable()();
+  TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
+  TextColumn get createdAt => text().named('created_at')();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

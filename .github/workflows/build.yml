@@ -1,0 +1,88 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply source bundle
+        run: |
+          URL="https://drive.usercontent.google.com/download?id=15kEbChuUrlN0Hu__qj_AljIsqreWLGWh&export=download&confirm=t"
+          curl -sL "$URL" -o /tmp/src.tar.gz
+          file /tmp/src.tar.gz
+          tar xzf /tmp/src.tar.gz
+          echo "Applied bundle"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Analyze (informational)
+        run: flutter analyze --no-pub lib test || true
+
+      - name: Tests
+        run: flutter test --no-pub
+
+      - name: Signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/personal.jks" \
+            -storepass expensypersonal -keypass expensypersonal \
+            -alias expensypersonal -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Expensy Personal, O=Personal Build"
+          printf 'storePassword=expensypersonal\nkeyPassword=expensypersonal\nkeyAlias=expensypersonal\nstoreFile=%s\n' "$RUNNER_TEMP/personal.jks" > android/key.properties
+
+      - name: Build release APK (arm64)
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: expensy-personal-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 30
+
+      - name: Publish APK to releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: personal-build
+          name: Expensy Personal build
+          body: Personal Android build (arm64 release APK).
+          files: build/app/outputs/flutter-apk/app-release.apk
+          overwrite_files: true
+          make_latest: true
+
+      - name: Commit applied source
+        run: |
+          rm -f android/key.properties
+          git rm -q --cached android/key.properties 2>/dev/null || true
+          git config user.name "Expensy Personal Build"
+          git config user.email "personal-build@users.noreply.github.com"
+          git add -A -- android/settings.gradle lib test pubspec.yaml CHANGELOG.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Personal build: apply source bundle"
+          git push || (git pull --rebase && git push)

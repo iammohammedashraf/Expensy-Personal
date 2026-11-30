@@ -146,6 +146,10 @@ void main() {
     await tester.pump();
 
     // Swap From and To accounts (Cash Wallet -> Main Bank)
+    // (Description moved below the account pickers in 1.8.0, so entering
+    // text scrolls the sheet: bring the swap button back into view first.)
+    await tester.ensureVisible(find.byIcon(Icons.swap_vert_rounded));
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.swap_vert_rounded));
     await tester.pump();
 
@@ -195,7 +199,7 @@ void main() {
   });
 
   testWidgets(
-      'HomeScreen quick actions show Converter, Lent Money, Calendar, and Forecast',
+      'HomeScreen shows Net Worth card and widget cards, no shortcut row or recent list',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.0;
@@ -205,10 +209,15 @@ void main() {
     await tester.pumpWidget(wrap(const HomeScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Converter'), findsOneWidget);
-    expect(find.text('Lent Money'), findsOneWidget);
-    expect(find.text('Calendar'), findsOneWidget);
-    expect(find.text('Forecast'), findsOneWidget);
-    expect(find.text('Insights'), findsNothing);
+    expect(find.text('Net Worth'), findsOneWidget);
+    expect(find.text('Debts & Loans'), findsOneWidget);
+    expect(find.text('Instalment plans'), findsOneWidget);
+    expect(find.text('Gam3ya'), findsWidgets);
+    expect(find.text('Recurring'), findsWidgets);
+    // Shortcut row and Recent Transactions were removed from Home in 1.8.0.
+    expect(find.text('Converter'), findsNothing);
+    expect(find.text('Calendar'), findsNothing);
+    expect(find.text('Forecast'), findsNothing);
+    expect(find.text('Recent Transactions'), findsNothing);
   });
 }

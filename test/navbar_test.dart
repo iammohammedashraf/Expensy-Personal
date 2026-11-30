@@ -135,19 +135,14 @@ void main() {
       // Tab 0: Home is visible
       expect(find.byType(HomeScreen), findsOneWidget);
 
+      // Fixed three-tab bar since 1.8.0: Home, Transactions, More.
       final tabIcons = [
         Icons.receipt_long_outlined,          // 1: Transactions
-        Icons.repeat_rounded,                  // 2: Recurring
-        Icons.account_balance_wallet_outlined, // 3: Accounts
-        Icons.pie_chart_outline_rounded,       // 4: Budgets
-        Icons.more_horiz_outlined,             // 5: More
+        Icons.more_horiz_outlined,             // 2: More
       ];
 
       final expectedTypes = [
         TransactionsScreen,
-        RecurringScreen,
-        AccountsScreen,
-        BudgetScreen,
         MoreScreen,
       ];
 

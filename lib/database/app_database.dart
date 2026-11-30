@@ -39,7 +39,11 @@ LazyDatabase _openConnection() {
   LoanPayments,
   TransactionPresets,
   TransactionSplits,
+  TransactionAccountSplits,
   Certificates,
+  Gam3yas,
+  Gam3yaPayments,
+  LendedPayments,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
@@ -52,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 31;
+  static const int currentSchemaVersion = 35;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -140,6 +144,37 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(transactionPresets, transactionPresets.toAccountId);
             await m.addColumn(transactionPresets, transactionPresets.toAmount);
           }
+          if (from < 32) {
+            await m.createTable(gam3yas);
+            await m.addColumn(savingsGoals, savingsGoals.monthlyTarget);
+          }
+          if (from < 34) {
+            await m.addColumn(transactions, transactions.feeGroupId);
+            await m.addColumn(accounts, accounts.walletPhone);
+            await m.addColumn(accounts, accounts.savingsTarget);
+            await m.addColumn(accounts, accounts.savingsYield);
+            await m.addColumn(accounts, accounts.savingsLockUntil);
+            await m.addColumn(loans, loans.interestMode);
+            await m.addColumn(loans, loans.interestFixed);
+            await m.addColumn(loans, loans.interestTiming);
+            await m.addColumn(gam3yas, gam3yas.memberCount);
+            await m.addColumn(gam3yas, gam3yas.adminFee);
+            await m.addColumn(gam3yas, gam3yas.frequency);
+            await m.addColumn(gam3yas, gam3yas.reminderEnabled);
+            await m.addColumn(gam3yas, gam3yas.reminderDay);
+            await m.addColumn(gam3yas, gam3yas.reminderTime);
+            await m.addColumn(gam3yas, gam3yas.autoPay);
+            await m.createTable(gam3yaPayments);
+          }
+          if (from < 33) {
+            await m.createTable(lendedPayments);
+            await m.addColumn(lendedMoneyTable, lendedMoneyTable.paidAmount);
+          }
+          if (from < 35) {
+            await m.createTable(transactionAccountSplits);
+            await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_tas_transaction_id ON transaction_account_splits(transaction_id);');
+          }
         },
         beforeOpen: (details) async {
           try {
@@ -154,6 +189,7 @@ class AppDatabase extends _$AppDatabase {
     const sysCats = [
       ('sys_transfer', 'Transfer', 'transfer', 0xFF4CAF50),
       ('sys_investment', 'Investment', 'investment', 0xFF2196F3),
+      ('sys_transfer_fee', 'Transfer fee', 'expense', 0xFF8E6E53),
     ];
     for (final c in sysCats) {
       await into(categories).insert(
@@ -186,6 +222,7 @@ class AppDatabase extends _$AppDatabase {
       ('other_exp', 'Other Expense', 'expense', 0xFF37474F),
       ('sys_transfer', 'Transfer', 'transfer', 0xFF4CAF50),
       ('sys_investment', 'Investment', 'investment', 0xFF2196F3),
+      ('sys_transfer_fee', 'Transfer fee', 'expense', 0xFF8E6E53),
     ];
     for (final c in defaultCats) {
       await into(categories).insert(
@@ -684,6 +721,9 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertSavingsContribution(SavingsContribution c) async =>
       insertMap('savings_contributions', c.toMap());
 
+  Future<void> deleteSavingsContribution(String id) async =>
+      deleteRow('savings_contributions', 'id', id);
+
   // ── Recurring History ────────────────────────────────────────────────────
   Future<List<RecurringHistoryEntry>> getRecurringHistory(
       String recurringId) async {
@@ -713,6 +753,76 @@ class AppDatabase extends _$AppDatabase {
           variables: [Variable<String>(recurringId)]);
 
   // ── Loans ────────────────────────────────────────────────────────────────
+  Future<List<Gam3ya>> getGam3yas() async {
+    final rows = await customSelect(
+            'SELECT * FROM gam3yas ORDER BY created_at ASC')
+        .get();
+    return rows.map((r) => Gam3ya.fromMap(r.data)).toList();
+  }
+
+  Future<void> insertGam3ya(Gam3ya g) async => insertMap('gam3yas', g.toMap());
+
+  Future<void> updateGam3ya(Gam3ya g) async =>
+      updateMap('gam3yas', g.toMap(), 'id', g.id);
+
+  Future<void> deleteGam3ya(String id) async {
+    await customStatement('DELETE FROM gam3yas WHERE id = ?', [id]);
+    await customStatement(
+        'DELETE FROM gam3ya_payments WHERE gam3ya_id = ?', [id]);
+  }
+
+  // ── Gam3ya payments (tracked contributions, two-way linked to txs) ─────
+  Future<List<Gam3yaPaymentRecord>> getGam3yaPayments() async {
+    final rows = await customSelect(
+            'SELECT * FROM gam3ya_payments ORDER BY date ASC')
+        .get();
+    return rows.map((r) => Gam3yaPaymentRecord.fromMap(r.data)).toList();
+  }
+
+  Future<void> insertGam3yaPayment(Gam3yaPaymentRecord p) async =>
+      insertMap('gam3ya_payments', p.toMap());
+
+  Future<void> deleteGam3yaPayment(String id) async {
+    await customStatement('DELETE FROM gam3ya_payments WHERE id = ?', [id]);
+  }
+
+  /// Removes payment rows whose linked transaction was deleted. Returns the
+  /// removed rows so an undo can restore them.
+  Future<List<Gam3yaPaymentRecord>> deleteGam3yaPaymentsByTransaction(
+      String transactionId) async {
+    final rows = await customSelect(
+            'SELECT * FROM gam3ya_payments WHERE transaction_id = ?',
+            variables: [Variable.withString(transactionId)])
+        .get();
+    final found = rows.map((r) => Gam3yaPaymentRecord.fromMap(r.data)).toList();
+    if (found.isNotEmpty) {
+      await customStatement(
+          'DELETE FROM gam3ya_payments WHERE transaction_id = ?',
+          [transactionId]);
+    }
+    return found;
+  }
+
+  // ── Lended payments (partial payments against a lend/borrow entry) ───────
+  Future<List<LendedPayment>> getLendedPayments() async {
+    final rows = await customSelect(
+            'SELECT * FROM lended_payments ORDER BY date ASC')
+        .get();
+    return rows.map((r) => LendedPayment.fromMap(r.data)).toList();
+  }
+
+  Future<void> insertLendedPayment(LendedPayment p) async =>
+      insertMap('lended_payments', p.toMap());
+
+  Future<void> deleteLendedPayment(String id) async {
+    await customStatement('DELETE FROM lended_payments WHERE id = ?', [id]);
+  }
+
+  Future<void> deleteLendedPaymentsFor(String lendedId) async {
+    await customStatement(
+        'DELETE FROM lended_payments WHERE lended_id = ?', [lendedId]);
+  }
+
   Future<List<Loan>> getLoans() async {
     final rows =
         await customSelect('SELECT * FROM loans ORDER BY created_at ASC').get();
@@ -798,6 +908,38 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  Future<List<AccountSplit>> getAllAccountSplits() async {
+    final rows =
+        await customSelect('SELECT * FROM transaction_account_splits').get();
+    return rows.map((r) => AccountSplit.fromMap(r.data)).toList();
+  }
+
+  Future<List<AccountSplit>> getAccountSplitsForTransaction(
+      String transactionId) async {
+    final rows = await customSelect(
+        'SELECT * FROM transaction_account_splits WHERE transaction_id = ?',
+        variables: [Variable<String>(transactionId)]).get();
+    return rows.map((r) => AccountSplit.fromMap(r.data)).toList();
+  }
+
+  Future<void> saveTransactionAccountSplits(
+      String transactionId, List<AccountSplit> splits) async {
+    await transaction(() async {
+      await customUpdate(
+          'DELETE FROM transaction_account_splits WHERE transaction_id = ?',
+          variables: [Variable<String>(transactionId)]);
+      for (final s in splits) {
+        await insertMap('transaction_account_splits', s.toMap());
+      }
+    });
+  }
+
+  Future<void> deleteAccountSplitsForTransaction(String transactionId) async {
+    await customUpdate(
+        'DELETE FROM transaction_account_splits WHERE transaction_id = ?',
+        variables: [Variable<String>(transactionId)]);
+  }
+
   Future<void> deleteSplitsForTransaction(String transactionId) async =>
       deleteRow('transaction_splits', 'transaction_id', transactionId);
 
@@ -851,8 +993,12 @@ class AppDatabase extends _$AppDatabase {
     'loan_payments',
     'transaction_presets',
     'transaction_splits',
+    'transaction_account_splits',
     'certificates',
     'net_worth_snapshots',
+    'gam3yas',
+    'gam3ya_payments',
+    'lended_payments',
   ];
 
   /// Executes idempotent data-integrity repairs.

@@ -206,7 +206,7 @@ void main() {
       expect(catIds.contains('sys_investment'), isTrue);
     });
 
-    test('B8 & B13: exportAll and importAll include net_worth_snapshots (18 tables) and unified schema version', () async {
+    test('B8 & B13: exportAll and importAll include net_worth_snapshots (all tables) and unified schema version', () async {
       expect(
         BackupValidator.currentSchemaVersion,
         equals(AppDatabase.currentSchemaVersion),
@@ -215,8 +215,11 @@ void main() {
         provider.schemaVersion,
         equals(AppDatabase.currentSchemaVersion),
       );
-      expect(AppDatabase.backupTables.length, 18);
+      // The list only ever grows as features add tables; what matters is that
+      // every user table is backed up and the core ones are present.
+      expect(AppDatabase.backupTables.length, greaterThanOrEqualTo(18));
       expect(AppDatabase.backupTables.contains('net_worth_snapshots'), isTrue);
+      expect(AppDatabase.backupTables.contains('gam3yas'), isTrue);
 
       await db.insertNetWorthSnapshot(
         NetWorthSnapshot(

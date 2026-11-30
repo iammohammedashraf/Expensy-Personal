@@ -1,5 +1,71 @@
 # Changelog
 
+## [1.7.2] - 2026-11-29
+
+### Product feedback release: six modules upgraded
+- **Transactions**: select multiple transactions and delete them together (with undo) or change their date in one step - transfer pairs move together. The amount keypad no longer sticks open, and Add Transaction can repeat the same payment without re-entering it.
+- **Transfer fees**: transfers can carry a fee charged to the source account, the destination account, or a third account. The fee is a real expense in reports and is deleted and restored together with its transfer.
+- **Accounts & cards**: new Pay-Later account type with limit, statement day and due day; wallet accounts can store a phone number; savings accounts support a target, yield and lock-until date. Tapping a card opens a full card detail view, and card instalment rows open their plan directly.
+- **Instalment plans**: create plans with every-N-months frequency, interest or admin percentage, a down payment recorded as an expense, and a reminder. Live previews show the real instalment, and end dates clamp correctly at month ends.
+- **Loans**: interest can be a percentage or a fixed amount, timed across all payments, upfront on the first, or deferred to the last. Quick-pay and the log-payment sheet charge the correct amount for the current month, with a live preview in the loan sheet.
+- **Gam3ya (money circles)**: circle cards open a full detail view listing every contribution. Paid count follows actual payments: marking a period paid creates the expense and debits the account, deleting that transaction removes the payment, and removing a payment restores the balance. Creation supports member count, admin fee, monthly / 2-weekly / weekly frequency, linked account, reminder and auto-pay. Payout is contribution x members minus the fee.
+- **Debts**: lend/borrow entries can start on a historical date, and settling asks for confirmation with a partial-or-full choice.
+- **Your layout**: reorder or hide bottom-nav tabs (pin Loans, Instalments, Debts or Gam3ya) and reorder or hide home dashboard sections, from Settings.
+- **Database**: schema 34, one migration with safe defaults; older backups restore unchanged, and new fields are included in backups.
+- **Tests**: 40+ new tests including a real v33 to v34 upgrade, backup round trips, and Gam3ya two-way sync; 243 tests passing.
+
+## [1.7.1] - 2026-11-29
+
+### One signing key from now on
+- The build now signs with a single persistent key stored as a repository secret, so a new build installs straight over the previous one and keeps its data. Previously each build used a throwaway key, which forced an uninstall.
+- No app behaviour changed in this version.
+
+
+## [1.7.0] - 2026-11-29
+
+### Partial debt payments and a truer net worth
+- **Record payment on any lend or borrow entry**: a payment can be part of the amount. The entry shows what is still outstanding, how much has already been paid, and the payment history with dates. The linked account moves by the amount received or paid, and the entry settles itself once the last instalment covers the rest. A payment never counts as income or expense, so reports stay clean.
+- **Outstanding, not original, everywhere**: person balances, net worth assets and liabilities, and the cash-flow plan all use what is still owed, so a half-paid loan no longer overstates what is due.
+- **جمعية savings count as an asset**: money already paid into a circle that has not paid out yet is the user's money, so it now appears in the net-worth breakdown (and opens the circles screen) instead of silently dropping out of the total.
+- **Payday prefers salary**: the next-payday card picks a monthly recurring income over a bigger one-off inflow, so selling something does not move payday.
+- **Database**: schema 33 (new `lended_payments` table, `lended_money.paid_amount`), with a migration and backup support. Older backups restore unchanged.
+- **Tests**: 6 new partial-payment tests (outstanding maths, database round-trip, backup table list), plus a payday-choice test.
+
+## [1.6.0] - 2026-11-29
+
+### Credit-card instalment purchases
+- **Card instalments screen** (More > Financial Tools): every instalment purchase across your credit cards in one place, grouped per card, showing how many payments are left, the monthly commitment and the next payment date.
+- **New instalment purchase**: pick the card, what you bought, the total, the number of months and the first payment. The app creates the monthly instalment plan on that card, so it appears in the card list, the recurring screen and the cash-flow plan immediately. The monthly figure is the total divided by the months, shown before you save.
+- Plans are ordinary recurring instalment expenses on the card, so no accounting rule changes: each instalment is still recorded as an expense when it comes due.
+
+## [1.5.0] - 2026-11-29
+
+### Gam3ya circles and planned savings contributions
+- **Gam3ya** (More > Financial Tools): track rotating savings circles. Each circle stores the monthly instalment, how many months it runs, the first month, instalments already paid before you started tracking, and the month you take the pot. The screen shows months paid, remaining, next instalment date, the payout amount and its date, and marks the payout as received when you take it. Instalments feed the cash-flow plan and the three-month projection as dated commitments, so a جمعية no longer has to be remembered by hand.
+- **Savings goals**: an optional monthly saving target per goal. When set, plans use it instead of spreading the remainder over the months to the target date.
+- **Database**: schema 32 (new `gam3yas` table, `savings_goals.monthly_target`), with a migration and backup support. Older backups restore unchanged and simply have no circles.
+- **Tests**: 6 new Gam3ya schedule tests, an extra-items forecast test, and the backup table check now tracks the growing table list instead of a hardcoded count.
+
+## [1.4.0] - 2026-11-29
+
+### Outlook becomes a payday-to-payday cash-flow planner
+- **Safe to spend, now**: the top of Outlook answers one question - what is genuinely free right now. It takes the cash in your spendable accounts, subtracts everything already committed before your next payday, then subtracts your minimum reserve. A shortfall is shown as a shortfall instead of a silent zero.
+- **Committed money**: a progress bar and a figure show how much of your available cash is already spoken for, with the reserve moved to its own editable row.
+- **Next payday**: the plan finds your next income (the largest scheduled one, normally the salary), shows the date, how many days away it is and how much is expected, and ends the commitment window there.
+- **What if**: type an amount and switch between spending it and receiving it. The card immediately shows what your free money becomes and whether the amount would eat into your reserve.
+- **Upcoming**: the next 45 days of dated obligations (recurring bills, instalment plans, loan payments, card statements, savings targets, money borrowed from a person with a due date), with the ones that fall before payday marked.
+- **Longer view**: the three-month projection is still there, collapsed under the planner, for the wider picture.
+- **Engine**: `buildCashFlowPlan` and `simulateWhatIf` in `lib/providers/forecast.dart`, pure and unit-tested (5 new tests; 16 in the forecast suite).
+
+## [1.3.0] - 2026-11-29
+
+### Personal edition: three-month cash-flow outlook
+- **Outlook screen**: a rolling three-month cash-flow plan. Shows cash available now, safe-to-spend for the current month and an editable minimum cash reserve, then three connected months (opening balance, scheduled income, bills, instalments, loan payments, credit-card statements, estimated variable spending with a low-high range, closing balance carried into the next month). Each month expands into its dated scheduled lines.
+- **Forecast engine** (`lib/providers/forecast.dart`): pure, unit-tested projection logic. Recurring schedules are reconstructed in both directions from their next due date, so past months can be measured for the spending estimate; the estimate subtracts scheduled commitments from real monthly spending so bills are not counted twice.
+- **Navigation**: Home's Forecast quick action and More > Financial Tools both open Outlook.
+- **Defaults for this build**: teal accent, pure-black dark surfaces, English interface, EGP.
+- **Build**: Android Gradle Plugin 9.1.0 -> 9.1.1 (required by Flutter 3.50.1); GitHub Actions workflow builds, tests and publishes the arm64 release APK.
+
 ## [1.2.6] - 2026-11-22
 
 ### Documentation & Release Notes

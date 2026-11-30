@@ -254,6 +254,22 @@ const List<int> _kCatColors = [
   0xFF37474F, 0xFF455A64, 0xFF546E7A, 0xFF263238, 0xFF9E9E9E,
 ];
 
+/// Opens the category add/edit sheet from anywhere (e.g. the Select Category
+/// grid in Add Transaction). Returns when the sheet is closed.
+void showCategoryEditorSheet(
+  BuildContext context, {
+  AppCategory? existing,
+  String? initialParentId,
+  String? initialType,
+}) {
+  CategoriesScreen._openSheet(
+    context,
+    existing: existing,
+    initialParentId: initialParentId,
+    initialType: initialType,
+  );
+}
+
 // ── Sheet ─────────────────────────────────────────────────────────────────────
 class _CategorySheet extends StatefulWidget {
   final AppCategory? existing;

@@ -180,6 +180,9 @@ class DBHelper {
   static Future<void> insertSavingsContribution(SavingsContribution c) =>
       AppDatabase.instance.insertSavingsContribution(c);
 
+  static Future<void> deleteSavingsContribution(String id) =>
+      AppDatabase.instance.deleteSavingsContribution(id);
+
   // ── Recurring History ─────────────────────────────────────────────────
   static Future<List<RecurringHistoryEntry>> getRecurringHistory(
           String recurringId) =>
@@ -200,6 +203,45 @@ class DBHelper {
   // ── Loans ─────────────────────────────────────────────────────────────
   static Future<List<Loan>> getLoans() =>
       AppDatabase.instance.getLoans();
+
+  // ── Gam3ya ───────────────────────────────────────────────────────────
+  static Future<List<Gam3ya>> getGam3yas() =>
+      AppDatabase.instance.getGam3yas();
+
+  static Future<void> insertGam3ya(Gam3ya g) =>
+      AppDatabase.instance.insertGam3ya(g);
+
+  static Future<void> updateGam3ya(Gam3ya g) =>
+      AppDatabase.instance.updateGam3ya(g);
+
+  static Future<void> deleteGam3ya(String id) =>
+      AppDatabase.instance.deleteGam3ya(id);
+
+  static Future<List<Gam3yaPaymentRecord>> getGam3yaPayments() =>
+      AppDatabase.instance.getGam3yaPayments();
+
+  static Future<void> insertGam3yaPayment(Gam3yaPaymentRecord p) =>
+      AppDatabase.instance.insertGam3yaPayment(p);
+
+  static Future<void> deleteGam3yaPayment(String id) =>
+      AppDatabase.instance.deleteGam3yaPayment(id);
+
+  static Future<List<Gam3yaPaymentRecord>> deleteGam3yaPaymentsByTransaction(
+          String transactionId) =>
+      AppDatabase.instance.deleteGam3yaPaymentsByTransaction(transactionId);
+
+  // ── Lended payments ──────────────────────────────────────────────────
+  static Future<List<LendedPayment>> getLendedPayments() =>
+      AppDatabase.instance.getLendedPayments();
+
+  static Future<void> insertLendedPayment(LendedPayment p) =>
+      AppDatabase.instance.insertLendedPayment(p);
+
+  static Future<void> deleteLendedPayment(String id) =>
+      AppDatabase.instance.deleteLendedPayment(id);
+
+  static Future<void> deleteLendedPaymentsFor(String lendedId) =>
+      AppDatabase.instance.deleteLendedPaymentsFor(lendedId);
 
   static Future<void> insertLoan(Loan l) =>
       AppDatabase.instance.insertLoan(l);
@@ -247,6 +289,21 @@ class DBHelper {
   static Future<void> saveTransactionSplits(
           String transactionId, List<TransactionSplit> splits) =>
       AppDatabase.instance.saveTransactionSplits(transactionId, splits);
+
+  static Future<List<AccountSplit>> getAllAccountSplits() =>
+      AppDatabase.instance.getAllAccountSplits();
+
+  static Future<List<AccountSplit>> getAccountSplitsForTransaction(
+          String transactionId) =>
+      AppDatabase.instance.getAccountSplitsForTransaction(transactionId);
+
+  static Future<void> saveTransactionAccountSplits(
+          String transactionId, List<AccountSplit> splits) =>
+      AppDatabase.instance.saveTransactionAccountSplits(transactionId, splits);
+
+  static Future<void> deleteAccountSplitsForTransaction(
+          String transactionId) =>
+      AppDatabase.instance.deleteAccountSplitsForTransaction(transactionId);
 
   // ── Backup / Restore ──────────────────────────────────────────────────
   static Future<Map<String, dynamic>> exportAll() =>

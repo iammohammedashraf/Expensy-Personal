@@ -11,6 +11,7 @@ import '../providers/aggregations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
+import '../widgets/transactions/bulk_edit_sheet.dart';
 import '../widgets/fintech_components.dart';
 import 'add_transaction_screen.dart';
 import 'lended_person_screen.dart';
@@ -24,7 +25,9 @@ import '../utils/snackbar.dart';
 // ── class TransactionsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for TransactionsScreen.
 class TransactionsScreen extends StatefulWidget {
-  const TransactionsScreen({super.key});
+  /// Pre-selects the account filter, e.g. when opened from a card detail.
+  final String? initialAccountId;
+  const TransactionsScreen({super.key, this.initialAccountId});
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
@@ -34,7 +37,7 @@ class TransactionsScreen extends StatefulWidget {
 class _TransactionsScreenState extends State<TransactionsScreen> {
   String  _search    = '';
   String  _filter    = 'all';   // all|income|expense
-  String? _accFilter;
+  late String? _accFilter = widget.initialAccountId;
 
   // New selections & advanced filters
   final Set<String> _selectedIds = {};
@@ -266,11 +269,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 actions: [
                   if (_selectedIds.every((id) => app.transactions.any((t) => t.id == id))) ...[
                     FintechCircleButton(
-                      icon: Icons.category_outlined,
-                      tooltip: l10n.transactions_changeCategory,
+                      icon: Icons.edit_outlined,
+                      tooltip: l10n.transactions_bulkEdit,
                       color: tabGreen.withValues(alpha: isDark ? 0.25 : 0.15),
                       iconColor: tabGreen,
-                      onTap: () => _bulkChangeCategory(context, app),
+                      onTap: () => _bulkEdit(context, app),
                     ),
                     const SizedBox(width: 8),
                   ],
@@ -665,7 +668,32 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         },
       );
     } else if (item.isContribution) {
-      return _ContributionTile(c: item.contribution!, app: app);
+      final isSelected = _selectedIds.contains(item.contribution!.id);
+      return _ContributionTile(
+        c: item.contribution!,
+        app: app,
+        isSelected: isSelected,
+        selectionMode: _selectedIds.isNotEmpty,
+        onTap: () {
+          if (_selectedIds.isNotEmpty) {
+            _toggleSelection(item.contribution!.id);
+          } else {
+            final goal = app.savingsGoals
+                .where((g) => g.id == item.contribution!.goalId)
+                .firstOrNull;
+            if (goal != null) {
+              Navigator.push(
+                context,
+                ExpensyRoute(
+                    builder: (_) => SavingsGoalDetailScreen(goal: goal)),
+              );
+            }
+          }
+        },
+        onLongPress: () {
+          _toggleSelection(item.contribution!.id);
+        },
+      );
     } else if (item.isLoanPayment) {
       final isSelected = _selectedIds.contains(item.loanPayment!.id);
       return _LoanPaymentTile(
@@ -694,6 +722,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return const SizedBox.shrink();
   }
 
+  // Bulk Edit: change any ONE of Date/Category/Amount/Account/Title/Note
+  // for every selected transaction via the shared sheet.
+  Future<void> _bulkEdit(BuildContext context, AppProvider app) async {
+    final l10n = AppLocalizations.of(context)!;
+    final ids = _selectedIds.toList();
+    final updated = await showBulkEditSheet(context, ids);
+    if (updated != null) {
+      _clearSelection();
+      if (context.mounted) {
+        showAppSnackbar(context, l10n.bulkEdit_updatedCount(updated));
+      }
+    }
+  }
+
   // Helper method `_bulkDelete`: handles user action or computes derived UI state.
   Future<void> _bulkDelete(BuildContext context, AppProvider app) async {
     final idsToDelete = _selectedIds.toList();
@@ -707,6 +749,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         undoActions.add(await app.deleteLendedWithUndo(id));
       } else if (app.loanPayments.any((p) => p.id == id)) {
         undoActions.add(await app.deleteLoanPaymentWithUndo(id));
+      } else if (app.savingsContributions.any((c) => c.id == id)) {
+        undoActions.add(await app.deleteSavingsContributionWithUndo(id));
       }
     }
 
@@ -792,6 +836,25 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         },
       ),
     );
+  }
+
+  // Helper method `_bulkChangeDate`: moves every selected transaction (and
+  // both legs of any selected transfer) to one picked date.
+  Future<void> _bulkChangeDate(BuildContext context, AppProvider app) async {
+    final l10n = AppLocalizations.of(context)!;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 366)),
+    );
+    if (picked == null) return;
+    final ids = _selectedIds.toList();
+    _clearSelection();
+    await app.bulkChangeTransactionDate(ids, picked);
+    if (context.mounted) {
+      showAppSnackbar(context, l10n.transactions_dateChangedCount(ids.length));
+    }
   }
 
   // Helper method `_openAdvancedFilter`: handles user action or computes derived UI state.
@@ -1217,8 +1280,19 @@ class _LoanPaymentTile extends StatelessWidget {
 class _ContributionTile extends StatelessWidget {
   final SavingsContribution c;
   final AppProvider app;
-  
-  const _ContributionTile({required this.c, required this.app});
+  final bool isSelected;
+  final bool selectionMode;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  const _ContributionTile({
+    required this.c,
+    required this.app,
+    required this.isSelected,
+    required this.selectionMode,
+    required this.onTap,
+    required this.onLongPress,
+  });
 
   @override
   // Builds the widget subtree using theme-adaptive colors and localization.
@@ -1233,10 +1307,17 @@ class _ContributionTile extends StatelessWidget {
     final amountColor = isContrib ? cs.error : kSuccessColor; // Contrib is money OUT of account
     
     return Material(
-      color: Colors.transparent,
+      color: isSelected
+          ? cs.primaryContainer.withValues(alpha: 0.28)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        leading: Container(
+        leading: selectionMode
+            ? Checkbox(value: isSelected, onChanged: (_) => onTap())
+            : Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(
@@ -1274,14 +1355,8 @@ class _ContributionTile extends StatelessWidget {
             color: amountColor,
           ),
         ),
-        onTap: () {
-          if (goal != null) {
-            Navigator.push(
-              context,
-              ExpensyRoute(builder: (_) => SavingsGoalDetailScreen(goal: goal)),
-            );
-          }
-        },
+        onTap: onTap,
+        onLongPress: onLongPress,
       ),
     );
   }

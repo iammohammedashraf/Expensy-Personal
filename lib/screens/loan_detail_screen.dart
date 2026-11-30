@@ -500,7 +500,13 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   @override
   void initState() {
     super.initState();
-    _amount = widget.loan.monthlyPayment;
+    final app = context.read<AppProvider>();
+    final paidCount = app.loanPayments
+        .where((p) => p.loanId == widget.loan.id)
+        .length;
+    final months = widget.loan.durationMonths;
+    _amount = widget.loan
+        .paymentForMonth(paidCount >= months ? months - 1 : paidCount);
     _accountId = widget.loan.accountId;
   }
 

@@ -185,7 +185,8 @@ void main() {
       expect(find.text('Reactive Sync Item'), findsNothing);
     });
 
-    testWidgets('HomeScreen recent list updates immediately when transaction added/deleted',
+    testWidgets(
+        'HomeScreen Net Worth transaction count updates immediately when transaction added/deleted',
         (tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
@@ -197,7 +198,7 @@ void main() {
       await tester.pumpWidget(buildTestApp(const HomeScreen()));
       await tester.pump();
 
-      expect(find.text('Home Sync Item'), findsNothing);
+      expect(find.text('0 transactions'), findsWidgets);
 
       final tx = AppTransaction(
         id: 'tx_home_sync',
@@ -213,14 +214,14 @@ void main() {
       });
       await tester.pump();
 
-      expect(find.text('Home Sync Item'), findsOneWidget);
+      expect(find.text('1 transaction'), findsWidgets);
 
       await tester.runAsync(() async {
         await provider.deleteTransaction(tx.id);
       });
       await tester.pump();
 
-      expect(find.text('Home Sync Item'), findsNothing);
+      expect(find.text('0 transactions'), findsWidgets);
     });
   });
 }

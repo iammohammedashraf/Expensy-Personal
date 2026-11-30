@@ -670,6 +670,48 @@ abstract class AppLocalizations {
   /// **'Savings'**
   String get accounts_savings;
 
+  /// No description provided for @accounts_paylater.
+  ///
+  /// In en, this message translates to:
+  /// **'Paylater card'**
+  String get accounts_paylater;
+
+  /// No description provided for @accounts_walletPhoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet phone number (optional)'**
+  String get accounts_walletPhoneOptional;
+
+  /// No description provided for @accounts_savingsTargetOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings target (optional)'**
+  String get accounts_savingsTargetOptional;
+
+  /// No description provided for @accounts_savingsYieldOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual yield (optional)'**
+  String get accounts_savingsYieldOptional;
+
+  /// No description provided for @accounts_savingsLockUntilOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked until (optional)'**
+  String get accounts_savingsLockUntilOptional;
+
+  /// No description provided for @accounts_savingsLockedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked until {date}'**
+  String accounts_savingsLockedUntil(String date);
+
+  /// No description provided for @accounts_currentlyOwedOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently owed (optional)'**
+  String get accounts_currentlyOwedOptional;
+
   /// No description provided for @accounts_creditCard.
   ///
   /// In en, this message translates to:
@@ -855,6 +897,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Due: {date}'**
   String lended_person_dueColon(Object date);
+
+  /// No description provided for @lended_person_dateColon.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String lended_person_dateColon(Object date);
+
+  /// No description provided for @lended_settle_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle in full?'**
+  String get lended_settle_title;
+
+  /// No description provided for @lended_settle_remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining: {amount}'**
+  String lended_settle_remaining(Object amount);
+
+  /// No description provided for @lended_settle_impact.
+  ///
+  /// In en, this message translates to:
+  /// **'{account}: {before} → {after}'**
+  String lended_settle_impact(Object account, Object before, Object after);
+
+  /// No description provided for @lended_settle_impactNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No account is linked, so no balance will change.'**
+  String get lended_settle_impactNone;
+
+  /// No description provided for @lended_settle_status.
+  ///
+  /// In en, this message translates to:
+  /// **'The record will be marked as settled.'**
+  String get lended_settle_status;
+
+  /// No description provided for @lended_settle_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle in full'**
+  String get lended_settle_full;
+
+  /// No description provided for @lended_settle_partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial payment'**
+  String get lended_settle_partial;
 
   /// No description provided for @lended_person_noDueDate.
   ///
@@ -3484,6 +3574,90 @@ abstract class AppLocalizations {
   /// **'More'**
   String get main_more;
 
+  /// No description provided for @nav_debts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get nav_debts;
+
+  /// No description provided for @nav_customizeTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize tabs'**
+  String get nav_customizeTabs;
+
+  /// No description provided for @nav_customizeTabsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder tabs and pin the modules you use most.'**
+  String get nav_customizeTabsSubtitle;
+
+  /// No description provided for @nav_tabShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown'**
+  String get nav_tabShown;
+
+  /// No description provided for @nav_tabHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get nav_tabHidden;
+
+  /// No description provided for @nav_resetTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get nav_resetTabs;
+
+  /// No description provided for @home_customizeSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize home'**
+  String get home_customizeSections;
+
+  /// No description provided for @home_customizeSectionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder dashboard sections or hide the ones you do not use.'**
+  String get home_customizeSectionsSubtitle;
+
+  /// No description provided for @homeSection_quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get homeSection_quickActions;
+
+  /// No description provided for @homeSection_cashFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly cash flow'**
+  String get homeSection_cashFlow;
+
+  /// No description provided for @homeSection_safeToSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend'**
+  String get homeSection_safeToSpend;
+
+  /// No description provided for @homeSection_cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get homeSection_cards;
+
+  /// No description provided for @homeSection_presets.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick log presets'**
+  String get homeSection_presets;
+
+  /// No description provided for @homeSection_recentTx.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent transactions'**
+  String get homeSection_recentTx;
+
   /// No description provided for @onboarding_chooseLanguage.
   ///
   /// In en, this message translates to:
@@ -3753,6 +3927,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Interest Rate (Optional)'**
   String get loans_interestRateOptional;
+
+  /// No description provided for @loans_interestModePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage'**
+  String get loans_interestModePercent;
+
+  /// No description provided for @loans_interestModeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get loans_interestModeFixed;
+
+  /// No description provided for @loans_interestFixedOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Total interest amount (optional)'**
+  String get loans_interestFixedOptional;
+
+  /// No description provided for @loans_interestTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest timing'**
+  String get loans_interestTiming;
+
+  /// No description provided for @loans_interestTimingAmortized.
+  ///
+  /// In en, this message translates to:
+  /// **'Split across months'**
+  String get loans_interestTimingAmortized;
+
+  /// No description provided for @loans_interestTimingUpfront.
+  ///
+  /// In en, this message translates to:
+  /// **'Upfront (first payment)'**
+  String get loans_interestTimingUpfront;
+
+  /// No description provided for @loans_interestTimingDeferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Deferred (last payment)'**
+  String get loans_interestTimingDeferred;
+
+  /// No description provided for @loans_firstPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'First payment'**
+  String get loans_firstPayment;
+
+  /// No description provided for @loans_lastPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment'**
+  String get loans_lastPayment;
 
   /// No description provided for @loans_account.
   ///
@@ -7065,6 +7293,1122 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} due in 2 days'**
   String notif_recurringExpenseDueSoonBody(String amount);
+
+  /// No description provided for @outlook_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlook'**
+  String get outlook_title;
+
+  /// No description provided for @outlook_availableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Available now'**
+  String get outlook_availableNow;
+
+  /// No description provided for @outlook_safeToSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend this month'**
+  String get outlook_safeToSpend;
+
+  /// No description provided for @outlook_reserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum reserve'**
+  String get outlook_reserve;
+
+  /// No description provided for @outlook_editReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to change'**
+  String get outlook_editReserve;
+
+  /// No description provided for @outlook_closing.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected'**
+  String get outlook_closing;
+
+  /// No description provided for @outlook_income.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get outlook_income;
+
+  /// No description provided for @outlook_bills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get outlook_bills;
+
+  /// No description provided for @outlook_variable.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable'**
+  String get outlook_variable;
+
+  /// No description provided for @outlook_opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening balance'**
+  String get outlook_opening;
+
+  /// No description provided for @outlook_nothingScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled this month.'**
+  String get outlook_nothingScheduled;
+
+  /// No description provided for @outlook_variableEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated variable spending'**
+  String get outlook_variableEstimate;
+
+  /// No description provided for @outlook_netChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Net change'**
+  String get outlook_netChange;
+
+  /// No description provided for @outlook_estimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates use your last three months of spending after scheduled bills. Scheduled items come from recurring payments, installment plans, loans and credit-card statements.'**
+  String get outlook_estimateNote;
+
+  /// No description provided for @outlook_reserveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum cash reserve'**
+  String get outlook_reserveTitle;
+
+  /// No description provided for @outlook_reserveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you do not want to spend. It is kept out of safe-to-spend.'**
+  String get outlook_reserveBody;
+
+  /// No description provided for @outlook_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get outlook_save;
+
+  /// No description provided for @outlook_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Three-month cash-flow plan'**
+  String get outlook_subtitle;
+
+  /// No description provided for @outlook_safeToSpendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend'**
+  String get outlook_safeToSpendNow;
+
+  /// No description provided for @outlook_committed.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed'**
+  String get outlook_committed;
+
+  /// No description provided for @outlook_committedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{committed} of {available} already committed'**
+  String outlook_committedOf(String committed, String available);
+
+  /// No description provided for @outlook_untilPayday.
+  ///
+  /// In en, this message translates to:
+  /// **'Until payday on {date}, {days} days away'**
+  String outlook_untilPayday(String date, int days);
+
+  /// No description provided for @outlook_untilMonthEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Until the end of the month'**
+  String get outlook_untilMonthEnd;
+
+  /// No description provided for @outlook_nextPayday.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payday'**
+  String get outlook_nextPayday;
+
+  /// No description provided for @outlook_noPayday.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a recurring income so the plan can count to your payday'**
+  String get outlook_noPayday;
+
+  /// No description provided for @outlook_inDays.
+  ///
+  /// In en, this message translates to:
+  /// **'in {days} days'**
+  String outlook_inDays(int days);
+
+  /// No description provided for @outlook_whatIf.
+  ///
+  /// In en, this message translates to:
+  /// **'What if'**
+  String get outlook_whatIf;
+
+  /// No description provided for @outlook_spend.
+  ///
+  /// In en, this message translates to:
+  /// **'I spend'**
+  String get outlook_spend;
+
+  /// No description provided for @outlook_receive.
+  ///
+  /// In en, this message translates to:
+  /// **'I receive'**
+  String get outlook_receive;
+
+  /// No description provided for @outlook_whatIfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount to see what it does to your free money.'**
+  String get outlook_whatIfHint;
+
+  /// No description provided for @outlook_afterThat.
+  ///
+  /// In en, this message translates to:
+  /// **'After that: {amount} free'**
+  String outlook_afterThat(String amount);
+
+  /// No description provided for @outlook_keepsReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reserve stays untouched.'**
+  String get outlook_keepsReserve;
+
+  /// No description provided for @outlook_dipsReserve.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {amount} into your reserve.'**
+  String outlook_dipsReserve(String amount);
+
+  /// No description provided for @outlook_upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get outlook_upcoming;
+
+  /// No description provided for @outlook_next45.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 45 days'**
+  String get outlook_next45;
+
+  /// No description provided for @outlook_nothingUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled in the next 45 days.'**
+  String get outlook_nothingUpcoming;
+
+  /// No description provided for @outlook_projection.
+  ///
+  /// In en, this message translates to:
+  /// **'Longer view'**
+  String get outlook_projection;
+
+  /// No description provided for @outlook_projectionSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Three months of scheduled bills against your spending'**
+  String get outlook_projectionSub;
+
+  /// No description provided for @outlook_shortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Short by {amount} before payday. Reduce a commitment or lower your reserve.'**
+  String outlook_shortfall(String amount);
+
+  /// No description provided for @outlook_kindIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get outlook_kindIncome;
+
+  /// No description provided for @outlook_kindBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get outlook_kindBill;
+
+  /// No description provided for @outlook_kindInstallment.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment'**
+  String get outlook_kindInstallment;
+
+  /// No description provided for @outlook_kindLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get outlook_kindLoan;
+
+  /// No description provided for @outlook_kindCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get outlook_kindCard;
+
+  /// No description provided for @outlook_kindSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get outlook_kindSavings;
+
+  /// No description provided for @gam3ya_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gam3ya'**
+  String get gam3ya_title;
+
+  /// No description provided for @gam3ya_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotating savings circles'**
+  String get gam3ya_subtitle;
+
+  /// No description provided for @gam3ya_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.'**
+  String get gam3ya_empty;
+
+  /// No description provided for @gam3ya_add.
+  ///
+  /// In en, this message translates to:
+  /// **'New circle'**
+  String get gam3ya_add;
+
+  /// No description provided for @gam3ya_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit circle'**
+  String get gam3ya_edit;
+
+  /// No description provided for @gam3ya_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get gam3ya_name;
+
+  /// No description provided for @gam3ya_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly amount'**
+  String get gam3ya_monthly;
+
+  /// No description provided for @gam3ya_months.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get gam3ya_months;
+
+  /// No description provided for @gam3ya_start.
+  ///
+  /// In en, this message translates to:
+  /// **'First month'**
+  String get gam3ya_start;
+
+  /// No description provided for @gam3ya_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Months already paid'**
+  String get gam3ya_paid;
+
+  /// No description provided for @gam3ya_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn (month)'**
+  String get gam3ya_turn;
+
+  /// No description provided for @gam3ya_turnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The month you take the pot, counted from the first month.'**
+  String get gam3ya_turnHint;
+
+  /// No description provided for @gam3ya_remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get gam3ya_remaining;
+
+  /// No description provided for @gam3ya_payout.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout'**
+  String get gam3ya_payout;
+
+  /// No description provided for @gam3ya_dueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Next instalment {date}'**
+  String gam3ya_dueSoon(String date);
+
+  /// No description provided for @gam3ya_finished.
+  ///
+  /// In en, this message translates to:
+  /// **'All instalments paid'**
+  String get gam3ya_finished;
+
+  /// No description provided for @gam3ya_payoutReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payout of {amount} is due since {date}.'**
+  String gam3ya_payoutReady(String amount, String date);
+
+  /// No description provided for @gam3ya_payoutReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout received.'**
+  String get gam3ya_payoutReceived;
+
+  /// No description provided for @gam3ya_markReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark received'**
+  String get gam3ya_markReceived;
+
+  /// No description provided for @gam3ya_ofPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {total} months paid'**
+  String gam3ya_ofPaid(int paid, int total);
+
+  /// No description provided for @gam3ya_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get gam3ya_delete;
+
+  /// No description provided for @gam3ya_deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this circle? Its instalments stop showing in your plan.'**
+  String get gam3ya_deleteBody;
+
+  /// No description provided for @gam3ya_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get gam3ya_cancel;
+
+  /// No description provided for @gam3ya_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get gam3ya_save;
+
+  /// No description provided for @savings_monthlyTargetOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly saving target'**
+  String get savings_monthlyTargetOptional;
+
+  /// No description provided for @savings_monthlyTargetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Used in your cash-flow plan instead of spreading the rest to the target date.'**
+  String get savings_monthlyTargetHint;
+
+  /// No description provided for @gam3ya_payoutLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout {amount} on {date}'**
+  String gam3ya_payoutLine(String amount, String date);
+
+  /// No description provided for @gam3ya_periods.
+  ///
+  /// In en, this message translates to:
+  /// **'Contributions'**
+  String get gam3ya_periods;
+
+  /// No description provided for @gam3ya_periodPaidBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid (before tracking)'**
+  String get gam3ya_periodPaidBaseline;
+
+  /// No description provided for @gam3ya_periodPaidOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String gam3ya_periodPaidOn(String date);
+
+  /// No description provided for @gam3ya_markPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get gam3ya_markPaid;
+
+  /// No description provided for @gam3ya_unpay.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove payment'**
+  String get gam3ya_unpay;
+
+  /// No description provided for @gam3ya_unpayConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this payment? The linked transaction will be deleted and the account balance restored.'**
+  String get gam3ya_unpayConfirm;
+
+  /// No description provided for @gam3ya_chooseAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from account'**
+  String get gam3ya_chooseAccount;
+
+  /// No description provided for @gam3ya_members.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get gam3ya_members;
+
+  /// No description provided for @gam3ya_adminFeeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin fee'**
+  String get gam3ya_adminFeeShort;
+
+  /// No description provided for @gam3ya_adminFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin fee (total, optional)'**
+  String get gam3ya_adminFee;
+
+  /// No description provided for @gam3ya_frequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution frequency'**
+  String get gam3ya_frequency;
+
+  /// No description provided for @gam3ya_freqMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get gam3ya_freqMonthly;
+
+  /// No description provided for @gam3ya_freqBiweekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks'**
+  String get gam3ya_freqBiweekly;
+
+  /// No description provided for @gam3ya_freqWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get gam3ya_freqWeekly;
+
+  /// No description provided for @gam3ya_autoPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-pay from linked account'**
+  String get gam3ya_autoPay;
+
+  /// No description provided for @gam3ya_reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reminder'**
+  String get gam3ya_reminder;
+
+  /// No description provided for @gam3ya_linkedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked account'**
+  String get gam3ya_linkedAccount;
+
+  /// No description provided for @gam3ya_noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account linked'**
+  String get gam3ya_noAccount;
+
+  /// No description provided for @card_instalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment plans'**
+  String get card_instalments;
+
+  /// No description provided for @card_instalmentsAddCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Add credit card'**
+  String get card_instalmentsAddCard;
+
+  /// No description provided for @card_instalmentEveryN.
+  ///
+  /// In en, this message translates to:
+  /// **'Every (months)'**
+  String get card_instalmentEveryN;
+
+  /// No description provided for @card_instalmentInterestPct.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest / admin fee (optional)'**
+  String get card_instalmentInterestPct;
+
+  /// No description provided for @card_instalmentDownPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Down payment (optional)'**
+  String get card_instalmentDownPayment;
+
+  /// No description provided for @card_instalmentDownPaymentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (down payment)'**
+  String card_instalmentDownPaymentDesc(String name);
+
+  /// No description provided for @card_instalmentTotalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost {amount}'**
+  String card_instalmentTotalCost(String amount);
+
+  /// No description provided for @cardDetail_linkedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked account'**
+  String get cardDetail_linkedAccount;
+
+  /// No description provided for @cardDetail_expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get cardDetail_expiry;
+
+  /// No description provided for @cardDetail_statementDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement date'**
+  String get cardDetail_statementDate;
+
+  /// No description provided for @cardDetail_dueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get cardDetail_dueDate;
+
+  /// No description provided for @cardDetail_recentTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent transactions'**
+  String get cardDetail_recentTransactions;
+
+  /// No description provided for @cardDetail_noTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions on this card yet.'**
+  String get cardDetail_noTransactions;
+
+  /// No description provided for @card_instalmentsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No instalment plans on this card yet.'**
+  String get card_instalmentsNone;
+
+  /// No description provided for @card_instalmentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New instalment purchase'**
+  String get card_instalmentNew;
+
+  /// No description provided for @card_instalmentLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {total} payments left'**
+  String card_instalmentLeft(int remaining, int total);
+
+  /// No description provided for @card_instalmentMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} / month'**
+  String card_instalmentMonthly(String amount);
+
+  /// No description provided for @card_instalmentTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount'**
+  String get card_instalmentTotal;
+
+  /// No description provided for @card_instalmentMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get card_instalmentMonths;
+
+  /// No description provided for @card_instalmentFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First payment {date}'**
+  String card_instalmentFirst(String date);
+
+  /// No description provided for @card_instalmentCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get card_instalmentCategory;
+
+  /// No description provided for @card_instalmentPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per month'**
+  String card_instalmentPerMonth(String amount);
+
+  /// No description provided for @card_instalmentSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Create plan'**
+  String get card_instalmentSave;
+
+  /// No description provided for @card_instalmentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each monthly instalment is recorded as an expense on this card when it comes due.'**
+  String get card_instalmentHint;
+
+  /// No description provided for @card_instalmentDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you buy?'**
+  String get card_instalmentDesc;
+
+  /// No description provided for @card_instalmentsNoCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a credit card first, then instalment purchases can be planned here.'**
+  String get card_instalmentsNoCards;
+
+  /// No description provided for @netWorth_gam3yaSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Gam3ya savings'**
+  String get netWorth_gam3yaSavings;
+
+  /// No description provided for @lended_payment_record.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get lended_payment_record;
+
+  /// No description provided for @lended_payment_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get lended_payment_amount;
+
+  /// No description provided for @lended_payment_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get lended_payment_date;
+
+  /// No description provided for @lended_payment_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get lended_payment_note;
+
+  /// No description provided for @lended_payment_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get lended_payment_saved;
+
+  /// No description provided for @lended_paidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {paid} of {total}'**
+  String lended_paidOf(Object paid, Object total);
+
+  /// No description provided for @add_transaction_hideKeypad.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide keypad'**
+  String get add_transaction_hideKeypad;
+
+  /// No description provided for @add_transaction_transferFeeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer fee (optional)'**
+  String get add_transaction_transferFeeOptional;
+
+  /// No description provided for @add_transaction_feeChargedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee charged to'**
+  String get add_transaction_feeChargedTo;
+
+  /// No description provided for @add_transaction_feeOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Other account'**
+  String get add_transaction_feeOtherAccount;
+
+  /// No description provided for @cat_sys_transfer_fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer fee'**
+  String get cat_sys_transfer_fee;
+
+  /// No description provided for @add_transaction_repeatThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat this payment'**
+  String get add_transaction_repeatThis;
+
+  /// No description provided for @add_transaction_repeatCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment in total} other{{count} payments in total}}'**
+  String add_transaction_repeatCount(int count);
+
+  /// No description provided for @transactions_changeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date'**
+  String get transactions_changeDate;
+
+  /// No description provided for @transactions_dateChangedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Moved 1 item to the new date} other{Moved {count} items to the new date}}'**
+  String transactions_dateChangedCount(int count);
+
+  /// No description provided for @add_transaction_selectCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Category'**
+  String get add_transaction_selectCategory;
+
+  /// No description provided for @add_transaction_selectSubcategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Subcategory'**
+  String get add_transaction_selectSubcategory;
+
+  /// No description provided for @add_transaction_subDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get add_transaction_subDefault;
+
+  /// No description provided for @add_transaction_subUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get add_transaction_subUpcoming;
+
+  /// No description provided for @add_transaction_subRepetitive.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitive'**
+  String get add_transaction_subRepetitive;
+
+  /// No description provided for @add_transaction_upcomingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for the picked date. Nothing is logged yet.'**
+  String get add_transaction_upcomingHint;
+
+  /// No description provided for @add_transaction_splitAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Split across accounts'**
+  String get add_transaction_splitAccounts;
+
+  /// No description provided for @add_transaction_splitAccountsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get add_transaction_splitAccountsAdd;
+
+  /// No description provided for @add_transaction_extraFeeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra fee (optional)'**
+  String get add_transaction_extraFeeOptional;
+
+  /// No description provided for @add_transaction_feePaidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee paid from'**
+  String get add_transaction_feePaidFrom;
+
+  /// No description provided for @add_transaction_sameAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Same account'**
+  String get add_transaction_sameAccount;
+
+  /// No description provided for @add_transaction_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get add_transaction_time;
+
+  /// No description provided for @add_transaction_accountSplitNeedTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least two accounts'**
+  String get add_transaction_accountSplitNeedTwo;
+
+  /// No description provided for @add_transaction_accountSplitUnique.
+  ///
+  /// In en, this message translates to:
+  /// **'Each account can be used once'**
+  String get add_transaction_accountSplitUnique;
+
+  /// No description provided for @more_sectionMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get more_sectionMoney;
+
+  /// No description provided for @more_accountsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
+  String more_accountsSub(int count);
+
+  /// No description provided for @more_cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get more_cards;
+
+  /// No description provided for @more_cardsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String more_cardsSub(int count);
+
+  /// No description provided for @more_recurringSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment} other{{count} payments}}'**
+  String more_recurringSub(int count);
+
+  /// No description provided for @period_selectPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Period'**
+  String get period_selectPeriod;
+
+  /// No description provided for @period_allTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All Time'**
+  String get period_allTime;
+
+  /// No description provided for @period_cycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle'**
+  String get period_cycle;
+
+  /// No description provided for @period_pastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Past Days'**
+  String get period_pastDays;
+
+  /// No description provided for @period_dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get period_dateRange;
+
+  /// No description provided for @period_beginning.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginning'**
+  String get period_beginning;
+
+  /// No description provided for @period_from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get period_from;
+
+  /// No description provided for @period_to.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get period_to;
+
+  /// No description provided for @period_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get period_clear;
+
+  /// No description provided for @period_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get period_apply;
+
+  /// No description provided for @period_pastNDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Past {count, plural, =1{1 day} other{{count} days}}'**
+  String period_pastNDays(int count);
+
+  /// No description provided for @period_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get period_today;
+
+  /// No description provided for @period_every.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get period_every;
+
+  /// No description provided for @home_netWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Worth'**
+  String get home_netWorth;
+
+  /// No description provided for @home_transactionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transaction} other{{count} transactions}}'**
+  String home_transactionsCount(int count);
+
+  /// No description provided for @home_debtsLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts & Loans'**
+  String get home_debtsLoans;
+
+  /// No description provided for @home_owedToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to you'**
+  String get home_owedToYou;
+
+  /// No description provided for @home_youOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get home_youOwe;
+
+  /// No description provided for @home_activeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active} other{{count} active}}'**
+  String home_activeCount(int count);
+
+  /// No description provided for @home_circlesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 circle} other{{count} circles}}'**
+  String home_circlesCount(int count);
+
+  /// No description provided for @home_cardsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String home_cardsCount(int count);
+
+  /// No description provided for @home_perMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'per month'**
+  String get home_perMonth;
+
+  /// No description provided for @insights_byAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'By Account'**
+  String get insights_byAccount;
+
+  /// No description provided for @transactions_bulkEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get transactions_bulkEdit;
+
+  /// No description provided for @bulkEdit_chooseField.
+  ///
+  /// In en, this message translates to:
+  /// **'Change one thing for all selected'**
+  String get bulkEdit_chooseField;
+
+  /// No description provided for @bulkEdit_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get bulkEdit_date;
+
+  /// No description provided for @bulkEdit_category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get bulkEdit_category;
+
+  /// No description provided for @bulkEdit_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get bulkEdit_amount;
+
+  /// No description provided for @bulkEdit_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get bulkEdit_account;
+
+  /// No description provided for @bulkEdit_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get bulkEdit_title;
+
+  /// No description provided for @bulkEdit_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get bulkEdit_note;
+
+  /// No description provided for @bulkEdit_appliesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to {applied} of {total} selected'**
+  String bulkEdit_appliesTo(int applied, int total);
+
+  /// No description provided for @bulkEdit_updatedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Updated 1 transaction} other{Updated {count} transactions}}'**
+  String bulkEdit_updatedCount(int count);
+
+  /// No description provided for @bulkEdit_noEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the selected transactions can change this'**
+  String get bulkEdit_noEligible;
+
+  /// No description provided for @bulkEdit_tapToChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to choose'**
+  String get bulkEdit_tapToChoose;
 }
 
 class _AppLocalizationsDelegate

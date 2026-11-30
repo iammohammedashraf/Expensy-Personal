@@ -8,6 +8,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/screens/home_screen.dart';
+import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 
 void main() {
@@ -560,11 +561,12 @@ void main() {
       expect(find.text('Safe-to-Spend'), findsOneWidget);
       expect(find.text('On track'), findsOneWidget);
 
-      // Tap on the Safe-to-Spend card to test navigation to Budgets tab (index 4)
+      // Tap on the Safe-to-Spend card: since 1.8.0 Budgets is not a tab, so
+      // the fallback pushes BudgetScreen instead of switching tabs.
       await tester.tap(find.text('Safe-to-Spend'));
       await tester.pumpAndSettle();
 
-      expect(app.tabIndexNotifier.value, 4);
+      expect(find.byType(BudgetScreen), findsOneWidget);
     });
   });
 }

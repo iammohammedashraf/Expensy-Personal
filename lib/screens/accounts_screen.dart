@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/credit_card_settlement_sheet.dart';
+import 'card_detail_screen.dart';
 import '../utils/notification_permissions.dart';
 import '../utils/haptics.dart';
 import '../utils/nav_metrics.dart';
@@ -399,7 +400,7 @@ class _AccountCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  if (acc.type == 'credit' && acc.dueDay != null) ...[
+                  if (acc.isCreditLike && acc.dueDay != null) ...[
                     Builder(builder: (context) {
                       final now = DateTime.now();
                       int maxDays = DateTime(now.year, now.month + 1, 0).day;
@@ -685,6 +686,8 @@ IconData _typeIcon(String type) {
       return Icons.account_balance_wallet_outlined;
     case 'gold':
       return Icons.diamond_outlined;
+    case 'paylater':
+      return Icons.shopping_bag_outlined;
     default:
       return Icons.account_balance_outlined;
   }
@@ -728,6 +731,13 @@ class _AccountSheetState extends State<_AccountSheet> {
   final _nameCtrl = TextEditingController();
   final _balCtrl = TextEditingController();
   final _gramsCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _targetCtrl = TextEditingController();
+  final _yieldCtrl = TextEditingController();
+  final _limitCtrl = TextEditingController();
+  final _stmtDayCtrl = TextEditingController();
+  final _dueDayCtrl = TextEditingController();
+  DateTime? _lockUntil;
 
   late String _type;
   String _currency = 'EGP';
@@ -757,8 +767,19 @@ class _AccountSheetState extends State<_AccountSheet> {
       if (e.isGold) {
         _goldKarat = e.goldKarat ?? 24;
         _gramsCtrl.text = e.goldGrams?.toStringAsFixed(2) ?? '';
+      } else if (e.isCreditLike && e.balance < 0) {
+        _balCtrl.text = (-e.balance).toStringAsFixed(2);
       } else {
         _balCtrl.text = e.balance.toStringAsFixed(2);
+      }
+      _phoneCtrl.text = e.walletPhone ?? '';
+      _targetCtrl.text = e.savingsTarget?.toStringAsFixed(2) ?? '';
+      _yieldCtrl.text = e.savingsYield?.toString() ?? '';
+      _limitCtrl.text = e.creditLimit?.toStringAsFixed(2) ?? '';
+      _stmtDayCtrl.text = e.statementDay?.toString() ?? '';
+      _dueDayCtrl.text = e.dueDay?.toString() ?? '';
+      if (e.savingsLockUntil != null) {
+        _lockUntil = DateTime.tryParse(e.savingsLockUntil!);
       }
     } else {
       _type = 'bank';
@@ -770,6 +791,12 @@ class _AccountSheetState extends State<_AccountSheet> {
     _nameCtrl.dispose();
     _balCtrl.dispose();
     _gramsCtrl.dispose();
+    _phoneCtrl.dispose();
+    _targetCtrl.dispose();
+    _yieldCtrl.dispose();
+    _limitCtrl.dispose();
+    _stmtDayCtrl.dispose();
+    _dueDayCtrl.dispose();
     super.dispose();
   }
 
@@ -834,7 +861,43 @@ class _AccountSheetState extends State<_AccountSheet> {
       }
     } else {
       final rawAmount = double.tryParse(_balCtrl.text);
-      final balance = rawAmount ?? (isEdit ? widget.existing!.balance : 0.0);
+      // Paylater balance is entered as the amount currently owed and stored
+      // negative, mirroring credit cards, so limit/utilization math works.
+      final balance = _type == 'paylater'
+          ? -((rawAmount ?? (isEdit ? widget.existing!.balance.abs() : 0.0))
+              .abs())
+          : rawAmount ?? (isEdit ? widget.existing!.balance : 0.0);
+
+      int? stmtDay;
+      int? dueDay;
+      if (_type == 'paylater') {
+        final stmtTxt = _stmtDayCtrl.text.trim();
+        if (stmtTxt.isNotEmpty) {
+          stmtDay = int.tryParse(stmtTxt);
+          if (stmtDay == null || stmtDay < 1 || stmtDay > 31) {
+            showAppSnackbar(context, l10n.common_invalid);
+            return;
+          }
+        }
+        final dueTxt = _dueDayCtrl.text.trim();
+        if (dueTxt.isNotEmpty) {
+          dueDay = int.tryParse(dueTxt);
+          if (dueDay == null || dueDay < 1 || dueDay > 31) {
+            showAppSnackbar(context, l10n.common_invalid);
+            return;
+          }
+        }
+      }
+
+      final walletPhone =
+          _type == 'wallet' && _phoneCtrl.text.trim().isNotEmpty
+              ? _phoneCtrl.text.trim()
+              : null;
+      final savingsTarget =
+          _type == 'savings' ? double.tryParse(_targetCtrl.text) : null;
+      final savingsYield =
+          _type == 'savings' ? double.tryParse(_yieldCtrl.text) : null;
+      final lockUntil = _type == 'savings' ? _lockUntil : null;
 
       if (isEdit) {
         await app.updateAccount(widget.existing!.copyWith(
@@ -847,7 +910,17 @@ class _AccountSheetState extends State<_AccountSheet> {
           excludeFromBankTotal: widget.existing!.excludeFromBankTotal,
           dontLinkToCard: widget.existing!.dontLinkToCard,
           clearGold: true,
-          clearCredit: true,
+          clearCredit: _type != 'paylater',
+          creditLimit:
+              _type == 'paylater' ? double.tryParse(_limitCtrl.text) : null,
+          statementDay: stmtDay,
+          dueDay: dueDay,
+          walletPhone: walletPhone,
+          clearWalletPhone: walletPhone == null,
+          savingsTarget: savingsTarget,
+          savingsYield: savingsYield,
+          savingsLockUntil: lockUntil?.toIso8601String(),
+          clearSavings: _type != 'savings',
         ));
       } else {
         await app.addAccount(Account(
@@ -858,6 +931,14 @@ class _AccountSheetState extends State<_AccountSheet> {
           balance: balance,
           colorValue: _color,
           excludeFromTotal: _excludeFromTotal,
+          creditLimit:
+              _type == 'paylater' ? double.tryParse(_limitCtrl.text) : null,
+          statementDay: stmtDay,
+          dueDay: dueDay,
+          walletPhone: walletPhone,
+          savingsTarget: savingsTarget,
+          savingsYield: savingsYield,
+          savingsLockUntil: lockUntil?.toIso8601String(),
         ));
       }
     }
@@ -877,7 +958,10 @@ class _AccountSheetState extends State<_AccountSheet> {
       ['cash', l10n.accounts_cash],
       ['savings', l10n.accounts_savings],
       ['wallet', l10n.accounts_eWallet],
-      ['gold', l10n.accounts_gold],
+      ['paylater', l10n.accounts_paylater],
+      // Gold is a legacy type: existing gold accounts keep their option so
+      // they stay editable, but new gold accounts can no longer be created.
+      if (_type == 'gold') ['gold', l10n.accounts_gold],
     ];
 
     return SheetShell(
@@ -1090,11 +1174,120 @@ class _AccountSheetState extends State<_AccountSheet> {
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
-                  labelText: isEdit ? l10n.accounts_balance : l10n.accounts_initialBalance,
+                  labelText: _type == 'paylater'
+                      ? l10n.accounts_currentlyOwedOptional
+                      : (isEdit
+                          ? l10n.accounts_balance
+                          : l10n.accounts_initialBalance),
                   prefixText: '${currencyInfo(_currency).symbol} '),
             ),
           ],
           if (_type != 'gold') const SizedBox(height: 6),
+
+          // ── Wallet phone ────────────────────────────────────────────
+          if (_type == 'wallet') ...[
+            TextField(
+              controller: _phoneCtrl,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: l10n.accounts_walletPhoneOptional,
+                prefixIcon: const Icon(Icons.phone_iphone_rounded),
+              ),
+            ),
+            const SizedBox(height: 6),
+          ],
+
+          // ── Savings parameters ──────────────────────────────────────
+          if (_type == 'savings') ...[
+            TextField(
+              controller: _targetCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.accounts_savingsTargetOptional,
+                prefixText: '${currencyInfo(_currency).symbol} ',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _yieldCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.accounts_savingsYieldOptional,
+                suffixText: '%',
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.lock_clock_outlined),
+              title: Text(
+                _lockUntil != null
+                    ? l10n.accounts_savingsLockedUntil(
+                        DateFormat('d MMM yyyy').format(_lockUntil!))
+                    : l10n.accounts_savingsLockUntilOptional,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+              ),
+              trailing: _lockUntil != null
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => setState(() => _lockUntil = null),
+                    )
+                  : null,
+              onTap: () async {
+                final p = await showDatePicker(
+                  context: context,
+                  initialDate:
+                      _lockUntil ?? DateTime.now().add(const Duration(days: 365)),
+                  firstDate: DateTime.now(),
+                  lastDate: DateTime(2140),
+                );
+                if (p != null) setState(() => _lockUntil = p);
+              },
+            ),
+            const SizedBox(height: 6),
+          ],
+
+          // ── Paylater (BNPL) parameters ──────────────────────────────
+          if (_type == 'paylater') ...[
+            TextField(
+              controller: _limitCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.accounts_creditLimitOptional,
+                prefixText: '${currencyInfo(_currency).symbol} ',
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(children: [
+              Expanded(
+                child: TextField(
+                  controller: _stmtDayCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.accounts_statementDayOptional,
+                    hintText: l10n.accounts_statementDayExample,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _dueDayCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.accounts_dueDayOptional,
+                    hintText: l10n.accounts_dueDayExample,
+                  ),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 6),
+          ],
 
           // ── Exclude from total ──────────────────────────────────────
           SwitchListTile.adaptive(
@@ -1853,8 +2046,10 @@ class _RealWorldCard extends StatelessWidget {
     final app = context.watch<AppProvider>();
 
     final cardWidget = GestureDetector(
-      onTap: () =>
-          AccountsScreen.openSheet(context, existing: acc, isCard: true),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => CardDetailScreen(account: acc)),
+      ),
       child: Container(
         height: 200,
         clipBehavior: Clip.antiAlias,
@@ -2065,7 +2260,7 @@ class _RealWorldCard extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          if (acc.type == 'credit' &&
+                          if (acc.isCreditLike &&
                               (acc.creditLimit ?? 0) > 0) ...[
                             Text(
                                 '${l10n.creditCard_limit.toUpperCase()}: ${formatAmount(acc.creditLimit!, acc.currency)}',

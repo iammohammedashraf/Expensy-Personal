@@ -7,6 +7,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
+import '../widgets/category_picker_sheets.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
@@ -44,13 +45,73 @@ class _SplitDraft {
   }
 }
 
+class _AccSplitDraft {
+  String id;
+  String accountId;
+  final TextEditingController amountCtrl;
+
+  _AccSplitDraft({
+    String? id,
+    required this.accountId,
+    required this.amountCtrl,
+  }) : id = id ?? '';
+
+  double get amount {
+    final eval = ExpressionEvaluator.evaluate(amountCtrl.text);
+    return eval ?? double.tryParse(amountCtrl.text) ?? 0.0;
+  }
+
+  void dispose() {
+    amountCtrl.dispose();
+  }
+}
+
 class _AddTransactionScreenState extends State<AddTransactionScreen> {
   final _amtCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
+  final _feeCtrl = TextEditingController();
+  String _feeSource = 'from'; // 'from' | 'to' | 'other'
+  String? _feeOtherId;
+
+  // Sub-type: 'default' | 'upcoming' | 'repetitive'. Repetitive expands the
+  // repeat details below; Upcoming schedules a one-off payment instead of
+  // logging now. Repetitive creates a RecurringPayment on save.
+  String _subType = 'default';
+  bool get _isRepetitive => _subType == 'repetitive';
+
+  // Split the payment across several accounts.
+  bool _isAccSplit = false;
+  List<_AccSplitDraft> _accSplits = [];
+
+  // Extra fee on a regular (non-transfer) transaction.
+  String _txFeeTarget = 'same'; // 'same' | 'other'
+  String? _txFeeOtherId;
+  final _repFreqCtrl = TextEditingController(text: '1');
+  String _repUnit = 'months';
+  DateTime? _repEnd;
+
+  int? get _repEstimate {
+    if (!_isRepetitive || _repEnd == null) return null;
+    final val = int.tryParse(_repFreqCtrl.text) ?? 1;
+    if (val < 1) return null;
+    return RecurringPayment(
+      id: '',
+      name: '',
+      accountId: '',
+      categoryId: '',
+      amount: 0,
+      freqVal: val,
+      freqUnit: _repUnit,
+      startDate: _date,
+      nextDate: _date,
+      endDate: _repEnd,
+    ).totalPayments;
+  }
   final _noteCtrl = TextEditingController();
 
   bool _submitted = false;
   bool _dupeWarningDismissed = false;
+  bool _keypadVisible = true;
 
   late String _type = widget.existing?.type ?? widget.initialType;
   String? _accountId;
@@ -107,6 +168,40 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           : (acc?.currency ?? app.settings.currency);
 
       _loadExistingSplits();
+      _loadExistingAccountSplitsAndFee();
+    }
+  }
+
+  Future<void> _loadExistingAccountSplitsAndFee() async {
+    final e = widget.existing;
+    if (e == null) return;
+    final app = context.read<AppProvider>();
+    final accSplits = await app.getAccountSplitsForTransaction(e.id);
+    if (accSplits.isNotEmpty && mounted) {
+      setState(() {
+        _isAccSplit = true;
+        _accSplits = accSplits
+            .map((sp) => _AccSplitDraft(
+                  id: sp.id,
+                  accountId: sp.accountId,
+                  amountCtrl: TextEditingController(
+                      text: ExpressionEvaluator.formatResult(sp.amount)),
+                ))
+            .toList();
+      });
+    }
+    final feeTx = app.transactions
+        .where((t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(e.id))
+        .firstOrNull;
+    if (feeTx != null && mounted) {
+      setState(() {
+        _feeCtrl.text = ExpressionEvaluator.formatResult(feeTx.amount);
+        final mainAcc = e.paidViaAccountId ?? e.accountId;
+        if (feeTx.accountId != mainAcc) {
+          _txFeeTarget = 'other';
+          _txFeeOtherId = feeTx.accountId;
+        }
+      });
     }
   }
 
@@ -140,7 +235,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     _amtFocusNode.dispose();
     _descCtrl.dispose();
     _noteCtrl.dispose();
+    _feeCtrl.dispose();
+    _repFreqCtrl.dispose();
     for (final s in _splits) {
+      s.dispose();
+    }
+    for (final s in _accSplits) {
       s.dispose();
     }
     super.dispose();
@@ -275,6 +375,88 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       final newAmt = target.amount + remaining;
       target.amountCtrl.text = ExpressionEvaluator.formatResult(newAmt);
     });
+  }
+
+  void _toggleAccSplit(bool val) {
+    AppHaptics.tap(context, HapticStrength.light);
+    final app = context.read<AppProvider>();
+    setState(() {
+      _isAccSplit = val;
+      if (_isAccSplit) {
+        if (_accSplits.isEmpty) {
+          final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
+          final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+          final half = total > 0 ? (total / 2) : 0.0;
+          final accs = app.spendableAccounts;
+          final first = _accountId ?? (accs.isNotEmpty ? accs.first.id : '');
+          final second = accs.length > 1
+              ? accs.firstWhere((a) => a.id != first,
+                  orElse: () => accs.first)
+              : null;
+          _accSplits = [
+            _AccSplitDraft(
+              accountId: first,
+              amountCtrl: TextEditingController(
+                  text:
+                      half > 0 ? ExpressionEvaluator.formatResult(half) : ''),
+            ),
+            if (second != null)
+              _AccSplitDraft(
+                accountId: second.id,
+                amountCtrl: TextEditingController(
+                    text: half > 0
+                        ? ExpressionEvaluator.formatResult(total - half)
+                        : ''),
+              ),
+          ];
+        }
+        if (_accSplits.isNotEmpty) {
+          _activeAmountController = _accSplits.first.amountCtrl;
+        }
+      } else {
+        _activeAmountController = _amtCtrl;
+      }
+    });
+  }
+
+  void _addAccSplit() {
+    AppHaptics.tap(context, HapticStrength.light);
+    final app = context.read<AppProvider>();
+    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
+    final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+    final allocated = _accSplits.fold(0.0, (s, item) => s + item.amount);
+    final remaining = total - allocated;
+
+    final usedIds = _accSplits.map((s) => s.accountId).toSet();
+    final unused = app.spendableAccounts
+        .where((a) => !usedIds.contains(a.id))
+        .firstOrNull;
+
+    final newSplit = _AccSplitDraft(
+      accountId: unused?.id ??
+          (app.spendableAccounts.isNotEmpty
+              ? app.spendableAccounts.first.id
+              : ''),
+      amountCtrl: TextEditingController(
+        text: remaining > 0 ? ExpressionEvaluator.formatResult(remaining) : '',
+      ),
+    );
+
+    setState(() {
+      _accSplits.add(newSplit);
+      _activeAmountController = newSplit.amountCtrl;
+    });
+  }
+
+  void _removeAccSplit(int index) {
+    if (_accSplits.length <= 2) return;
+    AppHaptics.tap(context, HapticStrength.light);
+    final removed = _accSplits.removeAt(index);
+    if (_activeAmountController == removed.amountCtrl) {
+      _activeAmountController = _accSplits.first.amountCtrl;
+    }
+    removed.dispose();
+    setState(() {});
   }
 
   Future<void> _pickCategoryForSplit(int index, List<AppCategory> cats) async {
@@ -424,12 +606,21 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         }
       }
 
+      final feeEval = ExpressionEvaluator.evaluate(_feeCtrl.text);
+      final feeAmount = feeEval ?? double.tryParse(_feeCtrl.text) ?? 0;
+      final feeAccountId = _feeSource == 'to'
+          ? _toId
+          : _feeSource == 'other'
+              ? (_feeOtherId ?? _fromId)
+              : _fromId;
       try {
         await app.addTransfer(
           fromId: _fromId!,
           toId: _toId!,
           fromAmount: amount,
           toAmount: convertedToAmount,
+          feeAmount: feeAmount,
+          feeAccountId: feeAccountId,
           title: _descCtrl.text.trim(),
           note: _noteCtrl.text.trim(),
           date: _date,
@@ -467,6 +658,29 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       if (_categoryId == null) return;
     }
 
+    if (_isAccSplit) {
+      if (_accSplits.length < 2) {
+        showAppSnackbar(context, l10n.add_transaction_accountSplitNeedTwo);
+        return;
+      }
+      final usedIds = _accSplits.map((sp) => sp.accountId).toSet();
+      if (usedIds.length != _accSplits.length ||
+          _accSplits.any((sp) => sp.accountId.isEmpty)) {
+        showAppSnackbar(context, l10n.add_transaction_accountSplitUnique);
+        return;
+      }
+      if (_accSplits.any((sp) => sp.amount <= 0)) {
+        showAppSnackbar(context, l10n.error_required);
+        return;
+      }
+      final allocated = _accSplits.fold(0.0, (sum, sp) => sum + sp.amount);
+      if ((amount - allocated).abs() > 0.01) {
+        showAppSnackbar(context, l10n.split_transactions_mismatchError);
+        return;
+      }
+      _accountId = _accSplits.first.accountId;
+    }
+
     // Determine effective currency: if same as account, store empty string
     final acc = app.accountById(_accountId!);
     final accCurrency = acc?.currency ?? app.settings.currency;
@@ -490,6 +704,29 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       transferGroupId: isEdit ? widget.existing!.transferGroupId : null,
       certificateId: isEdit ? widget.existing!.certificateId : null,
     );
+
+    if (_subType == 'upcoming' && !isEdit) {
+      final cat = app.categoryById(targetTx.categoryId);
+      final entry = RecurringPayment(
+        id: app.newId(),
+        name: targetTx.description.isNotEmpty
+            ? targetTx.description
+            : (cat != null ? app.categoryDisplayName(cat.id) : ''),
+        accountId: targetTx.accountId,
+        categoryId: targetTx.categoryId,
+        amount: targetTx.amount,
+        paymentType: targetTx.type,
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: _date,
+        nextDate: _date,
+        endDate: _date,
+        notes: targetTx.note,
+      );
+      await app.addRecurring(entry);
+      if (mounted) Navigator.pop(context);
+      return;
+    }
 
     final dupes =
         app.findPossibleDuplicates(targetTx, excludeId: widget.existing?.id);
@@ -516,15 +753,68 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       splitPayload = null;
     }
 
+    final List<AccountSplit>? accSplitPayload;
+    if (_isAccSplit) {
+      accSplitPayload = _accSplits
+          .map((sp) => AccountSplit(
+                id: sp.id.isNotEmpty ? sp.id : app.newId(),
+                transactionId: targetTx.id,
+                accountId: sp.accountId,
+                amount: sp.amount,
+              ))
+          .toList();
+    } else {
+      accSplitPayload = null;
+    }
+
+    final txFeeEval = ExpressionEvaluator.evaluate(_feeCtrl.text);
+    final txFeeAmount = txFeeEval ?? double.tryParse(_feeCtrl.text) ?? 0;
+    final txFeeAccountId =
+        _txFeeTarget == 'other' ? (_txFeeOtherId ?? _accountId) : _accountId;
+
     try {
       if (isEdit) {
         await app.updateTransaction(
           targetTx,
           widget.existing!,
           splits: splitPayload,
+          accountSplits: accSplitPayload,
+          feeAmount: txFeeAmount,
+          feeAccountId: txFeeAccountId,
         );
       } else {
-        await app.addTransaction(targetTx, splits: splitPayload);
+        await app.addTransaction(
+          targetTx,
+          splits: splitPayload,
+          accountSplits: accSplitPayload,
+          feeAmount: txFeeAmount,
+          feeAccountId: txFeeAccountId,
+        );
+        if (_isRepetitive && !_isSplit) {
+          final repVal = int.tryParse(_repFreqCtrl.text) ?? 1;
+          if (repVal >= 1) {
+            final cat = app.categoryById(targetTx.categoryId);
+            final entry = RecurringPayment(
+              id: app.newId(),
+              name: targetTx.description.isNotEmpty
+                  ? targetTx.description
+                  : (cat?.name ?? ''),
+              accountId: targetTx.accountId,
+              categoryId: targetTx.categoryId,
+              amount: targetTx.amount,
+              paymentType: targetTx.type,
+              freqVal: repVal,
+              freqUnit: _repUnit,
+              startDate: _date,
+              nextDate: _date,
+              endDate: _repEnd,
+              paidPayments: 1,
+              notes: targetTx.note,
+            );
+            entry.nextDate = entry.advanceDateFrom(_date);
+            await app.addRecurring(entry);
+          }
+        }
       }
       if (mounted) Navigator.pop(context);
     } on RatesUnavailableException catch (e) {
@@ -583,7 +873,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       body: Column(
         children: [
           Expanded(
-            child: SingleChildScrollView(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                if (_keypadVisible) setState(() => _keypadVisible = false);
+              },
+              child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child:
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -604,7 +899,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               ),
               const SizedBox(height: 16),
 
-              // ── Amount + currency row ─────────────────────────────────────
+              // ── Amount: category block (regular) or amount row (transfer) ──
+              if (_isTransferMode)
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   flex: 3,
@@ -617,7 +913,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     onTap: () {
                       FocusScope.of(context).unfocus();
                       AppHaptics.tap(context, HapticStrength.light);
-                      setState(() => _activeAmountController = _amtCtrl);
+                      setState(() {
+                        _activeAmountController = _amtCtrl;
+                        _keypadVisible = true;
+                      });
                       _amtFocusNode.requestFocus();
                     },
                     decoration: InputDecoration(
@@ -724,8 +1023,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           ),
                         ),
                 ),
-              ]),
-
+              ])
+              else ...[
+                _buildCategoryAmountBlock(app, sym, displayCurrency, accCurrency),
+                if (!_isSplit) _buildSubcategoryChips(app),
+              ],
               // Conversion preview banner
               if (convertedPreview != null) ...[
                 const SizedBox(height: 8),
@@ -767,8 +1069,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              '${formatAmount(inputAmount!, fromCurrency)} '
-                              '→ ${formatAmount(transferConverted, toCurrency)}',
+                              '\${formatAmount(inputAmount!, fromCurrency)} '
+                              '→ \${formatAmount(transferConverted, toCurrency)}',
                               style: TextStyle(
                                   fontSize: 12,
                                   color: cs.onPrimaryContainer,
@@ -791,18 +1093,204 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 ),
               ],
               const SizedBox(height: 12),
-
-              // ── Description ───────────────────────────────────────────────
-              TextField(
-                controller: _descCtrl,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                    labelText: l10n.add_transaction_descriptionOptional,
-                    prefixIcon: const Icon(Icons.notes_outlined)),
-              ),
+              // ── Split categories ─────────────────────────────────────────────
+              if (_isTransferMode || (isEdit && widget.existing!.isTransfer))
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                        color: cs.outlineVariant.withValues(alpha: 0.5)),
+                  ),
+                  child: Row(
+                    children: [
+                      CategoryDot(category: app.transferCategory, size: 30),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          l10n.transfer_categoryLocked,
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Icon(Icons.lock_outline_rounded,
+                          size: 16,
+                          color: cs.onSurface.withValues(alpha: 0.5)),
+                    ],
+                  ),
+                )
+              else if (_type == 'expense' &&
+                  !(isEdit && widget.existing!.isInvestment)) ...[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilterChip(
+                    selected: _isSplit,
+                    onSelected: (val) => _toggleSplit(val, cats),
+                    avatar: Icon(Icons.call_split_rounded,
+                        size: 14,
+                        color: _isSplit ? cs.onPrimaryContainer : cs.primary),
+                    label: Text(l10n.split_transactions_title,
+                        style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: _isSplit ? cs.onPrimaryContainer : cs.primary)),
+                    backgroundColor: cs.surfaceContainerHigh.withValues(alpha: 0.5),
+                    selectedColor: cs.primaryContainer,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+                if (_isSplit) ...[
+                  const SizedBox(height: 8),
+                  _buildSplitEditor(context, app, cats, sym),
+                ],
+              ],
               const SizedBox(height: 16),
-
+              // ── Date & time ───────────────────────────────────────────────
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.calendar_today_outlined),
+                title: Text(DateFormat('EEEE, d MMM yyyy').format(_date),
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                trailing: TextButton.icon(
+                  icon: const Icon(Icons.schedule_outlined, size: 18),
+                  label: Text(DateFormat('HH:mm').format(_date)),
+                  onPressed: () async {
+                    final t = await showTimePicker(
+                        context: context,
+                        initialTime: TimeOfDay.fromDateTime(_date));
+                    if (t != null) {
+                      setState(() => _date = DateTime(
+                          _date.year, _date.month, _date.day, t.hour, t.minute));
+                    }
+                  },
+                ),
+                onTap: () async {
+                  final p = await showDatePicker(
+                      context: context,
+                      initialDate: _date,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100));
+                  if (p != null) {
+                    setState(() => _date = DateTime(
+                        p.year, p.month, p.day, _date.hour, _date.minute));
+                  }
+                },
+              ),
+              // ── Sub-type ─────────────────────────────────────────────────
+              if (!isEdit && !_isTransferMode && !_isSplit) ...[
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  ChoiceChip(
+                    label: Text(l10n.add_transaction_subDefault),
+                    selected: _subType == 'default',
+                    onSelected: (_) => setState(() => _subType = 'default'),
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.add_transaction_subUpcoming),
+                    selected: _subType == 'upcoming',
+                    onSelected: (_) => setState(() => _subType = 'upcoming'),
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.add_transaction_subRepetitive),
+                    selected: _subType == 'repetitive',
+                    onSelected: (_) => setState(() => _subType = 'repetitive'),
+                  ),
+                ]),
+                if (_subType == 'upcoming')
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      l10n.add_transaction_upcomingHint,
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: cs.primary,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                if (_isRepetitive) ...[
+                  Row(children: [
+                    Text(l10n.recurring_every,
+                        style: const TextStyle(fontSize: 15)),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                        width: 70,
+                        child: TextField(
+                          controller: _repFreqCtrl,
+                          textAlign: TextAlign.center,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 12)),
+                          onChanged: (_) => setState(() {}),
+                        )),
+                    const SizedBox(width: 10),
+                    Expanded(
+                        child: AppDropdownFormField<String>(
+                      value: _repUnit,
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 12),
+                      items: [
+                        DropdownMenuItem(
+                            value: 'days',
+                            child: Text(l10n.recurring_days)),
+                        DropdownMenuItem(
+                            value: 'weeks',
+                            child: Text(l10n.recurring_weeks)),
+                        DropdownMenuItem(
+                            value: 'months',
+                            child: Text(l10n.recurring_months)),
+                        DropdownMenuItem(
+                            value: 'years',
+                            child: Text(l10n.recurring_years)),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) setState(() => _repUnit = v);
+                      },
+                    )),
+                  ]),
+                  const SizedBox(height: 4),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.stop_circle_outlined),
+                    title: Text(
+                        _repEnd != null
+                            ? l10n.recurring_lastDate(
+                                DateFormat('d MMM yyyy').format(_repEnd!))
+                            : l10n.recurring_noLastPaymentOngoing,
+                        style:
+                            const TextStyle(fontWeight: FontWeight.w600)),
+                    trailing: _repEnd != null
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () => setState(() => _repEnd = null))
+                        : null,
+                    onTap: () async {
+                      final p = await showDatePicker(
+                          context: context,
+                          initialDate:
+                              _repEnd ?? _date.add(const Duration(days: 365)),
+                          firstDate: _date,
+                          lastDate: DateTime(2140));
+                      if (p != null) setState(() => _repEnd = p);
+                    },
+                  ),
+                  if (_repEstimate != null && _repEstimate! > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        l10n.add_transaction_repeatCount(_repEstimate!),
+                        style: TextStyle(
+                            fontSize: 12,
+                            color: cs.primary,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                ],
+                const SizedBox(height: 12),
+              ],
               // ── Account(s) ────────────────────────────────────────────────
               if (_isTransferMode) ...[
                 Text(l10n.transfer_from,
@@ -870,107 +1358,172 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     ]),
                   ),
                 ],
+                // Transfer fee (optional)
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _feeCtrl,
+                  readOnly: true,
+                  showCursor: true,
+                  onTap: () =>
+                      setState(() => _activeAmountController = _feeCtrl),
+                  decoration: InputDecoration(
+                    labelText: l10n.add_transaction_transferFeeOptional,
+                    prefixIcon:
+                        const Icon(Icons.request_quote_rounded, size: 20),
+                    suffixText: (app
+                                .accountById(_feeSource == 'to'
+                                    ? (_toId ?? '')
+                                    : _feeSource == 'other'
+                                        ? (_feeOtherId ?? _fromId ?? '')
+                                        : (_fromId ?? ''))
+                                ?.currency ??
+                            app.settings.currency)
+                        .toUpperCase(),
+                    filled: true,
+                    fillColor:
+                        cs.surfaceContainerHighest.withValues(alpha: 0.35),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(children: [
+                  Text(l10n.add_transaction_feeChargedTo,
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelMedium
+                          ?.copyWith(letterSpacing: 1)),
+                ]),
+                const SizedBox(height: 6),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  ChoiceChip(
+                    label: Text(fromAcc?.name ?? l10n.transfer_from),
+                    selected: _feeSource == 'from',
+                    onSelected: (_) => setState(() => _feeSource = 'from'),
+                  ),
+                  ChoiceChip(
+                    label: Text(toAcc?.name ?? l10n.transfer_to),
+                    selected: _feeSource == 'to',
+                    onSelected: (_) => setState(() => _feeSource = 'to'),
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.add_transaction_feeOtherAccount),
+                    selected: _feeSource == 'other',
+                    onSelected: (_) => setState(() => _feeSource = 'other'),
+                  ),
+                ]),
+                if (_feeSource == 'other') ...[
+                  const SizedBox(height: 8),
+                  AccountCardPicker(
+                    accounts: transferable,
+                    selectedId: _feeOtherId,
+                    onSelected: (id) => setState(() => _feeOtherId = id),
+                  ),
+                ],
                 const SizedBox(height: 16),
               ] else ...[
-                Text(l10n.add_transaction_account,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(letterSpacing: 1)),
-                const SizedBox(height: 8),
-                AccountCardPicker(
-                  accounts: app.spendableAccounts,
-                  selectedId: _accountId,
-                  onSelected: _onAccountSelected,
-                ),
-                const SizedBox(height: 16),
-              ],
-
-              // ── Category ──────────────────────────────────────────────────
-              Row(
-                children: [
-                  Text(l10n.add_transaction_category,
+                Row(children: [
+                  Text(l10n.add_transaction_account,
                       style: Theme.of(context)
                           .textTheme
                           .labelMedium
                           ?.copyWith(letterSpacing: 1)),
                   const Spacer(),
-                  if (_type == 'expense' &&
-                      !_isTransferMode &&
-                      !(isEdit &&
-                          (widget.existing!.isTransfer ||
-                              widget.existing!.isInvestment)))
+                  if (!(isEdit &&
+                      (widget.existing!.isTransfer ||
+                          widget.existing!.isInvestment)))
                     FilterChip(
-                      selected: _isSplit,
-                      onSelected: (val) => _toggleSplit(val, cats),
-                      avatar: Icon(Icons.call_split_rounded,
+                      selected: _isAccSplit,
+                      onSelected: _toggleAccSplit,
+                      avatar: Icon(Icons.account_balance_wallet_outlined,
                           size: 14,
-                          color: _isSplit ? cs.onPrimaryContainer : cs.primary),
-                      label: Text(l10n.split_transactions_title,
+                          color:
+                              _isAccSplit ? cs.onPrimaryContainer : cs.primary),
+                      label: Text(l10n.add_transaction_splitAccounts,
                           style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: _isSplit ? cs.onPrimaryContainer : cs.primary)),
-                      backgroundColor: cs.surfaceContainerHigh.withValues(alpha: 0.5),
+                              color: _isAccSplit
+                                  ? cs.onPrimaryContainer
+                                  : cs.primary)),
+                      backgroundColor:
+                          cs.surfaceContainerHigh.withValues(alpha: 0.5),
                       selectedColor: cs.primaryContainer,
                       showCheckmark: false,
                       visualDensity: VisualDensity.compact,
                     ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (_isTransferMode || (isEdit && widget.existing!.isTransfer))
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                        color: cs.outlineVariant.withValues(alpha: 0.5)),
-                  ),
-                  child: Row(
-                    children: [
-                      CategoryDot(category: app.transferCategory, size: 30),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.transfer_categoryLocked,
-                          style: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w700),
-                        ),
+                ]),
+                const SizedBox(height: 8),
+                if (!_isAccSplit)
+                  AccountCardPicker(
+                    accounts: app.spendableAccounts,
+                    selectedId: _accountId,
+                    onSelected: _onAccountSelected,
+                  )
+                else
+                  _buildAccountSplitEditor(app, sym),
+                const SizedBox(height: 16),
+                // ── Extra fee (optional) ─────────────────────────────────
+                if (!(isEdit &&
+                    (widget.existing!.isTransfer ||
+                        widget.existing!.isInvestment))) ...[
+                  TextField(
+                    controller: _feeCtrl,
+                    readOnly: true,
+                    showCursor: true,
+                    onTap: () =>
+                        setState(() => _activeAmountController = _feeCtrl),
+                    decoration: InputDecoration(
+                      labelText: l10n.add_transaction_extraFeeOptional,
+                      prefixIcon:
+                          const Icon(Icons.request_quote_rounded, size: 20),
+                      filled: true,
+                      fillColor:
+                          cs.surfaceContainerHighest.withValues(alpha: 0.35),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
                       ),
-                      Icon(Icons.lock_outline_rounded,
-                          size: 16,
-                          color: cs.onSurface.withValues(alpha: 0.5)),
-                    ],
+                      isDense: true,
+                    ),
                   ),
-                )
-              else if (!_isSplit)
-                CategoryChipPicker(
-                  categories: cats,
-                  selectedId: _categoryId,
-                  onSelected: (id) => setState(() => _categoryId = id),
-                )
-              else
-                _buildSplitEditor(context, app, cats, sym),
-              const SizedBox(height: 16),
-
-              // ── Date ──────────────────────────────────────────────────────
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today_outlined),
-                title: Text(DateFormat('EEEE, d MMM yyyy').format(_date),
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                onTap: () async {
-                  final p = await showDatePicker(
-                      context: context,
-                      initialDate: _date,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100));
-                  if (p != null) setState(() => _date = p);
-                },
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    ChoiceChip(
+                      label: Text(l10n.add_transaction_sameAccount),
+                      selected: _txFeeTarget == 'same',
+                      onSelected: (_) => setState(() => _txFeeTarget = 'same'),
+                    ),
+                    ChoiceChip(
+                      label: Text(l10n.add_transaction_feeOtherAccount),
+                      selected: _txFeeTarget == 'other',
+                      onSelected: (_) => setState(() => _txFeeTarget = 'other'),
+                    ),
+                  ]),
+                  if (_txFeeTarget == 'other') ...[
+                    const SizedBox(height: 8),
+                    AccountCardPicker(
+                      accounts: app.spendableAccounts,
+                      selectedId: _txFeeOtherId,
+                      onSelected: (id) => setState(() => _txFeeOtherId = id),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                ],
+              ],
+              // ── Description ───────────────────────────────────────────────
+              TextField(
+                controller: _descCtrl,
+                textInputAction: TextInputAction.next,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                    labelText: l10n.add_transaction_descriptionOptional,
+                    prefixIcon: const Icon(Icons.notes_outlined)),
               ),
+              const SizedBox(height: 16),
 
               // ── Note ──────────────────────────────────────────────────────
               TextField(
@@ -985,15 +1538,30 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               ),
               const SizedBox(height: 12),
             ]),
-          )),
-          if (!isKeyboardOpen)
+          ))),
+          if (!isKeyboardOpen && _keypadVisible)
             SafeArea(
               top: false,
               bottom: false,
-              child: AppNumericKeypad(
-                controller: _activeAmountController ?? _amtCtrl,
-                onChanged: (_) => setState(() => _submitted = false),
-              ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                SizedBox(
+                  height: 30,
+                  child: Center(
+                    child: IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      tooltip: l10n.add_transaction_hideKeypad,
+                      icon: const Icon(Icons.keyboard_hide_outlined, size: 22),
+                      onPressed: () =>
+                          setState(() => _keypadVisible = false),
+                    ),
+                  ),
+                ),
+                AppNumericKeypad(
+                  controller: _activeAmountController ?? _amtCtrl,
+                  onChanged: (_) => setState(() => _submitted = false),
+                ),
+              ]),
             ),
           SafeArea(
             top: false,
@@ -1022,6 +1590,330 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         ],
       ),
     );
+  }
+
+  // Category + amount in one block: takes the category's icon, name and
+  // colour; tapping the category part opens Select Category.
+  Widget _buildCategoryAmountBlock(
+    AppProvider app,
+    String sym,
+    String displayCurrency,
+    String accCurrency,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final cat = app.categoryById(_categoryId ?? '');
+    final catColor = cat != null ? Color(cat.colorValue) : cs.primary;
+    final isLocked = isEdit &&
+        (widget.existing!.isTransfer || widget.existing!.isInvestment);
+    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: catColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(18),
+        border:
+            Border.all(color: catColor.withValues(alpha: 0.35), width: 1.2),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: isLocked || _isSplit
+                  ? null
+                  : () async {
+                      AppHaptics.tap(context, HapticStrength.light);
+                      final effCat = app.categoryById(_categoryId ?? '');
+                      final parentId =
+                          effCat != null && effCat.isSubcategory
+                              ? effCat.parentId
+                              : _categoryId;
+                      final picked = await showCategoryGridSheet(
+                        context,
+                        type: _type,
+                        selectedId: parentId,
+                      );
+                      if (picked != null && mounted) {
+                        setState(() => _categoryId = picked);
+                      }
+                    },
+              child:
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                if (_isSplit)
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: cs.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.call_split_rounded,
+                        color: cs.primary, size: 20),
+                  )
+                else
+                  CategoryDot(category: cat, size: 40),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _isSplit
+                              ? l10n.split_transactions_title
+                              : (cat != null
+                                  ? app.categoryDisplayName(cat.id)
+                                  : l10n.add_transaction_category),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 15),
+                        ),
+                        if (!isLocked && !_isSplit)
+                          Icon(Icons.expand_more_rounded,
+                              size: 16,
+                              color: cs.onSurface.withValues(alpha: 0.45)),
+                      ]),
+                ),
+              ]),
+            ),
+          ),
+          if (!isLocked)
+            InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () async {
+                final picked = await showCurrencyPicker(context,
+                    current: _currency.isNotEmpty
+                        ? _currency
+                        : accCurrency);
+                if (picked != null) {
+                  setState(() => _currency = picked);
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  border: Border.all(
+                      color: cs.outline.withValues(alpha: 0.4)),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(displayCurrency,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 13)),
+                      const Icon(Icons.arrow_drop_down, size: 18),
+                    ]),
+              ),
+            ),
+        ]),
+        TextField(
+          controller: _amtCtrl,
+          focusNode: _amtFocusNode,
+          keyboardType: TextInputType.none,
+          readOnly: true,
+          showCursor: true,
+          onTap: () {
+            FocusScope.of(context).unfocus();
+            AppHaptics.tap(context, HapticStrength.light);
+            setState(() {
+              _activeAmountController = _amtCtrl;
+              _keypadVisible = true;
+            });
+            _amtFocusNode.requestFocus();
+          },
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            prefixText: '\$sym ',
+            hintText: '0',
+            errorText: _submitted &&
+                    ((evalAmount ??
+                                double.tryParse(_amtCtrl.text) ??
+                                0) <=
+                            0)
+                ? l10n.error_required
+                : null,
+            helperText: (_amtCtrl.text.contains('+') ||
+                        _amtCtrl.text.contains('-') ||
+                        _amtCtrl.text.contains('×') ||
+                        _amtCtrl.text.contains('÷')) &&
+                    evalAmount != null
+                ? '= \${formatAmount(evalAmount, displayCurrency)}'
+                : ' ',
+          ),
+          style: const TextStyle(
+              fontSize: 28, fontWeight: FontWeight.w800),
+        ),
+      ]),
+    );
+  }
+
+  // Quick sub-category chips for the picked category, ending with a '+'
+  // chip that opens Select Subcategory (None, sub-categories, add).
+  Widget _buildSubcategoryChips(AppProvider app) {
+    final l10n = AppLocalizations.of(context)!;
+    final selCat = app.categoryById(_categoryId ?? '');
+    if (selCat == null || selCat.isSystem) return const SizedBox.shrink();
+    final parent = selCat.isSubcategory
+        ? (app.categoryById(selCat.parentId!) ?? selCat)
+        : selCat;
+    final subs = app.subcategoriesOf(parent.id);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final sub in subs)
+          ChoiceChip(
+            label: Text(app.categoryDisplayName(sub.id)),
+            selected: _categoryId == sub.id,
+            onSelected: (_) => setState(() => _categoryId = sub.id),
+          ),
+        ActionChip(
+          avatar: const Icon(Icons.add_rounded, size: 16),
+          label: subs.isEmpty
+              ? Text(l10n.add_transaction_selectSubcategory)
+              : const SizedBox.shrink(),
+          onPressed: () async {
+            AppHaptics.tap(context, HapticStrength.light);
+            final picked = await showSubcategoryGridSheet(
+              context,
+              parent: parent,
+              selectedId: _categoryId,
+            );
+            if (picked != null && mounted) {
+              setState(() => _categoryId = picked);
+            }
+          },
+        ),
+      ]),
+    );
+  }
+
+  // Split the payment across several accounts: rows of account + amount,
+  // a Balanced check against the total, and Add account.
+  Widget _buildAccountSplitEditor(AppProvider app, String sym) {
+    final l10n = AppLocalizations.of(context)!;
+    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
+    final total = evalAmount ?? double.tryParse(_amtCtrl.text) ?? 0.0;
+    final allocated = _accSplits.fold(0.0, (sum, sp) => sum + sp.amount);
+    final remaining = total - allocated;
+    final isBalanced = remaining.abs() < 0.005;
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: isBalanced
+              ? kSuccessColor.withValues(alpha: 0.12)
+              : kWarningColor.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isBalanced
+                ? kSuccessColor.withValues(alpha: 0.4)
+                : kWarningColor.withValues(alpha: 0.4),
+          ),
+        ),
+        child: Row(children: [
+          Icon(
+            isBalanced
+                ? Icons.check_circle_outline_rounded
+                : Icons.scale_outlined,
+            size: 18,
+            color: isBalanced ? kSuccessColor : kWarningColor,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              isBalanced
+                  ? l10n.add_transaction_balanced
+                  : '\${l10n.split_transactions_remaining}: \${formatAmount(remaining.abs(), app.settings.currency)}',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: isBalanced ? kSuccessColor : kWarningColor,
+              ),
+            ),
+          ),
+          Text(
+            formatAmount(total, app.settings.currency),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 10),
+      for (var i = 0; i < _accSplits.length; i++)
+        Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(children: [
+              Expanded(
+                flex: 3,
+                child: AppDropdownFormField<String>(
+                  value: _accSplits[i].accountId.isEmpty
+                      ? null
+                      : _accSplits[i].accountId,
+                  items: [
+                    for (final a in app.spendableAccounts)
+                      DropdownMenuItem(
+                        value: a.id,
+                        child: Text(a.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13)),
+                      ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) {
+                      setState(() => _accSplits[i].accountId = v);
+                    }
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  controller: _accSplits[i].amountCtrl,
+                  readOnly: true,
+                  showCursor: true,
+                  textAlign: TextAlign.end,
+                  onTap: () => setState(() =>
+                      _activeAmountController =
+                          _accSplits[i].amountCtrl),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    prefixText: '\$sym ',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.remove_circle_outline_rounded,
+                    size: 20),
+                onPressed: _accSplits.length > 2
+                    ? () => _removeAccSplit(i)
+                    : null,
+              ),
+            ]),
+          ),
+        ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          onPressed: _addAccSplit,
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: Text(l10n.add_transaction_splitAccountsAdd),
+        ),
+      ),
+    ]);
   }
 
   Widget _buildSplitEditor(

@@ -177,6 +177,36 @@ class NotificationService {
     }
   }
 
+  /// Gam3ya contribution reminder: one notification on the next due date.
+  Future<void> scheduleGam3yaReminder(
+    Gam3ya g,
+    DateTime nextDue,
+    String mainCurrency,
+  ) async {
+    if (!g.reminderEnabled) return;
+    await _ensureInit();
+    final parts = g.reminderTime.split(':');
+    final hour = int.tryParse(parts[0]) ?? 9;
+    final minute = parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0;
+    final tzDate = _toUtcTZDate(nextDue, hour, minute);
+    if (tzDate == null) return;
+    final loc = ServiceLocalizations.current;
+    final amount = formatAmount(g.monthlyAmount, mainCurrency);
+    try {
+      await _plugin.zonedSchedule(
+        id: _notifId(g.id),
+        title: '\u{1F4B8} ${g.name}',
+        body: loc.notif_recurringExpenseBody(amount),
+        scheduledDate: tzDate,
+        notificationDetails: _buildDetails(),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: g.id,
+      );
+    } catch (e) {
+      debugPrint('Notification scheduleGam3yaReminder warning: $e');
+    }
+  }
+
   /// Cancel both the on-day and the advance notification for [paymentId].
   Future<void> cancelReminder(String paymentId) async {
     try {
