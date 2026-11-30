@@ -1801,7 +1801,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_perDayBasedOn.
   ///
   /// In en, this message translates to:
-  /// **'per day · based on {days} days this month'**
+  /// **'per day · based on {days} days in this period'**
   String insights_perDayBasedOn(Object days);
 
   /// No description provided for @insights_incomeVsExpenses.
@@ -1843,7 +1843,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_biggestExpenseThisMonth.
   ///
   /// In en, this message translates to:
-  /// **'Biggest Expense This Month'**
+  /// **'Biggest Expense in Period'**
   String get insights_biggestExpenseThisMonth;
 
   /// No description provided for @insights_categoryTrends.
@@ -6151,7 +6151,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_loanPaymentsThisMonth.
   ///
   /// In en, this message translates to:
-  /// **'Debt / Loan Payments This Month'**
+  /// **'Debt / Loan Payments in Period'**
   String get insights_loanPaymentsThisMonth;
 
   /// No description provided for @insights_spendingForecast.
@@ -6172,6 +6172,18 @@ abstract class AppLocalizations {
   /// **' by the end of {month} — {days} days left.'**
   String insights_forecastSuffix(String month, int days);
 
+  /// No description provided for @insights_periodVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} vs {previous}'**
+  String insights_periodVsPrevious(String current, String previous);
+
+  /// No description provided for @insights_forecastSuffixPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **' by the end of this period — {days} days left.'**
+  String insights_forecastSuffixPeriod(int days);
+
   /// No description provided for @insights_forecastDisclaimer.
   ///
   /// In en, this message translates to:
@@ -6181,7 +6193,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_forecastAccuracy.
   ///
   /// In en, this message translates to:
-  /// **'Based on the first {days} days — accuracy improves as the month goes on.'**
+  /// **'Based on the first {days} days — accuracy improves as the period goes on.'**
   String insights_forecastAccuracy(int days);
 
   /// No description provided for @insights_projAmount.
@@ -8463,6 +8475,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to choose'**
   String get bulkEdit_tapToChoose;
+
+  /// No description provided for @accountDetail_transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get accountDetail_transactions;
+
+  /// No description provided for @accountDetail_linkedCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked cards'**
+  String get accountDetail_linkedCards;
+
+  /// No description provided for @accountDetail_linkedAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked account'**
+  String get accountDetail_linkedAccount;
+
+  /// No description provided for @accountDetail_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this period'**
+  String get accountDetail_empty;
 
   /// No description provided for @accounts_linkedCard.
   ///

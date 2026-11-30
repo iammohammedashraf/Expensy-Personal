@@ -513,14 +513,14 @@
   "insights_addSomeTransactions": "Add some transactions to see insights",
   "insights_thisMonthVsLastMonth": "This Month vs Last Month",
   "insights_dailyAverage": "Daily Average",
-  "insights_perDayBasedOn": "per day · based on {days} days this month",
+  "insights_perDayBasedOn": "per day · based on {days} days in this period",
   "insights_incomeVsExpenses": "Income vs Expenses",
   "insights_incomeAmount": "Income {amount}",
   "insights_expensesAmount": "Expenses {amount}",
   "insights_percentSaved": "{percent}% saved this month",
   "insights_topSpendingCategories": "Top Spending Categories",
   "insights_percentOfTotal": "{percent}% of total",
-  "insights_biggestExpenseThisMonth": "Biggest Expense This Month",
+  "insights_biggestExpenseThisMonth": "Biggest Expense in Period",
   "insights_categoryTrends": "Category Trends (vs Last Month)",
   "insights_12MonthTrend": "12-Month Trend",
   "insights_incomeLabel": "Income",
@@ -1584,7 +1584,7 @@
       }
     }
   },
-  "insights_loanPaymentsThisMonth": "Debt / Loan Payments This Month",
+  "insights_loanPaymentsThisMonth": "Debt / Loan Payments in Period",
   "insights_spendingForecast": "Spending Forecast",
   "insights_forecastPrefix": "At this rate, you'll spend ",
   "insights_forecastSuffix": " by the end of {month} — {days} days left.",
@@ -1598,8 +1598,27 @@
       }
     }
   },
+  "insights_periodVsPrevious": "{current} vs {previous}",
+  "@insights_periodVsPrevious": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "insights_forecastSuffixPeriod": " by the end of this period — {days} days left.",
+  "@insights_forecastSuffixPeriod": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "insights_forecastDisclaimer": "Projection based on spending so far, doesn't include upcoming recurring bills.",
-  "insights_forecastAccuracy": "Based on the first {days} days — accuracy improves as the month goes on.",
+  "insights_forecastAccuracy": "Based on the first {days} days — accuracy improves as the period goes on.",
   "@insights_forecastAccuracy": {
     "placeholders": {
       "days": {
@@ -2602,6 +2621,10 @@
   },
   "bulkEdit_noEligible": "None of the selected transactions can change this",
   "bulkEdit_tapToChoose": "Tap to choose",
+  "accountDetail_transactions": "Transactions",
+  "accountDetail_linkedCards": "Linked cards",
+  "accountDetail_linkedAccount": "Linked account",
+  "accountDetail_empty": "No transactions in this period",
   "accounts_linkedCard": "Linked card",
   "accounts_linkedCardSub": "Add a debit or credit card linked to this bank"
 }

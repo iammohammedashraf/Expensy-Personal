@@ -979,7 +979,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_perDayBasedOn(Object days) {
-    return 'يوميًا · استنادًا إلى $days يومًا هذا الشهر';
+    return 'يوميًا · استنادًا إلى $days يومًا في هذه الفترة';
   }
 
   @override
@@ -1009,7 +1009,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get insights_biggestExpenseThisMonth => 'أكبر مصروف هذا الشهر';
+  String get insights_biggestExpenseThisMonth => 'أكبر مصروف في الفترة';
 
   @override
   String get insights_categoryTrends => 'اتجاهات الفئات (مقابل الشهر الماضي)';
@@ -3443,7 +3443,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get insights_loanPaymentsThisMonth => 'مدفوعات القروض هذا الشهر';
+  String get insights_loanPaymentsThisMonth => 'مدفوعات القروض في الفترة';
 
   @override
   String get insights_spendingForecast => 'توقعات الإنفاق';
@@ -3457,12 +3457,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String insights_periodVsPrevious(String current, String previous) {
+    return '$current مقابل $previous';
+  }
+
+  @override
+  String insights_forecastSuffixPeriod(int days) {
+    return ' بحلول نهاية هذه الفترة — متبقي $days يوم.';
+  }
+
+  @override
   String get insights_forecastDisclaimer =>
       'التوقع مبني على الإنفاق الحالي، ولا يشمل الفواتير المتكررة القادمة.';
 
   @override
   String insights_forecastAccuracy(int days) {
-    return 'بناءً على أول $days أيام — تتحسن الدقة مع تقدم الشهر.';
+    return 'بناءً على أول $days أيام — تتحسن الدقة مع تقدم الفترة.';
   }
 
   @override
@@ -4869,6 +4879,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bulkEdit_tapToChoose => 'اضغط للاختيار';
+
+  @override
+  String get accountDetail_transactions => 'الحركات المالية';
+
+  @override
+  String get accountDetail_linkedCards => 'البطاقات المرتبطة';
+
+  @override
+  String get accountDetail_linkedAccount => 'الحساب المرتبط';
+
+  @override
+  String get accountDetail_empty => 'لا توجد حركات في هذه الفترة';
 
   @override
   String get accounts_linkedCard => 'بطاقة مرتبطة';

@@ -19,9 +19,9 @@ import 'net_worth_screen.dart';
 import 'wrapped_screen.dart';
 import '../utils/haptics.dart';
 
-// ── class _ComputePayload ──────────────────────────────────────────────────────────
-// Encapsulates UI state and rendering logic for _ComputePayload.
-class _ComputePayload {
+// ── class InsightsPayload ──────────────────────────────────────────────────────────
+// Encapsulates UI state and rendering logic for InsightsPayload.
+class InsightsPayload {
   final List<AppTransaction> txs;
   final Map<String, List<TransactionSplit>> splitsByTxId;
   final String mainCurrency;
@@ -32,7 +32,7 @@ class _ComputePayload {
   final DateTime? periodFrom;
   final DateTime? periodTo;
 
-  _ComputePayload({
+  InsightsPayload({
     required this.txs,
     required this.splitsByTxId,
     required this.mainCurrency,
@@ -45,50 +45,47 @@ class _ComputePayload {
   });
 }
 
-// ── class _InsightsData ──────────────────────────────────────────────────────────
-// Encapsulates UI state and rendering logic for _InsightsData.
-class _InsightsData {
-  final List<AppTransaction> thisMonth;
-  final List<AppTransaction> lastMonth;
+// ── class InsightsData ──────────────────────────────────────────────────────────
+// Encapsulates UI state and rendering logic for InsightsData.
+class InsightsData {
+  final List<AppTransaction> periodTxs;
+  final List<AppTransaction> prevTxs;
   final double thisExp;
   final double lastExp;
   final double thisInc;
   final double pctChange;
   final double dailyAverage;
   final int daysElapsed;
+  final int periodDays;
+  final bool isCurrentPeriod;
+  final DateTime periodStart;
+  final DateTime periodEnd;
+  final DateTime prevStart;
+  final DateTime prevEnd;
   final Map<String, double> thisCatMap;
   final Map<String, double> lastCatMap;
   final Map<String, Map<String, double>> thisSubcatMap;
   final List<MapEntry<String, double>> topCats;
   final AppTransaction? biggestTx;
   final double biggestAmt;
-  final List<DateTime> months12;
-  final List<FlSpot> expSpots;
-  final List<FlSpot> incSpots;
   final List<DateTime> periodBuckets;
   final List<FlSpot> periodExpSpots;
   final List<FlSpot> periodIncSpots;
   final Map<String, List<double>> accountPeriodTotals;
 
-  _InsightsData({
-    required this.thisMonth, required this.lastMonth, required this.thisExp, required this.lastExp,
+  InsightsData({
+    required this.periodTxs, required this.prevTxs, required this.thisExp, required this.lastExp,
     required this.thisInc, required this.pctChange, required this.dailyAverage, required this.daysElapsed,
+    required this.periodDays, required this.isCurrentPeriod,
+    required this.periodStart, required this.periodEnd, required this.prevStart, required this.prevEnd,
     required this.thisCatMap, required this.lastCatMap, required this.thisSubcatMap, required this.topCats,
     this.biggestTx, required this.biggestAmt,
-    required this.months12, required this.expSpots, required this.incSpots,
     required this.periodBuckets, required this.periodExpSpots, required this.periodIncSpots,
     required this.accountPeriodTotals,
   });
 }
 
-_InsightsData _computeInsights(_ComputePayload p) {
-  // Helper method `txsInMonth`: handles user action or computes derived UI state.
-  List<AppTransaction> txsInMonth(DateTime month) {
-    final start = DateTime(month.year, month.month, 1);
-    final end   = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
-    return p.txs.where((t) => !t.date.isBefore(start) && !t.date.isAfter(end)).toList();
-  }
-  
+InsightsData computeInsights(InsightsPayload p) {
   final er = ExchangeRateService();
   // Helper method `converted`: handles user action or computes derived UI state.
   double converted(AppTransaction t) {
@@ -151,54 +148,56 @@ _InsightsData _computeInsights(_ComputePayload p) {
     return map;
   }
   
-  final thisMonth = txsInMonth(p.now);
-  final lastMonth = txsInMonth(DateTime(p.now.year, p.now.month - 1));
-  
-  final thisExp = sum(thisMonth, 'expense');
-  final lastExp = sum(lastMonth, 'expense');
-  final thisInc = sum(thisMonth, 'income');
-  final pctChange = lastExp > 0 ? ((thisExp - lastExp) / lastExp * 100) : (thisExp > 0 ? 100.0 : 0.0);
-  final daysElapsed = p.now.day.clamp(1, 31);
-  final dailyAverage = thisExp / daysElapsed;
-  
-  final thisCatMap = byCategory(thisMonth, 'expense');
-  final lastCatMap = byCategory(lastMonth, 'expense');
-  final thisSubcatMap = bySubcategory(thisMonth, 'expense');
-  
-  final topCats = (thisCatMap.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).take(3).toList();
-  
-  AppTransaction? biggestTx;
-  double biggestAmt = 0;
-  for (final t in thisMonth.where((t) => t.type == 'expense' && !FinancialAggregations.isExcludedFromTotals(t))) {
-    final a = converted(t);
-    if (a > biggestAmt) { biggestAmt = a; biggestTx = t; }
-  }
-  
-  final months12 = List.generate(12, (i) => DateTime(p.now.year, p.now.month - 11 + i));
-  final expSpots = <FlSpot>[];
-  final incSpots = <FlSpot>[];
-  for (int i = 0; i < months12.length; i++) {
-    final ts = txsInMonth(months12[i]);
-    expSpots.add(FlSpot(i.toDouble(), sum(ts, 'expense')));
-    incSpots.add(FlSpot(i.toDouble(), sum(ts, 'income')));
-  }
-
-  // ── Shared Home/Insights period: bucketed chart + by-account totals ──
+  // Everything on this screen follows the active period (shared with Home),
+  // so a custom range compares against the equivalent window just before it
+  // instead of falling back to calendar months.
   DateTime pFrom;
   if (p.periodFrom != null) {
     pFrom = p.periodFrom!;
   } else if (p.txs.isEmpty) {
     pFrom = DateTime(p.now.year, p.now.month, 1);
   } else {
-    pFrom = p.txs
-        .map((t) => t.date)
-        .reduce((a, b) => a.isBefore(b) ? a : b);
+    pFrom = p.txs.map((t) => t.date).reduce((a, b) => a.isBefore(b) ? a : b);
   }
   DateTime pTo = p.periodTo ?? p.now;
   pFrom = DateTime(pFrom.year, pFrom.month, pFrom.day);
   pTo = DateTime(pTo.year, pTo.month, pTo.day);
   if (pTo.isBefore(pFrom)) pTo = pFrom;
   final spanDays = pTo.difference(pFrom).inDays + 1;
+
+  final today = DateTime(p.now.year, p.now.month, p.now.day);
+  final isCurrentPeriod = !pTo.isBefore(today);
+  final daysElapsed = isCurrentPeriod
+      ? (today.difference(pFrom).inDays + 1).clamp(1, spanDays)
+      : spanDays;
+
+  List<AppTransaction> txsIn(DateTime start, DateTime endExclusive) => p.txs
+      .where((t) => !t.date.isBefore(start) && t.date.isBefore(endExclusive))
+      .toList();
+
+  final periodTxs = txsIn(pFrom, pTo.add(const Duration(days: 1)));
+  // Preceding window of the same length, for the comparison card.
+  final prevStart = pFrom.subtract(Duration(days: spanDays));
+  final prevTxs = txsIn(prevStart, pFrom);
+
+  final thisExp = sum(periodTxs, 'expense');
+  final lastExp = sum(prevTxs, 'expense');
+  final thisInc = sum(periodTxs, 'income');
+  final pctChange = lastExp > 0 ? ((thisExp - lastExp) / lastExp * 100) : (thisExp > 0 ? 100.0 : 0.0);
+  final dailyAverage = thisExp / spanDays;
+
+  final thisCatMap = byCategory(periodTxs, 'expense');
+  final lastCatMap = byCategory(prevTxs, 'expense');
+  final thisSubcatMap = bySubcategory(periodTxs, 'expense');
+
+  final topCats = (thisCatMap.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).take(3).toList();
+
+  AppTransaction? biggestTx;
+  double biggestAmt = 0;
+  for (final t in periodTxs.where((t) => t.type == 'expense' && !FinancialAggregations.isExcludedFromTotals(t))) {
+    final a = converted(t);
+    if (a > biggestAmt) { biggestAmt = a; biggestTx = t; }
+  }
 
   // Bucket granularity: daily up to ~2 months, weekly up to ~13 months,
   // monthly beyond that.
@@ -254,11 +253,13 @@ _InsightsData _computeInsights(_ComputePayload p) {
     }
   }
 
-  return _InsightsData(
-    thisMonth: thisMonth, lastMonth: lastMonth, thisExp: thisExp, lastExp: lastExp,
+  return InsightsData(
+    periodTxs: periodTxs, prevTxs: prevTxs, thisExp: thisExp, lastExp: lastExp,
     thisInc: thisInc, pctChange: pctChange, dailyAverage: dailyAverage, daysElapsed: daysElapsed,
+    periodDays: spanDays, isCurrentPeriod: isCurrentPeriod,
+    periodStart: pFrom, periodEnd: pTo, prevStart: prevStart,
+    prevEnd: pFrom.subtract(const Duration(days: 1)),
     thisCatMap: thisCatMap, lastCatMap: lastCatMap, thisSubcatMap: thisSubcatMap, topCats: topCats, biggestTx: biggestTx, biggestAmt: biggestAmt,
-    months12: months12, expSpots: expSpots, incSpots: incSpots,
     periodBuckets: periodBuckets, periodExpSpots: periodExpSpots, periodIncSpots: periodIncSpots,
     accountPeriodTotals: accountPeriodTotals,
   );
@@ -277,7 +278,7 @@ class InsightsScreen extends StatefulWidget {
 // Encapsulates UI state and rendering logic for _InsightsScreenState.
 class _InsightsScreenState extends State<InsightsScreen> {
   bool _isLoading = true;
-  _InsightsData? _data;
+  InsightsData? _data;
   List<AppTransaction>? _lastTxs;
   List<TransactionSplit>? _lastSplits;
   Map<String, double>? _lastRates;
@@ -295,7 +296,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     
     final allTxs = app.transactions; 
 
-    final payload = _ComputePayload(
+    final payload = InsightsPayload(
       txs: allTxs,
       splitsByTxId: {
         for (final t in allTxs)
@@ -313,7 +314,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       periodTo: app.periodRange.to,
     );
 
-    final data = await compute(_computeInsights, payload);
+    final data = await compute(computeInsights, payload);
     
     if (mounted) {
       setState(() {
@@ -402,17 +403,17 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final expSpots = data.periodExpSpots;
     final accountTotals = data.accountPeriodTotals;
 
-    final daysInMonth = DateUtils.getDaysInMonth(now.year, now.month);
-    final projectedTotal = dailyAverage * daysInMonth;
-    final remainingDays = daysInMonth - daysElapsed;
+    final periodDays = data.periodDays;
+    final projectedTotal = dailyAverage * periodDays;
+    final remainingDays = periodDays - daysElapsed;
     // Normalize weekly budgets to monthly equivalent and include rollover (C4)
     final totalBudget = app.nonOverlappingBudgets.fold(0.0, (s, b) {
       final eff = app.budgetEffectiveAllowance(b);
       return s + (b.period == 'weekly' ? eff * (52.0 / 12.0) : eff);
     });
-    final monthLoanPayments = app.periodLoanPaymentsTotal(
-      DateTime(now.year, now.month, 1),
-      DateTime(now.year, now.month + 1, 1),
+    final periodLoanPayments = app.periodLoanPaymentsTotal(
+      data.periodStart,
+      data.periodEnd.add(const Duration(days: 1)),
     );
     final forecastColor = totalBudget > 0
         ? (projectedTotal >= totalBudget
@@ -556,8 +557,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
           ),
           const SizedBox(height: 16),
 
-          // ── This vs Last month ──────────────────────────────────────
-          _SectionLabel(label: l10n.insights_thisMonthVsLastMonth),
+          // ── Selected period vs the equivalent window before it ──────
+          _SectionLabel(
+              label: l10n.insights_periodVsPrevious(
+                _rangeLabel(data.periodStart, data.periodEnd),
+                _rangeLabel(data.prevStart, data.prevEnd),
+              )),
           Container(
             decoration: BoxDecoration(
               color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
@@ -570,13 +575,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
               padding: const EdgeInsets.all(16),
               child: Row(children: [
                 Expanded(child: _MonthCol(
-                  title: DateFormat('MMMM').format(now),
+                  title: _rangeLabel(data.periodStart, data.periodEnd),
                   value: fmt(thisExp),
                   color: cs.primary,
                 )),
                 Container(width: 1, height: 48, color: cs.outlineVariant.withValues(alpha: 0.3)),
                 Expanded(child: _MonthCol(
-                  title: DateFormat('MMMM').format(DateTime(now.year, now.month - 1)),
+                  title: _rangeLabel(data.prevStart, data.prevEnd),
                   value: fmt(lastExp),
                   color: cs.onSurface.withValues(alpha: 0.45),
                 )),
@@ -588,7 +593,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           const SizedBox(height: 12),
 
           // ── Daily average ───────────────────────────────────────────
-          if (monthLoanPayments > 0) ...[
+          if (periodLoanPayments > 0) ...[
             Container(
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -616,7 +621,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     ),
                   ),
                   Text(
-                    fmt(monthLoanPayments),
+                    fmt(periodLoanPayments),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
@@ -654,7 +659,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                           color: cs.primary)),
-                  Text(l10n.insights_perDayBasedOn(daysElapsed.toString()),
+                  Text(l10n.insights_perDayBasedOn(periodDays.toString()),
                       style: TextStyle(
                           fontSize: 11,
                           color: cs.onSurface.withValues(alpha: 0.5))),
@@ -664,8 +669,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
           ),
           const SizedBox(height: 12),
 
-          // ── Spending Forecast ───────────────────────────────────────
-          if (daysElapsed >= 3) ...[
+          // ── Spending Forecast: only while the period is still running ─
+          if (data.isCurrentPeriod && daysElapsed >= 3) ...[
             _SectionLabel(label: l10n.insights_spendingForecast),
             Container(
               decoration: BoxDecoration(
@@ -708,8 +713,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                       fontWeight: FontWeight.w800,
                                       color: forecastColor)),
                               TextSpan(
-                                  text: l10n.insights_forecastSuffix(
-                                    DateFormat('MMMM').format(now),
+                                  text: l10n.insights_forecastSuffixPeriod(
                                     remainingDays,
                                   )),
                             ],
@@ -727,7 +731,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-          ] else ...[
+          ] else if (data.isCurrentPeriod) ...[
             _SectionLabel(label: l10n.insights_spendingForecast),
             Container(
               decoration: BoxDecoration(
@@ -973,12 +977,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                                         color: cs.onSurface
                                                             .withValues(
                                                                 alpha: 0.45))),
-                                                if (daysElapsed >= 3)
+                                                if (data.isCurrentPeriod && daysElapsed >= 3)
                                                   Builder(builder: (ctx) {
                                                     final catDaily =
                                                         e.value / daysElapsed;
                                                     final catProj =
-                                                        catDaily * daysInMonth;
+                                                        catDaily * periodDays;
                                                     final b = cat != null
                                                         ? app.budgetForCategory(
                                                             cat.id)
@@ -1609,6 +1613,16 @@ class _InsightsScreenState extends State<InsightsScreen> {
   }
 
   // Helper method `_buildTrendRows`: handles user action or computes derived UI state.
+  /// Compact label for a date window: "1 Sep – 1 Nov", or with years when
+  /// the two ends fall in different years.
+  String _rangeLabel(DateTime a, DateTime b) {
+    if (a.year == b.year && a.month == b.month && a.day == b.day) {
+      return DateFormat('d MMM').format(a);
+    }
+    final fromFmt = DateFormat(a.year == b.year ? 'd MMM' : 'd MMM yyyy');
+    return '${fromFmt.format(a)} – ${DateFormat('d MMM').format(b)}';
+  }
+
   List<Widget> _buildTrendRows(
     AppProvider app,
     Map<String, double> current,

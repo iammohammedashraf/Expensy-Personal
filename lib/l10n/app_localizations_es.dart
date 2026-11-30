@@ -3481,6 +3481,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String insights_periodVsPrevious(String current, String previous) {
+    return '$current vs $previous';
+  }
+
+  @override
+  String insights_forecastSuffixPeriod(int days) {
+    return ' by the end of this period — $days days left.';
+  }
+
+  @override
   String get insights_forecastDisclaimer =>
       'Proyección basada en gastos actuales; no incluye pagos recurrentes futuros.';
 
@@ -4888,6 +4898,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bulkEdit_tapToChoose => 'Tap to choose';
+
+  @override
+  String get accountDetail_transactions => 'Transactions';
+
+  @override
+  String get accountDetail_linkedCards => 'Linked cards';
+
+  @override
+  String get accountDetail_linkedAccount => 'Linked account';
+
+  @override
+  String get accountDetail_empty => 'No transactions in this period';
 
   @override
   String get accounts_linkedCard => 'Linked card';

@@ -983,7 +983,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String insights_perDayBasedOn(Object days) {
-    return 'per day · based on $days days this month';
+    return 'per day · based on $days days in this period';
   }
 
   @override
@@ -1013,7 +1013,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get insights_biggestExpenseThisMonth => 'Biggest Expense This Month';
+  String get insights_biggestExpenseThisMonth => 'Biggest Expense in Period';
 
   @override
   String get insights_categoryTrends => 'Category Trends (vs Last Month)';
@@ -3446,8 +3446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get insights_loanPaymentsThisMonth =>
-      'Debt / Loan Payments This Month';
+  String get insights_loanPaymentsThisMonth => 'Debt / Loan Payments in Period';
 
   @override
   String get insights_spendingForecast => 'Spending Forecast';
@@ -3461,12 +3460,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String insights_periodVsPrevious(String current, String previous) {
+    return '$current vs $previous';
+  }
+
+  @override
+  String insights_forecastSuffixPeriod(int days) {
+    return ' by the end of this period — $days days left.';
+  }
+
+  @override
   String get insights_forecastDisclaimer =>
       'Projection based on spending so far, doesn\'t include upcoming recurring bills.';
 
   @override
   String insights_forecastAccuracy(int days) {
-    return 'Based on the first $days days — accuracy improves as the month goes on.';
+    return 'Based on the first $days days — accuracy improves as the period goes on.';
   }
 
   @override
@@ -4864,6 +4873,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bulkEdit_tapToChoose => 'Tap to choose';
+
+  @override
+  String get accountDetail_transactions => 'Transactions';
+
+  @override
+  String get accountDetail_linkedCards => 'Linked cards';
+
+  @override
+  String get accountDetail_linkedAccount => 'Linked account';
+
+  @override
+  String get accountDetail_empty => 'No transactions in this period';
 
   @override
   String get accounts_linkedCard => 'Linked card';

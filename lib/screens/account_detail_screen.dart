@@ -1,0 +1,555 @@
+// lib/screens/account_detail_screen.dart
+// Account details & history: balance overview, account type, linked cards and
+// the account's transactions for the shared period. Editing lives in the top
+// bar so tapping an account anywhere in the app lands here first.
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../l10n/app_localizations.dart';
+import '../models/models.dart';
+import '../providers/app_provider.dart';
+import '../theme/app_theme.dart';
+import '../utils/haptics.dart';
+import '../widgets/home/select_period_sheet.dart';
+import '../widgets/shared_widgets.dart';
+import 'accounts_screen.dart';
+import 'card_detail_screen.dart';
+
+class AccountDetailScreen extends StatelessWidget {
+  final String accountId;
+  const AccountDetailScreen({super.key, required this.accountId});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final app = context.watch<AppProvider>();
+    final acc = app.accountById(accountId);
+    if (acc == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(l10n.accounts_unknown)),
+      );
+    }
+    final isCard = acc.isCard || acc.isPaylater;
+    final color = Color(acc.colorValue);
+    final range = app.periodRange;
+    final from = range.from;
+    final to = range.to;
+
+    double balanceOf(Account a) =>
+        a.type == 'bank' ? app.getBankTotalBalance(a.id) : a.balance;
+
+    // Transactions that touch this account (directly or through a split).
+    final txs = <AppTransaction>[];
+    for (final t in app.transactions) {
+      final inPeriod = (from == null || !t.date.isBefore(from)) &&
+          (to == null || !t.date.isAfter(to.add(const Duration(days: 1))));
+      if (!inPeriod) continue;
+      var touches = (t.paidViaAccountId ?? t.accountId) == acc.id;
+      if (!touches) {
+        touches = app.getAccountSplits(t.id).any((s) => s.accountId == acc.id);
+      }
+      if (touches) txs.add(t);
+    }
+    txs.sort((a, b) => b.date.compareTo(a.date));
+
+    double inSum = 0;
+    double outSum = 0;
+    for (final t in txs) {
+      if (t.type == 'income') {
+        inSum += t.amount;
+      } else if (t.type == 'expense') {
+        outSum += t.amount;
+      }
+    }
+
+    // Cards that point at this account.
+    final linkedCards =
+        app.accounts.where((a) => a.linkedAccountId == acc.id).toList();
+    final linkedAccount = acc.linkedAccountId == null
+        ? null
+        : app.accountById(acc.linkedAccountId!);
+
+    final hideBalance = app.settings.hideBalance;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          acc.name,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          IconButton(
+            tooltip: isCard ? l10n.accounts_editAccount : l10n.accounts_editAccount,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => AccountsScreen.openSheet(context,
+                existing: acc, isCard: isCard),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+        children: [
+          // ── Balance hero ────────────────────────────────────────────
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [color.withValues(alpha: 0.85), color],
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.28),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    AccountTypeIcon(type: acc.type, size: 26, color: Colors.white),
+                    const SizedBox(width: 8),
+                    Text(
+                      _typeLabel(acc, l10n).toUpperCase(),
+                      style: TextStyle(
+                        fontSize: 10,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white.withValues(alpha: 0.85),
+                      ),
+                    ),
+                    if (acc.excludeFromTotal) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          l10n.accounts_excluded,
+                          style: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white),
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    if (isCard)
+                      Text(
+                        '•••• ${acc.cardNumberLast4 ?? '----'}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  hideBalance
+                      ? '• • • •'
+                      : formatAmount(balanceOf(acc), acc.currency),
+                  style: const TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.accounts_balance,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white.withValues(alpha: 0.75),
+                  ),
+                ),
+                if (acc.isCreditLike && acc.creditLimit != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    '${l10n.accounts_creditLimitOptional.split(' (').first}: '
+                    '${formatAmount(acc.creditLimit!, acc.currency)}',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.white.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // ── Period + in/out summary ─────────────────────────────────
+          Material(
+            color: cs.surfaceContainer.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () {
+                AppHaptics.tap(context);
+                showSelectPeriodSheet(context);
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                child: Row(
+                  children: [
+                    Icon(Icons.filter_alt_outlined, size: 16, color: cs.primary),
+                    const SizedBox(width: 8),
+                    Text(
+                      periodLabel(context, app),
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w800),
+                    ),
+                    const Spacer(),
+                    Icon(Icons.expand_more_rounded,
+                        size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _StatTile(
+                  label: l10n.accounts_income,
+                  value: hideBalance
+                      ? '• • •'
+                      : formatAmount(inSum, acc.currency),
+                  color: kSuccessColor,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _StatTile(
+                  label: l10n.accounts_expense,
+                  value: hideBalance
+                      ? '• • •'
+                      : formatAmount(outSum, acc.currency),
+                  color: kDangerColor,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _StatTile(
+                  label: l10n.accounts_txs,
+                  value: '${txs.length}',
+                  color: cs.primary,
+                ),
+              ),
+            ],
+          ),
+
+          // ── Linked cards / account ──────────────────────────────────
+          if (linkedCards.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            _SectionLabel(text: l10n.accountDetail_linkedCards),
+            ...linkedCards.map((card) => _LinkTile(
+                  icon: Icons.credit_card_outlined,
+                  title: card.name,
+                  subtitle: [
+                    '•••• ${card.cardNumberLast4 ?? '----'}',
+                    if (card.cardExpiry != null) card.cardExpiry!,
+                  ].join(' · '),
+                  color: Color(card.colorValue),
+                  onTap: () {
+                    AppHaptics.tap(context, HapticStrength.light);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => CardDetailScreen(account: card)),
+                    );
+                  },
+                )),
+          ],
+          if (linkedAccount != null) ...[
+            const SizedBox(height: 18),
+            _SectionLabel(text: l10n.accountDetail_linkedAccount),
+            _LinkTile(
+              icon: Icons.account_balance_outlined,
+              title: linkedAccount.name,
+              subtitle: _typeLabel(linkedAccount, l10n),
+              color: Color(linkedAccount.colorValue),
+              onTap: () {
+                AppHaptics.tap(context, HapticStrength.light);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) =>
+                          AccountDetailScreen(accountId: linkedAccount.id)),
+                );
+              },
+            ),
+          ],
+
+          // ── History ─────────────────────────────────────────────────
+          const SizedBox(height: 18),
+          _SectionLabel(text: l10n.accountDetail_transactions),
+          if (txs.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Center(
+                child: Text(
+                  l10n.accountDetail_empty,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: cs.onSurface.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+            )
+          else
+            ..._buildHistory(context, app, l10n, txs, acc, hideBalance),
+        ],
+      ),
+    );
+  }
+
+  String _typeLabel(Account acc, AppLocalizations l10n) {
+    if (acc.isGold) return l10n.accounts_goldCaps;
+    switch (acc.type) {
+      case 'bank':
+        return l10n.accounts_bank;
+      case 'cash':
+        return l10n.accounts_cash;
+      case 'savings':
+        return l10n.accounts_savings;
+      case 'wallet':
+        return l10n.accounts_eWallet;
+      case 'paylater':
+        return l10n.accounts_paylater;
+      case 'credit':
+        return l10n.accounts_creditCard;
+      default:
+        return acc.type;
+    }
+  }
+
+  List<Widget> _buildHistory(
+    BuildContext context,
+    AppProvider app,
+    AppLocalizations l10n,
+    List<AppTransaction> txs,
+    Account acc,
+    bool hideBalance,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final out = <Widget>[];
+    String? lastDay;
+    for (final t in txs) {
+      final day = DateFormat('EEEE, d MMMM').format(t.date);
+      if (day != lastDay) {
+        lastDay = day;
+        out.add(Padding(
+          padding: const EdgeInsets.only(top: 10, bottom: 6),
+          child: Text(
+            day,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+              color: cs.onSurface.withValues(alpha: 0.45),
+            ),
+          ),
+        ));
+      }
+      final isIncome = t.type == 'income';
+      final amountColor = isIncome
+          ? kSuccessColor
+          : (t.type == 'expense' ? kDangerColor : cs.primary);
+      out.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: [
+              CategoryDot(category: app.categoryById(t.categoryId), size: 34),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.description.isEmpty
+                          ? app.categoryDisplayName(t.categoryId)
+                          : t.description,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13.5, fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      app.categoryDisplayName(t.categoryId),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurface.withValues(alpha: 0.45),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                hideBalance
+                    ? '• • •'
+                    : '${isIncome ? '+' : (t.type == 'expense' ? '-' : '')}'
+                        '${formatAmount(t.amount, t.currency)}',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: amountColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return out;
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel({required this.text});
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8, left: 2),
+      child: Text(
+        text,
+        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _StatTile(
+      {required this.label, required this.value, required this.color});
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface.withValues(alpha: 0.5),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: 14, fontWeight: FontWeight.w900, color: color),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LinkTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+  const _LinkTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(icon, size: 20, color: color),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 13.5, fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: cs.onSurface.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded,
+                    size: 20, color: cs.onSurface.withValues(alpha: 0.35)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

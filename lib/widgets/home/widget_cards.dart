@@ -92,29 +92,13 @@ class HomeWidgetCards extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: Column(
         children: [
-          // Debts & Loans: two tappable halves.
-          Row(
-            children: [
-              Expanded(
-                child: _MiniCard(
-                  icon: Icons.handshake_outlined,
-                  title: l10n.home_debtsLoans,
-                  value: hideBalance ? '• • •' : fmt(owedToYou),
-                  subtitle: l10n.home_owedToYou,
-                  onTap: () => open(const LendedScreen()),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _MiniCard(
-                  icon: Icons.account_balance_outlined,
-                  title: l10n.more_loans,
-                  value: hideBalance ? '• • •' : fmt(youOwe),
-                  subtitle: l10n.home_youOwe,
-                  onTap: () => open(const LoansScreen()),
-                ),
-              ),
-            ],
+          // Debts & Loans: one obligation bucket covering both directions.
+          _DebtsLoansCard(
+            owedToYou: hideBalance ? null : fmt(owedToYou),
+            youOwe: hideBalance ? null : fmt(youOwe),
+            onTap: () => _showDebtsSheet(context, l10n,
+                owedToYou: hideBalance ? null : fmt(owedToYou),
+                youOwe: hideBalance ? null : fmt(youOwe)),
           ),
           const SizedBox(height: 10),
           Row(
@@ -175,6 +159,194 @@ class HomeWidgetCards extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+  /// Debts & Loans is one bucket, so the tap picks which side to open.
+  void _showDebtsSheet(
+    BuildContext context,
+    AppLocalizations l10n, {
+    String? owedToYou,
+    String? youOwe,
+  }) {
+    AppHaptics.tap(context, HapticStrength.light);
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) {
+        final cs = Theme.of(ctx).colorScheme;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Row(
+                  children: [
+                    Icon(Icons.handshake_outlined, size: 18, color: cs.primary),
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.home_debtsLoans,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+              ),
+              ListTile(
+                leading: Icon(Icons.south_west_rounded, color: kSuccessColor),
+                title: Text(l10n.home_owedToYou),
+                trailing: Text(
+                  owedToYou ?? '• • •',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, color: kSuccessColor),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const LendedScreen()));
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.north_east_rounded, color: kDangerColor),
+                title: Text(l10n.home_youOwe),
+                trailing: Text(
+                  youOwe ?? '• • •',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, color: kDangerColor),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const LoansScreen()));
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+class _DebtsLoansCard extends StatelessWidget {
+  final String? owedToYou;
+  final String? youOwe;
+  final VoidCallback onTap;
+
+  const _DebtsLoansCard({
+    required this.owedToYou,
+    required this.youOwe,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    return Material(
+      color: cs.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border:
+                Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.handshake_outlined, size: 15, color: cs.primary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.home_debtsLoans,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface.withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded,
+                      size: 18, color: cs.onSurface.withValues(alpha: 0.35)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Direction(
+                      label: l10n.home_owedToYou,
+                      value: owedToYou ?? '• • •',
+                      color: kSuccessColor,
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 30,
+                    color: cs.outlineVariant.withValues(alpha: 0.4),
+                  ),
+                  Expanded(
+                    child: _Direction(
+                      label: l10n.home_youOwe,
+                      value: youOwe ?? '• • •',
+                      color: kDangerColor,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Direction extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _Direction(
+      {required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: 16, fontWeight: FontWeight.w900, color: color),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface.withValues(alpha: 0.5),
+            ),
           ),
         ],
       ),
