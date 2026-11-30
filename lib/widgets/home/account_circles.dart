@@ -176,6 +176,7 @@ class _AccountCirclesState extends State<AccountCircles>
 
     final balances = accounts.map((a) => _balanceOf(app, a).abs()).toList();
     final maxBal = balances.fold<double>(0, math.max);
+    final totalBal = balances.fold<double>(0, (a, b) => a + b);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,6 +269,7 @@ class _AccountCirclesState extends State<AccountCircles>
                               cs: cs,
                               account: accounts[i],
                               balance: balances[i],
+                              share: totalBal > 0 ? balances[i] / totalBal : 0,
                               hideBalance: hideBalance,
                               center: spots[byIndex[i]!],
                               radius: radii[byIndex[i]!],
@@ -296,6 +298,7 @@ class _AccountCirclesState extends State<AccountCircles>
     required ColorScheme cs,
     required Account account,
     required double balance,
+    required double share,
     required bool hideBalance,
     required Offset center,
     required double radius,
@@ -400,6 +403,17 @@ class _AccountCirclesState extends State<AccountCircles>
                       height: 1.1,
                     ),
                   ),
+                  if (!hideBalance)
+                    Text(
+                      '${(share * 100).toStringAsFixed(share > 0 && share < 0.1 ? 1 : 0)}%',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   if (radius >= 38)
                     Text(
                       l10n.home_transactionsCount(count),
