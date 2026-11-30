@@ -5,6 +5,7 @@
 // itself still moves through ordinary transactions; this screen only keeps the
 // schedule and shows it honestly (paid, remaining, next due, payout).
 import 'package:flutter/material.dart';
+import '../widgets/shared_widgets.dart';
 import '../widgets/gam3ya_sheets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -796,24 +797,16 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String?>(
-              initialValue: _accountId,
-              decoration: InputDecoration(
-                labelText: l10n.gam3ya_linkedAccount,
-                border: const OutlineInputBorder(),
-              ),
-              items: [
-                DropdownMenuItem<String?>(
-                  value: null,
-                  child: Text(l10n.gam3ya_noAccount),
-                ),
-                for (final a in app.accounts)
-                  DropdownMenuItem<String?>(
-                    value: a.id,
-                    child: Text(a.name, overflow: TextOverflow.ellipsis),
-                  ),
-              ],
-              onChanged: (v) => setState(() => _accountId = v),
+            Text(l10n.gam3ya_linkedAccount,
+                style: const TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            AccountCardPicker(
+              accounts: app.spendableAccounts,
+              selectedId: _accountId,
+              allowNone: true,
+              excludePaylater: true,
+              onSelected: (v) => setState(() => _accountId = v),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
