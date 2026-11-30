@@ -73,6 +73,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     for (final t in txs) {
       if (t.isTransfer) {
         moved += t.amount;
+      } else if (t.isNeutralFlow || t.isInvestment) {
+        continue;
       } else if (t.type == 'income') {
         inSum += t.amount;
       } else if (t.type == 'expense') {
@@ -277,8 +279,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => const AddTransactionScreen(
-                            initialType: 'income'))),
+                        builder: (_) => AddTransactionScreen(
+                            initialAccountId: acc.id, initialType: 'income'))),
                 icon: const Icon(Icons.south_west_rounded, size: 18),
                 label: Text(l10n.accounts_income),
               ),
@@ -289,7 +291,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => const AddTransactionScreen())),
+                        builder: (_) => AddTransactionScreen(initialAccountId: acc.id))),
                 icon: const Icon(Icons.north_east_rounded, size: 18),
                 label: Text(l10n.accounts_expense),
               ),

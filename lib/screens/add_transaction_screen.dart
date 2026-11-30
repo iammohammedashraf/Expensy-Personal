@@ -15,8 +15,9 @@ import '../utils/snackbar.dart';
 class AddTransactionScreen extends StatefulWidget {
   final AppTransaction? existing;
   final String initialType;
+  final String? initialAccountId;
   const AddTransactionScreen(
-      {super.key, this.existing, this.initialType = 'expense'});
+      {super.key, this.existing, this.initialType = 'expense', this.initialAccountId});
   @override
   State<AddTransactionScreen> createState() => _AddTransactionScreenState();
 }
@@ -144,6 +145,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     if (transactableAccounts.isNotEmpty) {
       _accountId = transactableAccounts.first.id;
       _currency = transactableAccounts.first.currency;
+    }
+    final requestedAccount = widget.initialAccountId == null
+        ? null : app.accountById(widget.initialAccountId!);
+    if (requestedAccount != null) {
+      _accountId = requestedAccount.id;
+      _currency = requestedAccount.currency;
     }
     final transferable = app.transferableAccounts;
     if (transferable.length >= 2) {
