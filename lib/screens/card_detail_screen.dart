@@ -220,6 +220,87 @@ class CardDetailScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                Builder(builder: (ctx) {
+                  final committed = app.recurring
+                      .where((r) =>
+                          r.accountId == acc.id &&
+                          r.recurringType == 'installment' &&
+                          r.paymentType == 'expense' &&
+                          !r.isInstallmentEnded)
+                      .fold<double>(0, (a, r) => a + r.remainingAmount);
+                  if (committed <= 0 || statement == null) {
+                    return const SizedBox.shrink();
+                  }
+                  return Column(children: [
+                    ListTile(
+                      key: const Key('instalmentCommitted'),
+                      dense: true,
+                      leading: const Icon(Icons.event_repeat_rounded, size: 20),
+                      title: const Text('Still to be billed (instalments)',
+                          style: TextStyle(fontSize: 13)),
+                      trailing: Text(fmt(committed),
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w600)),
+                    ),
+                    if (statement.creditLimit > 0)
+                      ListTile(
+                        key: const Key('availableAfterInstalments'),
+                        dense: true,
+                        leading: const Icon(Icons.savings_outlined, size: 20),
+                        title: const Text('Available after instalments',
+                            style: TextStyle(fontSize: 13)),
+                        trailing: Text(
+                            fmt(statement.availableCredit - committed),
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600)),
+                      ),
+                  ]);
+                }),
+                Builder(builder: (ctx) {
+                  final rp = app.accountReconcilePreview(acc);
+                  final off = (rp.computed - rp.current).abs() >= 0.005;
+                  return ListTile(
+                    key: const Key('reconcileCard'),
+                    dense: true,
+                    leading: Icon(Icons.rule_rounded,
+                        size: 20, color: off ? cs.error : null),
+                    title: const Text('Reconcile balance',
+                        style: TextStyle(fontSize: 13)),
+                    subtitle: Text(
+                        off
+                            ? 'Stored ${fmt(rp.current)}, transactions say ${fmt(rp.computed)}'
+                            : 'Matches its transactions',
+                        style: const TextStyle(fontSize: 11.5)),
+                    trailing: off ? const Icon(Icons.chevron_right_rounded) : null,
+                    onTap: !off
+                        ? null
+                        : () async {
+                            final ok = await showDialog<bool>(
+                              context: ctx,
+                              builder: (d) => AlertDialog(
+                                title: const Text('Reconcile balance'),
+                                content: Text(
+                                    'Stored balance: ${fmt(rp.current)}\n'
+                                    'From ${rp.txCount} transaction(s): ${fmt(rp.computed)}\n'
+                                    'Change: ${(rp.computed - rp.current) >= 0 ? '+' : ''}${fmt(rp.computed - rp.current)}\n\n'
+                                    'Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.'),
+                                actions: [
+                                  TextButton(
+                                      onPressed: () => Navigator.pop(d, false),
+                                      child: const Text('Cancel')),
+                                  FilledButton(
+                                      key: const Key('reconcileApply'),
+                                      onPressed: () => Navigator.pop(d, true),
+                                      child: const Text('Apply')),
+                                ],
+                              ),
+                            );
+                            if (ok == true) {
+                              await app.reconcileAccountBalance(acc.id);
+                            }
+                          },
+                  );
+                }),
                 if (statement != null && statement.totalOutstandingDebt > 0)
                   ListTile(
                     dense: true,

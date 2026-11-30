@@ -1299,6 +1299,48 @@ class AppProvider extends ChangeNotifier {
     _patchAccountBalance(targetId, delta);
   }
 
+  /// What [acc]'s balance should be if it were built only from its
+  /// transactions (including account-split parts). The card's stored balance
+  /// can drift from this after a plan or payment was removed without a reversal.
+  ({double current, double computed, int txCount}) accountReconcilePreview(
+      Account acc) {
+    var sum = 0.0;
+    var n = 0;
+    for (final t in transactions) {
+      final accSplits = getAccountSplits(t.id);
+      if (accSplits.isNotEmpty) {
+        for (final sp in accSplits) {
+          if (balanceAccountIdFor(sp.accountId) == acc.id) {
+            sum += _splitDelta(t, sp);
+            n++;
+          }
+        }
+        continue;
+      }
+      if (balanceAccountIdFor(t.accountId) != acc.id) continue;
+      sum += _txDelta(t);
+      n++;
+    }
+    return (current: acc.balance, computed: sum, txCount: n);
+  }
+
+  /// Sets the stored balance to the transaction-derived value. No
+  /// transaction is added or removed.
+  Future<void> reconcileAccountBalance(String accountId) async {
+    final acc = accountById(accountId);
+    if (acc == null) return;
+    final p = accountReconcilePreview(acc);
+    final delta = p.computed - p.current;
+    if (delta.abs() < 0.005) return;
+    await _serializeMutation(() async {
+      await DBHelper.applyBalanceDelta(accountId, delta);
+      _patchAccountBalance(accountId, delta);
+      notifyListeners();
+      updateHomeWidgets();
+      recordNetWorthSnapshot();
+    });
+  }
+
   /// Calculates the billing cycle, statement balance, unbilled charges, and utilization for a credit card.
   CreditCardStatement getCreditCardStatement(Account acc) {
     assert(acc.isCreditLike,
