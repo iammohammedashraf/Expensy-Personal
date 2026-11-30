@@ -15,6 +15,15 @@ import '../../screens/account_detail_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
 
+const double kBubbleMinRadius = 26;
+const double kBubbleMaxRadius = 62;
+
+/// Radius for a bubble whose balance is [ratio] of the biggest (1.0 = the
+/// biggest account). Area is proportional to the ratio, floored at the
+/// minimum radius so tiny balances stay readable.
+double bubbleRadiusForRatio(double ratio) => math.max(kBubbleMinRadius,
+    kBubbleMaxRadius * math.sqrt(ratio.clamp(0.0, 1.0)));
+
 class AccountCircles extends StatefulWidget {
   const AccountCircles({super.key});
 
@@ -30,6 +39,8 @@ class _AccountCirclesState extends State<AccountCircles>
     with TickerProviderStateMixin {
   static const double _minR = 26;
   static const double _maxR = 62;
+
+
   static const double _gap = 7;
 
   late final AnimationController _orbit;
@@ -202,7 +213,7 @@ class _AccountCirclesState extends State<AccountCircles>
                   // square root of the ratio). Only _minR keeps tiny balances
                   // readable.
                   for (final i in order)
-                    math.max(_minR, _maxR * math.sqrt(weights[i])) * scale,
+                    bubbleRadiusForRatio(weights[i]) * scale,
                 ];
                 spots = _pack(radii, size);
                 if (spots.isNotEmpty) break;
