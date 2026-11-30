@@ -186,7 +186,10 @@ class CardDetailScreen extends StatelessWidget {
                     dense: true,
                     leading:
                         const Icon(Icons.receipt_long_outlined, size: 20),
-                    title: Text(l10n.cardDetail_statementDate,
+                    title: Text(
+                        statement!.isFullyPaid
+                            ? 'Next statement date'
+                            : l10n.cardDetail_statementDate,
                         style: const TextStyle(fontSize: 13)),
                     trailing: Text(
                       DateFormat('d MMM yyyy')
@@ -203,7 +206,10 @@ class CardDetailScreen extends StatelessWidget {
                         color: statement!.isOverdue
                             ? cs.error
                             : (statement.isDueSoon ? cs.primary : null)),
-                    title: Text(l10n.cardDetail_dueDate,
+                    title: Text(
+                        statement.isFullyPaid
+                            ? 'Next due date'
+                            : l10n.cardDetail_dueDate,
                         style: const TextStyle(fontSize: 13)),
                     trailing: Text(
                       DateFormat('d MMM yyyy').format(statement.dueDate!),

@@ -22,6 +22,27 @@ void main() {
     await db.close();
   });
 
+  test('fully paid card shows the next cycle dates, owing card the current ones', () {
+    final app = AppProvider();
+    Account card(double bal) => Account(
+        id: 'cx',
+        name: 'Card',
+        type: 'credit',
+        balance: bal,
+        creditLimit: 3000,
+        colorValue: 0xFF2E7D32,
+        currency: 'EGP',
+        statementDay: 1,
+        dueDay: 3);
+    final owing = app.getCreditCardStatement(card(-54));
+    final paid = app.getCreditCardStatement(card(0));
+    expect(paid.statementDate!.isAfter(owing.statementDate!), isTrue);
+    expect(paid.statementDate!.day, 1);
+    expect(paid.dueDate!.day, 3);
+    expect(paid.dueDate!.isAfter(paid.statementDate!), isTrue);
+    expect(paid.previousStatementDate, owing.statementDate);
+  });
+
   group('Credit Card Statement Engine Tests', () {
     test('Calculates utilization tiers correctly (low, moderate, high)', () {
       final app = AppProvider();

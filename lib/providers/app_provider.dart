@@ -1355,6 +1355,16 @@ class AppProvider extends ChangeNotifier {
       prevStatementDate = DateTime(prevYear, prevMonth, 1);
     }
 
+    // Nothing owed: show the NEXT cycle's dates instead of the closed one.
+    if (isFullyPaid && acc.statementDay != null && statementDate != null) {
+      final cur = statementDate;
+      final ny = cur.month == 12 ? cur.year + 1 : cur.year;
+      final nm = cur.month == 12 ? 1 : cur.month + 1;
+      final nd = DateTime(ny, nm + 1, 0).day;
+      prevStatementDate = cur;
+      statementDate = DateTime(ny, nm, acc.statementDay!.clamp(1, nd));
+    }
+
     if (acc.dueDay != null) {
       final dDay = acc.dueDay!;
       final sDate = statementDate;
