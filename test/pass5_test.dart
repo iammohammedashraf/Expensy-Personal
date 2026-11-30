@@ -67,4 +67,17 @@ void main() {
     expect(provider.accountById('acc-1')!.balance, 9950);
     expect(provider.personBalance('p1'), 50);
   });
+
+  test('mark payout received only: no transaction, balance untouched', () async {
+    final g = Gam3ya(id: 'gr', name: 'Circle', monthlyAmount: 100,
+        durationMonths: 10, startDate: DateTime(2026, 1, 1), turnMonth: 2,
+        currency: 'EGP');
+    await provider.addGam3ya(g);
+    final txBefore = provider.transactions.length;
+    await provider.markGam3yaPayoutReceivedOnly(
+        provider.gam3yas.firstWhere((x) => x.id == 'gr'));
+    expect(provider.gam3yas.firstWhere((x) => x.id == 'gr').payoutReceived, true);
+    expect(provider.transactions.length, txBefore);
+    expect(provider.accountById('acc-1')!.balance, 10000);
+  });
 }
