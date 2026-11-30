@@ -230,7 +230,13 @@ class Gam3yaScreen extends StatelessWidget {
           ),
           if (payoutDue || g.payoutReceived) ...[
             const SizedBox(height: 10),
-            Container(
+            GestureDetector(
+              key: const Key('payoutPill'),
+              behavior: HitTestBehavior.opaque,
+              onTap: g.payoutReceived
+                  ? () => _payoutMenu(context, l10n, app, g)
+                  : null,
+              child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: (g.payoutReceived ? cs.primary : kSuccessColor)
@@ -270,14 +276,54 @@ class Gam3yaScreen extends StatelessWidget {
                             circle: g, mode: Gam3yaSheetMode.payout);
                       },
                       child: Text(l10n.gam3ya_markReceived),
-                    ),
+                    )
+                  else
+                    Icon(Icons.more_horiz_rounded,
+                        size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
                 ],
               ),
+            ),
             ),
           ],
         ],
       ),
         ),
+      ),
+    );
+  }
+
+  void _payoutMenu(BuildContext context, AppLocalizations l10n,
+      AppProvider app, Gam3ya g) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            key: const Key('payoutEdit'),
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(l10n.gam3ya_editPayoutTitle),
+            onTap: () {
+              Navigator.pop(ctx);
+              final rec = app.gam3yaPayoutRecord(g.id);
+              showGam3yaLogSheet(context,
+                  circle: g,
+                  mode: rec == null
+                      ? Gam3yaSheetMode.payout
+                      : Gam3yaSheetMode.editPayout,
+                  record: rec);
+            },
+          ),
+          ListTile(
+            key: const Key('payoutUndo'),
+            leading: Icon(Icons.undo_rounded, color: kDangerColor),
+            title: Text(l10n.gam3ya_markUnreceived),
+            onTap: () async {
+              Navigator.pop(ctx);
+              await app.undoGam3yaPayout(g);
+            },
+          ),
+        ]),
       ),
     );
   }

@@ -4994,4 +4994,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get picker_balancePrefix => 'الرصيد';
+
+  @override
+  String get gam3ya_editPayoutTitle => 'تعديل سجل القبض';
+
+  @override
+  String get gam3ya_markUnreceived => 'إلغاء القبض';
 }

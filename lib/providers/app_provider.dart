@@ -2057,9 +2057,18 @@ class AppProvider extends ChangeNotifier {
 
       // Two-way sync: dropping a transaction that paid a Gam3ya
       // contribution also drops the payment record.
-      if (await DBHelper.deleteGam3yaPaymentsByTransaction(id)
-          .then((r) => r.isNotEmpty)) {
+      final droppedGam3ya =
+          await DBHelper.deleteGam3yaPaymentsByTransaction(id);
+      if (droppedGam3ya.isNotEmpty) {
         gam3yaPayments = await DBHelper.getGam3yaPayments();
+        // Deleting a payout log puts the circle back to "payout pending".
+        for (final r in droppedGam3ya.where((r) => r.monthIndex < 0)) {
+          final g = gam3yas.where((x) => x.id == r.gam3yaId).firstOrNull;
+          if (g != null && g.payoutReceived) {
+            await DBHelper.updateGam3ya(g.copyWith(payoutReceived: false));
+            gam3yas = await DBHelper.getGam3yas();
+          }
+        }
       }
       splits = splits.where((s) => s.transactionId != id).toList();
       _splitsByTxId.remove(id);
@@ -3523,7 +3532,9 @@ class AppProvider extends ChangeNotifier {
   /// Payments recorded against one circle, ordered by period.
   List<Gam3yaPaymentRecord> gam3yaPaymentsFor(String gam3yaId) {
     final rows =
-        gam3yaPayments.where((p) => p.gam3yaId == gam3yaId).toList();
+        gam3yaPayments
+            .where((p) => p.gam3yaId == gam3yaId && p.monthIndex >= 0)
+            .toList();
     rows.sort((a, b) => a.monthIndex.compareTo(b.monthIndex));
     return rows;
   }
@@ -3531,7 +3542,7 @@ class AppProvider extends ChangeNotifier {
   /// Count of app-tracked paid contributions (excludes the manually
   /// entered pre-tracking baseline).
   int gam3yaTrackedPaid(String gam3yaId) => gam3yaPayments
-      .where((p) => p.gam3yaId == gam3yaId && !p.isSkipped)
+      .where((p) => p.gam3yaId == gam3yaId && p.monthIndex >= 0 && !p.isSkipped)
       .length;
 
   /// Category for a gam3ya contribution: by source, never the last used one.
@@ -3621,6 +3632,42 @@ class AppProvider extends ChangeNotifier {
   /// Records the payout the user receives on their turn: an income-side
   /// transaction in [accountId] that raises its balance, then marks the
   /// circle's payout received.
+  /// The logged payout of [gam3yaId], if it was recorded through the app.
+  Gam3yaPaymentRecord? gam3yaPayoutRecord(String gam3yaId) => gam3yaPayments
+      .where((p) => p.gam3yaId == gam3yaId && p.monthIndex < 0)
+      .firstOrNull;
+
+  /// Marks the payout unreceived: removes its transaction (balance restored)
+  /// or, for a payout flagged before logs existed, just clears the flag.
+  Future<void> undoGam3yaPayout(Gam3ya g) async {
+    final rec = gam3yaPayoutRecord(g.id);
+    if (rec?.transactionId != null &&
+        transactions.any((t) => t.id == rec!.transactionId)) {
+      await deleteTransaction(rec!.transactionId!);
+      return;
+    }
+    await _serializeMutation(() async {
+      if (rec != null) {
+        await DBHelper.deleteGam3yaPaymentsByTransaction(rec.transactionId ?? '');
+      }
+      await DBHelper.updateGam3ya(g.copyWith(payoutReceived: false));
+      gam3yas = await DBHelper.getGam3yas();
+      gam3yaPayments = await DBHelper.getGam3yaPayments();
+      notifyListeners();
+    });
+  }
+
+  Future<void> editGam3yaPayout(Gam3ya g,
+      {required String accountId,
+      required DateTime date,
+      required double amount,
+      String notes = ''}) async {
+    await undoGam3yaPayout(g);
+    final fresh = gam3yas.firstWhere((x) => x.id == g.id);
+    await receiveGam3yaPayout(fresh,
+        accountId: accountId, date: date, amount: amount, notes: notes);
+  }
+
   Future<void> receiveGam3yaPayout(Gam3ya g,
       {required String accountId,
       required DateTime date,
@@ -3643,6 +3690,19 @@ class AppProvider extends ChangeNotifier {
       await DBHelper.applyTransactionWithBalance(tx, delta);
       _patchAccountBalance(balanceAccountIdFor(tx.accountId), delta);
       _insertTransactionInMemory(tx);
+      // Link the payout transaction to its circle (monthIndex -1 = payout).
+      await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord(
+        id: newId(),
+        gam3yaId: g.id,
+        monthIndex: -1,
+        transactionId: tx.id,
+        date: date,
+        amount: tx.amount,
+        currency: currency,
+        accountId: accountId,
+        notes: notes,
+      ));
+      gam3yaPayments = await DBHelper.getGam3yaPayments();
       final updated = g.copyWith(payoutReceived: true);
       await DBHelper.updateGam3ya(updated);
       gam3yas = await DBHelper.getGam3yas();

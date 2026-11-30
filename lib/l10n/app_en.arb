@@ -2658,5 +2658,7 @@
   "gam3ya_endDate": "End date",
   "add_transaction_deposit": "Deposit (not income)",
   "add_transaction_withdraw": "Withdraw (not spending)",
-  "picker_balancePrefix": "Balance"
+  "picker_balancePrefix": "Balance",
+  "gam3ya_editPayoutTitle": "Edit payout log",
+  "gam3ya_markUnreceived": "Mark unreceived (undo)"
 }

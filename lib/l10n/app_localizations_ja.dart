@@ -4878,4 +4878,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get picker_balancePrefix => 'Balance';
+
+  @override
+  String get gam3ya_editPayoutTitle => 'Edit payout log';
+
+  @override
+  String get gam3ya_markUnreceived => 'Mark unreceived (undo)';
 }

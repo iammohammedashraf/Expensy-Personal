@@ -271,7 +271,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "de": [
@@ -546,7 +548,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "es": [
@@ -821,7 +825,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "fr": [
@@ -1096,7 +1102,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "hi": [
@@ -1371,7 +1379,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "it": [
@@ -1646,7 +1656,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "ja": [
@@ -1921,7 +1933,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "pt": [
@@ -2196,7 +2210,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "ru": [
@@ -2471,7 +2487,9 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ],
 
   "zh": [
@@ -2746,6 +2764,8 @@
     "gam3ya_endDate",
     "add_transaction_deposit",
     "add_transaction_withdraw",
-    "picker_balancePrefix"
+    "picker_balancePrefix",
+    "gam3ya_editPayoutTitle",
+    "gam3ya_markUnreceived"
   ]
 }

@@ -1641,5 +1641,7 @@
   "gam3ya_endDate": "تاريخ الانتهاء",
   "add_transaction_deposit": "إيداع (ليس دخلاً)",
   "add_transaction_withdraw": "سحب (ليس إنفاقاً)",
-  "picker_balancePrefix": "الرصيد"
+  "picker_balancePrefix": "الرصيد",
+  "gam3ya_editPayoutTitle": "تعديل سجل القبض",
+  "gam3ya_markUnreceived": "إلغاء القبض"
 }

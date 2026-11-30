@@ -96,6 +96,36 @@ void main() {
     expect(provider.categoryById('cw_food_fastfood')!.parentId, 'cw_food');
   });
 
+  test('deleting the payout transaction resets the circle to pending', () async {
+    await provider.addGam3ya(circle());
+    var g = provider.gam3yas.first;
+    await provider.receiveGam3yaPayout(g,
+        accountId: 'acc-1', date: DateTime(2026, 12, 1, 9), amount: 48000);
+    expect(bal(), 58000);
+    expect(provider.gam3yaPaymentsFor('g1'), isEmpty);
+    await provider.deleteTransaction(provider.transactions.single.id);
+    expect(bal(), 10000);
+    expect(provider.gam3yas.first.payoutReceived, isFalse);
+    expect(provider.gam3yaPayoutRecord('g1'), isNull);
+  });
+
+  test('undo and edit payout reverse and re-apply the balance', () async {
+    await provider.addGam3ya(circle());
+    var g = provider.gam3yas.first;
+    await provider.receiveGam3yaPayout(g,
+        accountId: 'acc-1', date: DateTime(2026, 12, 1, 9), amount: 48000);
+    g = provider.gam3yas.first;
+    await provider.editGam3yaPayout(g,
+        accountId: 'acc-1', date: DateTime(2026, 12, 2, 21, 5), amount: 40000);
+    expect(bal(), 50000);
+    expect(provider.transactions.length, 1);
+    expect(provider.transactions.single.date.hour, 21);
+    await provider.undoGam3yaPayout(provider.gam3yas.first);
+    expect(bal(), 10000);
+    expect(provider.transactions, isEmpty);
+    expect(provider.gam3yas.first.payoutReceived, isFalse);
+  });
+
   firstPaymentTests();
   test('Fawry+ groups under Fawry', () {
     final a = [

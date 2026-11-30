@@ -12,7 +12,7 @@ import '../theme/app_theme.dart';
 import 'payment_sheets.dart';
 import 'shared_widgets.dart';
 
-enum Gam3yaSheetMode { pay, payout, edit }
+enum Gam3yaSheetMode { pay, payout, editPayout, edit }
 
 Future<void> showGam3yaLogSheet(
   BuildContext context, {
@@ -49,7 +49,10 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
   late final TextEditingController _amountCtrl;
   late final TextEditingController _noteCtrl;
 
-  bool get _isPayout => widget.mode == Gam3yaSheetMode.payout;
+  bool get _isPayout =>
+      widget.mode == Gam3yaSheetMode.payout ||
+      widget.mode == Gam3yaSheetMode.editPayout;
+  bool get _isEditPayout => widget.mode == Gam3yaSheetMode.editPayout;
   bool get _isEdit => widget.mode == Gam3yaSheetMode.edit;
 
   @override
@@ -58,7 +61,13 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     final g = widget.circle;
     final r = widget.record;
     final now = DateTime.now();
-    if (r != null) {
+    if (r != null && _isEditPayout) {
+      _at = r.date;
+      _paid = true;
+      _accountId = r.accountId ?? g.accountId;
+      _amountCtrl = TextEditingController(text: r.amount.toStringAsFixed(2));
+      _noteCtrl = TextEditingController(text: r.notes);
+    } else if (r != null) {
       _at = r.date;
       _paid = !r.isSkipped;
       _accountId = r.accountId ?? g.accountId;
@@ -96,11 +105,19 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     final g = widget.circle;
     if (_isPayout) {
       if (_accountId == null || amount == null || amount <= 0) return;
-      await app.receiveGam3yaPayout(g,
-          accountId: _accountId!,
-          date: _at,
-          amount: amount,
-          notes: _noteCtrl.text.trim());
+      if (_isEditPayout) {
+        await app.editGam3yaPayout(g,
+            accountId: _accountId!,
+            date: _at,
+            amount: amount,
+            notes: _noteCtrl.text.trim());
+      } else {
+        await app.receiveGam3yaPayout(g,
+            accountId: _accountId!,
+            date: _at,
+            amount: amount,
+            notes: _noteCtrl.text.trim());
+      }
     } else if (_isEdit) {
       if (_paid && (_accountId == null || amount == null || amount <= 0)) return;
       await app.editGam3yaPeriod(widget.record!,
@@ -125,7 +142,9 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
-    final title = _isPayout
+    final title = _isEditPayout
+        ? l10n.gam3ya_editPayoutTitle
+        : _isPayout
         ? l10n.gam3ya_logPayoutTitle
         : (_isEdit ? l10n.gam3ya_editPeriodTitle : l10n.gam3ya_logPaymentTitle);
     final showMoney = _isPayout || _paid;
@@ -206,10 +225,30 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
               key: const Key('gam3yaSave'),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
               onPressed: _save,
-              child: Text(_isPayout
+              child: Text(_isEditPayout
+                  ? l10n.gam3ya_save
+                  : _isPayout
                   ? l10n.gam3ya_logPayoutTitle
                   : (_isEdit ? l10n.gam3ya_save : l10n.gam3ya_logPaymentTitle)),
             ),
+            if (_isEditPayout) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                key: const Key('gam3yaUndoPayout'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: kDangerColor,
+                  minimumSize: const Size.fromHeight(46),
+                  side: BorderSide(color: kDangerColor.withValues(alpha: 0.5)),
+                ),
+                icon: const Icon(Icons.undo_rounded, size: 18),
+                label: Text(l10n.gam3ya_markUnreceived),
+                onPressed: () async {
+                  final nav = Navigator.of(context);
+                  await app.undoGam3yaPayout(widget.circle);
+                  nav.pop();
+                },
+              ),
+            ],
             if (_isEdit) ...[
               const SizedBox(height: 10),
               OutlinedButton.icon(

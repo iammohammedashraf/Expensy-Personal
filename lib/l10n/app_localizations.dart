@@ -8697,6 +8697,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balance'**
   String get picker_balancePrefix;
+
+  /// No description provided for @gam3ya_editPayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit payout log'**
+  String get gam3ya_editPayoutTitle;
+
+  /// No description provided for @gam3ya_markUnreceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark unreceived (undo)'**
+  String get gam3ya_markUnreceived;
 }
 
 class _AppLocalizationsDelegate
