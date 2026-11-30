@@ -16,6 +16,7 @@ import 'package:flutter/foundation.dart';
 import '../providers/aggregations.dart';
 import '../services/exchange_rate_service.dart';
 import 'net_worth_screen.dart';
+import 'transactions_screen.dart';
 import 'wrapped_screen.dart';
 import '../utils/haptics.dart';
 
@@ -874,8 +875,19 @@ class _InsightsScreenState extends State<InsightsScreen> {
                               children: [
                                 InkWell(
                                   borderRadius: BorderRadius.circular(12),
+                                  onLongPress: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (_) => TransactionsScreen(
+                                              initialCategoryId: e.key))),
                                   onTap: !hasSubs
-                                      ? null
+                                      ? () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) =>
+                                                  TransactionsScreen(
+                                                      initialCategoryId:
+                                                          e.key)))
                                       : () => setState(() {
                                             if (isExpanded) {
                                               _expandedTopCats.remove(e.key);
@@ -1043,7 +1055,30 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                     padding: const EdgeInsets.only(
                                         left: 46, top: 8),
                                     child: Column(
-                                      children: sortedSubs.map((sub) {
+                                      children: [
+                                        Align(
+                                          alignment:
+                                              AlignmentDirectional.centerStart,
+                                          child: TextButton.icon(
+                                            style: TextButton.styleFrom(
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                padding: EdgeInsets.zero),
+                                            icon: const Icon(
+                                                Icons.list_alt_rounded,
+                                                size: 16),
+                                            label: const Text(
+                                                'View transactions'),
+                                            onPressed: () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        TransactionsScreen(
+                                                            initialCategoryId:
+                                                                e.key))),
+                                          ),
+                                        ),
+                                        ...sortedSubs.map((sub) {
                                         final subCat =
                                             app.categoryById(sub.key);
                                         final subPct = e.value > 0
@@ -1052,6 +1087,16 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                         return Padding(
                                           padding:
                                               const EdgeInsets.only(bottom: 6),
+                                          child: InkWell(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            onTap: () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        TransactionsScreen(
+                                                            initialCategoryId:
+                                                                sub.key))),
                                           child: Row(
                                             children: [
                                               CategoryDot(
@@ -1083,8 +1128,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                               ),
                                             ],
                                           ),
+                                          ),
                                         );
-                                      }).toList(),
+                                      }),
+                                      ],
                                     ),
                                   ),
                               ],

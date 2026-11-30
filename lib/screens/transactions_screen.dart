@@ -27,7 +27,11 @@ import '../utils/snackbar.dart';
 class TransactionsScreen extends StatefulWidget {
   /// Pre-selects the account filter, e.g. when opened from a card detail.
   final String? initialAccountId;
-  const TransactionsScreen({super.key, this.initialAccountId});
+
+  /// Opens with this category (and its sub-categories) as the filter.
+  final String? initialCategoryId;
+  const TransactionsScreen(
+      {super.key, this.initialAccountId, this.initialCategoryId});
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
@@ -43,7 +47,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   final Set<String> _selectedIds = {};
   double? _minAmount;
   double? _maxAmount;
-  String? _advCategoryFilter;
+  late String? _advCategoryFilter = widget.initialCategoryId;
 
   int get _activeFilterCount =>
       (_minAmount != null || _maxAmount != null ? 1 : 0) +

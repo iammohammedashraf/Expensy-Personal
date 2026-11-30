@@ -1,5 +1,6 @@
 // lib/screens/categories_screen.dart
 import 'package:flutter/material.dart';
+import 'transactions_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -120,6 +121,11 @@ class _CatTile extends StatelessWidget {
       child: Column(
         children: [
           ListTile(
+            onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) =>
+                        TransactionsScreen(initialCategoryId: cat.id))),
             leading: CategoryDot(category: cat, size: 36),
             title: Text(AppProvider.localizeCategoryName(cat, l10n),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -183,6 +189,15 @@ class _CatTile extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 4),
                             child: Row(
                               children: [
+                                Expanded(
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) => TransactionsScreen(
+                                                initialCategoryId: sub.id))),
+                                    child: Row(children: [
                                 CategoryDot(category: sub, size: 26),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -192,6 +207,9 @@ class _CatTile extends StatelessWidget {
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
                                     ),
+                                  ),
+                                ),
+                                    ]),
                                   ),
                                 ),
                                 IconButton(
