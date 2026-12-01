@@ -7,6 +7,9 @@ mkdir -p "$OUT" screenshots_out
 RESULT="$OUT/summary.txt"
 : > "$RESULT"
 note() { echo "$*" | tee -a "$RESULT"; echo "::notice title=emulator::$*"; [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "- $*" >> "$GITHUB_STEP_SUMMARY"; true; }
+annot() { # one multi-line annotation from a file (first 60 lines, 1500 chars)
+  local body; body=$(head -60 "$2" 2>/dev/null | cut -c1-200 | head -c 1500 | sed ':a;N;$!ba;s/\n/%0A/g')
+  echo "::warning title=$1::${body:-empty}"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png" || true; }
 NEW=$(ls apks/new/*.apk | head -1)
 OLD=$(ls apks/old/*.apk 2>/dev/null | head -1 || true)
@@ -23,7 +26,10 @@ if [ -n "${OLD:-}" ]; then
   adb install -r "$OLD" >> "$RESULT" 2>&1 && note "previous APK installed" || note "FAIL: previous APK did not install"
   adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   sleep 20; shot upgrade_1_old_build
+  if adb shell pidof "$PKG" >/dev/null 2>&1; then note "old build running after first launch: yes"; else note "old build running after first launch: NO"; fi
+  adb logcat -d | grep -E "FATAL EXCEPTION|flutter" | tail -15 > "$OUT/old_log_tail.txt"; annot old_log_tail "$OUT/old_log_tail.txt"
   adb root >/dev/null 2>&1; sleep 3
+  adb shell "ls -R /data/data/$PKG 2>&1 | head -30" > "$OUT/data_dir.txt"; annot data_dir "$OUT/data_dir.txt"
   DB=$(adb shell "find /data/data/$PKG -name '*.sqlite' 2>/dev/null | head -1" | tr -d '\r')
   note "database file found: ${DB:+yes}${DB:-no}"
   if [ -n "$DB" ]; then
@@ -43,7 +49,10 @@ if [ -n "${OLD:-}" ]; then
     adb shell "sqlite3 '$DB' 'PRAGMA user_version;'" | tr -d '\r' | sed 's/^/schema version after upgrade: /' | tee -a "$RESULT"
   fi
   if adb shell pidof "$PKG" >/dev/null 2>&1; then note "PASS: app is running after upgrade"; else note "FAIL: app is not running after upgrade"; fi
-  adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" | head -20 > "$OUT/upgrade_crashes.txt" || true
+  adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40 > "$OUT/upgrade_crashes.txt" || true
+  adb logcat -d | grep -E "flutter|Expensy|expensy|DEBUG|Process $PKG|died|ActivityManager.*$PKG" | tail -40 > "$OUT/upgrade_log_tail.txt" || true
+  annot upgrade_log_tail "$OUT/upgrade_log_tail.txt"
+  annot upgrade_crashes "$OUT/upgrade_crashes.txt"
   [ -s "$OUT/upgrade_crashes.txt" ] && note "FAIL: crash lines found (see upgrade_crashes.txt)" || note "PASS: no crash in log after upgrade"
   adb uninstall "$PKG" >/dev/null 2>&1 || true
 else
@@ -52,6 +61,7 @@ fi
 
 note "== App tests on the emulator"
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_flow_test.dart -d emulator-5554 --no-pub 2>&1 | tee "$OUT/flutter_drive.log" | tail -40
+tail -40 "$OUT/flutter_drive.log" > "$OUT/drive_tail.txt"; annot drive_tail "$OUT/drive_tail.txt"
 if grep -q "All tests passed" "$OUT/flutter_drive.log"; then note "PASS: emulator app tests"; else note "FAIL: emulator app tests (see flutter_drive.log)"; fi
 adb logcat -d > "$OUT/logcat.txt" || true
 cat "$RESULT"
