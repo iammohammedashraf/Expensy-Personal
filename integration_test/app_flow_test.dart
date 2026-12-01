@@ -19,8 +19,12 @@ void main() {
         listen: false);
   }
 
+  var converted = false;
   Future<void> shot(WidgetTester tester, String name) async {
-    await binding.convertFlutterSurfaceToImage();
+    if (!converted) {
+      await binding.convertFlutterSurfaceToImage();
+      converted = true;
+    }
     await tester.pumpAndSettle();
     await binding.takeScreenshot(name);
   }

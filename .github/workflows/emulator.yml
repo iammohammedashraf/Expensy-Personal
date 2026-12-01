@@ -48,23 +48,21 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Get the new and the previous APK
+      - name: Build x86_64 debug APKs (previous release code and this commit)
         run: |
+          # The release APK is arm64 only and cannot run on this x86_64 emulator,
+          # so both sides of the upgrade check are built here from source with the
+          # same (runner) debug key. The release signing key is checked in Build APK.
           mkdir -p apks/new apks/old out
-          RUN_NEW="${{ github.event.workflow_run.id }}"
-          if [ -z "$RUN_NEW" ]; then
-            RUN_NEW=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build APK" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          fi
-          RUN_OLD=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build APK" --status success --limit 6 --json databaseId --jq "[.[].databaseId | select(. < $RUN_NEW)][0]")
-          echo "new run: $RUN_NEW, previous run: $RUN_OLD"
-          gh run download "$RUN_NEW" --repo "$GITHUB_REPOSITORY" -n expensy-personal-apk -D apks/new
-          if [ -n "$RUN_OLD" ] && [ "$RUN_OLD" != "null" ]; then
-            gh run download "$RUN_OLD" --repo "$GITHUB_REPOSITORY" -n expensy-personal-apk -D apks/old || echo "no previous APK available"
-          fi
+          OLD_SHA=dace96a
+          git fetch --no-tags --depth=200 origin main || true
+          git worktree add ../old_src "$OLD_SHA" 2>/dev/null || { git fetch --unshallow || true; git worktree add ../old_src "$OLD_SHA"; }
+          (cd ../old_src && flutter pub get && flutter build apk --debug --target-platform android-x64 && cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/apks/old/old.apk")
+          flutter pub get
+          flutter build apk --debug --target-platform android-x64
+          cp build/app/outputs/flutter-apk/app-debug.apk apks/new/new.apk
+          echo "old=$OLD_SHA new=$(git rev-parse --short HEAD)" | tee out/builds.txt
           ls -la apks/new apks/old
-
-      - name: Dependencies
-        run: flutter pub get
 
       - name: Upgrade check and app tests on emulator
         uses: reactivecircus/android-emulator-runner@v2

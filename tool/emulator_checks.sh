@@ -30,7 +30,7 @@ if [ -n "${OLD:-}" ]; then
   adb logcat -d | grep -E "FATAL EXCEPTION|flutter" | tail -15 > "$OUT/old_log_tail.txt"; annot old_log_tail "$OUT/old_log_tail.txt"
   adb root >/dev/null 2>&1; sleep 3
   adb shell "ls -R /data/data/$PKG 2>&1 | head -30" > "$OUT/data_dir.txt"; annot data_dir "$OUT/data_dir.txt"
-  DB=$(adb shell "find /data/data/$PKG -name '*.sqlite' 2>/dev/null | head -1" | tr -d '\r')
+  DB=$(adb shell "find /data/data/$PKG \\( -name '*.sqlite' -o -name '*.db' \\) 2>/dev/null | head -1" | tr -d '\r')
   note "database file found: ${DB:+yes}${DB:-no}"
   if [ -n "$DB" ]; then
     adb shell "sqlite3 '$DB' \"INSERT INTO accounts (id,name,type,balance,color_value,currency,created_at) VALUES ('emu_a1','Emulator Test','bank',1234,4280391411,'EGP','2026-01-01T00:00:00.000');\"" >> "$RESULT" 2>&1 || note "note: could not seed with sqlite3"
