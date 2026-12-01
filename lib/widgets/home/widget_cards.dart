@@ -130,7 +130,8 @@ class HomeWidgetCards extends StatelessWidget {
                   icon: Icons.credit_card_outlined,
                   title: l10n.more_cards,
                   value: hideBalance ? '• • •' : fmt(availableCredit),
-                  subtitle: l10n.home_cardsCount(cards.length),
+                  subtitle:
+                      '${l10n.creditCard_availableCredit} · ${l10n.home_cardsCount(cards.length)}',
                   onTap: () {
                     AppHaptics.tap(context, HapticStrength.light);
                     app.accountsTabNotifier.value = 1;
