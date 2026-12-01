@@ -1,5 +1,236 @@
 # Changelog
 
+Release numbers use the scheme **1.A.B.C.D**: **A** is a new feature or a finished round, **B** an improvement to an existing feature, **C** a fix, **D** a tiny tweak (colour, wording, spacing, a small animation). Every release also has a short name. The app shows the full number in Settings > About and on the What's new screen. The Android build metadata can only hold three parts, so it carries the first three (for example `1.10.2`), and the build number after the `+` always goes up so each APK installs over the last one and keeps your data.
+
+Diagrams below render on GitHub. The system diagrams are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Release map
+
+```mermaid
+timeline
+    title Personal build releases (new numbering)
+    section Foundations
+        1.0.1 Groundwork : data layer for splits, fees and periods
+        1.1 Rebuild : Add Transaction, navigation, Home and Insights rebuilt
+        1.1.1 Balance Box : balance layout, Fawry+ under Fawry
+    section Everyday money
+        1.2 Cashew : category tree, card deck, bundled fonts, payout log
+        1.2.1 Bubbles : draggable Home bubbles, instalment fee, filter strip
+        1.3 New Look : shared account picker, BNPL face, tappable categories
+        1.4 Money in Motion : plain confirmations, transfer hint
+        1.5 Folders : debt folders
+        1.6 Commitments : reconcile cards, instalment commitments
+        1.7 Trash : restore and auto-delete
+    section Polish and control
+        1.8 Icons : icon browser, smart Auto icon, no-transaction repayments
+        1.8.1 Filters : pinned Apply, multi-account, Gam3ya chip
+        1.9 Interest : loan interest as expense, one add button
+        1.10 Dashboard : customisable Home
+        1.10.1 Parent Link : saved Fawry parent link
+        1.10.1.0.1 Dip : press feedback
+        1.10.2 Glide : transitions and list motion
+        1.10.2.0.1 Settle : sheets, detail screens, empty states
+```
+
+## Version index
+
+| Version | Name | Build | What changed |
+|---|---|---|---|
+| **1.10.2.0.1** | **Settle** | +45 | Softer bottom sheets, detail screens ease in, animated empty states |
+| 1.10.2 | Glide | +43 | Shared-axis screen transitions, list entrances, press feedback, counting totals |
+| 1.10.1.0.1 | Dip | +42 | Press feedback on Home tiles and the add button, gliding progress bars, Arabic dashboard labels |
+| 1.10.1 | Parent Link | +41 | Saved parent link for paylater accounts, Insights entrance |
+| 1.10 | Dashboard | +40 | Customisable Home, instalments filter, count-up net worth |
+| 1.9 | Interest | +39 | Loan interest counted as expense, loan-received row, skipped counts as paid, one add button |
+| 1.8.1 | Filters | +38 | Pinned Apply, multi-account filter, Gam3ya chip |
+| 1.8 | Icons | +37 | Icon browser, smarter Auto icon, repayments without a transaction |
+| 1.7 | Trash | +36 | Persistent trash with restore and auto-delete (schema 37), What's new screen |
+| 1.6 | Commitments | +35 | Reconcile card balance, instalment commitments, compact account picker |
+| 1.5 | Folders | +34 | Debt folders |
+| 1.4 | Money in Motion | +33 | Plain confirmations, transfer hint, debts hub |
+| 1.3 | New Look | +32 | Shared account picker, BNPL card face, tappable categories |
+| 1.2.1 | Bubbles | +31 | Draggable Home bubbles, instalment fee field, Transactions filter strip |
+| 1.2 | Cashew | +31 | Category tree, wallet card deck, bundled fonts, payout log and undo |
+| 1.1.1 | Balance Box | +31 | Balance box layout, Fawry+ tucked under Fawry |
+| 1.1 | Rebuild | +31 | New navigation, rebuilt Home, Add Transaction overhaul, period picker |
+| 1.0.1 | Groundwork | +30 | Data layer for splits, fees and periods |
+
+Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
+
+---
+
+## [1.10.2.0.1] Settle
+
+Finishing touches on motion.
+
+- Bottom sheets rise and close with a smoother curve everywhere.
+- Detail pages (accounts, loans, goals and others) ease in section by section.
+- Empty lists show a soft badge that pops in.
+- Version display moved to the 1.A.B.C.D scheme.
+
+## [1.10.2] Glide
+
+A motion pass across the app. Everything respects the system reduced-motion setting.
+
+- Screens slide and fade into each other (shared-axis transition, using the `animations` package, BSD-3-Clause, from the Flutter team).
+- Transactions, accounts, budgets, assets, Gam3ya, wishlist and instalments animate their first items in.
+- List cards dip slightly under the finger.
+- Home widget totals count up.
+
+```mermaid
+flowchart LR
+    Tap[Tap a card] --> Dip[Card dips slightly]
+    Dip --> Route[Route opens]
+    Route --> SA[Shared-axis slide + fade]
+    SA --> Stagger[First list items fade up in turn]
+    Stagger --> Count[Totals count up]
+    RM{{Reduced motion on?}} -. skips .-> Dip
+    RM -. skips .-> SA
+    RM -. skips .-> Stagger
+    RM -. skips .-> Count
+```
+
+## [1.10.1.0.1] Dip
+
+- Home tiles and the add button dip when pressed.
+- Instalment and loan progress bars fill in smoothly.
+- The new Home widgets and the edit screen read in Arabic.
+
+## [1.10.1] Parent Link
+
+- A paylater account (for example Fawry+) linked to an account in Edit stays grouped under it on Home, Accounts and pickers. With no saved link, the old same-name grouping still applies. No schema change: it uses the existing linked-account field.
+- Insights sections ease in as the page opens.
+
+```mermaid
+flowchart TD
+    A[Paylater account] --> B{Saved linked account?}
+    B -- yes --> C[Group under that account]
+    B -- no --> D{Same-name parent exists (Fawry+ and Fawry)?}
+    D -- yes --> E[Group under Parent]
+    D -- no --> F[Show as its own card]
+```
+
+## [1.10] Dashboard
+
+A Home you arrange yourself.
+
+- **Edit mode** from the Home header: drag to reorder, Small / Medium / Large per widget, remove, and an Add widget gallery. Reset restores the default layout.
+- **Widgets**: net worth, safe to spend, accounts, debts & loans, instalment plans, Gam3ya, recurring, spent this month (against the same days last month), upcoming payments (next 7 days), budgets, cards (available credit), savings goals, insights, net worth history, quick log.
+- The layout is saved in settings, so it is included in backups and restores.
+- **Instalments filter** in the Transactions filter sheet shows only instalment payments.
+- Net worth counts up when Home opens.
+- The old Cards tile is replaced by the new widgets. Cards stay in the gallery, labelled "Available".
+
+```mermaid
+flowchart LR
+    S[settings.homeLayout<br/>id:size tokens] --> P[parseHomeLayout]
+    P -->|drops unknown ids,<br/>duplicates, illegal sizes| L[Ordered widget list]
+    L --> R{Edit mode?}
+    R -- no --> V[Home: small = half row, medium and large = full row]
+    R -- yes --> E[Reorder, resize, remove, add from gallery]
+    E -->|updateSetting| S
+    S --> B[(Backup / restore)]
+```
+
+## [1.9] Interest
+
+- **Loan interest is a real expense in reports.** Only the interest part of each loan payment counts (principal stays out).
+- **Loan received row** in Transactions on the loan's start date (principal into the receiving account), shown under All only.
+- **Skipped payments count into paid progress** for instalments and loans (2 of 3 when two are skipped and none paid).
+- **One add button** on Borrowed / Lent with a choice between a person entry and a loan or instalment.
+- Cards ease in when a list opens.
+
+```mermaid
+flowchart TD
+    Pay[Loan payment recorded] --> Debit[Account debited directly]
+    Pay --> Split{Split payment}
+    Split -->|principal share| NoRep[Not in reports]
+    Split -->|interest share| Hook[loanInterestSource hook]
+    Hook --> Agg[Aggregations: periodTotals and categoryTotals]
+    Agg --> Rep[Expense under Loans in reports]
+```
+
+## [1.8.1] Filters
+
+- Apply stays pinned at the bottom of the filter sheet while you scroll.
+- Filter by several accounts at once.
+- One-tap Gam3ya chip shows only Gam3ya contributions.
+
+## [1.8] Icons
+
+- Icon browser: search 190+ icons in groups, tinted in the category colour. Existing categories keep their icons.
+- Smarter Auto icon: scores the name (English and Arabic keywords), then the parent category, then the type. Works offline.
+- Every repayment can pick an account, or update only the debt, loan or plan with no transaction.
+
+## [1.7] Trash
+
+- Deleted transactions, instalments, Gam3ya, debts, loans and accounts wait in Settings > Trash. Restore them or delete for good.
+- Auto-delete after 7, 14, 30, 60 or 90 days, or never.
+- A What's new screen after each update, reopenable from Settings > About.
+- Database: schema 37 adds a `trash_items` table. Older backups restore unchanged.
+
+## [1.6] Commitments
+
+- Reconcile card balance: one tap shows what would change, then fixes a stale balance without touching transactions.
+- Instalments on the card: what is still to be billed, the credit left after instalments, and any month's dues.
+- Compact account picker with no balances shown.
+- Deleting an instalment plan can also remove the payments it already posted.
+
+## [1.5] Folders
+
+- Debt folders group people (a Family folder with a few people). Saved in backups. Backup compatible.
+- Next statement and due dates when a card owes nothing.
+- Skip uses the payment's own due date, with no date or time to fill in.
+- Settings > About credits the maintainer, with the original project acknowledged.
+
+## [1.4] Money in Motion
+
+- Debts & Lending hub: All, Owed to me, I owe and Loans, kept out of real income and spending.
+- Variable bills: mark a recurring item as "amount varies" and enter the amount when you pay.
+- Amounts group as you type: 12,345.50.
+- Typing deposit or withdraw suggests a Transfer.
+
+## [1.3] New Look
+
+- Shared grouped account picker with nested child accounts.
+- Paylater cards (Valu, Fawry+) show owed, available limit and due day instead of bank-card fields.
+- Categories are tappable and open the transactions filtered to them, including from Insights.
+- Gam3ya payout can be marked received without a transaction.
+
+## [1.2.1] Bubbles
+
+- Home bubbles are shaded, fit their text and can be dragged with push and spring.
+- Instalment sheet: percent or a fixed fee (added once), proper category picker.
+- Transactions top strip reduced to All, Income, Expense and Transfers; debt and account filters moved inside Advanced Filters with a count badge.
+
+## [1.2] Cashew
+
+- A category tree (main and sub-categories, with colours) and a clean start with no category on new transactions. Sub-categories follow their parent's colour unless overridden.
+- Wallet card deck with fan-out and swipe.
+- Fonts bundled so the font setting applies app-wide, with licences included.
+- Gam3ya payout log with undo and edit.
+- Account detail: period strip, filters, search and linked items.
+- Money reads like 1,234.56 EGP.
+
+## [1.1.1] Balance Box
+
+- Balance amount box layout, Fawry+ shown under Fawry when expanded, currency chip and converter removed.
+
+## [1.1] Rebuild
+
+New navigation, rebuilt Home, deeper editing. The full notes are in the original 1.8.0 entry below.
+
+## [1.0.1] Groundwork
+
+Data layer for split transactions, transfer fees and the shared period. Original entry: 1.7.2 below.
+
+---
+
+## Earlier history (original numbering)
+
+The entries below were written before the renumbering. Original 1.7.2 is now **1.0.1 Groundwork** and original 1.8.0 is now **1.1 Rebuild**. Original upstream releases from 1.0.0 to 1.2.6 belong to the Expensy project by its original author and keep their numbers.
+
+
 ## [1.8.0] - 2026-11-30
 
 ### New navigation, rebuilt Home, and deeper editing everywhere

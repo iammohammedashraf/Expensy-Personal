@@ -77,7 +77,7 @@ jobs:
         with:
           tag_name: personal-build
           name: Expensy Personal build
-          body: Personal Android build (arm64 release APK).
+          body_path: RELEASE_NOTES.md
           files: build/app/outputs/flutter-apk/app-release.apk
           overwrite_files: true
           make_latest: true

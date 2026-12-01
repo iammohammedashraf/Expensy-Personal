@@ -4,15 +4,21 @@
 
 # Expensy
 
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.2.6-blue?style=flat)](https://github.com/mina-android/Expensy/releases) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.2.0.1_Settle-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
 
 <p align="center">
   A local-first personal finance tracker and budget manager for Android that keeps all financial records, accounts, and transaction history strictly on your physical device.
 </p>
 
+> **Personal fork.** This is a personal fork of [mina-android/Expensy](https://github.com/mina-android/Expensy) by its original author, kept under the same GPL-3.0 license with attribution intact. The fork adds Egypt-focused features (debts and lending, instalments, Gam3ya, paylater cards, a customisable Home) on top of the original app.
+
 </div>
 
 ---
+
+## What's new
+
+Latest: **1.10.2.0.1 Settle** (smoother sheets, detail screens and empty states). Releases use the numbering **1.A.B.C.D** and each has a name. See the full [CHANGELOG](CHANGELOG.md) for every release with diagrams, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the app fits together.
 
 ## Navigation
 
@@ -84,10 +90,15 @@
 
 ## Downloads
 
-Official release packages are published under the [GitHub Releases](https://github.com/mina-android/Expensy/releases) repository page.
+The personal build is published on the fork's [personal-build release](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build). Every push to `main` rebuilds it.
 
 | Platform | Architecture | Package Type | Download Link | Notes |
 | :--- | :--- | :--- | :--- | :--- |
+| **Android** | arm64-v8a | `.apk` | [Download (1.10.2.0.1 Settle)](https://github.com/iammohammedashraf/Expensy-Personal/releases/download/personal-build/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
+
+The original project's releases remain at [mina-android/Expensy](https://github.com/mina-android/Expensy/releases).
+
+--- | :--- | :--- | :--- | :--- |
 | **Android** | arm64-v8a | `.apk` | [Download (v1.2.6)](https://github.com/mina-android/Expensy/releases/latest) | Modern 64-bit devices (recommended) |
 | **Android** | armeabi-v7a | `.apk` | [Download (v1.2.6)](https://github.com/mina-android/Expensy/releases/latest) | Legacy 32-bit devices |
 | **Android** | x86_64 | `.apk` | [Download (v1.2.6)](https://github.com/mina-android/Expensy/releases/latest) | Android emulators and Intel-based tablets |
