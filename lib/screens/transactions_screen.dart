@@ -127,7 +127,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         }
         if (_minAmount != null && t.amount < _minAmount!) continue;
         if (_maxAmount != null && t.amount > _maxAmount!) continue;
-        if (_advCategoryFilter != null) {
+        if (_advCategoryFilter == '__instalment') {
+          // Instalment payments are written as "<plan name> (recurring)".
+          final names = {
+            for (final r in app.recurring)
+              if (r.recurringType == 'installment') '${r.name} (recurring)'
+          };
+          if (!names.contains(t.description)) continue;
+        } else if (_advCategoryFilter != null) {
           final family = app.categoryFamilyIds(_advCategoryFilter!);
           final matchesTx = family.contains(t.categoryId) ||
               (app.isTransactionSplit(t.id) &&
@@ -1742,6 +1749,15 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
             showCheckmark: false,
             onSelected: (v) =>
                 setState(() => _catId = v ? 'cw_fin_gam3ya' : null),
+          ),
+          ChoiceChip(
+            avatar: const CircleAvatar(
+                radius: 5, backgroundColor: Color(0xFF7E57C2)),
+            label: const Text('Instalments'),
+            selected: _catId == '__instalment',
+            showCheckmark: false,
+            onSelected: (v) =>
+                setState(() => _catId = v ? '__instalment' : null),
           ),
         ]),
         if (showPad && _activeNumericCtrl != null) ...[

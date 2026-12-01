@@ -3,6 +3,7 @@
 // the shared Home/Insights period, with the period label and a filter icon
 // that opens the Select Period sheet. Tapping the card opens Insights.
 import 'package:flutter/material.dart';
+import '../motion.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/aggregations.dart';
@@ -142,15 +143,26 @@ class NetWorthCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            hideBalance ? '• • • • • •' : fmt(app.liveNetWorth),
-            style: TextStyle(
-              color: cs.onSurface,
-              fontSize: 34,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.6,
-            ),
-          ),
+          hideBalance
+              ? Text(
+                  '• • • • • •',
+                  style: TextStyle(
+                    color: cs.onSurface,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.6,
+                  ),
+                )
+              : CountUpText(
+                  value: app.liveNetWorth,
+                  format: fmt,
+                  style: TextStyle(
+                    color: cs.onSurface,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.6,
+                  ),
+                ),
           const SizedBox(height: 2),
           Text(
             l10n.home_transactionsCount(totals.count),

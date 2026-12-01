@@ -25,6 +25,16 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.17', 'Your dashboard', Color(0xFF5C6BC0), [
+    ChangeItem(Icons.dashboard_customize_outlined, 'Customise Home',
+        'Reorder widgets, resize them, remove them or add any from the gallery.'),
+    ChangeItem(Icons.trending_up_rounded, 'New Home widgets',
+        'Spent this month vs last, upcoming payments and budgets at a glance.'),
+    ChangeItem(Icons.filter_alt_rounded, 'Instalments filter',
+        'One tap in the filter shows only instalment payments.'),
+    ChangeItem(Icons.animation_rounded, 'Count-up numbers',
+        'Net worth counts up when you open Home.'),
+  ]),
   ReleaseNotes('1.16', 'Loans and progress', Color(0xFF26A69A), [
     ChangeItem(Icons.percent_rounded, 'Loan interest in reports',
         'Only the interest part of each loan payment counts as an expense.'),
