@@ -6,7 +6,7 @@ OUT=out
 mkdir -p "$OUT" screenshots_out
 RESULT="$OUT/summary.txt"
 : > "$RESULT"
-note() { echo "$*" | tee -a "$RESULT"; }
+note() { echo "$*" | tee -a "$RESULT"; echo "::notice title=emulator::$*"; [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "- $*" >> "$GITHUB_STEP_SUMMARY"; true; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png" || true; }
 NEW=$(ls apks/new/*.apk | head -1)
 OLD=$(ls apks/old/*.apk 2>/dev/null | head -1 || true)
@@ -55,3 +55,4 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 if grep -q "All tests passed" "$OUT/flutter_drive.log"; then note "PASS: emulator app tests"; else note "FAIL: emulator app tests (see flutter_drive.log)"; fi
 adb logcat -d > "$OUT/logcat.txt" || true
 cat "$RESULT"
+if grep -q "^FAIL" "$RESULT"; then exit 1; fi
