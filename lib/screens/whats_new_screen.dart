@@ -25,6 +25,12 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.18', 'Linked accounts and polish', Color(0xFF00897B), [
+    ChangeItem(Icons.link_rounded, 'Saved Fawry parent link',
+        'Link Fawry+ (or any paylater) to an account in Edit and it stays under it.'),
+    ChangeItem(Icons.animation_rounded, 'Smoother Insights',
+        'Insights sections ease in as the page opens.'),
+  ]),
   ReleaseNotes('1.17', 'Your dashboard', Color(0xFF5C6BC0), [
     ChangeItem(Icons.dashboard_customize_outlined, 'Customise Home',
         'Reorder widgets, resize them, remove them or add any from the gallery.'),

@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/insights_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -438,7 +439,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         onRefresh: app.refreshRates,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 60),
-        children: [
+        children: _stagger([
           // ── Period bar (shared with Home) ──────────────────────────
           Material(
             color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
@@ -1654,7 +1655,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             const SizedBox(height: 12),
           ],
 
-        ],
+        ]),
       ),
     ));
   }
@@ -1895,3 +1896,9 @@ class _DotLabel extends StatelessWidget {
         ],
       );
 }
+
+/// Eases the first few Insights sections in one after another.
+List<Widget> _stagger(List<Widget> items) => [
+      for (var i = 0; i < items.length; i++)
+        i < 8 ? FadeSlideIn(index: i, child: items[i]) : items[i],
+    ];
