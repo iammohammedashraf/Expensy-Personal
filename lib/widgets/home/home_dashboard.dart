@@ -26,6 +26,7 @@ import 'account_circles.dart';
 import 'net_worth_card.dart';
 import 'safe_to_spend_card.dart';
 import '../motion.dart';
+import 'home_dashboard_text.dart';
 
 enum HomeSize { s, m, l }
 
@@ -94,19 +95,24 @@ class _DataTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final HomeSize size;
-  final _TileData data;
+  final _TileData data0;
   final VoidCallback onTap;
   const _DataTile(
       {required this.icon,
       required this.title,
       required this.size,
-      required this.data,
-      required this.onTap});
+      required _TileData data,
+      required this.onTap})
+      : data0 = data;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final muted = cs.onSurface.withValues(alpha: 0.5);
+    final title = dash(context, this.title);
+    final data = _TileData(data0.value, dash(context, data0.subtitle),
+        lines: [for (final l in data0.lines) dash(context, l)],
+        valueColor: data0.valueColor);
     final titleRow = Row(children: [
       Icon(icon, size: 15, color: cs.primary),
       const SizedBox(width: 6),
@@ -180,7 +186,8 @@ class _DataTile extends StatelessWidget {
             ],
           ]);
     }
-    return Material(
+    return PressScale(
+        child: Material(
       color: cs.surfaceContainerLow,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
@@ -197,7 +204,7 @@ class _DataTile extends StatelessWidget {
           child: body,
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -568,7 +575,7 @@ class _Editor extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Drag to reorder. Pick a size, or remove a widget.',
+            dash(context, 'Drag to reorder. Pick a size, or remove a widget.'),
             style: TextStyle(
                 fontSize: 12.5, color: cs.onSurface.withValues(alpha: 0.6)),
           ),
@@ -609,13 +616,13 @@ class _Editor extends StatelessWidget {
                 ? null
                 : () => _showGallery(context, hidden, layout),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Add widget'),
+            label: Text(dash(context, 'Add widget')),
           ),
           TextButton(
             onPressed: () => context
                 .read<AppProvider>()
                 .updateSetting('homeLayout', <String>[]),
-            child: const Text('Reset to default layout'),
+            child: Text(dash(context, 'Reset to default layout')),
           ),
         ],
       ),
@@ -631,18 +638,21 @@ class _Editor extends StatelessWidget {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Add a widget',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(dash(context, 'Add a widget'),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w800)),
             ),
             for (final s in hidden)
               ListTile(
                 leading: Icon(s.icon),
-                title: Text(s.title),
-                subtitle: Text(s.sizes.length == 1
-                    ? 'Full width'
-                    : 'Small, medium or large'),
+                title: Text(dash(context, s.title)),
+                subtitle: Text(dash(
+                    context,
+                    s.sizes.length == 1
+                        ? 'Full width'
+                        : 'Small, medium or large')),
                 trailing: const Icon(Icons.add_circle_outline_rounded),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -689,7 +699,7 @@ class _EditRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(spec.title,
+              Text(dash(context, spec.title),
                   style: const TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w700)),
               if (spec.sizes.length > 1) ...[
@@ -697,7 +707,7 @@ class _EditRow extends StatelessWidget {
                 Wrap(spacing: 6, children: [
                   for (final s in spec.sizes)
                     ChoiceChip(
-                      label: Text(s.label, style: const TextStyle(fontSize: 11)),
+                      label: Text(dash(context, s.label), style: const TextStyle(fontSize: 11)),
                       selected: entry.size == s,
                       visualDensity: VisualDensity.compact,
                       onSelected: (_) => onSize(s),
@@ -708,7 +718,7 @@ class _EditRow extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: 'Remove',
+          tooltip: dash(context, 'Remove'),
           icon: const Icon(Icons.visibility_off_outlined, size: 20),
           onPressed: onRemove,
         ),

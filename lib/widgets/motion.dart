@@ -46,3 +46,33 @@ class CountUpText extends StatelessWidget {
     );
   }
 }
+
+/// Scales its child slightly while pressed, then springs back.
+class PressScale extends StatefulWidget {
+  final Widget child;
+  final double scale;
+  const PressScale({super.key, required this.child, this.scale = 0.97});
+
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return widget.child;
+    return Listener(
+      onPointerDown: (_) => setState(() => _down = true),
+      onPointerUp: (_) => setState(() => _down = false),
+      onPointerCancel: (_) => setState(() => _down = false),
+      child: AnimatedScale(
+        scale: _down ? widget.scale : 1,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
+  }
+}

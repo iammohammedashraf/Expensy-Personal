@@ -223,11 +223,19 @@ class LinearProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRRect(
         borderRadius: BorderRadius.circular(4),
-        child: LinearProgressIndicator(
-          value: value.clamp(0, 1),
-          minHeight: 6,
-          color: color,
-          backgroundColor: color.withValues(alpha: 0.15),
+        // Fills in on first show and glides when the value changes.
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: value.clamp(0, 1).toDouble()),
+          duration: MediaQuery.of(context).disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 650),
+          curve: Curves.easeOutCubic,
+          builder: (_, v, __) => LinearProgressIndicator(
+            value: v,
+            minHeight: 6,
+            color: color,
+            backgroundColor: color.withValues(alpha: 0.15),
+          ),
         ),
       );
 }

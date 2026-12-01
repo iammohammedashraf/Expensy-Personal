@@ -1,5 +1,6 @@
 // lib/widgets/fintech_components.dart
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../utils/haptics.dart';
@@ -531,7 +532,7 @@ class FintechFab extends StatelessWidget {
     if (tooltip != null) {
       return Tooltip(message: tooltip!, child: btn);
     }
-    return btn;
+    return PressScale(scale: 0.92, child: btn);
   }
 }
 

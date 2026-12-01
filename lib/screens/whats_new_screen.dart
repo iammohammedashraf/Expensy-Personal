@@ -25,6 +25,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19', 'Motion and Arabic', Color(0xFFEF6C00), [
+    ChangeItem(Icons.touch_app_rounded, 'Press feedback',
+        'Home tiles and the add button dip slightly when pressed.'),
+    ChangeItem(Icons.linear_scale_rounded, 'Progress bars glide',
+        'Instalment and loan bars fill in smoothly.'),
+    ChangeItem(Icons.translate_rounded, 'Arabic dashboard',
+        'The new Home widgets and the edit screen read in Arabic.'),
+  ]),
   ReleaseNotes('1.18', 'Linked accounts and polish', Color(0xFF00897B), [
     ChangeItem(Icons.link_rounded, 'Saved Fawry parent link',
         'Link Fawry+ (or any paylater) to an account in Edit and it stays under it.'),
