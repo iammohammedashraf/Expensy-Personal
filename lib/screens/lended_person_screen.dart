@@ -1,5 +1,6 @@
 // lib/screens/lended_person_screen.dart
 import 'package:flutter/material.dart';
+import '../utils/record_time.dart';
 import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -260,7 +261,7 @@ class _EntryCard extends StatelessWidget {
                           : l10n.lended_person_borrowed,
                       style: const TextStyle(
                           fontWeight: FontWeight.w700, fontSize: 15)),
-                  Text(DateFormat('d MMM yyyy').format(l.date),
+                  Text(dateWithOptionalTime(l.date),
                       style: TextStyle(
                           fontSize: 11,
                           color: cs.onSurface.withValues(alpha: 0.5))),
@@ -310,7 +311,7 @@ class _EntryCard extends StatelessWidget {
                   Icon(Icons.history, size: 12,
                       color: cs.onSurface.withValues(alpha: 0.45)),
                   const SizedBox(width: 6),
-                  Text(DateFormat('d MMM yy').format(pay.date),
+                  Text(dateWithOptionalTime(pay.date, datePattern: 'd MMM yy'),
                       style: TextStyle(
                           fontSize: 11,
                           color: cs.onSurface.withValues(alpha: 0.55))),
@@ -658,13 +659,24 @@ class _EntrySheetState extends State<_EntrySheet> {
                 l10n.lended_person_dateColon(
                     DateFormat('d MMM yyyy').format(_date)),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
+            trailing: ActionChip(
+              key: const Key('lendedTime'),
+              avatar: const Icon(Icons.schedule_outlined, size: 16),
+              label: Text(recordedTimeLabel(_date) ?? 'Add time'),
+              onPressed: () async {
+                final t = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay.fromDateTime(_date));
+                if (t != null) setState(() => _date = withPickedTime(_date, t));
+              },
+            ),
             onTap: () async {
               final p = await showDatePicker(
                   context: context,
                   initialDate: _date,
                   firstDate: DateTime(2000),
                   lastDate: DateTime.now().add(const Duration(days: 366)));
-              if (p != null) setState(() => _date = p);
+              if (p != null) setState(() => _date = keepTimeOfDay(p, _date));
             },
           ),
 
@@ -916,11 +928,25 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                   firstDate: DateTime(2000),
                   lastDate: DateTime.now().add(const Duration(days: 3650)),
                 );
-                if (picked != null) setLocal(() => date = picked);
+                if (picked != null) setLocal(() => date = keepTimeOfDay(picked, date));
               },
               child: InputDecorator(
                 decoration: InputDecoration(labelText: l10n.lended_payment_date),
                 child: Text(DateFormat('d MMM yyyy').format(date)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            InkWell(
+              key: const Key('lendedPayTime'),
+              onTap: () async {
+                final t = await showTimePicker(
+                    context: dialogCtx,
+                    initialTime: TimeOfDay.fromDateTime(date));
+                if (t != null) setLocal(() => date = withPickedTime(date, t));
+              },
+              child: InputDecorator(
+                decoration: InputDecoration(labelText: l10n.payConfirm_time),
+                child: Text(DateFormat('h:mm a').format(date)),
               ),
             ),
             const SizedBox(height: 8),

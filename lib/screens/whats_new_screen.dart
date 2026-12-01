@@ -31,6 +31,10 @@ const List<ReleaseNotes> kReleaseNotes = [
         'A transfer now shows as a single row: source to destination, the amount, and a fee badge when a fee was charged.'),
     ChangeItem(Icons.calculate_rounded, 'Calculator stays readable',
         'Long sums in the amount box stay on one line and scroll, so the last digits are never cut off.'),
+    ChangeItem(Icons.schedule_rounded, 'Time on debts and loans',
+        'Lent and borrowed records, repayments and loans now keep a time next to the date.'),
+    ChangeItem(Icons.label_rounded, 'Coloured debt rows',
+        'Account, type and status on debt and loan rows are coloured chips like the rest.'),
   ]),
   ReleaseNotes('1.10.2.1', 'Ledger Check', Color(0xFF2E7D32), [
     ChangeItem(Icons.backup_rounded, 'Safer partial backups',

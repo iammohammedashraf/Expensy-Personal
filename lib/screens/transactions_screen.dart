@@ -23,6 +23,7 @@ import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../utils/transfer_pairs.dart';
+import '../utils/record_time.dart';
 import '../widgets/transfer_pair_tile.dart';
 
 // ── class TransactionsScreen ──────────────────────────────────────────────────────────
@@ -1229,27 +1230,34 @@ class _LendedTile extends StatelessWidget {
                       person?.name ?? l10n.transactions_unknown)),
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
-        subtitle: Text(
-          [
+        // Coloured chips like the other rows: person (when a note is the
+        // title), account, lent/borrowed, and settled / due / unsettled.
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Wrap(spacing: 6, runSpacing: 3, children: [
             if (l.notes.isNotEmpty)
-              (isLent
-                  ? l10n.transactions_lentTo(
-                      person?.name ?? l10n.transactions_unknown)
-                  : l10n.transactions_borrowedFrom(
-                      person?.name ?? l10n.transactions_unknown)),
-            if (acc != null) acc.name,
-            isLent ? l10n.transactions_lent : l10n.transactions_borrowed,
-            l.isSettled
-                ? l10n.transactions_settled
-                : (l.dueDate != null
-                    ? l10n.transactions_due(
-                        DateFormat('d MMM yyyy').format(l.dueDate!))
-                    : l10n.transactions_unsettled),
-          ].join('  ·  '),
-          style: TextStyle(
-            fontSize: 11,
-            color: cs.onSurface.withValues(alpha: 0.5),
-          ),
+              TintedPill(
+                  label: isLent
+                      ? l10n.transactions_lentTo(
+                          person?.name ?? l10n.transactions_unknown)
+                      : l10n.transactions_borrowedFrom(
+                          person?.name ?? l10n.transactions_unknown),
+                  color: personColor),
+            if (acc != null)
+              TintedPill(label: acc.name, color: Color(acc.colorValue)),
+            TintedPill(
+                label:
+                    isLent ? l10n.transactions_lent : l10n.transactions_borrowed,
+                color: amountColor),
+            TintedPill(
+                label: l.isSettled
+                    ? l10n.transactions_settled
+                    : (l.dueDate != null
+                        ? l10n.transactions_due(
+                            DateFormat('d MMM yyyy').format(l.dueDate!))
+                        : l10n.transactions_unsettled),
+                color: l.isSettled ? kSuccessColor : kWarningColor),
+          ]),
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1265,6 +1273,11 @@ class _LendedTile extends StatelessWidget {
                     : amountColor,
               ),
             ),
+            if (recordedTimeLabel(l.date) != null)
+              Text(recordedTimeLabel(l.date)!,
+                  style: TextStyle(
+                      fontSize: 10.5,
+                      color: cs.onSurface.withValues(alpha: 0.5))),
             if (l.isSettled)
               Text(
                 l10n.transactions_settled,
@@ -1398,15 +1411,29 @@ class _LoanPaymentTile extends StatelessWidget {
               ),
         title: Text(loan?.name ?? l10n.transactions_loanFallback,
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-        subtitle: Text(
-          [if (acc != null) acc.name, l10n.transactions_loanPayment]
-              .join('  ·  '),
-          style: TextStyle(
-              fontSize: 11, color: cs.onSurface.withValues(alpha: 0.5)),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Wrap(spacing: 6, runSpacing: 3, children: [
+            if (acc != null)
+              TintedPill(label: acc.name, color: Color(acc.colorValue)),
+            TintedPill(label: l10n.transactions_loanPayment, color: loanColor),
+          ]),
         ),
-        trailing: Text('-${formatAmount(p.amount, displayCurrency)}',
-            style: const TextStyle(
-                fontSize: 13.5, fontWeight: FontWeight.w800, color: loanColor)),
+        trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('-${formatAmount(p.amount, displayCurrency)}',
+                  style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: loanColor)),
+              if (recordedTimeLabel(p.date) != null)
+                Text(recordedTimeLabel(p.date)!,
+                    style: TextStyle(
+                        fontSize: 10.5,
+                        color: cs.onSurface.withValues(alpha: 0.5))),
+            ]),
         onTap: onTap,
         onLongPress: onLongPress,
       ),
@@ -1441,15 +1468,30 @@ class _LoanTakenTile extends StatelessWidget {
       ),
       title: Text(loan.name,
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-      subtitle: Text(
-        [if (acc != null) acc.name, 'Loan received'].join('  ·  '),
-        style: TextStyle(
-            fontSize: 11, color: cs.onSurface.withValues(alpha: 0.5)),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 3),
+        child: Wrap(spacing: 6, runSpacing: 3, children: [
+          if (acc != null)
+            TintedPill(label: acc.name, color: Color(acc.colorValue)),
+          const TintedPill(label: 'Loan received', color: loanColor),
+        ]),
       ),
-      trailing: Text(
-          '+${formatAmount(loan.principal, acc?.currency ?? loan.currency)}',
-          style: const TextStyle(
-              fontSize: 13.5, fontWeight: FontWeight.w800, color: loanColor)),
+      trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+                '+${formatAmount(loan.principal, acc?.currency ?? loan.currency)}',
+                style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: loanColor)),
+            if (recordedTimeLabel(loan.startDate) != null)
+              Text(recordedTimeLabel(loan.startDate)!,
+                  style: TextStyle(
+                      fontSize: 10.5,
+                      color: cs.onSurface.withValues(alpha: 0.5))),
+          ]),
       onTap: onTap,
     );
   }

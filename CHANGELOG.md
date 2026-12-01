@@ -36,7 +36,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
-| **1.10.3** | **Tidy Transfers** | +47 | A transfer shows as one row (source to destination, fee badge), and long calculator expressions stay on one line and scroll |
+| **1.10.3** | **Tidy Transfers** | +47 | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips |
 | 1.10.2.1 | Ledger Check | +46 | Audit fixes: complete partial backups, trash restores split payments, loan overpayment blocked, blocking code checks, signing guard |
 | 1.10.2.0.1 | Settle | +45 | Softer bottom sheets, detail screens ease in, animated empty states |
 | 1.10.2 | Glide | +43 | Shared-axis screen transitions, list entrances, press feedback, counting totals |
@@ -68,7 +68,10 @@ From the UI/UX report. Display changes only: nothing about how balances, transfe
 - **One row per transfer.** The two stored legs (money out, money in) and the optional fee row now show as a single row in Transactions: `Source -> Destination`, one icon, one time, the amount that left, the amount that arrived when it differs (for example another currency), and a fee badge when a fee was charged. Tapping it opens the same transfer dialog and deleting removes the whole transfer and puts both balances back. Long-press selects the whole transfer. A lone or odd leg (old imports) still shows as a normal row, so nothing is hidden. The day total still counts the fee as an expense and still leaves the transfer itself out.
 - **Calculator field no longer clips.** In Add/Edit Transaction the amount expression stays on one line, scrolls sideways so the newest digit or operator is always visible, and the font steps down slightly as it gets long. The `= 53.00` preview stays under it.
 
-Tests: `test/transfer_pair_row_test.dart` (9) and `test/expression_amount_field_test.dart` (3).
+- **Time on debts and loans.** Lent and borrowed records, their repayments, and a loan's start now carry a time as well as a date, set from the edit form (a time chip next to the date; picking a new date keeps the time). The time shows in the debt list and as a small line under the amount in Transactions. Nothing in storage changes (the saved text was already a full timestamp). Older records saved at exactly 00:00 count as "no time recorded": they show no time and the chip says Add time.
+- **Debt rows use coloured chips.** The Lent / Borrowed, loan payment and loan received rows show account, type and status (Unsettled, Due, Settled) as coloured chips like the other rows, instead of grey text.
+
+Tests: `test/transfer_pair_row_test.dart` (9), `test/expression_amount_field_test.dart` (3), `test/debt_loan_time_test.dart` (8), `test/debt_chips_test.dart` (2).
 
 ## [1.10.2.1] Ledger Check
 

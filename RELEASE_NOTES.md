@@ -5,6 +5,8 @@ Personal Android build (arm64 release APK). Installs over the previous build and
 **What's in this build** (display fixes from the UI/UX report, no change to how money is stored or calculated)
 - A transfer shows as one row: source to destination, amount out and in, fee badge
 - The amount box in Add/Edit Transaction keeps long sums on one line and scrolls to the newest digit
+- Debts and loans keep a time as well as a date
+- Debt and loan rows use coloured chips like the other rows
 
 **Recent releases**
 | Version | Name | Highlights |

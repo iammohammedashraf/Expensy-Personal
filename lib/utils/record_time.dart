@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+/// Debts and loans used to keep only a date. Records now carry a time too.
+/// Older records were saved at exactly 00:00 when only the date was picked, so
+/// a time of exactly midnight is treated as "no time recorded" and is not shown.
+bool hasRecordedTime(DateTime d) =>
+    d.hour != 0 || d.minute != 0 || d.second != 0 || d.millisecond != 0;
+
+/// "9:41 PM" for a record with a time, null for one without.
+String? recordedTimeLabel(DateTime d) =>
+    hasRecordedTime(d) ? DateFormat('h:mm a').format(d) : null;
+
+/// "1 Dec 2026 · 9:41 PM", or just the date when there is no time.
+String dateWithOptionalTime(DateTime d, {String datePattern = 'd MMM yyyy'}) {
+  final date = DateFormat(datePattern).format(d);
+  final t = recordedTimeLabel(d);
+  return t == null ? date : '$date · $t';
+}
+
+/// A newly picked date keeps the time that was already on the record.
+DateTime keepTimeOfDay(DateTime pickedDate, DateTime previous) => DateTime(
+    pickedDate.year,
+    pickedDate.month,
+    pickedDate.day,
+    previous.hour,
+    previous.minute,
+    previous.second);
+
+/// A newly picked time replaces the time and keeps the date.
+DateTime withPickedTime(DateTime previous, TimeOfDay t) => DateTime(
+    previous.year, previous.month, previous.day, t.hour, t.minute);

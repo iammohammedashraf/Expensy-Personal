@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/record_time.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -572,7 +573,7 @@ class _LoanSheetState extends State<LoanSheet> {
                         );
                         if (res != null) {
                           setState(() {
-                            _startDate = res;
+                            _startDate = keepTimeOfDay(res, _startDate);
                             if (_endDate.isBefore(_startDate)) {
                               _endDate = _startDate.add(const Duration(days: 30));
                             }
@@ -612,6 +613,28 @@ class _LoanSheetState extends State<LoanSheet> {
                     ),
                   ),
                 ],
+              ),
+              InkWell(
+                key: const Key('loanStartTime'),
+                onTap: () async {
+                  final t = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.fromDateTime(_startDate));
+                  if (t != null) {
+                    setState(() => _startDate = withPickedTime(_startDate, t));
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 4),
+                  child: Row(children: [
+                    Icon(Icons.schedule_outlined,
+                        size: 18, color: cs.onSurface.withValues(alpha: 0.6)),
+                    const SizedBox(width: 8),
+                    Text(
+                        '${l10n.payConfirm_time}: ${recordedTimeLabel(_startDate) ?? 'Add time'}',
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ]),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 4, left: 4),
