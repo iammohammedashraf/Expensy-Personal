@@ -99,6 +99,13 @@ class DBHelper {
       AppDatabase.instance.deleteWishlist(id);
 
   // ── Lended People ────────────────────────────────────────────────────
+  static Future<List<TrashEntry>> getTrash() => AppDatabase.instance.getTrash();
+  static Future<void> insertTrash(TrashEntry t) =>
+      AppDatabase.instance.insertTrash(t);
+  static Future<void> deleteTrash(String id) =>
+      AppDatabase.instance.deleteTrash(id);
+  static Future<void> clearTrash() => AppDatabase.instance.clearTrash();
+
   static Future<List<LendedPerson>> getLendedPeople() =>
       AppDatabase.instance.getLendedPeople();
 

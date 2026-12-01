@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'whats_new_screen.dart';
+import 'trash_screen.dart';
 
 // ── class SettingsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for SettingsScreen.
@@ -576,6 +577,19 @@ class SettingsScreen extends StatelessWidget {
                           );
                         },
                       ),
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      key: const Key('openTrash'),
+                      leading: Icon(Icons.delete_outline_rounded, color: cs.primary),
+                      title: const Text('Trash',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(app.trash.isEmpty
+                          ? 'Deleted items wait here'
+                          : '${app.trash.length} item(s)'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => const TrashScreen())),
                     ),
                     const Divider(height: 1, indent: 56),
                     ListTile(

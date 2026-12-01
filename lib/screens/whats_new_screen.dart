@@ -25,6 +25,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.13', 'Trash and What\'s new', Color(0xFFEF5350), [
+    ChangeItem(Icons.delete_outline_rounded, 'Trash',
+        'Deleted transactions, instalments, Gam3ya, debts, loans and accounts wait in Settings > Trash. Restore them or delete for good.'),
+    ChangeItem(Icons.schedule_rounded, 'Auto-delete schedule',
+        'Choose 7, 14, 30, 60 or 90 days, or turn auto-delete off.'),
+    ChangeItem(Icons.auto_awesome_rounded, "This screen",
+        'It shows after each update, and reopens from Settings > About.'),
+  ]),
   ReleaseNotes('1.12', 'Cards, cleaner pickers', Color(0xFF26A69A), [
     ChangeItem(Icons.rule_rounded, 'Reconcile card balance',
         'One tap on a card shows what changes, then fixes a stale balance. No transaction is touched.'),

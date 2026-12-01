@@ -795,6 +795,39 @@ class WishlistItem {
 /// A person with whom the user lends/borrows money. Acts like a lightweight
 /// "account" that owns a history of [LendedMoney] entries. Not a real
 /// [Account] — excluded from net-worth totals, transfer pickers, etc.
+/// One deleted item waiting in the Trash. [payload] is the JSON needed to put it back.
+class TrashEntry {
+  final String id;
+  final String kind; // transaction | transaction_group | recurring | lended_person | loan | gam3ya | account
+  final String label;
+  final String payload;
+  final DateTime deletedAt;
+  TrashEntry({
+    required this.id,
+    required this.kind,
+    required this.label,
+    required this.payload,
+    DateTime? deletedAt,
+  }) : deletedAt = deletedAt ?? DateTime.now();
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'kind': kind,
+        'label': label,
+        'payload': payload,
+        'deleted_at': deletedAt.toIso8601String(),
+      };
+
+  static TrashEntry fromMap(Map<String, dynamic> m) => TrashEntry(
+        id: (m['id'] as String?) ?? '',
+        kind: (m['kind'] as String?) ?? '',
+        label: (m['label'] as String?) ?? '',
+        payload: (m['payload'] as String?) ?? '{}',
+        deletedAt: DateTime.tryParse((m['deleted_at'] as String?) ?? '') ??
+            DateTime.now(),
+      );
+}
+
 class LendedPerson {
   final String id;
   String name;

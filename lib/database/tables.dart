@@ -155,6 +155,18 @@ class LendedPeople extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('TrashItemEntry')
+class TrashItems extends Table {
+  TextColumn get id => text().named('id')();
+  TextColumn get kind => text().named('kind')();
+  TextColumn get label => text().named('label')();
+  TextColumn get payload => text().named('payload')();
+  TextColumn get deletedAt => text().named('deleted_at')();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DataClassName('LendedMoneyEntry')
 class LendedMoneyTable extends Table {
   @override

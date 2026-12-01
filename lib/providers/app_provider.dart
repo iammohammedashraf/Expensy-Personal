@@ -363,6 +363,9 @@ class AppProvider extends ChangeNotifier {
     }
     ServiceLocalizations.setLanguageCode(settings.languageCode);
     try {
+      await loadTrashSettings();
+    } catch (_) {}
+    try {
       await AppDatabase.instance.ensureSystemCategories();
     } catch (_) {}
     final results = await Future.wait<dynamic>([
@@ -1246,8 +1249,14 @@ class AppProvider extends ChangeNotifier {
         splits.where((s) => txIds.contains(s.transactionId)).toList();
 
     await deleteAccount(id);
+    final tid = await _trashPush('account', a.name, {
+      'account': a.toMap(),
+      'txs': [for (final t in txs) t.toMap()],
+      'splits': [for (final x in attachedSplits) x.toMap()],
+    });
 
     return () async {
+      await _trashDrop(tid);
       await _serializeMutation(() async {
         await DBHelper.restoreAccountSnapshot(
           a,
@@ -4443,7 +4452,12 @@ class AppProvider extends ChangeNotifier {
     final l = loans.firstWhere((x) => x.id == id);
     final payments = loanPaymentsFor(id);
     await deleteLoan(id);
+    final tid = await _trashPush('loan', l.name, {
+      'loan': l.toMap(),
+      'payments': [for (final p in payments) p.toMap()],
+    });
     return () async {
+      await _trashDrop(tid);
       await _serializeMutation(() async {
         await DBHelper.insertLoan(l);
         if (l.transferAccountId != null) {
@@ -6068,7 +6082,20 @@ class AppProvider extends ChangeNotifier {
           m.id: List<TransactionSplit>.from(getSplits(m.id)),
       };
       await deleteTransaction(id);
+      final gtid = await _trashPush(
+          'transaction_group',
+          tx.description.isNotEmpty ? tx.description : 'Transfer',
+          {
+            'members': [
+              for (final mm in groupMembers)
+                {
+                  'tx': mm.toMap(),
+                  'splits': [for (final x in groupSplits[mm.id] ?? const <TransactionSplit>[]) x.toMap()],
+                }
+            ]
+          });
       return () async {
+        await _trashDrop(gtid);
         await _serializeMutation(() async {
           for (final member in groupMembers) {
             final delta = _txDelta(member);
@@ -6099,7 +6126,16 @@ class AppProvider extends ChangeNotifier {
         .where((p) => p.transactionId == id)
         .toList();
     await deleteTransaction(id);
+    final ttid = await _trashPush(
+        'transaction',
+        tx.description.isNotEmpty ? tx.description : formatAmount(tx.amount, tx.currency.isEmpty ? settings.currency : tx.currency),
+        {
+          'tx': tx.toMap(),
+          'splits': [for (final x in txSplits) x.toMap()],
+          'accSplits': [for (final x in txAccSplits) x.toMap()],
+        });
     return () async {
+      await _trashDrop(ttid);
       await addTransaction(
         tx,
         splits: txSplits.isNotEmpty ? txSplits : null,
@@ -6129,7 +6165,12 @@ class AppProvider extends ChangeNotifier {
     final personLended = lended.where((l) => l.personId == id).toList();
     
     await deleteLendedPerson(id);
+    final tid = await _trashPush('lended_person', person.name, {
+      'person': person.toMap(),
+      'lended': [for (final l in personLended) l.toMap()],
+    });
     return () async {
+      await _trashDrop(tid);
       await addLendedPerson(person);
       for (final l in personLended) {
         await addLended(l);
@@ -6137,11 +6178,216 @@ class AppProvider extends ChangeNotifier {
     };
   }
 
+
+  // ── Trash ────────────────────────────────────────────────────────────────
+  List<TrashEntry> trash = [];
+  bool trashAutoDelete = true;
+  int trashRetentionDays = 30;
+
+  Future<void> loadTrashSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    trashAutoDelete = prefs.getBool('trash_auto_delete') ?? true;
+    trashRetentionDays = prefs.getInt('trash_retention_days') ?? 30;
+    trash = await DBHelper.getTrash();
+    await purgeExpiredTrash();
+  }
+
+  Future<void> setTrashAutoDelete(bool on) async {
+    trashAutoDelete = on;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('trash_auto_delete', on);
+    await purgeExpiredTrash();
+    notifyListeners();
+  }
+
+  Future<void> setTrashRetentionDays(int days) async {
+    trashRetentionDays = days;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('trash_retention_days', days);
+    await purgeExpiredTrash();
+    notifyListeners();
+  }
+
+  /// Removes items older than the retention window when auto-delete is on.
+  Future<void> purgeExpiredTrash() async {
+    if (!trashAutoDelete) return;
+    final cutoff = DateTime.now().subtract(Duration(days: trashRetentionDays));
+    final old = trash.where((t) => t.deletedAt.isBefore(cutoff)).toList();
+    for (final t in old) {
+      await DBHelper.deleteTrash(t.id);
+    }
+    if (old.isNotEmpty) trash = await DBHelper.getTrash();
+  }
+
+  Future<String> _trashPush(
+      String kind, String label, Map<String, dynamic> payload) async {
+    final entry = TrashEntry(
+        id: newId(), kind: kind, label: label, payload: jsonEncode(payload));
+    await DBHelper.insertTrash(entry);
+    trash = await DBHelper.getTrash();
+    notifyListeners();
+    return entry.id;
+  }
+
+  Future<void> _trashDrop(String id) async {
+    await DBHelper.deleteTrash(id);
+    trash = await DBHelper.getTrash();
+    notifyListeners();
+  }
+
+  Future<void> deleteTrashForever(String id) => _trashDrop(id);
+
+  Future<void> emptyTrash() async {
+    await DBHelper.clearTrash();
+    trash = [];
+    notifyListeners();
+  }
+
+  /// Puts a trashed item back. Returns false (and keeps it in Trash) when
+  /// something it depends on, like its account, no longer exists.
+  Future<bool> restoreFromTrash(String id) async {
+    final e = trash.where((t) => t.id == id).firstOrNull;
+    if (e == null) return false;
+    final m = jsonDecode(e.payload) as Map<String, dynamic>;
+    List<Map<String, dynamic>> maps(String k) => [
+          for (final x in (m[k] as List? ?? const []))
+            Map<String, dynamic>.from(x as Map)
+        ];
+    try {
+      switch (e.kind) {
+        case 'transaction':
+          final tx = AppTransaction.fromMap(Map<String, dynamic>.from(m['tx'] as Map));
+          if (accountById(tx.accountId) == null) return false;
+          final sp = [for (final x in maps('splits')) TransactionSplit.fromMap(x)];
+          final asp = [for (final x in maps('accSplits')) AccountSplit.fromMap(x)];
+          await addTransaction(tx,
+              splits: sp.isNotEmpty ? sp : null,
+              accountSplits: asp.isNotEmpty ? asp : null);
+          break;
+        case 'transaction_group':
+          final members = maps('members');
+          for (final mm in members) {
+            final t = AppTransaction.fromMap(Map<String, dynamic>.from(mm['tx'] as Map));
+            if (accountById(t.accountId) == null) return false;
+          }
+          await _serializeMutation(() async {
+            for (final mm in members) {
+              final t = AppTransaction.fromMap(Map<String, dynamic>.from(mm['tx'] as Map));
+              final delta = _txDelta(t);
+              final balAccId = balanceAccountIdFor(t.accountId);
+              await DBHelper.applyTransactionWithBalance(t, delta);
+              _patchAccountBalance(balAccId, delta);
+              _insertTransactionInMemory(t);
+              final sp = [
+                for (final x in (mm['splits'] as List? ?? const []))
+                  TransactionSplit.fromMap(Map<String, dynamic>.from(x as Map))
+              ];
+              if (sp.isNotEmpty) await DBHelper.saveTransactionSplits(t.id, sp);
+            }
+            splits = await DBHelper.getAllSplits();
+            _rebuildSplitsCache();
+            notifyListeners();
+            updateHomeWidgets();
+            recordNetWorthSnapshot();
+          });
+          break;
+        case 'recurring':
+          final r = RecurringPayment.fromMap(Map<String, dynamic>.from(m['rec'] as Map));
+          if (accountById(r.accountId) == null) return false;
+          await addRecurring(r);
+          for (final h in maps('history')) {
+            await DBHelper.insertRecurringHistory(RecurringHistoryEntry.fromMap(h));
+          }
+          _historyCache.remove(r.id);
+          recurringHistoryCount = await DBHelper.getRecurringHistoryCount();
+          break;
+        case 'lended_person':
+          await addLendedPerson(
+              LendedPerson.fromMap(Map<String, dynamic>.from(m['person'] as Map)));
+          for (final l in maps('lended')) {
+            await addLended(LendedMoney.fromMap(l));
+          }
+          break;
+        case 'loan':
+          final l = Loan.fromMap(Map<String, dynamic>.from(m['loan'] as Map));
+          final pays = [for (final x in maps('payments')) LoanPayment.fromMap(x)];
+          await _serializeMutation(() async {
+            await DBHelper.insertLoan(l);
+            if (l.transferAccountId != null) {
+              await _updateAccountBalance(l.transferAccountId!, l.principal);
+            }
+            for (final p in pays) {
+              await DBHelper.insertLoanPayment(p);
+              if (p.accountId != null) {
+                await _updateAccountBalance(p.accountId!, -p.amount);
+              }
+            }
+            loans = await DBHelper.getLoans();
+            loanPayments = await DBHelper.getAllLoanPayments();
+            notifyListeners();
+            recordNetWorthSnapshot();
+            if (l.reminderEnabled) await _loanNotif.scheduleReminder(l);
+          });
+          break;
+        case 'gam3ya':
+          final g = Gam3ya.fromMap(Map<String, dynamic>.from(m['g'] as Map));
+          await addGam3ya(g);
+          for (final x in maps('payments')) {
+            await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord.fromMap(x));
+          }
+          gam3yaPayments = await DBHelper.getGam3yaPayments();
+          notifyListeners();
+          break;
+        case 'account':
+          final a = Account.fromMap(Map<String, dynamic>.from(m['account'] as Map));
+          final txs = [for (final x in maps('txs')) AppTransaction.fromMap(x)];
+          final sp = [for (final x in maps('splits')) TransactionSplit.fromMap(x)];
+          await _serializeMutation(() async {
+            await DBHelper.restoreAccountSnapshot(a, txs, sp);
+            accounts = [...accounts, a];
+            transactions = [...transactions, ...txs]
+              ..sort((x, y) => y.date.compareTo(x.date));
+            splits = [...splits, ...sp];
+            _rebuildSplitsCache();
+            notifyListeners();
+            updateHomeWidgets();
+            recordNetWorthSnapshot();
+          });
+          break;
+        default:
+          return false;
+      }
+    } catch (_) {
+      return false;
+    }
+    await _trashDrop(id);
+    return true;
+  }
+
+  /// Gam3ya delete that can be undone and lands in Trash.
+  Future<VoidCallback> deleteGam3yaWithUndo(String id) async {
+    final g = gam3yas.firstWhere((x) => x.id == id);
+    final pays = gam3yaPayments.where((p) => p.gam3yaId == id).toList();
+    await deleteGam3ya(id);
+    final tid = await _trashPush('gam3ya', g.name, {
+      'g': g.toMap(),
+      'payments': [for (final p in pays) p.toMap()],
+    });
+    return () async {
+      await restoreFromTrash(tid);
+    };
+  }
+
   Future<VoidCallback> deleteRecurringWithUndo(String id) async {
     final rec = recurring.firstWhere((r) => r.id == id);
     final history = await DBHelper.getRecurringHistory(id);
     await deleteRecurring(id);
+    final tid = await _trashPush('recurring', rec.name, {
+      'rec': rec.toMap(),
+      'history': [for (final h in history) h.toMap()],
+    });
     return () async {
+      await _trashDrop(tid);
       await addRecurring(rec);
       for (final h in history) {
         await DBHelper.insertRecurringHistory(h);

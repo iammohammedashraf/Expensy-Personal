@@ -4880,6 +4880,312 @@ class LendedPeopleCompanion extends UpdateCompanion<LendedPersonEntry> {
   }
 }
 
+class $TrashItemsTable extends TrashItems
+    with TableInfo<$TrashItemsTable, TrashItemEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TrashItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+      'kind', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+      'label', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _payloadMeta =
+      const VerificationMeta('payload');
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+      'payload', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _deletedAtMeta =
+      const VerificationMeta('deletedAt');
+  @override
+  late final GeneratedColumn<String> deletedAt = GeneratedColumn<String>(
+      'deleted_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, label, payload, deletedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'trash_items';
+  @override
+  VerificationContext validateIntegrity(Insertable<TrashItemEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+          _kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+          _labelMeta, label.isAcceptableOrUnknown(data['label']!, _labelMeta));
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(_payloadMeta,
+          payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(_deletedAtMeta,
+          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+    } else if (isInserting) {
+      context.missing(_deletedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TrashItemEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TrashItemEntry(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      kind: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      label: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}label'])!,
+      payload: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payload'])!,
+      deletedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}deleted_at'])!,
+    );
+  }
+
+  @override
+  $TrashItemsTable createAlias(String alias) {
+    return $TrashItemsTable(attachedDatabase, alias);
+  }
+}
+
+class TrashItemEntry extends DataClass implements Insertable<TrashItemEntry> {
+  final String id;
+  final String kind;
+  final String label;
+  final String payload;
+  final String deletedAt;
+  const TrashItemEntry(
+      {required this.id,
+      required this.kind,
+      required this.label,
+      required this.payload,
+      required this.deletedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['label'] = Variable<String>(label);
+    map['payload'] = Variable<String>(payload);
+    map['deleted_at'] = Variable<String>(deletedAt);
+    return map;
+  }
+
+  TrashItemsCompanion toCompanion(bool nullToAbsent) {
+    return TrashItemsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      label: Value(label),
+      payload: Value(payload),
+      deletedAt: Value(deletedAt),
+    );
+  }
+
+  factory TrashItemEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TrashItemEntry(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      label: serializer.fromJson<String>(json['label']),
+      payload: serializer.fromJson<String>(json['payload']),
+      deletedAt: serializer.fromJson<String>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'label': serializer.toJson<String>(label),
+      'payload': serializer.toJson<String>(payload),
+      'deletedAt': serializer.toJson<String>(deletedAt),
+    };
+  }
+
+  TrashItemEntry copyWith(
+          {String? id,
+          String? kind,
+          String? label,
+          String? payload,
+          String? deletedAt}) =>
+      TrashItemEntry(
+        id: id ?? this.id,
+        kind: kind ?? this.kind,
+        label: label ?? this.label,
+        payload: payload ?? this.payload,
+        deletedAt: deletedAt ?? this.deletedAt,
+      );
+  TrashItemEntry copyWithCompanion(TrashItemsCompanion data) {
+    return TrashItemEntry(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      label: data.label.present ? data.label.value : this.label,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrashItemEntry(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('label: $label, ')
+          ..write('payload: $payload, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, label, payload, deletedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TrashItemEntry &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.label == this.label &&
+          other.payload == this.payload &&
+          other.deletedAt == this.deletedAt);
+}
+
+class TrashItemsCompanion extends UpdateCompanion<TrashItemEntry> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String> label;
+  final Value<String> payload;
+  final Value<String> deletedAt;
+  final Value<int> rowid;
+  const TrashItemsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.label = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TrashItemsCompanion.insert({
+    required String id,
+    required String kind,
+    required String label,
+    required String payload,
+    required String deletedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        kind = Value(kind),
+        label = Value(label),
+        payload = Value(payload),
+        deletedAt = Value(deletedAt);
+  static Insertable<TrashItemEntry> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? label,
+    Expression<String>? payload,
+    Expression<String>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (label != null) 'label': label,
+      if (payload != null) 'payload': payload,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TrashItemsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? kind,
+      Value<String>? label,
+      Value<String>? payload,
+      Value<String>? deletedAt,
+      Value<int>? rowid}) {
+    return TrashItemsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      label: label ?? this.label,
+      payload: payload ?? this.payload,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<String>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TrashItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('label: $label, ')
+          ..write('payload: $payload, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LendedMoneyTableTable extends LendedMoneyTable
     with TableInfo<$LendedMoneyTableTable, LendedMoneyEntry> {
   @override
@@ -12729,6 +13035,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $NetWorthSnapshotsTable netWorthSnapshots =
       $NetWorthSnapshotsTable(this);
   late final $LendedPeopleTable lendedPeople = $LendedPeopleTable(this);
+  late final $TrashItemsTable trashItems = $TrashItemsTable(this);
   late final $LendedMoneyTableTable lendedMoneyTable =
       $LendedMoneyTableTable(this);
   late final $AssetsTable assets = $AssetsTable(this);
@@ -12763,6 +13070,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         assetItems,
         netWorthSnapshots,
         lendedPeople,
+        trashItems,
         lendedMoneyTable,
         assets,
         budgets,
@@ -15075,6 +15383,181 @@ typedef $$LendedPeopleTableProcessedTableManager = ProcessedTableManager<
       BaseReferences<_$AppDatabase, $LendedPeopleTable, LendedPersonEntry>
     ),
     LendedPersonEntry,
+    PrefetchHooks Function()>;
+typedef $$TrashItemsTableCreateCompanionBuilder = TrashItemsCompanion Function({
+  required String id,
+  required String kind,
+  required String label,
+  required String payload,
+  required String deletedAt,
+  Value<int> rowid,
+});
+typedef $$TrashItemsTableUpdateCompanionBuilder = TrashItemsCompanion Function({
+  Value<String> id,
+  Value<String> kind,
+  Value<String> label,
+  Value<String> payload,
+  Value<String> deletedAt,
+  Value<int> rowid,
+});
+
+class $$TrashItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $TrashItemsTable> {
+  $$TrashItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get label => $composableBuilder(
+      column: $table.label, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$TrashItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TrashItemsTable> {
+  $$TrashItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get label => $composableBuilder(
+      column: $table.label, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+      column: $table.payload, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deletedAt => $composableBuilder(
+      column: $table.deletedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$TrashItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TrashItemsTable> {
+  $$TrashItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+}
+
+class $$TrashItemsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $TrashItemsTable,
+    TrashItemEntry,
+    $$TrashItemsTableFilterComposer,
+    $$TrashItemsTableOrderingComposer,
+    $$TrashItemsTableAnnotationComposer,
+    $$TrashItemsTableCreateCompanionBuilder,
+    $$TrashItemsTableUpdateCompanionBuilder,
+    (
+      TrashItemEntry,
+      BaseReferences<_$AppDatabase, $TrashItemsTable, TrashItemEntry>
+    ),
+    TrashItemEntry,
+    PrefetchHooks Function()> {
+  $$TrashItemsTableTableManager(_$AppDatabase db, $TrashItemsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TrashItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TrashItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TrashItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> kind = const Value.absent(),
+            Value<String> label = const Value.absent(),
+            Value<String> payload = const Value.absent(),
+            Value<String> deletedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              TrashItemsCompanion(
+            id: id,
+            kind: kind,
+            label: label,
+            payload: payload,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String kind,
+            required String label,
+            required String payload,
+            required String deletedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              TrashItemsCompanion.insert(
+            id: id,
+            kind: kind,
+            label: label,
+            payload: payload,
+            deletedAt: deletedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$TrashItemsTable, TrashItemEntry>(table),
+                    BaseReferences<_$AppDatabase, $TrashItemsTable,
+                        TrashItemEntry>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$TrashItemsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $TrashItemsTable,
+    TrashItemEntry,
+    $$TrashItemsTableFilterComposer,
+    $$TrashItemsTableOrderingComposer,
+    $$TrashItemsTableAnnotationComposer,
+    $$TrashItemsTableCreateCompanionBuilder,
+    $$TrashItemsTableUpdateCompanionBuilder,
+    (
+      TrashItemEntry,
+      BaseReferences<_$AppDatabase, $TrashItemsTable, TrashItemEntry>
+    ),
+    TrashItemEntry,
     PrefetchHooks Function()>;
 typedef $$LendedMoneyTableTableCreateCompanionBuilder
     = LendedMoneyTableCompanion Function({
@@ -18952,6 +19435,8 @@ class $AppDatabaseManager {
       $$NetWorthSnapshotsTableTableManager(_db, _db.netWorthSnapshots);
   $$LendedPeopleTableTableManager get lendedPeople =>
       $$LendedPeopleTableTableManager(_db, _db.lendedPeople);
+  $$TrashItemsTableTableManager get trashItems =>
+      $$TrashItemsTableTableManager(_db, _db.trashItems);
   $$LendedMoneyTableTableTableManager get lendedMoneyTable =>
       $$LendedMoneyTableTableTableManager(_db, _db.lendedMoneyTable);
   $$AssetsTableTableManager get assets =>

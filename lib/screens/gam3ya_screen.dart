@@ -386,7 +386,7 @@ class Gam3yaScreen extends StatelessWidget {
         ],
       ),
     );
-    if (ok == true) await app.deleteGam3ya(g.id);
+    if (ok == true) await app.deleteGam3yaWithUndo(g.id);
   }
 
   Future<void> _openSheet(

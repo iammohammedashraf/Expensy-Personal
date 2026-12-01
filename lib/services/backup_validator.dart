@@ -47,6 +47,7 @@ class BackupValidator {
     'transaction_splits',
     'certificates',
     'net_worth_snapshots',
+    'trash_items',
   };
 
   /// Inspects a raw decoded backup map and returns a RestorePreview report.

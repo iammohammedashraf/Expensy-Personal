@@ -31,6 +31,7 @@ LazyDatabase _openConnection() {
   AssetItems,
   NetWorthSnapshots,
   LendedPeople,
+  TrashItems,
   LendedMoneyTable,
   Assets,
   Budgets,
@@ -58,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 36;
+  static const int currentSchemaVersion = 37;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -176,6 +177,9 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(transactionAccountSplits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_tas_transaction_id ON transaction_account_splits(transaction_id);');
+          }
+          if (from < 37) {
+            await m.createTable(trashItems);
           }
           if (from < 36) {
             final cols = await customSelect('PRAGMA table_info(lended_people)').get();
@@ -673,6 +677,22 @@ class AppDatabase extends _$AppDatabase {
   Future<void> deleteWishlist(String id) async =>
       deleteRow('wishlist', 'id', id);
 
+  // ── Trash ────────────────────────────────────────────────────────────────
+  Future<List<TrashEntry>> getTrash() async {
+    final rows = await customSelect(
+        'SELECT * FROM trash_items ORDER BY deleted_at DESC').get();
+    return rows.map((r) => TrashEntry.fromMap(r.data)).toList();
+  }
+
+  Future<void> insertTrash(TrashEntry t) async =>
+      insertMap('trash_items', t.toMap());
+
+  Future<void> deleteTrash(String id) async => customUpdate(
+      'DELETE FROM trash_items WHERE id = ?',
+      variables: [Variable<String>(id)]);
+
+  Future<void> clearTrash() async => customUpdate('DELETE FROM trash_items');
+
   // ── Lended People ────────────────────────────────────────────────────────
   Future<List<LendedPerson>> getLendedPeople() async {
     final rows = await customSelect(
@@ -1085,6 +1105,7 @@ class AppDatabase extends _$AppDatabase {
     'gam3yas',
     'gam3ya_payments',
     'lended_payments',
+    'trash_items',
   ];
 
   /// Executes idempotent data-integrity repairs.
