@@ -160,7 +160,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     } else if (transferable.length == 1) {
       _fromId = transferable[0].id;
     }
-    final cats = app.userCategories.where((c) => c.type == _type).toList();
     // Category starts empty: nothing preselected, nothing last-used.
 
     final e = widget.existing;
@@ -258,8 +257,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   }
 
   void _setType(String t) {
-    final app = context.read<AppProvider>();
-    final cats = app.userCategories.where((c) => c.type == t).toList();
     setState(() {
       _type = t;
       _submitted = false;
@@ -1805,13 +1802,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         selected: selected,
         onSelected: (v) {
           AppHaptics.tap(context, HapticStrength.light);
-          final app = context.read<AppProvider>();
           setState(() {
             if (v) {
               _categoryId = id;
             } else {
-              final cats =
-                  app.userCategories.where((c) => c.type == _type).toList();
               _categoryId = null;
             }
           });

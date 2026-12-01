@@ -390,7 +390,6 @@ class AccountCardPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final app = Provider.of<AppProvider?>(context);
     final usable = excludePaylater
         ? accounts.where((a) => !a.isPaylater).toList()
         : accounts;
@@ -486,99 +485,6 @@ class AccountCardPicker extends StatelessWidget {
   }
 }
 
-class _PickerRow extends StatelessWidget {
-  final IconData? icon;
-  final String? accountType;
-  final Color color;
-  final String title;
-  final String? subtitle;
-  final bool selected;
-  final bool disabled;
-  final double indent;
-  final VoidCallback? onTap;
-  const _PickerRow({
-    super.key,
-    this.icon,
-    this.accountType,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.disabled,
-    required this.indent,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final fg = disabled ? cs.onSurface.withValues(alpha: 0.3) : cs.onSurface;
-    return Padding(
-      padding: EdgeInsetsDirectional.only(start: indent, top: 3),
-      child: Material(
-        color: selected ? color.withValues(alpha: 0.14) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Container(
-            height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                  color: selected
-                      ? color.withValues(alpha: 0.7)
-                      : Colors.transparent,
-                  width: 1.2),
-            ),
-            child: Row(children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: disabled ? 0.05 : 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: icon != null
-                    ? Icon(icon, size: 16, color: color)
-                    : AccountTypeIcon(
-                        type: accountType ?? 'bank',
-                        size: 16,
-                        color: disabled ? fg : color),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: fg)),
-                    if (subtitle != null)
-                      Text(subtitle!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: fg.withValues(alpha: 0.6))),
-                  ],
-                ),
-              ),
-              if (selected)
-                Icon(Icons.check_circle_rounded, size: 20, color: color),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 // ── Category chip picker ──────────────────────────────────────────────────────
 class CategoryChipPicker extends StatelessWidget {

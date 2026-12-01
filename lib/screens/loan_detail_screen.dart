@@ -746,15 +746,21 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
 
                   if (_isEdit) {
                     final e = widget.existing!;
-                    await app.updateLoanPayment(LoanPayment(
-                      id: e.id,
-                      loanId: e.loanId,
-                      date: _date,
-                      amount: _skipped ? 0.0 : _amount,
-                      currency: widget.loan.currency,
-                      accountId: (_skipped || _noTx) ? null : _accountId,
-                      notes: _notes,
-                    ));
+                    try {
+                      await app.updateLoanPayment(LoanPayment(
+                        id: e.id,
+                        loanId: e.loanId,
+                        date: _date,
+                        amount: _skipped ? 0.0 : _amount,
+                        currency: widget.loan.currency,
+                        accountId: (_skipped || _noTx) ? null : _accountId,
+                        notes: _notes,
+                      ));
+                    } on LoanOverpaymentException catch (err) {
+                      messenger.showSnackBar(
+                          SnackBar(content: Text(err.message)));
+                      return;
+                    }
                     if (mounted) {
                       nav.pop();
                       messenger.showSnackBar(
@@ -773,14 +779,20 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                   } else {
                     final msg = l10n.loans_loggedPayment(
                         formatAmount(_amount, widget.loan.currency));
-                    await app.payLoanInstallment(
-                      widget.loan,
-                      amount: _amount,
-                      accountId: _accountId,
-                      noTransaction: _noTx,
-                      notes: _notes,
-                      date: _date,
-                    );
+                    try {
+                      await app.payLoanInstallment(
+                        widget.loan,
+                        amount: _amount,
+                        accountId: _accountId,
+                        noTransaction: _noTx,
+                        notes: _notes,
+                        date: _date,
+                      );
+                    } on LoanOverpaymentException catch (err) {
+                      messenger.showSnackBar(
+                          SnackBar(content: Text(err.message)));
+                      return;
+                    }
                     if (mounted) {
                       nav.pop();
                       messenger.showSnackBar(

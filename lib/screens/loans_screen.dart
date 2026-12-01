@@ -332,10 +332,17 @@ class _LoanCard extends StatelessWidget {
                                   summary:
                                       '${loan.name} · ${formatAmount(due, cur)}');
                               if (at == null || !context.mounted) return;
-                              await app.payLoanInstallment(loan,
-                                  date: at,
-                                  accountId: choice.accountId,
-                                  noTransaction: choice.noTx);
+                              try {
+                                await app.payLoanInstallment(loan,
+                                    date: at,
+                                    accountId: choice.accountId,
+                                    noTransaction: choice.noTx);
+                              } on LoanOverpaymentException catch (e) {
+                                if (context.mounted) {
+                                  showAppSnackbar(context, e.message);
+                                }
+                                return;
+                              }
                               if (context.mounted) {
                                 showAppSnackbar(context, l10n.loans_loggedPayment(formatAmount(due, cur)));
                               }

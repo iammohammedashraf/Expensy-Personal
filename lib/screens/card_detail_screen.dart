@@ -194,7 +194,7 @@ class CardDetailScreen extends StatelessWidget {
                         style: const TextStyle(fontSize: 13)),
                     trailing: Text(
                       DateFormat('d MMM yyyy')
-                          .format(statement!.statementDate!),
+                          .format(statement.statementDate!),
                       style: const TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w600),
                     ),

@@ -26,6 +26,16 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.2.1', 'Ledger Check', Color(0xFF2E7D32), [
+    ChangeItem(Icons.backup_rounded, 'Safer partial backups',
+        'Gam3ya circles, lent-money payments and split-account payments are now included when you back up or restore by group.'),
+    ChangeItem(Icons.restore_from_trash_rounded, 'Trash restores split payments',
+        'A grouped payment paid from several accounts comes back with its account split and balances.'),
+    ChangeItem(Icons.account_balance_rounded, 'Loan overpayment is blocked',
+        'A loan payment larger than what is left is refused with a clear message, including when editing.'),
+    ChangeItem(Icons.verified_user_rounded, 'Safer releases',
+        'Builds are now checked and signed with your key only, and code checks must pass before a release.'),
+  ]),
   ReleaseNotes('1.10.2.0.1', 'Settle', Color(0xFF3949AB), [
     ChangeItem(Icons.vertical_align_top_rounded, 'Softer sheets',
         'Bottom sheets rise and close with a smoother curve.'),

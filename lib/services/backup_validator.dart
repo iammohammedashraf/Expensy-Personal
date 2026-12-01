@@ -28,27 +28,8 @@ class RestorePreview {
 class BackupValidator {
   static const int currentSchemaVersion = AppDatabase.currentSchemaVersion;
 
-  static const Set<String> knownTables = {
-    'accounts',
-    'categories',
-    'transactions',
-    'recurring_payments',
-    'wishlist',
-    'lended_people',
-    'lended_money',
-    'assets',
-    'budgets',
-    'recurring_history',
-    'savings_goals',
-    'savings_contributions',
-    'loans',
-    'loan_payments',
-    'transaction_presets',
-    'transaction_splits',
-    'certificates',
-    'net_worth_snapshots',
-    'trash_items',
-  };
+  /// One canonical registry shared with export, selective export and restore.
+  static final Set<String> knownTables = AppDatabase.backupTables.toSet();
 
   /// Inspects a raw decoded backup map and returns a RestorePreview report.
   static RestorePreview validate(Map<String, dynamic> data) {
@@ -102,6 +83,32 @@ class BackupValidator {
         warnings.add('Found $orphanSplits transaction splits without a parent transaction.');
       }
     }
+
+    // Check orphan account splits, Gam3ya payments and lent-money payments
+    void checkChild(String child, String parent, String fk, String label) {
+      if (!data.containsKey(child) || !data.containsKey(parent)) return;
+      final parentIds = (data[parent] as List?)
+              ?.whereType<Map>()
+              .map((r) => r['id'])
+              .whereType<String>()
+              .toSet() ??
+          <String>{};
+      var n = 0;
+      for (final r in (data[child] as List? ?? const []).whereType<Map>()) {
+        final id = r[fk];
+        if (id is String && !parentIds.contains(id)) n++;
+      }
+      if (n > 0) {
+        orphanCount += n;
+        warnings.add('Found $n $label without a parent record.');
+      }
+    }
+
+    checkChild('transaction_account_splits', 'transactions', 'transaction_id',
+        'account splits');
+    checkChild('gam3ya_payments', 'gam3yas', 'gam3ya_id', 'Gam3ya payments');
+    checkChild('lended_payments', 'lended_money', 'lended_id',
+        'lent-money payments');
 
     // Check orphan recurring history
     if (data.containsKey('recurring_history') && data.containsKey('recurring_payments')) {

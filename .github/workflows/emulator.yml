@@ -1,0 +1,87 @@
+name: Emulator tests
+
+# Boots a free Android emulator on a GitHub runner, installs the APK that the
+# Build APK workflow just made, checks the upgrade over the previous build keeps
+# data, and runs the app-level tests. Screenshots and logs are uploaded as an
+# artifact. Uses throw-away data only.
+on:
+  workflow_run:
+    workflows: ["Build APK"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: emulator-tests
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PKG: com.ma.expensy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Get the new and the previous APK
+        run: |
+          mkdir -p apks/new apks/old out
+          RUN_NEW="${{ github.event.workflow_run.id }}"
+          if [ -z "$RUN_NEW" ]; then
+            RUN_NEW=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build APK" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          RUN_OLD=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build APK" --status success --limit 6 --json databaseId --jq "[.[].databaseId | select(. < $RUN_NEW)][0]")
+          echo "new run: $RUN_NEW, previous run: $RUN_OLD"
+          gh run download "$RUN_NEW" --repo "$GITHUB_REPOSITORY" -n expensy-personal-apk -D apks/new
+          if [ -n "$RUN_OLD" ] && [ "$RUN_OLD" != "null" ]; then
+            gh run download "$RUN_OLD" --repo "$GITHUB_REPOSITORY" -n expensy-personal-apk -D apks/old || echo "no previous APK available"
+          fi
+          ls -la apks/new apks/old
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Upgrade check and app tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash tool/emulator_checks.sh
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-results
+          path: |
+            out/
+            screenshots_out/
+          retention-days: 14

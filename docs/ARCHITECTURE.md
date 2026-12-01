@@ -81,3 +81,62 @@ sequenceDiagram
     P-->>UI: Notify listeners
     UI-->>U: Lists and totals refresh
 ```
+
+## Ledger rules
+
+- An account balance is stored and changed only by deltas. Every mutation goes through `AppProvider` (serialised) and writes the row and the balance in one database step.
+- A transaction moves exactly one balance: its own account, or, when it has account splits, each split's account (never both).
+- Transfers are two linked rows plus an optional fee row, deleted and restored together.
+- Loans, instalments, debts and Gam3ya payments either post a transaction (balance moves) or are "no transaction" (only the debt, loan or plan moves). Never both for the same payment.
+- Loan payments cannot exceed what is left on the loan.
+- Loan interest is a derived report-only expense. It does not move a balance.
+- Pending Gam3ya contributions are not assets. The payout is cash once received.
+- Backups use one table list (`AppDatabase.backupTables`). Selective groups, the validator and restore all read it.
+
+## Mutation entry points
+
+| Action | Entry point | Moves balance |
+|---|---|---|
+| Add, edit, delete a transaction | `addTransaction`, `updateTransaction`, `deleteTransaction` | yes |
+| Transfer with fee | `addTransfer` | yes |
+| Account split payment | `addTransaction(accountSplits:)` | yes, per split |
+| Loan payment | `payLoanInstallment`, `updateLoanPayment`, `deleteLoanPayment` | yes, unless no-transaction |
+| Skip a payment | `skipLoanInstallment` and similar | no |
+| Gam3ya payment | Gam3ya log sheet | yes, unless no-transaction |
+| Reconcile card | `accountReconcilePreview` then apply | corrects stored balance only |
+| Delete, restore | `deleteTransactionWithUndo`, `restoreFromTrash` | reverses and reapplies |
+| Backup, restore | `createBackup`, `restoreBackupData`, selective variants | replaces rows, safety snapshot first |
+
+## Loan payment
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant S as Pay sheet
+    participant P as AppProvider
+    participant DB as SQLite
+    U->>S: Amount, account or no transaction
+    S->>P: payLoanInstallment
+    P->>P: Amount above what is left?
+    alt too much
+        P-->>S: LoanOverpaymentException
+        S-->>U: Message, nothing saved
+    else fine
+        P->>DB: Insert payment
+        P->>DB: Debit account (unless no transaction)
+        P->>DB: Mark settled when nothing is left
+        P-->>S: Done
+    end
+```
+
+## Selective backup groups
+
+```mermaid
+flowchart LR
+    G1[transactions] --> T1[transactions, splits, account splits, presets]
+    G2[gam3ya] --> T2[gam3yas, gam3ya_payments]
+    G3[lent_money] --> T3[lended_people, lended_money, lended_payments]
+    G4[loans] --> T4[loans, loan_payments]
+    T1 & T2 & T3 & T4 --> R[(One registry: AppDatabase.backupTables)]
+    R --> V[Validator and restore]
+```

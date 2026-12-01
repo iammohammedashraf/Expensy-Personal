@@ -3,7 +3,6 @@
 // file-backed database, sets user_version=33, reopens so onUpgrade runs the
 // real v34 migration block, and verifies pre-existing rows survive with safe
 // defaults. Also covers the v34 additions in a backup export/restore cycle.
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' hide isNull;
@@ -111,14 +110,13 @@ void main() {
 
   group('v34 backup round trip', () {
     late AppDatabase db;
-    late AppProvider provider;
 
     setUp(() {
       SharedPreferences.setMockInitialValues({});
       driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
       db = AppDatabase(NativeDatabase.memory());
       AppDatabase.setInstanceForTesting(db);
-      provider = AppProvider();
+      AppProvider();
     });
 
     tearDown(() async {

@@ -38,6 +38,17 @@ import '../utils/service_localizations.dart';
 
 // Thrown when a cross-currency transaction or transfer is attempted before
 // live or cached exchange rates have loaded.
+/// Thrown when a loan payment is larger than what is still owed on the loan.
+class LoanOverpaymentException implements Exception {
+  final double remaining;
+  final String currency;
+  const LoanOverpaymentException(this.remaining, this.currency);
+  String get message =>
+      'That is more than what is left on this loan (${formatAmount(remaining, currency)}).';
+  @override
+  String toString() => 'LoanOverpaymentException: $message';
+}
+
 class RatesUnavailableException implements Exception {
   final String? _message;
   const RatesUnavailableException([String? message]) : _message = message;
@@ -860,7 +871,8 @@ class AppProvider extends ChangeNotifier {
                 g.currency));
   }
 
-  /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money + جمعية savings.
+  /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money.
+  /// Pending جمعية contributions are deliberately excluded (see [totalGam3yaValue]).
   double get totalWealthAssets =>
       totalLiquidAccountsValue +
       totalGoldValue +
@@ -1424,7 +1436,7 @@ class AppProvider extends ChangeNotifier {
     }
 
     // Nothing owed: show the NEXT cycle's dates instead of the closed one.
-    if (isFullyPaid && acc.statementDay != null && statementDate != null) {
+    if (isFullyPaid && acc.statementDay != null) {
       final cur = statementDate;
       final ny = cur.month == 12 ? cur.year + 1 : cur.year;
       final nm = cur.month == 12 ? 1 : cur.month + 1;
@@ -2079,13 +2091,23 @@ class AppProvider extends ChangeNotifier {
               .toList();
           final allMembers = [...pair, ...feeMembers];
           for (final member in allMembers) {
-            final delta = _txDelta(member, reverse: true);
-            final balAccId = balanceAccountIdFor(member.accountId);
-            await DBHelper.applyDeleteTransactionWithBalance(
-                member.id, balAccId, delta);
-            _patchAccountBalance(balAccId, delta);
+            final memberAcc = getAccountSplits(member.id);
+            if (memberAcc.isNotEmpty) {
+              // Balance movement lives in the account-split rows.
+              await _applyAccountSplits(member, memberAcc, reverse: true);
+              await DBHelper.applyDeleteTransactionWithBalance(
+                  member.id, balanceAccountIdFor(member.accountId), 0);
+            } else {
+              final delta = _txDelta(member, reverse: true);
+              final balAccId = balanceAccountIdFor(member.accountId);
+              await DBHelper.applyDeleteTransactionWithBalance(
+                  member.id, balAccId, delta);
+              _patchAccountBalance(balAccId, delta);
+            }
             _splitsByTxId.remove(member.id);
           }
+          accountSplits = await DBHelper.getAllAccountSplits();
+          _rebuildAccountSplitsCache();
           final pairIds = allMembers.map((m) => m.id).toSet();
           splits = splits.where((s) => !pairIds.contains(s.transactionId)).toList();
           transactions = transactions
@@ -4570,7 +4592,16 @@ class AppProvider extends ChangeNotifier {
           loanPayments.where((p) => p.loanId == l.id).length;
       final nextIndex =
           paidCount >= l.durationMonths ? l.durationMonths - 1 : paidCount;
-      final payAmount = amount ?? l.paymentForMonth(nextIndex);
+      final left = loanRemaining(l);
+      final payAmount = amount ?? (l.paymentForMonth(nextIndex) > left
+          ? left
+          : l.paymentForMonth(nextIndex));
+      if (payAmount > left + 0.005) {
+        throw LoanOverpaymentException(left, l.currency);
+      }
+      if (payAmount <= 0) {
+        throw LoanOverpaymentException(left, l.currency);
+      }
       final useAccount = noTransaction ? null : (accountId ?? l.accountId);
 
       final payment = LoanPayment(
@@ -4606,6 +4637,15 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateLoanPayment(LoanPayment updated) async {
     await _serializeMutation(() async {
       final old = loanPayments.firstWhere((x) => x.id == updated.id);
+      final editLoan = loans.where((l) => l.id == updated.loanId).firstOrNull;
+      if (editLoan != null) {
+        final otherPaid = loanTotalPaid(editLoan) - old.amount;
+        final room = editLoan.totalPayable - otherPaid;
+        if (updated.amount > room + 0.005) {
+          throw LoanOverpaymentException(
+              room < 0 ? 0.0 : room, editLoan.currency);
+        }
+      }
       if (old.accountId != null) {
         await _updateAccountBalance(old.accountId!, old.amount);
       }
@@ -5438,12 +5478,14 @@ class AppProvider extends ChangeNotifier {
     'transactions': [
       'transactions',
       'transaction_splits',
+      'transaction_account_splits',
       'transaction_presets'
     ],
     'categories': ['categories'],
     'recurring': ['recurring_payments', 'recurring_history'],
     'loans': ['loans', 'loan_payments'],
-    'lent_money': ['lended_people', 'lended_money'],
+    'lent_money': ['lended_people', 'lended_money', 'lended_payments'],
+    'gam3ya': ['gam3yas', 'gam3ya_payments'],
     'certificates': ['certificates'],
     'budgets': ['budgets'],
     'assets': ['assets'],
@@ -6191,6 +6233,10 @@ class AppProvider extends ChangeNotifier {
         for (final m in groupMembers)
           m.id: List<TransactionSplit>.from(getSplits(m.id)),
       };
+      final groupAccSplits = <String, List<AccountSplit>>{
+        for (final m in groupMembers)
+          m.id: List<AccountSplit>.from(getAccountSplits(m.id)),
+      };
       await deleteTransaction(id);
       final gtid = await _trashPush(
           'transaction_group',
@@ -6201,6 +6247,7 @@ class AppProvider extends ChangeNotifier {
                 {
                   'tx': mm.toMap(),
                   'splits': [for (final x in groupSplits[mm.id] ?? const <TransactionSplit>[]) x.toMap()],
+                  'accSplits': [for (final x in groupAccSplits[mm.id] ?? const <AccountSplit>[]) x.toMap()],
                 }
             ]
           });
@@ -6208,11 +6255,18 @@ class AppProvider extends ChangeNotifier {
         await _trashDrop(gtid);
         await _serializeMutation(() async {
           for (final member in groupMembers) {
-            final delta = _txDelta(member);
-            final balAccId = balanceAccountIdFor(member.accountId);
-            await DBHelper.applyTransactionWithBalance(member, delta);
-            _patchAccountBalance(balAccId, delta);
-            _insertTransactionInMemory(member);
+            final mAcc = groupAccSplits[member.id] ?? const <AccountSplit>[];
+            if (mAcc.isNotEmpty) {
+              await DBHelper.applyTransactionWithBalance(member, 0);
+              _insertTransactionInMemory(member);
+              await _applyAccountSplits(member, mAcc);
+            } else {
+              final delta = _txDelta(member);
+              final balAccId = balanceAccountIdFor(member.accountId);
+              await DBHelper.applyTransactionWithBalance(member, delta);
+              _patchAccountBalance(balAccId, delta);
+              _insertTransactionInMemory(member);
+            }
             final mSplits = groupSplits[member.id] ?? const [];
             if (mSplits.isNotEmpty) {
               await DBHelper.saveTransactionSplits(member.id, mSplits);
@@ -6220,6 +6274,8 @@ class AppProvider extends ChangeNotifier {
           }
           splits = await DBHelper.getAllSplits();
           _rebuildSplitsCache();
+          accountSplits = await DBHelper.getAllAccountSplits();
+          _rebuildAccountSplitsCache();
           notifyListeners();
           updateHomeWidgets();
           recordNetWorthSnapshot();
@@ -6383,11 +6439,21 @@ class AppProvider extends ChangeNotifier {
           await _serializeMutation(() async {
             for (final mm in members) {
               final t = AppTransaction.fromMap(Map<String, dynamic>.from(mm['tx'] as Map));
-              final delta = _txDelta(t);
-              final balAccId = balanceAccountIdFor(t.accountId);
-              await DBHelper.applyTransactionWithBalance(t, delta);
-              _patchAccountBalance(balAccId, delta);
-              _insertTransactionInMemory(t);
+              final asp = [
+                for (final x in (mm['accSplits'] as List? ?? const []))
+                  AccountSplit.fromMap(Map<String, dynamic>.from(x as Map))
+              ];
+              if (asp.isNotEmpty) {
+                await DBHelper.applyTransactionWithBalance(t, 0);
+                _insertTransactionInMemory(t);
+                await _applyAccountSplits(t, asp);
+              } else {
+                final delta = _txDelta(t);
+                final balAccId = balanceAccountIdFor(t.accountId);
+                await DBHelper.applyTransactionWithBalance(t, delta);
+                _patchAccountBalance(balAccId, delta);
+                _insertTransactionInMemory(t);
+              }
               final sp = [
                 for (final x in (mm['splits'] as List? ?? const []))
                   TransactionSplit.fromMap(Map<String, dynamic>.from(x as Map))
@@ -6396,6 +6462,8 @@ class AppProvider extends ChangeNotifier {
             }
             splits = await DBHelper.getAllSplits();
             _rebuildSplitsCache();
+            accountSplits = await DBHelper.getAllAccountSplits();
+            _rebuildAccountSplitsCache();
             notifyListeners();
             updateHomeWidgets();
             recordNetWorthSnapshot();

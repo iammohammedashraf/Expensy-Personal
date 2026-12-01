@@ -4,9 +4,7 @@
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
-import 'package:expensy/providers/aggregations.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:expensy/theme/app_theme.dart';

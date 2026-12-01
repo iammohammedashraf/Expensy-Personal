@@ -196,7 +196,6 @@ void main() {
     });
 
     test('auto-pay records elapsed periods once (idempotent)', () async {
-      final g = circle(autoPay: true).copyWith(monthsPaid: 0);
       // Start far enough back that 3 monthly periods are due.
       final gPast = Gam3ya(
         id: 'g_sync',

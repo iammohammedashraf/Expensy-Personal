@@ -1,7 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
-import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:flutter/material.dart';

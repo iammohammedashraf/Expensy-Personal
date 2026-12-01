@@ -18,7 +18,6 @@ import 'accounts_screen.dart';
 import 'assets_screen.dart';
 import 'certificates_screen.dart';
 import 'debts_loans_screen.dart';
-import 'gam3ya_screen.dart';
 
 // ── class NetWorthScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for NetWorthScreen.

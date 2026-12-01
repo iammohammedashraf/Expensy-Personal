@@ -35,8 +35,10 @@ jobs:
       - name: Dependencies
         run: flutter pub get
 
-      - name: Analyze (informational)
-        run: flutter analyze --no-pub lib test || true
+      # Blocking: any analyzer error or warning fails the build. Infos are not
+      # fatal (they are SDK deprecation notices, tracked separately).
+      - name: Analyze
+        run: flutter analyze --no-pub --no-fatal-infos lib test
 
       - name: Tests
         run: flutter test --no-pub
@@ -46,24 +48,33 @@ jobs:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/personal.jks"
-            KEY_ALIAS=expensy
-            echo "Using the persistent signing key."
-          else
-            STORE_PASSWORD=expensypersonal
-            KEY_ALIAS=expensypersonal
-            keytool -genkeypair -v \
-              -keystore "$RUNNER_TEMP/personal.jks" \
-              -storepass "$STORE_PASSWORD" -keypass "$STORE_PASSWORD" \
-              -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Expensy Personal, O=Personal Build"
-            echo "WARNING: no signing secret found, generated a throwaway key."
+          # A release must always be signed with the persistent key, otherwise
+          # Android refuses to update the installed app. Never fall back.
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "ERROR: persistent signing secrets are missing. Refusing to build a release with a throwaway key."
+            exit 1
           fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/personal.jks"
+          KEY_ALIAS=expensy
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=%s\n' "$STORE_PASSWORD" "$STORE_PASSWORD" "$KEY_ALIAS" "$RUNNER_TEMP/personal.jks" > android/key.properties
+          echo "Using the persistent signing key."
 
       - name: Build release APK (arm64)
         run: flutter build apk --release --target-platform android-arm64
+
+      - name: Verify signing certificate fingerprint
+        env:
+          # SHA-256 of the persistent signing certificate (public value).
+          EXPECTED_SHA256: b72cc76e08a9ba298bfa483af50b04c109a8fdcb5003b3da352421235cd55566
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee "$RUNNER_TEMP/certs.txt"
+          ACTUAL=$(grep -m1 'certificate SHA-256 digest' "$RUNNER_TEMP/certs.txt" | awk '{print $NF}')
+          echo "Signing certificate SHA-256 fingerprint: $ACTUAL"
+          if [ "$ACTUAL" != "$EXPECTED_SHA256" ]; then
+            echo "ERROR: APK is not signed with the expected persistent certificate. Not publishing."
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

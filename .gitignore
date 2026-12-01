@@ -21,3 +21,6 @@ android/key.properties
 .vscode/
 *.iml
 .DS_Store
+
+# Emulator test output (never commit)
+screenshots_out/

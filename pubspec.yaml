@@ -1,7 +1,7 @@
 name: expensy
 description: A local-first personal finance and expense manager with Material You design.
 publish_to: 'none'
-version: 1.10.2+45
+version: 1.10.2+46
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -42,6 +42,8 @@ dependencies:
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.0

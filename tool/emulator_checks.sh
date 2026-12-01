@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Runs inside the emulator job. Never prints user data: the data is throw-away.
+set -u
+PKG=${PKG:-com.ma.expensy}
+OUT=out
+mkdir -p "$OUT" screenshots_out
+RESULT="$OUT/summary.txt"
+: > "$RESULT"
+note() { echo "$*" | tee -a "$RESULT"; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png" || true; }
+NEW=$(ls apks/new/*.apk | head -1)
+OLD=$(ls apks/old/*.apk 2>/dev/null | head -1 || true)
+cert() { # SHA-256 of the signing certificate as Android sees it
+  adb shell dumpsys package "$PKG" | grep -iE "signatures|signing" | head -3
+}
+
+adb wait-for-device
+adb shell input keyevent 82 || true
+adb logcat -c
+
+if [ -n "${OLD:-}" ]; then
+  note "== Upgrade check: install previous build"
+  adb install -r "$OLD" >> "$RESULT" 2>&1 && note "previous APK installed" || note "FAIL: previous APK did not install"
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 20; shot upgrade_1_old_build
+  adb root >/dev/null 2>&1; sleep 3
+  DB=$(adb shell "find /data/data/$PKG -name '*.sqlite' 2>/dev/null | head -1" | tr -d '\r')
+  note "database file found: ${DB:+yes}${DB:-no}"
+  if [ -n "$DB" ]; then
+    adb shell "sqlite3 '$DB' \"INSERT INTO accounts (id,name,type,balance,color_value,currency,created_at) VALUES ('emu_a1','Emulator Test','bank',1234,4280391411,'EGP','2026-01-01T00:00:00.000');\"" >> "$RESULT" 2>&1 || note "note: could not seed with sqlite3"
+    BEFORE=$(adb shell "sqlite3 '$DB' \"SELECT name||':'||balance FROM accounts WHERE id='emu_a1';\"" | tr -d '\r')
+    note "seeded row before upgrade: ${BEFORE:-none}"
+  fi
+  adb shell am force-stop "$PKG"
+  note "== Install the new build over the old one"
+  if adb install -r "$NEW" >> "$RESULT" 2>&1; then note "PASS: upgrade install succeeded (same signing key)"; else note "FAIL: upgrade install was refused"; fi
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  sleep 20; shot upgrade_2_new_build
+  if [ -n "${DB:-}" ]; then
+    AFTER=$(adb shell "sqlite3 '$DB' \"SELECT name||':'||balance FROM accounts WHERE id='emu_a1';\"" | tr -d '\r')
+    note "seeded row after upgrade: ${AFTER:-none}"
+    [ "$BEFORE" = "$AFTER" ] && [ -n "$AFTER" ] && note "PASS: data survived the upgrade" || note "CHECK: seeded row not confirmed after upgrade"
+    adb shell "sqlite3 '$DB' 'PRAGMA user_version;'" | tr -d '\r' | sed 's/^/schema version after upgrade: /' | tee -a "$RESULT"
+  fi
+  if adb shell pidof "$PKG" >/dev/null 2>&1; then note "PASS: app is running after upgrade"; else note "FAIL: app is not running after upgrade"; fi
+  adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" | head -20 > "$OUT/upgrade_crashes.txt" || true
+  [ -s "$OUT/upgrade_crashes.txt" ] && note "FAIL: crash lines found (see upgrade_crashes.txt)" || note "PASS: no crash in log after upgrade"
+  adb uninstall "$PKG" >/dev/null 2>&1 || true
+else
+  note "No previous APK found, upgrade check skipped (first build or artifact expired)."
+fi
+
+note "== App tests on the emulator"
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_flow_test.dart -d emulator-5554 --no-pub 2>&1 | tee "$OUT/flutter_drive.log" | tail -40
+if grep -q "All tests passed" "$OUT/flutter_drive.log"; then note "PASS: emulator app tests"; else note "FAIL: emulator app tests (see flutter_drive.log)"; fi
+adb logcat -d > "$OUT/logcat.txt" || true
+cat "$RESULT"

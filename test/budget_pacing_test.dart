@@ -8,7 +8,6 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/screens/home_screen.dart';
-import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 
 void main() {

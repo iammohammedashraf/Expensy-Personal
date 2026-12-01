@@ -36,7 +36,8 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
-| **1.10.2.0.1** | **Settle** | +45 | Softer bottom sheets, detail screens ease in, animated empty states |
+| **1.10.2.1** | **Ledger Check** | +46 | Audit fixes: complete partial backups, trash restores split payments, loan overpayment blocked, blocking code checks, signing guard |
+| 1.10.2.0.1 | Settle | +45 | Softer bottom sheets, detail screens ease in, animated empty states |
 | 1.10.2 | Glide | +43 | Shared-axis screen transitions, list entrances, press feedback, counting totals |
 | 1.10.1.0.1 | Dip | +42 | Press feedback on Home tiles and the add button, gliding progress bars, Arabic dashboard labels |
 | 1.10.1 | Parent Link | +41 | Saved parent link for paylater accounts, Insights entrance |
@@ -58,6 +59,25 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.2.1] Ledger Check
+
+A fix round after an independent code audit. No new features and no visual changes. Each finding was checked against the source first; the audit's verdicts and what was done are below.
+
+| Finding | Verdict | What changed |
+|---|---|---|
+| H1 Partial backups missed tables | Confirmed | Account splits now travel with Transactions, lent-money payments with Lent contacts, and a new Gam3ya group holds circles and their payments |
+| H2 Validator table list out of date | Confirmed | One table registry (`AppDatabase.backupTables`) now drives export, restore and validation. Orphan checks added for account splits, Gam3ya payments and lent-money payments |
+| H3 Throwaway signing key fallback | Confirmed | The build now fails if the persistent key is missing, and checks the APK certificate fingerprint before publishing |
+| M1 Trash restore lost account splits | Confirmed in code, not reachable from today's screens (account splits are only created on ordinary transactions, grouped transactions are transfers). Fixed anyway | Group delete, undo and Trash restore now keep account splits and balances |
+| M2 Gam3ya and net worth | Disputed | Pending contributions are left out of assets on purpose (the payout is counted as cash once received). That was a deliberate decision after 1.7.0. The old changelog line is superseded and the code comment is corrected. A test pins the rule |
+| M3 Loan schedule position | Partly confirmed | Interest follows payment dates, so out-of-order entry is fine (tested). Partial instalment payments still advance the schedule by one row. A proper fix needs a schedule-period column, which is a schema change, so it is left for a decision |
+| M4 Loan overpayment | Confirmed | A payment above what is left, new or edited, is refused with a message. The default payment is capped to what is left |
+| M5 Analyzer not blocking | Confirmed | `flutter analyze` is now a blocking CI step (errors and warnings). The 29 existing warnings were fixed |
+| M6 Architecture too thin | Confirmed | Ledger rules and mutation entry points added to the architecture page |
+| M7 AppProvider too large | Acknowledged | Not changed here. A refactor of this size is out of scope for a no-feature fix round and risky without device testing |
+
+Regression tests: `test/integrity_round_test.dart` (15 tests). Full suite: 341 tests passing.
 
 ## [1.10.2.0.1] Settle
 

@@ -37,8 +37,6 @@ class AccountCircles extends StatefulWidget {
 
 class _AccountCirclesState extends State<AccountCircles>
     with TickerProviderStateMixin {
-  static const double _minR = 26;
-  static const double _maxR = 62;
 
 
   static const double _gap = 7;
