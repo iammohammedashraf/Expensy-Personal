@@ -1,5 +1,6 @@
 // lib/screens/add_transaction_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/expression_amount_field.dart';
 import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -1716,18 +1717,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-        SizedBox(
-          height: 76,
-          child: TextField(
-          expands: true,
-          maxLines: null,
-          minLines: null,
-          textAlignVertical: TextAlignVertical.center,
+        ExpressionAmountField(
           controller: _amtCtrl,
           focusNode: _amtFocusNode,
-          keyboardType: TextInputType.none,
-          readOnly: true,
-          showCursor: true,
           onTap: () {
             FocusScope.of(context).unfocus();
             AppHaptics.tap(context, HapticStrength.light);
@@ -1769,10 +1761,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 ? '= ${formatAmount(evalAmount, displayCurrency)}'
                 : null,
           ),
-          textAlign: TextAlign.end,
-          style: const TextStyle(
-              fontSize: 28, fontWeight: FontWeight.w800),
-        ),
         ),
               ],
             ),
