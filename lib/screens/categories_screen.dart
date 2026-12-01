@@ -1,5 +1,7 @@
 // lib/screens/categories_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/category_icon_picker.dart';
+import '../utils/category_icon_catalog.dart';
 import 'transactions_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/snackbar.dart';
@@ -355,6 +357,16 @@ class _CategorySheetState extends State<_CategorySheet> {
     return Icons.label_outline_rounded; // safe fallback constant
   }
 
+  IconData get _shownIcon {
+    if (_iconIndex > 0 && _iconIndex <= kCategoryIconOptions.length) {
+      return kCategoryIconOptions[_iconIndex - 1].icon;
+    }
+    final auto = suggestCategoryIconIndex(_nameCtrl.text, type: _type);
+    return auto > 0
+        ? kCategoryIconOptions[auto - 1].icon
+        : Icons.label_outline_rounded;
+  }
+
   Future<void> _submit() async {
     setState(() => _submitted = true);
     if (_nameCtrl.text.trim().isEmpty) return;
@@ -566,85 +578,57 @@ class _CategorySheetState extends State<_CategorySheet> {
                       ?.copyWith(letterSpacing: 1)),
               const SizedBox(height: 8),
 
-              // "Auto" chip
-              GestureDetector(
-                onTap: () => setState(() => _iconIndex = 0),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              // Icon browser: one tile showing the current icon, opens the
+              // searchable pop-up.
+              InkWell(
+                key: const Key('openIconPicker'),
+                borderRadius: BorderRadius.circular(14),
+                onTap: () async {
+                  final parent = _parentId == null
+                      ? null
+                      : context
+                          .read<AppProvider>()
+                          .categories
+                          .where((c) => c.id == _parentId)
+                          .firstOrNull
+                          ?.name;
+                  final r = await showCategoryIconPicker(context,
+                      selected: _iconIndex,
+                      color: Color(_color),
+                      name: _nameCtrl.text,
+                      parentName: parent,
+                      type: _type);
+                  if (r != null) setState(() => _iconIndex = r);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: _iconIndex == 0
-                        ? cs.primaryContainer
-                        : cs.surfaceContainerHighest.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                        color:
-                            _iconIndex == 0 ? cs.primary : Colors.transparent),
+                        color: Color(_color).withValues(alpha: 0.4)),
                   ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.auto_awesome_outlined,
-                        size: 16,
-                        color: _iconIndex == 0
-                            ? cs.primary
-                            : cs.onSurface.withValues(alpha: 0.5)),
-                    const SizedBox(width: 8),
-                    Text(l10n.categories_autoBasedOnName,
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _iconIndex == 0
-                                ? cs.primary
-                                : cs.onSurface.withValues(alpha: 0.5))),
+                  child: Row(children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Color(_color).withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(_shownIcon, color: Color(_color)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                          _iconIndex == 0
+                              ? l10n.categories_autoBasedOnName
+                              : kCategoryIconOptions[_iconIndex - 1].label,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                    const Icon(Icons.search, size: 20),
                   ]),
                 ),
               ),
-
-              // Icon grid — uses kCategoryIconOptions from shared_widgets.dart.
-              // _iconIndex is 1-based (matches position in the list + 1).
-              // No IconData(...) call anywhere — all icons are compile-time constants.
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  mainAxisSpacing: 6,
-                  crossAxisSpacing: 6,
-                ),
-                itemCount: kCategoryIconOptions.length,
-                itemBuilder: (_, i) {
-                  final opt = kCategoryIconOptions[i];
-                  final oneBasedIndex = i + 1;
-                  final selected = _iconIndex == oneBasedIndex;
-                  return Tooltip(
-                    message: opt.label,
-                    child: GestureDetector(
-                      onTap: () => setState(() => _iconIndex = oneBasedIndex),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 140),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? Color(_color)
-                              : Color(_color).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                              color: selected
-                                  ? Color(_color)
-                                  : Color(_color).withValues(alpha: 0.3)),
-                        ),
-                        // opt.icon is a compile-time constant — tree-shaking safe ✓
-                        child: Icon(opt.icon,
-                            size: 20,
-                            color: selected
-                                ? Colors.white
-                                : Color(_color).withValues(alpha: 0.7)),
-                      ),
-                    ),
-                  );
-                },
-              ),
-
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () {

@@ -1,5 +1,7 @@
 // lib/widgets/shared_widgets.dart
 import 'package:flutter/material.dart';
+import '../utils/category_icon_catalog.dart'
+    show kExtraCategoryIcons, suggestCategoryIconIndex;
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
@@ -78,7 +80,18 @@ class CategoryDot extends StatelessWidget {
     if (storedIndex > 0 && storedIndex <= kCategoryIconOptions.length) {
       icon = kCategoryIconOptions[storedIndex - 1].icon; // const IconData ✓
     } else {
-      icon = _catIcon(category?.name ?? '');
+      final app = Provider.of<AppProvider?>(context);
+      final parentName = category?.parentId == null
+          ? null
+          : app?.categories
+              .where((c) => c.id == category!.parentId)
+              .firstOrNull
+              ?.name;
+      final auto = suggestCategoryIconIndex(category?.name ?? '',
+          parentName: parentName, type: category?.type ?? 'expense');
+      icon = auto > 0
+          ? kCategoryIconOptions[auto - 1].icon
+          : _catIcon(category?.name ?? '');
     }
     return AnimatedContainer(
       duration: const Duration(milliseconds: 260),
@@ -670,7 +683,10 @@ class CategoryChipPicker extends StatelessWidget {
 class CategoryIconOption {
   final IconData icon;
   final String label;
-  const CategoryIconOption(this.icon, this.label);
+  final String group;
+  final String keywords;
+  const CategoryIconOption(this.icon, this.label,
+      [this.group = '', this.keywords = '']);
 }
 
 const List<CategoryIconOption> kCategoryIconOptions = [
@@ -739,6 +755,7 @@ const List<CategoryIconOption> kCategoryIconOptions = [
   CategoryIconOption(Icons.child_care_outlined, 'Child'),
   CategoryIconOption(Icons.phone_outlined, 'Phone'),
   CategoryIconOption(Icons.subscriptions_outlined, 'Subscription'),
+  ...kExtraCategoryIcons,
 ];
 
 // ── Searchable currency dialog ────────────────────────────────────────────────
