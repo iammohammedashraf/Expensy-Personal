@@ -1702,3 +1702,87 @@ class TintedPill extends StatelessWidget {
     );
   }
 }
+
+/// Account picker for a repayment/payment dialog plus a bare-icon "no
+/// transaction" toggle with a "?" that explains it. When [noTransaction] is on
+/// the picker is hidden: only the debt/loan/plan is updated, no account moves.
+class PaymentAccountSelector extends StatelessWidget {
+  final List<Account> accounts;
+  final String? selectedId;
+  final bool noTransaction;
+  final bool excludePaylater;
+  final void Function(String?) onAccount;
+  final void Function(bool) onNoTransaction;
+  final String label;
+
+  const PaymentAccountSelector({
+    super.key,
+    required this.accounts,
+    required this.selectedId,
+    required this.noTransaction,
+    required this.onAccount,
+    required this.onNoTransaction,
+    this.excludePaylater = false,
+    this.label = 'Account',
+  });
+
+  static Future<void> showHelp(BuildContext context) => showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('No transaction'),
+          content: const Text(
+              'Only the debt, loan or plan is updated. No transaction is '
+              'created and no account balance changes. Use it when the money '
+              'moved outside this app or was already counted.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('OK')),
+          ],
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(children: [
+          Expanded(
+            child: Text(noTransaction ? 'No transaction' : label,
+                style: const TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.bold)),
+          ),
+          IconButton(
+            key: const Key('noTxToggle'),
+            tooltip: 'No transaction',
+            visualDensity: VisualDensity.compact,
+            isSelected: noTransaction,
+            icon: const Icon(Icons.block),
+            selectedIcon: Icon(Icons.block, color: cs.primary),
+            style: IconButton.styleFrom(
+              backgroundColor: noTransaction
+                  ? cs.primary.withValues(alpha: 0.18)
+                  : null,
+            ),
+            onPressed: () => onNoTransaction(!noTransaction),
+          ),
+          IconButton(
+            key: const Key('noTxHelp'),
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.help_outline, size: 20),
+            onPressed: () => showHelp(context),
+          ),
+        ]),
+        if (!noTransaction)
+          AccountCardPicker(
+            accounts: accounts,
+            selectedId: selectedId,
+            excludePaylater: excludePaylater,
+            onSelected: onAccount,
+          ),
+      ],
+    );
+  }
+}

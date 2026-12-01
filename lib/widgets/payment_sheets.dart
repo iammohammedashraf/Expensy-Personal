@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/snackbar.dart';
+import 'shared_widgets.dart';
 
 const _kSkipColor = Color(0xFF785900);
 
@@ -103,18 +104,29 @@ class DateTimeFields extends StatelessWidget {
 
 /// Asks the user to confirm a Pay or Skip, with an editable date and time.
 /// Returns the chosen moment, or null when cancelled.
+/// Mutable account / "no transaction" choice a pay sheet fills in.
+class PayChoice {
+  String? accountId;
+  bool noTx = false;
+  PayChoice(this.accountId);
+}
+
 Future<DateTime?> showPaymentConfirmSheet(
   BuildContext context, {
   required bool skip,
   required String summary,
   DateTime? initial,
+  PayChoice? choice,
 }) async {
   final r = await showModalBottomSheet<PaymentConfirmResult>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _PaymentConfirmSheet(
-        skip: skip, summary: summary, initial: initial ?? DateTime.now()),
+        skip: skip,
+        summary: summary,
+        initial: initial ?? DateTime.now(),
+        choice: choice),
   );
   return r?.at;
 }
@@ -134,6 +146,7 @@ Future<PaymentConfirmResult?> showAmountConfirmSheet(
   required String currency,
   bool deposit = false,
   DateTime? initial,
+  PayChoice? choice,
 }) {
   return showModalBottomSheet<PaymentConfirmResult>(
     context: context,
@@ -146,7 +159,8 @@ Future<PaymentConfirmResult?> showAmountConfirmSheet(
         askAmount: true,
         amount: amount,
         currency: currency,
-        deposit: deposit),
+        deposit: deposit,
+        choice: choice),
   );
 }
 
@@ -158,6 +172,7 @@ class _PaymentConfirmSheet extends StatefulWidget {
   final double amount;
   final String currency;
   final bool deposit;
+  final PayChoice? choice;
   const _PaymentConfirmSheet(
       {required this.skip,
       required this.summary,
@@ -165,7 +180,8 @@ class _PaymentConfirmSheet extends StatefulWidget {
       this.askAmount = false,
       this.amount = 0,
       this.currency = '',
-      this.deposit = false});
+      this.deposit = false,
+      this.choice});
 
   @override
   State<_PaymentConfirmSheet> createState() => _PaymentConfirmSheetState();
@@ -235,6 +251,18 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
             if (!widget.skip)
               DateTimeFields(
                   value: _at, onChanged: (v) => setState(() => _at = v)),
+            if (!widget.skip && widget.choice != null) ...[
+              const SizedBox(height: 10),
+              PaymentAccountSelector(
+                accounts: context.read<AppProvider>().spendableAccounts,
+                selectedId: widget.choice!.accountId,
+                noTransaction: widget.choice!.noTx,
+                onAccount: (id) =>
+                    setState(() => widget.choice!.accountId = id),
+                onNoTransaction: (v) =>
+                    setState(() => widget.choice!.noTx = v),
+              ),
+            ],
             const SizedBox(height: 18),
             Row(children: [
               Expanded(
@@ -397,20 +425,29 @@ Future<bool> payRecurringWithConfirm(
   final summary = '${r.name} · ${formatAmount(r.amount, cur)}';
   DateTime? at;
   double? amount;
+  final choice = r.isTransfer || r.paymentType == 'income'
+      ? null
+      : PayChoice(r.accountId);
   if (r.amount <= 0 || r.paymentType == 'income') {
     final res = await showAmountConfirmSheet(context,
         summary: r.amount <= 0 ? r.name : summary,
         amount: r.amount,
         currency: cur,
-        deposit: r.paymentType == 'income');
+        deposit: r.paymentType == 'income',
+        choice: choice);
     at = res?.at;
     amount = res?.amount;
   } else {
-    at = await showPaymentConfirmSheet(context, skip: false, summary: summary);
+    at = await showPaymentConfirmSheet(context,
+        skip: false, summary: summary, choice: choice);
   }
   if (at == null || !context.mounted) return false;
   try {
-    await app.markRecurringPaid(r, paidAt: at, amount: amount);
+    await app.markRecurringPaid(r,
+        paidAt: at,
+        amount: amount,
+        accountId: choice?.accountId,
+        noTransaction: choice?.noTx ?? false);
     return true;
   } on RatesUnavailableException catch (e) {
     if (context.mounted) showAppSnackbar(context, e.message);

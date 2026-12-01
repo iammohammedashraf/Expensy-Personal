@@ -503,6 +503,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   final _formKey = GlobalKey<FormState>();
   late double _amount;
   String? _accountId;
+  bool _noTx = false;
   String _notes = '';
   late DateTime _date;
   bool _skipped = false;
@@ -517,6 +518,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
     if (e != null) {
       _amount = e.amount;
       _accountId = e.accountId;
+      _noTx = e.accountId == null && e.amount > 0;
       _notes = e.notes;
       _date = e.date;
       _skipped = e.isSkipped;
@@ -668,17 +670,14 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
               ),
               const SizedBox(height: 16),
 
-              // Account Picker
-              Text(
-                l10n.loans_account,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              AccountCardPicker(
+              // Account + no-transaction toggle
+              PaymentAccountSelector(
                 accounts: accountsList,
                 selectedId: _accountId,
-                allowNone: true,
-                onSelected: (id) => setState(() => _accountId = id),
+                noTransaction: _noTx,
+                label: l10n.loans_account,
+                onAccount: (id) => setState(() => _accountId = id),
+                onNoTransaction: (v) => setState(() => _noTx = v),
               ),
               const SizedBox(height: 16),
               ],
@@ -750,7 +749,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                       date: _date,
                       amount: _skipped ? 0.0 : _amount,
                       currency: widget.loan.currency,
-                      accountId: _skipped ? null : _accountId,
+                      accountId: (_skipped || _noTx) ? null : _accountId,
                       notes: _notes,
                     ));
                     if (mounted) {
@@ -775,6 +774,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                       widget.loan,
                       amount: _amount,
                       accountId: _accountId,
+                      noTransaction: _noTx,
                       notes: _notes,
                       date: _date,
                     );

@@ -46,6 +46,7 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
   late DateTime _at;
   late bool _paid;
   String? _accountId;
+  bool _noTx = false;
   late final TextEditingController _amountCtrl;
   late final TextEditingController _noteCtrl;
 
@@ -70,6 +71,7 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     } else if (r != null) {
       _at = r.date;
       _paid = !r.isSkipped;
+      _noTx = !r.isSkipped && r.transactionId == null;
       _accountId = r.accountId ?? g.accountId;
       _amountCtrl = TextEditingController(
           text: (r.isSkipped ? g.monthlyAmount : r.amount).toStringAsFixed(2));
@@ -104,6 +106,12 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     final amount = parseAmountText(_amountCtrl.text);
     final g = widget.circle;
     if (_isPayout) {
+      if (_noTx && !_isEditPayout) {
+        if (amount == null || amount <= 0) return;
+        await app.markGam3yaPayoutReceivedOnly(g);
+        if (mounted) nav.pop();
+        return;
+      }
       if (_accountId == null || amount == null || amount <= 0) return;
       if (_isEditPayout) {
         await app.editGam3yaPayout(g,
@@ -119,16 +127,20 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
             notes: _noteCtrl.text.trim());
       }
     } else if (_isEdit) {
-      if (_paid && (_accountId == null || amount == null || amount <= 0)) return;
+      if (_paid && !_noTx && (_accountId == null || amount == null || amount <= 0)) return;
       await app.editGam3yaPeriod(widget.record!,
           paid: _paid,
           date: _at,
           amount: amount,
           accountId: _accountId,
+          noTransaction: _noTx,
           notes: _noteCtrl.text.trim());
     } else {
-      if (_accountId == null || amount == null || amount <= 0) return;
+      if ((!_noTx && _accountId == null) || amount == null || amount <= 0) {
+        return;
+      }
       await app.markGam3yaMonthPaid(g, widget.index!,
+          noTransaction: _noTx,
           accountId: _accountId,
           date: _at,
           amount: amount,
@@ -199,14 +211,14 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                 ),
               ),
               const SizedBox(height: 14),
-              Text(_isPayout ? l10n.gam3ya_payoutTo : l10n.gam3ya_account,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 6),
-              AccountCardPicker(
+              PaymentAccountSelector(
                 accounts: app.spendableAccounts,
                 excludePaylater: _isPayout,
                 selectedId: _accountId,
-                onSelected: (id) => setState(() => _accountId = id),
+                noTransaction: _noTx && !_isEditPayout,
+                label: _isPayout ? l10n.gam3ya_payoutTo : l10n.gam3ya_account,
+                onAccount: (id) => setState(() => _accountId = id),
+                onNoTransaction: (v) => setState(() => _noTx = v),
               ),
               const SizedBox(height: 14),
             ],

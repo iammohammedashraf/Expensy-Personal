@@ -867,6 +867,8 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
       TextEditingController(text: l.outstanding.toStringAsFixed(2));
   final noteController = TextEditingController();
   var date = DateTime.now();
+  String? payAccountId = l.accountId;
+  var noTx = false;
 
   await showDialog<void>(
     context: ctx,
@@ -875,7 +877,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
         title: Text(l.type == 'lent'
             ? l10n.lended_payment_receive
             : l10n.lended_payment_repay),
-        content: Column(
+        content: SingleChildScrollView(child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
@@ -923,8 +925,16 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
               controller: noteController,
               decoration: InputDecoration(labelText: l10n.lended_payment_note),
             ),
+            const SizedBox(height: 10),
+            PaymentAccountSelector(
+              accounts: app.spendableAccounts,
+              selectedId: payAccountId,
+              noTransaction: noTx,
+              onAccount: (id) => setLocal(() => payAccountId = id),
+              onNoTransaction: (v) => setLocal(() => noTx = v),
+            ),
           ],
-        ),
+        )),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
@@ -937,7 +947,10 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
               if (amount <= 0) return;
               Navigator.pop(dialogCtx);
               await app.recordLendedPayment(l, amount,
-                  date: date, notes: noteController.text.trim());
+                  date: date,
+                  notes: noteController.text.trim(),
+                  accountId: payAccountId,
+                  noTransaction: noTx);
               if (ctx.mounted) {
                 showAppSnackbar(ctx, l10n.lended_payment_saved);
               }

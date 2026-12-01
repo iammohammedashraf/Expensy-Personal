@@ -2506,7 +2506,11 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> markRecurringPaid(RecurringPayment r0,
-      {DateTime? occurrenceDate, DateTime? paidAt, double? amount}) async {
+      {DateTime? occurrenceDate,
+      DateTime? paidAt,
+      double? amount,
+      String? accountId,
+      bool noTransaction = false}) async {
     // A variable-amount item (amount 0) is paid with the amount confirmed now.
     final r = (amount != null && amount > 0 && amount != r0.amount)
         ? r0.copyWith(amount: amount)
@@ -2521,7 +2525,9 @@ class AppProvider extends ChangeNotifier {
       }
 
       final txDate = paidAt ?? occurrenceDate ?? DateTime.now();
-      if (r.isTransfer) {
+      if (noTransaction) {
+        // Plan-side only: nothing posted, no account balance changes.
+      } else if (r.isTransfer) {
         if (r.toAccountId == null || r.toAccountId!.isEmpty) return;
         await addTransfer(
           fromId: r.accountId,
@@ -2538,7 +2544,7 @@ class AppProvider extends ChangeNotifier {
           type: r.paymentType,
           amount: r.amount,
           description: '${r.name} (recurring)',
-          accountId: r.accountId,
+          accountId: accountId ?? r.accountId,
           categoryId: categories.any((c) => c.id == r.categoryId)
               ? r.categoryId
               : autoCategoryFor(
@@ -3039,6 +3045,8 @@ class AppProvider extends ChangeNotifier {
     double amount, {
     DateTime? date,
     String notes = '',
+    String? accountId,
+    bool noTransaction = false,
   }) async {
     if (amount <= 0) return;
     await _serializeMutation(() async {
@@ -3062,7 +3070,35 @@ class AppProvider extends ChangeNotifier {
         paidAmount: cleared ? l.amount : paid,
         isSettled: cleared ? true : l.isSettled,
       );
+      // updateLended moves the entry's own account by the change in what is
+      // still open. Redirect or cancel that move when the user picked another
+      // account or "no transaction".
+      final entryAcc =
+          l.accountId != null ? balanceAccountIdFor(l.accountId!) : null;
+      final chosenAcc = accountId != null ? balanceAccountIdFor(accountId) : null;
+      final moveDelta = _lendedBalanceEffect(updated) - _lendedBalanceEffect(l);
       await updateLended(updated, l);
+      if (entryAcc != null && moveDelta != 0) {
+        if (noTransaction) {
+          await DBHelper.applyBalanceDelta(entryAcc, -moveDelta);
+        } else if (chosenAcc != null && chosenAcc != entryAcc) {
+          await DBHelper.applyBalanceDelta(entryAcc, -moveDelta);
+          final from = accountById(entryAcc)?.currency ?? settings.currency;
+          final to = accountById(chosenAcc)?.currency ?? settings.currency;
+          final conv = from == to
+              ? moveDelta
+              : (convertBetween(moveDelta, from, to) ?? moveDelta);
+          await DBHelper.applyBalanceDelta(chosenAcc, conv);
+        }
+        accounts = await DBHelper.getAccounts();
+        notifyListeners();
+      } else if (entryAcc == null && !noTransaction && chosenAcc != null) {
+        // Entry had no account: the payment itself moves the chosen one.
+        final eff = l.type == 'lent' ? applied : -applied;
+        await DBHelper.applyBalanceDelta(chosenAcc, eff);
+        accounts = await DBHelper.getAccounts();
+        notifyListeners();
+      }
       if (cleared) {
         try {
           await _lendedNotif.cancelLendedReminder(l.id);
@@ -3074,7 +3110,7 @@ class AppProvider extends ChangeNotifier {
           personId: l.personId,
           amount: excess,
           type: l.type == 'lent' ? 'borrowed' : 'lent',
-          accountId: l.accountId,
+          accountId: noTransaction ? null : (accountId ?? l.accountId),
           date: date ?? DateTime.now(),
           currency: l.currency,
           notes: notes,
@@ -3846,12 +3882,14 @@ class AppProvider extends ChangeNotifier {
       required DateTime date,
       double? amount,
       String? accountId,
+      bool noTransaction = false,
       String notes = ''}) async {
     final g = gam3yas.where((x) => x.id == p.gam3yaId).firstOrNull;
     if (g == null) return;
     await unmarkGam3yaMonthPaid(p);
     if (paid) {
       await markGam3yaMonthPaid(g, p.monthIndex,
+          noTransaction: noTransaction,
           accountId: accountId ?? p.accountId ?? g.accountId,
           date: date,
           amount: amount,
@@ -3867,8 +3905,31 @@ class AppProvider extends ChangeNotifier {
       {String? accountId,
       DateTime? date,
       double? amount,
+      bool noTransaction = false,
       String notes = ''}) async {
-    if (accountId == null && g.accountId == null) return;
+    if (!noTransaction && accountId == null && g.accountId == null) return;
+    if (noTransaction) {
+      // Debt-side only: the period is recorded as paid, no transaction and no
+      // account balance change.
+      await _serializeMutation(() async {
+        await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord(
+          id: newId(),
+          gam3yaId: g.id,
+          monthIndex: monthIndex,
+          transactionId: null,
+          date: date ?? DateTime.now(),
+          amount: amount ?? g.monthlyAmount,
+          currency: g.currency.isEmpty ? settings.currency : g.currency,
+          accountId: null,
+          notes: notes,
+        ));
+        gam3yaPayments = await DBHelper.getGam3yaPayments();
+        notifyListeners();
+        updateHomeWidgets();
+        await _scheduleGam3yaReminder(g);
+      });
+      return;
+    }
     await _serializeMutation(() async {
       final useAccount = accountId ?? g.accountId!;
       final currency =
@@ -4478,7 +4539,7 @@ class AppProvider extends ChangeNotifier {
     };
   }
 
-  Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, String notes = '', DateTime? date}) async {
+  Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, bool noTransaction = false, String notes = '', DateTime? date}) async {
     await _serializeMutation(() async {
       // Default to the amount due for the next unpaid month so interest
       // timing (upfront/deferred) lands on the right payment.
@@ -4487,7 +4548,7 @@ class AppProvider extends ChangeNotifier {
       final nextIndex =
           paidCount >= l.durationMonths ? l.durationMonths - 1 : paidCount;
       final payAmount = amount ?? l.paymentForMonth(nextIndex);
-      final useAccount = accountId ?? l.accountId;
+      final useAccount = noTransaction ? null : (accountId ?? l.accountId);
 
       final payment = LoanPayment(
         id: newId(),

@@ -320,13 +320,18 @@ class _LoanCard extends StatelessWidget {
                                   ? loan.durationMonths - 1
                                   : paidCount;
                               final due = loan.paymentForMonth(nextIdx);
+                              final choice = PayChoice(loan.accountId);
                               final at = await showPaymentConfirmSheet(
                                   context,
                                   skip: false,
+                                  choice: choice,
                                   summary:
                                       '${loan.name} · ${formatAmount(due, cur)}');
                               if (at == null || !context.mounted) return;
-                              await app.payLoanInstallment(loan, date: at);
+                              await app.payLoanInstallment(loan,
+                                  date: at,
+                                  accountId: choice.accountId,
+                                  noTransaction: choice.noTx);
                               if (context.mounted) {
                                 showAppSnackbar(context, l10n.loans_loggedPayment(formatAmount(due, cur)));
                               }
