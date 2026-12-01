@@ -9,15 +9,18 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../utils/haptics.dart';
-import '../widgets/home/account_circles.dart';
-import '../widgets/home/net_worth_card.dart';
-import '../widgets/home/safe_to_spend_card.dart';
-import '../widgets/home/widget_cards.dart';
-import '../widgets/presets_carousel.dart';
+import '../widgets/home/home_dashboard.dart';
 
 // ── class HomeScreen ──────────────────────────────────────────────────────────
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _editing = false;
 
   String _greetingText(String userName, AppLocalizations l10n) {
     final hour = DateTime.now().hour;
@@ -80,6 +83,28 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   Material(
+                    color: _editing
+                        ? cs.primary.withValues(alpha: 0.25)
+                        : cs.surfaceContainerHighest.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        AppHaptics.tap(context, HapticStrength.light);
+                        setState(() => _editing = !_editing);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Icon(
+                          _editing ? Icons.check_rounded : Icons.dashboard_customize_outlined,
+                          size: 20,
+                          color: cs.onSurface.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Material(
                     color: cs.surfaceContainerHighest.withValues(alpha: 0.55),
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
@@ -104,14 +129,7 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-            const NetWorthCard(),
-            const SafeToSpendCard(),
-            const AccountCircles(),
-            const HomeWidgetCards(),
-            const Padding(
-              padding: EdgeInsets.only(top: 10),
-              child: PresetsCarousel(),
-            ),
+            HomeDashboard(editing: _editing),
             const SizedBox(height: 150),
           ],
         ),

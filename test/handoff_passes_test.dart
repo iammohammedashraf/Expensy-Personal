@@ -12,7 +12,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/insights_screen.dart';
 import 'package:expensy/widgets/home/account_circles.dart';
-import 'package:expensy/widgets/home/widget_cards.dart';
+import 'package:expensy/widgets/home/home_dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -225,7 +225,7 @@ void main() {
       ];
 
       await tester.pumpWidget(harness(const SingleChildScrollView(
-        child: HomeWidgetCards(),
+        child: HomeDashboard(editing: false),
       )));
       await tester.pumpAndSettle();
 
@@ -234,7 +234,9 @@ void main() {
       expect(find.text(l10n.more_loans), findsNothing);
       expect(find.text(l10n.card_instalments), findsOneWidget);
       expect(find.text(l10n.gam3ya_title), findsOneWidget);
-      expect(find.text(l10n.more_cards), findsOneWidget);
+      // Cards tile was replaced by month spending and upcoming payments.
+      expect(find.text(l10n.more_cards), findsNothing);
+      expect(find.text('Spent this month'), findsOneWidget);
       expect(find.text(l10n.main_recurring), findsOneWidget);
     });
   });

@@ -1,0 +1,725 @@
+// lib/widgets/home/home_dashboard.dart
+// note: Customisable Home dashboard. The layout is a list of 'id:size' tokens
+// saved in settings.homeLayout (so it travels with backups). Sizes: s = half
+// width, m = full width, l = full width with extra detail. Hidden widgets are
+// simply absent from the list and can be added back from the gallery.
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../../l10n/app_localizations.dart';
+import '../../models/models.dart';
+import '../../providers/aggregations.dart';
+import '../../providers/app_provider.dart';
+import '../../screens/accounts_screen.dart';
+import '../../screens/budget_screen.dart';
+import '../../screens/card_instalments_screen.dart';
+import '../../screens/debts_loans_screen.dart';
+import '../../screens/gam3ya_screen.dart';
+import '../../screens/insights_screen.dart';
+import '../../screens/net_worth_screen.dart';
+import '../../screens/recurring_screen.dart';
+import '../../screens/wishlist_screen.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/haptics.dart';
+import '../presets_carousel.dart';
+import 'account_circles.dart';
+import 'net_worth_card.dart';
+import 'safe_to_spend_card.dart';
+import '../motion.dart';
+
+enum HomeSize { s, m, l }
+
+extension on HomeSize {
+  String get token => name;
+  String get label => this == HomeSize.s
+      ? 'Small'
+      : this == HomeSize.m
+          ? 'Medium'
+          : 'Large';
+}
+
+class HomeLayoutEntry {
+  final String id;
+  final HomeSize size;
+  const HomeLayoutEntry(this.id, this.size);
+  String get token => '$id:${size.token}';
+}
+
+typedef _Builder = Widget Function(BuildContext, HomeSize);
+
+class _Spec {
+  final String id;
+  final String title;
+  final IconData icon;
+  final List<HomeSize> sizes;
+  final HomeSize defaultSize;
+  final _Builder builder;
+  const _Spec(this.id, this.title, this.icon, this.sizes, this.defaultSize,
+      this.builder);
+}
+
+const _fullOnly = [HomeSize.l];
+const _allSizes = [HomeSize.s, HomeSize.m, HomeSize.l];
+
+double _monthlyOf(RecurringPayment r) {
+  final v = r.freqVal < 1 ? 1 : r.freqVal;
+  switch (r.freqUnit) {
+    case 'days':
+      return r.amount * 30 / v;
+    case 'weeks':
+      return r.amount * 52 / 12 / v;
+    case 'years':
+      return r.amount / 12 / v;
+    default:
+      return r.amount / v;
+  }
+}
+
+void _open(BuildContext context, Widget screen) {
+  AppHaptics.tap(context, HapticStrength.light);
+  Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+}
+
+/// The data a tile shows. [lines] only appear at the large size.
+class _TileData {
+  final String value;
+  final String subtitle;
+  final List<String> lines;
+  final Color? valueColor;
+  const _TileData(this.value, this.subtitle,
+      {this.lines = const [], this.valueColor});
+}
+
+class _DataTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final HomeSize size;
+  final _TileData data;
+  final VoidCallback onTap;
+  const _DataTile(
+      {required this.icon,
+      required this.title,
+      required this.size,
+      required this.data,
+      required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final muted = cs.onSurface.withValues(alpha: 0.5);
+    final titleRow = Row(children: [
+      Icon(icon, size: 15, color: cs.primary),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: cs.onSurface.withValues(alpha: 0.7))),
+      ),
+    ]);
+    final valueStyle = TextStyle(
+        fontSize: size == HomeSize.l ? 22 : 16,
+        fontWeight: FontWeight.w900,
+        color: data.valueColor);
+    Widget body;
+    if (size == HomeSize.m) {
+      body = Row(children: [
+        Expanded(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                titleRow,
+                const SizedBox(height: 6),
+                Text(data.subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: muted)),
+              ]),
+        ),
+        const SizedBox(width: 10),
+        Text(data.value, style: valueStyle),
+      ]);
+    } else {
+      body = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            titleRow,
+            const SizedBox(height: 8),
+            Text(data.value,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle),
+            const SizedBox(height: 2),
+            Text(data.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    color: muted)),
+            if (size == HomeSize.l && data.lines.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Divider(
+                  height: 1, color: cs.outlineVariant.withValues(alpha: 0.4)),
+              const SizedBox(height: 8),
+              for (final l in data.lines)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Text(l,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface.withValues(alpha: 0.8))),
+                ),
+            ],
+          ]);
+    }
+    return Material(
+      color: cs.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border:
+                Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+          ),
+          child: body,
+        ),
+      ),
+    );
+  }
+}
+
+String _dateLabel(BuildContext context, DateTime d) =>
+    DateFormat.MMMd(Localizations.localeOf(context).toString()).format(d);
+
+List<_Spec> _buildSpecs() {
+  Widget tile(BuildContext c, HomeSize size, IconData icon, String title,
+      _TileData Function(AppProvider app, String Function(double) fmt) data,
+      Widget screen) {
+    final app = c.watch<AppProvider>();
+    final hide = app.settings.hideBalance;
+    String fmt(double v) =>
+        hide ? '• • •' : formatAmount(v, app.settings.currency);
+    return _DataTile(
+        icon: icon,
+        title: title,
+        size: size,
+        data: data(app, fmt),
+        onTap: () => _open(c, screen));
+  }
+
+  return [
+    _Spec('netWorth', 'Net worth', Icons.account_balance_outlined, _fullOnly,
+        HomeSize.l, (c, s) => const NetWorthCard()),
+    _Spec('safeToSpend', 'Safe to spend', Icons.shield_outlined, _fullOnly,
+        HomeSize.l, (c, s) => const SafeToSpendCard()),
+    _Spec('accounts', 'Accounts', Icons.bubble_chart_outlined, _fullOnly,
+        HomeSize.l, (c, s) => const AccountCircles()),
+    _Spec('debts', 'Debts & Loans', Icons.handshake_outlined, _allSizes,
+        HomeSize.m, (c, size) {
+      final l10n = AppLocalizations.of(c)!;
+      return tile(c, size, Icons.handshake_outlined, l10n.home_debtsLoans,
+          (app, fmt) {
+        final owed = app.totalLentMoneyValue;
+        final owe = app.totalBorrowedMoneyValue + app.totalOutstandingLoanDebt;
+        return _TileData(
+          fmt(owed - owe),
+          '${l10n.home_owedToYou} ${fmt(owed)} · ${l10n.home_youOwe} ${fmt(owe)}',
+          lines: [
+            '${l10n.home_owedToYou}: ${fmt(owed)}',
+            '${l10n.home_youOwe}: ${fmt(owe)}',
+          ],
+          valueColor: owed - owe >= 0 ? kSuccessColor : kDangerColor,
+        );
+      }, const DebtsLoansScreen());
+    }),
+    _Spec('instalments', 'Instalment plans', Icons.credit_score_outlined,
+        _allSizes, HomeSize.s, (c, size) {
+      final l10n = AppLocalizations.of(c)!;
+      return tile(c, size, Icons.credit_score_outlined, l10n.card_instalments,
+          (app, fmt) {
+        final plans = app.recurring
+            .where((r) =>
+                r.recurringType == 'installment' &&
+                r.paymentType == 'expense' &&
+                !r.isInstallmentEnded)
+            .toList()
+          ..sort((a, b) => a.nextDate.compareTo(b.nextDate));
+        final total = plans.fold<double>(0, (s, r) => s + _monthlyOf(r));
+        return _TileData(
+          fmt(total),
+          '${l10n.home_perMonth} · ${l10n.home_activeCount(plans.length)}',
+          lines: [
+            for (final r in plans.take(3))
+              '${r.name} · ${fmt(r.amount)} · ${_dateLabel(c, r.nextDate)}'
+          ],
+        );
+      }, const CardInstalmentsScreen());
+    }),
+    _Spec('gam3ya', 'Gam3ya', Icons.groups_2_outlined, _allSizes, HomeSize.s,
+        (c, size) {
+      final l10n = AppLocalizations.of(c)!;
+      return tile(c, size, Icons.groups_2_outlined, l10n.gam3ya_title,
+          (app, fmt) {
+        final now = DateTime.now();
+        final active = app.gam3yas
+            .where((g) =>
+                !g.payoutReceived ||
+                g.remainingMonths(now, tracked: app.gam3yaTrackedPaid(g.id)) >
+                    0)
+            .toList();
+        final total = active.fold<double>(0, (s, g) => s + g.monthlyAmount);
+        return _TileData(
+          fmt(total),
+          '${l10n.home_perMonth} · ${l10n.home_activeCount(active.length)}',
+          lines: [
+            for (final g in active.take(3)) '${g.name} · ${fmt(g.monthlyAmount)}'
+          ],
+        );
+      }, const Gam3yaScreen());
+    }),
+    _Spec('recurring', 'Recurring', Icons.repeat_rounded, _allSizes,
+        HomeSize.s, (c, size) {
+      final l10n = AppLocalizations.of(c)!;
+      return tile(c, size, Icons.repeat_rounded, l10n.main_recurring,
+          (app, fmt) {
+        final subs = app.recurring
+            .where((r) => r.recurringType != 'installment')
+            .toList()
+          ..sort((a, b) => a.nextDate.compareTo(b.nextDate));
+        final total = subs.fold<double>(0, (s, r) => s + _monthlyOf(r));
+        return _TileData(
+          fmt(total),
+          '${l10n.home_perMonth} · ${l10n.home_activeCount(subs.length)}',
+          lines: [
+            for (final r in subs.take(3))
+              '${r.name} · ${fmt(r.amount)} · ${_dateLabel(c, r.nextDate)}'
+          ],
+        );
+      }, const RecurringScreen());
+    }),
+    _Spec('monthSpend', 'This month', Icons.trending_up_rounded, _allSizes,
+        HomeSize.s, (c, size) {
+      return tile(c, size, Icons.trending_up_rounded, 'Spent this month',
+          (app, fmt) {
+        final now = DateTime.now();
+        final start = DateTime(now.year, now.month, 1);
+        final lastStart = DateTime(now.year, now.month - 1, 1);
+        double expense(DateTime a, DateTime b) =>
+            FinancialAggregations.periodTotals(app.transactions,
+                    start: a,
+                    end: b,
+                    resolveCurrency: app.txCurrency,
+                    convert: app.convertToMain)
+                .expense;
+        final thisM = expense(start, DateTime(now.year, now.month + 1, 1));
+        // Same stretch of last month, so the comparison is fair mid-month.
+        final lastEnd = lastStart.add(Duration(days: now.day));
+        final cap = start;
+        final lastSame = expense(lastStart, lastEnd.isAfter(cap) ? cap : lastEnd);
+        final lastAll = expense(lastStart, start);
+        String vs;
+        Color? color;
+        if (lastSame <= 0) {
+          vs = 'No spending last month yet';
+        } else {
+          final pct = ((thisM - lastSame) / lastSame * 100).round();
+          vs = '${pct >= 0 ? '+' : ''}$pct% vs same days last month';
+          color = pct <= 0 ? kSuccessColor : kDangerColor;
+        }
+        return _TileData(fmt(thisM), vs, valueColor: color, lines: [
+          'Last month so far: ${fmt(lastSame)}',
+          'Last month total: ${fmt(lastAll)}',
+          'Daily average: ${fmt(now.day > 0 ? thisM / now.day : 0)}',
+        ]);
+      }, const InsightsScreen());
+    }),
+    _Spec('upcoming', 'Upcoming payments', Icons.event_outlined,
+        _allSizes, HomeSize.m, (c, size) {
+      return tile(c, size, Icons.event_outlined, 'Due in 7 days',
+          (app, fmt) {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final soon = app.recurring
+            .where((r) =>
+                r.paymentType == 'expense' &&
+                !r.nextDate.isBefore(today) &&
+                r.nextDate.isBefore(today.add(const Duration(days: 8))))
+            .toList()
+          ..sort((a, b) => a.nextDate.compareTo(b.nextDate));
+        final total = soon.fold<double>(0, (s, r) => s + r.amount);
+        return _TileData(
+          fmt(total),
+          soon.isEmpty
+              ? 'Nothing due this week'
+              : '${soon.length} payment${soon.length == 1 ? '' : 's'}'
+                  ' · next ${soon.first.name}',
+          lines: [
+            for (final r in soon.take(4))
+              '${_dateLabel(c, r.nextDate)} · ${r.name} · ${fmt(r.amount)}'
+          ],
+        );
+      }, const RecurringScreen());
+    }),
+    _Spec('budgets', 'Budgets', Icons.pie_chart_outline_rounded, _allSizes,
+        HomeSize.m, (c, size) {
+      return tile(c, size, Icons.pie_chart_outline_rounded, 'Budgets',
+          (app, fmt) {
+        final rows = <MapEntry<String, double>>[];
+        for (final b in app.nonOverlappingBudgets) {
+          if (b.amount <= 0) continue;
+          final name = app.categoryById(b.categoryId)?.name ?? 'Budget';
+          rows.add(MapEntry(name, app.budgetSpent(b) / b.amount));
+        }
+        rows.sort((a, b) => b.value.compareTo(a.value));
+        if (rows.isEmpty) {
+          return const _TileData('None', 'Tap to set a budget');
+        }
+        final over = rows.where((r) => r.value >= 1).length;
+        return _TileData(
+          '${(rows.first.value * 100).round()}%',
+          over > 0
+              ? '$over over budget · highest ${rows.first.key}'
+              : 'Highest: ${rows.first.key}',
+          valueColor: rows.first.value >= 1
+              ? kDangerColor
+              : (rows.first.value >= 0.8 ? Colors.orange : kSuccessColor),
+          lines: [
+            for (final r in rows.take(4))
+              '${r.key} · ${(r.value * 100).round()}%'
+          ],
+        );
+      }, const BudgetScreen());
+    }),
+    _Spec('cards', 'Cards (available credit)', Icons.credit_card_outlined,
+        _allSizes, HomeSize.s, (c, size) {
+      return tile(c, size, Icons.credit_card_outlined, 'Cards available',
+          (app, fmt) {
+        final cards = app.accounts
+            .where((a) => (a.isCard || a.isPaylater) && a.isCreditLike)
+            .toList();
+        final avail = cards.fold<double>(
+            0, (s, a) => s + app.getCreditCardStatement(a).availableCredit);
+        return _TileData(fmt(avail), 'Available · ${cards.length} cards',
+            lines: [
+              for (final a in cards.take(4))
+                '${a.name} · ${fmt(app.getCreditCardStatement(a).availableCredit)}'
+            ]);
+      }, const AccountsScreen());
+    }),
+    _Spec('goals', 'Savings goals', Icons.flag_outlined, _allSizes, HomeSize.s,
+        (c, size) {
+      return tile(c, size, Icons.flag_outlined, 'Savings goals', (app, fmt) {
+        final goals = app.savingsGoals;
+        final saved = goals.fold<double>(0, (s, g) => s + g.currentAmount);
+        final target = goals.fold<double>(0, (s, g) => s + g.targetAmount);
+        return _TileData(
+          fmt(saved),
+          goals.isEmpty
+              ? 'No goals yet'
+              : 'of ${fmt(target)} · ${goals.length} goal${goals.length == 1 ? '' : 's'}',
+          lines: [
+            for (final g in goals.take(3))
+              '${g.name} · ${g.targetAmount > 0 ? (g.currentAmount / g.targetAmount * 100).round() : 0}%'
+          ],
+        );
+      }, const WishlistScreen());
+    }),
+    _Spec('insights', 'Insights', Icons.insights_rounded, _allSizes,
+        HomeSize.s, (c, size) {
+      return tile(c, size, Icons.insights_rounded, 'Insights', (app, fmt) {
+        return const _TileData('Open', 'Charts and trends');
+      }, const InsightsScreen());
+    }),
+    _Spec('netWorthTrend', 'Net worth history', Icons.show_chart_rounded,
+        _allSizes, HomeSize.s, (c, size) {
+      return tile(c, size, Icons.show_chart_rounded, 'Net worth history',
+          (app, fmt) {
+        return const _TileData('Open', 'Trend over time');
+      }, const NetWorthScreen());
+    }),
+    _Spec('quickLog', 'Quick log', Icons.bolt_rounded, _fullOnly, HomeSize.l,
+        (c, s) => const PresetsCarousel()),
+  ];
+}
+
+final List<_Spec> _specs = _buildSpecs();
+_Spec? _specOf(String id) {
+  for (final s in _specs) {
+    if (s.id == id) return s;
+  }
+  return null;
+}
+
+const List<String> kDefaultHomeLayout = [
+  'netWorth:l',
+  'safeToSpend:l',
+  'accounts:l',
+  'debts:m',
+  'instalments:s',
+  'gam3ya:s',
+  'monthSpend:s',
+  'recurring:s',
+  'upcoming:m',
+  'budgets:m',
+  'quickLog:l',
+];
+
+/// Parses saved tokens, dropping unknown ids, duplicates and illegal sizes.
+List<HomeLayoutEntry> parseHomeLayout(List<String> tokens) {
+  final src = tokens.isEmpty ? kDefaultHomeLayout : tokens;
+  final out = <HomeLayoutEntry>[];
+  final seen = <String>{};
+  for (final t in src) {
+    final parts = t.split(':');
+    final spec = _specOf(parts.first);
+    if (spec == null || !seen.add(spec.id)) continue;
+    var size = spec.defaultSize;
+    if (parts.length > 1) {
+      for (final s in spec.sizes) {
+        if (s.token == parts[1]) size = s;
+      }
+    }
+    out.add(HomeLayoutEntry(spec.id, size));
+  }
+  return out;
+}
+
+class HomeDashboard extends StatelessWidget {
+  final bool editing;
+  const HomeDashboard({super.key, required this.editing});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    final layout = parseHomeLayout(app.settings.homeLayout);
+    if (editing) return _Editor(layout: layout);
+
+    final rows = <Widget>[];
+    var i = 0;
+    var anim = 0;
+    while (i < layout.length) {
+      final e = layout[i];
+      final spec = _specOf(e.id)!;
+      Widget wrap(Widget w) => FadeSlideIn(index: anim++, child: w);
+      if (e.size == HomeSize.s) {
+        final next = i + 1 < layout.length && layout[i + 1].size == HomeSize.s
+            ? layout[i + 1]
+            : null;
+        final left = spec.builder(context, HomeSize.s);
+        final right =
+            next != null ? _specOf(next.id)!.builder(context, HomeSize.s) : null;
+        rows.add(wrap(Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: left),
+                const SizedBox(width: 10),
+                Expanded(child: right ?? const SizedBox()),
+              ],
+            ),
+          ),
+        )));
+        i += next != null ? 2 : 1;
+      } else {
+        final w = spec.builder(context, e.size);
+        final isLegacy = spec.sizes.length == 1;
+        rows.add(wrap(isLegacy
+            ? w
+            : Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: w)));
+        i++;
+      }
+    }
+    return Column(children: rows);
+  }
+}
+
+class _Editor extends StatelessWidget {
+  final List<HomeLayoutEntry> layout;
+  const _Editor({required this.layout});
+
+  void _save(BuildContext c, List<HomeLayoutEntry> l) =>
+      c.read<AppProvider>().updateSetting('homeLayout',
+          l.isEmpty ? <String>['none:l'] : l.map((e) => e.token).toList());
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final used = layout.map((e) => e.id).toSet();
+    final hidden = _specs.where((s) => !used.contains(s.id)).toList();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Drag to reorder. Pick a size, or remove a widget.',
+            style: TextStyle(
+                fontSize: 12.5, color: cs.onSurface.withValues(alpha: 0.6)),
+          ),
+          const SizedBox(height: 8),
+          ReorderableListView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            buildDefaultDragHandles: false,
+            onReorder: (a, b) {
+              final l = List.of(layout);
+              if (b > a) b--;
+              l.insert(b, l.removeAt(a));
+              AppHaptics.tap(context, HapticStrength.light);
+              _save(context, l);
+            },
+            children: [
+              for (var i = 0; i < layout.length; i++)
+                _EditRow(
+                  key: ValueKey(layout[i].id),
+                  index: i,
+                  entry: layout[i],
+                  spec: _specOf(layout[i].id)!,
+                  onSize: (s) {
+                    final l = List.of(layout);
+                    l[i] = HomeLayoutEntry(layout[i].id, s);
+                    _save(context, l);
+                  },
+                  onRemove: () {
+                    final l = List.of(layout)..removeAt(i);
+                    _save(context, l);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          FilledButton.tonalIcon(
+            onPressed: hidden.isEmpty
+                ? null
+                : () => _showGallery(context, hidden, layout),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Add widget'),
+          ),
+          TextButton(
+            onPressed: () => context
+                .read<AppProvider>()
+                .updateSetting('homeLayout', <String>[]),
+            child: const Text('Reset to default layout'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showGallery(
+      BuildContext context, List<_Spec> hidden, List<HomeLayoutEntry> layout) {
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('Add a widget',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            ),
+            for (final s in hidden)
+              ListTile(
+                leading: Icon(s.icon),
+                title: Text(s.title),
+                subtitle: Text(s.sizes.length == 1
+                    ? 'Full width'
+                    : 'Small, medium or large'),
+                trailing: const Icon(Icons.add_circle_outline_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _save(context,
+                      [...layout, HomeLayoutEntry(s.id, s.defaultSize)]);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EditRow extends StatelessWidget {
+  final int index;
+  final HomeLayoutEntry entry;
+  final _Spec spec;
+  final ValueChanged<HomeSize> onSize;
+  final VoidCallback onRemove;
+  const _EditRow(
+      {super.key,
+      required this.index,
+      required this.entry,
+      required this.spec,
+      required this.onSize,
+      required this.onRemove});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+      ),
+      child: Row(children: [
+        Icon(spec.icon, size: 20, color: cs.primary),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(spec.title,
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w700)),
+              if (spec.sizes.length > 1) ...[
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, children: [
+                  for (final s in spec.sizes)
+                    ChoiceChip(
+                      label: Text(s.label, style: const TextStyle(fontSize: 11)),
+                      selected: entry.size == s,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (_) => onSize(s),
+                    ),
+                ]),
+              ],
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: 'Remove',
+          icon: const Icon(Icons.visibility_off_outlined, size: 20),
+          onPressed: onRemove,
+        ),
+        ReorderableDragStartListener(
+          index: index,
+          child: const Padding(
+            padding: EdgeInsets.all(8),
+            child: Icon(Icons.drag_handle_rounded),
+          ),
+        ),
+      ]),
+    );
+  }
+}

@@ -74,6 +74,10 @@ class AppSettings {
   /// Home dashboard section ids in display order; ids not listed are hidden.
   List<String> homeSections;
 
+  /// Customised Home dashboard: 'id:size' tokens in order (size s|m|l).
+  /// Empty means the default layout.
+  List<String> homeLayout;
+
   /// Shared Home/Insights period. 'all' | 'cycle' | 'pastDays' | 'range'.
   String periodType;
 
@@ -115,6 +119,7 @@ class AppSettings {
       'quickActions', 'cashFlow', 'safeToSpend', 'accounts', 'cards',
       'presets', 'recentTx',
     ],
+    this.homeLayout = const [],
     this.periodType = 'all',
     this.periodCycleVal = 1,
     this.periodCycleUnit = 'months',
@@ -138,6 +143,7 @@ class AppSettings {
     'minCashReserve': minCashReserve,
     'navTabs': navTabs,
     'homeSections': homeSections,
+    'homeLayout': homeLayout,
     'periodType': periodType,
     'periodCycleVal': periodCycleVal,
     'periodCycleUnit': periodCycleUnit,
@@ -219,6 +225,10 @@ class AppSettings {
           (j['homeSections'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList()),
+      homeLayout: (j['homeLayout'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
       periodType: const {'all', 'cycle', 'pastDays', 'range'}
               .contains(j['periodType'])
           ? j['periodType'] as String
@@ -728,6 +738,7 @@ class AppProvider extends ChangeNotifier {
       case 'pinnedWidgetAccountIds': settings.pinnedWidgetAccountIds = value as List<String>; break;
       case 'minCashReserve': settings.minCashReserve = (value as num).toDouble(); break;
       case 'navTabs': settings.navTabs = sanitizeNavTabs(value as List<String>); break;
+      case 'homeLayout': settings.homeLayout = List<String>.from(value as List); break;
       case 'homeSections': settings.homeSections = sanitizeHomeSections(value as List<String>); break;
     }
 
