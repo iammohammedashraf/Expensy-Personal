@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/settings_screen.dart
 import 'package:flutter/material.dart';
+import '../utils/app_version.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../providers/app_provider.dart';
@@ -560,7 +561,7 @@ class SettingsScreen extends StatelessWidget {
                         future: PackageInfo.fromPlatform(),
                         builder: (context, snapshot) {
                           final versionText = snapshot.hasData
-                              ? 'v${snapshot.data!.version} (${snapshot.data!.buildNumber})'
+                              ? 'v$kAppVersion $kAppVersionName (${snapshot.data!.buildNumber})'
                               : 'v...';
                           // Render Container layout container.
                           return Container(

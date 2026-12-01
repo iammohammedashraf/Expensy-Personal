@@ -1,6 +1,7 @@
 // note: "What's new" popup shown once after an update, and from Settings > About.
 // No network, no extra packages. Content is the list below.
 import 'package:flutter/material.dart';
+import '../utils/app_version.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,7 +26,7 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.20.1', 'Finish', Color(0xFF3949AB), [
+  ReleaseNotes('1.10.2.0.1', 'Settle', Color(0xFF3949AB), [
     ChangeItem(Icons.vertical_align_top_rounded, 'Softer sheets',
         'Bottom sheets rise and close with a smoother curve.'),
     ChangeItem(Icons.layers_rounded, 'Detail screens ease in',
@@ -33,7 +34,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.inbox_outlined, 'Friendlier empty pages',
         'Empty lists show a soft badge that pops in.'),
   ]),
-  ReleaseNotes('1.20', 'Motion everywhere', Color(0xFFD81B60), [
+  ReleaseNotes('1.10.2', 'Glide', Color(0xFFD81B60), [
     ChangeItem(Icons.swap_horiz_rounded, 'Smoother screens',
         'Screens slide and fade into each other.'),
     ChangeItem(Icons.view_list_rounded, 'Lists ease in',
@@ -43,7 +44,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.numbers_rounded, 'Counting totals',
         'Home widget totals count up.'),
   ]),
-  ReleaseNotes('1.19', 'Motion and Arabic', Color(0xFFEF6C00), [
+  ReleaseNotes('1.10.1.0.1', 'Dip', Color(0xFFEF6C00), [
     ChangeItem(Icons.touch_app_rounded, 'Press feedback',
         'Home tiles and the add button dip slightly when pressed.'),
     ChangeItem(Icons.linear_scale_rounded, 'Progress bars glide',
@@ -51,13 +52,13 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.translate_rounded, 'Arabic dashboard',
         'The new Home widgets and the edit screen read in Arabic.'),
   ]),
-  ReleaseNotes('1.18', 'Linked accounts and polish', Color(0xFF00897B), [
+  ReleaseNotes('1.10.1', 'Parent Link', Color(0xFF00897B), [
     ChangeItem(Icons.link_rounded, 'Saved Fawry parent link',
         'Link Fawry+ (or any paylater) to an account in Edit and it stays under it.'),
     ChangeItem(Icons.animation_rounded, 'Smoother Insights',
         'Insights sections ease in as the page opens.'),
   ]),
-  ReleaseNotes('1.17', 'Your dashboard', Color(0xFF5C6BC0), [
+  ReleaseNotes('1.10', 'Dashboard', Color(0xFF5C6BC0), [
     ChangeItem(Icons.dashboard_customize_outlined, 'Customise Home',
         'Reorder widgets, resize them, remove them or add any from the gallery.'),
     ChangeItem(Icons.trending_up_rounded, 'New Home widgets',
@@ -67,7 +68,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.animation_rounded, 'Count-up numbers',
         'Net worth counts up when you open Home.'),
   ]),
-  ReleaseNotes('1.16', 'Loans and progress', Color(0xFF26A69A), [
+  ReleaseNotes('1.9', 'Interest', Color(0xFF26A69A), [
     ChangeItem(Icons.percent_rounded, 'Loan interest in reports',
         'Only the interest part of each loan payment counts as an expense.'),
     ChangeItem(Icons.call_received_rounded, 'Loan received row',
@@ -79,7 +80,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.animation_rounded, 'Smoother motion',
         'Cards ease in when a list opens.'),
   ]),
-  ReleaseNotes('1.15', 'Filters', Color(0xFF7E57C2), [
+  ReleaseNotes('1.8.1', 'Filters', Color(0xFF7E57C2), [
     ChangeItem(Icons.filter_alt_rounded, 'Pinned Apply',
         'Apply stays at the bottom of the filter sheet while you scroll.'),
     ChangeItem(Icons.account_balance_wallet_outlined, 'Several accounts',
@@ -87,7 +88,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.savings_outlined, 'Gam3ya filter',
         'One tap shows only Gam3ya contributions.'),
   ]),
-  ReleaseNotes('1.14', 'Icons and repayments', Color(0xFF42A5F5), [
+  ReleaseNotes('1.8', 'Icons', Color(0xFF42A5F5), [
     ChangeItem(Icons.grid_view_rounded, 'Icon browser',
         'Search 190+ icons in groups, tinted in the category colour.'),
     ChangeItem(Icons.auto_awesome_rounded, 'Smarter Auto icon',
@@ -95,7 +96,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.block_rounded, 'No-transaction repayments',
         'Every repayment can pick an account, or tap the barred circle to update only the debt, loan or plan. The ? explains it.'),
   ]),
-  ReleaseNotes('1.13', 'Trash and What\'s new', Color(0xFFEF5350), [
+  ReleaseNotes('1.7', 'Trash', Color(0xFFEF5350), [
     ChangeItem(Icons.delete_outline_rounded, 'Trash',
         'Deleted transactions, instalments, Gam3ya, debts, loans and accounts wait in Settings > Trash. Restore them or delete for good.'),
     ChangeItem(Icons.schedule_rounded, 'Auto-delete schedule',
@@ -103,7 +104,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.auto_awesome_rounded, "This screen",
         'It shows after each update, and reopens from Settings > About.'),
   ]),
-  ReleaseNotes('1.12', 'Cards, cleaner pickers', Color(0xFF26A69A), [
+  ReleaseNotes('1.6', 'Commitments', Color(0xFF26A69A), [
     ChangeItem(Icons.rule_rounded, 'Reconcile card balance',
         'One tap on a card shows what changes, then fixes a stale balance. No transaction is touched.'),
     ChangeItem(Icons.event_repeat_rounded, 'Instalments on the card',
@@ -113,7 +114,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.delete_sweep_outlined, 'Delete a plan cleanly',
         'Deleting an instalment plan can also remove the payments it already posted.'),
   ]),
-  ReleaseNotes('1.11', 'Debt folders and credit', Color(0xFFAB47BC), [
+  ReleaseNotes('1.5', 'Folders', Color(0xFFAB47BC), [
     ChangeItem(Icons.folder_rounded, 'Debt folders',
         'Group people in a folder, like Family Home with Dad and Mom. Folders are saved in backups.'),
     ChangeItem(Icons.calendar_month_rounded, 'Next statement dates',
@@ -123,7 +124,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.person_rounded, 'Credit where it is due',
         'Settings > About now credits Mohamed Ashraf, with the original project acknowledged.'),
   ]),
-  ReleaseNotes('1.10', 'Money in motion', Color(0xFFFFB300), [
+  ReleaseNotes('1.4', 'Money in Motion', Color(0xFFFFB300), [
     ChangeItem(Icons.handshake_rounded, 'Debts & Lending hub',
         'All, Owed to me, I owe, and Loans in one place, kept out of real income and spending.'),
     ChangeItem(Icons.autorenew_rounded, 'Variable bills',
@@ -133,7 +134,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.swap_horiz_rounded, 'Transfer hint',
         'Typing deposit or withdraw suggests a Transfer.'),
   ]),
-  ReleaseNotes('1.9', 'A new look at your money', Color(0xFF42A5F5), [
+  ReleaseNotes('1.3', 'New Look', Color(0xFF42A5F5), [
     ChangeItem(Icons.bubble_chart_outlined, 'Home bubbles',
         'Bubble size is the account\'s share of your total, with the percentage on it.'),
     ChangeItem(Icons.filter_alt_rounded, 'Advanced filters',
@@ -151,7 +152,7 @@ const String _prefKey = 'whats_new_seen_version';
 Future<void> maybeShowWhatsNew(BuildContext context) async {
   final prefs = await SharedPreferences.getInstance();
   final info = await PackageInfo.fromPlatform();
-  final current = '${info.version}+${info.buildNumber}';
+  final current = '$kAppVersion+${info.buildNumber}';
   final seen = prefs.getString(_prefKey);
   if (seen == current) return;
   if (!context.mounted) return;
