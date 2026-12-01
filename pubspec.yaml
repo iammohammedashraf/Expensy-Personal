@@ -1,7 +1,7 @@
 name: expensy
 description: A local-first personal finance and expense manager with Material You design.
 publish_to: 'none'
-version: 1.13.0+36
+version: 1.14.0+37
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

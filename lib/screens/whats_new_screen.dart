@@ -25,6 +25,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.14', 'Icons and repayments', Color(0xFF42A5F5), [
+    ChangeItem(Icons.grid_view_rounded, 'Icon browser',
+        'Search 190+ icons in groups, tinted in the category colour.'),
+    ChangeItem(Icons.auto_awesome_rounded, 'Smarter Auto icon',
+        'Picks from the name, then the parent category, then the type. Works offline.'),
+    ChangeItem(Icons.block_rounded, 'No-transaction repayments',
+        'Every repayment can pick an account, or tap the barred circle to update only the debt, loan or plan. The ? explains it.'),
+  ]),
   ReleaseNotes('1.13', 'Trash and What\'s new', Color(0xFFEF5350), [
     ChangeItem(Icons.delete_outline_rounded, 'Trash',
         'Deleted transactions, instalments, Gam3ya, debts, loans and accounts wait in Settings > Trash. Restore them or delete for good.'),
