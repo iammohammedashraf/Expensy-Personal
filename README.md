@@ -4,7 +4,7 @@
 
 # Expensy
 
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.2.1_Ledger_Check-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.3_Tidy_Transfers-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
 
 <p align="center">
   A local-first personal finance tracker and budget manager for Android that keeps all financial records, accounts, and transaction history strictly on your physical device.
@@ -18,7 +18,7 @@
 
 ## What's new
 
-Latest: **1.10.2.1 Ledger Check** (audit fix round: complete partial backups, loan overpayment blocked, safer releases). Releases use the numbering **1.A.B.C.D** and each has a name. See the full [CHANGELOG](CHANGELOG.md) for every release with diagrams, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the app fits together.
+Latest: **1.10.3 Tidy Transfers** (one row per transfer, calculator field no longer clips). Releases use the numbering **1.A.B.C.D** and each has a name. See the full [CHANGELOG](CHANGELOG.md) for every release with diagrams, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the app fits together.
 
 ## Navigation
 
@@ -94,7 +94,7 @@ The personal build is published on the fork's [personal-build release](https://g
 
 | Platform | Architecture | Package Type | Download Link | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Android** | arm64-v8a | `.apk` | [Download (1.10.2.1 Ledger Check)](https://github.com/iammohammedashraf/Expensy-Personal/releases/download/personal-build/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
+| **Android** | arm64-v8a | `.apk` | [Download (1.10.3 Tidy Transfers)](https://github.com/iammohammedashraf/Expensy-Personal/releases/download/personal-build/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
 
 The original project's releases remain at [mina-android/Expensy](https://github.com/mina-android/Expensy/releases).
 

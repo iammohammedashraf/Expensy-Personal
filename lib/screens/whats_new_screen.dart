@@ -26,6 +26,12 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.3', 'Tidy Transfers', Color(0xFF00897B), [
+    ChangeItem(Icons.swap_horiz_rounded, 'One row per transfer',
+        'A transfer now shows as a single row: source to destination, the amount, and a fee badge when a fee was charged.'),
+    ChangeItem(Icons.calculate_rounded, 'Calculator stays readable',
+        'Long sums in the amount box stay on one line and scroll, so the last digits are never cut off.'),
+  ]),
   ReleaseNotes('1.10.2.1', 'Ledger Check', Color(0xFF2E7D32), [
     ChangeItem(Icons.backup_rounded, 'Safer partial backups',
         'Gam3ya circles, lent-money payments and split-account payments are now included when you back up or restore by group.'),

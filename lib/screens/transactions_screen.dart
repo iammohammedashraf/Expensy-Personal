@@ -22,6 +22,8 @@ import '../widgets/split_transaction_sheet.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
+import '../utils/transfer_pairs.dart';
+import '../widgets/transfer_pair_tile.dart';
 
 // ── class TransactionsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for TransactionsScreen.
@@ -105,6 +107,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
 
     final List<_TxItem> allItems = [];
+    // Both legs of a transfer show as ONE merged row (display only).
+    final pairs = (_filter == 'all' || _filter == 'transfer')
+        ? pairTransfers(app.transactions)
+        : const <String, TransferPair>{};
+    final passingPairs = <String>{};
 
     // 1. Add matching regular transactions
     if (_filter == 'all' ||
@@ -165,7 +172,26 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             continue;
           }
         }
+        final pg = t.transferGroupId;
+        if (pg != null && pairs.containsKey(pg)) {
+          // Either leg passing the filters shows the merged row.
+          passingPairs.add(pg);
+          continue;
+        }
         allItems.add(_TxItem.fromTx(t));
+      }
+      if (passingPairs.isNotEmpty) {
+        for (final g in passingPairs) {
+          allItems.add(_TxItem.fromTransfer(pairs[g]!));
+        }
+        if (_filter == 'all') {
+          // The fee row is shown as a badge inside the merged row.
+          allItems.removeWhere((i) =>
+              i.tx != null &&
+              i.pair == null &&
+              i.tx!.feeGroupId != null &&
+              passingPairs.contains(i.tx!.feeGroupId));
+        }
       }
     }
 
@@ -476,6 +502,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                         double dayTotal = 0.0;
                         for (final item in items) {
                           if (item.isTx) {
+                            if (item.pair?.fee != null) {
+                              // A transfer fee is a real expense.
+                              dayTotal -= app.convertToMain(
+                                item.pair!.fee!.amount,
+                                app.txCurrency(item.pair!.fee!),
+                              );
+                            }
                             if (FinancialAggregations.isExcludedFromTotals(
                                 item.tx!)) continue;
                             final amt = app.convertToMain(
@@ -673,6 +706,36 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
   // Helper method `_buildItemTile`: handles user action or computes derived UI state.
   Widget _buildItemTile(BuildContext context, _TxItem item, AppProvider app) {
+    if (item.pair != null) {
+      final pr = item.pair!;
+      final outCur = app.txCurrency(pr.out);
+      final inCur = app.txCurrency(pr.inn);
+      final same = outCur == inCur && pr.out.amount == pr.inn.amount;
+      String acc(AppTransaction t) =>
+          app.accountById(t.paidViaAccountId ?? t.accountId)?.name ?? '';
+      return TransferPairTile(
+        fromName: acc(pr.out),
+        toName: acc(pr.inn),
+        title: transferUserTitle(pr.out),
+        timeText: DateFormat('d MMM · h:mm a').format(pr.out.date),
+        outText: formatAmount(pr.out.amount, outCur),
+        inText: same ? null : formatAmount(pr.inn.amount, inCur),
+        feeText: pr.fee == null
+            ? null
+            : formatAmount(pr.fee!.amount, app.txCurrency(pr.fee!)),
+        hasNote: pr.out.note.isNotEmpty,
+        isSelected: _selectedIds.contains(pr.out.id),
+        selectionMode: _selectedIds.isNotEmpty,
+        onTap: () {
+          if (_selectedIds.isNotEmpty) {
+            _toggleSelection(pr.out.id);
+          } else {
+            showTransferTransactionDialog(context, pr.out);
+          }
+        },
+        onLongPress: () => _toggleSelection(pr.out.id),
+      );
+    }
     if (item.isTx) {
       final isSelected = _selectedIds.contains(item.tx!.id);
       return _TxTile(
@@ -1228,6 +1291,8 @@ class _LendedTile extends StatelessWidget {
 
 // ── Unified display item wrapper ────────────────────────────────────────────
 class _TxItem {
+  /// Set for a merged transfer row; [tx] is then the money-out leg.
+  TransferPair? pair;
   final AppTransaction? tx;
   final LendedMoney? lended;
   final SavingsContribution? contribution;
@@ -1235,6 +1300,14 @@ class _TxItem {
   final Loan? loanTaken;
   final DateTime date;
 
+  _TxItem.fromTransfer(TransferPair p)
+      : pair = p,
+        tx = p.out,
+        lended = null,
+        contribution = null,
+        loanPayment = null,
+        loanTaken = null,
+        date = p.out.date;
   _TxItem.fromTx(this.tx)
       : lended = null,
         contribution = null,
