@@ -1261,8 +1261,12 @@ class SheetShell extends StatelessWidget {
   final double maxHeightFactor;
   final List<Widget> children;
 
+  /// Stays visible below the scrolling content (e.g. an Apply button).
+  final Widget? pinnedBottom;
+
   const SheetShell({
     super.key,
+    this.pinnedBottom,
     this.title,
     this.subtitle,
     this.showHandle = false,
@@ -1285,7 +1289,11 @@ class SheetShell extends StatelessWidget {
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor,
         ),
-        child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+          Flexible(child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1324,6 +1332,9 @@ class SheetShell extends StatelessWidget {
               ...children,
             ],
           ),
+          )),
+          if (pinnedBottom != null) pinnedBottom!,
+          ],
         ),
       ),
     );

@@ -25,6 +25,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.15', 'Filters', Color(0xFF7E57C2), [
+    ChangeItem(Icons.filter_alt_rounded, 'Pinned Apply',
+        'Apply stays at the bottom of the filter sheet while you scroll.'),
+    ChangeItem(Icons.account_balance_wallet_outlined, 'Several accounts',
+        'Pick more than one account in the filter.'),
+    ChangeItem(Icons.savings_outlined, 'Gam3ya filter',
+        'One tap shows only Gam3ya contributions.'),
+  ]),
   ReleaseNotes('1.14', 'Icons and repayments', Color(0xFF42A5F5), [
     ChangeItem(Icons.grid_view_rounded, 'Icon browser',
         'Search 190+ icons in groups, tinted in the category colour.'),

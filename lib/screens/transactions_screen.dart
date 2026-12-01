@@ -115,10 +115,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         } else if (_filter != 'all') {
           if (t.isTransfer || t.type != _filter) continue;
         }
-        if (_accFilter != null &&
-            !_accountFamily(app, _accFilter!).contains(t.accountId) &&
-            !_accountFamily(app, _accFilter!).contains(t.paidViaAccountId)) {
-          continue;
+        if (_accFilter != null) {
+          final fam = <String>{
+            for (final id in _accFilter!.split(',')) ..._accountFamily(app, id)
+          };
+          if (!fam.contains(t.accountId) &&
+              !fam.contains(t.paidViaAccountId)) {
+            continue;
+          }
         }
         if (_minAmount != null && t.amount < _minAmount!) continue;
         if (_maxAmount != null && t.amount > _maxAmount!) continue;
@@ -160,7 +164,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     if (_filter == 'all' || _filter == 'lent' || _filter == 'borrowed') {
       for (final l in app.lended) {
         if (_filter != 'all' && l.type != _filter) continue;
-        if (_accFilter != null && l.accountId != _accFilter) continue;
+        if (_accFilter != null && !_accFilter!.split(',').contains(l.accountId)) continue;
         if (_minAmount != null && l.amount < _minAmount!) continue;
         if (_maxAmount != null && l.amount > _maxAmount!) continue;
         if (_advCategoryFilter != null) continue;
@@ -187,7 +191,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       for (final c in app.savingsContributions) {
         if (_filter == 'expense' && c.type != 'contribution') continue;
         if (_filter == 'income' && c.type != 'withdrawal') continue;
-        if (_accFilter != null && c.accountId != _accFilter) continue;
+        if (_accFilter != null && !_accFilter!.split(',').contains(c.accountId)) continue;
         if (_minAmount != null && c.amount < _minAmount!) continue;
         if (_maxAmount != null && c.amount > _maxAmount!) continue;
         if (_advCategoryFilter != null) continue;
@@ -209,7 +213,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     // 4. Add loan payments
     if (_filter == 'all' || _filter == 'expense') {
       for (final p in app.loanPayments) {
-        if (_accFilter != null && p.accountId != _accFilter) continue;
+        if (_accFilter != null && !_accFilter!.split(',').contains(p.accountId)) continue;
         if (_minAmount != null && p.amount < _minAmount!) continue;
         if (_maxAmount != null && p.amount > _maxAmount!) continue;
         if (_advCategoryFilter != null) continue;
@@ -1401,6 +1405,8 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   String? _catId;
   String? _debt;
   String? _accId;
+  Set<String> get _accSel =>
+      _accId == null ? <String>{} : _accId!.split(',').toSet();
   TextEditingController? _activeNumericCtrl;
   bool _showKeypad = false;
   String get _cur => widget.app.settings.currency;
@@ -1445,6 +1451,24 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
     return SheetShell(
       showHandle: true,
       maxHeightFactor: 0.85,
+      pinnedBottom: Padding(
+        padding: const EdgeInsets.only(top: 10, bottom: 4),
+        child:
+        SizedBox(
+          width: double.infinity,
+          height: 50,
+          child: FilledButton(
+            onPressed: () {
+              AppHaptics.tap(context, HapticStrength.light);
+              final minAmt = ExpressionEvaluator.evaluate(_minCtrl.text);
+              final maxAmt = ExpressionEvaluator.evaluate(_maxCtrl.text);
+              widget.onApply(minAmt, maxAmt, _catId, _debt, _accId);
+              Navigator.pop(context);
+            },
+            child: Text(l10n.transactions_applyFilters),
+          ),
+        ),
+      ),
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1556,13 +1580,17 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
               avatar: CircleAvatar(
                   radius: 5, backgroundColor: Color(a.colorValue)),
               label: Text(a.name),
-              selected: _accId == a.id,
+              selected: _accSel.contains(a.id),
               showCheckmark: false,
               selectedColor: Color(a.colorValue).withValues(alpha: 0.25),
               side: BorderSide(
                   color: Color(a.colorValue)
-                      .withValues(alpha: _accId == a.id ? 0.9 : 0.35)),
-              onSelected: (v) => setState(() => _accId = v ? a.id : null),
+                      .withValues(alpha: _accSel.contains(a.id) ? 0.9 : 0.35)),
+              onSelected: (v) => setState(() {
+                final set = {..._accSel};
+                v ? set.add(a.id) : set.remove(a.id);
+                _accId = set.isEmpty ? null : set.join(',');
+              }),
             ),
         ]),
         const SizedBox(height: 16),
@@ -1607,7 +1635,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
           onSelected: (id) => setState(() => _catId = id),
         ),
         const SizedBox(height: 16),
-        const Text('Adjustments (not real income or spending)',
+        const Text('Adjustments & Gam3ya',
             style: TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, children: [
@@ -1619,6 +1647,15 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
             onSelected: (v) =>
                 setState(() => _catId = v ? 'cw_balance' : null),
           ),
+          ChoiceChip(
+            avatar: const CircleAvatar(
+                radius: 5, backgroundColor: Color(0xFF26A69A)),
+            label: const Text('Gam3ya'),
+            selected: _catId == 'cw_fin_gam3ya',
+            showCheckmark: false,
+            onSelected: (v) =>
+                setState(() => _catId = v ? 'cw_fin_gam3ya' : null),
+          ),
         ]),
         if (showPad && _activeNumericCtrl != null) ...[
           const SizedBox(height: 12),
@@ -1628,22 +1665,6 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
             onChanged: (_) => setState(() {}),
           ),
         ],
-        const SizedBox(height: 20),
-        SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: FilledButton(
-            onPressed: () {
-              AppHaptics.tap(context, HapticStrength.light);
-              final minAmt = ExpressionEvaluator.evaluate(_minCtrl.text);
-              final maxAmt = ExpressionEvaluator.evaluate(_maxCtrl.text);
-              widget.onApply(minAmt, maxAmt, _catId, _debt, _accId);
-              Navigator.pop(context);
-            },
-            child: Text(l10n.transactions_applyFilters),
-          ),
-        ),
-        const SizedBox(height: 8),
       ],
     );
   }
