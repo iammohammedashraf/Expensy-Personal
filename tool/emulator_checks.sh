@@ -62,6 +62,7 @@ fi
 note "== App tests on the emulator"
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_flow_test.dart -d emulator-5554 --no-pub 2>&1 | tee "$OUT/flutter_drive.log" | tail -40
 tail -40 "$OUT/flutter_drive.log" > "$OUT/drive_tail.txt"; annot drive_tail "$OUT/drive_tail.txt"
+grep -m1 -B3 -A8 -E "SqliteException|Exception:|Error:|Failed assertion|Expected:" "$OUT/flutter_drive.log" | cut -c1-220 > "$OUT/drive_first_error.txt"; annot drive_first_error "$OUT/drive_first_error.txt"
 if grep -q "All tests passed" "$OUT/flutter_drive.log"; then note "PASS: emulator app tests"; else note "FAIL: emulator app tests (see flutter_drive.log)"; fi
 adb logcat -d > "$OUT/logcat.txt" || true
 cat "$RESULT"
