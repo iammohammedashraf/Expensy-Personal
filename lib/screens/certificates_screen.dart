@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
@@ -22,6 +23,7 @@ class CertificatesScreen extends StatelessWidget {
   // Helper method `openSheet`: handles user action or computes derived UI state.
   static void openSheet(BuildContext context, {Certificate? existing}) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => CertificateSheet(existing: existing),

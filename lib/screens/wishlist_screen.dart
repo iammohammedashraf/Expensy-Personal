@@ -385,6 +385,7 @@ class _WishCard extends StatelessWidget {
                       onPressed: () {
                         AppHaptics.tap(context, HapticStrength.light);
                         showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
                           context: context,
                           isScrollControlled: true,
                           builder: (_) => SavingsGoalSheet(

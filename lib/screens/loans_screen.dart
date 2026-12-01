@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
@@ -23,6 +24,7 @@ class LoansScreen extends StatefulWidget {
 class _LoansScreenState extends State<LoansScreen> {
   static void openSheet(BuildContext context, {Loan? existing}) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => LoanSheet(existing: existing),
@@ -928,6 +930,7 @@ class _LoanSheetState extends State<LoanSheet> {
 /// Opens the loan sheet from anywhere (the Debts hub has one + for everything).
 void openLoanSheet(BuildContext context, {Loan? existing}) {
   showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     builder: (_) => LoanSheet(existing: existing),

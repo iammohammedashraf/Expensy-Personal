@@ -3,6 +3,7 @@
 // contribution periods. Paying a period creates the expense transaction;
 // removing a payment deletes it - the two stay in strict two-way sync.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../widgets/payment_sheets.dart';
 import '../widgets/gam3ya_sheets.dart';
 import 'package:intl/intl.dart';
@@ -47,7 +48,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        children: [
+        children: staggerChildren([
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -128,7 +129,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
           const SizedBox(height: 8),
           for (var i = 0; i < g.durationMonths; i++)
             _periodRow(context, l10n, cs, app, g, i, byIndex[i], fmt),
-        ],
+        ]),
       ),
     );
   }
@@ -292,6 +293,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
     AppProvider app,
   ) {
     return showModalBottomSheet<String>(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(

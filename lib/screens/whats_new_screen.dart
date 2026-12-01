@@ -25,6 +25,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.20.1', 'Finish', Color(0xFF3949AB), [
+    ChangeItem(Icons.vertical_align_top_rounded, 'Softer sheets',
+        'Bottom sheets rise and close with a smoother curve.'),
+    ChangeItem(Icons.layers_rounded, 'Detail screens ease in',
+        'Account, card, recurring, Gam3ya, certificate and net worth pages animate in.'),
+    ChangeItem(Icons.inbox_outlined, 'Friendlier empty pages',
+        'Empty lists show a soft badge that pops in.'),
+  ]),
   ReleaseNotes('1.20', 'Motion everywhere', Color(0xFFD81B60), [
     ChangeItem(Icons.swap_horiz_rounded, 'Smoother screens',
         'Screens slide and fade into each other.'),

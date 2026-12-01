@@ -349,6 +349,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
 void openRecurringSheet(BuildContext ctx,
     {RecurringPayment? existing, String defaultType = 'expense'}) {
   showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
     context: ctx,
     isScrollControlled: true,
     builder: (_) =>

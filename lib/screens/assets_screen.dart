@@ -76,6 +76,7 @@ class AssetsScreen extends StatelessWidget {
 
   static void _openSheet(BuildContext ctx, {AssetItem? existing}) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: ctx,
       isScrollControlled: true,
       builder: (_) => _AssetSheet(existing: existing),

@@ -3,6 +3,7 @@
 // spend now, then walks the next three months from scheduled commitments and
 // real spending history. All maths lives in lib/providers/forecast.dart.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
@@ -838,6 +839,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
           : app.settings.minCashReserve.toStringAsFixed(2),
     );
     await showModalBottomSheet<void>(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

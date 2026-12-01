@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -21,6 +22,7 @@ class PresetSheet extends StatefulWidget {
     String? initialType,
   }) {
     return showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => PresetSheet(existing: existing, initialType: initialType),

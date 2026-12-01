@@ -1,5 +1,6 @@
 // lib/screens/add_transaction_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -473,6 +474,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     AppHaptics.tap(context, HapticStrength.light);
     String? tempSelected = _splits[index].categoryId;
     final picked = await showModalBottomSheet<String>(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (ctx) {

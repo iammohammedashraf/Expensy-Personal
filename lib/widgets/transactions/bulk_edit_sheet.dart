@@ -4,6 +4,7 @@
 // selection the change actually applies to (transfers, fee rows and split
 // transactions can be ineligible for some fields).
 import 'package:flutter/material.dart';
+import '../motion.dart';
 import '../../theme/app_theme.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -18,6 +19,7 @@ import '../shared_widgets.dart';
 /// null when dismissed without applying.
 Future<int?> showBulkEditSheet(BuildContext context, List<String> ids) {
   return showModalBottomSheet<int>(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

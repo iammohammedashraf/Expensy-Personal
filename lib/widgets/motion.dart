@@ -79,3 +79,17 @@ class _PressScaleState extends State<PressScale> {
     );
   }
 }
+
+/// Shared bottom-sheet motion: a softer rise and a quicker dismiss.
+final AnimationStyle kSheetMotion = AnimationStyle(
+  duration: const Duration(milliseconds: 380),
+  curve: Curves.easeOutCubic,
+  reverseDuration: const Duration(milliseconds: 220),
+  reverseCurve: Curves.easeInCubic,
+);
+
+/// Eases the first few children of a screen's list in, one after another.
+List<Widget> staggerChildren(List<Widget> items) => [
+      for (var i = 0; i < items.length; i++)
+        i < 8 ? FadeSlideIn(index: i, child: items[i]) : items[i],
+    ];

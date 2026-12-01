@@ -3,6 +3,7 @@
 // the account's transactions for the shared period. Editing lives in the top
 // bar so tapping an account anywhere in the app lands here first.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
@@ -140,7 +141,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
-        children: [
+        children: staggerChildren([
           // ── Balance hero ────────────────────────────────────────────
           Container(
             padding: const EdgeInsets.all(18),
@@ -497,7 +498,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             )
           else
             ..._buildHistory(context, app, l10n, shown, acc, hideBalance),
-        ],
+        ]),
       ),
     );
   }

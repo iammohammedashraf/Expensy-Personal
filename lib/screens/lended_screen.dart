@@ -1,5 +1,6 @@
 // lib/screens/lended_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
@@ -148,6 +149,7 @@ class LendedScreen extends StatelessWidget {
 
   static void openPersonSheet(BuildContext ctx, {LendedPerson? existing}) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: ctx,
       isScrollControlled: true,
       builder: (_) => LendedPersonSheet(existing: existing),

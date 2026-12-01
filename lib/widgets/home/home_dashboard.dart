@@ -659,6 +659,7 @@ class _Editor extends StatelessWidget {
   void _showGallery(
       BuildContext context, List<_Spec> hidden, List<HomeLayoutEntry> layout) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(

@@ -3,6 +3,7 @@
 // year from a beginning date), Past Days, or a Date Range. The choice is
 // stored in settings and applies to Home and Insights together.
 import 'package:flutter/material.dart';
+import '../motion.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -12,6 +13,7 @@ import '../shared_widgets.dart';
 /// Opens the Select Period sheet. Applies the choice straight to settings.
 Future<void> showSelectPeriodSheet(BuildContext context) {
   return showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

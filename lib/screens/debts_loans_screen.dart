@@ -2,6 +2,7 @@
 // note: One Debts & Loans module with a Borrowed / Lent toggle (same pill
 // pattern as Recurring). Borrowed is the Loans module, Lent is Lent Money.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'lended_screen.dart';
 import 'loans_screen.dart';
@@ -22,6 +23,7 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
   /// One + for everything: lent, borrowed, or a loan / instalment.
   void _chooseAdd(BuildContext context) {
     showModalBottomSheet<void>(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       showDragHandle: true,
       builder: (sheetCtx) => SafeArea(

@@ -1,5 +1,6 @@
 // lib/screens/lended_person_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -182,6 +183,7 @@ class LendedPersonScreen extends StatelessWidget {
 
   static void _editPerson(BuildContext ctx, LendedPerson p) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: ctx,
       isScrollControlled: true,
       builder: (_) => LendedPersonSheet(existing: p),
@@ -191,6 +193,7 @@ class LendedPersonScreen extends StatelessWidget {
   static void _openEntrySheet(BuildContext ctx, LendedPerson person,
       {LendedMoney? existing, String initialType = 'lent'}) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: ctx,
       isScrollControlled: true,
       builder: (_) => _EntrySheet(

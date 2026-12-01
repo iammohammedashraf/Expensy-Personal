@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
@@ -52,6 +53,7 @@ class SavingsGoalDetailScreen extends StatelessWidget {
             onPressed: () {
               AppHaptics.tap(context);
               showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
                 context: context,
                 isScrollControlled: true,
                 builder: (_) => SavingsGoalSheet(existing: currentGoal),
@@ -298,6 +300,7 @@ class SavingsGoalDetailScreen extends StatelessWidget {
       SavingsGoal goal, bool isContribution) {
     AppHaptics.tap(context, HapticStrength.medium);
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => _ContributionSheet(

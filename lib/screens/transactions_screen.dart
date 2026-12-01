@@ -572,6 +572,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final cs = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (ctx) => SheetShell(
@@ -858,6 +859,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   // Helper method `_openAdvancedFilter`: handles user action or computes derived UI state.
   void _openAdvancedFilter(BuildContext context, AppProvider app) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => _AdvancedFilterSheet(

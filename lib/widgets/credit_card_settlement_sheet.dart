@@ -1,5 +1,6 @@
 // lib/widgets/credit_card_settlement_sheet.dart
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
@@ -27,6 +28,7 @@ class CreditCardSettlementSheet extends StatefulWidget {
 
   static Future<void> show(BuildContext context, Account cardAccount) {
     return showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => CreditCardSettlementSheet(cardAccount: cardAccount),

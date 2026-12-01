@@ -2,6 +2,7 @@
 // note: Pop-up icon browser: search bar, grouped sections, icons tinted in the
 // category colour. Returns a 1-based catalogue index (0 = Auto).
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import '../utils/category_icon_catalog.dart';
 import 'shared_widgets.dart';
 
@@ -14,6 +15,7 @@ Future<int?> showCategoryIconPicker(
   String type = 'expense',
 }) {
   return showModalBottomSheet<int>(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

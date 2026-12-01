@@ -3,6 +3,7 @@
 // icon tiles. Picking a tile closes the sheet with that category's id; the
 // trailing '+' tile adds a new (sub)category in place.
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -69,6 +70,7 @@ Future<String?> showCategoryGridSheet(
   String? selectedId,
 }) {
   return showModalBottomSheet<String>(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -148,6 +150,7 @@ Future<String?> showSubcategoryGridSheet(
   String? selectedId,
 }) {
   return showModalBottomSheet<String>(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

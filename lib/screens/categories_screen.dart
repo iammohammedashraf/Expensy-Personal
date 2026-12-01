@@ -1,5 +1,6 @@
 // lib/screens/categories_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../widgets/category_icon_picker.dart';
 import '../utils/category_icon_catalog.dart';
 import 'transactions_screen.dart';
@@ -86,6 +87,7 @@ class CategoriesScreen extends StatelessWidget {
     String? initialType,
   }) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

@@ -3,6 +3,7 @@
 // Paylater/Valu): a Pay/Skip confirmation with editable date and time, and
 // an edit sheet for history rows with a Paid/Skipped switch and Delete.
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -119,6 +120,7 @@ Future<DateTime?> showPaymentConfirmSheet(
   PayChoice? choice,
 }) async {
   final r = await showModalBottomSheet<PaymentConfirmResult>(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -149,6 +151,7 @@ Future<PaymentConfirmResult?> showAmountConfirmSheet(
   PayChoice? choice,
 }) {
   return showModalBottomSheet<PaymentConfirmResult>(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -305,6 +308,7 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
 Future<void> showRecurringHistoryEditSheet(
     BuildContext context, RecurringHistoryEntry entry) {
   return showModalBottomSheet<void>(
+ sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

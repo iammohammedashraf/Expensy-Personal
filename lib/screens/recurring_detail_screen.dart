@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../widgets/payment_sheets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -187,7 +188,7 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
-        children: [
+        children: staggerChildren([
           // Header Summary Card
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -619,7 +620,7 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                 ],
               ),
             ),
-        ],
+        ]),
       ),
     );
   }

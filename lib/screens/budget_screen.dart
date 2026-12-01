@@ -27,6 +27,7 @@ class BudgetScreen extends StatefulWidget {
   // Helper method `_openSheet`: handles user action or computes derived UI state.
   static void _openSheet(BuildContext context, {Budget? existing}) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => _BudgetSheet(existing: existing),
@@ -405,6 +406,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
             icon: Icons.savings_rounded,
             color: tabRose,
             onTap: () => showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
               context: context,
               isScrollControlled: true,
               builder: (_) => const SavingsGoalSheet(),

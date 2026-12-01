@@ -23,6 +23,7 @@ class AccountsScreen extends StatefulWidget {
   static void openSheet(BuildContext context,
       {Account? existing, bool isCard = false}) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => isCard

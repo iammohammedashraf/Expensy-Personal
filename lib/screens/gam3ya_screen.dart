@@ -297,6 +297,7 @@ class Gam3yaScreen extends StatelessWidget {
   void _payoutMenu(BuildContext context, AppLocalizations l10n,
       AppProvider app, Gam3ya g) {
     showModalBottomSheet<void>(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
@@ -397,6 +398,7 @@ class Gam3yaScreen extends StatelessWidget {
     Gam3ya? existing,
   ) async {
     await showModalBottomSheet<void>(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

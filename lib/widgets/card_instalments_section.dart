@@ -4,6 +4,7 @@
 // section surfaces them where the card lives and adds a one-step way to create
 // one without leaving the card.
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
@@ -109,6 +110,7 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
               const Spacer(),
               TextButton.icon(
                 onPressed: () => showModalBottomSheet<void>(
+ sheetAnimationStyle: kSheetMotion,
                   context: context,
                   isScrollControlled: true,
                   showDragHandle: true,

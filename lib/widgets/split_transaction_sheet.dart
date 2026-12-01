@@ -1,5 +1,6 @@
 // lib/widgets/split_transaction_sheet.dart
 import 'package:flutter/material.dart';
+import 'motion.dart';
 import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -29,6 +30,7 @@ class SplitTransactionSheet extends StatelessWidget {
   }) {
     AppHaptics.tap(context, HapticStrength.light);
     return showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => SplitTransactionSheet(

@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/net_worth_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
@@ -137,7 +138,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 140),
-        children: [
+        children: staggerChildren([
           // ── Hero Card: Live Net Worth ─────────────────────────────
           FintechHeroCard(
             accentColor: kCertificateColor,
@@ -695,7 +696,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
               ),
             ),
           ],
-        ],
+        ]),
       ),
     );
   }

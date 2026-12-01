@@ -23,9 +23,27 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final still = MediaQuery.of(context).disableAnimations;
     return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 64, color: cs.onSurface.withValues(alpha: 0.2)),
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: still ? 1 : 0.6, end: 1),
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.easeOutBack,
+        builder: (_, t, child) => Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: Transform.scale(scale: t, child: child),
+        ),
+        child: Container(
+          width: 104,
+          height: 104,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: cs.primary.withValues(alpha: 0.07),
+          ),
+          child: Icon(icon, size: 52, color: cs.onSurface.withValues(alpha: 0.28)),
+        ),
+      ),
       const SizedBox(height: 16),
       Text(message,
           style: TextStyle(

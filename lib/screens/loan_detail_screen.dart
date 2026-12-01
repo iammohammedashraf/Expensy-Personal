@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../models/models.dart';
@@ -29,6 +30,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
 
   void _openLogPaymentSheet(BuildContext context, {LoanPayment? existing}) {
     showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => _LogPaymentSheet(loan: _loan, existing: existing),
@@ -62,6 +64,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
               showModalBottomSheet(
+ sheetAnimationStyle: kSheetMotion,
                 context: context,
                 isScrollControlled: true,
                 builder: (_) => LoanSheet(existing: _loan),

@@ -3,6 +3,7 @@
 // credit summary, billing cycle info, active instalment plans and recent
 // transactions, with edit access. Opened by tapping a card on the Cards tab.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -63,7 +64,7 @@ class CardDetailScreen extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        children: [
+        children: staggerChildren([
           // ── Card visual ──────────────────────────────────────────────
           Container(
             height: 170,
@@ -405,7 +406,7 @@ class CardDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-        ],
+        ]),
       ),
     );
   }
