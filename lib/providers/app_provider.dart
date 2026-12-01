@@ -291,10 +291,9 @@ class AppProvider extends ChangeNotifier {
 
   int skippedCountFor(String id) => recurringSkippedCounts[id] ?? 0;
 
-  /// Paid progress for a recurring/instalment plan. Skipped cycles move the
-  /// schedule on but are not counted as paid.
-  int paidProgressFor(RecurringPayment r) =>
-      (r.paidPayments - skippedCountFor(r.id)).clamp(0, r.paidPayments);
+  /// Progress for a recurring/instalment plan. Skipped cycles count as done
+  /// (the user's call), so progress equals cycles passed.
+  int paidProgressFor(RecurringPayment r) => r.paidPayments;
 
   Future<void> _refreshSkippedCounts() async {
     final all = await DBHelper.getAllRecurringHistory();
@@ -4703,9 +4702,9 @@ class AppProvider extends ChangeNotifier {
       loanPayments.where((p) => p.loanId == loanId).toList()
         ..sort((a, b) => b.date.compareTo(a.date));
 
-  /// Instalments actually paid. Skipped ones are excluded.
+  /// Instalments done. Skipped ones count toward progress.
   int loanPaidCount(Loan l) =>
-      loanPayments.where((p) => p.loanId == l.id && !p.isSkipped).length;
+      loanPayments.where((p) => p.loanId == l.id).length;
 
   double loanTotalPaid(Loan l) =>
       loanPaymentsFor(l.id).fold(0.0, (s, p) => s + p.amount);

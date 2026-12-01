@@ -25,6 +25,18 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.16', 'Loans and progress', Color(0xFF26A69A), [
+    ChangeItem(Icons.percent_rounded, 'Loan interest in reports',
+        'Only the interest part of each loan payment counts as an expense.'),
+    ChangeItem(Icons.call_received_rounded, 'Loan received row',
+        'A loan you take shows in Transactions on its start date.'),
+    ChangeItem(Icons.skip_next_rounded, 'Skipped counts as paid',
+        'Skipped payments now fill the progress at the top.'),
+    ChangeItem(Icons.add_rounded, 'One add button',
+        'Borrowed and Lent share a single + with a choice.'),
+    ChangeItem(Icons.animation_rounded, 'Smoother motion',
+        'Cards ease in when a list opens.'),
+  ]),
   ReleaseNotes('1.15', 'Filters', Color(0xFF7E57C2), [
     ChangeItem(Icons.filter_alt_rounded, 'Pinned Apply',
         'Apply stays at the bottom of the filter sheet while you scroll.'),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import 'lended_screen.dart';
 import 'loans_screen.dart';
+import '../widgets/fintech_components.dart' show FintechFab;
 
 class DebtsLoansScreen extends StatefulWidget {
   /// 0 = All, 1 = Owed to me, 2 = I owe, 3 = Loans & instalments.
@@ -18,10 +19,48 @@ class DebtsLoansScreen extends StatefulWidget {
 class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
   late int _tab = widget.initialTab;
 
+  /// One + for everything: lent, borrowed, or a loan / instalment.
+  void _chooseAdd(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetCtx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            key: const Key('addPerson'),
+            leading: const Icon(Icons.swap_horiz_rounded),
+            title: const Text('Lent or borrowed'),
+            subtitle: const Text('Add a person, then record what you lent or borrowed'),
+            onTap: () {
+              Navigator.pop(sheetCtx);
+              LendedScreen.openPersonSheet(context);
+            },
+          ),
+          ListTile(
+            key: const Key('addLoan'),
+            leading: const Icon(Icons.account_balance_outlined),
+            title: const Text('A loan or instalment'),
+            subtitle: const Text('Bank, card or paylater plan'),
+            onTap: () {
+              Navigator.pop(sheetCtx);
+              openLoanSheet(context);
+            },
+          ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
+      floatingActionButton: FintechFab(
+        key: const Key('debtsAdd'),
+        tooltip: 'Add',
+        color: Theme.of(context).colorScheme.primary,
+        onPressed: () => _chooseAdd(context),
+      ),
       appBar: AppBar(
         title: Text(l10n.home_debtsLoans,
             style: const TextStyle(fontWeight: FontWeight.w800)),

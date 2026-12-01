@@ -1,0 +1,48 @@
+// note: small motion helpers. No packages; they skip animation when the
+// system asks for reduced motion.
+import 'package:flutter/material.dart';
+
+/// Fades and slides a child up slightly on first build. Use [index] to stagger.
+class FadeSlideIn extends StatelessWidget {
+  final Widget child;
+  final int index;
+  const FadeSlideIn({super.key, required this.child, this.index = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+    final delay = (index.clamp(0, 8)) * 40;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 260 + delay),
+      curve: Curves.easeOutCubic,
+      builder: (_, t, c) => Opacity(
+        opacity: t,
+        child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: c),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Counts a number up to [value] when it first shows and when it changes.
+class CountUpText extends StatelessWidget {
+  final double value;
+  final String Function(double) format;
+  final TextStyle? style;
+  const CountUpText(
+      {super.key, required this.value, required this.format, this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) {
+      return Text(format(value), style: style);
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, __) => Text(format(v), style: style),
+    );
+  }
+}

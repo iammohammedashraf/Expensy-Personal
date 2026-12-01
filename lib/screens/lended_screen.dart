@@ -116,11 +116,13 @@ class LendedScreen extends StatelessWidget {
                     children: _entries(people, app, fmt),
                   )),
       ]),
-      floatingActionButton: FintechFab(
+      floatingActionButton: embedded
+          ? null
+          : FintechFab(
         tooltip: l10n.lended_addPerson,
         icon: Icons.person_add_alt_1_rounded,
         color: Theme.of(context).colorScheme.primary,
-        onPressed: () => _openPersonSheet(context),
+        onPressed: () => openPersonSheet(context),
       ),
     );
   }
@@ -144,7 +146,7 @@ class LendedScreen extends StatelessWidget {
     return out;
   }
 
-  static void _openPersonSheet(BuildContext ctx, {LendedPerson? existing}) {
+  static void openPersonSheet(BuildContext ctx, {LendedPerson? existing}) {
     showModalBottomSheet(
       context: ctx,
       isScrollControlled: true,

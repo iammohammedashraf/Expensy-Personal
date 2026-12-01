@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../services/notification_service.dart';
@@ -444,8 +445,11 @@ class _RecurringList extends StatelessWidget {
     return ListView.builder(
       padding: EdgeInsets.fromLTRB(14, 4, 14, NavMetrics.scrollBottomPadding(context)),
       itemCount: items.length,
-      itemBuilder: (_, i) => _RecurringCard(
-          key: ValueKey(items[i].id), r: items[i], app: app, fmt: fmt),
+      itemBuilder: (_, i) {
+        final card = _RecurringCard(
+            key: ValueKey(items[i].id), r: items[i], app: app, fmt: fmt);
+        return i < 8 ? FadeSlideIn(index: i, child: card) : card;
+      },
     );
   }
 }

@@ -21,7 +21,7 @@ class LoansScreen extends StatefulWidget {
 }
 
 class _LoansScreenState extends State<LoansScreen> {
-  static void _openSheet(BuildContext context, {Loan? existing}) {
+  static void openSheet(BuildContext context, {Loan? existing}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -93,7 +93,7 @@ class _LoansScreenState extends State<LoansScreen> {
                                 context,
                                 ExpensyRoute(builder: (_) => LoanDetailScreen(loan: l)),
                               ),
-                              onLongPress: () => _openSheet(context, existing: l),
+                              onLongPress: () => openSheet(context, existing: l),
                             )),
                       ],
                       if (settledLoans.isNotEmpty) ...[
@@ -119,7 +119,7 @@ class _LoansScreenState extends State<LoansScreen> {
                                   context,
                                   ExpensyRoute(builder: (_) => LoanDetailScreen(loan: l)),
                                 ),
-                                onLongPress: () => _openSheet(context, existing: l),
+                                onLongPress: () => openSheet(context, existing: l),
                               ),
                             )),
                       ],
@@ -128,10 +128,12 @@ class _LoansScreenState extends State<LoansScreen> {
           ),
         ],
       ),
-      floatingActionButton: FintechFab(
+      floatingActionButton: widget.embedded
+          ? null
+          : FintechFab(
         tooltip: l10n.loans_addLoan,
         color: Theme.of(context).colorScheme.primary,
-        onPressed: () => _openSheet(context),
+        onPressed: () => openSheet(context),
       ),
     );
   }
@@ -921,4 +923,13 @@ class _LoanSheetState extends State<LoanSheet> {
       ),
     );
   }
+}
+
+/// Opens the loan sheet from anywhere (the Debts hub has one + for everything).
+void openLoanSheet(BuildContext context, {Loan? existing}) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => LoanSheet(existing: existing),
+  );
 }

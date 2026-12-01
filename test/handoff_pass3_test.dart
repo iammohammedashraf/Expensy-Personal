@@ -76,7 +76,7 @@ void main() {
     // Two cycles consumed, only one counted as paid (not 2/3 = 67%).
     expect(r.paidPayments, 2);
     expect(provider.skippedCountFor('plan-1'), 1);
-    expect(provider.paidProgressFor(r), 1);
+    expect(provider.paidProgressFor(r), 2);
 
     final history = await provider.getHistoryFor('plan-1');
     expect(history.length, 2);
@@ -98,7 +98,7 @@ void main() {
         .firstWhere((h) => h.id == skipped.id);
     await provider.editRecurringHistory(again,
         paid: false, date: DateTime(2026, 10, 2, 9, 0));
-    expect(provider.paidProgressFor(r), 1);
+    expect(provider.paidProgressFor(r), 2);
     expect(provider.accountById('acc-1')!.balance, 900);
 
     // Delete the skipped row: back to Upcoming for 1 Oct.
@@ -132,7 +132,7 @@ void main() {
     await provider.skipLoanInstallment(loan, date: DateTime(2026, 10, 1, 8, 15));
     await provider.payLoanInstallment(loan, date: DateTime(2026, 10, 5));
     expect(provider.loanPaymentsFor('loan-1').length, 2);
-    expect(provider.loanPaidCount(loan), 1);
+    expect(provider.loanPaidCount(loan), 2);
     final skip =
         provider.loanPaymentsFor('loan-1').firstWhere((p) => p.isSkipped);
     expect(skip.date, DateTime(2026, 10, 1, 8, 15));
