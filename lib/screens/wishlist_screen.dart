@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/wishlist_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -43,7 +44,7 @@ class WishlistScreen extends StatelessWidget {
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 110),
               itemCount: app.wishlist.length,
-              itemBuilder: (_, i) => _WishCard(item: app.wishlist[i], fmt: fmt),
+              itemBuilder: (_, i) => FadeSlideIn(index: i, child: _WishCard(item: app.wishlist[i], fmt: fmt)),
             ),
       floatingActionButton: FintechFab(
         tooltip: l10n.wishlist_addItem,

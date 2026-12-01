@@ -1,4 +1,5 @@
 // lib/theme/app_theme.dart
+import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -283,7 +284,9 @@ ThemeData _base(ColorScheme cs, String appFont) {
     textTheme: fontTextTheme,
     // Android 15+ predictive back gesture support with smooth transitions.
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+      // Shared-axis slide + fade (package: animations, BSD-3).
+      TargetPlatform.android: SharedAxisPageTransitionsBuilder(
+          transitionType: SharedAxisTransitionType.horizontal),
       TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
     }),
     appBarTheme: AppBarTheme(

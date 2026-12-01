@@ -5,6 +5,7 @@
 // itself still moves through ordinary transactions; this screen only keeps the
 // schedule and shows it honestly (paid, remaining, next due, payout).
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/gam3ya_sheets.dart';
 import 'package:intl/intl.dart';
@@ -40,14 +41,14 @@ class Gam3yaScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
               itemCount: circles.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (_, i) => _card(
+              itemBuilder: (_, i) => FadeSlideIn(index: i, child: _card(
                 context,
                 l10n,
                 cs,
                 app,
                 circles[i],
                 today,
-              ),
+              )),
             ),
     );
   }

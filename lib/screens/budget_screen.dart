@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/budget_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -362,10 +363,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           key: const ValueKey('budgets_list'),
                           padding: EdgeInsets.fromLTRB(14, 4, 14, NavMetrics.scrollBottomPadding(context)),
                           itemCount: app.budgets.length,
-                          itemBuilder: (_, i) => _BudgetCard(
+                          itemBuilder: (_, i) => FadeSlideIn(index: i, child: _BudgetCard(
                             budget: app.budgets[i],
                             app: app,
-                          ),
+                          )),
                         ))
                   : (goals.isEmpty
                       ? EmptyState(
@@ -377,10 +378,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           key: const ValueKey('goals_list'),
                           padding: EdgeInsets.fromLTRB(14, 4, 14, NavMetrics.scrollBottomPadding(context)),
                           itemCount: goals.length,
-                          itemBuilder: (_, i) => _GoalCard(
+                          itemBuilder: (_, i) => FadeSlideIn(index: i, child: _GoalCard(
                             goal: goals[i],
                             app: app,
-                          ),
+                          )),
                         )),
             ),
           ),

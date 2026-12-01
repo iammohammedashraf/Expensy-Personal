@@ -1,5 +1,6 @@
 // lib/screens/accounts_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -223,7 +224,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                               NavMetrics.scrollBottomPadding(context)),
                           itemCount: regularAccounts.length,
                           itemBuilder: (_, i) =>
-                              _AccountCard(acc: regularAccounts[i]),
+                              FadeSlideIn(index: i, child: _AccountCard(acc: regularAccounts[i])),
                         ))
                   : (cardAccounts.isEmpty
                       ? EmptyState(

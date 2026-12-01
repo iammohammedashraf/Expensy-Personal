@@ -2,6 +2,7 @@
 // note: All instalment purchases across credit cards in one place, with the
 // remaining payments, the monthly commitment and a way to start a new plan.
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
@@ -51,7 +52,7 @@ class CardInstalmentsScreen extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
               itemCount: cards.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (_, i) => Column(
+              itemBuilder: (_, i) => FadeSlideIn(index: i, child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
@@ -67,7 +68,7 @@ class CardInstalmentsScreen extends StatelessWidget {
                   ),
                   CardInstalmentsSection(card: cards[i]),
                 ],
-              ),
+              )),
             ),
     );
   }

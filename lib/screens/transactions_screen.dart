@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/transactions_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -516,7 +517,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           }
                         }
 
-                        return FintechContainedLedger(
+                        return FadeSlideIn(index: i, child: FintechContainedLedger(
                           margin: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 6),
                           dividerIndent: 66,
@@ -554,7 +555,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             for (int idx = 0; idx < items.length; idx++)
                               _buildItemTile(context, items[idx], app),
                           ],
-                        );
+                        ));
                       },
                     ),
             ),

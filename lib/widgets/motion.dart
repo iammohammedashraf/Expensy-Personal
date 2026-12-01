@@ -10,7 +10,10 @@ class FadeSlideIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) return child;
+    final pressable = PressScale(scale: 0.985, child: child);
+    if (index >= 10 || MediaQuery.of(context).disableAnimations) {
+      return pressable;
+    }
     final delay = (index.clamp(0, 8)) * 40;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -20,7 +23,7 @@ class FadeSlideIn extends StatelessWidget {
         opacity: t,
         child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: c),
       ),
-      child: child,
+      child: pressable,
     );
   }
 }

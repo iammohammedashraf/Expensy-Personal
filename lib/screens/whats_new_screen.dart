@@ -25,6 +25,16 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.20', 'Motion everywhere', Color(0xFFD81B60), [
+    ChangeItem(Icons.swap_horiz_rounded, 'Smoother screens',
+        'Screens slide and fade into each other.'),
+    ChangeItem(Icons.view_list_rounded, 'Lists ease in',
+        'Transactions, accounts, budgets, assets, Gam3ya, wishlist and instalments animate in.'),
+    ChangeItem(Icons.touch_app_rounded, 'Press feedback',
+        'List cards dip slightly under your finger.'),
+    ChangeItem(Icons.numbers_rounded, 'Counting totals',
+        'Home widget totals count up.'),
+  ]),
   ReleaseNotes('1.19', 'Motion and Arabic', Color(0xFFEF6C00), [
     ChangeItem(Icons.touch_app_rounded, 'Press feedback',
         'Home tiles and the add button dip slightly when pressed.'),

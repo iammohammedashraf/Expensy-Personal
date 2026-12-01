@@ -87,8 +87,15 @@ class _TileData {
   final String subtitle;
   final List<String> lines;
   final Color? valueColor;
+  /// Set by the tile helper when [value] is a plain money total, so it can
+  /// count up.
+  final double? number;
+  final String Function(double)? formatter;
   const _TileData(this.value, this.subtitle,
-      {this.lines = const [], this.valueColor});
+      {this.lines = const [],
+      this.valueColor,
+      this.number,
+      this.formatter});
 }
 
 class _DataTile extends StatelessWidget {
@@ -112,7 +119,9 @@ class _DataTile extends StatelessWidget {
     final title = dash(context, this.title);
     final data = _TileData(data0.value, dash(context, data0.subtitle),
         lines: [for (final l in data0.lines) dash(context, l)],
-        valueColor: data0.valueColor);
+        valueColor: data0.valueColor,
+        number: data0.number,
+        formatter: data0.formatter);
     final titleRow = Row(children: [
       Icon(icon, size: 15, color: cs.primary),
       const SizedBox(width: 6),
@@ -126,6 +135,12 @@ class _DataTile extends StatelessWidget {
                 color: cs.onSurface.withValues(alpha: 0.7))),
       ),
     ]);
+    Widget valueText(TextStyle st, {int? maxLines}) => data.number != null
+        ? CountUpText(value: data.number!, format: data.formatter!, style: st)
+        : Text(data.value,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
+            style: st);
     final valueStyle = TextStyle(
         fontSize: size == HomeSize.l ? 22 : 16,
         fontWeight: FontWeight.w900,
@@ -149,7 +164,7 @@ class _DataTile extends StatelessWidget {
               ]),
         ),
         const SizedBox(width: 10),
-        Text(data.value, style: valueStyle),
+        valueText(valueStyle),
       ]);
     } else {
       body = Column(
@@ -157,8 +172,7 @@ class _DataTile extends StatelessWidget {
           children: [
             titleRow,
             const SizedBox(height: 8),
-            Text(data.value,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: valueStyle),
+            valueText(valueStyle, maxLines: 1),
             const SizedBox(height: 2),
             Text(data.subtitle,
                 maxLines: 1,
@@ -217,13 +231,26 @@ List<_Spec> _buildSpecs() {
       Widget screen) {
     final app = c.watch<AppProvider>();
     final hide = app.settings.hideBalance;
-    String fmt(double v) =>
-        hide ? '• • •' : formatAmount(v, app.settings.currency);
+    double? first;
+    String plain(double v) => formatAmount(v, app.settings.currency);
+    String fmt(double v) {
+      first ??= v;
+      return hide ? '• • •' : plain(v);
+    }
+
+    var d = data(app, fmt);
+    if (!hide && first != null && d.value == plain(first!)) {
+      d = _TileData(d.value, d.subtitle,
+          lines: d.lines,
+          valueColor: d.valueColor,
+          number: first,
+          formatter: plain);
+    }
     return _DataTile(
         icon: icon,
         title: title,
         size: size,
-        data: data(app, fmt),
+        data: d,
         onTap: () => _open(c, screen));
   }
 
