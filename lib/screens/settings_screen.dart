@@ -12,6 +12,7 @@ import '../widgets/shared_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'whats_new_screen.dart';
 
 // ── class SettingsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for SettingsScreen.
@@ -575,6 +576,16 @@ class SettingsScreen extends StatelessWidget {
                           );
                         },
                       ),
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      key: const Key('openWhatsNew'),
+                      leading: Icon(Icons.auto_awesome_rounded, color: cs.primary),
+                      title: const Text("What's new",
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: const Text('Changes in recent updates'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => showWhatsNew(context),
                     ),
                     const Divider(height: 1, indent: 56),
                     ListTile(

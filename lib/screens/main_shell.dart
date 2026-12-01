@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'home_screen.dart';
 import 'transactions_screen.dart';
 import 'more_screen.dart';
+import 'whats_new_screen.dart';
 import 'add_transaction_screen.dart';
 import '../utils/haptics.dart';
 import '../widgets/rounded_square_border.dart';
@@ -77,6 +78,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeShowWhatsNew(context);
+    });
   }
 
   @override
