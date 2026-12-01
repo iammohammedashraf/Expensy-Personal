@@ -237,6 +237,10 @@ class AppSettings {
 }
 
 class AppProvider extends ChangeNotifier {
+  AppProvider() {
+    FinancialAggregations.loanInterestSource = loanInterestItems;
+  }
+
   AppSettings settings = AppSettings();
   List<Account> _accounts = [];
   Map<String, Account> _accountsById = {};
@@ -492,6 +496,9 @@ class AppProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (FinancialAggregations.loanInterestSource == loanInterestItems) {
+      FinancialAggregations.loanInterestSource = null;
+    }
     pauseAutoPayTimer();
     _homeWidgetDebounceTimer?.cancel();
     _netWorthDebounceTimer?.cancel();
@@ -3533,7 +3540,13 @@ class AppProvider extends ChangeNotifier {
           ? t.currency
           : (acct?.currency ?? settings.currency);
       return sum + convertToMain(t.amount, txCur);
-    });
+    }) +
+        loanInterestItems()
+            .where((i) =>
+                i.date.year == day.year &&
+                i.date.month == day.month &&
+                i.date.day == day.day)
+            .fold(0.0, (s2, i) => s2 + convertToMain(i.amount, i.currency));
   }
 
   /// Total income for [day] converted to main currency.
@@ -4702,6 +4715,32 @@ class AppProvider extends ChangeNotifier {
 
   double loanProgress(Loan l) =>
       l.totalPayable <= 0 ? 0.0 : (loanTotalPaid(l) / l.totalPayable).clamp(0.0, 1.0);
+
+  /// The interest part of each logged loan payment (principal is not an
+  /// expense). Payment N of the schedule carries paymentForMonth(N) minus the
+  /// monthly principal share; a payment of a different amount scales it.
+  List<InterestItem> loanInterestItems() {
+    final out = <InterestItem>[];
+    for (final l in loans) {
+      if (l.totalInterest <= 0) continue;
+      final pays = loanPayments.where((p) => p.loanId == l.id).toList()
+        ..sort((a, b) => a.date.compareTo(b.date));
+      for (var i = 0; i < pays.length; i++) {
+        final p = pays[i];
+        if (p.amount <= 0) continue;
+        final idx = i >= l.durationMonths ? l.durationMonths - 1 : i;
+        final sched = l.paymentForMonth(idx);
+        if (sched <= 0) continue;
+        final share = ((sched - l.monthlyPrincipal) / sched).clamp(0.0, 1.0);
+        final interest = p.amount * share;
+        if (interest > 0.005) {
+          out.add(InterestItem(p.date, interest,
+              p.currency.isNotEmpty ? p.currency : l.currency, p.accountId));
+        }
+      }
+    }
+    return out;
+  }
 
   /// Total loan installment payments recorded within [start, end), converted to main currency (C11).
   double periodLoanPaymentsTotal(DateTime start, DateTime end) {

@@ -22,7 +22,33 @@ class PeriodTotals {
   static const zero = PeriodTotals(income: 0.0, expense: 0.0, net: 0.0, count: 0);
 }
 
+/// One loan payment's interest part, counted as an expense in reports.
+class InterestItem {
+  final DateTime date;
+  final double amount;
+  final String currency;
+  final String? accountId;
+  const InterestItem(this.date, this.amount, this.currency, this.accountId);
+}
+
 class FinancialAggregations {
+  /// Set by the provider: interest parts of logged loan payments. Principal
+  /// stays out of reports; only interest is an expense.
+  static List<InterestItem> Function()? loanInterestSource;
+
+  static List<InterestItem> _interestIn(
+      DateTime? start, DateTime? end, String? accountId) {
+    final src = loanInterestSource;
+    if (src == null) return const [];
+    return [
+      for (final i in src())
+        if ((accountId == null || i.accountId == accountId) &&
+            (start == null || !i.date.isBefore(start)) &&
+            (end == null || i.date.isBefore(end)))
+          i
+    ];
+  }
+
   /// Excludes transfers, debt settlements, and investments from standard income/expense cashflow.
   static bool isExcludedFromTotals(AppTransaction t) {
     return t.isTransfer || t.isInvestment || t.isNeutralFlow;
@@ -58,6 +84,11 @@ class FinancialAggregations {
       } else if (t.type == 'expense') {
         expense += val;
       }
+    }
+
+    for (final i in _interestIn(start, end, accountId)) {
+      expense += convert != null ? convert(i.amount, i.currency) : i.amount;
+      count++;
     }
 
     return PeriodTotals(
@@ -113,6 +144,17 @@ class FinancialAggregations {
             : t.categoryId;
         if (bucket.isEmpty) continue;
         final val = convert != null ? convert(t.amount, cur) : t.amount;
+        result[bucket] = (result[bucket] ?? 0.0) + val;
+      }
+    }
+
+    if (type == 'expense') {
+      for (final i in _interestIn(start, end, accountId)) {
+        const id = 'cw_fin_loans';
+        final bucket =
+            resolveCategoryBucket != null ? resolveCategoryBucket(id) : id;
+        if (bucket.isEmpty) continue;
+        final val = convert != null ? convert(i.amount, i.currency) : i.amount;
         result[bucket] = (result[bucket] ?? 0.0) + val;
       }
     }

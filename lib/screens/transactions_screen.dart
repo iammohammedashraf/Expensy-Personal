@@ -91,6 +91,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       app.lended,
       app.savingsContributions,
       app.loanPayments,
+      app.loans,
       app.splits,
       app.exchangeRates,
       app.settings.currency,
@@ -233,6 +234,21 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               !p.notes.toLowerCase().contains(q)) continue;
         }
         allItems.add(_TxItem.fromLoanPayment(p));
+      }
+    }
+
+    // 5. Loans taken: the principal that landed in an account.
+    if (_filter == 'all') {
+      for (final l in app.loans) {
+        if (l.transferAccountId == null) continue;
+        if (_accFilter != null &&
+            !_accFilter!.split(',').contains(l.transferAccountId)) continue;
+        if (_minAmount != null && l.principal < _minAmount!) continue;
+        if (_maxAmount != null && l.principal > _maxAmount!) continue;
+        if (_advCategoryFilter != null) continue;
+        if (_search.isNotEmpty &&
+            !l.name.toLowerCase().contains(_search.toLowerCase())) continue;
+        allItems.add(_TxItem.fromLoanTaken(l));
       }
     }
 
@@ -486,6 +502,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             final amt = app.convertToMain(
                                 item.loanPayment!.amount, lCur);
                             dayTotal -= amt;
+                          } else if (item.isLoanTaken) {
+                            dayTotal += app.convertToMain(
+                                item.loanTaken!.principal,
+                                item.loanTaken!.currency);
                           }
                         }
 
@@ -754,6 +774,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         },
         onLongPress: () {
           _toggleSelection(item.loanPayment!.id);
+        },
+      );
+    } else if (item.isLoanTaken) {
+      final l = item.loanTaken!;
+      return _LoanTakenTile(
+        loan: l,
+        app: app,
+        onTap: () {
+          if (_selectedIds.isEmpty) {
+            Navigator.push(
+              context,
+              ExpensyRoute(builder: (_) => LoanDetailScreen(loan: l)),
+            );
+          }
         },
       );
     }
@@ -1188,33 +1222,45 @@ class _TxItem {
   final LendedMoney? lended;
   final SavingsContribution? contribution;
   final LoanPayment? loanPayment;
+  final Loan? loanTaken;
   final DateTime date;
 
   _TxItem.fromTx(this.tx)
       : lended = null,
         contribution = null,
         loanPayment = null,
+        loanTaken = null,
         date = tx!.date;
   _TxItem.fromLended(this.lended)
       : tx = null,
         contribution = null,
         loanPayment = null,
+        loanTaken = null,
         date = lended!.date;
   _TxItem.fromContribution(this.contribution)
       : tx = null,
         lended = null,
         loanPayment = null,
+        loanTaken = null,
         date = contribution!.date;
   _TxItem.fromLoanPayment(this.loanPayment)
       : tx = null,
         lended = null,
         contribution = null,
+        loanTaken = null,
         date = loanPayment!.date;
+  _TxItem.fromLoanTaken(this.loanTaken)
+      : tx = null,
+        lended = null,
+        contribution = null,
+        loanPayment = null,
+        date = loanTaken!.startDate;
 
   bool get isTx => tx != null;
   bool get isLended => lended != null;
   bool get isContribution => contribution != null;
   bool get isLoanPayment => loanPayment != null;
+  bool get isLoanTaken => loanTaken != null;
 }
 
 // ── class _LoanPaymentTile ──────────────────────────────────────────────────────────
@@ -1281,6 +1327,47 @@ class _LoanPaymentTile extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
       ),
+    );
+  }
+}
+
+// ── Loan taken tile: principal received into an account (not income) ─────────
+class _LoanTakenTile extends StatelessWidget {
+  final Loan loan;
+  final AppProvider app;
+  final VoidCallback onTap;
+  const _LoanTakenTile(
+      {required this.loan, required this.app, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final acc = app.accountById(loan.transferAccountId!);
+    const loanColor = Color(0xFF4A148C);
+    return ListTile(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+            color: loanColor.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(14)),
+        child: const Icon(Icons.account_balance_outlined,
+            color: loanColor, size: 20),
+      ),
+      title: Text(loan.name,
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+      subtitle: Text(
+        [if (acc != null) acc.name, 'Loan received'].join('  ·  '),
+        style: TextStyle(
+            fontSize: 11, color: cs.onSurface.withValues(alpha: 0.5)),
+      ),
+      trailing: Text(
+          '+${formatAmount(loan.principal, acc?.currency ?? loan.currency)}',
+          style: const TextStyle(
+              fontSize: 13.5, fontWeight: FontWeight.w800, color: loanColor)),
+      onTap: onTap,
     );
   }
 }
