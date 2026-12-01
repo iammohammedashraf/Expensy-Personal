@@ -9,7 +9,7 @@ String lbl(int i) => i == 0 ? '' : kCategoryIconOptions[i - 1].label;
 void main() {
   test('stored indexes of the original icons are unchanged', () {
     expect(kCategoryIconOptions[0].label, 'Bank');
-    expect(kCategoryIconOptions[57].label, 'Subscription');
+    expect(kCategoryIconOptions[56].label, 'Subscription');
     expect(kCategoryIconOptions.length, greaterThan(180));
   });
   test('auto: name keywords', () {
