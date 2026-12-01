@@ -295,11 +295,22 @@ Future<bool> showDeleteConfirm(BuildContext context, String name) async {
 }
 
 // ── Account picker (vertical grouped list) ───────────────────────────────────
-/// Child accounts hang under a parent of the same brand: "Fawry+" is the
-/// credit card of "Fawry", so it is not a separate peer card.
+/// Child accounts hang under a parent: a paylater account with a saved linked
+/// account (Fawry+ linked to Fawry), else one of the same brand by name:
+/// "Fawry+" is the credit card of "Fawry", so it is not a separate peer card.
 Map<String, List<Account>> accountChildrenByParent(List<Account> accounts) {
   final out = <String, List<Account>>{};
   for (final a in accounts) {
+    // A saved link wins: a paylater account linked to an account in the edit
+    // form hangs under it (stored in linkedAccountId, no extra schema).
+    final linkId = a.linkedAccountId;
+    if (a.isPaylater && linkId != null && linkId.isNotEmpty) {
+      final saved = accounts.where((p) => p.id == linkId && p.id != a.id);
+      if (saved.isNotEmpty) {
+        out.putIfAbsent(saved.first.id, () => []).add(a);
+        continue;
+      }
+    }
     final n = a.name.trim();
     if (!n.endsWith('+') || n.length < 2) continue;
     final base = n.substring(0, n.length - 1).trim().toLowerCase();
