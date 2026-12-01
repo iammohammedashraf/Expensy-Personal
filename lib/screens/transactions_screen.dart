@@ -1557,6 +1557,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                   radius: 5, backgroundColor: Color(a.colorValue)),
               label: Text(a.name),
               selected: _accId == a.id,
+              showCheckmark: false,
               selectedColor: Color(a.colorValue).withValues(alpha: 0.25),
               side: BorderSide(
                   color: Color(a.colorValue)
@@ -1575,6 +1576,10 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
             label: Text(l10n.transactions_lent),
             selected: _debt == 'lent',
             selectedColor: const Color(0xFF2E9E6B).withValues(alpha: 0.25),
+            showCheckmark: false,
+            side: BorderSide(
+                color: const Color(0xFF2E9E6B)
+                    .withValues(alpha: _debt == 'lent' ? 0.9 : 0.35)),
             onSelected: (v) => setState(() => _debt = v ? 'lent' : null),
           ),
           ChoiceChip(
@@ -1583,6 +1588,10 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
             label: Text(l10n.transactions_borrowed),
             selected: _debt == 'borrowed',
             selectedColor: const Color(0xFFE08A3C).withValues(alpha: 0.25),
+            showCheckmark: false,
+            side: BorderSide(
+                color: const Color(0xFFE08A3C)
+                    .withValues(alpha: _debt == 'borrowed' ? 0.9 : 0.35)),
             onSelected: (v) => setState(() => _debt = v ? 'borrowed' : null),
           ),
         ]),
