@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'helpers/data_check_service.dart';
+import 'helpers/platform_mocks.dart';
 import 'package:drift/native.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +21,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    mockBackupPlatformChannels();
     db = AppDatabase(NativeDatabase.memory());
     AppDatabase.setInstanceForTesting(db);
     provider = AppProvider();

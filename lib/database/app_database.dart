@@ -1511,6 +1511,7 @@ class AppDatabase extends _$AppDatabase {
       _ensureDefault(row, 'note', '');
       _ensureDefault(row, 'currency', '');
       row.putIfAbsent('transfer_group_id', () => null);
+      row.putIfAbsent('fee_group_id', () => null);
       row.putIfAbsent('paid_via_account_id', () => null);
       row.putIfAbsent('certificate_id', () => null);
     }
@@ -1569,6 +1570,17 @@ class AppDatabase extends _$AppDatabase {
       row.putIfAbsent('account_id', () => null);
       _ensureDefault(row, 'reminder_enabled', 0);
       _ensureDefault(row, 'reminder_time', '09:00');
+      // v33.
+      _ensureDefault(row, 'paid_amount', 0.0);
+    }
+
+    // v33 table; v38 added account_id / no_transaction.
+    data.putIfAbsent('lended_payments', () => <dynamic>[]);
+    for (final row in _rows(data, 'lended_payments')) {
+      _ensureDefault(row, 'notes', '');
+      _ensureDefault(row, 'created_at', nowIso);
+      row.putIfAbsent('account_id', () => null);
+      _ensureDefault(row, 'no_transaction', 0);
     }
 
     data.putIfAbsent('lended_people', () => <dynamic>[]);
@@ -1674,6 +1686,60 @@ class AppDatabase extends _$AppDatabase {
       _ensureDefault(row, 'is_settled', 0);
       _ensureDefault(row, 'notes', '');
       _ensureDefault(row, 'created_at', nowIso);
+      // v34: interest configuration.
+      _ensureDefault(row, 'interest_mode', 'percent');
+      row.putIfAbsent('interest_fixed', () => null);
+      _ensureDefault(row, 'interest_timing', 'amortized');
+    }
+
+    // v32: gam3ya circles and their payment log.
+    data.putIfAbsent('gam3yas', () => <dynamic>[]);
+    for (final row in _rows(data, 'gam3yas')) {
+      _ensureDefault(row, 'months_paid', 0);
+      _ensureDefault(row, 'turn_month', 1);
+      row.putIfAbsent('account_id', () => null);
+      _ensureDefault(row, 'currency', fallbackCurrency);
+      _ensureDefault(row, 'payout_received', 0);
+      _ensureDefault(row, 'notes', '');
+      _ensureDefault(row, 'created_at', nowIso);
+      _ensureDefault(row, 'member_count', 0);
+      row.putIfAbsent('admin_fee', () => null);
+      _ensureDefault(row, 'frequency', 'monthly');
+      _ensureDefault(row, 'reminder_enabled', 0);
+      _ensureDefault(row, 'reminder_day', 1);
+      _ensureDefault(row, 'reminder_time', '09:00');
+      _ensureDefault(row, 'auto_pay', 0);
+    }
+
+    data.putIfAbsent('gam3ya_payments', () => <dynamic>[]);
+    for (final row in _rows(data, 'gam3ya_payments')) {
+      _ensureDefault(row, 'month_index', 0);
+      row.putIfAbsent('transaction_id', () => null);
+      _ensureDefault(row, 'amount', 0.0);
+      _ensureDefault(row, 'currency', fallbackCurrency);
+      row.putIfAbsent('account_id', () => null);
+      _ensureDefault(row, 'notes', '');
+      _ensureDefault(row, 'created_at', nowIso);
+    }
+
+    // v35: account-split parts. Rows missing their required foreign keys
+    // would violate NOT NULL constraints; drop them rather than fail the
+    // whole restore.
+    data.putIfAbsent('transaction_account_splits', () => <dynamic>[]);
+    final tasRows = _rows(data, 'transaction_account_splits');
+    tasRows.removeWhere((row) =>
+        row['transaction_id'] == null ||
+        row['account_id'] == null ||
+        row['amount'] == null);
+    data['transaction_account_splits'] = tasRows;
+
+    // v37: Trash.
+    data.putIfAbsent('trash_items', () => <dynamic>[]);
+    for (final row in _rows(data, 'trash_items')) {
+      _ensureDefault(row, 'kind', '');
+      _ensureDefault(row, 'label', '');
+      _ensureDefault(row, 'payload', '{}');
+      _ensureDefault(row, 'deleted_at', nowIso);
     }
 
     for (final row in _rows(data, 'loan_payments')) {

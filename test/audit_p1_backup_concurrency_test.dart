@@ -12,6 +12,7 @@ import 'package:expensy/services/backup_validator.dart';
 import 'package:expensy/services/recurring_payment_processor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'helpers/platform_mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +22,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    mockBackupPlatformChannels();
     db = AppDatabase(NativeDatabase.memory());
     AppDatabase.setInstanceForTesting(db);
     provider = AppProvider();
