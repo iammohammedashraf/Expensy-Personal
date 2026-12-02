@@ -82,7 +82,8 @@ class CreditReminderService {
 
   Future<void> scheduleReminder(Account acc) async {
     try {
-      if (acc.type != 'credit' ||
+      // Paylater accounts bill monthly just like credit cards.
+      if (!acc.isCreditLike ||
           !acc.creditReminderEnabled ||
           acc.dueDay == null) {
         return;

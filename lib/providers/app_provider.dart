@@ -458,6 +458,10 @@ class AppProvider extends ChangeNotifier {
     await checkAndProcessCertificates();
     try {
       await CertificateReminderService().rescheduleAllCertificates(certificates);
+      // Monthly credit and loan reminders are one-shot schedules; re-arm
+      // them on every boot so they keep firing month after month.
+      await CreditReminderService().rescheduleAll(accounts);
+      await _loanNotif.rescheduleAllLoans(loans);
     } catch (_) {}
     updateHomeWidgets();
     await refreshAutoBackupState();
@@ -1718,6 +1722,25 @@ class AppProvider extends ChangeNotifier {
       updateHomeWidgets();
       recordNetWorthSnapshot();
     });
+    // A new charge on a paid-off card must re-arm its bill reminder (and a
+    // payment through a charge-like path must stand it down).
+    await _refreshCreditReminder(t.accountId);
+    if (accountSplits != null) {
+      for (final s in accountSplits) {
+        await _refreshCreditReminder(s.accountId);
+      }
+    }
+  }
+
+  /// Re-schedules the monthly bill reminder for a credit-like account when
+  /// it has one enabled; the service itself cancels when nothing is owed.
+  Future<void> _refreshCreditReminder(String accountId) async {
+    try {
+      final acc = accountById(balanceAccountIdFor(accountId));
+      if (acc != null && acc.isCreditLike && acc.creditReminderEnabled) {
+        await CreditReminderService().scheduleReminder(acc);
+      }
+    } catch (_) {}
   }
 
   Future<void> updateTransaction(
