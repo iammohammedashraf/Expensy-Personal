@@ -6,6 +6,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:drift/native.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'helpers/platform_mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +18,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    mockBackupPlatformChannels();
     db = AppDatabase(NativeDatabase.memory());
     AppDatabase.setInstanceForTesting(db);
     provider = AppProvider();

@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'helpers/platform_mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +21,7 @@ void main() {
 
     setUp(() {
       SharedPreferences.setMockInitialValues({});
+      mockBackupPlatformChannels();
       dbFile = File(
           '${Directory.systemTemp.path}/expensy_upgrade_test_${DateTime.now().microsecondsSinceEpoch}.sqlite');
     });
@@ -65,6 +67,8 @@ void main() {
         'ALTER TABLE accounts DROP COLUMN savings_yield',
         'ALTER TABLE accounts DROP COLUMN savings_lock_until',
         'DROP TABLE gam3ya_payments',
+        'ALTER TABLE lended_payments DROP COLUMN account_id',
+        'ALTER TABLE lended_payments DROP COLUMN no_transaction',
       ];
       for (final sql in drops) {
         await db.customStatement(sql);

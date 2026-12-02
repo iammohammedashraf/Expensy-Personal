@@ -181,7 +181,9 @@ class AppDatabase extends _$AppDatabase {
           if (from < 37) {
             await m.createTable(trashItems);
           }
-          if (from < 38) {
+          // Only when lended_payments already exists: a from < 33 upgrade
+          // creates it above with every current column.
+          if (from < 38 && from >= 33) {
             await m.addColumn(lendedPayments, lendedPayments.accountId);
             await m.addColumn(lendedPayments, lendedPayments.noTransaction);
           }
