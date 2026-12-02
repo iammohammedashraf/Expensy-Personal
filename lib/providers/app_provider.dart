@@ -1376,9 +1376,15 @@ class AppProvider extends ChangeNotifier {
     _patchAccountBalance(targetId, delta);
   }
 
-  /// What [acc]'s balance should be if it were built only from its
-  /// transactions (including account-split parts). The card's stored balance
-  /// can drift from this after a plan or payment was removed without a reversal.
+  /// Rate conversion that never throws: with no rate it falls back to the
+  /// raw amount, matching how the rest of the app degrades offline.
+  double _softConvert(double amount, String from, String to) =>
+      from == to ? amount : (convertBetween(amount, from, to) ?? amount);
+
+  /// What [acc]'s balance should be if it were built from its transactions
+  /// (including account-split parts) plus every loan, savings-goal and
+  /// lending movement that touched it. The card's stored balance can drift
+  /// from this after a plan or payment was removed without a reversal.
   ({double current, double computed, int txCount}) accountReconcilePreview(
       Account acc) {
     var sum = 0.0;
@@ -1398,6 +1404,44 @@ class AppProvider extends ChangeNotifier {
       sum += _txDelta(t);
       n++;
     }
+
+    // Loan principal credits and installment debits.
+    for (final l in loans) {
+      if (l.transferAccountId != null &&
+          balanceAccountIdFor(l.transferAccountId!) == acc.id) {
+        sum += _softConvert(l.principal, l.currency, acc.currency);
+        n++;
+      }
+    }
+    for (final p in loanPayments) {
+      if (p.accountId != null &&
+          balanceAccountIdFor(p.accountId!) == acc.id) {
+        sum -= _softConvert(p.amount, p.currency, acc.currency);
+        n++;
+      }
+    }
+
+    // Savings goal contributions and withdrawals. Contribution amounts are
+    // stored in the goal's currency; convert back to the account's.
+    for (final c in savingsContributions) {
+      if (balanceAccountIdFor(c.accountId) != acc.id) continue;
+      final goal = savingsGoals.where((g) => g.id == c.goalId).firstOrNull;
+      final amt = _softConvert(c.amount, goal?.currency ?? acc.currency,
+          acc.currency);
+      sum += c.type == 'contribution' ? -amt : amt;
+      n++;
+    }
+
+    // Lending entries and their payments: the deletion deltas are exactly
+    // the negative of the entry's lifetime effect on each account.
+    for (final l in lended) {
+      final d = _lendedDeletionDeltas(l)[acc.id];
+      if (d != null) {
+        sum -= d;
+        n++;
+      }
+    }
+
     return (current: acc.balance, computed: sum, txCount: n);
   }
 
