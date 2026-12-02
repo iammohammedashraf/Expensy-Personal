@@ -138,7 +138,7 @@ class _ExpensyAppState extends State<ExpensyApp> {
     // Watch only the specific settings properties needed by MaterialApp.
     // This prevents the entire app from rebuilding when transactions, accounts, etc. change.
     final settingsRecord = context.select<AppProvider,
-        (bool, String, String, String, String, bool, bool)>((app) {
+        (bool, String, String, String, String, bool, bool, bool)>((app) {
       final s = app.settings;
       return (
         s.dynamicColorEnabled,
@@ -147,7 +147,8 @@ class _ExpensyAppState extends State<ExpensyApp> {
         s.themeSeed,
         s.appFont,
         s.amoledSurfaces,
-        s.onboarded
+        s.onboarded,
+        app.onboardingRestoreInProgress,
       );
     });
 
@@ -159,6 +160,7 @@ class _ExpensyAppState extends State<ExpensyApp> {
     final appFont = settingsRecord.$5;
     final amoledSurfaces = settingsRecord.$6;
     final onboarded = settingsRecord.$7;
+    final restoreInProgress = settingsRecord.$8;
 
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
@@ -188,7 +190,9 @@ class _ExpensyAppState extends State<ExpensyApp> {
             appFont: appFont,
             dynamicScheme: usesDynamic ? darkDynamic : null,
           ),
-          home: onboarded ? const MainShell() : const OnboardingScreen(),
+          home: onboarded && !restoreInProgress
+              ? const MainShell()
+              : const OnboardingScreen(),
         );
       },
     );

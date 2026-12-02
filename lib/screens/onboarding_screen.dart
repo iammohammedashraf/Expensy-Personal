@@ -380,20 +380,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _restoring = true;
       _restoreError = null;
     });
+    final app = context.read<AppProvider>();
+    // A backup from an onboarded device flips settings.onboarded mid-await;
+    // this flag keeps main.dart from swapping this screen for MainShell
+    // before the notification page. Cleared in _finish() and on failure.
+    app.onboardingRestoreInProgress = true;
     try {
-      final app = context.read<AppProvider>();
       final originalVersion = await app.restoreBackup(
         onPasswordRequired: () => showBackupPasswordDialog(context),
       );
       if (originalVersion == 0) {
+        app.onboardingRestoreInProgress = false;
         if (mounted) setState(() => _restoring = false);
         return;
-      }
-      if (!app.settings.onboarded) {
-        await app.completeOnboarding(
-          name: app.settings.userName,
-          currency: app.settings.currency,
-        );
       }
       if (mounted) {
         setState(() {
@@ -404,6 +403,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _goTo(6);
       }
     } on FormatException catch (e) {
+      app.onboardingRestoreInProgress = false;
       if (mounted) {
         setState(() {
           _restoring = false;
@@ -411,6 +411,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         });
       }
     } catch (_) {
+      app.onboardingRestoreInProgress = false;
       if (mounted) {
         setState(() {
           _restoring = false;
@@ -426,21 +427,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _restoring = true;
       _restoreError = null;
     });
+    final app = context.read<AppProvider>();
+    app.onboardingRestoreInProgress = true;
     try {
-      final app = context.read<AppProvider>();
       final success = await app.restoreExternalBackup(source);
 
       if (!success) {
+        app.onboardingRestoreInProgress = false;
         if (mounted) setState(() => _restoring = false);
         return;
       }
 
-      if (!app.settings.onboarded) {
-        await app.completeOnboarding(
-          name: app.settings.userName,
-          currency: app.settings.currency,
-        );
-      }
       if (mounted) {
         setState(() {
           _restoring = false;
@@ -449,6 +446,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _goTo(6);
       }
     } on FormatException catch (e) {
+      app.onboardingRestoreInProgress = false;
       if (mounted) {
         setState(() {
           _restoring = false;
@@ -456,6 +454,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         });
       }
     } catch (_) {
+      app.onboardingRestoreInProgress = false;
       if (mounted) {
         setState(() {
           _restoring = false;
@@ -469,13 +468,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final l10n = AppLocalizations.of(context)!;
     final app = context.read<AppProvider>();
     if (!app.settings.onboarded) {
-      await app.completeOnboarding(
-        name: _nameCtrl.text.trim().isEmpty
-            ? l10n.onboarding_defaultUser
-            : _nameCtrl.text.trim(),
-        currency: _currency,
-      );
+      if (_restoredFromBackup) {
+        // Keep the name and currency that came with the backup.
+        await app.completeOnboarding(
+          name: app.settings.userName,
+          currency: app.settings.currency,
+        );
+      } else {
+        await app.completeOnboarding(
+          name: _nameCtrl.text.trim().isEmpty
+              ? l10n.onboarding_defaultUser
+              : _nameCtrl.text.trim(),
+          currency: _currency,
+        );
+      }
     }
+    app.onboardingRestoreInProgress = false;
 
     if (!_restoredFromBackup) {
       final accName = _accNameCtrl.text.trim();

@@ -827,6 +827,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             );
             entry.nextDate = entry.advanceDateFrom(_date);
             await app.addRecurring(entry);
+            // paidPayments starts at 1; keep the history in step.
+            await app.recordInitialRecurringHistory(entry, _date);
           }
         }
       }

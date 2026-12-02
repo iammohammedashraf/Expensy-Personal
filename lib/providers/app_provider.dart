@@ -786,6 +786,11 @@ class AppProvider extends ChangeNotifier {
     await _saveSettings();
   }
 
+  /// While true, main keeps the onboarding flow on screen even when a
+  /// restored backup marks the app onboarded (set by OnboardingScreen
+  /// around a mid-onboarding restore, cleared when the flow finishes).
+  bool onboardingRestoreInProgress = false;
+
   // ── Helpers ───────────────────────────────────────────────────────────
 
   /// Effective balance for display: debit cards mirror their parent bank account balance,
@@ -2757,6 +2762,12 @@ class AppProvider extends ChangeNotifier {
     recurringHistoryCount = await DBHelper.getRecurringHistoryCount();
     await _refreshSkippedCounts();
   }
+
+  /// Records cycle #1 of a recurring payment created from an already
+  /// logged transaction, so the first payment appears in its history.
+  Future<void> recordInitialRecurringHistory(
+          RecurringPayment r, DateTime date) =>
+      _recordHistory(r, 'paid', date: date);
 
   /// Loads history for [recurringId] from DB, caching in memory.
   /// Returns immediately if already cached.
