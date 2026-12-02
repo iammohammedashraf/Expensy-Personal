@@ -1,5 +1,6 @@
 // test/pdf_report_test.dart
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -109,6 +110,51 @@ void main() {
       // Valid PDF magic header check
       final header = utf8.decode(pdfBytes.sublist(0, 5), allowMalformed: true);
       expect(header, equals('%PDF-'));
+    });
+  });
+
+  group('PDF fonts (audit F-11)', () {
+    testWidgets('Arabic and Cyrillic text embeds a font, no crash',
+        (tester) async {
+      final app = AppProvider();
+      app.accounts.clear();
+      app.accounts.add(Account(
+          id: 'acc1', name: 'البنك الأهلي', type: 'bank', balance: 1000,
+          currency: 'EGP', colorValue: 0xFF1E88E5));
+      app.categories.clear();
+      app.categories.add(AppCategory(
+          id: 'c1', name: 'مواصلات', type: 'expense', colorValue: 0xFFE65100));
+      app.settings.currency = 'EGP';
+      app.transactions.clear();
+      app.transactions.addAll([
+        AppTransaction(
+            id: 't1', type: 'expense', amount: 53, description: 'مواصلات العمل',
+            accountId: 'acc1', categoryId: 'c1',
+            date: DateTime(2026, 8, 5, 10), currency: 'EGP'),
+        AppTransaction(
+            id: 't2', type: 'expense', amount: 20, description: 'Обед Lunch',
+            accountId: 'acc1', categoryId: 'c1',
+            date: DateTime(2026, 8, 6, 10), currency: 'EGP'),
+      ]);
+      late AppLocalizations l10n;
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(builder: (c) {
+          l10n = AppLocalizations.of(c)!;
+          return const SizedBox();
+        }),
+      ));
+      await tester.pumpAndSettle();
+      final bytes = await PdfReportService.generateReport(
+          app: app, from: DateTime(2026, 8, 1), to: DateTime(2026, 8, 31),
+          l10n: l10n);
+      final raw = latin1.decode(bytes);
+      expect(raw.contains('/FontFile2'), isTrue,
+          reason: 'TrueType fonts must be embedded');
+      expect(raw.contains('Helvetica'), isFalse,
+          reason: 'no text may fall back to the Latin-1 base font');
+      File('/tmp/ar_report.pdf').writeAsBytesSync(bytes);
     });
   });
 

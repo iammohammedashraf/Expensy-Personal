@@ -1,5 +1,6 @@
 // lib/services/pdf_report_service.dart
 import 'dart:typed_data';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
@@ -19,7 +20,22 @@ class PdfReportService {
     required DateTime to,
     required AppLocalizations l10n,
   }) async {
-    final doc = pw.Document();
+    // The default PDF font is Latin-1 only, so Arabic and Cyrillic text came
+    // out as missing glyphs. Embed Inter (already in the app: Latin, Cyrillic,
+    // Greek) with Noto Sans Arabic (SIL OFL) as the fallback. Hindi, Bengali,
+    // Japanese and Chinese are not covered.
+    final inter = pw.Font.ttf(await rootBundle.load('assets/fonts/Inter.ttf'));
+    final arabic =
+        pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSansArabic.ttf'));
+    final doc = pw.Document(
+      theme: pw.ThemeData.withFont(
+        base: inter,
+        bold: inter,
+        italic: inter,
+        boldItalic: inter,
+        fontFallback: [arabic],
+      ),
+    );
 
     final fromStart = DateTime(from.year, from.month, from.day);
     final toEnd = DateTime(to.year, to.month, to.day, 23, 59, 59);
