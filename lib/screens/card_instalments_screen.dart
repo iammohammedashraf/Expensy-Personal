@@ -17,7 +17,9 @@ class CardInstalmentsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
-    final cards = app.accounts.where((a) => a.isCredit).toList();
+    // Paylater accounts have instalments too (CardDetailScreen shows the
+    // section for all credit-like accounts).
+    final cards = app.accounts.where((a) => a.isCreditLike).toList();
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.card_instalments)),

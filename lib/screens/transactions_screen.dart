@@ -1193,8 +1193,9 @@ class _LendedTile extends StatelessWidget {
     final person = app.personById(l.personId);
     final isLent = l.type == 'lent';
     final acc = l.accountId != null ? app.accountById(l.accountId!) : null;
-    final accCurrency = acc?.currency ?? app.settings.currency;
-    final displayCurrency = accCurrency;
+    // The entry's own currency wins when set (it can differ from both the
+    // account and the main currency).
+    final displayCurrency = app.lendedCurrency(l);
 
     final personColor =
         Color(person?.colorValue ?? (isLent ? kAssetsColorValue : 0xFFE65140));
