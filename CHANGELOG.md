@@ -36,7 +36,8 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
-| **1.10.3.1** | **Tidy Rows** | +48 | Debt and loan rows show "date · time" above the amount, the same place and format as other rows (the time had sat alone under the amount) |
+| **1.10.4** | **Deep Clean** | +49 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
+| 1.10.3.1 | Tidy Rows | +48 | Debt and loan rows show "date · time" above the amount, the same place and format as other rows (the time had sat alone under the amount) |
 | 1.10.3 | Tidy Transfers | +47 | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips |
 | 1.10.2.1 | Ledger Check | +46 | Audit fixes: complete partial backups, trash restores split payments, loan overpayment blocked, blocking code checks, signing guard |
 | 1.10.2.0.1 | Settle | +45 | Softer bottom sheets, detail screens ease in, animated empty states |
@@ -59,6 +60,25 @@ timeline
 | 1.0.1 | Groundwork | +30 | Data layer for splits, fees and periods |
 
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
+
+---
+
+## [1.10.4] Deep Clean
+
+A full code audit of the money rules, the totals and the backup path (35 findings, all fixed or answered). What you will notice:
+
+- Savings goals now count in net worth and in total assets.
+- Contributing to or withdrawing from a goal converts at the live rate and refuses to guess when rates are missing.
+- Gam3ya flows no longer leak into income and expense totals.
+- Deleting a lent-money record restores every account it touched, exactly.
+- The account reconcile preview now counts loans, savings and lending too.
+- Budget header shows monthly equivalents, so weekly allowances compare fairly with monthly spend.
+- Exchange rates load only when the app actually needs them.
+- A transfer with a fee now saves all its rows in one step, and restoring it from trash brings the fee and Gam3ya links back.
+- Restoring an older backup fills in columns that did not exist yet instead of failing.
+- The upgrade to schema 38 is guarded so it never adds a column twice.
+
+Tests: `test/audit_money_rules_test.dart`, `test/audit_gam3ya_neutral_test.dart`, `test/audit_lended_reversal_test.dart`, `test/audit_reconcile_test.dart`, `test/audit_budget_rates_test.dart`, `test/audit_fee_trash_test.dart`, `test/audit_backup_normalise_test.dart` plus the full suite.
 
 ---
 

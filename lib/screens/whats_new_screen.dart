@@ -26,6 +26,20 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.4', 'Deep Clean', Color(0xFF2E7D32), [
+    ChangeItem(Icons.savings_rounded, 'Goals count in your money',
+        'Savings goals now count in net worth and total assets, and moving money in or out converts at the live rate.'),
+    ChangeItem(Icons.groups_rounded, 'Gam3ya stays out of totals',
+        'Gam3ya flows no longer leak into income and expense totals.'),
+    ChangeItem(Icons.handshake_rounded, 'Exact lent-money deletes',
+        'Deleting a lent-money record restores every account it touched, exactly.'),
+    ChangeItem(Icons.fact_check_rounded, 'Fuller reconcile preview',
+        'The account reconcile preview now counts loans, savings and lending too.'),
+    ChangeItem(Icons.calendar_month_rounded, 'Fair budget header',
+        'Budgets show monthly equivalents so a weekly allowance compares fairly with monthly spend.'),
+    ChangeItem(Icons.backup_rounded, 'Safer saves and restores',
+        'Transfers with fees save atomically, trash restores fee and Gam3ya links, and older backups fill in missing columns.'),
+  ]),
   ReleaseNotes('1.10.3.1', 'Tidy Rows', Color(0xFF00897B), [
     ChangeItem(Icons.schedule_rounded, 'Debt rows match the rest',
         'Lent and borrowed rows now show the date and time above the amount, in the same place and format as every other row.'),
