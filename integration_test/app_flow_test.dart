@@ -14,7 +14,16 @@ void main() {
 
   Future<AppProvider> boot(WidgetTester tester) async {
     app.main();
-    await tester.pumpAndSettle(const Duration(seconds: 3));
+    // A single pumpAndSettle can return before runApp has happened (no frames
+    // scheduled yet), so pump until the app widget is actually in the tree.
+    final deadline = DateTime.now().add(const Duration(minutes: 2));
+    while (find.byType(app.ExpensyApp).evaluate().isEmpty) {
+      if (DateTime.now().isAfter(deadline)) {
+        fail('ExpensyApp did not appear within 2 minutes of launch');
+      }
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.pumpAndSettle();
     return Provider.of<AppProvider>(tester.element(find.byType(app.ExpensyApp)),
         listen: false);
   }
