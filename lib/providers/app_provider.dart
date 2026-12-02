@@ -895,7 +895,10 @@ class AppProvider extends ChangeNotifier {
       totalGoldValue +
       totalAssetsValue +
       totalCertificatesValue +
-      totalLentMoneyValue;
+      totalLentMoneyValue +
+      // Savings goal balances are still the user's money: contributing moved
+      // it out of an account, not out of their net worth.
+      totalSaved;
 
   /// Credit card debt and overdraft accounts (accounts with negative balances) converted to main currency.
   double get totalDebtAccounts => accounts
@@ -4537,7 +4540,9 @@ class AppProvider extends ChangeNotifier {
       if (fromAcc == null) return;
       
       // Amount is in the account's currency, we need to convert it to goal's currency.
-      final double goalAmount = convertBetween(amount, fromAcc.currency, goal.currency) ?? amount;
+      // Never guess 1:1 when rates are missing: that silently corrupts the goal.
+      final double goalAmount = convertBetween(amount, fromAcc.currency, goal.currency) ??
+          (throw const RatesUnavailableException());
       
       final contrib = SavingsContribution(
         id: newId(),
@@ -4583,7 +4588,8 @@ class AppProvider extends ChangeNotifier {
       // Cannot withdraw more than we have
       if (amount > goal.currentAmount) return;
 
-      final double accountAmount = convertBetween(amount, goal.currency, toAcc.currency) ?? amount;
+      final double accountAmount = convertBetween(amount, goal.currency, toAcc.currency) ??
+          (throw const RatesUnavailableException());
       
       final withdrawal = SavingsContribution(
         id: newId(),
@@ -4612,11 +4618,22 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Loans ────────────────────────────────────────────────────────────
+  /// Converts [amount] from [fromCurrency] into the currency of account
+  /// [accountId]. Throws [RatesUnavailableException] when the currencies
+  /// differ and no rate is available: guessing 1:1 would corrupt balances.
+  double _amountForAccount(double amount, String fromCurrency, String accountId) {
+    final acc = accountById(accountId);
+    if (acc == null || acc.currency == fromCurrency) return amount;
+    return convertBetween(amount, fromCurrency, acc.currency) ??
+        (throw const RatesUnavailableException());
+  }
+
   Future<void> addLoan(Loan l) async {
     await _serializeMutation(() async {
       await DBHelper.insertLoan(l);
       if (l.transferAccountId != null) {
-        await _updateAccountBalance(l.transferAccountId!, l.principal);
+        await _updateAccountBalance(l.transferAccountId!,
+            _amountForAccount(l.principal, l.currency, l.transferAccountId!));
       }
       loans = await DBHelper.getLoans();
       notifyListeners();
@@ -4632,11 +4649,13 @@ class AppProvider extends ChangeNotifier {
       
       // Reverse old principal transfer if any
       if (oldL.transferAccountId != null) {
-        await _updateAccountBalance(oldL.transferAccountId!, -oldL.principal);
+        await _updateAccountBalance(oldL.transferAccountId!,
+            -_amountForAccount(oldL.principal, oldL.currency, oldL.transferAccountId!));
       }
       // Apply new principal transfer if any
       if (l.transferAccountId != null) {
-        await _updateAccountBalance(l.transferAccountId!, l.principal);
+        await _updateAccountBalance(l.transferAccountId!,
+            _amountForAccount(l.principal, l.currency, l.transferAccountId!));
       }
 
       await DBHelper.updateLoan(l);
@@ -4654,12 +4673,14 @@ class AppProvider extends ChangeNotifier {
       
       // Reverse principal transfer if any
       if (l.transferAccountId != null) {
-        await _updateAccountBalance(l.transferAccountId!, -l.principal);
+        await _updateAccountBalance(l.transferAccountId!,
+            -_amountForAccount(l.principal, l.currency, l.transferAccountId!));
       }
 
       for (final p in loanPaymentsFor(id)) {
         if (p.accountId != null) {
-          await _updateAccountBalance(p.accountId!, p.amount); // reverse debit
+          await _updateAccountBalance(p.accountId!,
+              _amountForAccount(p.amount, p.currency, p.accountId!)); // reverse debit
         }
       }
       await DBHelper.deleteLoan(id);
@@ -4684,12 +4705,14 @@ class AppProvider extends ChangeNotifier {
       await _serializeMutation(() async {
         await DBHelper.insertLoan(l);
         if (l.transferAccountId != null) {
-          await _updateAccountBalance(l.transferAccountId!, l.principal);
+          await _updateAccountBalance(l.transferAccountId!,
+              _amountForAccount(l.principal, l.currency, l.transferAccountId!));
         }
         for (final p in payments) {
           await DBHelper.insertLoanPayment(p);
           if (p.accountId != null) {
-            await _updateAccountBalance(p.accountId!, -p.amount);
+            await _updateAccountBalance(p.accountId!,
+                -_amountForAccount(p.amount, p.currency, p.accountId!));
           }
         }
         loans = await DBHelper.getLoans();
@@ -4732,7 +4755,9 @@ class AppProvider extends ChangeNotifier {
       );
       await DBHelper.insertLoanPayment(payment);
       if (useAccount != null) {
-        await _updateAccountBalance(useAccount, -payAmount); // expense-like debit
+        // expense-like debit, converted from loan currency to account currency
+        await _updateAccountBalance(
+            useAccount, -_amountForAccount(payAmount, l.currency, useAccount));
       }
       loanPayments = await DBHelper.getAllLoanPayments();
 
@@ -4764,10 +4789,12 @@ class AppProvider extends ChangeNotifier {
         }
       }
       if (old.accountId != null) {
-        await _updateAccountBalance(old.accountId!, old.amount);
+        await _updateAccountBalance(old.accountId!,
+            _amountForAccount(old.amount, old.currency, old.accountId!));
       }
       if (updated.accountId != null) {
-        await _updateAccountBalance(updated.accountId!, -updated.amount);
+        await _updateAccountBalance(updated.accountId!,
+            -_amountForAccount(updated.amount, updated.currency, updated.accountId!));
       }
       await DBHelper.updateLoanPayment(updated);
       loanPayments = await DBHelper.getAllLoanPayments();
@@ -4816,7 +4843,9 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       final p = loanPayments.firstWhere((x) => x.id == id);
       if (p.accountId != null) {
-        await _updateAccountBalance(p.accountId!, p.amount); // reverse the debit
+        // reverse the debit
+        await _updateAccountBalance(p.accountId!,
+            _amountForAccount(p.amount, p.currency, p.accountId!));
       }
       await DBHelper.deleteLoanPayment(id);
       loanPayments = await DBHelper.getAllLoanPayments();
@@ -4847,7 +4876,8 @@ class AppProvider extends ChangeNotifier {
       await _serializeMutation(() async {
         await DBHelper.insertLoanPayment(p);
         if (p.accountId != null) {
-          await _updateAccountBalance(p.accountId!, -p.amount);
+          await _updateAccountBalance(p.accountId!,
+              -_amountForAccount(p.amount, p.currency, p.accountId!));
         }
         loanPayments = await DBHelper.getAllLoanPayments();
 

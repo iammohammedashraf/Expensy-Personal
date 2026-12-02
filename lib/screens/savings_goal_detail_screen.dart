@@ -436,6 +436,36 @@ class _ContributionSheetState extends State<_ContributionSheet> {
                     : null,
               ),
             ),
+            // Currency cue: contributions are entered in the account's currency
+            // and converted to the goal's currency (withdrawals the other way
+            // round). Show a live preview so the amount's currency is never
+            // ambiguous when the two differ.
+            Builder(builder: (context) {
+              final acc = widget.app.accountById(_selectedAccountId ?? '');
+              final amt =
+                  ExpressionEvaluator.evaluate(_amountCtrl.text) ?? 0.0;
+              if (acc == null ||
+                  amt <= 0 ||
+                  acc.currency == widget.goal.currency) {
+                return const SizedBox.shrink();
+              }
+              final fromCur =
+                  widget.isContribution ? acc.currency : widget.goal.currency;
+              final toCur =
+                  widget.isContribution ? widget.goal.currency : acc.currency;
+              final converted = widget.app.convertBetween(amt, fromCur, toCur);
+              return Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  converted != null
+                      ? '\u2248 ' + formatAmount(converted, toCur)
+                      : l10n.currency_converter_ratesUnavailable,
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+              );
+            }),
             if (_showKeypad &&
                 MediaQuery.of(context).viewInsets.bottom < 100) ...[
               const SizedBox(height: 8),
