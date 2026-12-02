@@ -288,4 +288,48 @@ void main() {
     expect(r.from, isNull);
     expect(r.to, isNull);
   });
+
+  // Audit F-08.
+  test('editing a split transaction back to one account keeps memory in sync',
+      () async {
+    final tx = mkTx('t1', 'acc_a', 300);
+    await provider.addTransaction(tx, accountSplits: [
+      AccountSplit(
+          id: 's1', transactionId: 't1', accountId: 'acc_a', amount: 200),
+      AccountSplit(
+          id: 's2', transactionId: 't1', accountId: 'acc_b', amount: 100),
+    ]);
+    await provider.updateTransaction(tx.copyWith(accountId: 'acc_c'), tx);
+    // Memory must equal the database, not just "look plausible".
+    final dbBal = {for (final a in await db.getAccounts()) a.id: a.balance};
+    for (final id in ['acc_a', 'acc_b', 'acc_c']) {
+      expect(provider.accountById(id)!.balance, dbBal[id], reason: id);
+    }
+    expect(dbBal['acc_a'], 1000);
+    expect(dbBal['acc_b'], 500);
+    expect(dbBal['acc_c'], 100 - 300);
+  });
+
+  test('a split that cannot be converted writes nothing at all', () async {
+    final tx = mkTx('t2', 'acc_a', 300);
+    final eur = Account(
+        id: 'acc_eur', name: 'eur', type: 'bank', balance: 50, currency: 'EUR',
+        colorValue: 0xFF1976D2, createdAt: DateTime(2026, 1, 1));
+    await db.insertAccount(eur);
+    provider.accounts = [...provider.accounts, eur];
+    provider.exchangeRates = {};
+    await expectLater(
+      provider.addTransaction(tx, accountSplits: [
+        AccountSplit(
+            id: 's1', transactionId: 't2', accountId: 'acc_a', amount: 200),
+        AccountSplit(
+            id: 's2', transactionId: 't2', accountId: 'acc_eur', amount: 100),
+      ]),
+      throwsA(isA<RatesUnavailableException>()),
+    );
+    final dbBal = {for (final a in await db.getAccounts()) a.id: a.balance};
+    expect(dbBal['acc_a'], 1000);
+    expect(dbBal['acc_eur'], 50);
+    expect((await db.getTransactions()).where((t) => t.id == 't2'), isEmpty);
+  });
 }

@@ -1677,6 +1677,10 @@ class AppProvider extends ChangeNotifier {
             )
           : (t.currency.isEmpty ? t.copyWith(currency: normalizedCurrency) : t);
 
+      // Work out every split's balance movement before the first write, so a
+      // missing exchange rate on split #2 cannot leave split #1 committed.
+      if (useAccountSplits) _splitDeltasOrThrow(txToSave, accountSplits);
+
       await DBHelper.applyTransactionWithBalance(txToSave, delta);
       if (splits != null) {
         await DBHelper.saveTransactionSplits(txToSave.id, splits);
@@ -1752,6 +1756,13 @@ class AppProvider extends ChangeNotifier {
               ? enforcedUpdated.copyWith(currency: normalizedCurrency)
               : enforcedUpdated);
 
+      // Same up-front check as addTransaction: nothing is written if any
+      // split (old or new) cannot be converted.
+      if (oldAccSplits.isNotEmpty) {
+        _splitDeltasOrThrow(original, oldAccSplits, reverse: true);
+      }
+      if (newUseAccSplits) _splitDeltasOrThrow(txToSave, accountSplits);
+
       // When the original was account-split, its balance movement lives in
       // the split rows, not on its main account: reverse those instead.
       if (oldAccSplits.isNotEmpty) {
@@ -1779,6 +1790,10 @@ class AppProvider extends ChangeNotifier {
           _patchAccountBalance(oldBalanceAccId, oldDelta);
           _patchAccountBalance(newBalanceAccId, newDelta);
         }
+      } else {
+        // Edited from split back to a single account: the old movement was
+        // already reversed through the split rows, only the new one is left.
+        _patchAccountBalance(newBalanceAccId, newDelta);
       }
       this.accountSplits = await DBHelper.getAllAccountSplits();
       _rebuildAccountSplitsCache();
@@ -2415,17 +2430,23 @@ class AppProvider extends ChangeNotifier {
     return (reverse ? -sign : sign) * amount;
   }
 
+  /// Balance movement of every part, computed before anything is written.
+  /// Throws (for example [RatesUnavailableException]) without side effects.
+  List<double> _splitDeltasOrThrow(AppTransaction t, List<AccountSplit> parts,
+          {bool reverse = false}) =>
+      [for (final part in parts) _splitDelta(t, part, reverse: reverse)];
+
   /// Applies the balance movement of [t] across [parts] (each part to its
   /// own account) and persists the split rows. Used when a transaction is
   /// paid from several accounts instead of its main account in full.
   Future<void> _applyAccountSplits(
       AppTransaction t, List<AccountSplit> parts,
       {bool reverse = false}) async {
-    for (final part in parts) {
-      final balAccId = balanceAccountIdFor(part.accountId);
-      final delta = _splitDelta(t, part, reverse: reverse);
-      await DBHelper.applyBalanceDelta(balAccId, delta);
-      _patchAccountBalance(balAccId, delta);
+    final deltas = _splitDeltasOrThrow(t, parts, reverse: reverse);
+    for (var i = 0; i < parts.length; i++) {
+      final balAccId = balanceAccountIdFor(parts[i].accountId);
+      await DBHelper.applyBalanceDelta(balAccId, deltas[i]);
+      _patchAccountBalance(balAccId, deltas[i]);
     }
     if (!reverse) {
       await DBHelper.saveTransactionAccountSplits(t.id, parts);
