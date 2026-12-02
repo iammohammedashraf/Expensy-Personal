@@ -1782,33 +1782,61 @@ class AppProvider extends ChangeNotifier {
 
       // Work out every split's balance movement before the first write, so a
       // missing exchange rate on split #2 cannot leave split #1 committed.
-      if (useAccountSplits) _splitDeltasOrThrow(txToSave, accountSplits);
+      final splitDeltas =
+          useAccountSplits ? _splitDeltasOrThrow(txToSave, accountSplits) : null;
 
-      await DBHelper.applyTransactionWithBalance(txToSave, delta);
+      // Build the fee transaction up front too, so every DB write below
+      // happens inside one atomic transaction: parent, splits, account-split
+      // parts and fee commit together or not at all (F-25).
+      AppTransaction? feeTx;
+      String? feeBalId;
+      if (feeAmount > 0 && !txToSave.isTransfer) {
+        feeTx = _buildFeeTx(
+          parent: txToSave,
+          feeAmount: feeAmount,
+          feeAccountId: feeAccountId ?? txToSave.accountId,
+        );
+        feeBalId = balanceAccountIdFor(feeTx.accountId);
+      }
+
+      await DBHelper.transaction(() async {
+        await DBHelper.applyTransactionWithBalance(txToSave, delta);
+        if (splits != null) {
+          await DBHelper.saveTransactionSplits(txToSave.id, splits);
+        }
+        if (splitDeltas != null && accountSplits != null) {
+          for (var i = 0; i < accountSplits.length; i++) {
+            await DBHelper.applyBalanceDelta(
+                balanceAccountIdFor(accountSplits[i].accountId),
+                splitDeltas[i]);
+          }
+          await DBHelper.saveTransactionAccountSplits(
+              txToSave.id, accountSplits);
+        }
+        if (feeTx != null) {
+          await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
+        }
+      });
+
+      // In-memory updates only after the commit succeeded.
       if (splits != null) {
-        await DBHelper.saveTransactionSplits(txToSave.id, splits);
         this.splits = await DBHelper.getAllSplits();
         _rebuildSplitsCache();
       }
-
-      if (useAccountSplits) {
-        await _applyAccountSplits(txToSave, accountSplits);
+      if (splitDeltas != null && accountSplits != null) {
+        for (var i = 0; i < accountSplits.length; i++) {
+          _patchAccountBalance(
+              balanceAccountIdFor(accountSplits[i].accountId),
+              splitDeltas[i]);
+        }
         this.accountSplits = await DBHelper.getAllAccountSplits();
         _rebuildAccountSplitsCache();
       } else {
         _patchAccountBalance(balanceAccountId, delta);
       }
       _insertTransactionInMemory(txToSave);
-
-      if (feeAmount > 0 && !txToSave.isTransfer) {
-        final feeTx = _buildFeeTx(
-          parent: txToSave,
-          feeAmount: feeAmount,
-          feeAccountId: feeAccountId ?? txToSave.accountId,
-        );
-        final feeBalId = balanceAccountIdFor(feeTx.accountId);
-        await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
-        _patchAccountBalance(feeBalId, -feeAmount);
+      if (feeTx != null) {
+        _patchAccountBalance(feeBalId!, -feeAmount);
         _insertTransactionInMemory(feeTx);
       }
 
@@ -2391,22 +2419,13 @@ class AppProvider extends ChangeNotifier {
         transferGroupId: transferGroupId,
       );
 
-      await DBHelper.applyTransferWithBalances(
-        debit,
-        credit,
-        -fromAmount,
-        creditAmount,
-      );
-
-      _patchAccountBalance(effFromId, -fromAmount);
-      _patchAccountBalance(effToId, creditAmount);
-      _insertTransactionInMemory(debit);
-      _insertTransactionInMemory(credit);
-
+      // Build the fee row up front so legs + fee land in one atomic write.
+      AppTransaction? feeTx;
+      String? feeBalId;
       if (feeAmount > 0) {
-        final feeBalId = balanceAccountIdFor(feeAccountId ?? fromId);
+        feeBalId = balanceAccountIdFor(feeAccountId ?? fromId);
         final feeAcc = accountById(feeBalId);
-        final feeTx = AppTransaction(
+        feeTx = AppTransaction(
           id: newId(),
           type: 'expense',
           amount: feeAmount,
@@ -2418,8 +2437,26 @@ class AppProvider extends ChangeNotifier {
           currency: feeAcc?.currency ?? settings.currency,
           feeGroupId: transferGroupId,
         );
-        await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
-        _patchAccountBalance(feeBalId, -feeAmount);
+      }
+
+      await DBHelper.transaction(() async {
+        await DBHelper.applyTransferWithBalances(
+          debit,
+          credit,
+          -fromAmount,
+          creditAmount,
+        );
+        if (feeTx != null) {
+          await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
+        }
+      });
+
+      _patchAccountBalance(effFromId, -fromAmount);
+      _patchAccountBalance(effToId, creditAmount);
+      _insertTransactionInMemory(debit);
+      _insertTransactionInMemory(credit);
+      if (feeTx != null) {
+        _patchAccountBalance(feeBalId!, -feeAmount);
         _insertTransactionInMemory(feeTx);
       }
 
@@ -6609,6 +6646,9 @@ class AppProvider extends ChangeNotifier {
           'tx': tx.toMap(),
           'splits': [for (final x in txSplits) x.toMap()],
           'accSplits': [for (final x in txAccSplits) x.toMap()],
+          // Fee rows and gam3ya links survive a Trash restore too (F-25).
+          'fees': [for (final f in feeTxs) f.toMap()],
+          'gam3ya': [for (final p in gam3yaRows) p.toMap()],
         });
     return () async {
       await _trashDrop(ttid);
@@ -6740,6 +6780,26 @@ class AppProvider extends ChangeNotifier {
           await addTransaction(tx,
               splits: sp.isNotEmpty ? sp : null,
               accountSplits: asp.isNotEmpty ? asp : null);
+          // Restore linked fee rows and gam3ya payment links (F-25).
+          final feeMaps = maps('fees');
+          for (final fm in feeMaps) {
+            final feeTx = AppTransaction.fromMap(fm);
+            await _serializeMutation(() async {
+              final feeDelta = _txDelta(feeTx);
+              final feeBalId = balanceAccountIdFor(feeTx.accountId);
+              await DBHelper.applyTransactionWithBalance(feeTx, feeDelta);
+              _patchAccountBalance(feeBalId, feeDelta);
+              _insertTransactionInMemory(feeTx);
+            });
+          }
+          final gam3yaMaps = maps('gam3ya');
+          for (final gm in gam3yaMaps) {
+            await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord.fromMap(gm));
+          }
+          if (gam3yaMaps.isNotEmpty) {
+            gam3yaPayments = await DBHelper.getGam3yaPayments();
+            notifyListeners();
+          }
           break;
         case 'transaction_group':
           final members = maps('members');

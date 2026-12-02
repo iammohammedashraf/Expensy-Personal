@@ -7,6 +7,12 @@ import '../models/models.dart';
 /// (Drift backed by SQLite in a background isolate).
 class DBHelper {
   static int get schemaVersion => AppDatabase.currentSchemaVersion;
+
+  /// Runs [body] inside a single SQLite transaction. Drift joins inner
+  /// transaction() calls (applyTransactionWithBalance, saveTransactionSplits,
+  /// ...) to it, so the whole set of writes commits or rolls back together.
+  static Future<T> transaction<T>(Future<T> Function() body) =>
+      AppDatabase.instance.transaction(body);
   // ── Accounts ─────────────────────────────────────────────────────────
   static Future<List<Account>> getAccounts() =>
       AppDatabase.instance.getAccounts();
