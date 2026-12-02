@@ -607,12 +607,60 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteAccountCascade(String accountId) async {
     await transaction(() async {
+      // Everything that must go with the account: its own transactions,
+      // the other legs of its transfers, fee rows attached to any of
+      // them, and account-split parts naming it. Leaving any of these
+      // orphans rows that point at a deleted account.
+      final doomed = <String>{};
+      final groups = <String>{};
+      final own = await customSelect(
+        'SELECT id, transfer_group_id FROM transactions WHERE account_id = ? OR paid_via_account_id = ?',
+        variables: [Variable<String>(accountId), Variable<String>(accountId)],
+      ).get();
+      for (final r in own) {
+        doomed.add(r.read<String>('id'));
+        final g = r.readNullable<String>('transfer_group_id');
+        if (g != null && g.isNotEmpty) groups.add(g);
+      }
+      for (final g in groups) {
+        final legs = await customSelect(
+          'SELECT id FROM transactions WHERE transfer_group_id = ?',
+          variables: [Variable<String>(g)],
+        ).get();
+        doomed.addAll(legs.map((x) => x.read<String>('id')));
+      }
+      for (final id in List.of(doomed)) {
+        final fees = await customSelect(
+          'SELECT id FROM transactions WHERE fee_group_id = ?',
+          variables: [Variable<String>('xfee:$id')],
+        ).get();
+        doomed.addAll(fees.map((x) => x.read<String>('id')));
+      }
+      for (final g in groups) {
+        final fees = await customSelect(
+          'SELECT id FROM transactions WHERE fee_group_id = ?',
+          variables: [Variable<String>(g)],
+        ).get();
+        doomed.addAll(fees.map((x) => x.read<String>('id')));
+      }
+
+      for (final id in doomed) {
+        await customUpdate(
+          'DELETE FROM transaction_splits WHERE transaction_id = ?',
+          variables: [Variable<String>(id)],
+        );
+        await customUpdate(
+          'DELETE FROM transaction_account_splits WHERE transaction_id = ?',
+          variables: [Variable<String>(id)],
+        );
+        await customUpdate(
+          'DELETE FROM transactions WHERE id = ?',
+          variables: [Variable<String>(id)],
+        );
+      }
+      // Split parts on surviving transactions that named this account.
       await customUpdate(
-        'DELETE FROM transaction_splits WHERE transaction_id IN (SELECT id FROM transactions WHERE account_id = ?)',
-        variables: [Variable<String>(accountId)],
-      );
-      await customUpdate(
-        'DELETE FROM transactions WHERE account_id = ?',
+        'DELETE FROM transaction_account_splits WHERE account_id = ?',
         variables: [Variable<String>(accountId)],
       );
       await customUpdate(
@@ -717,6 +765,10 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteLendedPerson(String id) async {
     await transaction(() async {
+      // Payment rows first: they reference the lended records.
+      await customUpdate(
+          'DELETE FROM lended_payments WHERE lended_id IN (SELECT id FROM lended_money WHERE person_id = ?)',
+          variables: [Variable<String>(id)]);
       await customUpdate('DELETE FROM lended_money WHERE person_id = ?',
           variables: [Variable<String>(id)]);
       await customUpdate('DELETE FROM lended_people WHERE id = ?',
@@ -747,8 +799,15 @@ class AppDatabase extends _$AppDatabase {
   Future<void> deleteLended(String id) async =>
       deleteRow('lended_money', 'id', id);
 
-  Future<void> deleteLendedForPerson(String personId) async =>
-      deleteRow('lended_money', 'person_id', personId);
+  Future<void> deleteLendedForPerson(String personId) async {
+    await transaction(() async {
+      await customUpdate(
+          'DELETE FROM lended_payments WHERE lended_id IN (SELECT id FROM lended_money WHERE person_id = ?)',
+          variables: [Variable<String>(personId)]);
+      await customUpdate('DELETE FROM lended_money WHERE person_id = ?',
+          variables: [Variable<String>(personId)]);
+    });
+  }
 
   // ── Assets ───────────────────────────────────────────────────────────────
   Future<List<AssetItem>> getAssets() async {

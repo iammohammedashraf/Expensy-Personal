@@ -1317,13 +1317,13 @@ class AppProvider extends ChangeNotifier {
       await CreditReminderService().cancelReminder(id);
       await DBHelper.deleteAccountCascade(id);
       accounts = accounts.where((a) => a.id != id).toList();
-      final txIds = transactions
-          .where((t) => t.accountId == id)
-          .map((t) => t.id)
-          .toSet();
-      transactions = transactions.where((t) => t.accountId != id).toList();
-      splits = splits.where((s) => !txIds.contains(s.transactionId)).toList();
+      // The cascade also removes transfer legs, fee rows and split parts on
+      // other accounts, so reload instead of filtering in memory.
+      transactions = await DBHelper.getTransactions();
+      splits = await DBHelper.getAllSplits();
+      accountSplits = await DBHelper.getAllAccountSplits();
       _rebuildSplitsCache();
+      _rebuildAccountSplitsCache();
 
       if (settings.pinnedWidgetAccountIds.contains(id)) {
         settings.pinnedWidgetAccountIds.remove(id);
