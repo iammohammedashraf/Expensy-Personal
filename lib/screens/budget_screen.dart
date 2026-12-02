@@ -55,8 +55,21 @@ class _BudgetScreenState extends State<BudgetScreen> {
 
     final overCount = app.budgets.where(app.budgetExceeded).length;
     final nonOverlap = app.nonOverlappingBudgets;
-    final totalBudgeted = nonOverlap.fold(0.0, (s, b) => s + app.budgetEffectiveAllowance(b));
-    final totalSpent    = nonOverlap.fold(0.0, (s, b) => s + app.budgetSpent(b));
+    // Header totals are monthly equivalents: a weekly budget contributes its
+    // allowance x 52/12 and its month-to-date spending, so the combined
+    // totals and progress never mix periods.
+    final now = DateTime.now();
+    final monthStart = DateTime(now.year, now.month, 1);
+    final monthEnd = DateTime(now.year, now.month + 1, 1);
+    double monthlyBudgeted(Budget b) {
+      final eff = app.budgetEffectiveAllowance(b);
+      return b.period == 'weekly' ? eff * 52.0 / 12.0 : eff;
+    }
+    double monthlySpent(Budget b) => b.period == 'weekly'
+        ? app.budgetSpentInPeriod(b, monthStart, monthEnd)
+        : app.budgetSpent(b);
+    final totalBudgeted = nonOverlap.fold(0.0, (s, b) => s + monthlyBudgeted(b));
+    final totalSpent    = nonOverlap.fold(0.0, (s, b) => s + monthlySpent(b));
     final overallPacing = app.overallMonthlyBudgetPacing();
 
     // Calculate total monthly recurring income in main currency

@@ -634,7 +634,26 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> _recordNetWorthSnapshot() => _executeRecordNetWorthSnapshot();
 
+  /// True when anything the user holds can need a rate: a foreign-currency
+  /// account, asset or certificate, or any gold (priced via XAU).
+  bool get _needsExchangeRates {
+    final mainCur = settings.currency;
+    for (final a in accounts) {
+      if (a.isGold || a.currency != mainCur) return true;
+    }
+    for (final a in assets) {
+      if (a.currency.isNotEmpty && a.currency != mainCur) return true;
+    }
+    for (final c in certificates) {
+      if (c.currency.isNotEmpty && c.currency != mainCur) return true;
+    }
+    return false;
+  }
+
   Future<void> _loadRates({bool forceNetwork = false}) async {
+    // Single-currency, no gold: nothing to convert, so no network work on
+    // boot. Manual refreshes (forceNetwork) always run.
+    if (!forceNetwork && !_needsExchangeRates) return;
     ratesFetching = true;
     notifyListeners();
 
