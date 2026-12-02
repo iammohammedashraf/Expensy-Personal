@@ -60,11 +60,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
       final inPeriod = (from == null || !t.date.isBefore(from)) &&
           (to == null || !t.date.isAfter(to.add(const Duration(days: 1))));
       if (!inPeriod) continue;
-      var touches = (t.paidViaAccountId ?? t.accountId) == acc.id;
-      if (!touches) {
-        touches = app.getAccountSplits(t.id).any((s) => s.accountId == acc.id);
-      }
-      if (touches) txs.add(t);
+      // A split payment is attributed by its parts, not by its main account.
+      if (app.txTouchesAccount(t, acc.id)) txs.add(t);
     }
     txs.sort((a, b) => b.date.compareTo(a.date));
 
@@ -77,9 +74,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
       } else if (t.isNeutralFlow || t.isInvestment) {
         continue;
       } else if (t.type == 'income') {
-        inSum += t.amount;
+        inSum += app.txShareForAccount(t, acc.id);
       } else if (t.type == 'expense') {
-        outSum += t.amount;
+        outSum += app.txShareForAccount(t, acc.id);
       }
     }
     final periodCount = txs.length;

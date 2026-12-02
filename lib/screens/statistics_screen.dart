@@ -58,8 +58,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     _mTxs = app.transactions.where((t) {
       if (t.date.isBefore(mStart) || t.date.isAfter(mEnd)) return false;
       if (_filterAccountId != null &&
-          t.accountId != _filterAccountId &&
-          t.paidViaAccountId != _filterAccountId) {
+          !app.txTouchesAccount(t, _filterAccountId!)) {
         return false;
       }
       return true;
@@ -67,6 +66,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     final mTotals = FinancialAggregations.periodTotals(
       _mTxs,
+      accountId: _filterAccountId,
+      touchesAccount: app.txTouchesAccount,
+      accountShare: app.txShareForAccount,
       resolveCurrency: app.txCurrency,
       convert: app.convertToMain,
     );
@@ -84,6 +86,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         start: mStart,
         end: mEnd,
         accountId: _filterAccountId,
+        touchesAccount: app.txTouchesAccount,
+        accountShare: app.txShareForAccount,
         resolveCurrency: app.txCurrency,
         convert: app.convertToMain,
       );
@@ -112,6 +116,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final totalsByCatId = FinancialAggregations.categoryTotals(
       _mTxs,
       type: 'expense',
+      accountId: _filterAccountId,
+      touchesAccount: app.txTouchesAccount,
+      accountShare: app.txShareForAccount,
       resolveCurrency: app.txCurrency,
       convert: app.convertToMain,
       resolveCategoryBucket: _bySubcategory ? null : app.rootCategoryIdOf,

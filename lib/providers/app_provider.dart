@@ -1470,16 +1470,17 @@ class AppProvider extends ChangeNotifier {
     // Isolate statement window vs unbilled post-statement charges (B11)
     double unbilledNetExpenses = 0.0;
 
-    final cardTxs = transactions.where((t) => t.accountId == acc.id);
+    final cardTxs = transactions.where((t) => txTouchesAccount(t, acc.id));
     final stmtEnd = DateTime(statementDate.year, statementDate.month,
         statementDate.day, 23, 59, 59, 999);
 
     for (final t in cardTxs) {
       if (t.isTransfer || t.isInvestment) continue;
       final sign = t.type == 'expense' ? 1.0 : -1.0;
-      final amt = convertBetween(t.amount,
+      final share = txShareForAccount(t, acc.id);
+      final amt = convertBetween(share,
               t.currency.isEmpty ? acc.currency : t.currency, acc.currency) ??
-          t.amount;
+          share;
       final delta = amt * sign;
 
       if (t.date.isAfter(stmtEnd)) {
@@ -6626,22 +6627,40 @@ class AppProvider extends ChangeNotifier {
     };
   }
 
+  /// True when [t] moved money on account [id]: directly, through its payment
+  /// account, or as one part of an account-split payment.
+  bool txTouchesAccount(AppTransaction t, String id) {
+    final parts = getAccountSplits(t.id);
+    if (parts.isNotEmpty) return parts.any((p) => p.accountId == id);
+    return t.accountId == id || t.paidViaAccountId == id;
+  }
+
+  /// The amount of [t] that belongs to account [id]. For an account-split
+  /// transaction that is this account's parts only, not the whole amount.
+  double txShareForAccount(AppTransaction t, String id) {
+    final parts = getAccountSplits(t.id);
+    if (parts.isEmpty) return t.amount;
+    var sum = 0.0;
+    for (final p in parts) {
+      if (p.accountId == id) sum += p.amount;
+    }
+    return sum;
+  }
+
   List<AppTransaction> getAccountTransactions(String id) {
-    return transactions
-        .where((t) => t.accountId == id || t.paidViaAccountId == id)
-        .toList();
+    return transactions.where((t) => txTouchesAccount(t, id)).toList();
   }
 
   double getAccountIncome(String id) {
     return getAccountTransactions(id)
         .where((t) => t.type == 'income' && !FinancialAggregations.isExcludedFromTotals(t))
-        .fold(0.0, (sum, t) => sum + t.amount);
+        .fold(0.0, (sum, t) => sum + txShareForAccount(t, id));
   }
 
   double getAccountExpense(String id) {
     return getAccountTransactions(id)
         .where((t) => t.type == 'expense' && !FinancialAggregations.isExcludedFromTotals(t))
-        .fold(0.0, (sum, t) => sum + t.amount);
+        .fold(0.0, (sum, t) => sum + txShareForAccount(t, id));
   }
 
   List<AppTransaction> findPossibleDuplicates(AppTransaction tx, {String? excludeId}) {

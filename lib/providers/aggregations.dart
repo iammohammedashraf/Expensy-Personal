@@ -63,6 +63,11 @@ class FinancialAggregations {
     String? accountId,
     CurrencyConverter? convert,
     TransactionCurrencyResolver? resolveCurrency,
+    // Account-split transactions are paid from several accounts. With these
+    // two callbacks an account filter counts each account's own share instead
+    // of the whole amount (and skips accounts that only share the main id).
+    bool Function(AppTransaction t, String accountId)? touchesAccount,
+    double Function(AppTransaction t, String accountId)? accountShare,
   }) {
     double income = 0.0;
     double expense = 0.0;
@@ -70,7 +75,11 @@ class FinancialAggregations {
 
     for (final t in transactions) {
       if (isExcludedFromTotals(t)) continue;
-      if (accountId != null && t.accountId != accountId && t.paidViaAccountId != accountId) {
+      if (accountId != null &&
+          !(touchesAccount != null
+              ? touchesAccount(t, accountId)
+              : (t.accountId == accountId ||
+                  t.paidViaAccountId == accountId))) {
         continue;
       }
       if (start != null && t.date.isBefore(start)) continue;
@@ -78,7 +87,10 @@ class FinancialAggregations {
 
       count++;
       final cur = resolveCurrency != null ? resolveCurrency(t) : t.currency;
-      final val = convert != null ? convert(t.amount, cur) : t.amount;
+      final amt = (accountId != null && accountShare != null)
+          ? accountShare(t, accountId)
+          : t.amount;
+      final val = convert != null ? convert(amt, cur) : amt;
       if (t.type == 'income') {
         income += val;
       } else if (t.type == 'expense') {
@@ -113,18 +125,28 @@ class FinancialAggregations {
     TransactionCurrencyResolver? resolveCurrency,
     String Function(String categoryId)? resolveCategoryBucket,
     Iterable<TransactionSplit> Function(String txId)? getSplits,
+    bool Function(AppTransaction t, String accountId)? touchesAccount,
+    double Function(AppTransaction t, String accountId)? accountShare,
   }) {
     final Map<String, double> result = {};
 
     for (final t in transactions) {
       if (isExcludedFromTotals(t)) continue;
       if (t.type != type) continue;
-      if (accountId != null && t.accountId != accountId && t.paidViaAccountId != accountId) {
+      if (accountId != null &&
+          !(touchesAccount != null
+              ? touchesAccount(t, accountId)
+              : (t.accountId == accountId ||
+                  t.paidViaAccountId == accountId))) {
         continue;
       }
       if (start != null && t.date.isBefore(start)) continue;
       if (end != null && !t.date.isBefore(end)) continue;
 
+      // This account's part of the transaction (1.0 when not account-split).
+      final share = (accountId != null && accountShare != null && t.amount > 0)
+          ? accountShare(t, accountId) / t.amount
+          : 1.0;
       final cur = resolveCurrency != null ? resolveCurrency(t) : t.currency;
       final txSplits = getSplits != null ? getSplits(t.id) : const <TransactionSplit>[];
       if (txSplits.isNotEmpty) {
@@ -134,7 +156,8 @@ class FinancialAggregations {
               ? resolveCategoryBucket(s.categoryId)
               : s.categoryId;
           if (bucket.isEmpty) continue;
-          final val = convert != null ? convert(s.amount, cur) : s.amount;
+          final part = s.amount * share;
+          final val = convert != null ? convert(part, cur) : part;
           result[bucket] = (result[bucket] ?? 0.0) + val;
         }
       } else {
@@ -143,7 +166,8 @@ class FinancialAggregations {
             ? resolveCategoryBucket(t.categoryId)
             : t.categoryId;
         if (bucket.isEmpty) continue;
-        final val = convert != null ? convert(t.amount, cur) : t.amount;
+        final part = t.amount * share;
+        final val = convert != null ? convert(part, cur) : part;
         result[bucket] = (result[bucket] ?? 0.0) + val;
       }
     }
