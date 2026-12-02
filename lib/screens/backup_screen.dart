@@ -812,6 +812,8 @@ class _AutoBackupSectionState extends State<_AutoBackupSection> {
         }
       }
     }
+    passCtrl.dispose();
+    confirmCtrl.dispose();
   }
 
   // Helper method `_runNow`: handles user action or computes derived UI state.

@@ -707,7 +707,7 @@ Future<String?> showCurrencyPicker(BuildContext context,
   final ctrl = TextEditingController();
   final l10n = AppLocalizations.of(context)!;
   String query = '';
-  return showDialog<String>(
+  final result = await showDialog<String>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setS) => AlertDialog(
@@ -757,6 +757,8 @@ Future<String?> showCurrencyPicker(BuildContext context,
       ),
     ),
   );
+  ctrl.dispose();
+  return result;
 }
 
 // ── Expandable FAB ────────────────────────────────────────────────────────────

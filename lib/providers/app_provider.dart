@@ -692,6 +692,12 @@ class AppProvider extends ChangeNotifier {
   Future<void> refreshRates() => _loadRates(forceNetwork: true);
 
   Future<void> _refreshGoldBalances() async {
+    // Serialized like every other balance write, so a gold reprice cannot
+    // overwrite a concurrent account edit.
+    await _serializeMutation(_refreshGoldBalancesInner);
+  }
+
+  Future<void> _refreshGoldBalancesInner() async {
     if (exchangeRates.isEmpty) return;
     if (!exchangeRates.containsKey('XAU')) return;
 

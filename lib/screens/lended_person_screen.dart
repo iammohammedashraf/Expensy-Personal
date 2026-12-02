@@ -990,4 +990,6 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
       ),
     ),
   );
+  controller.dispose();
+  noteController.dispose();
 }

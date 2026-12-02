@@ -697,11 +697,11 @@ class SettingsScreen extends StatelessWidget {
   }
 
   // Helper method `_editName`: handles user action or computes derived UI state.
-  void _editName(BuildContext context, AppProvider app) {
+  void _editName(BuildContext context, AppProvider app) async {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final ctrl = TextEditingController(text: app.settings.userName);
-    showDialog(
+    await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: Container(
@@ -755,6 +755,7 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     );
+    ctrl.dispose();
   }
 
   // Helper method `_langName`: handles user action or computes derived UI state.
