@@ -96,7 +96,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final app = context.read<AppProvider>();
     if (state == AppLifecycleState.resumed) {
       app.startAutoPayTimer();
-      app.checkAndProcessAutoPay();
+      app.checkAndProcessAutoPay(refreshFromDb: true);
       AutoBackupService.runCatchUpIfNeeded();
     } else if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
       app.pauseAutoPayTimer();

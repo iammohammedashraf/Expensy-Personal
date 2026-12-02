@@ -194,6 +194,15 @@ class AppDatabase extends _$AppDatabase {
           } catch (e) {
             debugPrint('PRAGMA foreign_keys enable error: $e');
           }
+          // The background auto-pay worker and the app both open this file.
+          // WAL lets them read while the other writes, and busy_timeout makes
+          // a blocked writer wait instead of failing with "database is locked".
+          try {
+            await customSelect('PRAGMA journal_mode = WAL;').get();
+            await customStatement('PRAGMA busy_timeout = 5000;');
+          } catch (e) {
+            debugPrint('PRAGMA WAL/busy_timeout error: $e');
+          }
         },
       );
 
@@ -1361,7 +1370,11 @@ class AppDatabase extends _$AppDatabase {
           await _repairOrphanSubcategories();
         }
       }
-      await runDataMigrationDataFixes(fromVersion: backupVersion);
+      // The pre-v28 fixes rewrite accounts and transactions. Run them only when
+      // those tables were actually restored, never against unrelated live data.
+      if (tables.contains('accounts') || tables.contains('transactions')) {
+        await runDataMigrationDataFixes(fromVersion: backupVersion);
+      }
     });
   }
 

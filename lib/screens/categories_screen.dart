@@ -621,7 +621,8 @@ class _CategorySheetState extends State<_CategorySheet> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                          _iconIndex == 0
+                          (_iconIndex <= 0 ||
+                                  _iconIndex > kCategoryIconOptions.length)
                               ? l10n.categories_autoBasedOnName
                               : kCategoryIconOptions[_iconIndex - 1].label,
                           style: const TextStyle(fontWeight: FontWeight.w600)),

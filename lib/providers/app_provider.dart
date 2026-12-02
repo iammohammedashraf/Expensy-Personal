@@ -2642,12 +2642,29 @@ class AppProvider extends ChangeNotifier {
 
   /// Automatically marks any recurring items paid if they are due today or overdue
   /// and have auto-pay enabled using the shared RecurringPaymentProcessor.
-  Future<void> checkAndProcessAutoPay() async {
+  /// [refreshFromDb] is used when the app returns to the foreground: the
+  /// background worker may have posted payments while this isolate was asleep,
+  /// so the in-memory lists are re-read and only published if they differ.
+  Future<void> checkAndProcessAutoPay({bool refreshFromDb = false}) async {
     await _serializeMutation(() async {
       final processor = RecurringPaymentProcessor(AppDatabase.instance);
       final processed = await processor.processDuePayments(
         defaultCurrency: settings.currency,
       );
+      if (processed.isEmpty && refreshFromDb) {
+        String sig() =>
+            '${transactions.length}|${recurring.length}|${accounts.map((a) => a.balance).join(',')}';
+        final before = sig();
+        transactions = await DBHelper.getTransactions();
+        accounts = await DBHelper.getAccounts();
+        recurring = await DBHelper.getRecurring();
+        if (sig() != before) {
+          _historyCache.clear();
+          recurringHistoryCount = await DBHelper.getRecurringHistoryCount();
+          notifyListeners();
+          recordNetWorthSnapshot();
+        }
+      }
       if (processed.isNotEmpty) {
         transactions = await DBHelper.getTransactions();
         accounts = await DBHelper.getAccounts();

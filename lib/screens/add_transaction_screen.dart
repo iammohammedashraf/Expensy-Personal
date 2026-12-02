@@ -1111,8 +1111,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              '\${formatAmount(inputAmount!, fromCurrency)} '
-                              '→ \${formatAmount(transferConverted, toCurrency)}',
+                              '${formatAmount(inputAmount!, fromCurrency)} '
+                              '→ ${formatAmount(transferConverted, toCurrency)}',
                               style: TextStyle(
                                   fontSize: 12,
                                   color: cs.onPrimaryContainer,
@@ -1881,7 +1881,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             child: Text(
               isBalanced
                   ? l10n.add_transaction_balanced
-                  : '\${l10n.split_transactions_remaining}: \${formatAmount(remaining.abs(), app.settings.currency)}',
+                  : '${l10n.split_transactions_remaining}: ${formatAmount(remaining.abs(), app.settings.currency)}',
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
