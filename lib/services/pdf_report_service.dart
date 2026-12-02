@@ -87,8 +87,8 @@ class PdfReportService {
     final liveNetWorth = app.liveNetWorth;
 
     final dateRangeStr =
-        '${DateFormat('yyyy-MM-dd').format(from)} - ${DateFormat('yyyy-MM-dd').format(to)}';
-    final generatedOnStr = DateFormat('yyyy-MM-dd h:mm a').format(DateTime.now());
+        '${DateFormat('yyyy-MM-dd', 'en_US').format(from)} - ${DateFormat('yyyy-MM-dd', 'en_US').format(to)}';
+    final generatedOnStr = DateFormat('yyyy-MM-dd h:mm a', 'en_US').format(DateTime.now());
 
     final primaryColor = PdfColor.fromHex('#1E88E5');
     final incomeColor = PdfColor.fromHex('#2E7D32');
@@ -368,7 +368,7 @@ class PdfReportService {
                   return pw.TableRow(
                     children: [
                       _tableCell(
-                        DateFormat('yyyy-MM-dd').format(t.date),
+                        DateFormat('yyyy-MM-dd', 'en_US').format(t.date),
                         fontSize: 8.5,
                       ),
                       _tableCell(

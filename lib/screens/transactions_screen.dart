@@ -318,7 +318,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     // Group by date
     final groups = <String, List<_TxItem>>{};
     for (final item in allItems) {
-      final key = DateFormat('yyyy-MM-dd').format(item.date);
+      final key = DateFormat('yyyy-MM-dd', 'en_US').format(item.date);
       (groups[key] ??= []).add(item);
     }
     final keys = groups.keys.toList()..sort((a, b) => b.compareTo(a));
@@ -489,12 +489,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       itemBuilder: (_, i) {
                         final key = keys[i];
                         final items = groups[key]!;
-                        final date = DateFormat('yyyy-MM-dd').parse(key);
+                        final date = DateFormat('yyyy-MM-dd', 'en_US').parse(key);
                         final now = DateTime.now();
                         String label;
-                        if (DateFormat('yyyy-MM-dd').format(now) == key) {
+                        if (DateFormat('yyyy-MM-dd', 'en_US').format(now) == key) {
                           label = l10n.transactions_today;
-                        } else if (DateFormat('yyyy-MM-dd').format(
+                        } else if (DateFormat('yyyy-MM-dd', 'en_US').format(
                                 now.subtract(const Duration(days: 1))) ==
                             key) {
                           label = l10n.transactions_yesterday;

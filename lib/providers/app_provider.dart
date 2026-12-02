@@ -4048,7 +4048,11 @@ class AppProvider extends ChangeNotifier {
       final paid = gam3yaPaymentsFor(g.id)
           .map((p) => p.monthIndex)
           .toSet();
-      for (var i = 0; i < g.durationMonths; i++) {
+      // The first [monthsPaid] contributions were paid before tracking began;
+      // charging them again would debit the account twice.
+      for (var i = g.monthsPaid < 0 ? 0 : g.monthsPaid;
+          i < g.durationMonths;
+          i++) {
         if (paid.contains(i)) continue;
         final due = g.dueDateForMonth(i);
         if (due.isAfter(now)) break;

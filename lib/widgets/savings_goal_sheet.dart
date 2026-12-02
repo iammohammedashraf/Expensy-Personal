@@ -78,7 +78,7 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
                 : ''));
     _dateCtrl = TextEditingController(
         text: e?.targetDate != null
-            ? DateFormat('yyyy-MM-dd').format(e!.targetDate!)
+            ? DateFormat('yyyy-MM-dd', 'en_US').format(e!.targetDate!)
             : '');
     _monthlyCtrl = TextEditingController(
         text: e?.monthlyTarget != null && e!.monthlyTarget! > 0
@@ -264,7 +264,7 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
                   );
                   if (res != null) {
                     setState(() {
-                      _dateCtrl.text = DateFormat('yyyy-MM-dd').format(res);
+                      _dateCtrl.text = DateFormat('yyyy-MM-dd', 'en_US').format(res);
                     });
                   }
                 },

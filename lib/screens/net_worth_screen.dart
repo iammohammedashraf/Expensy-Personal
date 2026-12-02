@@ -87,7 +87,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
           : app.convertToMain(s.netWorth, s.currency);
       chartPoints.add(_ChartDataPoint(date: s.date, value: converted));
     }
-    final todayStr = DateFormat('yyyy-MM-dd').format(now);
+    final todayStr = DateFormat('yyyy-MM-dd', 'en_US').format(now);
     if (chartPoints.isEmpty || chartPoints.last.date != todayStr) {
       chartPoints.add(_ChartDataPoint(date: todayStr, value: liveNetWorth));
     } else {

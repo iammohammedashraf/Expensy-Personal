@@ -445,7 +445,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     );
     _monthsCtrl = TextEditingController(text: e == null ? '' : '${e.durationMonths}');
     _startCtrl = TextEditingController(
-      text: DateFormat('yyyy-MM-dd').format(e?.startDate ?? DateTime.now()),
+      text: DateFormat('yyyy-MM-dd', 'en_US').format(e?.startDate ?? DateTime.now()),
     );
     _paidCtrl = TextEditingController(text: e == null ? '0' : '${e.monthsPaid}');
     _turnCtrl = TextEditingController(text: e == null ? '1' : '${e.turnMonth}');
@@ -487,7 +487,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
     _endCtrl.text = (start == null || months <= 0)
         ? ''
-        : DateFormat('yyyy-MM-dd').format(_dueAt(start, months - 1));
+        : DateFormat('yyyy-MM-dd', 'en_US').format(_dueAt(start, months - 1));
   }
 
   /// Keeps total, monthly amount and cycles consistent: whichever two are
@@ -520,7 +520,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     final d = await _pick(cur);
     if (d == null) return;
     setState(() {
-      _startCtrl.text = DateFormat('yyyy-MM-dd').format(d);
+      _startCtrl.text = DateFormat('yyyy-MM-dd', 'en_US').format(d);
       _syncEnd();
     });
   }
@@ -537,7 +537,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     }
     setState(() {
       _endManual = true;
-      _endCtrl.text = DateFormat('yyyy-MM-dd').format(d);
+      _endCtrl.text = DateFormat('yyyy-MM-dd', 'en_US').format(d);
       _monthsCtrl.text = '$n';
       final monthly =
           parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0;

@@ -1308,6 +1308,18 @@ class AppDatabase extends _$AppDatabase {
       // Clear net_worth_snapshots unconditionally on full restore so legacy
       // backups without snapshots do not mix with pre-restore timeline data (B8).
       await customStatement('DELETE FROM net_worth_snapshots');
+      // A backup made before these tables existed has no key for them. A full
+      // restore must still empty them, or pre-restore rows survive next to the
+      // restored data.
+      for (final t in const [
+        'gam3yas',
+        'gam3ya_payments',
+        'lended_payments',
+        'transaction_account_splits',
+        'trash_items',
+      ]) {
+        await customStatement('DELETE FROM $t');
+      }
 
       for (final table in backupTables) {
         if (!data.containsKey(table)) continue;
