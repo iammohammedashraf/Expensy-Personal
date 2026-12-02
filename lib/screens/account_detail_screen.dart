@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import '../providers/aggregations.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
@@ -71,7 +72,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     for (final t in txs) {
       if (t.isTransfer) {
         moved += t.amount;
-      } else if (t.isNeutralFlow || t.isInvestment) {
+      } else if (FinancialAggregations.isExcludedFromTotals(t)) {
         continue;
       } else if (t.type == 'income') {
         inSum += app.txShareForAccount(t, acc.id);

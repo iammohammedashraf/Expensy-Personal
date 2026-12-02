@@ -296,7 +296,7 @@ class AppDatabase extends _$AppDatabase {
     // Any Cashew category means the migration already ran. Checking only
     // 'cw_food' re-seeded all 54 defaults when the user deleted that one.
     final existing = await customSelect(
-      "SELECT id FROM categories WHERE id LIKE 'cw\_%' ESCAPE '\' LIMIT 1",
+      "SELECT id FROM categories WHERE id LIKE 'cw!_%' ESCAPE '!' LIMIT 1",
     ).get();
     if (existing.isNotEmpty) return;
     await _insertCashewCategories();

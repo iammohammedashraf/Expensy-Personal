@@ -35,6 +35,9 @@ class InsightsPayload {
   final DateTime? periodTo;
   // Report-only loan interest, so Insights matches Home and Statistics.
   final List<InterestItem> interest;
+  // Transactions auto-logged by a Gam3ya circle stay neutral here too; the
+  // isolate cannot see FinancialAggregations.gam3yaLinkedTxIdsSource.
+  final Set<String> gam3yaLinkedTxIds;
 
   InsightsPayload({
     required this.txs,
@@ -47,6 +50,7 @@ class InsightsPayload {
     this.periodFrom,
     this.periodTo,
     this.interest = const [],
+    this.gam3yaLinkedTxIds = const {},
   });
 }
 
@@ -100,9 +104,15 @@ InsightsData computeInsights(InsightsPayload p) {
     return er.convert(t.amount, cur, p.mainCurrency, p.rates) ?? t.amount;
   }
 
+  // Excluded from income/expense totals, including circle-logged Gam3ya
+  // transactions (the static source is not visible inside this isolate).
+  bool excluded(AppTransaction t) =>
+      FinancialAggregations.isExcludedFromTotals(t) ||
+      p.gam3yaLinkedTxIds.contains(t.id);
+
   // Helper method `sum`: handles user action or computes derived UI state.
   double sum(List<AppTransaction> ts, String type) =>
-      ts.where((t) => t.type == type && !FinancialAggregations.isExcludedFromTotals(t)).fold(0.0, (s, t) => s + converted(t));
+      ts.where((t) => t.type == type && !excluded(t)).fold(0.0, (s, t) => s + converted(t));
 
   // Interest between two dates, converted. Expense-side only.
   double interestBetween(DateTime start, DateTime endExclusive) => p.interest
@@ -117,7 +127,7 @@ InsightsData computeInsights(InsightsPayload p) {
   // Helper method `byCategory`: aggregates by root category ID (rolling up subcategories & splits).
   Map<String, double> byCategory(List<AppTransaction> ts, String type) {
     final map = <String, double>{};
-    for (final t in ts.where((x) => x.type == type && !FinancialAggregations.isExcludedFromTotals(x))) {
+    for (final t in ts.where((x) => x.type == type && !excluded(x))) {
       final txSplits = p.splitsByTxId[t.id];
       if (txSplits != null && txSplits.isNotEmpty) {
         final acctCur = p.accountCurrencies[t.accountId];
@@ -139,7 +149,7 @@ InsightsData computeInsights(InsightsPayload p) {
 
   Map<String, Map<String, double>> bySubcategory(List<AppTransaction> ts, String type) {
     final map = <String, Map<String, double>>{};
-    for (final t in ts.where((x) => x.type == type && !FinancialAggregations.isExcludedFromTotals(x))) {
+    for (final t in ts.where((x) => x.type == type && !excluded(x))) {
       final txSplits = p.splitsByTxId[t.id];
       if (txSplits != null && txSplits.isNotEmpty) {
         final acctCur = p.accountCurrencies[t.accountId];
@@ -216,7 +226,7 @@ InsightsData computeInsights(InsightsPayload p) {
 
   AppTransaction? biggestTx;
   double biggestAmt = 0;
-  for (final t in periodTxs.where((t) => t.type == 'expense' && !FinancialAggregations.isExcludedFromTotals(t))) {
+  for (final t in periodTxs.where((t) => t.type == 'expense' && !excluded(t))) {
     final a = converted(t);
     if (a > biggestAmt) { biggestAmt = a; biggestTx = t; }
   }
@@ -264,7 +274,7 @@ InsightsData computeInsights(InsightsPayload p) {
   final accountPeriodTotals = <String, List<double>>{};
   final pEnd = pTo.add(const Duration(days: 1));
   for (final t in p.txs) {
-    if (FinancialAggregations.isExcludedFromTotals(t)) continue;
+    if (excluded(t)) continue;
     if (t.date.isBefore(pFrom) || !t.date.isBefore(pEnd)) continue;
     final key = t.paidViaAccountId ?? t.accountId;
     final entry =
@@ -336,6 +346,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       periodFrom: app.periodRange.from,
       periodTo: app.periodRange.to,
       interest: app.loanInterestItems(),
+      gam3yaLinkedTxIds: app.gam3yaLinkedTransactionIds,
     );
 
     final data = await compute(computeInsights, payload);

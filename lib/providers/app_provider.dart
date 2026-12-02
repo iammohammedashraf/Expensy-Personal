@@ -258,9 +258,21 @@ class AppSettings {
 }
 
 class AppProvider extends ChangeNotifier {
+  late final Set<String> Function() _gam3yaLinkedIdsFn =
+      () => gam3yaLinkedTransactionIds;
+
   AppProvider() {
     FinancialAggregations.loanInterestSource = loanInterestItems;
+    FinancialAggregations.gam3yaLinkedTxIdsSource = _gam3yaLinkedIdsFn;
   }
+
+  /// Ids of transactions auto-logged by a Gam3ya circle (contribution or
+  /// payout): those stay out of income/expense totals. Manual transactions
+  /// filed under the Gam3ya category are not in this set and do count.
+  Set<String> get gam3yaLinkedTransactionIds => {
+        for (final p in gam3yaPayments)
+          if ((p.transactionId ?? '').isNotEmpty) p.transactionId!,
+      };
 
   AppSettings settings = AppSettings();
   List<Account> _accounts = [];
@@ -522,6 +534,10 @@ class AppProvider extends ChangeNotifier {
   void dispose() {
     if (FinancialAggregations.loanInterestSource == loanInterestItems) {
       FinancialAggregations.loanInterestSource = null;
+    }
+    if (FinancialAggregations.gam3yaLinkedTxIdsSource ==
+        _gam3yaLinkedIdsFn) {
+      FinancialAggregations.gam3yaLinkedTxIdsSource = null;
     }
     pauseAutoPayTimer();
     _homeWidgetDebounceTimer?.cancel();

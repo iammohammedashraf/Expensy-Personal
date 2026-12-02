@@ -351,11 +351,12 @@ class AppTransaction {
       description.startsWith('Credit card bill payment');
 
   /// Money that moves between places without being real income or spending:
-  /// deposits, withdrawals, gam3ya contributions and payouts, loan principal.
-  /// They change balances and show in the log but stay out of the totals.
-  bool get isNeutralFlow =>
-      kNeutralFlowCategories.contains(categoryId) ||
-      categoryId == 'cw_fin_gam3ya';
+  /// deposits, withdrawals, gam3ya payouts, loan principal. They change
+  /// balances and show in the log but stay out of the totals. Gam3ya
+  /// contributions logged by a circle are excluded separately (by id, via
+  /// FinancialAggregations.gam3yaLinkedTxIdsSource): a manual transaction
+  /// filed under the Gam3ya category is a real expense and counts.
+  bool get isNeutralFlow => kNeutralFlowCategories.contains(categoryId);
 
   bool get isInvestment =>
       categoryId == 'sys_investment' ||

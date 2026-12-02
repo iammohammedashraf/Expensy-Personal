@@ -49,9 +49,19 @@ class FinancialAggregations {
     ];
   }
 
+  /// Ids of transactions auto-logged by a Gam3ya circle (linked through
+  /// gam3ya_payments.transaction_id). Wired by AppProvider. Only those stay
+  /// neutral: a manual transaction filed under the Gam3ya category is real
+  /// expense/income and counts in totals and budgets. Note: isolates do not
+  /// see this static, so isolate payloads carry the id set explicitly.
+  static Set<String> Function()? gam3yaLinkedTxIdsSource;
+
   /// Excludes transfers, debt settlements, and investments from standard income/expense cashflow.
   static bool isExcludedFromTotals(AppTransaction t) {
-    return t.isTransfer || t.isInvestment || t.isNeutralFlow;
+    return t.isTransfer ||
+        t.isInvestment ||
+        t.isNeutralFlow ||
+        (gam3yaLinkedTxIdsSource?.call().contains(t.id) ?? false);
   }
 
   /// Calculates total income and expense within a date range [start, end),
