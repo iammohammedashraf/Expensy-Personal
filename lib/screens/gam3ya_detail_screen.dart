@@ -36,7 +36,8 @@ class Gam3yaDetailScreen extends StatelessWidget {
     String fmt(double v) => formatAmount(v, currency);
     final payments = app.gam3yaPaymentsFor(g.id);
     final byIndex = {for (final p in payments) p.monthIndex: p};
-    final tracked = payments.length;
+    // Skipped periods are not paid; count real payments only.
+    final tracked = app.gam3yaTrackedPaid(g.id);
     final paid = g.paidMonths(today, tracked: tracked);
     final progress = g.durationMonths <= 0
         ? 0.0

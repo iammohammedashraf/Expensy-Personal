@@ -94,7 +94,7 @@ class Gam3yaScreen extends StatelessWidget {
     final tracked = app.gam3yaTrackedPaid(g.id);
     final paid = g.paidMonths(today, tracked: tracked);
     final remaining = g.remainingMonths(today, tracked: tracked);
-    final next = g.nextDueDate(today, tracked: tracked);
+    final next = app.gam3yaNextDueDate(g);
     final progress = g.durationMonths <= 0
         ? 0.0
         : (paid / g.durationMonths).clamp(0.0, 1.0);

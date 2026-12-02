@@ -144,7 +144,9 @@ class ExpressionEvaluator {
         .replaceAll('×', '*')
         .replaceAll('÷', '/')
         .replaceAll('−', '-')
-        .replaceAll(',', '.')
+        // Commas are thousands separators here (the keypad inserts them),
+        // not decimal points: drop them like evaluate() does.
+        .replaceAll(',', '')
         .replaceAll(' ', '')
         .replaceAll('%', '');
 

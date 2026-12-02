@@ -1271,7 +1271,10 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteAccountWithUndo(String id) async {
-    final a = accounts.firstWhere((acc) => acc.id == id);
+    // A second tap before the first deletion settles finds nothing; the
+    // undo is then a no-op instead of a StateError crash.
+    final a = accounts.firstWhereOrNull((acc) => acc.id == id);
+    if (a == null) return () async {};
     final txs = transactions.where((t) => t.accountId == id).toList();
     final txIds = txs.map((t) => t.id).toSet();
     final attachedSplits =
@@ -3222,7 +3225,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteLendedWithUndo(String id) async {
-    final record = lended.firstWhere((l) => l.id == id);
+    final record = lended.firstWhereOrNull((l) => l.id == id);
+    if (record == null) return () async {};
     final payments = paymentsFor(id);
     await deleteLended(id);
     return () async {
@@ -3282,7 +3286,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteAssetWithUndo(String id) async {
-    final asset = assets.firstWhere((a) => a.id == id);
+    final asset = assets.firstWhereOrNull((a) => a.id == id);
+    if (asset == null) return () async {};
     await deleteAsset(id);
     return () async {
       await _serializeMutation(() async {
@@ -3332,7 +3337,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteBudgetWithUndo(String id) async {
-    final b = budgets.firstWhere((b) => b.id == id);
+    final b = budgets.firstWhereOrNull((b) => b.id == id);
+    if (b == null) return () async {};
     await deleteBudget(id);
     return () async {
       await addBudget(b);
@@ -3745,8 +3751,7 @@ class AppProvider extends ChangeNotifier {
     try {
       await _notif.cancelReminder(g.id);
       if (!g.reminderEnabled) return;
-      final next = g.nextDueDate(DateTime.now(),
-          tracked: gam3yaTrackedPaid(g.id));
+      final next = gam3yaNextDueDate(g);
       if (next != null) {
         await _notif.scheduleGam3yaReminder(g, next, settings.currency);
       }
@@ -3773,6 +3778,20 @@ class AppProvider extends ChangeNotifier {
             .toList();
     rows.sort((a, b) => a.monthIndex.compareTo(b.monthIndex));
     return rows;
+  }
+
+  /// The next undecided contribution period: the first index at or after
+  /// the pre-tracking baseline with no payment row at all. Skipped months
+  /// count as decided, and gaps from out-of-order payments are respected,
+  /// unlike Gam3ya.nextDueDate which assumes contiguous indices.
+  DateTime? gam3yaNextDueDate(Gam3ya g) {
+    final decided = {
+      for (final p in gam3yaPaymentsFor(g.id)) p.monthIndex,
+    };
+    for (var i = g.monthsPaid; i < g.durationMonths; i++) {
+      if (!decided.contains(i)) return g.dueDateForMonth(i);
+    }
+    return null;
   }
 
   /// Count of app-tracked paid contributions (excludes the manually
@@ -4368,7 +4387,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteSavingsGoalWithUndo(String id) async {
-    final s = savingsGoals.firstWhere((s) => s.id == id);
+    final s = savingsGoals.firstWhereOrNull((s) => s.id == id);
+    if (s == null) return () async {};
     await deleteSavingsGoal(id);
     return () async {
       await addSavingsGoal(s);
@@ -4417,7 +4437,8 @@ class AppProvider extends ChangeNotifier {
   /// [deleteSavingsContribution] with an undo callback that re-inserts the
   /// record and re-applies its balance and goal effects.
   Future<VoidCallback> deleteSavingsContributionWithUndo(String id) async {
-    final record = savingsContributions.firstWhere((c) => c.id == id);
+    final record = savingsContributions.firstWhereOrNull((c) => c.id == id);
+    if (record == null) return () async {};
     await deleteSavingsContribution(id);
     return () async {
       await _serializeMutation(() async {
@@ -4598,7 +4619,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteLoanWithUndo(String id) async {
-    final l = loans.firstWhere((x) => x.id == id);
+    final l = loans.firstWhereOrNull((x) => x.id == id);
+    if (l == null) return () async {};
     final payments = loanPaymentsFor(id);
     await deleteLoan(id);
     final tid = await _trashPush('loan', l.name, {
@@ -4766,7 +4788,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteLoanPaymentWithUndo(String id) async {
-    final p = loanPayments.firstWhere((x) => x.id == id);
+    final p = loanPayments.firstWhereOrNull((x) => x.id == id);
+    if (p == null) return () async {};
     await deleteLoanPayment(id);
     return () async {
       await _serializeMutation(() async {
@@ -6213,7 +6236,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteCategoryWithUndo(String id) async {
-    final cat = categories.firstWhere((c) => c.id == id);
+    final cat = categories.firstWhereOrNull((c) => c.id == id);
+    if (cat == null) return () {};
     final idx = categories.indexOf(cat);
     final childSnapshots = categories
         .where((c) => c.parentId == id)
@@ -6265,7 +6289,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteTransactionWithUndo(String id) async {
-    final tx = transactions.firstWhere((t) => t.id == id);
+    final tx = transactions.firstWhereOrNull((t) => t.id == id);
+    if (tx == null) return () async {};
     if (tx.transferGroupId != null && tx.transferGroupId!.isNotEmpty) {
       final groupMembers = transactions
           .where((t) =>
@@ -6370,7 +6395,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteLendedPersonWithUndo(String id) async {
-    final person = lendedPeople.firstWhere((p) => p.id == id);
+    final person = lendedPeople.firstWhereOrNull((p) => p.id == id);
+    if (person == null) return () async {};
     final personLended = lended.where((l) => l.personId == id).toList();
     
     await deleteLendedPerson(id);
@@ -6587,7 +6613,8 @@ class AppProvider extends ChangeNotifier {
 
   /// Gam3ya delete that can be undone and lands in Trash.
   Future<VoidCallback> deleteGam3yaWithUndo(String id) async {
-    final g = gam3yas.firstWhere((x) => x.id == id);
+    final g = gam3yas.firstWhereOrNull((x) => x.id == id);
+    if (g == null) return () async {};
     final pays = gam3yaPayments.where((p) => p.gam3yaId == id).toList();
     await deleteGam3ya(id);
     final tid = await _trashPush('gam3ya', g.name, {
@@ -6600,7 +6627,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteRecurringWithUndo(String id) async {
-    final rec = recurring.firstWhere((r) => r.id == id);
+    final rec = recurring.firstWhereOrNull((r) => r.id == id);
+    if (rec == null) return () async {};
     final history = await DBHelper.getRecurringHistory(id);
     await deleteRecurring(id);
     final tid = await _trashPush('recurring', rec.name, {
@@ -6620,7 +6648,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<VoidCallback> deleteWishlistWithUndo(String id) async {
-    final item = wishlist.firstWhere((w) => w.id == id);
+    final item = wishlist.firstWhereOrNull((w) => w.id == id);
+    if (item == null) return () async {};
     await deleteWishlist(id);
     return () async {
       await addWishlist(item);
