@@ -12719,9 +12719,25 @@ class $LendedPaymentsTable extends LendedPayments
   late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
       'created_at', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _accountIdMeta =
+      const VerificationMeta('accountId');
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+      'account_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _noTransactionMeta =
+      const VerificationMeta('noTransaction');
+  @override
+  late final GeneratedColumn<bool> noTransaction = GeneratedColumn<bool>(
+      'no_transaction', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("no_transaction" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns =>
-      [id, lendedId, amount, date, notes, createdAt];
+      [id, lendedId, amount, date, notes, createdAt, accountId, noTransaction];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -12765,6 +12781,16 @@ class $LendedPaymentsTable extends LendedPayments
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('account_id')) {
+      context.handle(_accountIdMeta,
+          accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta));
+    }
+    if (data.containsKey('no_transaction')) {
+      context.handle(
+          _noTransactionMeta,
+          noTransaction.isAcceptableOrUnknown(
+              data['no_transaction']!, _noTransactionMeta));
+    }
     return context;
   }
 
@@ -12786,6 +12812,10 @@ class $LendedPaymentsTable extends LendedPayments
           .read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+      accountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}account_id']),
+      noTransaction: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}no_transaction'])!,
     );
   }
 
@@ -12803,13 +12833,17 @@ class LendedPaymentRow extends DataClass
   final String date;
   final String notes;
   final String createdAt;
+  final String? accountId;
+  final bool noTransaction;
   const LendedPaymentRow(
       {required this.id,
       required this.lendedId,
       required this.amount,
       required this.date,
       required this.notes,
-      required this.createdAt});
+      required this.createdAt,
+      this.accountId,
+      required this.noTransaction});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -12819,6 +12853,10 @@ class LendedPaymentRow extends DataClass
     map['date'] = Variable<String>(date);
     map['notes'] = Variable<String>(notes);
     map['created_at'] = Variable<String>(createdAt);
+    if (!nullToAbsent || accountId != null) {
+      map['account_id'] = Variable<String>(accountId);
+    }
+    map['no_transaction'] = Variable<bool>(noTransaction);
     return map;
   }
 
@@ -12830,6 +12868,10 @@ class LendedPaymentRow extends DataClass
       date: Value(date),
       notes: Value(notes),
       createdAt: Value(createdAt),
+      accountId: accountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountId),
+      noTransaction: Value(noTransaction),
     );
   }
 
@@ -12843,6 +12885,8 @@ class LendedPaymentRow extends DataClass
       date: serializer.fromJson<String>(json['date']),
       notes: serializer.fromJson<String>(json['notes']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
+      accountId: serializer.fromJson<String?>(json['accountId']),
+      noTransaction: serializer.fromJson<bool>(json['noTransaction']),
     );
   }
   @override
@@ -12855,6 +12899,8 @@ class LendedPaymentRow extends DataClass
       'date': serializer.toJson<String>(date),
       'notes': serializer.toJson<String>(notes),
       'createdAt': serializer.toJson<String>(createdAt),
+      'accountId': serializer.toJson<String?>(accountId),
+      'noTransaction': serializer.toJson<bool>(noTransaction),
     };
   }
 
@@ -12864,7 +12910,9 @@ class LendedPaymentRow extends DataClass
           double? amount,
           String? date,
           String? notes,
-          String? createdAt}) =>
+          String? createdAt,
+          Value<String?> accountId = const Value.absent(),
+          bool? noTransaction}) =>
       LendedPaymentRow(
         id: id ?? this.id,
         lendedId: lendedId ?? this.lendedId,
@@ -12872,6 +12920,8 @@ class LendedPaymentRow extends DataClass
         date: date ?? this.date,
         notes: notes ?? this.notes,
         createdAt: createdAt ?? this.createdAt,
+        accountId: accountId.present ? accountId.value : this.accountId,
+        noTransaction: noTransaction ?? this.noTransaction,
       );
   LendedPaymentRow copyWithCompanion(LendedPaymentsCompanion data) {
     return LendedPaymentRow(
@@ -12881,6 +12931,10 @@ class LendedPaymentRow extends DataClass
       date: data.date.present ? data.date.value : this.date,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      noTransaction: data.noTransaction.present
+          ? data.noTransaction.value
+          : this.noTransaction,
     );
   }
 
@@ -12892,13 +12946,16 @@ class LendedPaymentRow extends DataClass
           ..write('amount: $amount, ')
           ..write('date: $date, ')
           ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('accountId: $accountId, ')
+          ..write('noTransaction: $noTransaction')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, lendedId, amount, date, notes, createdAt);
+  int get hashCode => Object.hash(
+      id, lendedId, amount, date, notes, createdAt, accountId, noTransaction);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -12908,7 +12965,9 @@ class LendedPaymentRow extends DataClass
           other.amount == this.amount &&
           other.date == this.date &&
           other.notes == this.notes &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.accountId == this.accountId &&
+          other.noTransaction == this.noTransaction);
 }
 
 class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
@@ -12918,6 +12977,8 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
   final Value<String> date;
   final Value<String> notes;
   final Value<String> createdAt;
+  final Value<String?> accountId;
+  final Value<bool> noTransaction;
   final Value<int> rowid;
   const LendedPaymentsCompanion({
     this.id = const Value.absent(),
@@ -12926,6 +12987,8 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
     this.date = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.noTransaction = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LendedPaymentsCompanion.insert({
@@ -12935,6 +12998,8 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
     required String date,
     this.notes = const Value.absent(),
     required String createdAt,
+    this.accountId = const Value.absent(),
+    this.noTransaction = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         lendedId = Value(lendedId),
@@ -12948,6 +13013,8 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
     Expression<String>? date,
     Expression<String>? notes,
     Expression<String>? createdAt,
+    Expression<String>? accountId,
+    Expression<bool>? noTransaction,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -12957,6 +13024,8 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
       if (date != null) 'date': date,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
+      if (accountId != null) 'account_id': accountId,
+      if (noTransaction != null) 'no_transaction': noTransaction,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -12968,6 +13037,8 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
       Value<String>? date,
       Value<String>? notes,
       Value<String>? createdAt,
+      Value<String?>? accountId,
+      Value<bool>? noTransaction,
       Value<int>? rowid}) {
     return LendedPaymentsCompanion(
       id: id ?? this.id,
@@ -12976,6 +13047,8 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
       date: date ?? this.date,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
+      accountId: accountId ?? this.accountId,
+      noTransaction: noTransaction ?? this.noTransaction,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -13001,6 +13074,12 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (noTransaction.present) {
+      map['no_transaction'] = Variable<bool>(noTransaction.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -13016,6 +13095,8 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
           ..write('date: $date, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
+          ..write('accountId: $accountId, ')
+          ..write('noTransaction: $noTransaction, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19230,6 +19311,8 @@ typedef $$LendedPaymentsTableCreateCompanionBuilder = LendedPaymentsCompanion
   required String date,
   Value<String> notes,
   required String createdAt,
+  Value<String?> accountId,
+  Value<bool> noTransaction,
   Value<int> rowid,
 });
 typedef $$LendedPaymentsTableUpdateCompanionBuilder = LendedPaymentsCompanion
@@ -19240,6 +19323,8 @@ typedef $$LendedPaymentsTableUpdateCompanionBuilder = LendedPaymentsCompanion
   Value<String> date,
   Value<String> notes,
   Value<String> createdAt,
+  Value<String?> accountId,
+  Value<bool> noTransaction,
   Value<int> rowid,
 });
 
@@ -19269,6 +19354,12 @@ class $$LendedPaymentsTableFilterComposer
 
   ColumnFilters<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+      column: $table.accountId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get noTransaction => $composableBuilder(
+      column: $table.noTransaction, builder: (column) => ColumnFilters(column));
 }
 
 class $$LendedPaymentsTableOrderingComposer
@@ -19297,6 +19388,13 @@ class $$LendedPaymentsTableOrderingComposer
 
   ColumnOrderings<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+      column: $table.accountId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get noTransaction => $composableBuilder(
+      column: $table.noTransaction,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$LendedPaymentsTableAnnotationComposer
@@ -19325,6 +19423,12 @@ class $$LendedPaymentsTableAnnotationComposer
 
   GeneratedColumn<String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<bool> get noTransaction => $composableBuilder(
+      column: $table.noTransaction, builder: (column) => column);
 }
 
 class $$LendedPaymentsTableTableManager extends RootTableManager<
@@ -19360,6 +19464,8 @@ class $$LendedPaymentsTableTableManager extends RootTableManager<
             Value<String> date = const Value.absent(),
             Value<String> notes = const Value.absent(),
             Value<String> createdAt = const Value.absent(),
+            Value<String?> accountId = const Value.absent(),
+            Value<bool> noTransaction = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LendedPaymentsCompanion(
@@ -19369,6 +19475,8 @@ class $$LendedPaymentsTableTableManager extends RootTableManager<
             date: date,
             notes: notes,
             createdAt: createdAt,
+            accountId: accountId,
+            noTransaction: noTransaction,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -19378,6 +19486,8 @@ class $$LendedPaymentsTableTableManager extends RootTableManager<
             required String date,
             Value<String> notes = const Value.absent(),
             required String createdAt,
+            Value<String?> accountId = const Value.absent(),
+            Value<bool> noTransaction = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LendedPaymentsCompanion.insert(
@@ -19387,6 +19497,8 @@ class $$LendedPaymentsTableTableManager extends RootTableManager<
             date: date,
             notes: notes,
             createdAt: createdAt,
+            accountId: accountId,
+            noTransaction: noTransaction,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

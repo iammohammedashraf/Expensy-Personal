@@ -1013,6 +1013,11 @@ class LendedPayment {
   final DateTime date;
   final String notes;
   final DateTime createdAt;
+  // The account the payment actually moved (null = the entry's own account)
+  // and whether it moved money at all, so deleting the entry reverses
+  // exactly what recording it did.
+  final String? accountId;
+  final bool noTransaction;
 
   LendedPayment({
     required this.id,
@@ -1021,6 +1026,8 @@ class LendedPayment {
     required this.date,
     this.notes = '',
     DateTime? createdAt,
+    this.accountId,
+    this.noTransaction = false,
   }) : createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toMap() => {
@@ -1030,6 +1037,8 @@ class LendedPayment {
         'date': date.toIso8601String(),
         'notes': notes,
         'created_at': createdAt.toIso8601String(),
+        'account_id': accountId,
+        'no_transaction': noTransaction ? 1 : 0,
       };
 
   static LendedPayment fromMap(Map<String, dynamic> m) => LendedPayment(
@@ -1043,6 +1052,8 @@ class LendedPayment {
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
             : DateTime.now(),
+        accountId: m['account_id'] as String?,
+        noTransaction: (m['no_transaction'] as num?) == 1,
       );
 }
 

@@ -3205,6 +3205,8 @@ class AppProvider extends ChangeNotifier {
         amount: applied,
         date: date ?? DateTime.now(),
         notes: notes,
+        accountId: accountId,
+        noTransaction: noTransaction,
       );
       await DBHelper.insertLendedPayment(payment);
       lendedPayments = await DBHelper.getLendedPayments();
@@ -3261,17 +3263,72 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Exact balance effects of deleting [record], one delta per account the
+  /// entry and its payment history actually touched: the share of the
+  /// principal still held on the entry account (open amount plus payments
+  /// that were redirected elsewhere or logged without a transaction) comes
+  /// back, and each redirected payment is pulled out of the account it went
+  /// to. Applying the negated deltas restores the entry exactly.
+  Map<String, double> _lendedDeletionDeltas(LendedMoney record) {
+    final deltas = <String, double>{};
+    void add(String? accId, double d) {
+      if (accId == null || d == 0) return;
+      final target = balanceAccountIdFor(accId);
+      deltas[target] = (deltas[target] ?? 0) + d;
+    }
+
+    final sign = record.type == 'lent' ? -1.0 : 1.0; // lent money left us
+    final entryAcc = record.accountId;
+    final payments = paymentsFor(record.id);
+
+    if (entryAcc != null) {
+      final target = balanceAccountIdFor(entryAcc);
+      final accCur = accountById(target)?.currency ?? settings.currency;
+      final entryCur = lendedCurrency(record);
+      double toAcc(double amt, String fromCur) => fromCur == accCur
+          ? amt
+          : (convertBetween(amt, fromCur, accCur) ?? amt);
+
+      // Share of the principal still sitting on the entry account: what was
+      // lent from it minus the payments that actually landed back on it.
+      double held = record.amount;
+      for (final p in payments) {
+        final chosen =
+            p.accountId != null ? balanceAccountIdFor(p.accountId!) : null;
+        final landedHere = !p.noTransaction && (chosen == null || chosen == target);
+        if (landedHere) {
+          held -= p.amount;
+        } else if (!p.noTransaction && chosen != null) {
+          // Redirected payment: it landed on another account (converted there
+          // via the entry account's currency at record time); pull it back.
+          final via = toAcc(p.amount, entryCur);
+          final chosenCur = accountById(chosen)?.currency ?? settings.currency;
+          final atChosen = chosenCur == accCur
+              ? via
+              : (convertBetween(via, accCur, chosenCur) ?? via);
+          add(chosen, sign * atChosen);
+        }
+      }
+      if (held < 0) held = 0;
+      add(entryAcc, -sign * toAcc(held, entryCur));
+    } else {
+      // No entry account: each payment moved its chosen account directly,
+      // raw and unconverted, exactly as recordLendedPayment applied it.
+      for (final p in payments) {
+        if (p.noTransaction || p.accountId == null) continue;
+        add(p.accountId, sign * p.amount);
+      }
+    }
+    deltas.removeWhere((_, v) => v.abs() < 0.0000001);
+    return deltas;
+  }
+
   Future<void> deleteLended(String id) async {
     await _serializeMutation(() async {
       final idx = lended.indexWhere((l) => l.id == id);
       if (idx != -1) {
-        final record = lended[idx];
-        if (record.accountId != null && !record.isSettled) {
-          final delta = -_lendedBalanceEffect(record);
-          if (delta != 0) {
-            final target = balanceAccountIdFor(record.accountId!);
-            await DBHelper.applyBalanceDelta(target, delta);
-          }
+        for (final e in _lendedDeletionDeltas(lended[idx]).entries) {
+          await DBHelper.applyBalanceDelta(e.key, e.value);
         }
       }
       await _lendedNotif.cancelLendedReminder(id);
@@ -3297,12 +3354,9 @@ class AppProvider extends ChangeNotifier {
           await DBHelper.insertLendedPayment(pay);
         }
         lendedPayments = await DBHelper.getLendedPayments();
-        if (record.accountId != null && !record.isSettled) {
-          final delta = _lendedBalanceEffect(record);
-          if (delta != 0) {
-            final target = balanceAccountIdFor(record.accountId!);
-            await DBHelper.applyBalanceDelta(target, delta);
-          }
+        // Re-apply exactly what the delete reversed.
+        for (final e in _lendedDeletionDeltas(record).entries) {
+          await DBHelper.applyBalanceDelta(e.key, -e.value);
         }
         lended   = await DBHelper.getLended();
         accounts = await DBHelper.getAccounts();

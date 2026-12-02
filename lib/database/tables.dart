@@ -201,6 +201,11 @@ class LendedPayments extends Table {
   TextColumn get date => text().named('date')();
   TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
   TextColumn get createdAt => text().named('created_at')();
+  // The account the payment actually moved (null = the entry's own account)
+  // and whether it moved money at all, so deleteLended can reverse exactly.
+  TextColumn get accountId => text().named('account_id').nullable()();
+  BoolColumn get noTransaction =>
+      boolean().named('no_transaction').withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

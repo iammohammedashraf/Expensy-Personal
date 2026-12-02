@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 37;
+  static const int currentSchemaVersion = 38;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -180,6 +180,10 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 37) {
             await m.createTable(trashItems);
+          }
+          if (from < 38) {
+            await m.addColumn(lendedPayments, lendedPayments.accountId);
+            await m.addColumn(lendedPayments, lendedPayments.noTransaction);
           }
           if (from < 36) {
             final cols = await customSelect('PRAGMA table_info(lended_people)').get();
