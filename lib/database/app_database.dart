@@ -14,11 +14,24 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
+/// Applied to every raw connection at open, in the app and in the
+/// Workmanager auto-pay isolate, before drift runs any migration: WAL lets a
+/// reader proceed while the other side writes, and busy_timeout makes a
+/// blocked writer wait instead of failing with "database is locked"
+/// (SqliteException code 5).
+///
+/// Top-level and capture-free on purpose: drift sends it across isolates.
+@visibleForTesting
+void configureExpensyRawDb(dynamic rawDb) {
+  rawDb.execute('PRAGMA busy_timeout = 5000;');
+  rawDb.execute('PRAGMA journal_mode = WAL;');
+}
+
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dbFolder = await sqflite.getDatabasesPath();
     final file = File(p.join(dbFolder, 'expensy.db'));
-    return NativeDatabase.createInBackground(file);
+    return NativeDatabase.createInBackground(file, setup: configureExpensyRawDb);
   });
 }
 
@@ -200,15 +213,8 @@ class AppDatabase extends _$AppDatabase {
           } catch (e) {
             debugPrint('PRAGMA foreign_keys enable error: $e');
           }
-          // The background auto-pay worker and the app both open this file.
-          // WAL lets them read while the other writes, and busy_timeout makes
-          // a blocked writer wait instead of failing with "database is locked".
-          try {
-            await customSelect('PRAGMA journal_mode = WAL;').get();
-            await customStatement('PRAGMA busy_timeout = 5000;');
-          } catch (e) {
-            debugPrint('PRAGMA WAL/busy_timeout error: $e');
-          }
+          // WAL and busy_timeout are set in the connection setup hook
+          // (_openConnection) so they are active before migration runs.
         },
       );
 

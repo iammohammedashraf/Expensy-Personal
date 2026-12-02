@@ -44,7 +44,8 @@ void main() {
   test('F-10: a file database opens in WAL mode with a busy timeout', () async {
     final dir = Directory.systemTemp.createTempSync('wal_test');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final db = AppDatabase(NativeDatabase(File('${dir.path}/t.db')));
+    final db = AppDatabase(
+        NativeDatabase(File('${dir.path}/t.db'), setup: configureExpensyRawDb));
     addTearDown(db.close);
     await db.getAccounts(); // forces open + beforeOpen
     final mode = await db.customSelect('PRAGMA journal_mode;').get();
