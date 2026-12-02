@@ -554,6 +554,7 @@ class AppProvider extends ChangeNotifier {
       await HomeWidget.saveWidgetData('accounts_widget_data', accountsJson);
       await HomeWidget.updateWidget(name: 'AccountsWidgetProvider');
 
+      // hideBalance redacts amounts here just like on the accounts widget.
       final budgetData = nonOverlappingBudgets.map((b) {
         final spent = budgetSpent(b);
         final allowance = budgetEffectiveAllowance(b);
@@ -561,6 +562,7 @@ class AppProvider extends ChangeNotifier {
           'category': categoryDisplayName(b.categoryId, fallback: 'Budget'),
           'spent': spent,
           'amount': allowance,
+          'hidden': settings.hideBalance,
           'progress': budgetProgress(b),
           'exceeded': budgetExceeded(b),
           'currency': settings.currency,
@@ -5452,7 +5454,13 @@ class AppProvider extends ChangeNotifier {
         .toIso8601String()
         .replaceAll(':', '-')
         .replaceAll('.', '-');
-    final fileName = 'expensy_prerestore_$ts.json';
+    // A pre-restore snapshot is the whole database: encrypt it when the
+    // user has a backup password, and never fall back to a shared temp
+    // directory for the plaintext form.
+    final password = await ExpensySaf.getSecret(AutoBackupService.secretKey);
+    final encrypt = password != null && password.isNotEmpty;
+    final fileName =
+        encrypt ? 'expensy_prerestore_$ts.enc' : 'expensy_prerestore_$ts.json';
 
     Directory? targetDir;
     try {
@@ -5462,25 +5470,19 @@ class AppProvider extends ChangeNotifier {
         primaryDir.createSync(recursive: true);
       }
       final file = File(p.join(primaryDir.path, fileName));
-      await file.writeAsString(jsonStr);
+      if (encrypt) {
+        final bytes = await BackupEncryptionService.encrypt(
+            jsonStr: jsonStr, password: password);
+        await file.writeAsBytes(bytes);
+      } else {
+        await file.writeAsString(jsonStr);
+      }
       lastPreRestoreSnapshotPath = file.path;
       targetDir = primaryDir;
     } catch (primaryErr) {
-      try {
-        final fallbackDir =
-            Directory(p.join(Directory.systemTemp.path, 'expensy_safety_snapshots'));
-        if (!fallbackDir.existsSync()) {
-          fallbackDir.createSync(recursive: true);
-        }
-        final file = File(p.join(fallbackDir.path, fileName));
-        await file.writeAsString(jsonStr);
-        lastPreRestoreSnapshotPath = file.path;
-        targetDir = fallbackDir;
-      } catch (fallbackErr) {
-        throw StateError(
-          'Pre-restore safety snapshot failed ($primaryErr / $fallbackErr). Restore aborted to protect existing data.',
-        );
-      }
+      throw StateError(
+        'Pre-restore safety snapshot failed ($primaryErr). Restore aborted to protect existing data.',
+      );
     }
 
     // Retain only last 3 snapshots in targetDir
@@ -5503,7 +5505,17 @@ class AppProvider extends ChangeNotifier {
       if (path == null) return false;
       final file = File(path);
       if (!file.existsSync()) return false;
-      final jsonStr = await file.readAsString();
+      final bytes = await file.readAsBytes();
+      String jsonStr;
+      if (BackupEncryptionService.isEncrypted(bytes)) {
+        final password =
+            await ExpensySaf.getSecret(AutoBackupService.secretKey);
+        if (password == null || password.isEmpty) return false;
+        jsonStr = await BackupEncryptionService.decrypt(
+            bytes: bytes, password: password);
+      } else {
+        jsonStr = utf8.decode(bytes);
+      }
       final data = jsonDecode(jsonStr) as Map<String, dynamic>;
       AppSettings? restoredSettings;
       if (data['settings'] is Map) {

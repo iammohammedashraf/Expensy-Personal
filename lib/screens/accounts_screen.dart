@@ -17,6 +17,10 @@ import '../utils/notification_permissions.dart';
 import '../utils/haptics.dart';
 import '../utils/nav_metrics.dart';
 
+/// Formats [v] for display, honoring the hide-balance privacy switch.
+String _amt(AppProvider app, double v, String currency) =>
+    app.settings.hideBalance ? '• • •' : formatAmount(v, currency);
+
 class AccountsScreen extends StatefulWidget {
   const AccountsScreen({super.key});
 
@@ -170,7 +174,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  formatAmount(app.totalBalanceAll, app.settings.currency),
+                  _amt(app, app.totalBalanceAll, app.settings.currency),
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
@@ -576,8 +580,8 @@ class _AccountCard extends StatelessWidget {
     return Row(children: [
       _Stat(
         label: l10n.accounts_balance,
-        value: formatAmount(displayBalance, acc.currency),
-        subValue: showConverted
+        value: _amt(app, displayBalance, acc.currency),
+        subValue: showConverted && !app.settings.hideBalance
             ? '≈ ${formatAmount(app.convertToMain(displayBalance, acc.currency), app.settings.currency)}'
             : null,
         color: color,
@@ -585,13 +589,13 @@ class _AccountCard extends StatelessWidget {
       _Divider(),
       _Stat(
           label: l10n.accounts_income,
-          value: '+${formatAmount(app.getAccountIncome(acc.id), acc.currency)}',
+          value: '+${_amt(app, app.getAccountIncome(acc.id), acc.currency)}',
           color: kSuccessColor),
       _Divider(),
       _Stat(
           label: l10n.accounts_expense,
           value:
-              '-${formatAmount(app.getAccountExpense(acc.id), acc.currency)}',
+              '-${_amt(app, app.getAccountExpense(acc.id), acc.currency)}',
           color: kDangerColor),
       _Divider(),
       _Stat(
@@ -615,8 +619,8 @@ class _AccountCard extends StatelessWidget {
     return Row(children: [
       _Stat(
         label: l10n.accounts_value,
-        value: formatAmount(acc.balance, acc.currency),
-        subValue: showConverted
+        value: _amt(app, acc.balance, acc.currency),
+        subValue: showConverted && !app.settings.hideBalance
             ? '≈ ${formatAmount(app.convertToMain(acc.balance, acc.currency), app.settings.currency)}'
             : null,
         color: color,
@@ -638,7 +642,7 @@ class _AccountCard extends StatelessWidget {
       _Stat(
         label: l10n.accounts_perGram,
         value: pricePerGram != null
-            ? formatAmount(pricePerGram, acc.currency)
+            ? _amt(app, pricePerGram, acc.currency)
             : '—',
         color: cs.secondary,
       ),
@@ -2376,7 +2380,7 @@ List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) 
     const Text('OWED',
         style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1)),
     const SizedBox(height: 2),
-    Text(formatAmount(owed, acc.currency),
+    Text(_amt(app, owed, acc.currency),
         style: const TextStyle(
             color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
     const SizedBox(height: 10),
@@ -2387,10 +2391,10 @@ List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) 
             l10n.creditCard_availableCredit.toUpperCase(),
             available == null
                 ? '-'
-                : formatAmount(available, acc.currency)),
+                : _amt(app, available, acc.currency)),
         if (limit > 0)
           stat(l10n.creditCard_limit.toUpperCase(),
-              formatAmount(limit, acc.currency)),
+              _amt(app, limit, acc.currency)),
         if (acc.dueDay != null) stat('DUE DAY', '${acc.dueDay}'),
       ],
     ),
@@ -2643,7 +2647,7 @@ class _RealWorldCard extends StatelessWidget {
                           if (acc.isCreditLike &&
                               (acc.creditLimit ?? 0) > 0) ...[
                             Text(
-                                '${l10n.creditCard_limit.toUpperCase()}: ${formatAmount(acc.creditLimit!, acc.currency)}',
+                                '${l10n.creditCard_limit.toUpperCase()}: ${_amt(app, acc.creditLimit!, acc.currency)}',
                                 style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.8),
                                     fontSize: 9,
@@ -2658,7 +2662,7 @@ class _RealWorldCard extends StatelessWidget {
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
                           Text(
-                              formatAmount(
+                              _amt(app,
                                   app.getEffectiveBalance(acc), acc.currency),
                               style: const TextStyle(
                                   color: Colors.white,
@@ -2778,7 +2782,7 @@ class _RealWorldCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${l10n.creditCard_availableCredit}: ${formatAmount(statement.availableCredit, acc.currency)}',
+                      '${l10n.creditCard_availableCredit}: ${_amt(app, statement.availableCredit, acc.currency)}',
                       style: TextStyle(
                         fontSize: 11,
                         color: cs.onSurfaceVariant,
@@ -2787,7 +2791,7 @@ class _RealWorldCard extends StatelessWidget {
                     ),
                     if (statement.creditLimit > 0)
                       Text(
-                        '${l10n.creditCard_limit}: ${formatAmount(statement.creditLimit, acc.currency)}',
+                        '${l10n.creditCard_limit}: ${_amt(app, statement.creditLimit, acc.currency)}',
                         style: TextStyle(
                           fontSize: 11,
                           color: cs.onSurfaceVariant,
@@ -2818,7 +2822,7 @@ class _RealWorldCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            formatAmount(
+                            _amt(app,
                                 statement.statementBalance, acc.currency),
                             style: const TextStyle(
                               fontSize: 16,
@@ -2828,7 +2832,7 @@ class _RealWorldCard extends StatelessWidget {
                           if (statement.unbilledBalance > 0) ...[
                             const SizedBox(height: 2),
                             Text(
-                              '${l10n.creditCard_unbilledBalance}: ${formatAmount(statement.unbilledBalance, acc.currency)}',
+                              '${l10n.creditCard_unbilledBalance}: ${_amt(app, statement.unbilledBalance, acc.currency)}',
                               style: TextStyle(
                                 fontSize: 11,
                                 color:
@@ -3020,7 +3024,7 @@ class _GoldPreviewCard extends StatelessWidget {
 
         // Big value display
         if (preview != null)
-          Text(formatAmount(preview!, currency),
+          Text(_amt(app, preview!, currency),
               style: const TextStyle(
                   fontSize: 22, fontWeight: FontWeight.w800, color: goldColor))
         else
@@ -3034,7 +3038,7 @@ class _GoldPreviewCard extends StatelessWidget {
           Divider(color: goldColor.withValues(alpha: 0.2), height: 12),
           _InfoRow(
             label: l10n.accounts_spotPriceLabel(karat),
-            value: formatAmount(pricePerGramKarat, currency),
+            value: _amt(app, pricePerGramKarat, currency),
             color: goldColor,
           ),
           if (grams != null && grams! > 0) ...[

@@ -88,9 +88,13 @@ class BudgetWidgetProvider : HomeWidgetProvider() {
                             else -> listOf(R.id.budget_item_5, R.id.budget_name_5, R.id.budget_amount_5, R.id.budget_progress_bar_5)
                         }
                         
+                        val hidden = budgetObj.optBoolean("hidden", false)
+
                         setViewVisibility(containerId, View.VISIBLE)
                         setTextViewText(nameId, category)
-                        setTextViewText(amountId, "${String.format("%.0f", spent)} / ${String.format("%.0f", amount)} $currency")
+                        setTextViewText(amountId,
+                            if (hidden) "\u2022\u2022\u2022\u2022 $currency"
+                            else "${String.format("%.0f", spent)} / ${String.format("%.0f", amount)} $currency")
                         
                         val progressInt = (progress * 100).toInt().coerceIn(0, 100)
                         setProgressBar(progressId, 100, progressInt, false)

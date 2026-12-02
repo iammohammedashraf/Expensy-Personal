@@ -130,7 +130,25 @@ class AutoBackupService {
     }
   }
 
+  // In-process reentry guard: the prefs lock in _runNow is checked after
+  // an await, so two near-simultaneous callers (AppProvider.load and a
+  // lifecycle resume) can both pass it.
+  static bool _runningInProcess = false;
+
   static Future<AutoBackupResult> runNow(BackupTrigger trigger) async {
+    if (_runningInProcess) {
+      return const AutoBackupResult(
+          success: false, skipped: true, error: 'already_running');
+    }
+    _runningInProcess = true;
+    try {
+      return await _runNow(trigger);
+    } finally {
+      _runningInProcess = false;
+    }
+  }
+
+  static Future<AutoBackupResult> _runNow(BackupTrigger trigger) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.reload();
 
