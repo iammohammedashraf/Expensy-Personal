@@ -6,11 +6,14 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-// Transitive via sqflite; the app itself talks to the native plugin.
-// ignore: depend_on_referenced_packages
+// Transitive via sqflite; the app itself talks to the native plugin. The src
+// import is needed because the setter validates the internal factory type.
+// ignore: depend_on_referenced_packages, implementation_imports
 import 'package:sqflite_common/sqflite.dart' as sqflite_common;
+// ignore: depend_on_referenced_packages, implementation_imports
+import 'package:sqflite_common/src/factory.dart' as sqflite_factory;
 
-class _FakeDbFactory implements sqflite_common.DatabaseFactory {
+class _FakeDbFactory implements sqflite_factory.SqfliteDatabaseFactory {
   @override
   Future<String> getDatabasesPath() async =>
       Directory.systemTemp.createTempSync('expensy_test_db').path;
