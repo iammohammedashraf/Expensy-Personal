@@ -1,11 +1,11 @@
-## Expensy Personal 1.10.3 "Tidy Transfers"
+## Expensy Personal 1.10.3.1 "Tidy Rows"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build** (display fixes from the UI/UX report, no change to how money is stored or calculated)
 - A transfer shows as one row: source to destination, amount out and in, fee badge
 - The amount box in Add/Edit Transaction keeps long sums on one line and scrolls to the newest digit
-- Debts and loans keep a time as well as a date
+- Debts and loans keep a time as well as a date, shown as "date · time" above the amount like every other row
 - Debt and loan rows use coloured chips like the other rows
 
 **Recent releases**

@@ -129,8 +129,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           final fam = <String>{
             for (final id in _accFilter!.split(',')) ..._accountFamily(app, id)
           };
-          if (!fam.contains(t.accountId) &&
-              !fam.contains(t.paidViaAccountId)) {
+          if (!fam.contains(t.accountId) && !fam.contains(t.paidViaAccountId)) {
             continue;
           }
         }
@@ -200,7 +199,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     if (_filter == 'all' || _filter == 'lent' || _filter == 'borrowed') {
       for (final l in app.lended) {
         if (_filter != 'all' && l.type != _filter) continue;
-        if (_accFilter != null && !_accFilter!.split(',').contains(l.accountId)) continue;
+        if (_accFilter != null && !_accFilter!.split(',').contains(l.accountId))
+          continue;
         if (_minAmount != null && l.amount < _minAmount!) continue;
         if (_maxAmount != null && l.amount > _maxAmount!) continue;
         if (_advCategoryFilter != null) continue;
@@ -227,7 +227,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       for (final c in app.savingsContributions) {
         if (_filter == 'expense' && c.type != 'contribution') continue;
         if (_filter == 'income' && c.type != 'withdrawal') continue;
-        if (_accFilter != null && !_accFilter!.split(',').contains(c.accountId)) continue;
+        if (_accFilter != null && !_accFilter!.split(',').contains(c.accountId))
+          continue;
         if (_minAmount != null && c.amount < _minAmount!) continue;
         if (_maxAmount != null && c.amount > _maxAmount!) continue;
         if (_advCategoryFilter != null) continue;
@@ -249,7 +250,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     // 4. Add loan payments
     if (_filter == 'all' || _filter == 'expense') {
       for (final p in app.loanPayments) {
-        if (_accFilter != null && !_accFilter!.split(',').contains(p.accountId)) continue;
+        if (_accFilter != null && !_accFilter!.split(',').contains(p.accountId))
+          continue;
         if (_minAmount != null && p.amount < _minAmount!) continue;
         if (_maxAmount != null && p.amount > _maxAmount!) continue;
         if (_advCategoryFilter != null) continue;
@@ -551,45 +553,49 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                           }
                         }
 
-                        return FadeSlideIn(index: i, child: FintechContainedLedger(
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 6),
-                          dividerIndent: 66,
-                          header: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        return FadeSlideIn(
+                            index: i,
+                            child: FintechContainedLedger(
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 6),
+                              dividerIndent: 66,
+                              header: Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      label,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.2,
+                                        color: tabGreen,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${dayTotal >= 0 ? '+' : '-'}${formatAmount(dayTotal.abs(), app.settings.currency)}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: dayTotal > 0
+                                            ? kSuccessColor
+                                            : (dayTotal < 0
+                                                ? kDangerColor
+                                                : cs.onSurface
+                                                    .withValues(alpha: 0.5)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                               children: [
-                                Text(
-                                  label,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.2,
-                                    color: tabGreen,
-                                  ),
-                                ),
-                                Text(
-                                  '${dayTotal >= 0 ? '+' : '-'}${formatAmount(dayTotal.abs(), app.settings.currency)}',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: dayTotal > 0
-                                        ? kSuccessColor
-                                        : (dayTotal < 0
-                                            ? kDangerColor
-                                            : cs.onSurface
-                                                .withValues(alpha: 0.5)),
-                                  ),
-                                ),
+                                for (int idx = 0; idx < items.length; idx++)
+                                  _buildItemTile(context, items[idx], app),
                               ],
-                            ),
-                          ),
-                          children: [
-                            for (int idx = 0; idx < items.length; idx++)
-                              _buildItemTile(context, items[idx], app),
-                          ],
-                        ));
+                            ));
                       },
                     ),
             ),
@@ -606,7 +612,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     final cs = Theme.of(context).colorScheme;
 
     showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
+      sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (ctx) => SheetShell(
@@ -923,7 +929,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   // Helper method `_openAdvancedFilter`: handles user action or computes derived UI state.
   void _openAdvancedFilter(BuildContext context, AppProvider app) {
     showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
+      sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       builder: (_) => _AdvancedFilterSheet(
@@ -1246,8 +1252,9 @@ class _LendedTile extends StatelessWidget {
             if (acc != null)
               TintedPill(label: acc.name, color: Color(acc.colorValue)),
             TintedPill(
-                label:
-                    isLent ? l10n.transactions_lent : l10n.transactions_borrowed,
+                label: isLent
+                    ? l10n.transactions_lent
+                    : l10n.transactions_borrowed,
                 color: amountColor),
             TintedPill(
                 label: l.isSettled
@@ -1264,6 +1271,12 @@ class _LendedTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
+              ledgerDateLabel(l.date),
+              style: TextStyle(
+                  fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
+            ),
+            const SizedBox(height: 2),
+            Text(
               '${isLent ? '-' : '+'}${formatAmount(l.amount, displayCurrency)}',
               style: TextStyle(
                 fontSize: 13,
@@ -1273,11 +1286,6 @@ class _LendedTile extends StatelessWidget {
                     : amountColor,
               ),
             ),
-            if (recordedTimeLabel(l.date) != null)
-              Text(recordedTimeLabel(l.date)!,
-                  style: TextStyle(
-                      fontSize: 10.5,
-                      color: cs.onSurface.withValues(alpha: 0.5))),
             if (l.isSettled)
               Text(
                 l10n.transactions_settled,
@@ -1423,16 +1431,17 @@ class _LoanPaymentTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              Text(
+                ledgerDateLabel(p.date),
+                style: TextStyle(
+                    fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
+              ),
+              const SizedBox(height: 2),
               Text('-${formatAmount(p.amount, displayCurrency)}',
                   style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
                       color: loanColor)),
-              if (recordedTimeLabel(p.date) != null)
-                Text(recordedTimeLabel(p.date)!,
-                    style: TextStyle(
-                        fontSize: 10.5,
-                        color: cs.onSurface.withValues(alpha: 0.5))),
             ]),
         onTap: onTap,
         onLongPress: onLongPress,
@@ -1481,16 +1490,17 @@ class _LoanTakenTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
+              ledgerDateLabel(loan.startDate),
+              style: TextStyle(
+                  fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
+            ),
+            const SizedBox(height: 2),
+            Text(
                 '+${formatAmount(loan.principal, acc?.currency ?? loan.currency)}',
                 style: const TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
                     color: loanColor)),
-            if (recordedTimeLabel(loan.startDate) != null)
-              Text(recordedTimeLabel(loan.startDate)!,
-                  style: TextStyle(
-                      fontSize: 10.5,
-                      color: cs.onSurface.withValues(alpha: 0.5))),
           ]),
       onTap: onTap,
     );
@@ -1665,8 +1675,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
       maxHeightFactor: 0.85,
       pinnedBottom: Padding(
         padding: const EdgeInsets.only(top: 10, bottom: 4),
-        child:
-        SizedBox(
+        child: SizedBox(
           width: double.infinity,
           height: 50,
           child: FilledButton(
@@ -1789,8 +1798,8 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final a in _filterAccounts)
             ChoiceChip(
-              avatar: CircleAvatar(
-                  radius: 5, backgroundColor: Color(a.colorValue)),
+              avatar:
+                  CircleAvatar(radius: 5, backgroundColor: Color(a.colorValue)),
               label: Text(a.name),
               selected: _accSel.contains(a.id),
               showCheckmark: false,
@@ -1856,8 +1865,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                 radius: 5, backgroundColor: Color(0xFF8A8A8A)),
             label: const Text('Balance Correction'),
             selected: _catId == 'cw_balance',
-            onSelected: (v) =>
-                setState(() => _catId = v ? 'cw_balance' : null),
+            onSelected: (v) => setState(() => _catId = v ? 'cw_balance' : null),
           ),
           ChoiceChip(
             avatar: const CircleAvatar(

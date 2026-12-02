@@ -28,5 +28,11 @@ DateTime keepTimeOfDay(DateTime pickedDate, DateTime previous) => DateTime(
     previous.second);
 
 /// A newly picked time replaces the time and keeps the date.
-DateTime withPickedTime(DateTime previous, TimeOfDay t) => DateTime(
-    previous.year, previous.month, previous.day, t.hour, t.minute);
+DateTime withPickedTime(DateTime previous, TimeOfDay t) =>
+    DateTime(previous.year, previous.month, previous.day, t.hour, t.minute);
+
+/// Right-column date line of a ledger row: "5 Nov · 8:00 PM", or just
+/// "5 Nov" when no time was recorded. Same format as the other rows.
+String ledgerDateLabel(DateTime d) => hasRecordedTime(d)
+    ? DateFormat('d MMM · h:mm a').format(d)
+    : DateFormat('d MMM').format(d);

@@ -26,6 +26,10 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.3.1', 'Tidy Rows', Color(0xFF00897B), [
+    ChangeItem(Icons.schedule_rounded, 'Debt rows match the rest',
+        'Lent and borrowed rows now show the date and time above the amount, in the same place and format as every other row.'),
+  ]),
   ReleaseNotes('1.10.3', 'Tidy Transfers', Color(0xFF00897B), [
     ChangeItem(Icons.swap_horiz_rounded, 'One row per transfer',
         'A transfer now shows as a single row: source to destination, the amount, and a fee badge when a fee was charged.'),

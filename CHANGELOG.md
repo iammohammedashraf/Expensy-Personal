@@ -36,7 +36,8 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
-| **1.10.3** | **Tidy Transfers** | +47 | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips |
+| **1.10.3.1** | **Tidy Rows** | +48 | Debt and loan rows show "date · time" above the amount, the same place and format as other rows (the time had sat alone under the amount) |
+| 1.10.3 | Tidy Transfers | +47 | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips |
 | 1.10.2.1 | Ledger Check | +46 | Audit fixes: complete partial backups, trash restores split payments, loan overpayment blocked, blocking code checks, signing guard |
 | 1.10.2.0.1 | Settle | +45 | Softer bottom sheets, detail screens ease in, animated empty states |
 | 1.10.2 | Glide | +43 | Shared-axis screen transitions, list entrances, press feedback, counting totals |
@@ -58,6 +59,12 @@ timeline
 | 1.0.1 | Groundwork | +30 | Data layer for splits, fees and periods |
 
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
+
+---
+
+## [1.10.3.1] Tidy Rows
+
+Display tweak only. On the Lent / Borrowed, loan payment and loan received rows, the time used to sit alone under the amount with no date. It now shows as "5 Nov · 8:00 PM" above the amount, the same place and format as every other row. Records with no recorded time (saved at 00:00) show just the date. Nothing in storage or totals changed. Test: `test/debt_chips_test.dart`.
 
 ---
 

@@ -67,6 +67,24 @@ void main() {
     expect(find.text('CIB  ·  Lent  ·  Unsettled'), findsNothing);
   });
 
+  testWidgets('lent row shows "date · time" above the amount like other rows',
+      (tester) async {
+    await tester.runAsync(() async {
+      await app.addLended(LendedMoney(
+          id: 'l3', personId: 'p1', amount: 3000, type: 'lent',
+          accountId: 'a1', date: DateTime(2026, 12, 1, 22, 0)));
+    });
+    await tester.pumpWidget(host());
+    await tester.pump();
+    await tester.pump();
+    final dateF = find.text('1 Dec · 10:00 PM');
+    expect(dateF, findsOneWidget);
+    final amountF = find.text('-3,000.00 EGP').last;
+    
+    expect(tester.getTopLeft(dateF).dy < tester.getTopLeft(amountF).dy, isTrue);
+    expect(find.text('10:00 PM'), findsNothing);
+  });
+
   testWidgets('a borrowed, settled row is coloured too', (tester) async {
     await tester.runAsync(() async {
       await app.addLended(LendedMoney(
