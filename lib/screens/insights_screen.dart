@@ -33,6 +33,8 @@ class InsightsPayload {
   final Map<String, String> parentByCatId;
   final DateTime? periodFrom;
   final DateTime? periodTo;
+  // Report-only loan interest, so Insights matches Home and Statistics.
+  final List<InterestItem> interest;
 
   InsightsPayload({
     required this.txs,
@@ -44,6 +46,7 @@ class InsightsPayload {
     required this.parentByCatId,
     this.periodFrom,
     this.periodTo,
+    this.interest = const [],
   });
 }
 
@@ -100,6 +103,16 @@ InsightsData computeInsights(InsightsPayload p) {
   // Helper method `sum`: handles user action or computes derived UI state.
   double sum(List<AppTransaction> ts, String type) =>
       ts.where((t) => t.type == type && !FinancialAggregations.isExcludedFromTotals(t)).fold(0.0, (s, t) => s + converted(t));
+
+  // Interest between two dates, converted. Expense-side only.
+  double interestBetween(DateTime start, DateTime endExclusive) => p.interest
+      .where((i) => !i.date.isBefore(start) && i.date.isBefore(endExclusive))
+      .fold(0.0, (s, i) =>
+          s +
+          ((i.currency == p.mainCurrency || p.rates.isEmpty)
+              ? i.amount
+              : (er.convert(i.amount, i.currency, p.mainCurrency, p.rates) ??
+                  i.amount)));
 
   // Helper method `byCategory`: aggregates by root category ID (rolling up subcategories & splits).
   Map<String, double> byCategory(List<AppTransaction> ts, String type) {
@@ -182,14 +195,21 @@ InsightsData computeInsights(InsightsPayload p) {
   final prevStart = pFrom.subtract(Duration(days: spanDays));
   final prevTxs = txsIn(prevStart, pFrom);
 
-  final thisExp = sum(periodTxs, 'expense');
-  final lastExp = sum(prevTxs, 'expense');
+  final pEndExclusive = pTo.add(const Duration(days: 1));
+  final thisExp = sum(periodTxs, 'expense') + interestBetween(pFrom, pEndExclusive);
+  final lastExp = sum(prevTxs, 'expense') + interestBetween(prevStart, pFrom);
   final thisInc = sum(periodTxs, 'income');
   final pctChange = lastExp > 0 ? ((thisExp - lastExp) / lastExp * 100) : (thisExp > 0 ? 100.0 : 0.0);
   final dailyAverage = thisExp / spanDays;
 
   final thisCatMap = byCategory(periodTxs, 'expense');
   final lastCatMap = byCategory(prevTxs, 'expense');
+  void addInterest(Map<String, double> map, DateTime start, DateTime endExclusive) {
+    final v = interestBetween(start, endExclusive);
+    if (v > 0) map['cw_fin_loans'] = (map['cw_fin_loans'] ?? 0) + v;
+  }
+  addInterest(thisCatMap, pFrom, pEndExclusive);
+  addInterest(lastCatMap, prevStart, pFrom);
   final thisSubcatMap = bySubcategory(periodTxs, 'expense');
 
   final topCats = (thisCatMap.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).take(3).toList();
@@ -236,7 +256,8 @@ InsightsData computeInsights(InsightsPayload p) {
     final bEnd = periodBucketEnds[i];
     final ts = p.txs.where(
         (t) => !t.date.isBefore(bStart) && t.date.isBefore(bEnd)).toList();
-    periodExpSpots.add(FlSpot(i.toDouble(), sum(ts, 'expense')));
+    periodExpSpots.add(FlSpot(
+        i.toDouble(), sum(ts, 'expense') + interestBetween(bStart, bEnd)));
     periodIncSpots.add(FlSpot(i.toDouble(), sum(ts, 'income')));
   }
 
@@ -314,6 +335,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       },
       periodFrom: app.periodRange.from,
       periodTo: app.periodRange.to,
+      interest: app.loanInterestItems(),
     );
 
     final data = await compute(computeInsights, payload);

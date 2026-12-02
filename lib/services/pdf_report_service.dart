@@ -90,6 +90,17 @@ class PdfReportService {
       }
     }
 
+    // Loan interest is a report-only expense; Home and Statistics include
+    // it, so the PDF does too, under the loans category.
+    for (final i in app.loanInterestItems()) {
+      if (i.date.isBefore(fromStart) || i.date.isAfter(toEnd)) continue;
+      final amt = app.convertToMain(i.amount, i.currency);
+      totalOutflow += amt;
+      final rootId = app.rootCategoryIdOf('cw_fin_loans');
+      categoryExpenseTotals[rootId] =
+          (categoryExpenseTotals[rootId] ?? 0.0) + amt;
+    }
+
     final netSaved = totalInflow - totalOutflow;
     final savingsRate = totalInflow > 0
         ? ((netSaved / totalInflow) * 100).clamp(0.0, 100.0)

@@ -4307,6 +4307,16 @@ class AppProvider extends ChangeNotifier {
       }
     }
 
+    // Loan interest is part of the month's outflow (monthTotalExpense
+    // includes it); count it in its category too so the top-category share
+    // is measured against the same total.
+    for (final i in loanInterestItems()) {
+      if (i.date.isBefore(start) || !i.date.isBefore(end)) continue;
+      final amt = convertToMain(i.amount, i.currency);
+      final rootId = rootCategoryIdOf('cw_fin_loans');
+      catTotals[rootId] = (catTotals[rootId] ?? 0.0) + amt;
+    }
+
     String? topCatId;
     double topCatAmt = 0.0;
     for (final entry in catTotals.entries) {
@@ -4841,14 +4851,31 @@ class AppProvider extends ChangeNotifier {
       if (l.totalInterest <= 0) continue;
       final pays = loanPayments.where((p) => p.loanId == l.id).toList()
         ..sort((a, b) => a.date.compareTo(b.date));
-      for (var i = 0; i < pays.length; i++) {
-        final p = pays[i];
+      // Attribute interest cumulatively over real payments, not by list
+      // index: a skipped installment (amount 0) advances the schedule but
+      // must not swallow the interest of an 'upfront' loan, where index 0
+      // carried all of it.
+      var cumPaid = 0.0;
+      double cumInterest(double paid) {
+        switch (l.interestTiming) {
+          case 'upfront':
+            return paid.clamp(0.0, l.totalInterest);
+          case 'deferred':
+            return (paid - l.principal).clamp(0.0, l.totalInterest);
+          case 'amortized':
+          default:
+            final share = l.totalPayable > 0
+                ? l.totalInterest / l.totalPayable
+                : 0.0;
+            return paid * share;
+        }
+      }
+
+      for (final p in pays) {
         if (p.amount <= 0) continue;
-        final idx = i >= l.durationMonths ? l.durationMonths - 1 : i;
-        final sched = l.paymentForMonth(idx);
-        if (sched <= 0) continue;
-        final share = ((sched - l.monthlyPrincipal) / sched).clamp(0.0, 1.0);
-        final interest = p.amount * share;
+        final prev = cumInterest(cumPaid);
+        cumPaid += p.amount;
+        final interest = cumInterest(cumPaid) - prev;
         if (interest > 0.005) {
           out.add(InterestItem(p.date, interest,
               p.currency.isNotEmpty ? p.currency : l.currency, p.accountId));
