@@ -1,0 +1,68 @@
+name: Branch APK
+
+# Builds an installable APK for a fix branch without touching the published
+# personal-build release. Signed with the same persistent key as the main
+# build, so the artifact installs over an existing install.
+
+on:
+  push:
+    branches: ['fix/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-branch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-pub --no-fatal-infos lib test
+
+      - name: Tests
+        run: flutter test --no-pub
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "ERROR: persistent signing secrets are missing. Refusing to build with a throwaway key."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/personal.jks"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=expensy\nstoreFile=%s\n' \
+            "$STORE_PASSWORD" "$STORE_PASSWORD" "$RUNNER_TEMP/personal.jks" > android/key.properties
+          echo "Using the persistent signing key."
+
+      - name: Build release APK (arm64)
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: expensy-branch-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 14
