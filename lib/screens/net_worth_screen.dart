@@ -116,6 +116,16 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         actions: [
+          // Adding an asset starts here, at the top of the screen it changes:
+          // the Assets card is no longer a stop on the More hub.
+          FintechCircleButton(
+            icon: Icons.add_box_outlined,
+            tooltip: l10n.assets_addAsset,
+            onPressed: () {
+              AppHaptics.tap(context, HapticStrength.light);
+              AssetsScreen.openAssetSheet(context);
+            },
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FintechCircleButton(

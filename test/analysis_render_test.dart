@@ -158,12 +158,17 @@ Widget _app(AppProvider app, Widget child) => ChangeNotifierProvider<AppProvider
       ),
     );
 
+/// Pumps in fixed steps. The insights tab computes off the main isolate and
+/// shows a spinner while it waits, so pumpAndSettle would never settle there.
 Future<void> _settle(WidgetTester tester, {bool waitForIsolate = false}) async {
-  await tester.pumpAndSettle();
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   if (waitForIsolate) {
-    // compute() runs the insights maths off the main isolate.
     await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 }
 
@@ -220,10 +225,15 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'analysis-4-wrapped');
 
-    // Net Worth, with the add-asset entry point that came back from the hub.
+    // Net Worth, with the add-asset entry point that came back from the hub:
+    // once at the top (the app bar action) and once scrolled to the quick-nav
+    // row, so the labelled button is visible too.
     await tester.pumpWidget(_app(app, const NetWorthScreen()));
     await _settle(tester);
     await _capture(tester, 'net-worth-with-add-asset');
+    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
+    await _settle(tester);
+    await _capture(tester, 'net-worth-add-asset-button');
 
     // The hub itself, to show the four old cards are one now.
     await tester.pumpWidget(_app(app, const MoreScreen()));

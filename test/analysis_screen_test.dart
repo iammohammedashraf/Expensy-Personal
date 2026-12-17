@@ -176,10 +176,15 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Trends'));
-    await tester.pumpAndSettle();
-    // compute() runs off the main isolate, so give it real time to land.
+    // The insights maths runs through compute() off the main isolate and the
+    // loading spinner animates forever, so pump in steps instead of settling.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
 
     expect(find.byType(InsightsScreen), findsOneWidget);
     expect(find.text('Daily Average'), findsOneWidget);
@@ -219,6 +224,12 @@ void main() {
 
   testWidgets('the More hub lists one Analysis card and nothing that reports it twice',
       (tester) async {
+    // Tall enough for every card to be built: the hub is a lazy sliver grid.
+    tester.view.physicalSize = const Size(1200, 5400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final app = _seededProvider();
     await tester.pumpWidget(_wrap(app, const MoreScreen()));
     await tester.pumpAndSettle();
@@ -238,8 +249,10 @@ void main() {
     await tester.pumpWidget(_wrap(app, const NetWorthScreen()));
     await tester.pumpAndSettle();
 
+    // One in the app bar, one in the quick-nav row, both opening the sheet.
+    expect(find.byTooltip('Add Asset'), findsOneWidget);
     expect(find.text('Add Asset'), findsOneWidget);
-    await tester.tap(find.text('Add Asset'));
+    await tester.tap(find.byTooltip('Add Asset'));
     await tester.pumpAndSettle();
     // The asset sheet opens in place, with the same fields the Assets screen
     // uses, instead of sending the user to another screen to add one.
