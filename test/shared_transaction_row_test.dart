@@ -4,6 +4,7 @@
 // selection mode.
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/theme/app_theme.dart';
@@ -19,6 +20,9 @@ void main() {
 
   Widget host(Widget child) => MaterialApp(
         theme: ThemeData.dark(),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
         home: Scaffold(body: child),
       );
 
@@ -50,7 +54,8 @@ void main() {
     expect(find.text('Cash + CIB'), findsOneWidget);
     expect(find.text('Fee 1.00 EGP'), findsOneWidget);
     final amount = tester.widget<Text>(find.text('-40.00 EGP'));
-    expect(amount.style?.color, kDangerColor);
+    // Dark theme uses the lighter red for expenses.
+    expect(amount.style?.color, const Color(0xFFE57373));
   });
 
   testWidgets('selection mode shows a checkbox instead of the category dot',

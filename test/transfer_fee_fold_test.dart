@@ -194,7 +194,7 @@ void main() {
 
       // All: the fee is part of the payment, shown as "· fee 1.00".
       expect(find.text('Transfer fee'), findsNothing);
-      expect(find.textContaining('fee 1.00'), findsOneWidget);
+      expect(find.textContaining('Fee 1.00'), findsOneWidget);
 
       // Expense filter.
       await tester.ensureVisible(find.byKey(const ValueKey('accFilter_expense')));
