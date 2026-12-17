@@ -18,6 +18,7 @@ import '../widgets/shared_widgets.dart';
 import 'accounts_screen.dart';
 import 'card_detail_screen.dart';
 import 'add_transaction_screen.dart';
+import '../widgets/transactions/transaction_row.dart';
 import 'gam3ya_detail_screen.dart';
 import 'loan_detail_screen.dart';
 import 'recurring_detail_screen.dart';
@@ -33,6 +34,7 @@ class AccountDetailScreen extends StatefulWidget {
 class _AccountDetailScreenState extends State<AccountDetailScreen> {
   String _filter = 'all'; // all | income | expense | dw
   String _query = '';
+  final Set<String> _selected = {};
 
   @override
   Widget build(BuildContext context) {
@@ -636,6 +638,23 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
   ) {
     final cs = Theme.of(context).colorScheme;
     final out = <Widget>[];
+    if (_selected.isNotEmpty) {
+      out.add(TransactionSelectionBar(
+        count: _selected.length,
+        accent: cs.primary,
+        onClear: () => setState(_selected.clear),
+        onEdit: () async {
+          final updated =
+              await editSelectedTransactions(context, _selected.toList());
+          if (updated != null) setState(_selected.clear);
+        },
+        onDelete: () async {
+          final ids = _selected.toList();
+          setState(_selected.clear);
+          await deleteSelectedTransactions(context, app, ids);
+        },
+      ));
+    }
     String? lastDay;
     for (final t in txs) {
       final day = DateFormat('EEEE, d MMMM').format(t.date);
@@ -654,58 +673,34 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           ),
         ));
       }
-      final isIncome = t.type == 'income';
-      final amountColor = isIncome
-          ? kSuccessColor
-          : (t.type == 'expense' ? kDangerColor : cs.primary);
-      out.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            children: [
-              CategoryDot(category: app.categoryById(t.categoryId), size: 34),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      t.description.isEmpty
-                          ? app.categoryDisplayName(t.categoryId)
-                          : t.description,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 13.5, fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      _historySubtitle(
-                          app, t, pairs, feesByTx, groupFeeTotal, groupFeeRow),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: cs.onSurface.withValues(alpha: 0.45),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                hideBalance
-                    ? '• • •'
-                    : '${isIncome ? '+' : (t.type == 'expense' ? '-' : '')}'
-                        '${formatAmount(t.amount, t.currency)}',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: amountColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+      // The same row the ledger uses: same shape, colours, chips and tabs.
+      final fees = <AppTransaction>[
+        ...(feesByTx[t.id] ?? const <AppTransaction>[]),
+        if (t.transferGroupId != null &&
+            groupFeeRow[t.transferGroupId] != null &&
+            (pairs[t.transferGroupId]?.fees.isEmpty ?? true))
+          groupFeeRow[t.transferGroupId]!,
+      ];
+      out.add(TransactionRow(
+        key: Key('accTx_${t.id}'),
+        data: transactionRowData(app, t, fees: fees, hideAmount: hideBalance),
+        isSelected: _selected.contains(t.id),
+        selectionMode: _selected.isNotEmpty,
+        onTap: () {
+          if (_selected.isNotEmpty) {
+            setState(() {
+              if (!_selected.remove(t.id)) _selected.add(t.id);
+            });
+            return;
+          }
+          Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+                builder: (_) => AddTransactionScreen(existing: t)),
+          );
+        },
+        onLongPress: () => setState(() => _selected.add(t.id)),
+      ));
     }
     return out;
   }

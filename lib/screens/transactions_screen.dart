@@ -25,6 +25,7 @@ import '../utils/snackbar.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/record_time.dart';
 import '../widgets/transfer_pair_tile.dart';
+import '../widgets/transactions/transaction_row.dart';
 
 // ── class TransactionsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for TransactionsScreen.
@@ -994,140 +995,13 @@ class _TxTile extends StatelessWidget {
   });
 
   @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final cat = app.categoryById(t.categoryId);
-    final isInc = t.type == 'income';
-    final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
-    final accCurrency = acc?.currency ?? app.settings.currency;
-    final displayCurrency = t.currency.isNotEmpty ? t.currency : accCurrency;
-
-    final isSplit = app.isTransactionSplit(t.id);
-    final splits = isSplit ? app.getSplits(t.id) : const <TransactionSplit>[];
-    final mainCat = (cat != null && cat.isSubcategory)
-        ? (app.categoryById(cat.parentId!) ?? cat)
-        : cat;
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Material(
-      color: isSelected
-          ? cs.primaryContainer.withValues(alpha: 0.28)
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        leading: selectionMode
-            ? Checkbox(value: isSelected, onChanged: (_) => onTap())
-            : (isSplit
-                ? Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF81C784).withValues(alpha: 0.2)
-                          : kSuccessColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(Icons.call_split_rounded,
-                        color: isDark ? const Color(0xFF81C784) : kSuccessColor,
-                        size: 20),
-                  )
-                : CategoryDot(category: cat, size: 40)),
-        title: Text(
-            t.description.isNotEmpty ? t.description : (cat?.name ?? t.type),
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-        subtitle: isSplit
-            ? Row(
-                children: [
-                  Text('${acc?.name ?? ''}  ·  ',
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: cs.onSurface.withValues(alpha: 0.5))),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: cs.secondaryContainer.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.call_split_rounded,
-                            size: 10, color: cs.onSecondaryContainer),
-                        const SizedBox(width: 2),
-                        Text(
-                          '${splits.length} ${l10n.split_transactions_title}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSecondaryContainer,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              )
-            : Padding(
-                padding: const EdgeInsets.only(top: 3),
-                child: Wrap(spacing: 6, runSpacing: 3, children: [
-                  // A split payment is drawn from several accounts at once.
-                  // One faded tab names them and blends their colours; the
-                  // parts' amounts live in the detail sheet.
-                  if (app.isAccountSplit(t.id))
-                    AccountBlendPill(accounts: [
-                      for (final sp in app.getAccountSplits(t.id))
-                        if (app.accountById(sp.accountId) != null)
-                          BlendedAccount(
-                              app.accountById(sp.accountId)!.name,
-                              Color(app.accountById(sp.accountId)!.colorValue))
-                    ])
-                  else if (acc != null)
-                    TintedPill(label: acc.name, color: Color(acc.colorValue)),
-                  if (fees.isNotEmpty)
-                    FeeTab(
-                        label: 'Fee ${formatAmount(feeTotal(fees), fees.first.currency.isEmpty ? displayCurrency : fees.first.currency)}'),
-                  if (mainCat != null)
-                    TintedPill(
-                        label: app.categoryDisplayName(mainCat.id,
-                            fallback: mainCat.name),
-                        color: Color(mainCat.colorValue)),
-                ]),
-              ),
-        trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                DateFormat('d MMM · h:mm a').format(t.date),
-                style: TextStyle(
-                    fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${isInc ? '+' : '-'}${formatAmount(t.amount, displayCurrency)}',
-                style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: isInc
-                        ? kSuccessColor
-                        : (isDark ? const Color(0xFFE57373) : kDangerColor)),
-              ),
-              if (t.note.isNotEmpty)
-                Icon(Icons.sticky_note_2_outlined,
-                    size: 12, color: cs.onSurface.withValues(alpha: 0.4)),
-            ]),
+  Widget build(BuildContext context) => TransactionRow(
+        data: transactionRowData(app, t, fees: fees),
+        isSelected: isSelected,
+        selectionMode: selectionMode,
         onTap: onTap,
         onLongPress: onLongPress,
-      ),
-    );
-  }
+      );
 }
 
 // ── Colored filter pill ───────────────────────────────────────────────────────

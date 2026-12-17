@@ -10,6 +10,7 @@ import '../utils/transfer_pairs.dart';
 import '../widgets/shared_widgets.dart';
 import 'add_transaction_screen.dart';
 import '../widgets/split_transaction_sheet.dart';
+import '../widgets/transactions/transaction_row.dart';
 
 class FinancialCalendarScreen extends StatefulWidget {
   final DateTime? initialDate;
@@ -104,6 +105,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
         if (t.transferGroupId != null && t.transferGroupId!.isNotEmpty)
           t.transferGroupId!
     };
+    final feesByTx = feesByParentTx(app.transactions);
     final selectedDayTxs = app
         .transactionsForDay(_selectedDay)
         .where((t) => !feeIsFolded(t,
@@ -564,19 +566,12 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
 
                     // Transactions List
                     if (selectedDayTxs.isNotEmpty) ...[
-                      ...selectedDayTxs.map((t) {
-                        final cat = app.categoryById(t.categoryId);
-                        final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
-                        final isExpense = t.type == 'expense';
-                        final isSplit = app.isTransactionSplit(t.id);
-
-                        return Material(
-                          color: Colors.transparent,
-                          child: ListTile(
-                            dense: true,
-                            contentPadding: EdgeInsets.zero,
+                      ...selectedDayTxs.map((t) => TransactionRow(
+                            key: Key('calTx_${t.id}'),
+                            data: transactionRowData(app, t,
+                                fees: feesByTx[t.id] ?? const []),
                             onTap: () {
-                              if (isSplit) {
+                              if (app.isTransactionSplit(t.id)) {
                                 SplitTransactionSheet.show(
                                   context,
                                   transaction: t,
@@ -591,61 +586,19 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                                 Navigator.push(
                                   context,
                                   ExpensySlideUpRoute(
-                                    builder: (_) => AddTransactionScreen(existing: t),
+                                    builder: (_) =>
+                                        AddTransactionScreen(existing: t),
                                   ),
                                 );
                               }
                             },
-                            leading: CategoryDot(category: cat, size: 34),
-                            title: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    t.description.isNotEmpty
-                                        ? t.description
-                                        : (cat != null
-                                            ? app.localizedCategoryName(cat, l10n)
-                                            : l10n.transactions_transactions),
-                                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                                  ),
-                                ),
-                                if (isSplit) ...[
-                                  const SizedBox(width: 4),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: cs.primaryContainer,
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                    child: Text(
-                                      l10n.common_splitCaps,
-                                      style: TextStyle(
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.w700,
-                                        color: cs.onPrimaryContainer,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                            subtitle: Text(
-                              '${acc?.name ?? ''}${t.note.isNotEmpty ? ' • ${t.note}' : ''}',
-                              style: TextStyle(fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: Text(
-                              '${isExpense ? '-' : '+'}${formatAmount(t.amount, app.txCurrency(t))}',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                                color: isExpense ? kDangerColor : kSuccessColor,
+                            onLongPress: () => Navigator.push(
+                              context,
+                              ExpensySlideUpRoute(
+                                builder: (_) => AddTransactionScreen(existing: t),
                               ),
                             ),
-                          ),
-                        );
-                      }),
+                          )),
                     ] else if (!isZeroSpendDay &&
                         selectedDayRecurring.isEmpty &&
                         selectedDayLoans.isEmpty &&

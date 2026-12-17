@@ -1,0 +1,335 @@
+// note: ONE transaction row for the whole app. Every screen that lists a
+// transaction renders this widget, so a row looks the same, in the same colours
+// with the same chips, wherever it appears: the ledger, an account's history, a
+// card's purchases, a calendar day, a debt's payments. It also carries the
+// shared multi-select actions (bulk edit and delete with undo), so those behave
+// the same everywhere too.
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../models/models.dart';
+import '../../providers/app_provider.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/snackbar.dart';
+import '../../utils/transfer_pairs.dart';
+import '../fintech_components.dart';
+import '../shared_widgets.dart';
+import 'bulk_edit_sheet.dart';
+
+/// Everything the shared row draws, worked out once from a transaction so every
+/// screen gets the same title, time, amount and chips.
+class TransactionRowData {
+  final String title;
+  final String timeText;
+  final String amountText;
+  final bool isIncome;
+  final bool isExpense;
+  final bool isSplit;
+  final int splitCount;
+  final String accountLabel;
+  final AppCategory? category;
+  final IconData? leadingIcon;
+  final List<Widget> chips;
+  final bool hasNote;
+
+  const TransactionRowData({
+    required this.title,
+    required this.timeText,
+    required this.amountText,
+    required this.isIncome,
+    required this.isExpense,
+    this.isSplit = false,
+    this.splitCount = 0,
+    this.accountLabel = '',
+    this.category,
+    this.leadingIcon,
+    this.chips = const [],
+    this.hasNote = false,
+  });
+}
+
+/// Builds the row data for [t]. [fees] are the fee rows folded into this
+/// payment; they are never rows of their own.
+TransactionRowData transactionRowData(
+  AppProvider app,
+  AppTransaction t, {
+  List<AppTransaction> fees = const [],
+  bool hideAmount = false,
+}) {
+  final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
+  final accCurrency = acc?.currency ?? app.settings.currency;
+  final displayCurrency = t.currency.isNotEmpty ? t.currency : accCurrency;
+  final cat = app.categoryById(t.categoryId);
+  final mainCat = (cat != null && cat.isSubcategory)
+      ? (app.categoryById(cat.parentId!) ?? cat)
+      : cat;
+  final isSplit = app.isTransactionSplit(t.id);
+  final splitCount = isSplit ? app.getSplits(t.id).length : 0;
+  final isIncome = t.type == 'income';
+
+  final chips = <Widget>[
+    // A payment drawn from several accounts gets ONE faded tab naming them,
+    // with their colours blended, instead of a pill per account with amounts.
+    if (app.isAccountSplit(t.id))
+      AccountBlendPill(accounts: [
+        for (final sp in app.getAccountSplits(t.id))
+          if (app.accountById(sp.accountId) != null)
+            BlendedAccount(app.accountById(sp.accountId)!.name,
+                Color(app.accountById(sp.accountId)!.colorValue))
+      ])
+    else if (acc != null)
+      TintedPill(label: acc.name, color: Color(acc.colorValue)),
+    if (fees.isNotEmpty)
+      FeeTab(
+          label:
+              'Fee ${formatAmount(feeTotal(fees), fees.first.currency.isEmpty ? displayCurrency : fees.first.currency)}'),
+    if (mainCat != null)
+      TintedPill(
+          label: app.categoryDisplayName(mainCat.id, fallback: mainCat.name),
+          color: Color(mainCat.colorValue)),
+  ];
+
+  return TransactionRowData(
+    title: t.description.isNotEmpty
+        ? t.description
+        : (cat?.name ?? t.type),
+    timeText: DateFormat('d MMM · h:mm a').format(t.date),
+    amountText: hideAmount
+        ? '• • •'
+        : '${isIncome ? '+' : '-'}${formatAmount(t.amount, displayCurrency)}',
+    isIncome: isIncome,
+    isExpense: t.type == 'expense',
+    isSplit: isSplit,
+    splitCount: splitCount,
+    accountLabel: acc?.name ?? '',
+    category: cat,
+    leadingIcon: isSplit ? Icons.call_split_rounded : null,
+    chips: chips,
+    hasNote: t.note.isNotEmpty,
+  );
+}
+
+/// The shared row. Pixel-for-pixel the row the Transactions list has always
+/// drawn: 40px leading, 14px w600 title, muted time, coloured amount, and the
+/// chip line underneath.
+class TransactionRow extends StatelessWidget {
+  final TransactionRowData data;
+  final bool isSelected;
+  final bool selectionMode;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  const TransactionRow({
+    super.key,
+    required this.data,
+    required this.onTap,
+    required this.onLongPress,
+    this.isSelected = false,
+    this.selectionMode = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final d = data;
+    return Material(
+      color: isSelected
+          ? cs.primaryContainer.withValues(alpha: 0.28)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        leading: selectionMode
+            ? Checkbox(value: isSelected, onChanged: (_) => onTap())
+            : (d.isSplit
+                ? Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF81C784).withValues(alpha: 0.2)
+                          : kSuccessColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(d.leadingIcon ?? Icons.call_split_rounded,
+                        color: isDark ? const Color(0xFF81C784) : kSuccessColor,
+                        size: 20),
+                  )
+                : CategoryDot(category: d.category, size: 40)),
+        title: Text(d.title,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+        subtitle: d.isSplit
+            ? Row(children: [
+                Text('${d.accountLabel}  ·  ',
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurface.withValues(alpha: 0.5))),
+                if (d.splitCount > 0)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: cs.secondaryContainer.withValues(alpha: 0.6),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.call_split_rounded,
+                            size: 10, color: cs.onSecondaryContainer),
+                        const SizedBox(width: 2),
+                        Text(
+                            '${d.splitCount} ${AppLocalizations.of(context)!.split_transactions_title}',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSecondaryContainer,
+                            )),
+                      ],
+                    ),
+                  ),
+              ])
+            : Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Wrap(
+                    spacing: 6, runSpacing: 3, children: d.chips),
+              ),
+        trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(d.timeText,
+                  style: TextStyle(
+                      fontSize: 10.5,
+                      color: cs.onSurface.withValues(alpha: 0.5))),
+              const SizedBox(height: 2),
+              Text(d.amountText,
+                  style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: d.isIncome
+                          ? kSuccessColor
+                          : (isDark
+                              ? const Color(0xFFE57373)
+                              : kDangerColor))),
+              if (d.hasNote)
+                Icon(Icons.sticky_note_2_outlined,
+                    size: 12, color: cs.onSurface.withValues(alpha: 0.4)),
+            ]),
+        onTap: onTap,
+        onLongPress: onLongPress,
+      ),
+    );
+  }
+}
+
+/// Holds the selected ids for any screen that lists transactions.
+class TransactionSelection extends ChangeNotifier {
+  final Set<String> ids = {};
+
+  bool get active => ids.isNotEmpty;
+  bool contains(String id) => ids.contains(id);
+
+  void toggle(String id) {
+    if (!ids.remove(id)) ids.add(id);
+    notifyListeners();
+  }
+
+  void clear() {
+    if (ids.isEmpty) return;
+    ids.clear();
+    notifyListeners();
+  }
+}
+
+/// The selection header: count, clear, bulk edit and delete. The same actions
+/// on every screen, so multi-select never means something different twice.
+class TransactionSelectionBar extends StatelessWidget {
+  final int count;
+  final VoidCallback onClear;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final Color accent;
+
+  const TransactionSelectionBar({
+    super.key,
+    required this.count,
+    required this.onClear,
+    required this.onEdit,
+    required this.onDelete,
+    required this.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final n = count;
+    return FintechHeader(
+      title: l10n.transactions_selectedCount(n),
+      subtitle: l10n.transactions_selectedItemsCount(n),
+      leading: FintechCircleButton(
+        icon: Icons.close_rounded,
+        tooltip: l10n.transactions_clearSelection,
+        onTap: onClear,
+      ),
+      actions: [
+        FintechCircleButton(
+          icon: Icons.edit_outlined,
+          tooltip: l10n.transactions_bulkEdit,
+          color: accent.withValues(alpha: isDark ? 0.25 : 0.15),
+          iconColor: accent,
+          onTap: onEdit,
+        ),
+        const SizedBox(width: 8),
+        FintechCircleButton(
+          icon: Icons.delete_outline_rounded,
+          tooltip: l10n.transactions_deleteSelected,
+          color: cs.error.withValues(alpha: isDark ? 0.25 : 0.15),
+          iconColor: cs.error,
+          onTap: onDelete,
+        ),
+      ],
+    );
+  }
+}
+
+/// Opens the bulk edit sheet for [ids] and reports how many rows changed.
+Future<int?> editSelectedTransactions(
+        BuildContext context, List<String> ids) =>
+    showBulkEditSheet(context, ids);
+
+/// Deletes every id, whatever kind of row it is, and offers one undo for the
+/// whole batch. Returns true when something was deleted.
+Future<bool> deleteSelectedTransactions(
+    BuildContext context, AppProvider app, List<String> ids) async {
+  if (ids.isEmpty) return false;
+  final l10n = AppLocalizations.of(context)!;
+  final undo = <VoidCallback>[];
+  for (final id in ids) {
+    if (app.transactions.any((t) => t.id == id)) {
+      undo.add(await app.deleteTransactionWithUndo(id));
+    } else if (app.lended.any((l) => l.id == id)) {
+      undo.add(await app.deleteLendedWithUndo(id));
+    } else if (app.loanPayments.any((p) => p.id == id)) {
+      undo.add(await app.deleteLoanPaymentWithUndo(id));
+    } else if (app.savingsContributions.any((c) => c.id == id)) {
+      undo.add(await app.deleteSavingsContributionWithUndo(id));
+    }
+  }
+  if (undo.isEmpty) return false;
+  if (context.mounted) {
+    showAppSnackbar(context, l10n.transactions_deletedCount(undo.length),
+        onUndo: () {
+      for (final u in undo.reversed) {
+        u();
+      }
+    });
+  }
+  return true;
+}

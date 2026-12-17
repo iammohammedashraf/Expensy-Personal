@@ -58,7 +58,7 @@ class LendedPersonScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => _editPerson(context, current),
+            onPressed: () => editEntry(context, current),
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert),
@@ -168,21 +168,21 @@ class LendedPersonScreen extends StatelessWidget {
             label: l10n.lended_person_lent,
             icon: Icons.arrow_upward_rounded,
             color: kSuccessColor,
-            onTap: () => _openEntrySheet(context, current, initialType: 'lent'),
+            onTap: () => openEntrySheet(context, current, initialType: 'lent'),
           ),
           ExpandableFabItem(
             label: l10n.lended_person_borrowed,
             icon: Icons.arrow_downward_rounded,
             color: kDangerColor,
             onTap: () =>
-                _openEntrySheet(context, current, initialType: 'borrowed'),
+                openEntrySheet(context, current, initialType: 'borrowed'),
           ),
         ],
       ),
     );
   }
 
-  static void _editPerson(BuildContext ctx, LendedPerson p) {
+  static void editEntry(BuildContext ctx, LendedPerson p) {
     showModalBottomSheet(
  sheetAnimationStyle: kSheetMotion,
       context: ctx,
@@ -191,7 +191,7 @@ class LendedPersonScreen extends StatelessWidget {
     );
   }
 
-  static void _openEntrySheet(BuildContext ctx, LendedPerson person,
+  static void openEntrySheet(BuildContext ctx, LendedPerson person,
       {LendedMoney? existing, String initialType = 'lent'}) {
     showModalBottomSheet(
  sheetAnimationStyle: kSheetMotion,
@@ -237,12 +237,8 @@ class _EntryCard extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          showDragHandle: true,
-          builder: (_) => _EntryDetailSheet(entry: l),
-        ),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => DebtDetailScreen(entry: l))),
         child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -401,7 +397,7 @@ class _EntryCard extends StatelessWidget {
                   final app = context.read<AppProvider>();
                   final person = app.personById(l.personId);
                   if (person != null) {
-                    LendedPersonScreen._openEntrySheet(context, person,
+                    LendedPersonScreen.openEntrySheet(context, person,
                         existing: l);
                   }
                 }),
@@ -1001,138 +997,4 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
   );
   controller.dispose();
   noteController.dispose();
-}
-
-// ── Entry detail sheet: the whole ledger for one lend/borrow entry ──────────
-/// Opened by tapping an entry card. The card only has room for the last three
-/// payments; this shows every one of them.
-class _EntryDetailSheet extends StatelessWidget {
-  final LendedMoney entry;
-  const _EntryDetailSheet({required this.entry});
-
-  @override
-  Widget build(BuildContext context) {
-    final app = context.watch<AppProvider>();
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final live =
-        app.lended.firstWhere((x) => x.id == entry.id, orElse: () => entry);
-    final isLent = live.type == 'lent';
-    final color = isLent ? kSuccessColor : kDangerColor;
-    final currency = app.lendedCurrency(live);
-    String fmt(double v) => formatAmount(v, currency);
-    final payments = app.paymentsFor(live.id);
-
-    Widget row(String label, String value, {Color? valueColor}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(label,
-                    style: TextStyle(
-                        fontSize: 13,
-                        color: cs.onSurface.withValues(alpha: 0.6))),
-              ),
-              Text(value,
-                  style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: valueColor)),
-            ],
-          ),
-        );
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12)),
-                child: Icon(
-                    isLent
-                        ? Icons.arrow_upward_rounded
-                        : Icons.arrow_downward_rounded,
-                    color: color),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  isLent
-                      ? l10n.lended_person_lent
-                      : l10n.lended_person_borrowed,
-                  style:
-                      const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                ),
-              ),
-              Text(dateWithOptionalTime(live.date),
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: cs.onSurface.withValues(alpha: 0.5))),
-            ]),
-            const SizedBox(height: 10),
-            row('Amount', fmt(live.amount)),
-            if (live.paidAmount > 0.005) row('Paid so far', fmt(live.paidAmount)),
-            row('Outstanding', fmt(live.outstanding), valueColor: color),
-            if (live.dueDate != null)
-              row('Due', DateFormat('d MMM yyyy').format(live.dueDate!)),
-            if (live.notes.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(live.notes,
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      color: cs.onSurface.withValues(alpha: 0.7))),
-            ],
-            const SizedBox(height: 14),
-            Text('Payments (${payments.length})',
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            if (payments.isEmpty)
-              Text('No payments recorded yet.',
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: cs.onSurface.withValues(alpha: 0.5)))
-            else
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 260),
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final p in payments)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(children: [
-                          Icon(Icons.history,
-                              size: 14,
-                              color: cs.onSurface.withValues(alpha: 0.45)),
-                          const SizedBox(width: 8),
-                          Text(
-                              dateWithOptionalTime(p.date,
-                                  datePattern: 'd MMM yyyy'),
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: cs.onSurface.withValues(alpha: 0.6))),
-                          const Spacer(),
-                          Text(fmt(p.amount),
-                              style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700)),
-                        ]),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }

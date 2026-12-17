@@ -21,7 +21,6 @@ import 'yearly_analysis_screen.dart';
 import 'financial_calendar_screen.dart';
 import 'wrapped_screen.dart';
 
-import 'wishlist_screen.dart';
 import 'debts_loans_screen.dart';
 import 'assets_screen.dart';
 import 'categories_screen.dart';
@@ -44,9 +43,7 @@ class MoreScreen extends StatelessWidget {
 
     final tabTeal = isDark ? const Color(0xFF4DB6AC) : kCertificateColor;
 
-    final wishlistLen = app.wishlist.where((w) => !w.isPurchased).length;
     final lendedLen = app.lended.where((l) => !l.isSettled).length;
-    final assetsLen = app.assets.length;
     final categoriesLen = app.userCategories.length;
     final loansLen = app.loans.where((l) => !l.isSettled).length;
 
@@ -102,34 +99,11 @@ class MoreScreen extends StatelessWidget {
             screen: const OutlookScreen(),
           ),
           _Item(
-            icon: Icons.star_outline_rounded,
-            label: l10n.more_wishlist,
-            sub: l10n.more_wishlistSub(wishlistLen),
-            color: const Color(0xFF7D5260),
-            screen: const WishlistScreen(),
-          ),
-          _Item(
             icon: Icons.handshake_outlined,
             label: l10n.home_debtsLoans,
             sub: l10n.more_activeCount(lendedLen + loansLen),
             color: const Color(0xFFE65140),
             screen: const DebtsLoansScreen(),
-          ),
-          _Item(
-            icon: Icons.inventory_2_outlined,
-            label: l10n.more_assets,
-            sub: l10n.more_assetsSub(assetsLen),
-            color: kAssetsColor,
-            screen: const AssetsScreen(),
-          ),
-          _Item(
-            icon: Icons.card_membership_rounded,
-            label: l10n.certificates_title,
-            sub: l10n.more_activeCount(
-              app.certificates.where((c) => !c.isSettled).length,
-            ),
-            color: kCertificateColor,
-            screen: const CertificatesScreen(),
           ),
           _Item(
             icon: Icons.groups_2_outlined,

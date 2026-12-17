@@ -16,6 +16,8 @@ import '../widgets/card_instalments_section.dart';
 import 'accounts_screen.dart';
 import 'add_transaction_screen.dart';
 import 'transactions_screen.dart';
+import '../widgets/transactions/transaction_row.dart';
+import '../utils/transfer_pairs.dart';
 
 class CardDetailScreen extends StatelessWidget {
   final Account account;
@@ -57,6 +59,7 @@ class CardDetailScreen extends StatelessWidget {
             !r.isInstallmentEnded)
         .length;
     final recent = txs.take(8).toList();
+    final feesByTx = feesByParentTx(app.transactions);
 
     return Scaffold(
       appBar: AppBar(
@@ -390,40 +393,16 @@ class CardDetailScreen extends StatelessWidget {
             )
           else
             for (final t in recent)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  t.type == 'income'
-                      ? Icons.arrow_downward_rounded
-                      : Icons.arrow_upward_rounded,
-                  size: 18,
-                  color: t.type == 'income' ? kSuccessColor : cs.error,
-                ),
-                title: Text(
-                  t.description.isNotEmpty
-                      ? t.description
-                      : app.categoryDisplayName(t.categoryId,
-                          fallback: '-'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
-                ),
-                subtitle: Text(
-                  DateFormat('d MMM yyyy').format(t.date),
-                  style: TextStyle(
-                      fontSize: 11,
-                      color: cs.onSurface.withValues(alpha: 0.55)),
-                ),
-                trailing: Text(
-                  fmt(t.amount),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: t.type == 'income' ? kSuccessColor : null,
+              TransactionRow(
+                data: transactionRowData(app, t,
+                    fees: feesByTx[t.id] ?? const []),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AddTransactionScreen(existing: t),
                   ),
                 ),
-                onTap: () => Navigator.push(
+                onLongPress: () => Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (_) => AddTransactionScreen(existing: t),

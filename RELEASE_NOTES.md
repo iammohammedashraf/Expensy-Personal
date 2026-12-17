@@ -7,6 +7,11 @@ Personal Android build (arm64 release APK). Installs over the previous build and
 - The What's new sheet now opens on the version you are running and the changes in it, instead of paging through every past release.
 - A new Settings entry, Changelog, lists every version as a card, newest first, in the same visual language as the sheet.
 - The release name is built from the version in `pubspec.yaml` and the title in this file, so a publish no longer resets it to "Expensy Personal build".
+- One transaction row for the whole app: the ledger, an account's history, a card's purchases, a calendar day and a debt's payments all draw the same row, with the same colours, chips and tabs, and long-press selects rows for bulk edit or delete.
+- A fee is never a row of its own. It sits inside the transfer or payment that carried it, with a small coloured tab, in every list and every filter.
+- A payment drawn from two accounts shows one faded tab naming both, with their colours blended, instead of a pill per account with its amount.
+- A debt opens as a full screen: its details and notes at the top, every payment against it underneath.
+- Wishlist, Time Deposits & Certificates and Assets left the More screen's Financial Tools. Existing records and their net worth contribution are unchanged.
 
 **Also in this build** (six screens that showed the wrong picture, shipped first in 1.10.5)
 

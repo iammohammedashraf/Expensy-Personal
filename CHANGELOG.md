@@ -75,6 +75,11 @@ The update screen shows one version now: the one you are running. Everything old
 - **What's new shows the running version.** The sheet no longer pages through every past release; it opens on the version the app is running and the changes in it. A build with no entry of its own falls back to the newest entry.
 - **Settings > Changelog holds the history.** Every release as a card, newest first, with the same version chip, name and expandable rows as the sheet.
 - **Release name follows the version.** The build workflow used to hardcode "Expensy Personal build"; it now builds the name from the version in `pubspec.yaml` and the title in `RELEASE_NOTES.md`, so a publish cannot reset it.
+- **One transaction row everywhere.** The ledger's row became a shared widget (`lib/widgets/transactions/transaction_row.dart`) and the account history, card detail, calendar day list and debt payments all use it, so a transaction looks the same in every list. Long-press selects rows and the same bar offers bulk edit and delete with undo.
+- **Fees fold into their parent.** A fee row is recognised by its category or its link and is never drawn on its own: a transfer fee folds into the transfer whatever account it was booked to, an extra fee folds into the payment that carried it, and the parent shows a small fee tab. Day totals still count the fee as an expense.
+- **One blended tab for a split payment.** A payment drawn from several accounts shows a single faded tab naming them, with their colours blended, instead of a pill per account with amounts.
+- **A debt opens as a full screen.** The debt's details and notes sit at the top and every payment against it is listed underneath in the shared row.
+- **Fewer Financial Tools.** Wishlist, Time Deposits & Certificates and Assets left the More screen. Their data and net worth contribution are untouched.
 
 Tests: `test/whats_new_test.dart`, `test/changelog_test.dart`.
 
