@@ -12,7 +12,6 @@ import '../theme/app_theme.dart';
 import '../utils/record_time.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/transactions/transaction_row.dart';
-import 'add_transaction_screen.dart';
 import 'lended_person_screen.dart';
 
 class DebtDetailScreen extends StatelessWidget {

@@ -593,37 +593,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     }
   }
 
-  /// Category, plus the fee folded into this row: the transfer's own fee, or an
-  /// extra fee charged on this single payment.
-  String _historySubtitle(
-    AppProvider app,
-    AppTransaction t,
-    Map<String, TransferPair> pairs,
-    Map<String, List<AppTransaction>> feesByTx,
-    Map<String, double> groupFeeTotal,
-    Map<String, AppTransaction> groupFeeRow,
-  ) {
-    final base = app.categoryDisplayName(t.categoryId);
-    var fee = 0.0;
-    String currency = t.currency;
-    final pair = t.transferGroupId == null ? null : pairs[t.transferGroupId];
-    if (pair != null && pair.fees.isNotEmpty) {
-      fee += pair.feeAmount;
-      currency = pair.fee!.currency;
-    } else if (t.transferGroupId != null &&
-        (groupFeeTotal[t.transferGroupId] ?? 0) > 0) {
-      fee += groupFeeTotal[t.transferGroupId]!;
-      currency = groupFeeRow[t.transferGroupId]?.currency ?? currency;
-    }
-    final ownFees = feesByTx[t.id] ?? const <AppTransaction>[];
-    if (ownFees.isNotEmpty) {
-      fee += feeTotal(ownFees);
-      if (pair == null) currency = ownFees.first.currency;
-    }
-    if (fee <= 0) return base;
-    return '$base · fee ${formatAmount(fee, currency)}';
-  }
-
   List<Widget> _buildHistory(
     BuildContext context,
     AppProvider app,
