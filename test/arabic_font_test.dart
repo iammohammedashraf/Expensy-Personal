@@ -85,7 +85,10 @@ void main() {
       home: Scaffold(
         body: RepaintBoundary(
           key: const Key('arabicRender'),
-          child: Padding(
+          // Painted on the theme surface, so the kept render shows the app's
+          // own colours rather than transparency.
+          child: Container(
+            color: theme.colorScheme.surface,
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
