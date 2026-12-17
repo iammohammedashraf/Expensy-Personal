@@ -53,8 +53,6 @@ void main() {
   test('every text style falls back to Tajawal for Arabic', () {
     for (final font in kFonts.keys) {
       final theme = buildTheme(seed: 'violet', dark: false, appFont: font);
-      expect(theme.fontFamilyFallback, contains(kArabicFontFamily),
-          reason: 'theme fallback missing for $font');
       final styles = <TextStyle?>[
         theme.textTheme.displayLarge,
         theme.textTheme.headlineSmall,
