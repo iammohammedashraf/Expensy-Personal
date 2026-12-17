@@ -140,8 +140,7 @@ class DebtDetailScreen extends StatelessWidget {
                 key: const Key('debtRecordPayment'),
                 icon: const Icon(Icons.add_rounded, size: 18),
                 label: const Text('Record payment'),
-                onPressed: () => LendedPersonScreen.openEntrySheet(
-                    context, person, existing: live),
+                onPressed: () => openDebtPaymentSheet(context, live),
               ),
           ]),
 

@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         theme: ThemeData.dark(), home: const ChangelogScreen()));
     await tester.pumpAndSettle();
-    // The app bar says Changelog, and 1.10.6 is also named Changelog.
+    // The app bar says Changelog; the newest card carries its own name.
     expect(find.widgetWithText(AppBar, 'Changelog'), findsOneWidget);
     // The newest release is the first card, with its version chip and name.
     expect(find.text('v${kReleaseNotes.first.version}'), findsOneWidget);

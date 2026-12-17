@@ -32,14 +32,14 @@ timeline
         1.10.2.0.1 Settle : sheets, detail screens, empty states
     section Fix rounds
         1.10.5 Linked : account totals, transfer fees, Lent card, net worth, card deck, forecast
-        1.10.6 Changelog : one version on What's new, full history in Settings
+        1.10.7 Tajawal : Arabic typeface everywhere, two debt payment paths, one version on What's new
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
-| **1.10.6** | **Changelog** | +51 | What's new opens on the running version only, a new Settings > Changelog lists every version as cards, and the release name is built from the version and these notes |
+| **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
 | **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
 | **1.10.4** | **Deep Clean** | +49 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
 | 1.10.3.1 | Tidy Rows | +48 | Debt and loan rows show "date · time" above the amount, the same place and format as other rows (the time had sat alone under the amount) |
@@ -68,22 +68,26 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
-## [1.10.6] Changelog
+## [1.10.7] Tajawal
 
-The update screen shows one version now: the one you are running. Everything older moved to a new Settings entry, Changelog, which lists every release as a card, newest first, in the same visual language as the What's new sheet. Nothing about money, storage or totals changed.
+One build that carries tonight's whole set: the update screen now shows only the version you are running, a fee never stands as a row of its own, one transaction row is used everywhere, a debt opens as a page, Arabic has its own bundled typeface, and recording a payment says plainly whether an account moved or only the debt did.
 
+- **Arabic gets a real typeface.** Tajawal (SIL OFL, weights 400/500/700/800) ships inside the app and is the fallback for every text style, so every Arabic string and every Arabic character typed into a field renders in Tajawal instead of the device's system font. Latin text keeps the family chosen in Settings. The licence is bundled at `assets/fonts/licenses/tajawal-OFL.txt`.
+- **A debt payment says which path it takes.** Recording a payment now offers two labelled choices: from a tracked account, which moves that account's balance with the debt, or cash / someone else paid, which records the payment on the debt and leaves every balance alone. Both appear in the debt's history.
 - **What's new shows the running version.** The sheet no longer pages through every past release; it opens on the version the app is running and the changes in it. A build with no entry of its own falls back to the newest entry.
 - **Settings > Changelog holds the history.** Every release as a card, newest first, with the same version chip, name and expandable rows as the sheet.
 - **Release name follows the version.** The build workflow used to hardcode "Expensy Personal build"; it now builds the name from the version in `pubspec.yaml` and the title in `RELEASE_NOTES.md`, so a publish cannot reset it.
 - **One transaction row everywhere.** The ledger's row became a shared widget (`lib/widgets/transactions/transaction_row.dart`) and the account history, card detail, calendar day list and debt payments all use it, so a transaction looks the same in every list. Long-press selects rows and the same bar offers bulk edit and delete with undo.
 - **Fees fold into their parent.** A fee row is recognised by its category or its link and is never drawn on its own: a transfer fee folds into the transfer whatever account it was booked to, an extra fee folds into the payment that carried it, and the parent shows a small fee tab. Day totals still count the fee as an expense.
 - **One blended tab for a split payment.** A payment drawn from several accounts shows a single faded tab naming them, with their colours blended, instead of a pill per account with amounts.
-- **A debt opens as a full screen.** The debt's details and notes sit at the top and every payment against it is listed underneath in the shared row.
+- **A debt opens as a full screen.** The debt's details and notes sit at the top and every payment against it is listed underneath in the shared row, with record-payment and edit entry points.
 - **Fewer Financial Tools.** Wishlist, Time Deposits & Certificates and Assets left the More screen. Their data and net worth contribution are untouched.
+- **The six screen fixes from 1.10.5 are in this build** and are described in that entry below: account totals, transfer fees and splits, the Lent card, net worth, the card deck and the forecast.
 
-Tests: `test/whats_new_test.dart`, `test/changelog_test.dart`.
+Tests: `test/whats_new_test.dart`, `test/changelog_test.dart`, `test/arabic_font_test.dart`.
 
 ---
+
 
 ## [1.10.5] Linked
 

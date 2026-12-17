@@ -60,6 +60,20 @@ jobs:
       - name: Tests
         run: flutter test --no-pub
 
+      # The Arabic font test draws Arabic in a field with the bundled typeface
+      # and writes the pixels out; keep them with the build.
+      - name: Arabic font render
+        run: |
+          flutter test --no-pub test/arabic_font_test.dart
+          ls -l build/arabic-font-render.png
+
+      - name: Upload Arabic font render
+        uses: actions/upload-artifact@v4
+        with:
+          name: arabic-font-render
+          path: build/arabic-font-render.png
+          retention-days: 30
+
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}

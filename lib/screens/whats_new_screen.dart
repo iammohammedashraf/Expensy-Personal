@@ -28,7 +28,11 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.10.6', 'Changelog', Color(0xFF00897B), [
+  ReleaseNotes('1.10.7', 'Tajawal', Color(0xFF00897B), [
+    ChangeItem(Icons.translate_rounded, 'Arabic has its own typeface',
+        "Tajawal ships inside the app. Every Arabic string, and every Arabic word you type into a field, renders in it instead of the phone's system font."),
+    ChangeItem(Icons.call_split_rounded, 'A payment says which path it takes',
+        'Recording a debt payment offers two labelled choices: from a tracked account, which moves that account with the debt, or cash / someone else paid, which moves only the debt.'),
     ChangeItem(Icons.auto_awesome_rounded, "What's new shows one version",
         'This screen now opens on the version you are running and its changes, instead of paging through every past release.'),
     ChangeItem(Icons.history_rounded, 'Every version in Settings',

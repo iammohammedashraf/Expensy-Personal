@@ -1,7 +1,7 @@
 name: expensy
 description: A local-first personal finance and expense manager with Material You design.
 publish_to: 'none'
-version: 1.10.6+51
+version: 1.10.7+52
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -56,6 +56,11 @@ flutter:
     - assets/splash_icon.png
     - assets/fonts/NotoSansArabic.ttf
     - assets/fonts/NotoSansArabic-OFL.txt
+    - assets/fonts/Tajawal-Regular.ttf
+    - assets/fonts/Tajawal-Medium.ttf
+    - assets/fonts/Tajawal-Bold.ttf
+    - assets/fonts/Tajawal-ExtraBold.ttf
+    - assets/fonts/licenses/tajawal-OFL.txt
 
   fonts:
     - family: Inter
@@ -69,6 +74,16 @@ flutter:
         - asset: assets/fonts/Inter.ttf
           weight: 700
         - asset: assets/fonts/Inter.ttf
+          weight: 800
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Tajawal-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Tajawal-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Tajawal-ExtraBold.ttf
           weight: 800
     - family: DM Sans
       fonts:

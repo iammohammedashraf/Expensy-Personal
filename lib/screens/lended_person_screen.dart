@@ -881,6 +881,14 @@ Future<void> _confirmSettle(BuildContext ctx, LendedMoney l) async {
 }
 
 // ── Record payment dialog (partial or full) ─────────────────────────────────
+/// Opens the record-payment dialog for one debt from anywhere in the app.
+Future<void> openDebtPaymentSheet(BuildContext ctx, LendedMoney l) =>
+    _openPaymentDialog(ctx, l);
+
+/// Two paths, chosen and labelled up front, because they write different
+/// things. Money that came out of a tracked account moves that account's
+/// balance with the debt. Cash, or a payment settled by someone else, changes
+/// only the debt and leaves every balance alone.
 Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
   final app = ctx.read<AppProvider>();
   final l10n = AppLocalizations.of(ctx)!;
@@ -888,104 +896,152 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
       TextEditingController(text: l.outstanding.toStringAsFixed(2));
   final noteController = TextEditingController();
   var date = DateTime.now();
-  String? payAccountId = l.accountId;
-  var noTx = false;
+  final accounts = app.spendableAccounts;
+  String? payAccountId =
+      l.accountId ?? (accounts.isNotEmpty ? accounts.first.id : null);
+  // 'account'    -> a tracked account moved: its balance changes with the debt.
+  // 'settlement' -> cash or someone else: only the debt changes.
+  var path = payAccountId != null ? 'account' : 'settlement';
+  final isLent = l.type == 'lent';
 
   await showDialog<void>(
     context: ctx,
     builder: (dialogCtx) => StatefulBuilder(
       builder: (dialogCtx, setLocal) => AlertDialog(
-        title: Text(l.type == 'lent'
+        title: Text(isLent
             ? l10n.lended_payment_receive
             : l10n.lended_payment_repay),
-        content: SingleChildScrollView(child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: controller,
-              onChanged: (_) => setLocal(() {}),
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [ThousandsFormatter()],
-              decoration: InputDecoration(
-                labelText: l10n.lended_payment_amount,
-                suffixText: app.lendedCurrency(l),
-              ),
-            ),
-            if ((parseAmountText(controller.text.trim().replaceAll(',', '')) ??
-                    0) >
-                l.outstanding + 0.005)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  l.type == 'lent'
-                      ? l10n.lended_payment_flipToBorrowed
-                      : l10n.lended_payment_flipToLent,
-                  key: const ValueKey('flipHint'),
-                  style: const TextStyle(fontSize: 12),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: controller,
+                onChanged: (_) => setLocal(() {}),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [ThousandsFormatter()],
+                decoration: InputDecoration(
+                  labelText: l10n.lended_payment_amount,
+                  suffixText: app.lendedCurrency(l),
                 ),
               ),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: dialogCtx,
-                  initialDate: date,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime.now().add(const Duration(days: 3650)),
-                );
-                if (picked != null) setLocal(() => date = keepTimeOfDay(picked, date));
-              },
-              child: InputDecorator(
-                decoration: InputDecoration(labelText: l10n.lended_payment_date),
-                child: Text(DateFormat('d MMM yyyy').format(date)),
-              ),
-            ),
-            const SizedBox(height: 8),
-            InkWell(
-              key: const Key('lendedPayTime'),
-              onTap: () async {
-                final t = await showTimePicker(
+              if ((parseAmountText(
+                          controller.text.trim().replaceAll(',', '')) ??
+                      0) >
+                  l.outstanding + 0.005)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    isLent
+                        ? l10n.lended_payment_flipToBorrowed
+                        : l10n.lended_payment_flipToLent,
+                    key: const ValueKey('flipHint'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () async {
+                  final picked = await showDatePicker(
                     context: dialogCtx,
-                    initialTime: TimeOfDay.fromDateTime(date));
-                if (t != null) setLocal(() => date = withPickedTime(date, t));
-              },
-              child: InputDecorator(
-                decoration: InputDecoration(labelText: l10n.payConfirm_time),
-                child: Text(DateFormat('h:mm a').format(date)),
+                    initialDate: date,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime.now().add(const Duration(days: 3650)),
+                  );
+                  if (picked != null) {
+                    setLocal(() => date = keepTimeOfDay(picked, date));
+                  }
+                },
+                child: InputDecorator(
+                  decoration:
+                      InputDecoration(labelText: l10n.lended_payment_date),
+                  child: Text(DateFormat('d MMM yyyy').format(date)),
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: noteController,
-              decoration: InputDecoration(labelText: l10n.lended_payment_note),
-            ),
-            const SizedBox(height: 10),
-            PaymentAccountSelector(
-              accounts: app.spendableAccounts,
-              selectedId: payAccountId,
-              noTransaction: noTx,
-              onAccount: (id) => setLocal(() => payAccountId = id),
-              onNoTransaction: (v) => setLocal(() => noTx = v),
-            ),
-          ],
-        )),
+              const SizedBox(height: 8),
+              InkWell(
+                key: const Key('lendedPayTime'),
+                onTap: () async {
+                  final t = await showTimePicker(
+                      context: dialogCtx,
+                      initialTime: TimeOfDay.fromDateTime(date));
+                  if (t != null) setLocal(() => date = withPickedTime(date, t));
+                },
+                child: InputDecorator(
+                  decoration: InputDecoration(labelText: l10n.payConfirm_time),
+                  child: Text(DateFormat('h:mm a').format(date)),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: noteController,
+                decoration: InputDecoration(labelText: l10n.lended_payment_note),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                isLent ? 'How did the money come back?' : 'How was it paid?',
+                style:
+                    const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              _PayPathCard(
+                key: const Key('debtPayPathAccount'),
+                icon: Icons.account_balance_outlined,
+                title: isLent ? 'Into an account' : 'From an account',
+                subtitle: isLent
+                    ? 'That account goes up and the debt goes down by the same amount.'
+                    : 'That account goes down and the debt goes down by the same amount.',
+                selected: path == 'account',
+                onTap: accounts.isEmpty
+                    ? null
+                    : () => setLocal(() {
+                          path = 'account';
+                          payAccountId ??= accounts.first.id;
+                        }),
+              ),
+              const SizedBox(height: 8),
+              _PayPathCard(
+                key: const Key('debtPayPathSettlement'),
+                icon: Icons.payments_outlined,
+                title: isLent
+                    ? 'Cash, or someone else paid me'
+                    : 'Cash, or someone else paid it',
+                subtitle:
+                    'Records the payment on the debt only. No account balance changes.',
+                selected: path == 'settlement',
+                onTap: () => setLocal(() => path = 'settlement'),
+              ),
+              if (path == 'account') ...[
+                const SizedBox(height: 12),
+                AccountCardPicker(
+                  accounts: accounts,
+                  selectedId: payAccountId,
+                  onSelected: (id) => setLocal(() => payAccountId = id),
+                ),
+              ],
+            ],
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
             child: Text(l10n.settings_cancel),
           ),
           FilledButton(
+            key: const Key('debtPaySave'),
             onPressed: () async {
-              final amount = parseAmountText(controller.text.trim().replaceAll(',', '')) ??
+              final amount = parseAmountText(
+                      controller.text.trim().replaceAll(',', '')) ??
                   0;
               if (amount <= 0) return;
               Navigator.pop(dialogCtx);
               await app.recordLendedPayment(l, amount,
                   date: date,
                   notes: noteController.text.trim(),
-                  accountId: payAccountId,
-                  noTransaction: noTx);
+                  accountId: path == 'account' ? payAccountId : null,
+                  noTransaction: path == 'settlement');
               if (ctx.mounted) {
                 showAppSnackbar(ctx, l10n.lended_payment_saved);
               }
@@ -998,4 +1054,75 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
   );
   controller.dispose();
   noteController.dispose();
+}
+
+/// One of the two payment paths, drawn as a selectable card so the difference
+/// between "a tracked account moved" and "only the debt moved" is visible
+/// before anything is saved.
+class _PayPathCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  const _PayPathCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final enabled = onTap != null;
+    final tint = enabled ? cs.primary : cs.outline;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected ? tint.withValues(alpha: 0.12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected
+                ? tint.withValues(alpha: 0.9)
+                : cs.outlineVariant.withValues(alpha: 0.6),
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 20, color: tint),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: enabled ? cs.onSurface : cs.outline)),
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.35,
+                          color: cs.onSurface.withValues(alpha: 0.65))),
+                ],
+              ),
+            ),
+            if (selected)
+              Icon(Icons.check_circle_rounded, size: 18, color: tint),
+          ],
+        ),
+      ),
+    );
+  }
 }

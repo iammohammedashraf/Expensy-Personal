@@ -146,9 +146,18 @@ String? _fontFamilyFor(String font) {
   }
 }
 
+/// Bundled Arabic family. Every Arabic string and every Arabic character typed
+/// into a field resolves to Tajawal, never to the device's system fallback.
+/// Latin text keeps the family chosen in Settings.
+const String kArabicFontFamily = 'Tajawal';
+
+/// The fallback list every text style carries, so a font that has no Arabic
+/// glyphs (all the Latin families above) hands Arabic to Tajawal.
+const List<String> kFontFallback = [kArabicFontFamily];
+
 TextTheme _applyFont(String font, TextTheme base) {
   final family = _fontFamilyFor(font);
-  return family == null ? base : base.apply(fontFamily: family);
+  return base.apply(fontFamily: family, fontFamilyFallback: kFontFallback);
 }
 
 /// themeMode: 'system' | 'light' | 'dark'
@@ -239,6 +248,7 @@ ThemeData _base(ColorScheme cs, String appFont) {
   final onGold = Colors.black.withValues(alpha: 0.87);
   return ThemeData(
     fontFamily: _fontFamilyFor(appFont),
+    fontFamilyFallback: kFontFallback,
     colorScheme: cs,
     datePickerTheme: DatePickerThemeData(
       backgroundColor: popupBg,
