@@ -53,7 +53,7 @@ void main() {
 
   /// The shape he photographed on 11 December: a payment split across Cash and
   /// CIB, with a 1.00 fee charged on CIB.
-  Future<AppTransaction> seedSplitPaymentWithFee() async {
+  Future<AppTransaction> seedSplitPaymentWithFee({DateTime? date}) async {
     final tx = AppTransaction(
       id: 'food11',
       type: 'expense',
@@ -61,7 +61,7 @@ void main() {
       description: 'Fast food',
       accountId: 'cash',
       categoryId: 'sys_other',
-      date: DateTime(2026, 12, 11, 14, 30),
+      date: date ?? DateTime(2026, 12, 11, 14, 30),
       currency: 'EGP',
     );
     await app.addTransaction(
@@ -186,13 +186,15 @@ void main() {
     testWidgets('folds the fee into the payment in every filter and in search',
         (tester) async {
       await tester.runAsync(() async {
-        await seedSplitPaymentWithFee();
+        // Inside the account screen's current period, so the row is listed.
+        await seedSplitPaymentWithFee(date: DateTime.now());
       });
       await tester.pumpWidget(host(const AccountDetailScreen(accountId: 'cib')));
       await tester.pump();
       await tester.pump();
 
-      // All: the fee is part of the payment, shown as "· fee 1.00".
+      // All: the payment itself is listed, and the fee is a tab on it.
+      expect(find.text('Fast food'), findsOneWidget);
       expect(find.text('Transfer fee'), findsNothing);
       expect(find.textContaining('Fee 1.00'), findsOneWidget);
 
