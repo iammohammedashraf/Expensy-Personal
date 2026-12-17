@@ -619,17 +619,27 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   child: Icon(Icons.today_outlined, color: cs.primary, size: 22),
                 ),
                 const SizedBox(width: 14),
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(fmt(dailyAverage),
-                      style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: cs.primary)),
-                  Text(l10n.insights_perDayBasedOn(periodDays.toString()),
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: cs.onSurface.withValues(alpha: 0.5))),
-                ]),
+                // The caption is longer than the card on a phone, so the text
+                // takes the room that is left instead of running off the edge.
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(fmt(dailyAverage),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: cs.primary)),
+                        Text(l10n.insights_perDayBasedOn(periodDays.toString()),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: cs.onSurface.withValues(alpha: 0.5))),
+                      ]),
+                ),
               ]),
             ),
           ),
