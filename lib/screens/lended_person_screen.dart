@@ -14,6 +14,7 @@ import '../widgets/app_numeric_keypad.dart';
 import '../services/lended_notification_service.dart';
 import 'lended_screen.dart' show LendedPersonSheet;
 import '../utils/haptics.dart';
+import 'debt_detail_screen.dart';
 
 /// Detail page for a single [LendedPerson] — shows their net balance and
 /// their full ledger of [LendedMoney] entries (add/edit/settle/delete),

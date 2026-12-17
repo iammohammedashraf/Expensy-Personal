@@ -40,11 +40,12 @@ class DebtDetailScreen extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
-          IconButton(
-            tooltip: 'Edit',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => LendedPersonScreen.editEntry(context, live),
-          ),
+          if (person != null)
+            IconButton(
+              tooltip: 'Edit',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => LendedPersonScreen.editEntry(context, person),
+            ),
         ],
       ),
       body: ListView(

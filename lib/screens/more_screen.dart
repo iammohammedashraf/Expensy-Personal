@@ -22,9 +22,7 @@ import 'financial_calendar_screen.dart';
 import 'wrapped_screen.dart';
 
 import 'debts_loans_screen.dart';
-import 'assets_screen.dart';
 import 'categories_screen.dart';
-import 'certificates_screen.dart';
 import 'export_screen.dart';
 import 'backup_screen.dart';
 import 'settings_screen.dart';

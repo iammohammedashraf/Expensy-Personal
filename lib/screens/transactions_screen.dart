@@ -1247,24 +1247,28 @@ class _TxItem {
         date = tx!.date;
   _TxItem.fromLended(this.lended)
       : tx = null,
+        fees = const [],
         contribution = null,
         loanPayment = null,
         loanTaken = null,
         date = lended!.date;
   _TxItem.fromContribution(this.contribution)
       : tx = null,
+        fees = const [],
         lended = null,
         loanPayment = null,
         loanTaken = null,
         date = contribution!.date;
   _TxItem.fromLoanPayment(this.loanPayment)
       : tx = null,
+        fees = const [],
         lended = null,
         contribution = null,
         loanTaken = null,
         date = loanPayment!.date;
   _TxItem.fromLoanTaken(this.loanTaken)
       : tx = null,
+        fees = const [],
         lended = null,
         contribution = null,
         loanPayment = null,
