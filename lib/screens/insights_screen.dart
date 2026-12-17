@@ -748,9 +748,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   _RatioBar(income: thisInc, expense: thisExp, cs: cs),
                   const SizedBox(height: 10),
                   Row(children: [
-                    _DotLabel(color: kSuccessColor, label: l10n.insights_incomeAmount(fmt(thisInc))),
+                    Flexible(
+                        child: _DotLabel(
+                            color: kSuccessColor,
+                            label: l10n.insights_incomeAmount(fmt(thisInc)))),
                     const SizedBox(width: 14),
-                    _DotLabel(color: kDangerColor, label: l10n.insights_expensesAmount(fmt(thisExp))),
+                    Flexible(
+                        child: _DotLabel(
+                            color: kDangerColor,
+                            label: l10n.insights_expensesAmount(fmt(thisExp)))),
                   ]),
                   if (thisInc > 0 && thisInc > thisExp) ...[
                     const SizedBox(height: 6),
@@ -847,11 +853,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
               Row(children: [
-                _DotLabel(
-                    color: kSuccessColor, label: l10n.insights_incomeLabel),
+                Flexible(
+                    child: _DotLabel(
+                        color: kSuccessColor,
+                        label: l10n.insights_incomeLabel)),
                 const SizedBox(width: 12),
-                _DotLabel(
-                    color: kDangerColor, label: l10n.insights_expensesLabel),
+                Flexible(
+                    child: _DotLabel(
+                        color: kDangerColor,
+                        label: l10n.insights_expensesLabel)),
               ]),
               const SizedBox(height: 12),
               SizedBox(
@@ -1374,7 +1384,12 @@ class _DotLabel extends StatelessWidget {
               decoration:
                   BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 4),
-          Text(label, style: const TextStyle(fontSize: 11)),
+          Flexible(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11)),
+          ),
         ],
       );
 }
