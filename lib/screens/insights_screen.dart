@@ -16,9 +16,7 @@ import '../widgets/shared_widgets.dart';
 import 'package:flutter/foundation.dart';
 import '../providers/aggregations.dart';
 import '../services/exchange_rate_service.dart';
-import 'net_worth_screen.dart';
 import 'transactions_screen.dart';
-import 'wrapped_screen.dart';
 import '../utils/haptics.dart';
 
 // ── class InsightsPayload ──────────────────────────────────────────────────────────
@@ -301,7 +299,10 @@ InsightsData computeInsights(InsightsPayload p) {
 // ── class InsightsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for InsightsScreen.
 class InsightsScreen extends StatefulWidget {
-  const InsightsScreen({super.key});
+  /// True when this is drawn as the trends tab of AnalysisScreen: the screen
+  /// then owns the header and the empty state, so the body is returned bare.
+  final bool embedded;
+  const InsightsScreen({super.key, this.embedded = false});
 
   @override
   State<InsightsScreen> createState() => _InsightsScreenState();
@@ -360,6 +361,19 @@ class _InsightsScreenState extends State<InsightsScreen> {
     }
   }
 
+  /// The tab owns the header when this screen is drawn inside AnalysisScreen.
+  Widget _shell(Widget body) {
+    if (widget.embedded) return body;
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.insights_insights,
+            style: const TextStyle(fontWeight: FontWeight.w800)),
+      ),
+      body: body,
+    );
+  }
+
   @override
   // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
@@ -396,28 +410,16 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
     if (app.transactions.isEmpty && !_isLoading) {
       // Render Scaffold layout container.
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.insights_insights,
-              style: const TextStyle(fontWeight: FontWeight.w800)),
-        ),
-        body: EmptyState(
-          icon: Icons.insights_outlined,
-          message: l10n.insights_noDataYet,
-          subMessage: l10n.insights_addSomeTransactions,
-        ),
-      );
+      return _shell(EmptyState(
+        icon: Icons.insights_outlined,
+        message: l10n.insights_noDataYet,
+        subMessage: l10n.insights_addSomeTransactions,
+      ));
     }
     
     if (_isLoading || _data == null) {
       // Render Scaffold layout container.
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.insights_insights,
-              style: const TextStyle(fontWeight: FontWeight.w800)),
-        ),
-        body: const Center(child: CircularProgressIndicator()),
-      );
+      return _shell(const Center(child: CircularProgressIndicator()));
     }
     
     final data = _data!;
@@ -430,7 +432,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final daysElapsed = data.daysElapsed;
     final thisCatMap = data.thisCatMap;
     final lastCatMap = data.lastCatMap;
-    final topCats = data.topCats;
     final biggestTx = data.biggestTx;
     final biggestAmt = data.biggestAmt;
     final periodBuckets = data.periodBuckets;
@@ -475,17 +476,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 : cs.primary))
         : cs.primary;
 
-    final liveTotalAssets = app.totalWealthAssets;
-    final liveTotalLiabilities = app.totalWealthLiabilities;
-    final liveNetWorth = app.liveNetWorth;
 
     // Render Scaffold layout container.
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.insights_insights,
-            style: const TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: RefreshIndicator(
+    return _shell(RefreshIndicator(
         onRefresh: app.refreshRates,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 60),
@@ -531,84 +524,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-
-          // ── Expensy Wrapped Banner ──────────────────────────────────
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: cs.primary.withValues(alpha: isDark ? 0.35 : 0.2)),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  AppHaptics.tap(context);
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const WrappedScreen()),
-                  );
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        cs.primaryContainer.withValues(alpha: isDark ? 0.6 : 0.8),
-                        cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.4 : 0.6),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: cs.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(Icons.auto_awesome_rounded,
-                            color: cs.onPrimary, size: 26),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              // Only a month that has finished can be
-                              // "ready": naming the running month claims a
-                              // wrap-up of data that is still changing.
-                              l10n.wrapped_bannerTitle(DateFormat('MMMM')
-                                  .format(DateTime(now.year, now.month - 1, 1))),
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: cs.onSurface,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              l10n.wrapped_bannerSub,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: cs.onSurface.withValues(alpha: 0.7),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(Icons.arrow_forward_ios_rounded,
-                          size: 16, color: cs.primary),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
 
           // ── Selected period vs the equivalent window before it ──────
           _SectionLabel(
@@ -852,352 +767,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 ]),
               ),
             ),
-            const SizedBox(height: 12),
-          ],
-
-          // ── Top 3 categories ────────────────────────────────────────
-          if (topCats.isNotEmpty) ...[
-            _SectionLabel(label: l10n.insights_topSpendingCategories),
-            Builder(builder: (context) {
-              final topChartColors = resolveCategoryChartColors(
-                topCats
-                    .map((e) => app.categoryById(e.key)?.colorValue)
-                    .toList(),
-                cs,
-              );
-              return Container(
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer
-                      .withValues(alpha: isDark ? 0.45 : 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.08)
-                        : Colors.black.withValues(alpha: 0.05),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 200,
-                        child: PieChart(
-                          PieChartData(
-                            sectionsSpace: 2,
-                            centerSpaceRadius: 40,
-                            sections: topCats.asMap().entries.map((entry) {
-                              final i = entry.key;
-                              final e = entry.value;
-                              final color = topChartColors[i];
-                              return PieChartSectionData(
-                                value: e.value,
-                                title:
-                                    '${(e.value / thisExp * 100).toStringAsFixed(0)}%',
-                                radius: 50,
-                                titleStyle: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white),
-                                color: color,
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Column(
-                        children: topCats.asMap().entries.map((entry) {
-                          final i = entry.key;
-                          final e = entry.value;
-                          final cat = app.categoryById(e.key);
-                          final sliceColor = topChartColors[i];
-                          final pct = thisExp > 0 ? e.value / thisExp : 0.0;
-                          final subMap = data.thisSubcatMap[e.key];
-                          final hasSubs =
-                              subMap != null && subMap.isNotEmpty;
-                          final isExpanded =
-                              _expandedTopCats.contains(e.key);
-                          final sortedSubs = hasSubs
-                              ? (subMap.entries.toList()
-                                ..sort((a, b) => b.value.compareTo(a.value)))
-                              : const <MapEntry<String, double>>[];
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: Column(
-                              children: [
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(12),
-                                  onLongPress: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (_) => TransactionsScreen(
-                                              initialCategoryId: e.key))),
-                                  onTap: !hasSubs
-                                      ? () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (_) =>
-                                                  TransactionsScreen(
-                                                      initialCategoryId:
-                                                          e.key)))
-                                      : () => setState(() {
-                                            if (isExpanded) {
-                                              _expandedTopCats.remove(e.key);
-                                            } else {
-                                              _expandedTopCats.add(e.key);
-                                            }
-                                          }),
-                                  child: Row(children: [
-                                    CategoryDot(category: cat, size: 36),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Flexible(
-                                                    child: Row(
-                                                      mainAxisSize:
-                                                          MainAxisSize.min,
-                                                      children: [
-                                                        Flexible(
-                                                          child: Text(
-                                                            cat != null
-                                                                ? app.localizedCategoryName(
-                                                                    cat, l10n)
-                                                                : l10n
-                                                                    .statistics_other,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                            style:
-                                                                const TextStyle(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w600,
-                                                                    fontSize:
-                                                                        13),
-                                                          ),
-                                                        ),
-                                                        if (hasSubs) ...[
-                                                          const SizedBox(
-                                                              width: 4),
-                                                          Icon(
-                                                            isExpanded
-                                                                ? Icons
-                                                                    .expand_less_rounded
-                                                                : Icons
-                                                                    .expand_more_rounded,
-                                                            size: 16,
-                                                            color: cs.onSurface
-                                                                .withValues(
-                                                                    alpha:
-                                                                        0.55),
-                                                          ),
-                                                        ],
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 8),
-                                                  Text(fmt(e.value),
-                                                      style: TextStyle(
-                                                          fontSize: 13,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                          color: sliceColor)),
-                                                ]),
-                                            const SizedBox(height: 4),
-                                            ClipRRect(
-                                              borderRadius:
-                                                  BorderRadius.circular(3),
-                                              child: LinearProgressIndicator(
-                                                value: pct.clamp(0.0, 1.0),
-                                                minHeight: 4,
-                                                backgroundColor: sliceColor
-                                                    .withValues(alpha: 0.14),
-                                                valueColor:
-                                                    AlwaysStoppedAnimation<
-                                                        Color>(sliceColor),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(
-                                                    l10n.insights_percentOfTotal(
-                                                        (pct * 100)
-                                                            .toStringAsFixed(
-                                                                1)),
-                                                    style: TextStyle(
-                                                        fontSize: 10,
-                                                        color: cs.onSurface
-                                                            .withValues(
-                                                                alpha: 0.45))),
-                                                if (data.isCurrentPeriod && daysElapsed >= 3)
-                                                  Builder(builder: (ctx) {
-                                                    final catDaily =
-                                                        e.value / daysElapsed;
-                                                    final catProj =
-                                                        catDaily * periodDays;
-                                                    final b = cat != null
-                                                        ? app.budgetForCategory(
-                                                            cat.id)
-                                                        : null;
-                                                    final catBudget = b == null
-                                                        ? 0.0
-                                                        : (b.period == 'weekly'
-                                                            ? app.budgetEffectiveAllowance(
-                                                                    b) *
-                                                                (52.0 / 12.0)
-                                                            : app.budgetEffectiveAllowance(
-                                                                b));
-                                                    String txt =
-                                                        l10n.insights_projAmount(
-                                                            fmt(catProj));
-                                                    if (catBudget > 0) {
-                                                      final projPct =
-                                                          (catProj /
-                                                                  catBudget *
-                                                                  100)
-                                                              .toStringAsFixed(
-                                                                  0);
-                                                      txt += l10n
-                                                          .insights_projOfBudget(
-                                                              projPct);
-                                                    }
-                                                    final cColor = catBudget > 0
-                                                        ? (catProj >= catBudget
-                                                            ? cs.error
-                                                            : (catProj >=
-                                                                    catBudget *
-                                                                        0.75
-                                                                ? kWarningColor
-                                                                : cs.onSurface
-                                                                    .withValues(
-                                                                        alpha:
-                                                                            0.45)))
-                                                        : cs.onSurface
-                                                            .withValues(
-                                                                alpha: 0.45);
-                                                    return Text(
-                                                      txt,
-                                                      style: TextStyle(
-                                                          fontSize: 10,
-                                                          color: cColor,
-                                                          fontWeight:
-                                                              FontWeight.w600),
-                                                    );
-                                                  }),
-                                              ],
-                                            ),
-                                          ]),
-                                    ),
-                                  ]),
-                                ),
-                                if (hasSubs && isExpanded)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                        left: 46, top: 8),
-                                    child: Column(
-                                      children: [
-                                        Align(
-                                          alignment:
-                                              AlignmentDirectional.centerStart,
-                                          child: TextButton.icon(
-                                            style: TextButton.styleFrom(
-                                                visualDensity:
-                                                    VisualDensity.compact,
-                                                padding: EdgeInsets.zero),
-                                            icon: const Icon(
-                                                Icons.list_alt_rounded,
-                                                size: 16),
-                                            label: const Text(
-                                                'View transactions'),
-                                            onPressed: () => Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                    builder: (_) =>
-                                                        TransactionsScreen(
-                                                            initialCategoryId:
-                                                                e.key))),
-                                          ),
-                                        ),
-                                        ...sortedSubs.map((sub) {
-                                        final subCat =
-                                            app.categoryById(sub.key);
-                                        final subPct = e.value > 0
-                                            ? (sub.value / e.value * 100)
-                                            : 0.0;
-                                        return Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 6),
-                                          child: InkWell(
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                            onTap: () => Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                    builder: (_) =>
-                                                        TransactionsScreen(
-                                                            initialCategoryId:
-                                                                sub.key))),
-                                          child: Row(
-                                            children: [
-                                              CategoryDot(
-                                                  category: subCat, size: 22),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                child: Text(
-                                                  subCat != null
-                                                      ? app.localizedCategoryName(
-                                                          subCat, l10n)
-                                                      : l10n.statistics_other,
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: cs.onSurface
-                                                        .withValues(
-                                                            alpha: 0.8),
-                                                  ),
-                                                ),
-                                              ),
-                                              Text(
-                                                '${fmt(sub.value)} (${subPct.toStringAsFixed(0)}%)',
-                                                style: TextStyle(
-                                                  fontSize: 11,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: cs.onSurface
-                                                      .withValues(alpha: 0.65),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          ),
-                                        );
-                                      }),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
             const SizedBox(height: 12),
           ],
 
@@ -1455,144 +1024,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
               ],
             );
           }),
-
-          // ── Net Worth ───────────────────────────────────────────────
-          if (app.netWorthSnapshots.isNotEmpty || liveNetWorth != 0) ...[
-            _SectionLabel(label: l10n.netWorth_title),
-            Container(
-              decoration: BoxDecoration(
-                color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                ),
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () {
-                    AppHaptics.tap(context, HapticStrength.light);
-                    Navigator.push(context, ExpensyRoute(builder: (_) => const NetWorthScreen()));
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.netWorth_current,
-                            style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: cs.onSurface.withValues(alpha: 0.5))),
-                        const SizedBox(height: 4),
-                        Text(fmt(liveNetWorth),
-                            style: TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w800,
-                                color: liveNetWorth >= 0 ? cs.primary : cs.error)),
-                        const SizedBox(height: 12),
-                        if (app.netWorthSnapshots.isNotEmpty) ...[
-                          Builder(builder: (context) {
-                            final spots = <FlSpot>[];
-                            for (int i = 0; i < app.netWorthSnapshots.length; i++) {
-                              spots.add(FlSpot(i.toDouble(), app.netWorthSnapshots[i].netWorth));
-                            }
-                            // Append live point to show immediate changes
-                            spots.add(FlSpot(app.netWorthSnapshots.length.toDouble(), liveNetWorth));
-
-                            return SizedBox(
-                              height: 80,
-                              child: LineChart(LineChartData(
-                                lineBarsData: [
-                                  LineChartBarData(
-                                    spots: spots,
-                                    isCurved: true,
-                                    color: cs.primary,
-                                    barWidth: 2,
-                                    dotData: const FlDotData(show: false),
-                                    belowBarData: BarAreaData(
-                                      show: true,
-                                      color: cs.primary.withValues(alpha: 0.1),
-                                    ),
-                                  ),
-                                ],
-                                gridData: const FlGridData(show: false),
-                                borderData: FlBorderData(show: false),
-                                titlesData: const FlTitlesData(show: false),
-                                lineTouchData: const LineTouchData(enabled: false),
-                              )),
-                            );
-                          }),
-                          const SizedBox(height: 12),
-                        ],
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: cs.primaryContainer.withValues(alpha: 0.5),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(l10n.netWorth_totalAssets,
-                                          style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w600,
-                                              color: cs.onSurface
-                                                  .withValues(alpha: 0.55))),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                          fmt(liveTotalAssets),
-                                          style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w800,
-                                              color: cs.primary)),
-                                    ]),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: cs.errorContainer.withValues(alpha: 0.4),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(l10n.netWorth_totalLiabilities,
-                                          style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w600,
-                                              color: cs.onSurface
-                                                  .withValues(alpha: 0.55))),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                          fmt(liveTotalLiabilities),
-                                          style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w800,
-                                              color: cs.error)),
-                                    ]),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
 
           // ── Loans ────────────────────────────────────────────────────
           if (app.loans.isNotEmpty) ...[

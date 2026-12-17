@@ -35,8 +35,15 @@ class TransactionsScreen extends StatefulWidget {
 
   /// Opens with this category (and its sub-categories) as the filter.
   final String? initialCategoryId;
+
+  /// Opens already filtered to one side of the ledger ('income' or 'expense'),
+  /// so a figure on another screen can be opened as the transactions behind it.
+  final String? initialType;
   const TransactionsScreen(
-      {super.key, this.initialAccountId, this.initialCategoryId});
+      {super.key,
+      this.initialAccountId,
+      this.initialCategoryId,
+      this.initialType});
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
@@ -45,7 +52,7 @@ class TransactionsScreen extends StatefulWidget {
 // Encapsulates UI state and rendering logic for _TransactionsScreenState.
 class _TransactionsScreenState extends State<TransactionsScreen> {
   String _search = '';
-  String _filter = 'all'; // all|income|expense
+  late String _filter = widget.initialType ?? 'all'; // all|income|expense
   late String? _accFilter = widget.initialAccountId;
 
   // New selections & advanced filters

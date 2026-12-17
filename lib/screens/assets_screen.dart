@@ -69,12 +69,14 @@ class AssetsScreen extends StatelessWidget {
       floatingActionButton: FintechFab(
         tooltip: l10n.assets_addAsset,
         color: kAssetsColor,
-        onPressed: () => _openSheet(context),
+        onPressed: () => openAssetSheet(context),
       ),
     );
   }
 
-  static void _openSheet(BuildContext ctx, {AssetItem? existing}) {
+  /// Opens the add/edit sheet. Public so Net Worth can offer the same entry
+  /// point now that the Assets card is gone from the More hub.
+  static void openAssetSheet(BuildContext ctx, {AssetItem? existing}) {
     showModalBottomSheet(
  sheetAnimationStyle: kSheetMotion,
       context: ctx,
@@ -160,7 +162,7 @@ class _AssetCard extends StatelessWidget {
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               visualDensity: VisualDensity.compact,
-              onPressed: () => AssetsScreen._openSheet(context, existing: asset),
+              onPressed: () => AssetsScreen.openAssetSheet(context, existing: asset),
             ),
             IconButton(
               icon: Icon(Icons.delete_outline_rounded, size: 18,

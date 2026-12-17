@@ -9,9 +9,13 @@ import '../providers/aggregations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
+import 'transactions_screen.dart';
 
 class StatisticsScreen extends StatefulWidget {
-  const StatisticsScreen({super.key});
+  /// True when this is drawn as the first tab of AnalysisScreen: the screen
+  /// then owns the header and the empty state, so the body is returned bare.
+  final bool embedded;
+  const StatisticsScreen({super.key, this.embedded = false});
   @override
   State<StatisticsScreen> createState() => _StatisticsScreenState();
 }
@@ -31,10 +35,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   List<AppTransaction> _mTxs = [];
   double _income = 0;
   double _expense = 0;
-  List<BarChartGroupData> _barGroups = [];
   Map<String, double> _expBycat = {};
   Map<String, String> _expBycatId = {};
-  List<DateTime> _months = [];
 
   void _computeData(AppProvider app, AppLocalizations l10n) {
     if (identical(_cachedTxs, app.transactions) &&
@@ -75,41 +77,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     _income = mTotals.income;
     _expense = mTotals.expense;
 
-    final now = DateTime.now();
-    _months = List.generate(6, (i) => DateTime(now.year, now.month - 5 + i, 1));
-
-    _barGroups = _months.map((m) {
-      final mStart = DateTime(m.year, m.month, 1);
-      final mEnd = DateTime(m.year, m.month + 1, 1);
-      final totals = FinancialAggregations.periodTotals(
-        app.transactions,
-        start: mStart,
-        end: mEnd,
-        accountId: _filterAccountId,
-        touchesAccount: app.txTouchesAccount,
-        accountShare: app.txShareForAccount,
-        resolveCurrency: app.txCurrency,
-        convert: app.convertToMain,
-      );
-      final inc = totals.income;
-      final exp = totals.expense;
-      final idx = _months.indexOf(m);
-      return BarChartGroupData(
-          x: idx,
-          barRods: [
-            BarChartRodData(
-                toY: inc,
-                color: kSuccessColor,
-                width: 9,
-                borderRadius: BorderRadius.circular(4)),
-            BarChartRodData(
-                toY: exp,
-                color: kDangerColor,
-                width: 9,
-                borderRadius: BorderRadius.circular(4)),
-          ],
-          barsSpace: 2);
-    }).toList();
 
     _expBycat = {};
     _expBycatId = {};
@@ -166,12 +133,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.statistics_statistics,
-            style: const TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: SingleChildScrollView(
+    final content = SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // ── Account filter pills ─────────────────────────────────────
@@ -239,95 +201,43 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           const SizedBox(height: 12),
 
           // ── Summary cards ─────────────────────────────────────────────
+          // Four figures for the chosen month. Each one opens the transactions
+          // behind it, so no number is a dead end.
           Row(children: [
             Expanded(
                 child: _StatCard(
                     label: l10n.statistics_income,
                     value: fmt(_income),
                     color: kSuccessColor,
-                    isDark: isDark)),
+                    isDark: isDark,
+                    onTap: () => _openLedger(type: 'income'))),
             const SizedBox(width: 8),
             Expanded(
                 child: _StatCard(
                     label: l10n.statistics_expenses,
                     value: fmt(_expense),
                     color: kDangerColor,
-                    isDark: isDark)),
+                    isDark: isDark,
+                    onTap: () => _openLedger(type: 'expense'))),
+          ]),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+                child: _StatCard(
+                    label: l10n.analysis_savingsRate,
+                    value: _savingsRateLabel(),
+                    color: kWarningColor,
+                    isDark: isDark,
+                    onTap: () => _openLedger(type: 'all'))),
             const SizedBox(width: 8),
             Expanded(
                 child: _StatCard(
                     label: l10n.statistics_net,
                     value: fmt(_income - _expense),
                     color: _income >= _expense ? kAssetsColor : kWarningColor,
-                    isDark: isDark)),
+                    isDark: isDark,
+                    onTap: () => _openLedger(type: 'all'))),
           ]),
-          const SizedBox(height: 16),
-
-          // ── 6-month bar chart ─────────────────────────────────────────
-          Container(
-            decoration: BoxDecoration(
-              color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: hairlineBorderColor(cs),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                  _filterAccountId != null
-                      ? l10n.statistics_6MonthOverviewAccount(
-                          app.accountById(_filterAccountId!)?.name ?? '')
-                      : l10n.statistics_6MonthOverview,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700, fontSize: 14)),
-              const SizedBox(height: 4),
-              Row(children: [
-                _Legend(
-                    color: kSuccessColor,
-                    label: l10n.statistics_income),
-                const SizedBox(width: 12),
-                _Legend(
-                    color: kDangerColor,
-                    label: l10n.statistics_expense),
-              ]),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 160,
-                child: BarChart(BarChartData(
-                  barGroups: _barGroups,
-                  gridData: const FlGridData(show: false),
-                  borderData: FlBorderData(show: false),
-                  titlesData: FlTitlesData(
-                    leftTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false)),
-                    rightTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false)),
-                    topTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false)),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 22,
-                        getTitlesWidget: (val, _) {
-                          final idx = val.toInt();
-                          if (idx < 0 || idx >= _months.length) {
-                            return const SizedBox();
-                          }
-                          return Text(
-                            DateFormat('MMM').format(_months[idx]),
-                            style: const TextStyle(fontSize: 10),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                )),
-              ),
-            ]),
-          )),
           const SizedBox(height: 16),
 
           // ── Expense pie ───────────────────────────────────────────────
@@ -423,7 +333,25 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                           final pct = _expense > 0
                               ? (e.value.value / _expense * 100)
                               : 0.0;
-                          return Padding(
+                          final catId = _expBycatId[e.value.key];
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: catId == null
+                                ? null
+                                : () {
+                                    AppHaptics.tap(
+                                        context, HapticStrength.selection);
+                                    Navigator.push(
+                                      context,
+                                      ExpensyRoute(
+                                        builder: (_) => TransactionsScreen(
+                                          initialCategoryId: catId,
+                                          initialAccountId: _filterAccountId,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                            child: Padding(
                             padding: const EdgeInsets.only(bottom: 6),
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,6 +394,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                     ),
                                   ),
                                 ]),
+                          ),
                           );
                         }),
                       ]),
@@ -474,6 +403,35 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             }),
           const SizedBox(height: 40),
         ]),
+      );
+
+    if (widget.embedded) return content;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.statistics_statistics,
+            style: const TextStyle(fontWeight: FontWeight.w800)),
+      ),
+      body: content,
+    );
+  }
+
+  /// Share of the month's income that was not spent. Nothing is shown when no
+  /// income was recorded, because a rate against zero would be invented.
+  String _savingsRateLabel() {
+    if (_income <= 0) return '—';
+    return '${((_income - _expense) / _income * 100).toStringAsFixed(0)}%';
+  }
+
+  /// Opens the ledger on the transactions behind a figure.
+  void _openLedger({required String type}) {
+    AppHaptics.tap(context, HapticStrength.selection);
+    Navigator.push(
+      context,
+      ExpensyRoute(
+        builder: (_) => TransactionsScreen(
+          initialType: type,
+          initialAccountId: _filterAccountId,
+        ),
       ),
     );
   }
@@ -483,13 +441,18 @@ class _StatCard extends StatelessWidget {
   final String label, value;
   final Color color;
   final bool isDark;
+  final VoidCallback? onTap;
   const _StatCard(
       {required this.label,
       required this.value,
       required this.color,
-      required this.isDark});
+      required this.isDark,
+      this.onTap});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
         decoration: BoxDecoration(
             color: color.withValues(alpha: isDark ? 0.16 : 0.08),
@@ -506,23 +469,7 @@ class _StatCard extends StatelessWidget {
               style: TextStyle(
                   fontSize: 13, fontWeight: FontWeight.w800, color: color)),
         ]),
-      );
-}
-
-class _Legend extends StatelessWidget {
-  final Color color;
-  final String label;
-  const _Legend({required this.color, required this.label});
-  @override
-  Widget build(BuildContext context) =>
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 11)),
-      ]);
+      ));
 }
 
 /// Colored filter pill — solid fill when selected, tinted border + text idle.

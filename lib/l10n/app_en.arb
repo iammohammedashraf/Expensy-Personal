@@ -2652,7 +2652,13 @@
   "gam3ya_note": "Note",
   "gam3ya_markAsPaid": "Mark as paid",
   "gam3ya_periodSkipped": "Skipped {date}",
-  "@gam3ya_periodSkipped": {"placeholders": {"date": {"type": "String"}}},
+  "@gam3ya_periodSkipped": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "gam3ya_perMonthActive": "per month",
   "gam3ya_totalAmount": "Total amount",
   "gam3ya_endDate": "End date",
@@ -2671,5 +2677,14 @@
   "lended_payment_receive": "Receive debt payment",
   "lended_payment_flipToLent": "The extra amount turns this into money you lent",
   "lended_payment_flipToBorrowed": "The extra amount turns this into money you borrowed",
-  "netWorth_gam3yaPendingNote": "pending payout, not counted in net worth"
+  "netWorth_gam3yaPendingNote": "pending payout, not counted in net worth",
+  "analysis_title": "Analysis",
+  "analysis_subtitle": "This month, trends, year by year, Wrapped",
+  "analysis_tabMonth": "This month",
+  "analysis_tabTrends": "Trends",
+  "analysis_tabYear": "Year by year",
+  "analysis_tabWrapped": "Wrapped",
+  "analysis_savingsRate": "Savings rate",
+  "analysis_empty": "Nothing to analyse yet",
+  "analysis_emptySub": "Record one transaction and this screen fills in on its own"
 }

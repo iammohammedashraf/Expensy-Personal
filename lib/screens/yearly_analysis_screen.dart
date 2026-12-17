@@ -136,7 +136,10 @@ Map<int, Map<int, YearlyMonthData>> buildYearlyAnalysis(AppProvider app) {
 }
 
 class YearlyAnalysisScreen extends StatefulWidget {
-  const YearlyAnalysisScreen({super.key});
+  /// True when this is drawn as the year tab of AnalysisScreen: the screen
+  /// then owns the header and the empty state, so the body is returned bare.
+  final bool embedded;
+  const YearlyAnalysisScreen({super.key, this.embedded = false});
 
   @override
   State<YearlyAnalysisScreen> createState() => _YearlyAnalysisScreenState();
@@ -204,12 +207,7 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
     }
     final netCashFlow = totalInflow - totalOutflow;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.yearly_title,
-            style: const TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: !hasAnyDataInApp
+    final content = !hasAnyDataInApp
           ? EmptyState(
               icon: Icons.calendar_month_outlined,
               message: l10n.yearly_noData,
@@ -310,7 +308,15 @@ class _YearlyAnalysisScreenState extends State<YearlyAnalysisScreen> {
                   ),
                 ),
               ],
-            ),
+            );
+
+    if (widget.embedded) return content;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.yearly_title,
+            style: const TextStyle(fontWeight: FontWeight.w800)),
+      ),
+      body: content,
     );
   }
 }

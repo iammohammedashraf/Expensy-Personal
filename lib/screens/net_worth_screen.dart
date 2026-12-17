@@ -497,6 +497,16 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                       ExpensyRoute(builder: (_) => const AssetsScreen()),
                     ),
                   ),
+                  // The Assets card left the More hub, so adding one starts
+                  // here, next to the figure it changes.
+                  _QuickNavButton(
+                    icon: Icons.add_box_outlined,
+                    label: l10n.assets_addAsset,
+                    onTap: () {
+                      AppHaptics.tap(context, HapticStrength.light);
+                      AssetsScreen.openAssetSheet(context);
+                    },
+                  ),
                   _QuickNavButton(
                     icon: Icons.handshake_outlined,
                     label: l10n.home_debtsLoans,

@@ -5036,4 +5036,34 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get netWorth_gam3yaPendingNote =>
       'بانتظار القبض، غير محسوب في صافي الثروة';
+
+  @override
+  String get analysis_title => 'التحليل';
+
+  @override
+  String get analysis_subtitle => 'هذا الشهر والاتجاهات وسنة بسنة والملخص';
+
+  @override
+  String get analysis_tabMonth => 'هذا الشهر';
+
+  @override
+  String get analysis_tabTrends => 'الاتجاهات';
+
+  @override
+  String get analysis_tabYear => 'سنة بسنة';
+
+  @override
+  String get analysis_tabWrapped => 'الملخص';
+
+  @override
+  String get analysis_savingsRate => 'نسبة التوفير';
+
+  @override
+  String get analysis_empty => 'لا يوجد ما نحلله بعد';
+
+  @override
+  String get analysis_emptySub => 'سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً';
+
+
+
 }

@@ -5077,4 +5077,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get netWorth_gam3yaPendingNote =>
       'pending payout, not counted in net worth';
+
+  @override
+  String get analysis_title => 'Analysis';
+
+  @override
+  String get analysis_subtitle => 'This month, trends, year by year, Wrapped';
+
+  @override
+  String get analysis_tabMonth => 'This month';
+
+  @override
+  String get analysis_tabTrends => 'Trends';
+
+  @override
+  String get analysis_tabYear => 'Year by year';
+
+  @override
+  String get analysis_tabWrapped => 'Wrapped';
+
+  @override
+  String get analysis_savingsRate => 'Savings rate';
+
+  @override
+  String get analysis_empty => 'Nothing to analyse yet';
+
+  @override
+  String get analysis_emptySub => 'Record one transaction and this screen fills in on its own';
+
+
+
 }

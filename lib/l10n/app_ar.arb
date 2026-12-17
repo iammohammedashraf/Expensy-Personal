@@ -1654,5 +1654,14 @@
   "lended_payment_receive": "استلام دفعة",
   "lended_payment_flipToLent": "المبلغ الزائد سيتحول إلى مبلغ أقرضته",
   "lended_payment_flipToBorrowed": "المبلغ الزائد سيتحول إلى مبلغ اقترضته",
-  "netWorth_gam3yaPendingNote": "بانتظار القبض، غير محسوب في صافي الثروة"
+  "netWorth_gam3yaPendingNote": "بانتظار القبض، غير محسوب في صافي الثروة",
+  "analysis_title": "التحليل",
+  "analysis_subtitle": "هذا الشهر والاتجاهات وسنة بسنة والملخص",
+  "analysis_tabMonth": "هذا الشهر",
+  "analysis_tabTrends": "الاتجاهات",
+  "analysis_tabYear": "سنة بسنة",
+  "analysis_tabWrapped": "الملخص",
+  "analysis_savingsRate": "نسبة التوفير",
+  "analysis_empty": "لا يوجد ما نحلله بعد",
+  "analysis_emptySub": "سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً"
 }

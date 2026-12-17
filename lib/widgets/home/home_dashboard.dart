@@ -15,7 +15,7 @@ import '../../screens/budget_screen.dart';
 import '../../screens/card_instalments_screen.dart';
 import '../../screens/debts_loans_screen.dart';
 import '../../screens/gam3ya_screen.dart';
-import '../../screens/insights_screen.dart';
+import '../../screens/analysis_screen.dart';
 import '../../screens/net_worth_screen.dart';
 import '../../screens/recurring_screen.dart';
 import '../../screens/wishlist_screen.dart';
@@ -378,7 +378,7 @@ List<_Spec> _buildSpecs() {
           'Last month total: ${fmt(lastAll)}',
           'Daily average: ${fmt(now.day > 0 ? thisM / now.day : 0)}',
         ]);
-      }, const InsightsScreen());
+      }, const AnalysisScreen(initialTab: AnalysisScreen.trendsTab));
     }),
     _Spec('upcoming', 'Upcoming payments', Icons.event_outlined,
         _allSizes, HomeSize.m, (c, size) {
@@ -475,7 +475,7 @@ List<_Spec> _buildSpecs() {
         HomeSize.s, (c, size) {
       return tile(c, size, Icons.insights_rounded, 'Insights', (app, fmt) {
         return const _TileData('Open', 'Charts and trends');
-      }, const InsightsScreen());
+      }, const AnalysisScreen(initialTab: AnalysisScreen.trendsTab));
     }),
     _Spec('netWorthTrend', 'Net worth history', Icons.show_chart_rounded,
         _allSizes, HomeSize.s, (c, size) {

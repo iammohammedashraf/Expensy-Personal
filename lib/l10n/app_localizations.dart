@@ -8775,6 +8775,27 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'pending payout, not counted in net worth'**
   String get netWorth_gam3yaPendingNote;
+  String get analysis_title;
+
+  String get analysis_subtitle;
+
+  String get analysis_tabMonth;
+
+  String get analysis_tabTrends;
+
+  String get analysis_tabYear;
+
+  String get analysis_tabWrapped;
+
+  String get analysis_savingsRate;
+
+  String get analysis_empty;
+
+  String get analysis_emptySub;
+
+
+
+
 }
 
 class _AppLocalizationsDelegate

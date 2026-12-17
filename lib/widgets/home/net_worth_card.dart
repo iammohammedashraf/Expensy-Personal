@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/aggregations.dart';
 import '../../providers/app_provider.dart';
-import '../../screens/insights_screen.dart';
+import '../../screens/analysis_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../fintech_components.dart';
@@ -87,7 +87,9 @@ class NetWorthCard extends StatelessWidget {
         AppHaptics.tap(context, HapticStrength.light);
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const InsightsScreen()),
+          ExpensyRoute(
+              builder: (_) =>
+                  const AnalysisScreen(initialTab: AnalysisScreen.trendsTab)),
         );
       },
       child: Column(

@@ -16,7 +16,11 @@ import '../utils/haptics.dart';
 class WrappedScreen extends StatefulWidget {
   final DateTime? initialMonth;
 
-  const WrappedScreen({super.key, this.initialMonth});
+  /// True when this is drawn as the Wrapped tab of AnalysisScreen. The tab owns
+  /// the header, so the story drops its own close button and its Scaffold.
+  final bool embedded;
+
+  const WrappedScreen({super.key, this.initialMonth, this.embedded = false});
 
   @override
   State<WrappedScreen> createState() => _WrappedScreenState();
@@ -145,10 +149,9 @@ class _WrappedScreenState extends State<WrappedScreen>
     final wrappedData = app.getWrappedData(_selectedMonth);
     final monthName = DateFormat('MMMM yyyy').format(_selectedMonth);
 
-    // Render Scaffold layout container.
-    return Scaffold(
-      backgroundColor: cs.surface,
-      body: SafeArea(
+    // Render the story. Inside AnalysisScreen the tab supplies the surface and
+    // the way out, so only the story itself is returned.
+    final story = SafeArea(
         child: Stack(
           children: [
             // ── Slides PageView ──────────────────────────────────────────
@@ -265,15 +268,16 @@ class _WrappedScreenState extends State<WrappedScreen>
                           ),
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close_rounded),
-                          style: IconButton.styleFrom(
-                            backgroundColor:
-                                cs.surfaceContainerHighest.withValues(alpha: 0.8),
-                            foregroundColor: cs.onSurface,
+                        if (!widget.embedded)
+                          IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: const Icon(Icons.close_rounded),
+                            style: IconButton.styleFrom(
+                              backgroundColor:
+                                  cs.surfaceContainerHighest.withValues(alpha: 0.8),
+                              foregroundColor: cs.onSurface,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ],
@@ -281,8 +285,13 @@ class _WrappedScreenState extends State<WrappedScreen>
               ),
             ],
           ),
-        ),
-      );
+        );
+
+    if (widget.embedded) return story;
+    return Scaffold(
+      backgroundColor: cs.surface,
+      body: story,
+    );
   }
 }
 

@@ -9,17 +9,14 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import '../widgets/fintech_components.dart';
-import 'statistics_screen.dart';
 import 'accounts_screen.dart';
 import 'recurring_screen.dart';
-import 'insights_screen.dart';
 import 'net_worth_screen.dart';
 import 'card_instalments_screen.dart';
 import 'gam3ya_screen.dart';
 import 'outlook_screen.dart';
-import 'yearly_analysis_screen.dart';
+import 'analysis_screen.dart';
 import 'financial_calendar_screen.dart';
-import 'wrapped_screen.dart';
 
 import 'debts_loans_screen.dart';
 import 'categories_screen.dart';
@@ -121,9 +118,19 @@ class MoreScreen extends StatelessWidget {
       ),
 
       // ── Section 2: Analytics & Insights ────────────────────────────────────
+      // One card: Statistics, Insights, Yearly Analysis and Wrapped are four
+      // tabs of one screen now, so the hub lists one place to ask each question
+      // instead of four entries that report overlapping numbers.
       _Section(
         title: l10n.more_sectionAnalytics,
         items: [
+          _Item(
+            icon: Icons.analytics_outlined,
+            label: l10n.analysis_title,
+            sub: l10n.analysis_subtitle,
+            color: kAssetsColor,
+            screen: const AnalysisScreen(),
+          ),
           _Item(
             icon: Icons.account_balance_rounded,
             label: l10n.netWorth_title,
@@ -132,39 +139,11 @@ class MoreScreen extends StatelessWidget {
             screen: const NetWorthScreen(),
           ),
           _Item(
-            icon: Icons.bar_chart_outlined,
-            label: l10n.more_statistics,
-            sub: l10n.more_statisticsSub,
-            color: kAssetsColor,
-            screen: const StatisticsScreen(),
-          ),
-          _Item(
-            icon: Icons.insights_outlined,
-            label: l10n.more_insights,
-            sub: l10n.more_insightsSub,
-            color: const Color(0xFF00838F),
-            screen: const InsightsScreen(),
-          ),
-          _Item(
-            icon: Icons.calendar_month_outlined,
-            label: l10n.more_yearlyAnalysis,
-            sub: l10n.more_yearlyAnalysisSub,
-            color: kSuccessColor,
-            screen: const YearlyAnalysisScreen(),
-          ),
-          _Item(
             icon: Icons.calendar_today_rounded,
             label: l10n.calendar_title,
             sub: l10n.calendar_subtitle,
             color: kWarningColor,
             screen: const FinancialCalendarScreen(),
-          ),
-          _Item(
-            icon: Icons.auto_awesome_rounded,
-            label: l10n.wrapped_title,
-            sub: l10n.wrapped_bannerSub,
-            color: const Color(0xFF8E24AA),
-            screen: const WrappedScreen(),
           ),
         ],
       ),
