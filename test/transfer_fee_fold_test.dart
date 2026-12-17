@@ -1,0 +1,229 @@
+// A transfer fee (and any extra fee charged on a single payment) must never be
+// a row of its own, on any surface: the ledger, an account's history, the
+// filter views and search. The payment that carried it shows a coloured tab
+// instead. These tests pin the folding rules and the surfaces.
+import 'package:drift/native.dart';
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/account_detail_screen.dart';
+import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/utils/transfer_pairs.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppDatabase db;
+  late AppProvider app;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+    app = AppProvider();
+    await app.addAccount(Account(
+        id: 'cash', name: 'Cash', type: 'cash', balance: 500, colorValue: 0xFF1565C0));
+    await app.addAccount(Account(
+        id: 'cib', name: 'CIB', type: 'bank', balance: 20000, colorValue: 0xFF2A9D8F));
+    await app.addAccount(Account(
+        id: 'sav', name: 'Savings', type: 'bank', balance: 9000, colorValue: 0xFF8E24AA));
+  });
+
+  tearDown(() async {
+    app.dispose();
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  Widget host(Widget child) => ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(body: child),
+        ),
+      );
+
+  /// The shape he photographed on 11 December: a payment split across Cash and
+  /// CIB, with a 1.00 fee charged on CIB.
+  Future<AppTransaction> seedSplitPaymentWithFee() async {
+    final tx = AppTransaction(
+      id: 'food11',
+      type: 'expense',
+      amount: 40,
+      description: 'Fast food',
+      accountId: 'cash',
+      categoryId: 'sys_other',
+      date: DateTime(2026, 12, 11, 14, 30),
+      currency: 'EGP',
+    );
+    await app.addTransaction(
+      tx,
+      accountSplits: [
+        AccountSplit(
+            id: 'sp1', transactionId: tx.id, accountId: 'cash', amount: 20),
+        AccountSplit(
+            id: 'sp2', transactionId: tx.id, accountId: 'cib', amount: 20),
+      ],
+      feeAmount: 1,
+      feeAccountId: 'cib',
+    );
+    return tx;
+  }
+
+  group('folding rules', () {
+    test('a transfer fee folds into its transfer whatever account it hit',
+        () async {
+      // The fee is booked to the destination account here: the pairing must not
+      // depend on which account the fee was charged to.
+      await app.addTransfer(
+          fromId: 'cib',
+          toId: 'cash',
+          fromAmount: 100,
+          feeAmount: 5.5,
+          feeAccountId: 'cash');
+      expect(app.transactions.length, 3, reason: 'storage is unchanged');
+      final p = pairTransfers(app.transactions).values.single;
+      expect(p.fees.length, 1);
+      expect(p.feeAmount, 5.5);
+      expect(p.ids.length, 3);
+      expect(feeTotal(p.fees), 5.5);
+    });
+
+    test('a fee row that also carries the group id is never counted as a leg',
+        () {
+      AppTransaction row(String id, String type, {String? group, String? fee}) =>
+          AppTransaction(
+              id: id,
+              type: type,
+              amount: 10,
+              description: 'x',
+              accountId: 'cib',
+              categoryId: fee == null ? 'sys_transfer' : 'sys_transfer_fee',
+              date: DateTime(2026, 1, 1),
+              transferGroupId: group,
+              feeGroupId: fee);
+      final pairs = pairTransfers([
+        row('out', 'expense', group: 'g1'),
+        row('in', 'income', group: 'g1'),
+        // Both ids set: still a fee, still folded, never a third leg.
+        row('fee', 'expense', group: 'g1', fee: 'g1'),
+      ]);
+      expect(pairs.length, 1);
+      expect(pairs['g1']!.fees.length, 1);
+    });
+
+    test('an extra fee on one payment is found by its parent id', () {
+      final fee = AppTransaction(
+          id: 'f',
+          type: 'expense',
+          amount: 1,
+          description: '',
+          accountId: 'cib',
+          categoryId: 'sys_transfer_fee',
+          date: DateTime(2026, 12, 11),
+          feeGroupId: AppProvider.xfeeGroupIdFor('food11'));
+      expect(isFeeRow(fee), isTrue);
+      expect(feeParentTxId(fee), 'food11');
+      final map = feesByParentTx([fee]);
+      expect(map['food11']!.length, 1);
+      expect(
+          feeIsFolded(fee,
+              transactionIds: {'food11'}, transferGroupIds: const {}),
+          isTrue);
+      // An orphan fee is not hidden, so no money disappears from a list.
+      expect(
+          feeIsFolded(fee, transactionIds: const {}, transferGroupIds: const {}),
+          isFalse);
+    });
+  });
+
+  group('the ledger', () {
+    testWidgets('shows the split payment with a fee tab and no fee row',
+        (tester) async {
+      await tester.runAsync(() async {
+        await seedSplitPaymentWithFee();
+      });
+      await tester.pumpWidget(host(const TransactionsScreen()));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Fast food'), findsOneWidget);
+      // One blended tab naming both accounts, with no per-account amounts.
+      expect(find.text('Cash + CIB'), findsOneWidget);
+      expect(find.byType(AccountBlendPill), findsOneWidget);
+      // The fee is a tab on that row, not a row of its own.
+      expect(find.text('Transfer fee'), findsNothing);
+      expect(find.byType(FeeTab), findsOneWidget);
+      expect(find.textContaining('Fee 1.00'), findsOneWidget);
+    });
+
+    testWidgets('a transfer shows its fee inside the transfer row',
+        (tester) async {
+      await tester.runAsync(() async {
+        await app.addTransfer(
+            fromId: 'cib', toId: 'cash', fromAmount: 100, feeAmount: 5.5);
+      });
+      await tester.pumpWidget(host(const TransactionsScreen()));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('CIB → Cash'), findsOneWidget);
+      expect(find.text('Transfer fee'), findsNothing);
+      expect(find.byType(FeeTab), findsOneWidget);
+      expect(find.textContaining('Fee 5.50'), findsOneWidget);
+    });
+  });
+
+  group('an account history', () {
+    testWidgets('folds the fee into the payment in every filter and in search',
+        (tester) async {
+      await tester.runAsync(() async {
+        await seedSplitPaymentWithFee();
+      });
+      await tester.pumpWidget(host(const AccountDetailScreen(accountId: 'cib')));
+      await tester.pump();
+      await tester.pump();
+
+      // All: the fee is part of the payment, shown as "· fee 1.00".
+      expect(find.text('Transfer fee'), findsNothing);
+      expect(find.textContaining('fee 1.00'), findsOneWidget);
+
+      // Expense filter.
+      await tester.tap(find.byKey(const ValueKey('accFilter_expense')));
+      await tester.pump();
+      expect(find.text('Transfer fee'), findsNothing);
+
+      // Search results.
+      await tester.tap(find.byKey(const ValueKey('accFilter_all')));
+      await tester.pump();
+      await tester.enterText(
+          find.byKey(const ValueKey('accSearch')), 'transfer fee');
+      await tester.pump();
+      expect(find.text('Transfer fee'), findsNothing);
+    });
+  });
+
+  testWidgets('the blended tab names the accounts and carries no amounts',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: const Scaffold(
+        body: AccountBlendPill(accounts: [
+          BlendedAccount('Cash', Color(0xFF1565C0)),
+          BlendedAccount('CIB', Color(0xFF2A9D8F)),
+        ]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Cash + CIB'), findsOneWidget);
+    expect(find.textContaining('20.00'), findsNothing);
+  });
+}

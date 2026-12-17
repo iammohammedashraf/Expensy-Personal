@@ -1676,6 +1676,85 @@ class TintedPill extends StatelessWidget {
   }
 }
 
+/// One account a payment was drawn from, with the colour that names it.
+class BlendedAccount {
+  final String name;
+  final Color color;
+  const BlendedAccount(this.name, this.color);
+}
+
+/// One small faded tab naming every account a payment was split across, with
+/// their colours blended into the tab itself. The per-account amounts live in
+/// the detail sheet, so a row that touched two accounts still reads at a glance
+/// instead of turning into a row of numbers.
+class AccountBlendPill extends StatelessWidget {
+  final List<BlendedAccount> accounts;
+  const AccountBlendPill({super.key, required this.accounts});
+
+  @override
+  Widget build(BuildContext context) {
+    if (accounts.isEmpty) return const SizedBox.shrink();
+    final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tint = dark ? 0.26 : 0.16;
+    final colors = [for (final a in accounts) a.color.withValues(alpha: tint)];
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 180),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: colors.length == 1 ? [colors.first, colors.first] : colors,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+            color: accounts.last.color.withValues(alpha: dark ? 0.35 : 0.22)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.call_split_rounded,
+            size: 10,
+            color: cs.onSurface.withValues(alpha: dark ? 0.6 : 0.5)),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            accounts.map((a) => a.name).join(' + '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface.withValues(alpha: dark ? 0.75 : 0.65),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// A small coloured tab saying a fee is folded into this row. The amount stays
+/// here; the detail sheet breaks it down.
+class FeeTab extends StatelessWidget {
+  final String label;
+  const FeeTab({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: cs.errorContainer.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(label,
+          style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: cs.onErrorContainer)),
+    );
+  }
+}
+
 /// Account picker for a repayment/payment dialog plus a bare-icon "no
 /// transaction" toggle with a "?" that explains it. When [noTransaction] is on
 /// the picker is hidden: only the debt/loan/plan is updated, no account moves.

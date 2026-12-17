@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
+import '../utils/transfer_pairs.dart';
 import '../widgets/shared_widgets.dart';
 import 'add_transaction_screen.dart';
 import '../widgets/split_transaction_sheet.dart';
@@ -96,7 +97,18 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
     // Selected day calculations
     final selectedDayExpense = app.dayExpense(_selectedDay);
     final selectedDayIncome = app.dayIncome(_selectedDay);
-    final selectedDayTxs = app.transactionsForDay(_selectedDay);
+    // A fee is part of the payment that carried it, never a row of its own.
+    final feeTxIds = {for (final t in app.transactions) t.id};
+    final feeGroupIds = {
+      for (final t in app.transactions)
+        if (t.transferGroupId != null && t.transferGroupId!.isNotEmpty)
+          t.transferGroupId!
+    };
+    final selectedDayTxs = app
+        .transactionsForDay(_selectedDay)
+        .where((t) => !feeIsFolded(t,
+            transactionIds: feeTxIds, transferGroupIds: feeGroupIds))
+        .toList();
     final selectedDayRecurring = app.recurringDueOnDay(_selectedDay);
     final selectedDayLoans = app.loansDueOnDay(_selectedDay);
     final selectedDayLended = app.lendedDueOnDay(_selectedDay);

@@ -74,8 +74,29 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     final hiddenIds = <String>{};
     for (final p in pairs.values) {
       hiddenIds.add(p.inn.id);
-      if (p.fee != null) hiddenIds.add(p.fee!.id);
+      for (final f in p.fees) {
+        hiddenIds.add(f.id);
+      }
     }
+    // Fees charged on a single payment in this history, and the fee that
+    // belongs to each transfer group (only one leg of a transfer is in this
+    // account's rows, so the pair itself may not form here).
+    final feesByTx = feesByParentTx(txs);
+    final groupFeeTotal = <String, double>{};
+    final groupFeeRow = <String, AppTransaction>{};
+    for (final t in app.transactions) {
+      if (!isFeeRow(t) || feeParentTxId(t) != null) continue;
+      final g = t.feeGroupId;
+      if (g == null || g.isEmpty) continue;
+      groupFeeTotal[g] = (groupFeeTotal[g] ?? 0) + t.amount;
+      groupFeeRow.putIfAbsent(g, () => t);
+    }
+    final feeTxIds = {for (final t in txs) t.id};
+    final feeGroupIds = {
+      for (final t in txs)
+        if (t.transferGroupId != null && t.transferGroupId!.isNotEmpty)
+          t.transferGroupId!
+    };
 
     // Movements that changed this balance without a transaction row. Without
     // them the tiles below report zero against a balance that is not zero.
@@ -111,6 +132,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     bool isDw(AppTransaction t) =>
         t.categoryId == 'sys_deposit' || t.categoryId == 'sys_withdraw';
     final shown = txs.where((t) {
+      // A fee row is never a row of its own, whatever the filter: the payment
+      // that carried it shows a fee tab instead.
+      if (feeIsFolded(t,
+          transactionIds: feeTxIds, transferGroupIds: feeGroupIds)) {
+        return false;
+      }
       switch (_filter) {
         case 'income':
           return t.type == 'income' && !t.isTransfer;
@@ -537,8 +564,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               ),
             )
           else
-            ..._buildHistory(
-                context, app, l10n, shown, acc, hideBalance, pairs),
+            ..._buildHistory(context, app, l10n, shown, acc, hideBalance, pairs,
+                feesByTx, groupFeeTotal, groupFeeRow),
         ]),
       ),
     );
@@ -564,14 +591,35 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     }
   }
 
-  /// Category, plus the transfer fee when this row is a paired transfer leg.
+  /// Category, plus the fee folded into this row: the transfer's own fee, or an
+  /// extra fee charged on this single payment.
   String _historySubtitle(
-      AppProvider app, AppTransaction t, Map<String, TransferPair> pairs) {
+    AppProvider app,
+    AppTransaction t,
+    Map<String, TransferPair> pairs,
+    Map<String, List<AppTransaction>> feesByTx,
+    Map<String, double> groupFeeTotal,
+    Map<String, AppTransaction> groupFeeRow,
+  ) {
     final base = app.categoryDisplayName(t.categoryId);
+    var fee = 0.0;
+    String currency = t.currency;
     final pair = t.transferGroupId == null ? null : pairs[t.transferGroupId];
-    final fee = pair?.fee;
-    if (fee == null) return base;
-    return '$base · fee ${formatAmount(fee.amount, fee.currency)}';
+    if (pair != null && pair.fees.isNotEmpty) {
+      fee += pair.feeAmount;
+      currency = pair.fee!.currency;
+    } else if (t.transferGroupId != null &&
+        (groupFeeTotal[t.transferGroupId] ?? 0) > 0) {
+      fee += groupFeeTotal[t.transferGroupId]!;
+      currency = groupFeeRow[t.transferGroupId]?.currency ?? currency;
+    }
+    final ownFees = feesByTx[t.id] ?? const <AppTransaction>[];
+    if (ownFees.isNotEmpty) {
+      fee += feeTotal(ownFees);
+      if (pair == null) currency = ownFees.first.currency;
+    }
+    if (fee <= 0) return base;
+    return '$base · fee ${formatAmount(fee, currency)}';
   }
 
   List<Widget> _buildHistory(
@@ -582,6 +630,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     Account acc,
     bool hideBalance,
     Map<String, TransferPair> pairs,
+    Map<String, List<AppTransaction>> feesByTx,
+    Map<String, double> groupFeeTotal,
+    Map<String, AppTransaction> groupFeeRow,
   ) {
     final cs = Theme.of(context).colorScheme;
     final out = <Widget>[];
@@ -628,7 +679,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                           fontSize: 13.5, fontWeight: FontWeight.w600),
                     ),
                     Text(
-                      _historySubtitle(app, t, pairs),
+                      _historySubtitle(
+                          app, t, pairs, feesByTx, groupFeeTotal, groupFeeRow),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

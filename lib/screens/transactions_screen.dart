@@ -108,10 +108,22 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
 
     final List<_TxItem> allItems = [];
-    // Both legs of a transfer show as ONE merged row (display only).
+    // Both legs of a transfer show as ONE merged row (display only). Pairs are
+    // built for every filter so a transfer's fee can never be left standing
+    // alone in the Income, Expense or search views.
+    final allPairs = pairTransfers(app.transactions);
     final pairs = (_filter == 'all' || _filter == 'transfer')
-        ? pairTransfers(app.transactions)
+        ? allPairs
         : const <String, TransferPair>{};
+    // A fee belongs to the payment that carried it. It is never a row of its
+    // own, on any surface: the parent row shows a tab instead.
+    final feesByTx = feesByParentTx(app.transactions);
+    final feeTxIds = {for (final t in app.transactions) t.id};
+    final feeGroupIds = {
+      for (final t in app.transactions)
+        if (t.transferGroupId != null && t.transferGroupId!.isNotEmpty)
+          t.transferGroupId!
+    };
     final passingPairs = <String>{};
 
     // 1. Add matching regular transactions
@@ -120,6 +132,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         _filter == 'expense' ||
         _filter == 'transfer') {
       for (final t in app.transactions) {
+        if (feeIsFolded(t,
+            transactionIds: feeTxIds, transferGroupIds: feeGroupIds)) {
+          continue;
+        }
         if (_filter == 'transfer') {
           if (!t.isTransfer) continue;
         } else if (_filter != 'all') {
@@ -178,19 +194,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           passingPairs.add(pg);
           continue;
         }
-        allItems.add(_TxItem.fromTx(t));
+        allItems.add(_TxItem.fromTx(t, fees: feesByTx[t.id] ?? const []));
       }
       if (passingPairs.isNotEmpty) {
         for (final g in passingPairs) {
           allItems.add(_TxItem.fromTransfer(pairs[g]!));
-        }
-        if (_filter == 'all') {
-          // The fee row is shown as a badge inside the merged row.
-          allItems.removeWhere((i) =>
-              i.tx != null &&
-              i.pair == null &&
-              i.tx!.feeGroupId != null &&
-              passingPairs.contains(i.tx!.feeGroupId));
         }
       }
     }
@@ -508,9 +516,15 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             if (item.pair?.fee != null) {
                               // A transfer fee is a real expense.
                               dayTotal -= app.convertToMain(
-                                item.pair!.fee!.amount,
+                                item.pair!.feeAmount,
                                 app.txCurrency(item.pair!.fee!),
                               );
+                            }
+                            // An extra fee folded into this payment is still a
+                            // real expense, even though its row is not drawn.
+                            for (final f in item.fees) {
+                              dayTotal -= app.convertToMain(
+                                  f.amount, app.txCurrency(f));
                             }
                             if (FinancialAggregations.isExcludedFromTotals(
                                 item.tx!)) continue;
@@ -727,9 +741,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         timeText: DateFormat('d MMM · h:mm a').format(pr.out.date),
         outText: formatAmount(pr.out.amount, outCur),
         inText: same ? null : formatAmount(pr.inn.amount, inCur),
-        feeText: pr.fee == null
+        feeText: pr.fees.isEmpty
             ? null
-            : formatAmount(pr.fee!.amount, app.txCurrency(pr.fee!)),
+            : formatAmount(pr.feeAmount, app.txCurrency(pr.fee!)),
         hasNote: pr.out.note.isNotEmpty,
         isSelected: _selectedIds.contains(pr.out.id),
         selectionMode: _selectedIds.isNotEmpty,
@@ -748,6 +762,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       return _TxTile(
         t: item.tx!,
         app: app,
+        fees: item.fees,
         isSelected: isSelected,
         selectionMode: _selectedIds.isNotEmpty,
         onTap: () {
@@ -962,6 +977,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 class _TxTile extends StatelessWidget {
   final AppTransaction t;
   final AppProvider app;
+  final List<AppTransaction> fees;
   final bool isSelected;
   final bool selectionMode;
   final VoidCallback onTap;
@@ -974,6 +990,7 @@ class _TxTile extends StatelessWidget {
     required this.selectionMode,
     required this.onTap,
     required this.onLongPress,
+    this.fees = const [],
   });
 
   @override
@@ -1060,19 +1077,22 @@ class _TxTile extends StatelessWidget {
             : Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Wrap(spacing: 6, runSpacing: 3, children: [
-                  // A split payment is drawn from several accounts at once;
-                  // naming only the main account hides the other ones.
+                  // A split payment is drawn from several accounts at once.
+                  // One faded tab names them and blends their colours; the
+                  // parts' amounts live in the detail sheet.
                   if (app.isAccountSplit(t.id))
-                    for (final sp in app
-                        .getAccountSplits(t.id)
-                        .where((sp) => app.accountById(sp.accountId) != null))
-                      TintedPill(
-                        label:
-                            '${app.accountById(sp.accountId)!.name} ${formatAmount(sp.amount, app.accountById(sp.accountId)!.currency)}',
-                        color: Color(app.accountById(sp.accountId)!.colorValue),
-                      )
+                    AccountBlendPill(accounts: [
+                      for (final sp in app.getAccountSplits(t.id))
+                        if (app.accountById(sp.accountId) != null)
+                          BlendedAccount(
+                              app.accountById(sp.accountId)!.name,
+                              Color(app.accountById(sp.accountId)!.colorValue))
+                    ])
                   else if (acc != null)
                     TintedPill(label: acc.name, color: Color(acc.colorValue)),
+                  if (fees.isNotEmpty)
+                    FeeTab(
+                        label: 'Fee ${formatAmount(feeTotal(fees), fees.first.currency.isEmpty ? displayCurrency : fees.first.currency)}'),
                   if (mainCat != null)
                     TintedPill(
                         label: app.categoryDisplayName(mainCat.id,
@@ -1327,6 +1347,9 @@ class _TxItem {
   /// Set for a merged transfer row; [tx] is then the money-out leg.
   TransferPair? pair;
   final AppTransaction? tx;
+  /// Fee rows charged on [tx] itself (an extra fee on a single payment). A
+  /// transfer's fee travels inside [pair] instead.
+  final List<AppTransaction> fees;
   final LendedMoney? lended;
   final SavingsContribution? contribution;
   final LoanPayment? loanPayment;
@@ -1336,12 +1359,13 @@ class _TxItem {
   _TxItem.fromTransfer(TransferPair p)
       : pair = p,
         tx = p.out,
+        fees = const [],
         lended = null,
         contribution = null,
         loanPayment = null,
         loanTaken = null,
         date = p.out.date;
-  _TxItem.fromTx(this.tx)
+  _TxItem.fromTx(this.tx, {this.fees = const []})
       : lended = null,
         contribution = null,
         loanPayment = null,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'shared_widgets.dart';
+
 /// One ledger row for a whole transfer: "Source → Destination", one icon, one
 /// time, the amount that left and (when it differs) the amount that arrived,
 /// and a fee badge when a fee was charged. Display only.
@@ -69,19 +71,7 @@ class TransferPairTile extends StatelessWidget {
           child: Wrap(spacing: 6, runSpacing: 3, children: [
             if (title.isNotEmpty)
               Text(title, style: TextStyle(fontSize: 11.5, color: muted)),
-            if (feeText != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(
-                  color: cs.errorContainer.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text('Fee $feeText',
-                    style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: cs.onErrorContainer)),
-              ),
+            if (feeText != null) FeeTab(label: 'Fee $feeText'),
           ]),
         ),
         trailing: Column(
