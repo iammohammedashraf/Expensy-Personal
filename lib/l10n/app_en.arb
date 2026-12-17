@@ -1704,7 +1704,7 @@
       }
     }
   },
-  "netWorth_zeroLiabilities": "Zero liabilities recorded! Outstanding debt is $0.00.",
+  "netWorth_zeroLiabilities": "Zero liabilities recorded. This counts card debt, loan balances, borrowed money and instalments still to be billed.",
   "netWorth_lentDebts": "Lent/Debts",
   "netWorth_snapBreakdown": "Assets: {assets} · Accounts: {accounts}",
   "@netWorth_snapBreakdown": {

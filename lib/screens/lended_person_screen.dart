@@ -235,7 +235,15 @@ class _EntryCard extends StatelessWidget {
           color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
         ),
       ),
-      child: Padding(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          builder: (_) => _EntryDetailSheet(entry: l),
+        ),
+        child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -411,6 +419,7 @@ class _EntryCard extends StatelessWidget {
                 }),
           ]),
         ]),
+      ),
       ),
     );
   }
@@ -992,4 +1001,138 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
   );
   controller.dispose();
   noteController.dispose();
+}
+
+// ── Entry detail sheet: the whole ledger for one lend/borrow entry ──────────
+/// Opened by tapping an entry card. The card only has room for the last three
+/// payments; this shows every one of them.
+class _EntryDetailSheet extends StatelessWidget {
+  final LendedMoney entry;
+  const _EntryDetailSheet({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final live =
+        app.lended.firstWhere((x) => x.id == entry.id, orElse: () => entry);
+    final isLent = live.type == 'lent';
+    final color = isLent ? kSuccessColor : kDangerColor;
+    final currency = app.lendedCurrency(live);
+    String fmt(double v) => formatAmount(v, currency);
+    final payments = app.paymentsFor(live.id);
+
+    Widget row(String label, String value, {Color? valueColor}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(label,
+                    style: TextStyle(
+                        fontSize: 13,
+                        color: cs.onSurface.withValues(alpha: 0.6))),
+              ),
+              Text(value,
+                  style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: valueColor)),
+            ],
+          ),
+        );
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12)),
+                child: Icon(
+                    isLent
+                        ? Icons.arrow_upward_rounded
+                        : Icons.arrow_downward_rounded,
+                    color: color),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  isLent
+                      ? l10n.lended_person_lent
+                      : l10n.lended_person_borrowed,
+                  style:
+                      const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+              ),
+              Text(dateWithOptionalTime(live.date),
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: cs.onSurface.withValues(alpha: 0.5))),
+            ]),
+            const SizedBox(height: 10),
+            row('Amount', fmt(live.amount)),
+            if (live.paidAmount > 0.005) row('Paid so far', fmt(live.paidAmount)),
+            row('Outstanding', fmt(live.outstanding), valueColor: color),
+            if (live.dueDate != null)
+              row('Due', DateFormat('d MMM yyyy').format(live.dueDate!)),
+            if (live.notes.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(live.notes,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      color: cs.onSurface.withValues(alpha: 0.7))),
+            ],
+            const SizedBox(height: 14),
+            Text('Payments (${payments.length})',
+                style:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            if (payments.isEmpty)
+              Text('No payments recorded yet.',
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: cs.onSurface.withValues(alpha: 0.5)))
+            else
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 260),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final p in payments)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(children: [
+                          Icon(Icons.history,
+                              size: 14,
+                              color: cs.onSurface.withValues(alpha: 0.45)),
+                          const SizedBox(width: 8),
+                          Text(
+                              dateWithOptionalTime(p.date,
+                                  datePattern: 'd MMM yyyy'),
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: cs.onSurface.withValues(alpha: 0.6))),
+                          const Spacer(),
+                          Text(fmt(p.amount),
+                              style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700)),
+                        ]),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

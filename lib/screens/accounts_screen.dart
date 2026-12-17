@@ -2296,7 +2296,12 @@ class _CardDeckState extends State<_CardDeck> {
           opacity: opacity,
           child: IgnorePointer(
             ignoring: opacity == 0 || (!_fanned && d != 0),
-            child: _RealWorldCard(acc: acc, part: _CardPart.cardOnly),
+            // Only the front card shows its face. The cards behind it are the
+            // stack's edge; drawing their full faces put two sets of names and
+            // numbers under the front card, which reads as cards overlapping.
+            child: !_fanned && d != 0
+                ? _CardStackEdge(acc: acc)
+                : _RealWorldCard(acc: acc, part: _CardPart.cardOnly),
           ),
         ),
       ));
@@ -3245,3 +3250,29 @@ class _CreditReminderSection extends StatelessWidget {
 }
 
 // â”€â”€ Gold value live preview card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+/// The sliver of a card that shows behind the front card in the collapsed
+/// deck. Plain colour on purpose: the cards behind are an edge, not a second
+/// set of figures to read.
+class _CardStackEdge extends StatelessWidget {
+  final Account acc;
+  const _CardStackEdge({required this.acc});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Color(acc.colorValue);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: 0.55),
+            color.withValues(alpha: 0.32),
+          ],
+        ),
+      ),
+    );
+  }
+}
