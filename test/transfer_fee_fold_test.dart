@@ -197,12 +197,18 @@ void main() {
       expect(find.textContaining('fee 1.00'), findsOneWidget);
 
       // Expense filter.
+      await tester.ensureVisible(find.byKey(const ValueKey('accFilter_expense')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('accFilter_expense')));
       await tester.pump();
       expect(find.text('Transfer fee'), findsNothing);
 
       // Search results.
+      await tester.ensureVisible(find.byKey(const ValueKey('accFilter_all')));
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('accFilter_all')));
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const ValueKey('accSearch')));
       await tester.pump();
       await tester.enterText(
           find.byKey(const ValueKey('accSearch')), 'transfer fee');
