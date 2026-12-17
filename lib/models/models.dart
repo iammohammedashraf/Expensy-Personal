@@ -2492,3 +2492,39 @@ class Certificate {
 }
 
 
+
+// ── Account activity ────────────────────────────────────────────────────────
+/// Which family of record moved an account balance without being a
+/// transaction row.
+enum AccountMovementKind {
+  loan,
+  loanPayment,
+  savingsContribution,
+  savingsWithdrawal,
+  lending,
+}
+
+/// One non-transaction movement that changed an account balance.
+///
+/// A balance is kept by transactions *and* by loans, loan payments, savings
+/// contributions and lending entries. A screen that reads only `transactions`
+/// shows a balance it cannot explain, so those movements are surfaced through
+/// `AppProvider.accountMovements` and drawn next to the account's history.
+class AccountMovement {
+  final AccountMovementKind kind;
+  final String label;
+  final double amount; // signed: positive credits the account, negative debits
+  final DateTime date;
+  final String? refId;
+
+  const AccountMovement({
+    required this.kind,
+    required this.label,
+    required this.amount,
+    required this.date,
+    this.refId,
+  });
+
+  bool get isIncome => amount > 0;
+  double get absAmount => amount.abs();
+}

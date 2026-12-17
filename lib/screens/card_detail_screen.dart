@@ -40,10 +40,22 @@ class CardDetailScreen extends StatelessWidget {
         ? app.accountById(acc.linkedAccountId!)
         : null;
 
+    // Card purchases can also be paid from several accounts at once, so a
+    // split share counts as activity on this card too.
     final txs = app.transactions
-        .where((t) => t.accountId == acc.id || t.paidViaAccountId == acc.id)
+        .where((t) =>
+            t.accountId == acc.id ||
+            t.paidViaAccountId == acc.id ||
+            app.getAccountSplits(t.id).any((sp) => sp.accountId == acc.id))
         .toList()
       ..sort((a, b) => b.date.compareTo(a.date));
+    final planCount = app.recurring
+        .where((r) =>
+            r.accountId == acc.id &&
+            r.recurringType == 'installment' &&
+            r.paymentType == 'expense' &&
+            !r.isInstallmentEnded)
+        .length;
     final recent = txs.take(8).toList();
 
     return Scaffold(
@@ -353,11 +365,23 @@ class CardDetailScreen extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: 6),
-          if (recent.isEmpty)
+          if (recent.isEmpty && planCount == 0)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 l10n.cardDetail_noTransactions,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+            )
+          else if (recent.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                'No card purchases yet. $planCount instalment '
+                '${planCount == 1 ? 'plan is' : 'plans are'} billed above.',
                 style: TextStyle(
                   fontSize: 12,
                   color: cs.onSurface.withValues(alpha: 0.6),

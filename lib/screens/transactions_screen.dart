@@ -1060,7 +1060,18 @@ class _TxTile extends StatelessWidget {
             : Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Wrap(spacing: 6, runSpacing: 3, children: [
-                  if (acc != null)
+                  // A split payment is drawn from several accounts at once;
+                  // naming only the main account hides the other ones.
+                  if (app.isAccountSplit(t.id))
+                    for (final sp in app
+                        .getAccountSplits(t.id)
+                        .where((sp) => app.accountById(sp.accountId) != null))
+                      TintedPill(
+                        label:
+                            '${app.accountById(sp.accountId)!.name} ${formatAmount(sp.amount, app.accountById(sp.accountId)!.currency)}',
+                        color: Color(app.accountById(sp.accountId)!.colorValue),
+                      )
+                  else if (acc != null)
                     TintedPill(label: acc.name, color: Color(acc.colorValue)),
                   if (mainCat != null)
                     TintedPill(

@@ -945,9 +945,28 @@ class AppProvider extends ChangeNotifier {
       .where((l) => !l.isSettled && l.type == 'borrowed')
       .fold(0.0, (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
 
-  /// Total combined liabilities: credit/overdraft debt + outstanding loan debt + borrowed money.
+  /// Instalment plans still to be billed on credit-like accounts.
+  ///
+  /// The card screen already reports these as money owed ("Still to be
+  /// billed"), so net worth has to count them too; otherwise a card that only
+  /// carries plans reads as having no debt at all.
+  double get totalInstalmentCommitments => recurring
+      .where((r) =>
+          r.recurringType == 'installment' &&
+          r.paymentType == 'expense' &&
+          !r.isInstallmentEnded)
+      .fold(0.0, (sum, r) {
+    final cur = accountById(r.accountId)?.currency ?? settings.currency;
+    return sum + convertToMain(r.remainingAmount, cur);
+  });
+
+  /// Total combined liabilities: credit/overdraft debt + outstanding loan debt
+  /// + borrowed money + instalments still to be billed.
   double get totalWealthLiabilities =>
-      totalDebtAccounts + totalOutstandingLoanDebt + totalBorrowedMoneyValue;
+      totalDebtAccounts +
+      totalOutstandingLoanDebt +
+      totalBorrowedMoneyValue +
+      totalInstalmentCommitments;
 
   /// Real net worth = Total Assets - Total Liabilities.
   double get liveNetWorth => totalWealthAssets - totalWealthLiabilities;
@@ -1462,6 +1481,72 @@ class AppProvider extends ChangeNotifier {
     }
 
     return (current: acc.balance, computed: sum, txCount: n);
+  }
+
+  /// Every non-transaction movement that changed [accountId]'s balance,
+  /// newest first.
+  ///
+  /// A balance is kept by transactions *and* by loans, loan payments, savings
+  /// contributions and lending entries. Screens that read only `transactions`
+  /// therefore report a balance they cannot explain; this is the missing half,
+  /// itemised so a screen can show where the balance came from.
+  List<AccountMovement> accountMovements(String accountId) {
+    final acc = accountById(accountId);
+    if (acc == null) return const [];
+    final out = <AccountMovement>[];
+
+    for (final l in loans) {
+      if (l.transferAccountId == null) continue;
+      if (balanceAccountIdFor(l.transferAccountId!) != acc.id) continue;
+      out.add(AccountMovement(
+        kind: AccountMovementKind.loan,
+        label: l.name,
+        amount: _softConvert(l.principal, l.currency, acc.currency),
+        date: l.startDate,
+        refId: l.id,
+      ));
+    }
+    for (final p in loanPayments) {
+      if (p.accountId == null) continue;
+      if (balanceAccountIdFor(p.accountId!) != acc.id) continue;
+      final loan = loans.where((l) => l.id == p.loanId).firstOrNull;
+      out.add(AccountMovement(
+        kind: AccountMovementKind.loanPayment,
+        label: loan?.name ?? '',
+        amount: -_softConvert(p.amount, p.currency, acc.currency),
+        date: p.date,
+        refId: p.loanId,
+      ));
+    }
+    for (final c in savingsContributions) {
+      if (balanceAccountIdFor(c.accountId) != acc.id) continue;
+      final goal = savingsGoals.where((g) => g.id == c.goalId).firstOrNull;
+      final amt =
+          _softConvert(c.amount, goal?.currency ?? acc.currency, acc.currency);
+      final isIn = c.type == 'contribution';
+      out.add(AccountMovement(
+        kind: isIn
+            ? AccountMovementKind.savingsContribution
+            : AccountMovementKind.savingsWithdrawal,
+        label: goal?.name ?? '',
+        amount: isIn ? -amt : amt,
+        date: c.date,
+        refId: c.goalId,
+      ));
+    }
+    for (final l in lended) {
+      final d = _lendedDeletionDeltas(l)[acc.id];
+      if (d == null || d == 0) continue;
+      out.add(AccountMovement(
+        kind: AccountMovementKind.lending,
+        label: personById(l.personId)?.name ?? '',
+        amount: -d,
+        date: l.date,
+        refId: l.personId,
+      ));
+    }
+    out.sort((a, b) => b.date.compareTo(a.date));
+    return out;
   }
 
   /// Sets the stored balance to the transaction-derived value. No

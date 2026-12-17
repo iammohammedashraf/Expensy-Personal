@@ -3554,7 +3554,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get netWorth_zeroLiabilities =>
-      'Zero liabilities recorded! Outstanding debt is \$0.00.';
+      'Zero liabilities recorded. This counts card debt, loan balances, borrowed money and instalments still to be billed.';
 
   @override
   String get netWorth_lentDebts => 'Lent/Debts';

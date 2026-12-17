@@ -439,8 +439,25 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final accountTotals = data.accountPeriodTotals;
 
     final periodDays = data.periodDays;
-    final projectedTotal = dailyAverage * periodDays;
-    final remainingDays = periodDays - daysElapsed;
+    // A projection needs a window that ends in the future. An open-ended
+    // period ("All Time") has no end, so it is projected to the end of the
+    // current month; reporting "0 days left" against today only ever restated
+    // what had already been spent.
+    final today = DateTime(now.year, now.month, now.day);
+    final DateTime? projectionEnd;
+    if (!data.isCurrentPeriod) {
+      projectionEnd = null;
+    } else if (data.periodEnd.isAfter(today)) {
+      projectionEnd = data.periodEnd;
+    } else {
+      projectionEnd = DateTime(today.year, today.month + 1, 0);
+    }
+    final projectionDays = projectionEnd == null
+        ? periodDays
+        : projectionEnd.difference(data.periodStart).inDays + 1;
+    final projectedTotal = dailyAverage * projectionDays;
+    final remainingDays =
+        projectionEnd == null ? 0 : projectionEnd.difference(today).inDays;
     // Normalize weekly budgets to monthly equivalent and include rollover (C4)
     final totalBudget = app.nonOverlappingBudgets.fold(0.0, (s, b) {
       final eff = app.budgetEffectiveAllowance(b);
@@ -561,10 +578,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              l10n.wrapped_bannerTitle(
-                                  DateFormat('MMMM').format(now.day <= 5
-                                      ? DateTime(now.year, now.month - 1, 1)
-                                      : now)),
+                              // Only a month that has finished can be
+                              // "ready": naming the running month claims a
+                              // wrap-up of data that is still changing.
+                              l10n.wrapped_bannerTitle(DateFormat('MMMM')
+                                  .format(DateTime(now.year, now.month - 1, 1))),
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
@@ -705,8 +723,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
           const SizedBox(height: 12),
 
           // ── Spending Forecast: only while the period is still running ─
-          if (data.isCurrentPeriod && daysElapsed >= 3) ...[
-            _SectionLabel(label: l10n.insights_spendingForecast),
+          if (remainingDays > 0 && daysElapsed >= 3) ...[
+            _SectionLabel(
+                label:
+                    '${l10n.insights_spendingForecast} · ${_rangeLabel(data.periodStart, projectionEnd ?? data.periodEnd)}'),
             Container(
               decoration: BoxDecoration(
                 color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
@@ -766,7 +786,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-          ] else if (data.isCurrentPeriod) ...[
+          ] else if (data.isCurrentPeriod && remainingDays > 0) ...[
             _SectionLabel(label: l10n.insights_spendingForecast),
             Container(
               decoration: BoxDecoration(

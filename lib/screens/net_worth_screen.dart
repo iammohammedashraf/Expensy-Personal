@@ -625,6 +625,20 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                           ExpensyRoute(builder: (_) => const DebtsLoansScreen(initialTab: 3)),
                         ),
                       ),
+                    if (app.totalInstalmentCommitments > 0)
+                      _BreakdownItem(
+                        icon: Icons.event_repeat_rounded,
+                        color: const Color(0xFF00838F),
+                        label: 'Instalments still to be billed',
+                        amountFormatted: fmt(app.totalInstalmentCommitments),
+                        percentage: totalLiabilities > 0
+                            ? app.totalInstalmentCommitments / totalLiabilities
+                            : 0,
+                        onTap: () => Navigator.push(
+                          context,
+                          ExpensyRoute(builder: (_) => const AccountsScreen()),
+                        ),
+                      ),
                     if (app.totalBorrowedMoneyValue > 0)
                       _BreakdownItem(
                         icon: Icons.money_off_outlined,
@@ -682,6 +696,17 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                             ),
                           ),
                       ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2, bottom: 2),
+                      child: Text(
+                        'A dated record of your net worth, saved automatically '
+                        'whenever your balances change.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: cs.onSurface.withValues(alpha: 0.55),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 8),
                     ..._buildHistoryList(
@@ -940,12 +965,14 @@ class _SectionBreakdownCard extends StatelessWidget {
                       const Icon(Icons.check_circle_outline_rounded,
                           size: 18, color: kSuccessColor),
                       const SizedBox(width: 8),
-                      Text(
-                        l10n.netWorth_zeroLiabilities,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface.withValues(alpha: 0.7),
+                      Flexible(
+                        child: Text(
+                          l10n.netWorth_zeroLiabilities,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: cs.onSurface.withValues(alpha: 0.7),
+                          ),
                         ),
                       ),
                     ],

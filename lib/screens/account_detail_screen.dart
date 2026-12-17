@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../providers/aggregations.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/transfer_pairs.dart';
 import '../utils/haptics.dart';
 import '../widgets/home/select_period_sheet.dart';
 import '../widgets/shared_widgets.dart';
@@ -66,6 +67,25 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     }
     txs.sort((a, b) => b.date.compareTo(a.date));
 
+    // A transfer is stored as two linked legs plus an optional fee row. They
+    // belong to one story, so the history shows the pair once instead of three
+    // unrelated rows.
+    final pairs = pairTransfers(txs);
+    final hiddenIds = <String>{};
+    for (final p in pairs.values) {
+      hiddenIds.add(p.inn.id);
+      if (p.fee != null) hiddenIds.add(p.fee!.id);
+    }
+
+    // Movements that changed this balance without a transaction row. Without
+    // them the tiles below report zero against a balance that is not zero.
+    final movements = app
+        .accountMovements(acc.id)
+        .where((m) =>
+            (from == null || !m.date.isBefore(from)) &&
+            (to == null || !m.date.isAfter(to.add(const Duration(days: 1)))))
+        .toList();
+
     double inSum = 0;
     double outSum = 0;
     double moved = 0;
@@ -80,7 +100,14 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         outSum += app.txShareForAccount(t, acc.id);
       }
     }
-    final periodCount = txs.length;
+    for (final m in movements) {
+      if (m.amount > 0) {
+        inSum += m.amount;
+      } else {
+        outSum += m.absAmount;
+      }
+    }
+    final periodCount = txs.length + movements.length;
     bool isDw(AppTransaction t) =>
         t.categoryId == 'sys_deposit' || t.categoryId == 'sys_withdraw';
     final shown = txs.where((t) {
@@ -92,6 +119,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         case 'dw':
           return isDw(t);
       }
+      // The second leg and the fee row of a paired transfer are drawn as part
+      // of the pair, not as separate entries.
+      if (_filter == 'all' && hiddenIds.contains(t.id)) return false;
       return true;
     }).where((t) {
       if (_query.trim().isEmpty) return true;
@@ -441,6 +471,18 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             ),
           ],
 
+          // ── Other movements ──────────────────────────────────────────
+          if (movements.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            _SectionLabel(text: l10n.accountDetail_linkedItems),
+            for (final m in movements)
+              _MovementRow(
+                movement: m,
+                currency: acc.currency,
+                hideAmount: hideBalance,
+              ),
+          ],
+
           // ── History ─────────────────────────────────────────────────
           const SizedBox(height: 18),
           _SectionLabel(text: l10n.accountDetail_transactions),
@@ -495,7 +537,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               ),
             )
           else
-            ..._buildHistory(context, app, l10n, shown, acc, hideBalance),
+            ..._buildHistory(
+                context, app, l10n, shown, acc, hideBalance, pairs),
         ]),
       ),
     );
@@ -521,6 +564,16 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     }
   }
 
+  /// Category, plus the transfer fee when this row is a paired transfer leg.
+  String _historySubtitle(
+      AppProvider app, AppTransaction t, Map<String, TransferPair> pairs) {
+    final base = app.categoryDisplayName(t.categoryId);
+    final pair = t.transferGroupId == null ? null : pairs[t.transferGroupId];
+    final fee = pair?.fee;
+    if (fee == null) return base;
+    return '$base · fee ${formatAmount(fee.amount, fee.currency)}';
+  }
+
   List<Widget> _buildHistory(
     BuildContext context,
     AppProvider app,
@@ -528,6 +581,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     List<AppTransaction> txs,
     Account acc,
     bool hideBalance,
+    Map<String, TransferPair> pairs,
   ) {
     final cs = Theme.of(context).colorScheme;
     final out = <Widget>[];
@@ -574,7 +628,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                           fontSize: 13.5, fontWeight: FontWeight.w600),
                     ),
                     Text(
-                      app.categoryDisplayName(t.categoryId),
+                      _historySubtitle(app, t, pairs),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -730,6 +784,97 @@ class _LinkTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// One non-transaction movement (loan, loan payment, savings goal, lending)
+/// drawn in the account's own history so the balance is never unexplained.
+class _MovementRow extends StatelessWidget {
+  final AccountMovement movement;
+  final String currency;
+  final bool hideAmount;
+  const _MovementRow({
+    required this.movement,
+    required this.currency,
+    this.hideAmount = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final isIncome = movement.amount > 0;
+    final color = switch (movement.kind) {
+      AccountMovementKind.loan => cs.primary,
+      AccountMovementKind.loanPayment => cs.primary,
+      AccountMovementKind.savingsContribution => kSuccessColor,
+      AccountMovementKind.savingsWithdrawal => kWarningColor,
+      AccountMovementKind.lending => isIncome ? kSuccessColor : kDangerColor,
+    };
+    final icon = switch (movement.kind) {
+      AccountMovementKind.loan => Icons.account_balance_outlined,
+      AccountMovementKind.loanPayment => Icons.payments_outlined,
+      AccountMovementKind.savingsContribution => Icons.savings_outlined,
+      AccountMovementKind.savingsWithdrawal => Icons.savings_outlined,
+      AccountMovementKind.lending => Icons.handshake_outlined,
+    };
+    final kindLabel = switch (movement.kind) {
+      AccountMovementKind.loan => 'Loan received',
+      AccountMovementKind.loanPayment => 'Loan payment',
+      AccountMovementKind.savingsContribution => 'Savings contribution',
+      AccountMovementKind.savingsWithdrawal => 'Savings withdrawal',
+      AccountMovementKind.lending => isIncome ? 'Borrowed' : 'Lent',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  movement.label.isEmpty ? kindLabel : movement.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 13.5, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '$kindLabel · ${DateFormat('d MMM yyyy').format(movement.date)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: cs.onSurface.withValues(alpha: 0.45),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            hideAmount
+                ? '• • •'
+                : '${isIncome ? '+' : '-'}'
+                    '${formatAmount(movement.absAmount, currency)}',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: isIncome ? kSuccessColor : kDangerColor,
+            ),
+          ),
+        ],
       ),
     );
   }
