@@ -16,7 +16,6 @@ import '../widgets/shared_widgets.dart';
 import 'package:flutter/foundation.dart';
 import '../providers/aggregations.dart';
 import '../services/exchange_rate_service.dart';
-import 'transactions_screen.dart';
 import '../utils/haptics.dart';
 
 // ── class InsightsPayload ──────────────────────────────────────────────────────────
@@ -320,7 +319,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
   List<AppCategory>? _lastCategories;
   int _lastLoadTime = 0;
   String? _lastPeriodKey;
-  final Set<String> _expandedTopCats = {};
 
   // Helper method `_loadData`: handles user action or computes derived UI state.
   Future<void> _loadData() async {
