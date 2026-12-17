@@ -1,5 +1,7 @@
 // note: "What's new" popup shown once after an update, and from Settings > About.
-// No network, no extra packages. Content is the list below.
+// It shows only the entry for the version the app is running; every past
+// version lives in Settings > Changelog (changelog_screen.dart). No network,
+// no extra packages. Content is the list below.
 import 'package:flutter/material.dart';
 import '../utils/app_version.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -26,6 +28,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.6', 'Changelog', Color(0xFF00897B), [
+    ChangeItem(Icons.auto_awesome_rounded, "What's new shows one version",
+        'This screen now opens on the version you are running and its changes, instead of paging through every past release.'),
+    ChangeItem(Icons.history_rounded, 'Every version in Settings',
+        'Settings > Changelog lists every release as a card, newest first, with all of its changes.'),
+  ]),
+  ReleaseNotes('1.10.5', 'Linked', Color(0xFF2E7D32), [
+    ChangeItem(Icons.account_balance_wallet_rounded, 'Accounts add up',
+        'An account can no longer show a balance with nothing recorded behind it: loans, savings goals and lending now count in its income, expense and transaction count, and each movement is listed in its history.'),
+    ChangeItem(Icons.receipt_long_rounded, 'Fees and splits on the row',
+        'A transfer fee is shown on the transfer itself instead of as its own transaction, and a payment split across two accounts names both accounts with the amount taken from each.'),
+    ChangeItem(Icons.handshake_rounded, 'Lent card opens',
+        'Tapping the active Lent card opens a sheet with what is paid, what is outstanding and every payment on it, instead of doing nothing.'),
+    ChangeItem(Icons.account_balance_rounded, 'Net worth counts what is due',
+        'Instalments still to be billed count as a liability, the hardcoded dollar figure is gone, and Snapshot History now says what it is for.'),
+    ChangeItem(Icons.credit_card_rounded, 'Cards show what they hold',
+        'The card deck no longer draws a second set of text under the front card, and a card with instalment plans no longer claims it has no activity.'),
+    ChangeItem(Icons.insights_rounded, 'Forecast states its dates',
+        'The spending forecast names the dates it projects over and can no longer print "0 days left", and the Wrapped banner names a month that has finished.'),
+  ]),
   ReleaseNotes('1.10.4', 'Deep Clean', Color(0xFF2E7D32), [
     ChangeItem(Icons.savings_rounded, 'Goals count in your money',
         'Savings goals now count in net worth and total assets, and moving money in or out converts at the live rate.'),
@@ -182,6 +204,16 @@ const List<ReleaseNotes> kReleaseNotes = [
   ]),
 ];
 
+
+/// The entry for the version the app is running. A build with no entry of its
+/// own falls back to the newest one.
+ReleaseNotes currentReleaseNotes() {
+  for (final notes in kReleaseNotes) {
+    if (notes.version == kAppVersion) return notes;
+  }
+  return kReleaseNotes.first;
+}
+
 const String kSignature = 'Built by Mohamed Ashraf';
 const String _prefKey = 'whats_new_seen_version';
 
@@ -217,30 +249,14 @@ Future<void> showWhatsNew(BuildContext context) {
   ));
 }
 
-class WhatsNewScreen extends StatefulWidget {
+class WhatsNewScreen extends StatelessWidget {
   const WhatsNewScreen({super.key});
-  @override
-  State<WhatsNewScreen> createState() => _WhatsNewScreenState();
-}
-
-class _WhatsNewScreenState extends State<WhatsNewScreen> {
-  final _pc = PageController(viewportFraction: 0.92);
-  int _page = 0;
-
-  int get _count => kReleaseNotes.length + 1; // + signature page
-
-  @override
-  void dispose() {
-    _pc.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final accent = _page < kReleaseNotes.length
-        ? kReleaseNotes[_page].color
-        : cs.primary;
+    final notes = currentReleaseNotes();
+    final accent = notes.color;
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -248,10 +264,10 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
             child: Row(children: [
-              Expanded(
+              const Expanded(
                 child: Text("What's new",
-                    style: const TextStyle(
-                        fontSize: 26, fontWeight: FontWeight.w800)),
+                    style:
+                        TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
               ),
               IconButton(
                 key: const Key('whatsNewClose'),
@@ -261,95 +277,75 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
             ]),
           ),
           Expanded(
-            child: PageView.builder(
-              controller: _pc,
-              itemCount: _count,
-              onPageChanged: (i) => setState(() => _page = i),
-              itemBuilder: (_, i) => AnimatedBuilder(
-                animation: _pc,
-                builder: (_, child) {
-                  var delta = 0.0;
-                  if (_pc.hasClients && _pc.position.haveDimensions) {
-                    delta = (_pc.page ?? _page.toDouble()) - i;
-                  } else {
-                    delta = (_page - i).toDouble();
-                  }
-                  final s = (1 - delta.abs() * 0.06).clamp(0.9, 1.0);
-                  return Transform.scale(scale: s, child: child);
-                },
-                child: i < kReleaseNotes.length
-                    ? _ReleaseCard(notes: kReleaseNotes[i], active: i == _page)
-                    : _SignatureCard(active: i == _page),
-              ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              child: ReleaseCard(notes: notes, active: true),
             ),
           ),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var i = 0; i < _count; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 12),
-                height: 7,
-                width: i == _page ? 22 : 7,
-                decoration: BoxDecoration(
-                  color: i == _page ? accent : Colors.white24,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-          ]),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(kSignature,
+                key: const Key('whatsNewSignature'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w800,
+                    color: cs.primary)),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Text('Based on Expensy by Mina Android, GPL-3.0',
+                style: TextStyle(fontSize: 11, color: Colors.white38)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
             child: SizedBox(
               width: double.infinity,
               child: FilledButton(
-                key: const Key('whatsNewNext'),
+                key: const Key('whatsNewDone'),
                 style: FilledButton.styleFrom(
                     backgroundColor: accent,
                     foregroundColor: Colors.black,
                     minimumSize: const Size.fromHeight(50),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16))),
-                onPressed: () {
-                  if (_page >= _count - 1) {
-                    Navigator.of(context).pop();
-                  } else {
-                    _pc.nextPage(
-                        duration: const Duration(milliseconds: 380),
-                        curve: Curves.easeOutCubic);
-                  }
-                },
-                child: Text(_page >= _count - 1 ? 'Done' : 'Next',
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Done',
+                    style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ),
           ),
-          if (_page >= _count - 1)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: TextButton.icon(
-                key: const Key('whatsNewTour'),
-                icon: const Icon(Icons.explore_rounded),
-                label: const Text('Take a quick tour (optional)'),
-                onPressed: () async {
-                  await Navigator.of(context)
-                      .push(MaterialPageRoute<void>(builder: (_) => const WhatsNewTour()));
-                },
-              ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: TextButton.icon(
+              key: const Key('whatsNewTour'),
+              icon: const Icon(Icons.explore_rounded),
+              label: const Text('Take a quick tour (optional)'),
+              onPressed: () async {
+                await Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const WhatsNewTour()));
+              },
             ),
+          ),
         ]),
       ),
     );
   }
 }
 
-class _ReleaseCard extends StatefulWidget {
+/// One release as a card: version chip, the release name, and one row per
+/// change that opens to its longer explanation. Shared by the What's new sheet
+/// and the Changelog screen so both read the same way.
+class ReleaseCard extends StatefulWidget {
   final ReleaseNotes notes;
   final bool active;
-  const _ReleaseCard({required this.notes, required this.active});
+  const ReleaseCard({super.key, required this.notes, required this.active});
   @override
-  State<_ReleaseCard> createState() => _ReleaseCardState();
+  State<ReleaseCard> createState() => _ReleaseCardState();
 }
 
-class _ReleaseCardState extends State<_ReleaseCard> {
+class _ReleaseCardState extends State<ReleaseCard> {
   int? _open;
 
   @override
@@ -380,135 +376,76 @@ class _ReleaseCardState extends State<_ReleaseCard> {
         Text(n.headline,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        Expanded(
-          child: ListView.builder(
-            itemCount: n.items.length,
-            itemBuilder: (_, i) {
-              final it = n.items[i];
-              final open = _open == i;
-              return TweenAnimationBuilder<double>(
-                key: ValueKey('${n.version}_$i${widget.active}'),
-                tween: Tween(begin: 0, end: widget.active ? 1 : 0),
-                duration: Duration(milliseconds: 350 + i * 120),
-                curve: Curves.easeOutCubic,
-                builder: (_, t, child) => Opacity(
-                  opacity: t,
-                  child: Transform.translate(
-                      offset: Offset(0, (1 - t) * 24), child: child),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Material(
-                    color: Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(18),
-                    child: InkWell(
-                      key: Key('change_${n.version}_$i'),
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () => setState(() => _open = open ? null : i),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(children: [
-                                Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                      color: n.color.withValues(alpha: 0.2),
-                                      shape: BoxShape.circle),
-                                  child: Icon(it.icon, size: 19, color: n.color),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(it.title,
-                                      style: const TextStyle(
-                                          fontSize: 14.5,
-                                          fontWeight: FontWeight.w700)),
-                                ),
-                                AnimatedRotation(
-                                  turns: open ? 0.5 : 0,
-                                  duration: const Duration(milliseconds: 200),
-                                  child: const Icon(Icons.expand_more_rounded,
-                                      color: Colors.white54),
-                                ),
-                              ]),
-                              AnimatedCrossFade(
-                                duration: const Duration(milliseconds: 220),
-                                crossFadeState: open
-                                    ? CrossFadeState.showSecond
-                                    : CrossFadeState.showFirst,
-                                firstChild: const SizedBox(width: double.infinity),
-                                secondChild: Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(48, 8, 4, 2),
-                                  child: Text(it.detail,
-                                      style: const TextStyle(
-                                          fontSize: 13,
-                                          height: 1.4,
-                                          color: Colors.white70)),
-                                ),
-                              ),
-                            ]),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
+        for (var i = 0; i < n.items.length; i++) _item(n, i),
       ]),
     );
   }
-}
 
-class _SignatureCard extends StatelessWidget {
-  final bool active;
-  const _SignatureCard({required this.active});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [cs.primary.withValues(alpha: 0.3), const Color(0xFF0B0B0B)],
-        ),
-        border: Border.all(color: cs.primary.withValues(alpha: 0.5)),
+  Widget _item(ReleaseNotes n, int i) {
+    final it = n.items[i];
+    final open = _open == i;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('${n.version}_$i${widget.active}'),
+      tween: Tween(begin: 0, end: widget.active ? 1 : 0),
+      duration: Duration(milliseconds: 350 + i * 120),
+      curve: Curves.easeOutCubic,
+      builder: (_, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+            offset: Offset(0, (1 - t) * 24), child: child),
       ),
-      child: Center(
-        child: TweenAnimationBuilder<double>(
-          key: ValueKey('sig$active'),
-          tween: Tween(begin: 0, end: active ? 1 : 0),
-          duration: const Duration(milliseconds: 900),
-          curve: Curves.easeOutBack,
-          builder: (_, t, __) => Opacity(
-            opacity: t.clamp(0.0, 1.0),
-            child: Transform.scale(
-              scale: 0.8 + 0.2 * t,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.auto_awesome_rounded, size: 46, color: cs.primary),
-                const SizedBox(height: 18),
-                const Text('Thank you for using the app',
-                    style: TextStyle(fontSize: 15, color: Colors.white70)),
-                const SizedBox(height: 14),
-                Text(kSignature,
-                    key: const Key('whatsNewSignature'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 26,
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w800,
-                        color: cs.primary)),
-                const SizedBox(height: 8),
-                const Text('Based on Expensy by Mina Android, GPL-3.0',
-                    style: TextStyle(fontSize: 11, color: Colors.white38)),
-              ]),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            key: Key('change_${n.version}_$i'),
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => setState(() => _open = open ? null : i),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                            color: n.color.withValues(alpha: 0.2),
+                            shape: BoxShape.circle),
+                        child: Icon(it.icon, size: 19, color: n.color),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(it.title,
+                            style: const TextStyle(
+                                fontSize: 14.5, fontWeight: FontWeight.w700)),
+                      ),
+                      AnimatedRotation(
+                        turns: open ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 200),
+                        child: const Icon(Icons.expand_more_rounded,
+                            color: Colors.white54),
+                      ),
+                    ]),
+                    AnimatedCrossFade(
+                      duration: const Duration(milliseconds: 220),
+                      crossFadeState: open
+                          ? CrossFadeState.showSecond
+                          : CrossFadeState.showFirst,
+                      firstChild: const SizedBox(width: double.infinity),
+                      secondChild: Padding(
+                        padding: const EdgeInsets.fromLTRB(48, 8, 4, 2),
+                        child: Text(it.detail,
+                            style: const TextStyle(
+                                fontSize: 13,
+                                height: 1.4,
+                                color: Colors.white70)),
+                      ),
+                    ),
+                  ]),
             ),
           ),
         ),
@@ -516,6 +453,7 @@ class _SignatureCard extends StatelessWidget {
     );
   }
 }
+
 
 class _TourStep {
   final IconData icon;
@@ -549,7 +487,7 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
         'On Transactions, the filter button has account and debt chips with colour dots, Min and Max EGP, and a separate Adjustments section.',
         'Open Transactions', () => const TransactionsScreen()),
     _TourStep(Icons.auto_awesome_rounded, 'Come back any time',
-        "Settings > About > What's new reopens this."),
+        "Settings > About > What's new reopens this one, and Settings > Changelog holds every past version."),
   ];
 
   @override

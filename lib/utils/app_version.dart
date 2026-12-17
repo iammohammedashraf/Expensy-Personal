@@ -1,5 +1,5 @@
 // note: Display version, scheme 1.A.B.C.D (pubspec only holds three parts, so
 // the full number lives here). A = new feature or finished round,
 // B = improvement to an existing feature, C = fix, D = tiny tweak.
-const String kAppVersion = '1.10.4';
-const String kAppVersionName = 'Deep Clean';
+const String kAppVersion = '1.10.6';
+const String kAppVersionName = 'Changelog';

@@ -21,6 +21,23 @@ jobs:
         with:
           ref: main
 
+      # The release name follows the version and the release title, so a publish
+      # never resets it to a fixed string. Version comes from pubspec.yaml
+      # (1.10.6+51 -> 1.10.6), the title from the heading in RELEASE_NOTES.md
+      # (## Expensy Personal 1.10.6 "Changelog" -> Changelog).
+      - name: Release name from version and notes
+        id: release
+        run: |
+          VERSION=$(sed -nE 's/^version:[[:space:]]*([0-9]+(\.[0-9]+)*).*/\1/p' pubspec.yaml | head -1)
+          TITLE=$(sed -nE 's/^##[[:space:]]+Expensy Personal [0-9]+(\.[0-9]+)*[[:space:]]+"([^"]+)".*/\2/p' RELEASE_NOTES.md | head -1)
+          if [ -z "$VERSION" ] || [ -z "$TITLE" ]; then
+            echo "ERROR: could not read the version from pubspec.yaml or the release title from RELEASE_NOTES.md."
+            exit 1
+          fi
+          NAME="Expensy Personal $VERSION - $TITLE"
+          echo "Release name: $NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -87,7 +104,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: personal-build
-          name: Expensy Personal build
+          name: ${{ steps.release.outputs.name }}
           body_path: RELEASE_NOTES.md
           files: build/app/outputs/flutter-apk/app-release.apk
           overwrite_files: true

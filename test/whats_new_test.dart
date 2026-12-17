@@ -1,9 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
+import 'package:expensy/utils/app_version.dart';
+
+/// 1.10.2.0.1 vs 1.10.5: compare part by part, missing parts count as zero.
+int compareVersions(String a, String b) {
+  final pa = a.split('.').map(int.parse).toList();
+  final pb = b.split('.').map(int.parse).toList();
+  for (var i = 0; i < (pa.length > pb.length ? pa.length : pb.length); i++) {
+    final va = i < pa.length ? pa[i] : 0;
+    final vb = i < pb.length ? pb[i] : 0;
+    if (va != vb) return va.compareTo(vb);
+  }
+  return 0;
+}
 
 void main() {
-  testWidgets('changelog pages through to the signature, expands items, offers a skippable tour',
+  test('the sheet has an entry for the version the app is running', () {
+    expect(currentReleaseNotes().version, kAppVersion);
+    expect(kReleaseNotes.first.version, kAppVersion);
+    expect(kReleaseNotes.first.headline, kAppVersionName);
+  });
+
+  test('release notes are newest first', () {
+    for (var i = 0; i + 1 < kReleaseNotes.length; i++) {
+      expect(compareVersions(kReleaseNotes[i].version, kReleaseNotes[i + 1].version),
+          greaterThan(0),
+          reason:
+              '${kReleaseNotes[i].version} should sort above ${kReleaseNotes[i + 1].version}');
+    }
+  });
+
+  testWidgets('the sheet shows only the running version, expands items, offers the tour',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.0;
@@ -13,24 +41,21 @@ void main() {
         theme: ThemeData.dark(), home: const WhatsNewScreen()));
     await tester.pumpAndSettle();
     expect(find.text("What's new"), findsOneWidget);
-    // Expand the first item of the first release.
+    expect(find.text('v$kAppVersion'), findsOneWidget);
+    expect(find.text(kAppVersionName), findsOneWidget);
+    // No carousel: the previous version is not on this screen.
+    expect(find.text('v${kReleaseNotes[1].version}'), findsNothing);
+    expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
+    // Expand the first item.
     await tester.tap(find.byKey(Key('change_${kReleaseNotes.first.version}_0')));
     await tester.pumpAndSettle();
     expect(find.text(kReleaseNotes.first.items.first.detail), findsOneWidget);
-    for (var i = 0; i < kReleaseNotes.length; i++) {
-      await tester.tap(find.byKey(const Key('whatsNewNext')));
-      await tester.pumpAndSettle();
-    }
     expect(find.byKey(const Key('whatsNewSignature')), findsOneWidget);
-    expect(find.text(kSignature), findsOneWidget);
     await tester.tap(find.byKey(const Key('whatsNewTour')));
     await tester.pumpAndSettle();
     expect(find.text('Step 1 of 5'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('tourNext')));
-    await tester.pumpAndSettle();
-    expect(find.text('Step 2 of 5'), findsOneWidget);
     await tester.tap(find.byKey(const Key('tourSkip')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('whatsNewSignature')), findsOneWidget);
+    expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
   });
 }

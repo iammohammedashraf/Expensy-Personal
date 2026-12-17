@@ -30,12 +30,17 @@ timeline
         1.10.1.0.1 Dip : press feedback
         1.10.2 Glide : transitions and list motion
         1.10.2.0.1 Settle : sheets, detail screens, empty states
+    section Fix rounds
+        1.10.5 Linked : account totals, transfer fees, Lent card, net worth, card deck, forecast
+        1.10.6 Changelog : one version on What's new, full history in Settings
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.6** | **Changelog** | +51 | What's new opens on the running version only, a new Settings > Changelog lists every version as cards, and the release name is built from the version and these notes |
+| **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
 | **1.10.4** | **Deep Clean** | +49 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
 | 1.10.3.1 | Tidy Rows | +48 | Debt and loan rows show "date · time" above the amount, the same place and format as other rows (the time had sat alone under the amount) |
 | 1.10.3 | Tidy Transfers | +47 | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips |
@@ -60,6 +65,31 @@ timeline
 | 1.0.1 | Groundwork | +30 | Data layer for splits, fees and periods |
 
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
+
+---
+
+## [1.10.6] Changelog
+
+The update screen shows one version now: the one you are running. Everything older moved to a new Settings entry, Changelog, which lists every release as a card, newest first, in the same visual language as the What's new sheet. Nothing about money, storage or totals changed.
+
+- **What's new shows the running version.** The sheet no longer pages through every past release; it opens on the version the app is running and the changes in it. A build with no entry of its own falls back to the newest entry.
+- **Settings > Changelog holds the history.** Every release as a card, newest first, with the same version chip, name and expandable rows as the sheet.
+- **Release name follows the version.** The build workflow used to hardcode "Expensy Personal build"; it now builds the name from the version in `pubspec.yaml` and the title in `RELEASE_NOTES.md`, so a publish cannot reset it.
+
+Tests: `test/whats_new_test.dart`, `test/changelog_test.dart`.
+
+---
+
+## [1.10.5] Linked
+
+Six screens that showed the wrong picture. Each was checked against the source first; the display and the totals now agree with what is stored.
+
+- **An account adds up.** An account could show a balance with nothing recorded behind it. Loans, savings-goal and lending movements now count in its income, expense and transaction count, and each movement is listed in the account's own history.
+- **Fees and splits on the row.** A transfer fee is shown on the transfer itself instead of as a separate transaction, and a payment split across two accounts names both accounts with the amount taken from each.
+- **The Lent card opens.** The active Lent card on a person's page opens a sheet with the amount, what is paid, what is outstanding and every payment on it, instead of doing nothing.
+- **Net worth counts what is still due.** Instalments still to be billed count as a liability, the hardcoded "$0.00" in an EGP app is gone, and a line under Snapshot History says what it is for.
+- **Cards show what they hold.** The card deck no longer draws a second set of text under the front card, and a card carrying instalment plans no longer claims it has no activity.
+- **The forecast states its dates.** The spending forecast names the dates it projects over and can no longer print "0 days left", and the Wrapped banner names a month that has finished.
 
 ---
 

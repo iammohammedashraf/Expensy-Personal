@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'whats_new_screen.dart';
+import 'changelog_screen.dart';
 import 'trash_screen.dart';
 
 // ── class SettingsScreen ──────────────────────────────────────────────────────────
@@ -598,9 +599,22 @@ class SettingsScreen extends StatelessWidget {
                       leading: Icon(Icons.auto_awesome_rounded, color: cs.primary),
                       title: const Text("What's new",
                           style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: const Text('Changes in recent updates'),
+                      subtitle: const Text('Changes in this version'),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => showWhatsNew(context),
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      key: const Key('openChangelog'),
+                      leading: Icon(Icons.history_rounded, color: cs.primary),
+                      title: const Text('Changelog',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(
+                          'Every version, newest first (${kReleaseNotes.length})'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const ChangelogScreen())),
                     ),
                     const Divider(height: 1, indent: 56),
                     ListTile(

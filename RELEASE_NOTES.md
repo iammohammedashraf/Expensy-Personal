@@ -1,8 +1,14 @@
-## Expensy Personal 1.10.5 "Linked"
+## Expensy Personal 1.10.6 "Changelog"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
-**What's in this build** (six screens that showed the wrong picture)
+**What's in this build** (one version on the update screen, the whole history in Settings)
+
+- The What's new sheet now opens on the version you are running and the changes in it, instead of paging through every past release.
+- A new Settings entry, Changelog, lists every version as a card, newest first, in the same visual language as the sheet.
+- The release name is built from the version in `pubspec.yaml` and the title in this file, so a publish no longer resets it to "Expensy Personal build".
+
+**Also in this build** (six screens that showed the wrong picture, shipped first in 1.10.5)
 
 - An account can no longer show a balance with nothing recorded behind it. Its income, expense and transaction count now include the loan, savings-goal and lending movements that changed that balance, and each one is listed in the account's own history.
 - A transfer fee is shown on the transfer itself instead of sitting in the list as a separate transaction, and a payment split across two accounts shows both accounts with the amount taken from each.
@@ -14,10 +20,10 @@ Personal Android build (arm64 release APK). Installs over the previous build and
 **Recent releases**
 | Version | Name | Highlights |
 |---|---|---|
+| 1.10.5 | Linked | Six screens that showed the wrong picture: account totals, transfer fees, the Lent card, net worth, the card deck, the forecast |
 | 1.10.4 | Deep Clean | 35 audit findings across the money rules and totals |
 | 1.10.3.1 | Tidy Rows | Debt rows show "date · time" above the amount like the rest |
 | 1.10.3 | Tidy Transfers | One row per transfer, calculator stays readable, coloured debt rows |
-| 1.10.2.1 | Ledger Check | Audit fixes: full partial backups, loan overpayment blocked, safer releases |
 
 Numbering is 1.A.B.C.D: A new feature or finished round, B improvement, C fix, D tiny tweak.
 Full history with diagrams: [CHANGELOG](https://github.com/iammohammedashraf/Expensy-Personal/blob/main/CHANGELOG.md).

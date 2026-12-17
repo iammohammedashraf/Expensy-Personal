@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:expensy/screens/changelog_screen.dart';
+import 'package:expensy/screens/whats_new_screen.dart';
+
+void main() {
+  testWidgets('the Changelog screen lists every version as cards, newest first',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+        theme: ThemeData.dark(), home: const ChangelogScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Changelog'), findsOneWidget);
+    // The newest release is the first card, with its version chip and name.
+    expect(find.text('v${kReleaseNotes.first.version}'), findsOneWidget);
+    expect(find.text(kReleaseNotes.first.headline), findsOneWidget);
+    // An older release is reachable further down the list.
+    final older = kReleaseNotes[2];
+    await tester.scrollUntilVisible(find.text('v${older.version}'), 400,
+        scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(find.text('v${older.version}'), findsOneWidget);
+    // Expanding a row still opens its explanation.
+    await tester.tap(find.byKey(Key('change_${older.version}_0')));
+    await tester.pumpAndSettle();
+    expect(find.text(older.items.first.detail), findsOneWidget);
+  });
+}
