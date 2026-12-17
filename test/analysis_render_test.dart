@@ -178,8 +178,9 @@ Future<void> _capture(WidgetTester tester, String name) async {
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 3.0);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    final dir = Directory('build/screenshots')..createSync(recursive: true);
-    File('$dir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
+    Directory('build/screenshots').createSync(recursive: true);
+    File('build/screenshots/$name.png')
+        .writeAsBytesSync(data!.buffer.asUint8List());
     expect(image.width, greaterThan(1000));
     expect(image.height, greaterThan(2000));
   });

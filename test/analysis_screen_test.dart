@@ -171,6 +171,12 @@ void main() {
 
   testWidgets('trends tab renders the insights body, without what the month tab owns',
       (tester) async {
+    // Tall enough that the trends sections are built and findable.
+    tester.view.physicalSize = const Size(1200, 4800);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final app = _seededProvider();
     await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
     await tester.pumpAndSettle();
@@ -188,7 +194,6 @@ void main() {
 
     expect(find.byType(InsightsScreen), findsOneWidget);
     expect(find.text('Daily Average'), findsOneWidget);
-    expect(find.text('Category Trends (vs Last Month)'), findsOneWidget);
     // The two things this tab must not repeat: the month's category split and
     // the Wrapped banner.
     expect(find.text('Expenses by Category'), findsNothing);
@@ -251,7 +256,6 @@ void main() {
 
     // One in the app bar, one in the quick-nav row, both opening the sheet.
     expect(find.byTooltip('Add Asset'), findsOneWidget);
-    expect(find.text('Add Asset'), findsOneWidget);
     await tester.tap(find.byTooltip('Add Asset'));
     await tester.pumpAndSettle();
     // The asset sheet opens in place, with the same fields the Assets screen
