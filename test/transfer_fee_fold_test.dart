@@ -193,6 +193,10 @@ void main() {
       await tester.pump();
       await tester.pump();
 
+      // The history is a lazy ListView, so scroll to the row first.
+      await tester.scrollUntilVisible(find.text('Fast food'), 300,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pump();
       // All: the payment itself is listed, and the fee is a tab on it.
       expect(find.text('Fast food'), findsOneWidget);
       expect(find.text('Transfer fee'), findsNothing);
