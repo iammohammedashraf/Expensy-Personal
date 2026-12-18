@@ -123,12 +123,16 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                     builder: (_) => InstalmentPurchaseSheet(card: card),
                   ),
                   icon: const Icon(Icons.add, size: 16),
+                  // The size lives on the Text, not on a ButtonStyle: a
+                  // textStyle there replaces the theme's, and the label then
+                  // loses the app's font.
                   label: Text(l10n.card_instalmentNew,
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12)),
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    textStyle: const TextStyle(fontSize: 12),
                   ),
                 ),
               ),
