@@ -154,8 +154,11 @@ class _DataTile extends StatelessWidget {
               children: [
                 titleRow,
                 const SizedBox(height: 6),
+                // Two facts share this line ("owed to you · you owe"), so it
+                // wraps to a second line rather than cutting the second one
+                // off on a 360pt screen.
                 Text(data.subtitle,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontSize: 10.5,
@@ -367,7 +370,7 @@ List<_Spec> _buildSpecs() {
         String vs;
         Color? color;
         if (lastSame <= 0) {
-          vs = 'No spending last month yet';
+          vs = 'No spending yet this month';
         } else {
           final pct = ((thisM - lastSame) / lastSame * 100).round();
           vs = '${pct >= 0 ? '+' : ''}$pct% vs same days last month';
