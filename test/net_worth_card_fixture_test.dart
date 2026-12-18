@@ -110,7 +110,11 @@ void main() {
 
   Future<void> report(WidgetTester tester, String name, AppProvider app) async {
     await tester.pumpWidget(_app(app, const NetWorthCard()));
+    // The card counts up from zero over 600ms on every mount, so read it
+    // twice: once mid-animation, once settled.
     await tester.pump(const Duration(milliseconds: 300));
+    final mid = _cardLines(tester);
+    await tester.pump(const Duration(milliseconds: 900));
     final lines = _cardLines(tester);
     // ignore: avoid_print
     print('FIXTURE [$name] period=${app.settings.periodType} '
@@ -119,7 +123,8 @@ void main() {
         'liveNetWorth=${app.liveNetWorth.toStringAsFixed(2)} '
         'range=${app.periodRange.from}..${app.periodRange.to}');
     // ignore: avoid_print
-    print('FIXTURE [$name] card prints: ${lines.join(' | ')}');
+    print('FIXTURE [$name] mid-animation: ${mid.join(' | ')}');
+    print('FIXTURE [$name] settled: ${lines.join(' | ')}');
     expect(lines, isNotEmpty);
   }
 
