@@ -192,7 +192,9 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _SummaryPill(
-                    label: l10n.calendar_zeroSpendDays(zeroSpendDays.toString()),
+                    // The pill's own value is the count, so the label carries
+                    // only the name; the day count is not printed twice.
+                    label: l10n.calendar_zeroSpendDays('').trim(),
                     amount: l10n.common_daysShort(zeroSpendDays),
                     color: kCertificateColor,
                     icon: Icons.star_rounded,
@@ -316,7 +318,9 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                                   const Icon(Icons.star_rounded, size: 9, color: kSuccessColor),
                                 ] else if (isPastOrToday && expense > 0) ...[
                                   Text(
-                                    formatAmount(expense, cur),
+                                    // A day cell has room for the number, not
+                                    // the currency code as well.
+                                    formatAmount(expense, '').trim(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
