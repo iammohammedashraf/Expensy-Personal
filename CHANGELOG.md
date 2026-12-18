@@ -44,12 +44,14 @@ timeline
         1.10.16 Recurring : a year instead of an estimated week
         1.10.17 Budgets : the rollover strip stops cutting off, the pacing sentence wraps
         1.10.18 Recurring actions : pause and resume, move the next date, bulk pay and skip
+        1.10.19 Goals : goals get their own screen, both listed in More
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.19** | **Goals** | +64 | Goals move to their own screen with their own total, and Budgets owns spending limits only; both are listed in More under Financial tools |
 | **1.10.18** | **Recurring actions** | +63 | Pause and resume a series, move its next date from the due chip, and pay or skip several at once |
 | **1.10.17** | **Budgets** | +62 | The rollover strip shows the rollover and the total on two lines instead of one truncated sentence, and the pacing line wraps |
 | **1.10.16** | **Recurring** | +61 | The Recurring total shows the year instead of a per-week figure divided by 4.33 |
@@ -89,6 +91,18 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.19] Goals
+
+Budgets and goals were one screen with a tab between them, which made the title a promise the screen could not keep: two questions, one page.
+
+- **Goals have their own screen.** `GoalsScreen` owns the saved-against-target total, the progress bar, the goal cards and the add action. `GoalCard` moved out of the budgets screen to live there.
+- **Budgets owns spending limits.** The segmented control, the goals branch of the hero, the goals list and the add-goal action are gone from `BudgetScreen`, and its title reads "Budgets".
+- **Both reachable from More.** Two entries under Financial tools, with `more_budgetsSub` and `more_goalsSub` counts, so the hub reaches every function.
+- **Screenshots:** `test/goals_render_test.dart` draws the new screen at phone size.
+
+---
+
 
 ## [1.10.18] Recurring actions
 

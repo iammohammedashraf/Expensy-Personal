@@ -4,7 +4,6 @@
 // lib/screens/budget_screen.dart
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
-import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
@@ -12,9 +11,7 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
-import '../widgets/savings_goal_sheet.dart';
 import '../widgets/app_numeric_keypad.dart';
-import 'savings_goal_detail_screen.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../utils/nav_metrics.dart';
@@ -41,7 +38,6 @@ class BudgetScreen extends StatefulWidget {
 // ── class _BudgetScreenState ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for _BudgetScreenState.
 class _BudgetScreenState extends State<BudgetScreen> {
-  int _tabIndex = 0; // 0 = Budgets, 1 = Goals
 
   @override
   // Builds the widget subtree using theme-adaptive colors and localization.
@@ -111,10 +107,6 @@ class _BudgetScreenState extends State<BudgetScreen> {
 
     final leftToSpend = totalMonthlyIncome - totalMonthlyBudgets;
 
-    final goals = app.savingsGoals;
-    final totalSaved = app.totalSaved;
-    final totalTarget = goals.fold(0.0, (s, g) => s + app.convertToMain(g.targetAmount, g.currency));
-    final goalsProgress = totalTarget > 0 ? (totalSaved / totalTarget).clamp(0.0, 1.0) : 0.0;
     final budgetProgress = totalBudgeted > 0 ? (totalSpent / totalBudgeted).clamp(0.0, 1.0) : 0.0;
 
     // Render Scaffold layout container.
@@ -123,11 +115,8 @@ class _BudgetScreenState extends State<BudgetScreen> {
         children: [
           // ── Transparent Edge-to-Edge Header ────────────────────────
           FintechHeader(
-            title: l10n.budget_budgetsAndGoals,
-            subtitle: l10n.budget_goalsCountSubtitle(
-              app.budgets.length,
-              goals.length,
-            ),
+            title: l10n.budget_budgets,
+            subtitle: l10n.more_budgetsSub(app.budgets.length),
           ),
 
           // ── Elevated Budget & Pacing Hero Card ──────────────────────
@@ -135,8 +124,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
             accentColor: tabRose,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-            child: _tabIndex == 0
-                ? Column(
+            child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -267,137 +255,25 @@ class _BudgetScreenState extends State<BudgetScreen> {
                       ),
                     ],
                   )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: tabRose.withValues(alpha: isDark ? 0.25 : 0.12),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: tabRose.withValues(alpha: isDark ? 0.4 : 0.25),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.savings_outlined, size: 12, color: tabRose),
-                                const SizedBox(width: 5),
-                                Text(
-                                  l10n.budget_savingsGoalsCaps,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.5,
-                                    color: tabRose,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Text(
-                            l10n.budget_percentSaved(
-                              (goalsProgress * 100).toStringAsFixed(0),
-                            ),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: tabRose,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        formatAmount(totalSaved, cur),
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.5,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        l10n.budget_ofTarget(formatAmount(totalTarget, cur)),
-                        style: TextStyle(fontSize: 12, color: cs.onSurface.withValues(alpha: 0.55)),
-                      ),
-                      const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: goalsProgress,
-                          minHeight: 6,
-                          backgroundColor: cs.surfaceContainerHighest,
-                          valueColor: const AlwaysStoppedAnimation<Color>(kSuccessColor),
-                        ),
-                      ),
-                    ],
-                  ),
           ),
 
-          // ── Pill Segmented Control (Budgets / Goals) ────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-            child: FintechSegmentedControl<int>(
-              activeColor: tabRose,
-              selectedValue: _tabIndex,
-              onValueChanged: (val) => setState(() => _tabIndex = val),
-              items: [
-                FintechSegmentItem<int>(
-                  value: 0,
-                  label: l10n.budget_budgets,
-                  icon: Icons.pie_chart_outline_rounded,
-                  badge: '${app.budgets.length}',
-                ),
-                FintechSegmentItem<int>(
-                  value: 1,
-                  label: l10n.budget_goalsTab,
-                  icon: Icons.savings_outlined,
-                  badge: '${goals.length}',
-                ),
-              ],
-            ),
-          ),
-
-          // ── Tab Content ─────────────────────────────────────────────
+          // ── Content ──────────────────────────────────────────────────
           Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: _tabIndex == 0
-                  ? (app.budgets.isEmpty
-                      ? EmptyState(
-                          icon: Icons.account_balance_wallet_outlined,
-                          message: l10n.budget_noBudgetsYet,
-                          subMessage: l10n.budget_tapToAddBudget,
-                        )
-                      : ListView.builder(
-                          key: const ValueKey('budgets_list'),
-                          padding: EdgeInsets.fromLTRB(14, 4, 14, NavMetrics.scrollBottomPadding(context)),
-                          itemCount: app.budgets.length,
-                          itemBuilder: (_, i) => FadeSlideIn(index: i, child: _BudgetCard(
-                            budget: app.budgets[i],
-                            app: app,
-                          )),
-                        ))
-                  : (goals.isEmpty
-                      ? EmptyState(
-                          icon: Icons.savings_outlined,
-                          message: l10n.savings_noGoalsYet,
-                          subMessage: l10n.savings_tapToAddGoal,
-                        )
-                      : ListView.builder(
-                          key: const ValueKey('goals_list'),
-                          padding: EdgeInsets.fromLTRB(14, 4, 14, NavMetrics.scrollBottomPadding(context)),
-                          itemCount: goals.length,
-                          itemBuilder: (_, i) => FadeSlideIn(index: i, child: _GoalCard(
-                            goal: goals[i],
-                            app: app,
-                          )),
-                        )),
-            ),
+            child: app.budgets.isEmpty
+                ? EmptyState(
+                    icon: Icons.account_balance_wallet_outlined,
+                    message: l10n.budget_noBudgetsYet,
+                    subMessage: l10n.budget_tapToAddBudget,
+                  )
+                : ListView.builder(
+                    key: const ValueKey('budgets_list'),
+                    padding: EdgeInsets.fromLTRB(
+                        14, 4, 14, NavMetrics.scrollBottomPadding(context)),
+                    itemCount: app.budgets.length,
+                    itemBuilder: (_, i) => FadeSlideIn(
+                        index: i,
+                        child: _BudgetCard(budget: app.budgets[i], app: app)),
+                  ),
           ),
         ],
       ),
@@ -413,17 +289,6 @@ class _BudgetScreenState extends State<BudgetScreen> {
             icon: Icons.pie_chart_rounded,
             color: tabRose,
             onTap: () => BudgetScreen._openSheet(context),
-          ),
-          ExpandableFabItem(
-            label: l10n.budget_addGoal,
-            icon: Icons.savings_rounded,
-            color: tabRose,
-            onTap: () => showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => const SavingsGoalSheet(),
-            ),
           ),
         ],
       ),
@@ -756,124 +621,6 @@ class _BudgetPacingRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ── Goal card ───────────────────────────────────────────────────────────────
-class _GoalCard extends StatelessWidget {
-  final SavingsGoal goal;
-  final AppProvider app;
-  const _GoalCard({required this.goal, required this.app});
-
-  @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final progress = app.goalProgress(goal);
-    final isCompleted = goal.isCompleted;
-    final barColor = isCompleted ? kSuccessColor : cs.primary;
-    final color = Color(goal.colorValue);
-
-    // Render Container layout container.
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              ExpensyRoute(builder: (_) => SavingsGoalDetailScreen(goal: goal)),
-            );
-          },
-          onLongPress: () async {
-            if (await showDeleteConfirm(context, goal.name) && context.mounted) {
-              final undo = await context.read<AppProvider>().deleteSavingsGoalWithUndo(goal.id);
-              if (context.mounted) {
-                showAppSnackbar(
-                  context,
-                  l10n.common_itemDeleted(goal.name),
-                  onUndo: undo,
-                );
-              }
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Container(
-                  width: 40, height: 40,
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(Icons.savings_outlined, color: color, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(goal.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15)),
-                    if (goal.targetDate != null)
-                      Text(
-                        l10n.savings_targetDate(
-                          DateFormat('d MMM yyyy').format(goal.targetDate!),
-                        ),
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: cs.onSurface.withValues(alpha: 0.5)),
-                      ),
-                  ]),
-                ),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(
-                    formatAmount(goal.currentAmount, goal.currency),
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: barColor),
-                  ),
-                  Text(
-                    isCompleted
-                        ? l10n.budget_completed
-                        : l10n.budget_ofTarget(
-                            formatAmount(goal.targetAmount, goal.currency),
-                          ),
-                    style: TextStyle(
-                        fontSize: 10,
-                        color: isCompleted ? kSuccessColor : cs.onSurface.withValues(alpha: 0.5)),
-                  ),
-                ]),
-              ]),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 6,
-                  color: barColor,
-                  backgroundColor: barColor.withValues(alpha: 0.15),
-                ),
-              ),
-            ]),
-          ),
-        ),
       ),
     );
   }

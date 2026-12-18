@@ -1183,6 +1183,26 @@ class AppLocalizationsAr extends AppLocalizations {
     return '$_temp0';
   }
 
+  String more_budgetsSub(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ميزانيات',
+      one: 'ميزانية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  String more_goalsSub(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أهداف',
+      one: 'هدف واحد',
+    );
+    return '$_temp0';
+  }
+
   @override
   String get more_categories => 'الفئات';
 

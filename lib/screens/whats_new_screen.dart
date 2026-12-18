@@ -28,6 +28,12 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.19', 'Goals', Color(0xFFF57C00), [
+    ChangeItem(Icons.call_split_rounded, 'Budgets and goals, apart',
+        'Budgets asked two questions on one screen. Goals have their own screen now, and Budgets owns limits on spending only.'),
+    ChangeItem(Icons.apps_rounded, 'Both reachable from More',
+        'Budgets and Goals both sit in More under Financial tools, with the count of each, so neither is only reachable from Home.'),
+  ]),
   ReleaseNotes('1.10.18', 'Recurring actions', Color(0xFFF57C00), [
     ChangeItem(Icons.pause_circle_outline_rounded, 'Pause a series, resume it later',
         'A subscription you stopped for now can be paused. It keeps its next date, leaves what is due and leaves the monthly figure, and one tap brings it back.'),

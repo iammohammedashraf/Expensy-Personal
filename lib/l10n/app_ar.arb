@@ -1699,5 +1699,7 @@
   "recurring_selectBtn": "تحديد",
   "recurring_paySelected": "دفع {count}",
   "recurring_skipSelected": "تخطي {count}",
-  "recurring_pausedNotice": "السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها"
+  "recurring_pausedNotice": "السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها",
+  "more_budgetsSub": "{count, plural, =1{ميزانية واحدة} other{{count} ميزانيات}}",
+  "more_goalsSub": "{count, plural, =1{هدف واحد} other{{count} أهداف}}"
 }

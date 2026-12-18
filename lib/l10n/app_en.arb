@@ -2873,5 +2873,21 @@
   "recurring_pausedNotice": "A paused series stays out of what is due until you resume it",
   "@recurring_pausedNotice": {
     "description": "Recurring action"
+  },
+  "more_budgetsSub": "{count, plural, =1{1 budget} other{{count} budgets}}",
+  "@more_budgetsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "more_goalsSub": "{count, plural, =1{1 goal} other{{count} goals}}",
+  "@more_goalsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

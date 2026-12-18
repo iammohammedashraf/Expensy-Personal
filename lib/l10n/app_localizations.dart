@@ -2100,6 +2100,10 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Categories'**
+  String more_budgetsSub(num count);
+
+  String more_goalsSub(num count);
+
   String get more_categories;
 
   /// No description provided for @more_categoriesSub.

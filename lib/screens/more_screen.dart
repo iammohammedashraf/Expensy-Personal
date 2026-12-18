@@ -17,6 +17,8 @@ import 'gam3ya_screen.dart';
 import 'outlook_screen.dart';
 import 'analysis_screen.dart';
 import 'financial_calendar_screen.dart';
+import 'budget_screen.dart';
+import 'goals_screen.dart';
 
 import 'debts_loans_screen.dart';
 import 'categories_screen.dart';
@@ -39,6 +41,8 @@ class MoreScreen extends StatelessWidget {
     final tabTeal = isDark ? const Color(0xFF4DB6AC) : kCertificateColor;
 
     final lendedLen = app.lended.where((l) => !l.isSettled).length;
+    final budgetsLen = app.budgets.length;
+    final goalsLen = app.savingsGoals.length;
     final categoriesLen = app.userCategories.length;
     final loansLen = app.loans.where((l) => !l.isSettled).length;
 
@@ -113,6 +117,22 @@ class MoreScreen extends StatelessWidget {
             sub: l10n.card_instalmentNew,
             color: const Color(0xFF7D5260),
             screen: const CardInstalmentsScreen(),
+          ),
+          // Budgets and goals answer different questions, so the hub lists
+          // each one where it is: a limit on spending, and money put aside.
+          _Item(
+            icon: Icons.pie_chart_outline_rounded,
+            label: l10n.budget_budgets,
+            sub: l10n.more_budgetsSub(budgetsLen),
+            color: const Color(0xFFC2185B),
+            screen: const BudgetScreen(),
+          ),
+          _Item(
+            icon: Icons.savings_outlined,
+            label: l10n.budget_goalsTab,
+            sub: l10n.more_goalsSub(goalsLen),
+            color: const Color(0xFF2E7D32),
+            screen: const GoalsScreen(),
           ),
         ],
       ),
