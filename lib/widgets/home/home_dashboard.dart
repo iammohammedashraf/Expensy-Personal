@@ -418,7 +418,15 @@ List<_Spec> _buildSpecs() {
         for (final b in app.nonOverlappingBudgets) {
           if (b.amount <= 0) continue;
           final name = app.categoryById(b.categoryId)?.name ?? 'Budget';
-          rows.add(MapEntry(name, app.budgetSpent(b) / b.amount));
+          // The same allowance the Budgets screen divides by, rollover
+          // included, so one budget cannot read two percentages.
+          final allowance = app.budgetEffectiveAllowance(b);
+          final spent = app.budgetSpent(b);
+          rows.add(MapEntry(
+              name,
+              allowance <= 0
+                  ? (spent > 0 ? 1.0 : 0.0)
+                  : spent / allowance));
         }
         rows.sort((a, b) => b.value.compareTo(a.value));
         if (rows.isEmpty) {

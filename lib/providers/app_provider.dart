@@ -954,7 +954,8 @@ class AppProvider extends ChangeNotifier {
 
   /// Credit card debt and overdraft accounts (accounts with negative balances) converted to main currency.
   double get totalDebtAccounts => accounts
-      .where((a) => a.balance < 0)
+      .where((a) =>
+          a.balance < 0 && !a.excludeFromTotal && !a.excludeFromBankTotal)
       .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
 
   /// Unsettled money borrowed from others (payables) converted to main currency.

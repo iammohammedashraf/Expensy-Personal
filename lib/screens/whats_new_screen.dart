@@ -33,6 +33,8 @@ const List<ReleaseNotes> kReleaseNotes = [
         'Choosing an account row in Split across accounts brings the number pad back, so a split can be typed; the copy/share popup no longer lands on the row.'),
     ChangeItem(Icons.sticky_note_2_outlined, 'A note can be more than a line',
         'Enter makes a new line in a transaction note instead of saving the transaction, and the field grows to six lines.'),
+    ChangeItem(Icons.tune_rounded, 'Totals obey the accounts you left out',
+        'A card or account excluded from totals no longer counts as debt in net worth, and the Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.'),
     ChangeItem(Icons.trending_up_rounded, 'A figure arrives at its value',
         'Net worth prints the real number the moment the card appears, then counts from the value it had when that value changes, instead of counting up from zero.'),
     ChangeItem(Icons.info_outline_rounded, 'A quiet period says what it means',
