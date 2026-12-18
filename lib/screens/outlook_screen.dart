@@ -145,19 +145,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            plan.nextPayday == null
-                ? l10n.outlook_untilMonthEnd
-                : l10n.outlook_untilPayday(
-                    DateFormat('d MMM').format(plan.horizonEnd),
-                    plan.daysLeft,
-                  ),
-            style: TextStyle(
-              fontSize: 12.5,
-              color: cs.onSurface.withValues(alpha: 0.65),
-            ),
-          ),
+          // The horizon is in the header now; the card does not repeat it.
           const SizedBox(height: 16),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
