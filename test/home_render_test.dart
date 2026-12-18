@@ -144,14 +144,14 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget child) =>
+Widget _app(AppProvider app, Widget child, {String locale = 'en'}) =>
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
+        locale: Locale(locale),
         theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
@@ -209,5 +209,11 @@ void main() {
       await _settle(tester);
       await _capture(tester, entry[2] as String);
     }
+
+    // The Arabic home from the same seed, so the two differ only in language.
+    tester.view.physicalSize = const Size(1170, 2532);
+    await tester.pumpWidget(_app(app, const HomeScreen(), locale: 'ar'));
+    await _settle(tester);
+    await _capture(tester, 'repo-home-ar');
   });
 }

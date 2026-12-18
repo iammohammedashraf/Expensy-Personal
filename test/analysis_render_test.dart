@@ -169,13 +169,13 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget child) => ChangeNotifierProvider<AppProvider>.value(
+Widget _app(AppProvider app, Widget child, {String locale = 'en'}) => ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
+        locale: Locale(locale),
         theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
@@ -259,6 +259,12 @@ void main() {
     await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -640));
     await _settle(tester);
     await _capture(tester, 'more-hub-analytics');
+
+    // The same Analysis screen in Arabic, from the same seed, so the pair
+    // differs only in language.
+    await tester.pumpWidget(_app(app, const AnalysisScreen(), locale: 'ar'));
+    await _settle(tester);
+    await _capture(tester, 'repo-analysis-ar');
 
     // Net Worth, with the add-asset entry: the app bar action at the top, then
     // the labelled button in the quick-nav row.
