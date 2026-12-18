@@ -33,40 +33,14 @@ timeline
     section Fix rounds
         1.10.5 Linked : account totals, transfer fees, Lent card, net worth, card deck, forecast
         1.10.7 Tajawal : Arabic typeface everywhere, two debt payment paths, one version on What's new
-        1.10.8 Analysis : one Analysis screen with four tabs, add-asset in Net Worth, rows that fit a phone
-        1.10.9 Circles : Gam3ya header, due filter, pay from the card
-        1.10.10 Plans : instalment header with the month's total, empty state with its action, plainer circle wording
-        1.10.11 Outlook : the horizon in the header, upcoming opens its commitments
-        1.10.12 Balances : the Accounts total respects your exclusions, accounts and cards counted apart
-        1.10.13 Cards : the Cards tab reports what you owe, zero amounts lose their sign
-        1.10.14 Calendar : every row due on a day opens the thing itself
-        1.10.15 Settings : the About rows follow the app language
-        1.10.16 Recurring : a year instead of an estimated week
-        1.10.17 Budgets : the rollover strip stops cutting off, the pacing sentence wraps
-        1.10.18 Recurring actions : pause and resume, move the next date, bulk pay and skip
-        1.10.19 Goals : goals get their own screen, both listed in More
-        1.10.20 Home : the two-fact tile line wraps at 360, the month tile names its month
-        1.10.21 Net worth : the Home card states the change, not three figures
+        1.10.22 One day : analysis, accounts, cards, calendar, settings, recurring, budgets, goals, home, and the four fixes from 20:14
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
-| **1.10.21** | **Net worth** | +66 | The Home card states net worth and what moved it in the period, one line, and leaves income, expenses and the count to Analysis |
-| **1.10.20** | **Home** | +65 | Home is checked at 360, 390 and 400: the Debts and Loans line wraps instead of truncating, and the month tile names the month it means |
-| **1.10.19** | **Goals** | +64 | Goals move to their own screen with their own total, and Budgets owns spending limits only; both are listed in More under Financial tools |
-| **1.10.18** | **Recurring actions** | +63 | Pause and resume a series, move its next date from the due chip, and pay or skip several at once |
-| **1.10.17** | **Budgets** | +62 | The rollover strip shows the rollover and the total on two lines instead of one truncated sentence, and the pacing line wraps |
-| **1.10.16** | **Recurring** | +61 | The Recurring total shows the year instead of a per-week figure divided by 4.33 |
-| **1.10.15** | **Settings** | +60 | Trash, What's new and Changelog follow the app language, with a proper plural for the trash count |
-| **1.10.14** | **Calendar** | +59 | Bills, instalments and repayments due on a day open the payment, the loan or the person, so the day is a place to act rather than a list to read |
-| **1.10.13** | **Cards** | +58 | The Cards tab hero reports what the cards owe across the cards you count, with a line saying so; zero amounts print without a sign everywhere |
-| **1.10.12** | **Balances** | +57 | The Accounts total respects accounts excluded from totals and counts card balances against the net, with a line saying what it includes; the header counts accounts and cards apart; the total opens Net Worth |
-| **1.10.11** | **Outlook** | +56 | Outlook opens with the horizon it plans for, the upcoming list opens the recurring payments behind it, and the arithmetic and the estimate note are unchanged |
-| **1.10.10** | **Plans** | +55 | Instalment plans open with the count and this month's total, the shared empty state carries the add-card action, Gam3ya says "10 months left" / "Fully paid" and keeps a period amount on one line |
-| **1.10.9** | **Circles** | +54 | Gam3ya gets a header that counts circles and how many are due this month, three filters (all, due, paid up), a pay action on the card with its next due date, and the shared empty state; the neutral money rules are unchanged |
-| **1.10.8** | **Analysis** | +53 | Statistics, Insights, Yearly Analysis and Wrapped become four tabs of one Analysis screen (this month, trends, year by year, Wrapped), each figure opens its transactions, Net Worth gains the add-asset entry point, the More hub lists one Analysis card with a computed counter, and the rows that overflowed a phone's width now fit |
+| **1.10.22** | **One day** | +67 | Every fix from 18 December in one build: split amounts can be typed, notes take several lines, the net worth card explains its number, and one changelog entry replaces the fourteen interim ones |
 | **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
 | **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
 | **1.10.4** | **Deep Clean** | +49 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
@@ -96,172 +70,27 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
-## [1.10.21] Net worth
-
-The first card on Home answered three questions at once: the net worth, how many transactions there were, and income against expenses. Two zeros under a six-figure total read as if the total were wrong.
-
-- **It states the change.** `totals.net` for the shared period, printed with its direction and colour, through `home_netChanged`. When nothing moved it prints `home_netUnchanged` in one line instead of three figures.
-- **The rest moved out.** The transaction count and the income/expense chips are gone from the card; the Analysis month tab already owns those figures, and the card still opens Insights.
-- **Checked:** the width audit (`test/width_audit_test.dart`) draws it at 360 and 400.
-
----
-
-
-## [1.10.20] Home
-
-Home is the screen opened every day, so it is now drawn at three widths in CI (`test/home_render_test.dart`, 360 / 390 / 400) and the pass fixed what that showed.
-
-- **The two-fact line wraps.** The Debts and Loans tile prints "Owed to you X · You owe Y" under its title; at 360pt the second figure was truncated. It allows two lines now.
-- **The month tile names its month.** The Spent this month tile's empty text said "No spending last month yet"; it says "No spending yet this month", in both languages.
-- **Checked and left alone:** the Net Worth card's count excludes transfers, which is why it can read 0 while an account circle counts the transfer that moved money between your own accounts. The tiles that read 0.00 are each a way into their own screen.
-
----
-
-
-## [1.10.19] Goals
-
-Budgets and goals were one screen with a tab between them, which made the title a promise the screen could not keep: two questions, one page.
-
-- **Goals have their own screen.** `GoalsScreen` owns the saved-against-target total, the progress bar, the goal cards and the add action. `GoalCard` moved out of the budgets screen to live there.
-- **Budgets owns spending limits.** The segmented control, the goals branch of the hero, the goals list and the add-goal action are gone from `BudgetScreen`, and its title reads "Budgets".
-- **Both reachable from More.** Two entries under Financial tools, with `more_budgetsSub` and `more_goalsSub` counts, so the hub reaches every function.
-- **Screenshots:** `test/goals_render_test.dart` draws the new screen at phone size.
-
----
-
-
-## [1.10.18] Recurring actions
-
-Three things the screen could not do.
-
-- **Pause and resume.** `AppProvider.setRecurringPaused` keeps the paused ids in the preferences (`paused_recurring_ids`), and `recurringDueOnDay` skips them, so a paused series stops being due without losing its next date. The screen's monthly figure excludes paused series too. No schema change was made: pausing is a state of the user's plan, not a column of the payment.
-- **Move the next date.** The due chip on each card opens `showDatePicker` and writes the picked date through `updateRecurring`.
-- **Bulk pay and skip.** The header checklist turns the cards into selectable rows, and `_BulkBar` pays (`markRecurringPaid`) or skips (`skipNextRecurring`) every selected payment, reporting how many went through.
-- **Screenshots:** `test/recurring_render_test.dart` seeds one paused series so the paused card is drawn.
-
----
-
-
-## [1.10.17] Budgets
-
-The rollover strip on a budget card was a single 10.5pt sentence of three figures separated by dots, truncated with an ellipsis, and it repeated the base amount already printed beside the period.
-
-- **Two figures, two lines.** The strip now prints the rollover from the previous period and the total available, each on its own line with room to be read.
-- **The pacing line wraps.** `_BudgetPacingRow` allows two lines, so the amount and the number of days both survive.
-- **Screenshots:** `test/budgets_render_test.dart` draws a monthly rollover budget and a weekly one at phone size.
-
----
-
-
-## [1.10.16] Recurring
-
-The hero printed a per-week figure derived from the month by dividing by 4.33. A month is not four and a third weeks, so the number was an estimate presented as fact.
-
-- **The year replaces it.** `recurring_perYear(fmt(_m * 12))` states the same commitment twelve times, which is arithmetic rather than an assumption.
-- **Screenshots:** `test/recurring_render_test.dart` draws the list at phone size with a payment due today and two later.
-
----
-
-
-## [1.10.15] Settings
-
-The About section was the last place with English baked into the widget.
-
-- **The rows follow the app language.** `settings_trash`, `settings_trashEmptySub`, `settings_whatsNew`, `settings_whatsNewSub`, `settings_changelog` and `settings_changelogSub` replace the hard-coded strings, in every locale file.
-- **The trash count is a plural.** `settings_trashCount` reads "1 item" or "12 items" instead of "12 item(s)".
-- **Screenshots:** `test/settings_render_test.dart` draws the screen at phone size.
-
----
-
-
-## [1.10.14] Calendar
-
-The day panel in the Financial Calendar listed what was due and stopped there: a figure with no way to act on it.
-
-- **Bills due open the payment.** Each recurring row pushes `RecurringDetailScreen`, where it is paid or skipped.
-- **Loans due open the loan.** Each loan row pushes `LoanDetailScreen`.
-- **Repayments due open the person.** Each repayment row pushes `LendedPersonScreen`, and stays inert when the person is missing rather than opening a blank screen.
-- **The rows say so.** A chevron on the trailing edge marks the rows that lead somewhere.
-- **Screenshots:** `test/calendar_render_test.dart` draws the month at phone size with a bill due today.
-
----
-
-
-## [1.10.13] Cards
-
-The Cards tab was reporting the accounts total above a deck of cards.
-
-- **The hero follows the tab.** On Cards it reads "Card balances", the amount is `totalCardsOwed` (what the cards owe, as a positive figure, honouring the accounts left out of totals), and the line under it says what that number covers. Tapping it still opens Net Worth.
-- **Zero is just zero.** A new shared `signedAmount(amount, currency, sign)` prints a zero amount with no sign, so an expense that has not moved reads "0.00 EGP" rather than "-0.00 EGP", and zero income drops its plus. Applied on the account stats row, the transaction row, the loan row and the split sheet.
-- **Screenshots:** `test/cards_render_test.dart` draws the Cards tab at phone size.
-
----
-
-
-## [1.10.12] Balances
-
-The Accounts screen answers one question: how much is actually mine right now, across which accounts.
-
-- **The total respects your settings.** The hero used `totalBalanceAll`, which summed every account and silently ignored `excludeFromTotal` and `excludeFromBankTotal`. It now uses `totalBalance`: liquid accounts minus card balances, with the accounts you excluded left out. A line under the figure states that in words (`accounts_totalBalanceSub`).
-- **Accounts and cards are counted apart.** The header subtitle is `accounts_headerSub('{accounts}', '{cards}')`, so a card can no longer hide inside an account count.
-- **The total is a way in.** Tapping the hero opens Net Worth, where the same money is broken down by cash, assets and liabilities.
-- **Screenshots:** `test/accounts_render_test.dart` draws the screen at phone size with two accounts and one card.
-
----
-
-
-## [1.10.11] Outlook
-
-Outlook answers one question: what can I spend before the next payday without breaking what is already committed.
-
-- **The header states the horizon.** `FintechHeader` carries "until 25 Dec · 8 days" (or until month end when no payday is recorded), so the hero card no longer restates the window.
-- **The upcoming list opens its commitments.** A chevron in the card header (`outlookSeeCommitments`) opens `RecurringScreen`, where the payments that make up the list are set, so the figures lead to their source.
-- **Unchanged on purpose:** safe-to-spend stays available minus committed, the what-if simulator still runs on the same plan, and the estimate note remains on screen. `test/outlook_screen_test.dart` still passes.
-- **Screenshots:** `test/outlook_render_test.dart` draws the screen at phone size with a salary, rent and a subscription.
-
----
-
-
-## [1.10.10] Plans
-
-Instalment plans answer one question: what am I committed to each month, and on which card.
-
-- **A header with the figure that matters.** `CardInstalmentsScreen` uses the shared `FintechHeader` with "N plans · X this month", both computed from the active plans across every credit-like account (converted to the main currency), so the number cannot drift from the list below it.
-- **The empty state carries its action.** `EmptyState` gained an optional `action`, and the instalment screen passes the "Add card" button into it, so the app's one empty state is also the way forward instead of a dead end.
-- **Gam3ya wording.** "Remaining 10" now reads "10 months left" (`gam3ya_monthsLeft`) and a finished circle says "Fully paid" (`gam3ya_fullyPaid`); the period row on a circle's page keeps its amount on one line and ellipsizes, with the date and the actions taking the rest.
-- **Screenshots:** `test/instalments_render_test.dart` draws the screen at phone size with two cards and two plans.
-
----
-
-
-## [1.10.9] Circles
-
-Gam3ya answers one question: where does each circle stand, and what is still due.
-
-- **A header that is also a filter.** `Gam3yaScreen` uses the shared `FintechHeader` with a subtitle that counts the circles and how many are waiting on this month, and three pills (all, due, paid up) that carry their own counts and narrow the list to exactly those circles.
-- **Pay from the card.** A circle with an unpaid period now shows "Next due 1 Jan 2026 · 2,000.00 EGP" and a pay button that opens the same log sheet the circle page uses, so the amount due is not a dead number.
-- **The circle page keeps its job**: every period with its date, status, and the edit, skip and pay actions.
-- **Money rules untouched.** A contribution and the pot remain neutral flows (`cw_fin_gam3ya`), so a circle never invents income or expense; `test/gam3ya_test.dart` and `test/audit_gam3ya_neutral_test.dart` still pass.
-- **Screenshots:** `test/gam3ya_render_test.dart` draws the list and one circle page at phone size.
-
----
-
-
-## [1.10.8] Analysis
-
-One screen for the numbers, and one question per tab. Statistics, Insights and Yearly Analysis merged into Analysis, Wrapped became a tab instead of a card, and the figures on it lead somewhere.
-
-- **One screen, four tabs.** `lib/screens/analysis_screen.dart` owns the header, the tab bar and the empty state. The three old screens render inside it through an `embedded` flag, so none of them draws a second app bar, and a single empty state covers all four tabs when nothing is recorded.
-- **This month** is the month view: account pills, month stepper, income, spending, the share of income kept (an em dash when no income was recorded, rather than a rate against zero), the net, and the category split. The income and expense cards open the ledger filtered to that side (`TransactionsScreen` gained `initialType`), and each category row opens that category.
-- **Trends** is the old Insights body minus what other screens own: the Wrapped banner (now a tab), the top-categories block (the month tab owns the split) and the net worth block (Net Worth has its own screen).
-- **Year by year** reports the month-by-month cash flow that was actually recorded (`YearlyMonthData.actualInflow` / `actualOutflow`, built from the transactions in the main currency, transfers and neutral flows excluded). The old screen only projected recurring payments, loans and lending, so a year of real spending showed as empty. The projections are kept as a separate detail under each month, with the inflow/outflow grid and the year totals now reporting recorded figures only, and the month card only expands when there is a forecast to show. **Wrapped** is the story as a tab, with its close button removed because the tab is the way out.
-- **The hub lists one card.** More shows Analysis, Net Worth and Financial Calendar in the analytics section, and the header counter is computed from the real card list.
-- **Add an asset inside Net Worth.** `AssetsScreen.openAssetSheet` is public and Net Worth calls it from an app-bar action and a quick-nav button, now that the Assets card has left the hub.
-- **Rows that fit.** Two rows in the old Insights screen overflowed a 400 pt phone with real amounts (the income/expense labels by 169 px, the daily-average caption by 185 px) and the net worth snapshot rows by 50 px. All three now share the width and ellipsize. The forecast sentence uses `Text.rich` so it inherits the app font instead of the system one, and the "saved" line reads as a share of income kept so it is true for a period of any length.
-- **The shared empty state** now centres and wraps its text inside a 32 pt margin, so a long subtitle no longer runs to the screen edges.
-- **New strings** in English and Arabic for the screen title, the four tab labels, the savings rate, the empty state and the hub subtitle.
-
-Tests: `test/analysis_screen_test.dart`, `test/analysis_render_test.dart`.
+## [1.10.22] Everything from 18 December
+
+One build carrying the whole day's work and the four fixes he reported at 20:14. The versions 1.10.8 to 1.10.21 were interim builds of the same day; their notes are folded in here instead of standing as fourteen separate entries.
+
+**The four fixes**
+- **Split amounts can be typed.** The account rows in Split across accounts selected the row but never brought the number pad back, and a read-only field's copy/share toolbar landed on top of the row. Tapping a row now sets the active controller, brings the pad back and suppresses the toolbar.
+- **A note takes more than one line.** The note field submitted the transaction on Enter. It is a multiline field now: Enter is a newline, and it grows to six lines.
+- **The net worth card explains its number.** It prints the net worth, a caption naming what it has already subtracted when there is debt (`home_netAfterDebts`), and the period's change with its direction. It opens Net Worth, which breaks the figure down, rather than Insights.
+- **One changelog entry.** Today's work is one entry, and `kReleaseNotes` carries 1.10.22 above 1.10.7.
+
+**What the day changed**
+- Analysis: Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one screen.
+- Accounts: the total respects exclusions, accounts and cards are counted apart, the total opens Net Worth.
+- Cards: the tab totals what the cards owe; the card face says Owed; zero amounts print with no sign (shared `signedAmount`).
+- Financial Calendar: bills, instalments and repayments due on a day open the thing itself.
+- Settings: the About rows follow the app language, the trash count is a plural.
+- Recurring: a year instead of an estimated week; pause and resume; the next date moves from the due chip; bulk pay and skip.
+- Budgets and Goals: goals have their own screen, both listed in More under Financial tools.
+- Gam3ya, Instalment plans, Outlook: one header each, figures that lead somewhere, empty states with their action.
+- Home: drawn at 360, 390 and 400; the two-fact tile line wraps; the month tile names its month.
+- `test/width_audit_test.dart` draws every revamped screen at 360 and 400 in CI.
 
 ---
 

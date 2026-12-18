@@ -8388,6 +8388,8 @@ abstract class AppLocalizations {
   /// **'Net Worth'**
   String home_netChanged(String amount);
 
+  String home_netAfterDebts(String amount);
+
   String get home_netUnchanged;
 
   String get home_netWorth;

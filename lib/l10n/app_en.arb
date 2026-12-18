@@ -2901,5 +2901,13 @@
   "home_netUnchanged": "Nothing moved in this period",
   "@home_netUnchanged": {
     "description": "Net worth card"
+  },
+  "home_netAfterDebts": "After {amount} of cards, loans and instalments",
+  "@home_netAfterDebts": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

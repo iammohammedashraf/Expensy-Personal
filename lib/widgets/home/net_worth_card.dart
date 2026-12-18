@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/aggregations.dart';
 import '../../providers/app_provider.dart';
-import '../../screens/analysis_screen.dart';
+import '../../screens/net_worth_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../fintech_components.dart';
@@ -45,9 +45,7 @@ class NetWorthCard extends StatelessWidget {
         AppHaptics.tap(context, HapticStrength.light);
         Navigator.push(
           context,
-          ExpensyRoute(
-              builder: (_) =>
-                  const AnalysisScreen(initialTab: AnalysisScreen.trendsTab)),
+          ExpensyRoute(builder: (_) => const NetWorthScreen()),
         );
       },
       child: Column(
@@ -123,6 +121,22 @@ class NetWorthCard extends StatelessWidget {
                     letterSpacing: -0.6,
                   ),
                 ),
+          if (!hideBalance && app.totalWealthLiabilities > 0.005)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              // The account bubbles on the same screen show balances only, so
+              // the card says what it has already taken off. Tapping opens the
+              // breakdown in Net Worth.
+              child: Text(
+                l10n.home_netAfterDebts(
+                    formatAmount(app.totalWealthLiabilities, currency)),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+            ),
           const SizedBox(height: 4),
           // One line: what moved the number, or that nothing did. The card
           // answers one question; income, expenses and the count of

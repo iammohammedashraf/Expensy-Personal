@@ -4,7 +4,7 @@
 
 # Expensy
 
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.21_Net-worth-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.22_One-day-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
 
 <p align="center">
   A local-first personal finance tracker and budget manager for Android that keeps all financial records, accounts, and transaction history strictly on your physical device.
@@ -94,7 +94,7 @@ The personal build is published on the fork's [personal-build release](https://g
 
 | Platform | Architecture | Package Type | Download Link | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Android** | arm64-v8a | `.apk` | [Download (1.10.21 Net worth)](https://github.com/iammohammedashraf/Expensy-Personal/releases/download/personal-build/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
+| **Android** | arm64-v8a | `.apk` | [Download (1.10.22 One day, one entry)](https://github.com/iammohammedashraf/Expensy-Personal/releases/download/personal-build/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
 
 The original project's releases remain at [mina-android/Expensy](https://github.com/mina-android/Expensy/releases).
 

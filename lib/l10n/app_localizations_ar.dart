@@ -4852,6 +4852,10 @@ class AppLocalizationsAr extends AppLocalizations {
     return '{amount} في الفترة دي'.replaceAll('{amount}', amount);
   }
 
+  String home_netAfterDebts(String amount) {
+    return 'بعد خصم $amount كروت وقروض وأقساط';
+  }
+
   @override
   String get home_netUnchanged => 'مفيش حركة في الفترة دي';
 
