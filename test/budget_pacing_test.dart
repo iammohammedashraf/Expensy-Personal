@@ -557,12 +557,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Safe-to-Spend badge or card renders
-      expect(find.text('Safe-to-Spend'), findsOneWidget);
+      expect(find.text('Daily budget'), findsOneWidget);
       expect(find.text('On track'), findsOneWidget);
 
       // Tap on the Safe-to-Spend card: since 1.8.0 Budgets is not a tab, so
       // the fallback pushes BudgetScreen instead of switching tabs.
-      await tester.tap(find.text('Safe-to-Spend'));
+      await tester.tap(find.text('Daily budget'));
       await tester.pumpAndSettle();
 
       expect(find.byType(BudgetScreen), findsOneWidget);
