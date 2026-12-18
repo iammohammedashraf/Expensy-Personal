@@ -247,8 +247,9 @@ void main() {
     expect(find.text('Yearly Analysis'), findsNothing);
     expect(find.text('Expensy Wrapped'), findsNothing);
     // The header counter is computed from the cards that are really there:
-    // 4 money hubs + 4 tools + 3 analytics + 3 preferences = 14.
-    expect(find.text('14 financial tools & preferences'), findsOneWidget);
+    // 4 money hubs + 6 tools (Budgets and Goals included) + 3 analytics
+    // + 3 preferences = 16.
+    expect(find.text('16 financial tools & preferences'), findsOneWidget);
   });
 
   testWidgets('Net Worth offers the add-asset entry point', (tester) async {
