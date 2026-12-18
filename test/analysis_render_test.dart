@@ -251,10 +251,14 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'analysis-4-wrapped');
 
-    // The hub: the four old cards are one Analysis card now.
+    // The hub: the four old cards are one Analysis card now, in the analytics
+    // section, so capture the top and then the section itself.
     await tester.pumpWidget(_app(app, const MoreScreen()));
     await _settle(tester);
     await _capture(tester, 'more-hub');
+    await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -640));
+    await _settle(tester);
+    await _capture(tester, 'more-hub-analytics');
 
     // Net Worth, with the add-asset entry: the app bar action at the top, then
     // the labelled button in the quick-nav row.
