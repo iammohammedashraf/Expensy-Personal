@@ -123,7 +123,7 @@ Future<AppProvider> _seed() async {
       ));
   await row('tx_1', 'expense', 320.5, 'Groceries', 1, 'cw_food_grocery');
   await row('tx_2', 'income', 21000, 'Salary', 6, 'cw_income');
-  await row('tx_3', 'expense', 150, 'Fuel', 0, 'cw_vehicle_fuel');
+  await row('tx_3', 'expense', 150, 'Fuel', 0, 'cw_transport');
   await row('tx_4', 'expense', 89.75, 'Pharmacy', 2, 'cw_health_pharmacy');
   await row('tx_5', 'expense', 640, 'Electricity', 4, 'cw_bills_utilities');
   await row('tx_6', 'expense', 210, 'Internet', 6, 'cw_bills_telecom');
