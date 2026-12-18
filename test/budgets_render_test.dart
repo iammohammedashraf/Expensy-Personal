@@ -71,13 +71,20 @@ Future<AppProvider> _seed() async {
     amount: 1840,
     description: 'Groceries',
     accountId: 'acc_cib',
-    categoryId: 'sys_other',
+    categoryId: catId,
     date: today.subtract(const Duration(days: 3)),
   ));
 
+  // A real category, so the card shows a name rather than Unknown.
+  final catId = app.categories.isNotEmpty
+      ? app.categories
+          .firstWhere((c) => c.type != 'income',
+              orElse: () => app.categories.first)
+          .id
+      : 'sys_other';
   await app.addBudget(Budget(
     id: 'b_food',
-    categoryId: 'sys_other',
+    categoryId: catId,
     amount: 4000,
     period: 'monthly',
     createdAt: today.subtract(const Duration(days: 60)),
@@ -85,7 +92,7 @@ Future<AppProvider> _seed() async {
   ));
   await app.addBudget(Budget(
     id: 'b_fun',
-    categoryId: 'sys_other',
+    categoryId: catId,
     amount: 1200,
     period: 'weekly',
     createdAt: today.subtract(const Duration(days: 30)),
