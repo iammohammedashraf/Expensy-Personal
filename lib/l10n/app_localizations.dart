@@ -8818,6 +8818,8 @@ abstract class AppLocalizations {
 
   String get gam3ya_fullyPaid;
 
+  String get card_instalmentNewShort;
+
 }
 
 class _AppLocalizationsDelegate

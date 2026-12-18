@@ -5111,4 +5111,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gam3ya_fullyPaid => 'مدفوعة بالكامل';
+
+  @override
+  String get card_instalmentNewShort => 'خطة جديدة';
 }

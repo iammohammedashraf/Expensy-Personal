@@ -97,46 +97,28 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              // The title yields to the button instead of pushing it off a
-              // phone's edge.
-              Expanded(
-                child: Text(
-                  l10n.card_instalments,
+          // The screen above already says "Instalment plans", so the block
+          // carries only the action: the same fact is not printed twice.
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: () => showModalBottomSheet<void>(
+ sheetAnimationStyle: kSheetMotion,
+                context: context,
+                isScrollControlled: true,
+                showDragHandle: true,
+                builder: (_) => InstalmentPurchaseSheet(card: card),
+              ),
+              icon: const Icon(Icons.add, size: 16),
+              label: Text(l10n.card_instalmentNewShort,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                  ),
-                ),
+                  style: const TextStyle(fontSize: 12)),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
               ),
-              Flexible(
-                child: TextButton.icon(
-                  onPressed: () => showModalBottomSheet<void>(
- sheetAnimationStyle: kSheetMotion,
-                    context: context,
-                    isScrollControlled: true,
-                    showDragHandle: true,
-                    builder: (_) => InstalmentPurchaseSheet(card: card),
-                  ),
-                  icon: const Icon(Icons.add, size: 16),
-                  // The size lives on the Text, not on a ButtonStyle: a
-                  // textStyle there replaces the theme's, and the label then
-                  // loses the app's font.
-                  label: Text(l10n.card_instalmentNew,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12)),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
           if (plans.isNotEmpty) ...[
             Row(children: [

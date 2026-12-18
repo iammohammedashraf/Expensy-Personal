@@ -5123,4 +5123,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gam3ya_fullyPaid => 'Fully paid';
+
+  @override
+  String get card_instalmentNewShort => 'New plan';
 }

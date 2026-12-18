@@ -2748,5 +2748,6 @@
       }
     }
   },
-  "gam3ya_fullyPaid": "Fully paid"
+  "gam3ya_fullyPaid": "Fully paid",
+  "card_instalmentNewShort": "New plan"
 }
