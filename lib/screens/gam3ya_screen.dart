@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
+import '../widgets/fintech_components.dart';
 import '../widgets/gam3ya_sheets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -17,8 +18,36 @@ import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'gam3ya_detail_screen.dart';
 
-class Gam3yaScreen extends StatelessWidget {
+class Gam3yaScreen extends StatefulWidget {
   const Gam3yaScreen({super.key});
+
+  @override
+  State<Gam3yaScreen> createState() => _Gam3yaScreenState();
+}
+
+class _Gam3yaScreenState extends State<Gam3yaScreen> {
+  /// The one question this screen answers is "where does each circle stand, and
+  /// what is still due". The filter is how a figure becomes an action: the
+  /// count of circles due this month narrows the list to exactly those.
+  String _filter = 'all'; // all | due | done
+
+  /// The month this circle is waiting on, or null when it is paid up.
+  int? _dueIndex(Gam3ya g, AppProvider app, DateTime today) {
+    final tracked = app.gam3yaTrackedPaid(g.id);
+    final paid = g.paidMonths(today, tracked: tracked);
+    if (paid >= g.durationMonths) return null;
+    return paid;
+  }
+
+  bool _isDueThisMonth(Gam3ya g, AppProvider app, DateTime today) {
+    final index = _dueIndex(g, app, today);
+    if (index == null) return false;
+    final due = g.dueDateForMonth(index);
+    return due.year == today.year && due.month == today.month;
+  }
+
+  bool _isPaidUp(Gam3ya g, AppProvider app, DateTime today) =>
+      _dueIndex(g, app, today) == null;
 
   @override
   Widget build(BuildContext context) {
@@ -28,54 +57,100 @@ class Gam3yaScreen extends StatelessWidget {
     final circles = app.gam3yas;
     final today = DateTime.now();
 
+    final dueCount = circles.where((g) => _isDueThisMonth(g, app, today)).length;
+    final doneCount = circles.where((g) => _isPaidUp(g, app, today)).length;
+    final visible = switch (_filter) {
+      'due' => circles.where((g) => _isDueThisMonth(g, app, today)).toList(),
+      'done' => circles.where((g) => _isPaidUp(g, app, today)).toList(),
+      _ => circles,
+    };
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.gam3ya_title)),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FintechFab(
+        tooltip: l10n.gam3ya_add,
         onPressed: () => _openSheet(context, l10n, app, null),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.gam3ya_add),
       ),
-      body: circles.isEmpty
-          ? _empty(context, l10n, cs)
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-              itemCount: circles.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (_, i) => FadeSlideIn(index: i, child: _card(
-                context,
-                l10n,
-                cs,
-                app,
-                circles[i],
-                today,
-              )),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            FintechHeader(
+              title: l10n.gam3ya_title,
+              subtitle: l10n.gam3ya_headerSub(circles.length, dueCount),
+              padding:
+                  const EdgeInsets.only(top: 8, left: 20, right: 16, bottom: 4),
             ),
+            if (circles.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Row(children: [
+                  _filterPill(cs, l10n.gam3ya_filterAll, 'all', circles.length),
+                  const SizedBox(width: 8),
+                  _filterPill(cs, l10n.gam3ya_filterDue, 'due', dueCount),
+                  const SizedBox(width: 8),
+                  _filterPill(cs, l10n.gam3ya_filterPaid, 'done', doneCount),
+                ]),
+              ),
+            Expanded(
+              child: circles.isEmpty
+                  ? EmptyState(
+                      icon: Icons.groups_2_outlined,
+                      message: l10n.gam3ya_empty,
+                    )
+                  : visible.isEmpty
+                      ? EmptyState(
+                          icon: Icons.filter_alt_off_outlined,
+                          message: l10n.gam3ya_noneInView,
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+                          itemCount: visible.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          itemBuilder: (_, i) => FadeSlideIn(
+                            index: i,
+                            child: _card(
+                                context, l10n, cs, app, visible[i], today),
+                          ),
+                        ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _empty(BuildContext context, AppLocalizations l10n, ColorScheme cs) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.groups_2_outlined,
-              size: 44,
-              color: cs.onSurface.withValues(alpha: 0.35),
+  Widget _filterPill(ColorScheme cs, String label, String value, int count) {
+    final selected = _filter == value;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () {
+          AppHaptics.tap(context, HapticStrength.selection);
+          setState(() => _filter = value);
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected
+                ? cs.primary.withValues(alpha: 0.14)
+                : cs.surfaceContainer.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+                color: selected
+                    ? cs.primary.withValues(alpha: 0.5)
+                    : hairlineBorderColor(cs)),
+          ),
+          child: Text(
+            '$label · $count',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              color: selected ? cs.primary : cs.onSurface.withValues(alpha: 0.7),
             ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.gam3ya_empty,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.45,
-                color: cs.onSurface.withValues(alpha: 0.65),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -286,6 +361,35 @@ class Gam3yaScreen extends StatelessWidget {
               ),
             ),
             ),
+          ],
+          // The month this circle is waiting on, with the way to record it.
+          if (_dueIndex(g, app, today) != null) ...[
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                child: Text(
+                  l10n.gam3ya_nextDueLine(
+                      DateFormat('d MMM yyyy')
+                          .format(g.dueDateForMonth(_dueIndex(g, app, today)!)),
+                      fmt(g.monthlyAmount)),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: cs.onSurface.withValues(alpha: 0.65),
+                  ),
+                ),
+              ),
+              TextButton(
+                key: Key('gam3yaCardPay${g.id}'),
+                onPressed: () {
+                  AppHaptics.tap(context, HapticStrength.light);
+                  showGam3yaLogSheet(context,
+                      circle: g,
+                      mode: Gam3yaSheetMode.pay,
+                      index: _dueIndex(g, app, today));
+                },
+                child: Text(l10n.gam3ya_markPaid),
+              ),
+            ]),
           ],
         ],
       ),

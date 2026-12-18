@@ -8798,6 +8798,18 @@ abstract class AppLocalizations {
 
   String insights_percentKept(String percent);
 
+  String gam3ya_headerSub(String circles, String due);
+
+  String get gam3ya_filterAll;
+
+  String get gam3ya_filterDue;
+
+  String get gam3ya_filterPaid;
+
+  String get gam3ya_noneInView;
+
+  String gam3ya_nextDueLine(String date, String amount);
+
 }
 
 class _AppLocalizationsDelegate

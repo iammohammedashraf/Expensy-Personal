@@ -28,6 +28,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.9', 'Circles', Color(0xFF00695C), [
+    ChangeItem(Icons.groups_2_outlined, 'Each circle says where it stands',
+        'The header counts your circles and how many are waiting on this month, and three filters cut the list to all, due, or paid up.'),
+    ChangeItem(Icons.playlist_add_check_rounded, 'Pay from the card',
+        'A circle that is waiting shows its next due date and amount with the button that records it, instead of sending you into the circle first.'),
+    ChangeItem(Icons.savings_outlined, 'The payout stays honest',
+        'A circle only counts money that moved through a real transaction: paying in and receiving the pot are neutral flows, never invented income.'),
+  ]),
   ReleaseNotes('1.10.8', 'Analysis', Color(0xFF006874), [
     ChangeItem(Icons.analytics_outlined, 'One screen for the numbers',
         'Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen: this month, trends, year by year and your Wrapped story.'),

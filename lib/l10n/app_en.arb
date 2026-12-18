@@ -2694,5 +2694,31 @@
         "type": "String"
       }
     }
+  },
+  "gam3ya_headerSub": "{circles} circles · {due} due this month",
+  "@gam3ya_headerSub": {
+    "placeholders": {
+      "circles": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_filterAll": "All",
+  "gam3ya_filterDue": "Due",
+  "gam3ya_filterPaid": "Paid up",
+  "gam3ya_noneInView": "Nothing in this view",
+  "gam3ya_nextDueLine": "Next due {date} · {amount}",
+  "@gam3ya_nextDueLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

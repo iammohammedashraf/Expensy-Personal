@@ -1,8 +1,15 @@
-## Expensy Personal 1.10.8 "Analysis"
+## Expensy Personal 1.10.9 "Circles"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **Gam3ya circles have a header that answers the question.** It counts the circles you track and how many are waiting on a payment this month, with three filters (all, due, paid up) so the count is a way in rather than a caption.
+- **A circle that is waiting shows it on the card**: the next due date, the amount, and the button that records the payment, so the figure is not a dead number. The circle's own page still holds every period with its date, status and the edit, skip and pay actions.
+- **Nothing about the money changed.** A contribution and the pot are neutral flows: they move the account they name and never appear as income or expense, so no circle invents a movement that did not happen.
+- **The empty state is the app's shared one** now, instead of a one-off block on this screen.
+
+**From 1.10.8**
 
 - One Analysis screen replaces Statistics, Insights and Yearly Analysis. Four tabs, one header, one empty state: **This month**, **Trends**, **Year by year** and **Wrapped**. Each tab answers one question and none of them reports the same window twice.
 - **This month** shows income, spending, the share of income kept, the net and the category split for the chosen month, with an account filter. Each figure opens the transactions behind it: the income and expense cards open the ledger filtered to that side, and every category row opens that category's transactions.

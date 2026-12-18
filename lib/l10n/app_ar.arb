@@ -1664,5 +1664,11 @@
   "analysis_savingsRate": "نسبة التوفير",
   "analysis_empty": "لا يوجد ما نحلله بعد",
   "analysis_emptySub": "سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً",
-  "insights_percentKept": "{percent}% من الدخل تم توفيره"
+  "insights_percentKept": "{percent}% من الدخل تم توفيره",
+  "gam3ya_headerSub": "{circles} جمعية · {due} مستحق هذا الشهر",
+  "gam3ya_filterAll": "الكل",
+  "gam3ya_filterDue": "مستحق",
+  "gam3ya_filterPaid": "مكتمل",
+  "gam3ya_noneInView": "لا يوجد شيء في هذا العرض",
+  "gam3ya_nextDueLine": "القسط القادم {date} · {amount}"
 }

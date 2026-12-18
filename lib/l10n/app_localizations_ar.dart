@@ -5071,4 +5071,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String insights_percentKept(String percent) {
     return '$percent% من الدخل تم توفيره';
   }
+
+  @override
+  String gam3ya_headerSub(String circles, String due) {
+    return '$circles جمعية · $due مستحق هذا الشهر';
+  }
+
+  @override
+  String get gam3ya_filterAll => 'الكل';
+
+  @override
+  String get gam3ya_filterDue => 'مستحق';
+
+  @override
+  String get gam3ya_filterPaid => 'مكتمل';
+
+  @override
+  String get gam3ya_noneInView => 'لا يوجد شيء في هذا العرض';
+
+  @override
+  String gam3ya_nextDueLine(String date, String amount) {
+    return 'القسط القادم $date · $amount';
+  }
 }

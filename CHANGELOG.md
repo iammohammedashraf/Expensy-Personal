@@ -34,12 +34,14 @@ timeline
         1.10.5 Linked : account totals, transfer fees, Lent card, net worth, card deck, forecast
         1.10.7 Tajawal : Arabic typeface everywhere, two debt payment paths, one version on What's new
         1.10.8 Analysis : one Analysis screen with four tabs, add-asset in Net Worth, rows that fit a phone
+        1.10.9 Circles : Gam3ya header, due filter, pay from the card
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.9** | **Circles** | +54 | Gam3ya gets a header that counts circles and how many are due this month, three filters (all, due, paid up), a pay action on the card with its next due date, and the shared empty state; the neutral money rules are unchanged |
 | **1.10.8** | **Analysis** | +53 | Statistics, Insights, Yearly Analysis and Wrapped become four tabs of one Analysis screen (this month, trends, year by year, Wrapped), each figure opens its transactions, Net Worth gains the add-asset entry point, the More hub lists one Analysis card with a computed counter, and the rows that overflowed a phone's width now fit |
 | **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
 | **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
@@ -69,6 +71,19 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.9] Circles
+
+Gam3ya answers one question: where does each circle stand, and what is still due.
+
+- **A header that is also a filter.** `Gam3yaScreen` uses the shared `FintechHeader` with a subtitle that counts the circles and how many are waiting on this month, and three pills (all, due, paid up) that carry their own counts and narrow the list to exactly those circles.
+- **Pay from the card.** A circle with an unpaid period now shows "Next due 1 Jan 2026 · 2,000.00 EGP" and a pay button that opens the same log sheet the circle page uses, so the amount due is not a dead number.
+- **The circle page keeps its job**: every period with its date, status, and the edit, skip and pay actions.
+- **Money rules untouched.** A contribution and the pot remain neutral flows (`cw_fin_gam3ya`), so a circle never invents income or expense; `test/gam3ya_test.dart` and `test/audit_gam3ya_neutral_test.dart` still pass.
+- **Screenshots:** `test/gam3ya_render_test.dart` draws the list and one circle page at phone size.
+
+---
+
 
 ## [1.10.8] Analysis
 

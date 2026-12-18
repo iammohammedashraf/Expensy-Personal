@@ -5087,4 +5087,26 @@ class AppLocalizationsIt extends AppLocalizations {
   String insights_percentKept(String percent) {
     return '$percent% of income kept';
   }
+
+  @override
+  String gam3ya_headerSub(String circles, String due) {
+    return '$circles circles · $due due this month';
+  }
+
+  @override
+  String get gam3ya_filterAll => 'All';
+
+  @override
+  String get gam3ya_filterDue => 'Due';
+
+  @override
+  String get gam3ya_filterPaid => 'Paid up';
+
+  @override
+  String get gam3ya_noneInView => 'Nothing in this view';
+
+  @override
+  String gam3ya_nextDueLine(String date, String amount) {
+    return 'Next due $date · $amount';
+  }
 }
