@@ -2895,6 +2895,33 @@
     }
   },
   "home_netChanged": "{amount} in this period",
+  "home_netChangedToday": "{amount} today",
+  "@home_netChangedToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_netChangedSince": "{amount} since {date}",
+  "@home_netChangedSince": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "home_netChangedAllTime": "{amount} all time",
+  "@home_netChangedAllTime": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "@home_netChanged": {
     "placeholders": {
       "amount": {

@@ -4,6 +4,7 @@
 // sheet. Income, expenses and transaction counts belong to the Analysis month
 // tab, which owns them. Tapping the card opens Insights.
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../motion.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -14,6 +15,19 @@ import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../fintech_components.dart';
 import 'select_period_sheet.dart';
+
+/// The line under the figure, naming the window it measured: a single day is
+/// "today", an open start is "since <date>", and all time says so. Without the
+/// window in the sentence the line reads as spending, and the tile beside it
+/// measures a different window.
+String _movedLine(AppLocalizations l10n, String amount,
+    {required DateTime? from, required bool singleDay}) {
+  if (singleDay) return l10n.home_netChangedToday(amount);
+  if (from != null) {
+    return l10n.home_netChangedSince(amount, DateFormat('d MMM').format(from));
+  }
+  return l10n.home_netChangedAllTime(amount);
+}
 
 class NetWorthCard extends StatelessWidget {
   const NetWorthCard({super.key});
@@ -29,7 +43,10 @@ class NetWorthCard extends StatelessWidget {
     String fmt(double v) => formatAmount(v, currency);
 
     final range = app.periodRange;
-    final end = range.to?.add(const Duration(days: 1));
+    final from = range.from;
+    final to = range.to;
+    final singleDay = from != null && to != null && from == to;
+    final end = to?.add(const Duration(days: 1));
     final totals = FinancialAggregations.periodTotals(
       app.transactions,
       start: range.from,
@@ -164,8 +181,10 @@ class NetWorthCard extends StatelessWidget {
                         ? '• • •'
                         : flat
                             ? l10n.home_netUnchanged
-                            : l10n.home_netChanged(
-                                signedAmount(moved, currency, up ? '+' : '-')),
+                            : _movedLine(l10n,
+                                signedAmount(moved, currency, up ? '+' : '-'),
+                                from: from,
+                                singleDay: singleDay),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

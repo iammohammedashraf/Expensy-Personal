@@ -10,6 +10,8 @@ const List<MapEntry<String, String>> _ar = [
   MapEntry('Reset to default layout', 'إعادة التخطيط الافتراضي'),
   MapEntry('Small, medium or large', 'صغير أو متوسط أو كبير'),
   MapEntry('No spending yet this month', 'لا مصروفات الشهر ده لسه'),
+  MapEntry('No spending last month to compare',
+      'مفيش مصروف الشهر اللي فات للمقارنة'),
   MapEntry('vs same days last month', 'مقارنة بنفس الأيام الشهر الماضي'),
   MapEntry('Last month so far', 'الشهر الماضي حتى الآن'),
   MapEntry('Last month total', 'إجمالي الشهر الماضي'),

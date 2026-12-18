@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -181,7 +182,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP in this period', previous: 1000);
+        expectedChange: '+150.00 EGP all time', previous: 1000);
 
     // 4. the All Time baseline, the one on his home screen.
     await report(
@@ -191,9 +192,13 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP in this period', previous: 1000);
+        expectedChange: '+150.00 EGP all time', previous: 1000);
 
-    // 5. the same day window he has selected, 18 Dec to today.
+    // 5. the past 30 days he has selected: the line names the day it starts.
+    final today = DateTime.now();
+    final windowStart =
+        DateTime(today.year, today.month, today.day).subtract(const Duration(days: 29));
+    final sinceLabel = DateFormat('d MMM').format(windowStart);
     await report(
         tester,
         'past-days-window',
@@ -201,7 +206,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP in this period', previous: 1000);
+        expectedChange: '+150.00 EGP since $sinceLabel', previous: 1000);
 
     // Leave nothing animating, and let the font loader's system-fonts notice
     // arrive: it comes over the platform channel and schedules a frame of its

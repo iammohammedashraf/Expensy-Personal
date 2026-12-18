@@ -4868,6 +4868,20 @@ class AppLocalizationsPt extends AppLocalizations {
     return '{amount} in this period'.replaceAll('{amount}', amount);
   }
 
+  String home_netChangedToday(String amount) {
+    return '{amount} today'.replaceAll('{amount}', amount);
+  }
+
+  String home_netChangedSince(String amount, String date) {
+    return '{amount} since {date}'
+        .replaceAll('{amount}', amount)
+        .replaceAll('{date}', date);
+  }
+
+  String home_netChangedAllTime(String amount) {
+    return '{amount} all time'.replaceAll('{amount}', amount);
+  }
+
   String home_netAfterDebts(String amount) {
     return 'After $amount of cards, loans and instalments';
   }
