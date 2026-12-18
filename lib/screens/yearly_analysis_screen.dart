@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
+import '../providers/aggregations.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import '../widgets/shared_widgets.dart';
@@ -21,6 +22,12 @@ const _kOrangeAccent = kWarningColor;
 const _kPurpleAccent = Color(0xFF7B1FA2);
 
 class YearlyMonthData {
+  /// What was actually recorded in this month, in the main currency. The
+  /// projections below are kept apart from it: a forecast and a fact are not
+  /// added into one number.
+  double actualInflow = 0;
+  double actualOutflow = 0;
+
   final List<YearlyLineItem> recurringIncome = [];
   final List<YearlyLineItem> recurringExpense = [];
   final List<YearlyLineItem> loanItems = [];
@@ -33,11 +40,28 @@ class YearlyMonthData {
   double get borrowedTotal => _sum(borrowedItems);
   double get lentDueTotal => _sum(lentDueItems);
 
-  double get totalInflow => recurringIncomeTotal + lentDueTotal;
-  double get totalOutflow => recurringExpenseTotal + loansTotal + borrowedTotal;
-  double get netFlow => totalInflow - totalOutflow;
+  /// The recorded figures the month actually produced.
+  double get totalInflow => actualInflow;
+  double get totalOutflow => actualOutflow;
+  double get netFlow => actualInflow - actualOutflow;
+
+  /// Everything the month is expected to bring on top of what was recorded.
+  double get projectedInflow => recurringIncomeTotal + lentDueTotal;
+  double get projectedOutflow =>
+      recurringExpenseTotal + loansTotal + borrowedTotal;
+
+  bool get hasActual => actualInflow != 0 || actualOutflow != 0;
+
+  /// Whether there is a forecast to expand under the recorded figures.
+  bool get hasProjection =>
+      recurringIncome.isNotEmpty ||
+      recurringExpense.isNotEmpty ||
+      loanItems.isNotEmpty ||
+      borrowedItems.isNotEmpty ||
+      lentDueItems.isNotEmpty;
 
   bool get isEmpty =>
+      !hasActual &&
       recurringIncome.isEmpty &&
       recurringExpense.isEmpty &&
       loanItems.isEmpty &&
@@ -56,6 +80,19 @@ Map<int, Map<int, YearlyMonthData>> buildYearlyAnalysis(AppProvider app) {
 
   final now = DateTime.now();
   final openEndedHorizon = DateTime(now.year + 2, now.month, now.day);
+
+  // 0. What was actually recorded, month by month. This is the cash flow the
+  // tab reports; everything below it is a projection and is labelled as one.
+  for (final t in app.transactions) {
+    if (FinancialAggregations.isExcludedFromTotals(t)) continue;
+    final amount = app.convertToMain(t.amount, app.txCurrency(t));
+    final b = bucket(t.date);
+    if (t.type == 'income') {
+      b.actualInflow += amount;
+    } else if (t.type == 'expense') {
+      b.actualOutflow += amount;
+    }
+  }
 
   // 1. Recurring payments — project every future occurrence (excluding transfers).
   for (final r in app.recurring) {
@@ -423,7 +460,7 @@ class _MonthCardState extends State<_MonthCard> {
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
-            onTap: isEmpty
+            onTap: isEmpty || !widget.data.hasProjection
                 ? null
                 : () {
                     AppHaptics.tap(context, HapticStrength.selection);
@@ -468,7 +505,7 @@ class _MonthCardState extends State<_MonthCard> {
                               fontSize: 18,
                             ),
                           ),
-                          if (!isEmpty)
+                          if (!isEmpty && widget.data.hasProjection)
                             Text(
                               _expanded ? l10n.yearly_netFlow : l10n.yearly_tapToExpand,
                               style: TextStyle(

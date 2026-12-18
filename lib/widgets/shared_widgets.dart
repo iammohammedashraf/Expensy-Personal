@@ -45,17 +45,30 @@ class EmptyState extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 16),
-      Text(message,
-          style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: cs.onSurface.withValues(alpha: 0.5))),
-      if (subMessage != null) ...[
-        const SizedBox(height: 6),
-        Text(subMessage!,
-            style: TextStyle(
-                fontSize: 13, color: cs.onSurface.withValues(alpha: 0.35))),
-      ],
+      // One empty state everywhere: centred, wrapped, and never wider than the
+      // screen it is drawn on.
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface.withValues(alpha: 0.5))),
+            if (subMessage != null) ...[
+              const SizedBox(height: 6),
+              Text(subMessage!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontSize: 13,
+                      color: cs.onSurface.withValues(alpha: 0.35))),
+            ],
+          ],
+        ),
+      ),
     ]));
   }
 }
