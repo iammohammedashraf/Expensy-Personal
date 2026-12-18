@@ -194,7 +194,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                   child: _SummaryPill(
                     // The pill's own value is the count, so the label carries
                     // only the name; the day count is not printed twice.
-                    label: l10n.calendar_zeroSpendDays('').trim(),
+                    label: l10n.calendar_noSpendPill,
                     amount: l10n.common_daysShort(zeroSpendDays),
                     color: kCertificateColor,
                     icon: Icons.star_rounded,
