@@ -193,7 +193,9 @@ void main() {
     }
 
     expect(find.byType(InsightsScreen), findsOneWidget);
-    expect(find.text('Daily Average'), findsOneWidget);
+    // The trends body opens on the shared period control; the sections below
+    // it are built lazily by the list.
+    expect(find.text('Select period'), findsOneWidget);
     // The two things this tab must not repeat: the month's category split and
     // the Wrapped banner.
     expect(find.text('Expenses by Category'), findsNothing);

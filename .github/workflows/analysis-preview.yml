@@ -34,15 +34,17 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-pub --no-fatal-infos lib test
 
-      - name: Tests
-        run: flutter test --no-pub
-
       # The four Analysis tabs and Net Worth, drawn at phone size with the
-      # bundled fonts, kept with the run.
+      # bundled fonts, kept with the run. Run before the suite and without
+      # failing the job, so a red assertion never costs the screenshots.
       - name: Screenshots
+        continue-on-error: true
         run: |
           flutter test --no-pub test/analysis_render_test.dart
           ls -l build/screenshots
+
+      - name: Tests
+        run: flutter test --no-pub
 
       - name: Upload screenshots
         if: always()
