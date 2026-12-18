@@ -44,15 +44,10 @@ class SettingsScreen extends StatelessWidget {
             children: [
               // ── Appearance ────────────────────────────────────────────────
               SectionHeader(title: l10n.settings_appearance),
-              Container(
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: hairlineBorderColor(cs),
-                  ),
-                ),
                 child: Column(children: [
                     // Theme mode
                     Padding(
@@ -220,15 +215,10 @@ class SettingsScreen extends StatelessWidget {
 
               // ── App Font ──────────────────────────────────────────────────
               SectionHeader(title: l10n.settings_appFont),
-              Container(
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: hairlineBorderColor(cs),
-                  ),
-                ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                   child: Column(
@@ -298,15 +288,10 @@ class SettingsScreen extends StatelessWidget {
 
               // ── Currency ──────────────────────────────────────────────────
               SectionHeader(title: l10n.settings_currency),
-              Container(
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: hairlineBorderColor(cs),
-                  ),
-                ),
                 child: ListTile(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
@@ -335,15 +320,10 @@ class SettingsScreen extends StatelessWidget {
 
               // ── Language ──────────────────────────────────────────────────
               SectionHeader(title: l10n.settings_language),
-              Container(
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: hairlineBorderColor(cs),
-                  ),
-                ),
                 child: ListTile(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
@@ -370,15 +350,10 @@ class SettingsScreen extends StatelessWidget {
 
               // ── Preferences ───────────────────────────────────────────────
               SectionHeader(title: l10n.settings_preferences),
-              Container(
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: hairlineBorderColor(cs),
-                  ),
-                ),
                 child: Column(children: [
                     ListTile(
                       shape: RoundedRectangleBorder(
@@ -512,15 +487,10 @@ class SettingsScreen extends StatelessWidget {
 
               // ── Profile ───────────────────────────────────────────────────
               SectionHeader(title: l10n.settings_profile),
-              Container(
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: hairlineBorderColor(cs),
-                  ),
-                ),
                 child: ListTile(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
@@ -543,15 +513,10 @@ class SettingsScreen extends StatelessWidget {
 
               // ── About ──────────────────────────────────────────────────────
               SectionHeader(title: l10n.settings_about),
-              Container(
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 24),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: hairlineBorderColor(cs),
-                  ),
-                ),
                 child: Column(children: [
                     ListTile(
                       leading:
@@ -906,4 +871,31 @@ class _ThemeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A settings section: the tinted rounded card, with a Material of its own so
+/// the tappable rows inside it paint their ink.
+class _SectionCard extends StatelessWidget {
+  final ColorScheme cs;
+  final bool isDark;
+  final EdgeInsets margin;
+  final Widget child;
+  const _SectionCard({
+    required this.cs,
+    required this.isDark,
+    required this.margin,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: margin,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: hairlineBorderColor(cs)),
+        ),
+        child: Material(type: MaterialType.transparency, child: child),
+      );
 }
