@@ -869,6 +869,21 @@ class AppProvider extends ChangeNotifier {
     return sum;
   }
 
+  /// What the credit and paylater cards owe, as a positive number, honouring
+  /// the accounts the user left out of totals. Debit cards are skipped: their
+  /// spending already sits in the bank account behind them.
+  double get totalCardsOwed {
+    double sum = 0.0;
+    for (final a in accounts) {
+      if (a.isDebit) continue;
+      if (!(a.isCard || a.isPaylater)) continue;
+      if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
+      final owed = -a.balance;
+      if (owed > 0) sum += convertToMain(owed, a.currency);
+    }
+    return sum;
+  }
+
   double get totalBalanceAll {
     double sum = 0.0;
     for (final a in accounts) {

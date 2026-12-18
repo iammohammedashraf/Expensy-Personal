@@ -1679,5 +1679,8 @@
   "accounts_headerSub": "{accounts} · {cards}",
   "accounts_totalBalanceSub": "الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي",
   "accounts_countLabel": "{count, plural, =1{حساب واحد} other{{count} حسابات}}",
-  "accounts_cardCountLabel": "{count, plural, =1{كارت واحد} other{{count} كروت}}"
+  "accounts_cardCountLabel": "{count, plural, =1{كارت واحد} other{{count} كروت}}",
+  "accounts_cardsOwed": "أرصدة الكروت",
+  "accounts_cardsOwedSub": "اللي عليك في الكروت، بدون الكروت اللي استبعدتها من الإجمالي",
+  "accounts_owedLabel": "المستحق"
 }

@@ -2777,5 +2777,17 @@
         "type": "int"
       }
     }
+  },
+  "accounts_cardsOwed": "Card balances",
+  "@accounts_cardsOwed": {
+    "description": "Cards tab hero"
+  },
+  "accounts_cardsOwedSub": "What you owe across your cards, excluding the cards you left out of totals",
+  "@accounts_cardsOwedSub": {
+    "description": "Cards tab hero"
+  },
+  "accounts_owedLabel": "Owed",
+  "@accounts_owedLabel": {
+    "description": "What a credit card owes on its face"
   }
 }

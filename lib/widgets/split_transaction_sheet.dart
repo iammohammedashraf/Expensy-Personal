@@ -125,7 +125,7 @@ class SplitTransactionSheet extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '-${formatAmount(transaction.amount, displayCurrency)}',
+                  signedAmount(transaction.amount, displayCurrency, '-'),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,

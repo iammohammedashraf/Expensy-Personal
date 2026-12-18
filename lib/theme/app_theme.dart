@@ -537,6 +537,14 @@ String formatAmount(double amount, String code) {
   return '${neg ? '-' : ''}$body $code';
 }
 
+/// A signed amount where the sign only appears when there is something to
+/// sign: a zero expense reads "0.00 EGP", never "-0.00 EGP".
+String signedAmount(double amount, String code, String sign) {
+  if (amount.isNaN || amount.isInfinite) return formatAmount(0, code);
+  if ((amount.abs() * 100).round() == 0) return formatAmount(0, code);
+  return '$sign${formatAmount(amount.abs(), code)}';
+}
+
 /// Parses what the user typed in an amount field: thousands commas and
 /// spaces are ignored ("12,768,999.81" -> 12768999.81).
 double? parseAmountText(String? s) {
