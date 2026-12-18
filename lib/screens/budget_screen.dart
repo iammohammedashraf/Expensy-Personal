@@ -506,7 +506,11 @@ class _BudgetCard extends StatelessWidget {
                             fallback: l10n.budget_unknown),
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 15)),
-                    Row(children: [
+                    // Period, amount and the rollover badge flow onto a second
+                    // line when the amount is long, instead of overflowing.
+                    Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
                       Text(
                         budget.period == 'weekly' ? l10n.budget_weeklyLabel : l10n.budget_monthlyLabel,
                         style: TextStyle(
