@@ -11,10 +11,12 @@ Personal Android build (arm64 release APK). Installs over the previous build and
 **Changed**
 - **The net worth card explains itself.** It states net worth, then what has already been taken off, then what moved in the window; both lines name that window (today, since a date, all time), so they cannot be read as the month of spending beside them.
 - **Excluding an account now means everywhere.** Debt, spending, Analysis, Yearly, Insights and budgets all leave an excluded account out, and the Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.
+- **Safe to spend reads the whole forecast.** It is the lowest point the plan reaches over the next 12 months, minus your minimum reserve, so a bill due after payday can no longer leave a comfortable green number on the card. When the plan goes under, the card says how short you are and names the day, the bills and the total that do it. When a circle has no pot in the plan, the card names the circle and says the projection assumes no payout, with a tap to set the turn month.
 - **Every figure says what it measures.** The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, and a plan with no end date says so.
 - **Checked at 360 and 400.** Every screen above is drawn at both widths in the build.
 
 **Fixed**
+- **A circle's pot is in the plan.** The projection counted a circle's instalments but never the money the circle pays back on your turn, so a circle read as a permanent loss. The pot now lands as income on the turn month.
 - **Typing in a split and writing a note.** The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.
 - **Figures that moved while you read them.** Every count-up starts from the value it was showing, never from zero.
 - **Sentences that said the wrong thing.** A period with no change says so in the same window as the movement line, and the spent tile only calls the month quiet when it is.

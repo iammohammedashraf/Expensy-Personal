@@ -12,6 +12,7 @@ import '../providers/forecast.dart';
 import '../theme/app_theme.dart';
 import '../widgets/fintech_components.dart';
 import 'recurring_screen.dart';
+import 'gam3ya_screen.dart';
 import '../utils/haptics.dart';
 
 class OutlookScreen extends StatefulWidget {
@@ -50,10 +51,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
 
     // The header carries the horizon the whole screen is about, so the cards
     // below do not have to explain it again.
-    final horizon = plan.nextPayday == null
-        ? l10n.outlook_untilMonthEnd
-        : l10n.outlook_untilPayday(
-            DateFormat('d MMM').format(plan.horizonEnd), plan.daysLeft);
+    final horizon = l10n.outlook_horizonMonths(plan.horizonMonths);
 
     return Scaffold(
       body: SafeArea(
@@ -71,6 +69,10 @@ class _OutlookScreenState extends State<OutlookScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           _heroCard(context, l10n, cs, app, plan, fmt),
+          if (plan.hasShortfall) ...[
+            const SizedBox(height: 12),
+            _breachCard(l10n, cs, plan, fmt),
+          ],
           const SizedBox(height: 12),
           _paydayCard(l10n, cs, plan, fmt),
           const SizedBox(height: 12),
@@ -78,7 +80,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
           const SizedBox(height: 12),
           _upcomingCard(l10n, cs, plan, fmt),
           const SizedBox(height: 16),
-          _projectionSection(context, l10n, cs, projection, fmt),
+          _projectionSection(context, l10n, cs, plan, projection, fmt),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -114,9 +116,11 @@ class _OutlookScreenState extends State<OutlookScreen> {
     CashFlowPlan plan,
     String Function(double) fmt,
   ) {
-    final color = plan.hasShortfall
+    final short = plan.hasShortfall;
+    final color = short
         ? kDangerColor
         : (plan.safeToSpend > 0 ? kSuccessColor : cs.onSurface);
+    final breachDate = plan.firstBreachDate ?? plan.lowestDate;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: _cardDeco(cs),
@@ -136,7 +140,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              fmt(plan.safeToSpend),
+              fmt(short ? 0 : plan.safeToSpend),
               style: TextStyle(
                 fontSize: 34,
                 fontWeight: FontWeight.w700,
@@ -145,7 +149,17 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
             ),
           ),
-          // The horizon is in the header now; the card does not repeat it.
+          if (short) ...[
+            const SizedBox(height: 4),
+            Text(
+              l10n.outlook_shortBy(fmt(plan.shortfall)),
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: kDangerColor,
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
@@ -160,7 +174,8 @@ class _OutlookScreenState extends State<OutlookScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.outlook_committedOf(fmt(plan.committed), fmt(plan.availableNow)),
+            l10n.outlook_dueInHorizon(
+                fmt(plan.horizonCommitted), plan.horizonMonths),
             style: TextStyle(
               fontSize: 11.5,
               color: cs.onSurface.withValues(alpha: 0.6),
@@ -174,7 +189,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _stat(cs, l10n.outlook_committed, fmt(plan.committed)),
+                child: _stat(cs, l10n.outlook_committed, fmt(plan.horizonCommitted)),
               ),
             ],
           ),
@@ -223,15 +238,173 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
             ),
           ),
-          if (plan.hasShortfall) ...[
-            const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          if (short) ...[
             Text(
-              l10n.outlook_shortfall(fmt(plan.shortfall)),
+              l10n.outlook_shortBody(
+                DateFormat('d MMM yyyy').format(breachDate),
+                fmt(plan.firstBreachBalance),
+                fmt(plan.minReserve),
+              ),
               style: const TextStyle(
                 fontSize: 12.5,
                 height: 1.35,
                 color: kDangerColor,
               ),
+            ),
+            if (!(plan.lowestDate.year == breachDate.year &&
+                plan.lowestDate.month == breachDate.month &&
+                plan.lowestDate.day == breachDate.day)) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.outlook_lowPoint(
+                  fmt(plan.lowest),
+                  DateFormat('d MMM yyyy').format(plan.lowestDate),
+                ),
+                style: const TextStyle(
+                  fontSize: 12,
+                  height: 1.35,
+                  color: kDangerColor,
+                ),
+              ),
+            ],
+          ] else
+            Text(
+              l10n.outlook_lowPoint(
+                fmt(plan.lowest),
+                DateFormat('d MMM yyyy').format(plan.lowestDate),
+              ),
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.35,
+                color: cs.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+          if (plan.assumedNoPayout.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () {
+                AppHaptics.tap(context, HapticStrength.selection);
+                Navigator.push(context,
+                    ExpensyRoute(builder: (_) => const Gam3yaScreen()));
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.info_outline_rounded,
+                        size: 15, color: kWarningColor),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        l10n.outlook_assumesNoPayout(
+                            plan.assumedNoPayout.join(', ')),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          height: 1.35,
+                          color: kWarningColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// The lines that take the balance under the reserve: the date, what is due
+  /// on it, and the total. Without this the shortfall is a number with no
+  /// explanation attached.
+  Widget _breachCard(
+    AppLocalizations l10n,
+    ColorScheme cs,
+    CashFlowPlan plan,
+    String Function(double) fmt,
+  ) {
+    final date = plan.firstBreachDate ?? plan.lowestDate;
+    final items = plan.breachItems;
+    final total = items.fold<double>(0, (sum, i) => sum + i.amount);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _cardDeco(cs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.warning_amber_rounded, size: 18, color: kDangerColor),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.outlook_whatBreaksIt,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(
+                DateFormat('d MMM yyyy').format(date),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+            ],
+          ),
+          if (items.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            for (final it in items)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        it.label.isEmpty ? l10n.outlook_kindBill : it.label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13.5),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      fmt(it.amount),
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 6),
+            Divider(height: 1, color: hairlineBorderColor(cs)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Text(
+                  l10n.outlook_total,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: cs.onSurface.withValues(alpha: 0.65),
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  fmt(total),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
           ],
         ],
@@ -526,6 +699,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
     BuildContext context,
     AppLocalizations l10n,
     ColorScheme cs,
+    CashFlowPlan cash,
     List<ForecastMonth> plan,
     String Function(double) fmt,
   ) {
@@ -550,6 +724,27 @@ class _OutlookScreenState extends State<OutlookScreen> {
             ),
           ),
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.outlook_lowPoint(
+                        fmt(cash.lowest),
+                        DateFormat('d MMM yyyy').format(cash.lowestDate),
+                      ),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: cash.hasShortfall
+                            ? kDangerColor
+                            : cs.onSurface.withValues(alpha: 0.6),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             for (var i = 0; i < plan.length; i++) ...[
               _monthCard(context, l10n, cs, plan[i], i, fmt),
               const SizedBox(height: 8),

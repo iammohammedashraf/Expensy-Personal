@@ -99,34 +99,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get settings_version => 'সংস্করণ';
 
   @override
-  String get settings_trash => 'Trash';
-
-  @override
-  String get settings_trashEmptySub => 'Deleted items wait here';
-
-  String settings_trashCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '1 item',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settings_whatsNew => 'What's new';
-
-  @override
-  String get settings_whatsNewSub => 'Changes in this version';
-
-  @override
-  String get settings_changelog => 'Changelog';
-
-  @override
-  String get settings_changelogSub => 'Every version, newest first ({count})';
-
-  @override
   String get settings_privacy => 'গোপনীয়তা';
 
   @override
@@ -875,9 +847,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get calendar_subtitle => 'দৈনিক খরচের মানচিত্র ও নির্ধারিত তারিখ';
 
   @override
-  @override
-  String get calendar_noSpendPill => 'No-spend';
-
   String calendar_zeroSpendDays(Object count) {
     return '$countটি শূন্য-ব্যয়ের দিন';
   }
@@ -1181,26 +1150,6 @@ class AppLocalizationsBn extends AppLocalizations {
       locale: localeName,
       other: '$countটি আইটেম',
       one: '১টি আইটেম',
-    );
-    return '$_temp0';
-  }
-
-  String more_budgetsSub(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count budgets',
-      one: '1 budget',
-    );
-    return '$_temp0';
-  }
-
-  String more_goalsSub(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count goals',
-      one: '1 goal',
     );
     return '$_temp0';
   }
@@ -3086,36 +3035,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get recurring_pauseBtn => 'Pause';
-
-  @override
-  String get recurring_resumeBtn => 'Resume';
-
-  @override
-  String get recurring_pausedBadge => 'Paused';
-
-  @override
-  String get recurring_changeDate => 'Change the next date';
-
-  @override
-  String get recurring_selectBtn => 'Select';
-
-  String recurring_paySelected(String count) {
-    return 'Pay {count}'.replaceAll('{count}', count);
-  }
-
-  String recurring_skipSelected(String count) {
-    return 'Skip {count}'.replaceAll('{count}', count);
-  }
-
-  @override
-  String get recurring_pausedNotice => 'A paused series stays out of what is due until you resume it';
-
-  String recurring_perYear(String amount) {
-    return '$val'.replaceAll('{amount}', amount);
-  }
-
-  @override
   String get recurring_perMonth => '/ মাস';
 
   @override
@@ -4406,6 +4325,42 @@ class AppLocalizationsBn extends AppLocalizations {
   String get outlook_kindSavings => 'Savings';
 
   @override
+  String outlook_assumesNoPayout(String names) {
+    return 'Assumes no payout from $names. Set the turn month on the circle page.';
+  }
+
+  @override
+  String outlook_dueInHorizon(String amount, int months) {
+    return '$amount due over the next $months months';
+  }
+
+  @override
+  String outlook_horizonMonths(int months) {
+    return 'Next $months months';
+  }
+
+  @override
+  String outlook_shortBy(String amount) {
+    return 'Short by $amount';
+  }
+
+  @override
+  String outlook_shortBody(String date, String balance, String reserve) {
+    return 'Your balance is projected to reach $balance on $date, below your $reserve reserve.';
+  }
+
+  @override
+  String get outlook_whatBreaksIt => 'What breaks it';
+
+  @override
+  String outlook_lowPoint(String amount, String date) {
+    return 'Lowest point: $amount on $date';
+  }
+
+  @override
+  String get outlook_total => 'Total';
+
+  @override
   String get gam3ya_title => 'Gam3ya';
 
   @override
@@ -4852,40 +4807,7 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get period_every => 'Every';
 
-  String home_netChanged(String amount) {
-    return '{amount} in this period'.replaceAll('{amount}', amount);
-  }
-
-  String home_netChangedToday(String amount) {
-    return '{amount} today'.replaceAll('{amount}', amount);
-  }
-
-  String home_netChangedSince(String amount, String date) {
-    return '{amount} since {date}'
-        .replaceAll('{amount}', amount)
-        .replaceAll('{date}', date);
-  }
-
-  String home_netChangedAllTime(String amount) {
-    return '{amount} all time'.replaceAll('{amount}', amount);
-  }
-
-  String home_netAfterDebts(String amount) {
-    return 'After $amount of cards, loans and instalments';
-  }
-
   @override
-  String get home_netUnchanged => 'No change in net worth in this period';
-
-  @override
-  String get home_netUnchangedToday => 'No change in net worth today';
-
-  String home_netUnchangedSince(String date) {
-    return 'No change in net worth since {date}'.replaceAll('{date}', date);
-  }
-
-  String get home_netUnchangedAllTime => 'No change in net worth all time';
-
   String get home_netWorth => 'Net Worth';
 
   @override
@@ -4905,6 +4827,7 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get card_noEndDate => 'No end date';
 
+  @override
   String get home_owedToYou => 'People owe you';
 
   @override
@@ -5178,10 +5101,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get analysis_empty => 'Nothing to analyse yet';
 
   @override
-  String get analysis_emptySub => 'Record one transaction and this screen fills in on its own';
-
-
-
+  String get analysis_emptySub =>
+      'Record one transaction and this screen fills in on its own';
 
   @override
   String insights_percentKept(String percent) {
@@ -5232,7 +5153,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get card_instalmentNewShort => 'New plan';
 
   @override
-  String accounts_countLabel(num count) {
+  String accounts_headerSub(String accounts, String cards) {
+    return '$accounts · $cards';
+  }
+
+  @override
+  String get accounts_totalBalanceSub =>
+      'Cash and bank minus card balances, excluding the accounts you left out of totals';
+
+  @override
+  String accounts_countLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -5242,7 +5172,8 @@ class AppLocalizationsBn extends AppLocalizations {
     return '$_temp0';
   }
 
-  String accounts_cardCountLabel(num count) {
+  @override
+  String accounts_cardCountLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -5252,19 +5183,142 @@ class AppLocalizationsBn extends AppLocalizations {
     return '$_temp0';
   }
 
-  String accounts_headerSub(String accounts, String cards) {
-    return '$accounts · $cards';
-  }
+  @override
+  String get accounts_cardsOwed => 'Card balances';
+
+  @override
+  String get accounts_cardsOwedSub =>
+      'What you owe across your cards, excluding the cards you left out of totals';
 
   @override
   String get accounts_owedLabel => 'Owed';
 
   @override
-  String get accounts_cardsOwed => 'Card balances';
+  String get calendar_noSpendPill => 'No-spend';
 
   @override
-  String get accounts_cardsOwedSub => 'What you owe across your cards, excluding the cards you left out of totals';
+  String get settings_trash => 'Trash';
 
   @override
-  String get accounts_totalBalanceSub => 'Cash and bank minus card balances, excluding the accounts you left out of totals';
+  String get settings_trashEmptySub => 'Deleted items wait here';
+
+  @override
+  String settings_trashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_whatsNew => 'What\'s new';
+
+  @override
+  String get settings_whatsNewSub => 'Changes in this version';
+
+  @override
+  String get settings_changelog => 'Changelog';
+
+  @override
+  String settings_changelogSub(Object count) {
+    return 'Every version, newest first ($count)';
+  }
+
+  @override
+  String recurring_perYear(String amount) {
+    return '$amount / year';
+  }
+
+  @override
+  String get recurring_pauseBtn => 'Pause';
+
+  @override
+  String get recurring_resumeBtn => 'Resume';
+
+  @override
+  String get recurring_pausedBadge => 'Paused';
+
+  @override
+  String get recurring_changeDate => 'Change the next date';
+
+  @override
+  String get recurring_selectBtn => 'Select';
+
+  @override
+  String recurring_paySelected(String count) {
+    return 'Pay $count';
+  }
+
+  @override
+  String recurring_skipSelected(String count) {
+    return 'Skip $count';
+  }
+
+  @override
+  String get recurring_pausedNotice =>
+      'A paused series stays out of what is due until you resume it';
+
+  @override
+  String more_budgetsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets',
+      one: '1 budget',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String more_goalsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String home_netChanged(String amount) {
+    return '$amount in this period';
+  }
+
+  @override
+  String home_netChangedToday(String amount) {
+    return '$amount today';
+  }
+
+  @override
+  String home_netChangedSince(String amount, String date) {
+    return '$amount since $date';
+  }
+
+  @override
+  String home_netChangedAllTime(String amount) {
+    return '$amount all time';
+  }
+
+  @override
+  String get home_netUnchanged => 'No change in net worth in this period';
+
+  @override
+  String get home_netUnchangedToday => 'No change in net worth today';
+
+  @override
+  String home_netUnchangedSince(String date) {
+    return 'No change in net worth since $date';
+  }
+
+  @override
+  String get home_netUnchangedAllTime => 'No change in net worth all time';
+
+  @override
+  String home_netAfterDebts(String amount) {
+    return 'After $amount of cards, loans and instalments';
+  }
 }

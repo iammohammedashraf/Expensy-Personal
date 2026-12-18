@@ -96,34 +96,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_version => 'الإصدار';
 
   @override
-  String get settings_trash => 'المهملات';
-
-  @override
-  String get settings_trashEmptySub => 'العناصر المحذوفة بتستنى هنا';
-
-  String settings_trashCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count عناصر',
-      one: 'عنصر واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get settings_whatsNew => 'الجديد';
-
-  @override
-  String get settings_whatsNewSub => 'اللي اتغير في النسخة دي';
-
-  @override
-  String get settings_changelog => 'سجل التغييرات';
-
-  @override
-  String get settings_changelogSub => 'كل النسخ، الأحدث الأول ({count})';
-
-  @override
   String get settings_privacy => 'الخصوصية';
 
   @override
@@ -872,9 +844,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get calendar_subtitle => 'خريطة المصروفات اليومية ومواعيد الاستحقاق';
 
   @override
-  @override
-  String get calendar_noSpendPill => 'بدون صرف';
-
   String calendar_zeroSpendDays(Object count) {
     return '$count أيام بدون إنفاق';
   }
@@ -1179,26 +1148,6 @@ class AppLocalizationsAr extends AppLocalizations {
       locale: localeName,
       other: '$count أصول',
       one: 'أصل واحد',
-    );
-    return '$_temp0';
-  }
-
-  String more_budgetsSub(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ميزانيات',
-      one: 'ميزانية واحدة',
-    );
-    return '$_temp0';
-  }
-
-  String more_goalsSub(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count أهداف',
-      one: 'هدف واحد',
     );
     return '$_temp0';
   }
@@ -3081,36 +3030,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recurring_pauseBtn => 'إيقاف مؤقت';
-
-  @override
-  String get recurring_resumeBtn => 'استئناف';
-
-  @override
-  String get recurring_pausedBadge => 'متوقف مؤقتًا';
-
-  @override
-  String get recurring_changeDate => 'تغيير التاريخ القادم';
-
-  @override
-  String get recurring_selectBtn => 'تحديد';
-
-  String recurring_paySelected(String count) {
-    return 'دفع {count}'.replaceAll('{count}', count);
-  }
-
-  String recurring_skipSelected(String count) {
-    return 'تخطي {count}'.replaceAll('{count}', count);
-  }
-
-  @override
-  String get recurring_pausedNotice => 'السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها';
-
-  String recurring_perYear(String amount) {
-    return '$val'.replaceAll('{amount}', amount);
-  }
-
-  @override
   String get recurring_perMonth => '/ شهر';
 
   @override
@@ -4394,6 +4313,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get outlook_kindSavings => 'توفير';
 
   @override
+  String outlook_assumesNoPayout(String names) {
+    return 'الخطة مفترضة إن مفيش مبلغ جاي من $names. ظبط شهر الدور من صفحة الجمعية.';
+  }
+
+  @override
+  String outlook_dueInHorizon(String amount, int months) {
+    return '$amount مستحق على الـ$months شهر الجايين';
+  }
+
+  @override
+  String outlook_horizonMonths(int months) {
+    return 'الـ$months شهر الجايين';
+  }
+
+  @override
+  String outlook_shortBy(String amount) {
+    return 'ناقص $amount';
+  }
+
+  @override
+  String outlook_shortBody(String date, String balance, String reserve) {
+    return 'رصيدك المتوقع يوصل $balance يوم $date، وده أقل من الاحتياطي $reserve.';
+  }
+
+  @override
+  String get outlook_whatBreaksIt => 'اللي بيكسر الخطة';
+
+  @override
+  String outlook_lowPoint(String amount, String date) {
+    return 'أقل نقطة: $amount يوم $date';
+  }
+
+  @override
+  String get outlook_total => 'الإجمالي';
+
+  @override
   String get gam3ya_title => 'الجمعيات';
 
   @override
@@ -4848,40 +4803,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get period_every => 'كل';
 
-  String home_netChanged(String amount) {
-    return '{amount} في الفترة دي'.replaceAll('{amount}', amount);
-  }
-
-  String home_netChangedToday(String amount) {
-    return '{amount} النهارده'.replaceAll('{amount}', amount);
-  }
-
-  String home_netChangedSince(String amount, String date) {
-    return '{amount} من {date}'
-        .replaceAll('{amount}', amount)
-        .replaceAll('{date}', date);
-  }
-
-  String home_netChangedAllTime(String amount) {
-    return '{amount} من الأول'.replaceAll('{amount}', amount);
-  }
-
-  String home_netAfterDebts(String amount) {
-    return 'بعد خصم $amount كروت وقروض وأقساط';
-  }
-
   @override
-  String get home_netUnchanged => 'مفيش تغيير في صافي الثروة في الفترة دي';
-
-  @override
-  String get home_netUnchangedToday => 'مفيش تغيير في صافي الثروة النهارده';
-
-  String home_netUnchangedSince(String date) {
-    return 'مفيش تغيير في صافي الثروة من {date}'.replaceAll('{date}', date);
-  }
-
-  String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
-
   String get home_netWorth => 'صافي الثروة';
 
   @override
@@ -4903,6 +4825,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get card_noEndDate => 'بدون تاريخ انتهاء';
 
+  @override
   String get home_owedToYou => 'ناس عليهم لك';
 
   @override
@@ -5178,10 +5101,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get analysis_empty => 'لا يوجد ما نحلله بعد';
 
   @override
-  String get analysis_emptySub => 'سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً';
-
-
-
+  String get analysis_emptySub =>
+      'سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً';
 
   @override
   String insights_percentKept(String percent) {
@@ -5232,7 +5153,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get card_instalmentNewShort => 'خطة جديدة';
 
   @override
-  String accounts_countLabel(num count) {
+  String accounts_headerSub(String accounts, String cards) {
+    return '$accounts · $cards';
+  }
+
+  @override
+  String get accounts_totalBalanceSub =>
+      'الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي';
+
+  @override
+  String accounts_countLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -5242,7 +5172,8 @@ class AppLocalizationsAr extends AppLocalizations {
     return '$_temp0';
   }
 
-  String accounts_cardCountLabel(num count) {
+  @override
+  String accounts_cardCountLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -5252,19 +5183,142 @@ class AppLocalizationsAr extends AppLocalizations {
     return '$_temp0';
   }
 
-  String accounts_headerSub(String accounts, String cards) {
-    return '$accounts · $cards';
-  }
+  @override
+  String get accounts_cardsOwed => 'أرصدة الكروت';
+
+  @override
+  String get accounts_cardsOwedSub =>
+      'اللي عليك في الكروت، بدون الكروت اللي استبعدتها من الإجمالي';
 
   @override
   String get accounts_owedLabel => 'المستحق';
 
   @override
-  String get accounts_cardsOwed => 'أرصدة الكروت';
+  String get calendar_noSpendPill => 'بدون صرف';
 
   @override
-  String get accounts_cardsOwedSub => 'اللي عليك في الكروت، بدون الكروت اللي استبعدتها من الإجمالي';
+  String get settings_trash => 'المهملات';
 
   @override
-  String get accounts_totalBalanceSub => 'الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي';
+  String get settings_trashEmptySub => 'العناصر المحذوفة بتستنى هنا';
+
+  @override
+  String settings_trashCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عناصر',
+      one: 'عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_whatsNew => 'الجديد';
+
+  @override
+  String get settings_whatsNewSub => 'اللي اتغير في النسخة دي';
+
+  @override
+  String get settings_changelog => 'سجل التغييرات';
+
+  @override
+  String settings_changelogSub(Object count) {
+    return 'كل النسخ، الأحدث الأول ($count)';
+  }
+
+  @override
+  String recurring_perYear(String amount) {
+    return '$amount / سنة';
+  }
+
+  @override
+  String get recurring_pauseBtn => 'إيقاف مؤقت';
+
+  @override
+  String get recurring_resumeBtn => 'استئناف';
+
+  @override
+  String get recurring_pausedBadge => 'متوقف مؤقتًا';
+
+  @override
+  String get recurring_changeDate => 'تغيير التاريخ القادم';
+
+  @override
+  String get recurring_selectBtn => 'تحديد';
+
+  @override
+  String recurring_paySelected(String count) {
+    return 'دفع $count';
+  }
+
+  @override
+  String recurring_skipSelected(String count) {
+    return 'تخطي $count';
+  }
+
+  @override
+  String get recurring_pausedNotice =>
+      'السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها';
+
+  @override
+  String more_budgetsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ميزانيات',
+      one: 'ميزانية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String more_goalsSub(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أهداف',
+      one: 'هدف واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String home_netChanged(String amount) {
+    return '$amount في الفترة دي';
+  }
+
+  @override
+  String home_netChangedToday(String amount) {
+    return '$amount النهارده';
+  }
+
+  @override
+  String home_netChangedSince(String amount, String date) {
+    return '$amount من $date';
+  }
+
+  @override
+  String home_netChangedAllTime(String amount) {
+    return '$amount من الأول';
+  }
+
+  @override
+  String get home_netUnchanged => 'مفيش تغيير في صافي الثروة في الفترة دي';
+
+  @override
+  String get home_netUnchangedToday => 'مفيش تغيير في صافي الثروة النهارده';
+
+  @override
+  String home_netUnchangedSince(String date) {
+    return 'مفيش تغيير في صافي الثروة من $date';
+  }
+
+  @override
+  String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
+
+  @override
+  String home_netAfterDebts(String amount) {
+    return 'بعد خصم $amount كروت وقروض وأقساط';
+  }
 }

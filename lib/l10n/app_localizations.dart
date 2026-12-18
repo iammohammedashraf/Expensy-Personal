@@ -296,20 +296,6 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Privacy'**
-  String get settings_trash;
-
-  String get settings_trashEmptySub;
-
-  String settings_trashCount(num count);
-
-  String get settings_whatsNew;
-
-  String get settings_whatsNewSub;
-
-  String get settings_changelog;
-
-  String settings_changelogSub(String count);
-
   String get settings_privacy;
 
   /// No description provided for @settings_privacySubtitle.
@@ -1594,8 +1580,6 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} Zero-Spend Days'**
-  String get calendar_noSpendPill;
-
   String calendar_zeroSpendDays(Object count);
 
   /// No description provided for @calendar_zeroSpendDayTitle.
@@ -2100,10 +2084,6 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Categories'**
-  String more_budgetsSub(num count);
-
-  String more_goalsSub(num count);
-
   String get more_categories;
 
   /// No description provided for @more_categoriesSub.
@@ -5518,24 +5498,6 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'/ month'**
-  String get recurring_pauseBtn;
-
-  String get recurring_resumeBtn;
-
-  String get recurring_pausedBadge;
-
-  String get recurring_changeDate;
-
-  String get recurring_selectBtn;
-
-  String recurring_paySelected(String count);
-
-  String recurring_skipSelected(String count);
-
-  String get recurring_pausedNotice;
-
-  String recurring_perYear(String amount);
-
   String get recurring_perMonth;
 
   /// No description provided for @recurring_fromAccount.
@@ -6351,7 +6313,7 @@ abstract class AppLocalizations {
   /// No description provided for @netWorth_zeroLiabilities.
   ///
   /// In en, this message translates to:
-  /// **'Zero liabilities recorded! Outstanding debt is \$0.00.'**
+  /// **'Zero liabilities recorded. This counts card debt, loan balances, borrowed money and instalments still to be billed.'**
   String get netWorth_zeroLiabilities;
 
   /// No description provided for @netWorth_lentDebts.
@@ -7656,6 +7618,54 @@ abstract class AppLocalizations {
   /// **'Savings'**
   String get outlook_kindSavings;
 
+  /// No description provided for @outlook_assumesNoPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Assumes no payout from {names}. Set the turn month on the circle page.'**
+  String outlook_assumesNoPayout(String names);
+
+  /// No description provided for @outlook_dueInHorizon.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due over the next {months} months'**
+  String outlook_dueInHorizon(String amount, int months);
+
+  /// No description provided for @outlook_horizonMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {months} months'**
+  String outlook_horizonMonths(int months);
+
+  /// No description provided for @outlook_shortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Short by {amount}'**
+  String outlook_shortBy(String amount);
+
+  /// No description provided for @outlook_shortBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance is projected to reach {balance} on {date}, below your {reserve} reserve.'**
+  String outlook_shortBody(String date, String balance, String reserve);
+
+  /// No description provided for @outlook_whatBreaksIt.
+  ///
+  /// In en, this message translates to:
+  /// **'What breaks it'**
+  String get outlook_whatBreaksIt;
+
+  /// No description provided for @outlook_lowPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest point: {amount} on {date}'**
+  String outlook_lowPoint(String amount, String date);
+
+  /// No description provided for @outlook_total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get outlook_total;
+
   /// No description provided for @gam3ya_title.
   ///
   /// In en, this message translates to:
@@ -8386,24 +8396,6 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Net Worth'**
-  String home_netChanged(String amount);
-
-  String home_netChangedToday(String amount);
-
-  String home_netChangedSince(String amount, String date);
-
-  String home_netChangedAllTime(String amount);
-
-  String home_netAfterDebts(String amount);
-
-  String get home_netUnchanged;
-
-  String get home_netUnchangedToday;
-
-  String home_netUnchangedSince(String date);
-
-  String get home_netUnchangedAllTime;
-
   String get home_netWorth;
 
   /// No description provided for @home_transactionsCount.
@@ -8418,8 +8410,7 @@ abstract class AppLocalizations {
   /// **'Debts & Loans'**
   String get home_debtsLoans;
 
-  /// Shown for an instalment plan that has no end date, where a remaining
-  /// count would be.
+  /// Shown for an instalment plan that has no end date, where a remaining count would be.
   ///
   /// In en, this message translates to:
   /// **'No end date'**
@@ -8428,13 +8419,13 @@ abstract class AppLocalizations {
   /// No description provided for @home_owedToYou.
   ///
   /// In en, this message translates to:
-  /// **'Owed to you'**
+  /// **'People owe you'**
   String get home_owedToYou;
 
   /// No description provided for @home_youOwe.
   ///
   /// In en, this message translates to:
-  /// **'You owe'**
+  /// **'You owe people'**
   String get home_youOwe;
 
   /// No description provided for @home_activeCount.
@@ -8838,65 +8829,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'pending payout, not counted in net worth'**
   String get netWorth_gam3yaPendingNote;
+
+  /// No description provided for @analysis_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Analysis'**
   String get analysis_title;
 
+  /// No description provided for @analysis_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This month, trends, year by year, Wrapped'**
   String get analysis_subtitle;
 
+  /// No description provided for @analysis_tabMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
   String get analysis_tabMonth;
 
+  /// No description provided for @analysis_tabTrends.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
   String get analysis_tabTrends;
 
+  /// No description provided for @analysis_tabYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year by year'**
   String get analysis_tabYear;
 
+  /// No description provided for @analysis_tabWrapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrapped'**
   String get analysis_tabWrapped;
 
+  /// No description provided for @analysis_savingsRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings rate'**
   String get analysis_savingsRate;
 
+  /// No description provided for @analysis_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to analyse yet'**
   String get analysis_empty;
 
+  /// No description provided for @analysis_emptySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Record one transaction and this screen fills in on its own'**
   String get analysis_emptySub;
 
-
-
-
+  /// No description provided for @insights_percentKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of income kept'**
   String insights_percentKept(String percent);
 
+  /// No description provided for @gam3ya_headerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{circles} circles · {due} due this month'**
   String gam3ya_headerSub(String circles, String due);
 
+  /// No description provided for @gam3ya_filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
   String get gam3ya_filterAll;
 
+  /// No description provided for @gam3ya_filterDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
   String get gam3ya_filterDue;
 
+  /// No description provided for @gam3ya_filterPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid up'**
   String get gam3ya_filterPaid;
 
+  /// No description provided for @gam3ya_noneInView.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this view'**
   String get gam3ya_noneInView;
 
+  /// No description provided for @gam3ya_nextDueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due {date} · {amount}'**
   String gam3ya_nextDueLine(String date, String amount);
 
+  /// No description provided for @gam3ya_payoutOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays out on {date}'**
   String gam3ya_payoutOn(String date);
 
+  /// No description provided for @card_instalmentsHeaderSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{plans} plans · {amount} this month'**
   String card_instalmentsHeaderSub(String plans, String amount);
 
+  /// No description provided for @gam3ya_monthsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months left'**
   String gam3ya_monthsLeft(String count);
 
+  /// No description provided for @gam3ya_fullyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully paid'**
   String get gam3ya_fullyPaid;
 
+  /// No description provided for @card_instalmentNewShort.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
   String get card_instalmentNewShort;
 
-  String accounts_countLabel(num count);
-
-  String accounts_cardCountLabel(num count);
-
+  /// No description provided for @accounts_headerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{accounts} · {cards}'**
   String accounts_headerSub(String accounts, String cards);
 
-  String get accounts_owedLabel;
-
-  String get accounts_cardsOwed;
-
-  String get accounts_cardsOwedSub;
-
+  /// No description provided for @accounts_totalBalanceSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash and bank minus card balances, excluding the accounts you left out of totals'**
   String get accounts_totalBalanceSub;
 
+  /// No description provided for @accounts_countLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
+  String accounts_countLabel(int count);
+
+  /// No description provided for @accounts_cardCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String accounts_cardCountLabel(int count);
+
+  /// Cards tab hero
+  ///
+  /// In en, this message translates to:
+  /// **'Card balances'**
+  String get accounts_cardsOwed;
+
+  /// Cards tab hero
+  ///
+  /// In en, this message translates to:
+  /// **'What you owe across your cards, excluding the cards you left out of totals'**
+  String get accounts_cardsOwedSub;
+
+  /// What a credit card owes on its face
+  ///
+  /// In en, this message translates to:
+  /// **'Owed'**
+  String get accounts_owedLabel;
+
+  /// Pill label for days with no spending
+  ///
+  /// In en, this message translates to:
+  /// **'No-spend'**
+  String get calendar_noSpendPill;
+
+  /// Settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get settings_trash;
+
+  /// Settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted items wait here'**
+  String get settings_trashEmptySub;
+
+  /// No description provided for @settings_trashCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String settings_trashCount(int count);
+
+  /// Settings row
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get settings_whatsNew;
+
+  /// Settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Changes in this version'**
+  String get settings_whatsNewSub;
+
+  /// Settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Changelog'**
+  String get settings_changelog;
+
+  /// Settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Every version, newest first ({count})'**
+  String settings_changelogSub(Object count);
+
+  /// No description provided for @recurring_perYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} / year'**
+  String recurring_perYear(String amount);
+
+  /// Recurring action
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get recurring_pauseBtn;
+
+  /// Recurring action
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get recurring_resumeBtn;
+
+  /// Recurring action
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get recurring_pausedBadge;
+
+  /// Recurring action
+  ///
+  /// In en, this message translates to:
+  /// **'Change the next date'**
+  String get recurring_changeDate;
+
+  /// Recurring action
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get recurring_selectBtn;
+
+  /// No description provided for @recurring_paySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {count}'**
+  String recurring_paySelected(String count);
+
+  /// No description provided for @recurring_skipSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip {count}'**
+  String recurring_skipSelected(String count);
+
+  /// Recurring action
+  ///
+  /// In en, this message translates to:
+  /// **'A paused series stays out of what is due until you resume it'**
+  String get recurring_pausedNotice;
+
+  /// No description provided for @more_budgetsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 budget} other{{count} budgets}}'**
+  String more_budgetsSub(int count);
+
+  /// No description provided for @more_goalsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 goal} other{{count} goals}}'**
+  String more_goalsSub(int count);
+
+  /// No description provided for @home_netChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in this period'**
+  String home_netChanged(String amount);
+
+  /// No description provided for @home_netChangedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} today'**
+  String home_netChangedToday(String amount);
+
+  /// No description provided for @home_netChangedSince.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} since {date}'**
+  String home_netChangedSince(String amount, String date);
+
+  /// No description provided for @home_netChangedAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} all time'**
+  String home_netChangedAllTime(String amount);
+
+  /// Net worth card
+  ///
+  /// In en, this message translates to:
+  /// **'No change in net worth in this period'**
+  String get home_netUnchanged;
+
+  /// No description provided for @home_netUnchangedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No change in net worth today'**
+  String get home_netUnchangedToday;
+
+  /// No description provided for @home_netUnchangedSince.
+  ///
+  /// In en, this message translates to:
+  /// **'No change in net worth since {date}'**
+  String home_netUnchangedSince(String date);
+
+  /// No description provided for @home_netUnchangedAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No change in net worth all time'**
+  String get home_netUnchangedAllTime;
+
+  /// No description provided for @home_netAfterDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'After {amount} of cards, loans and instalments'**
+  String home_netAfterDebts(String amount);
 }
 
 class _AppLocalizationsDelegate

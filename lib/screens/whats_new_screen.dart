@@ -74,6 +74,12 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'استبعاد حساب بقى معناه في كل حتة',
         detailAr:
             'الدين والمصروف والتحليل وتحليل السنة والتحليلات والميزانيات كلهم بيسيبوه برة؛ وكارت الميزانيات في الهوم بقى بيقسم على نفس المسموح بعد الترحيل اللي شاشة الميزانيات بتقسم عليه.'),
+    ChangeItem(Icons.account_balance_wallet_outlined,
+        'Safe to spend reads the whole forecast',
+        'It is the lowest point the plan reaches over the next 12 months, minus your minimum reserve, so a bill due after payday can no longer leave a comfortable green number on the card. When the plan goes under, the card says how short you are and names the day, the bills and the total that do it. When a circle has no pot in the plan, the card names the circle and says the projection assumes no payout, with a tap to set the turn month.',
+        titleAr: 'آمن للإنفاق بقى بيقرا الخطة كلها',
+        detailAr:
+            'بقى أقل نقطة توصلها الخطة في الـ12 شهر الجايين ناقص الاحتياطي، فمش ممكن فاتورة بعد الراتب تسيب رقم أخضر مطمن على الكارت. ولما الخطة تنزل تحت، الكارت بيقول ناقص كام وبيسمّي اليوم والفواتير والإجمالي اللي عملوا كده. ولما مبلغ الجمعية ميكونش في الخطة، الكارت بيسمّي الجمعية ويقول إن الخطة مفترضة إن مفيش مبلغ جاي، وبتدوس عليها تظبط شهر الدور.'),
     ChangeItem(Icons.straighten_rounded, 'Every figure says what it measures',
         'The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, and a plan with no end date says so.',
         titleAr: 'كل رقم بيقول بيقيس إيه',
@@ -84,6 +90,12 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'اتجربت على 360 و400',
         detailAr:
             'كل شاشة فوق بتترسم بالعرضين في البيلد، فأي مبلغ أو ليبل بيتقطع بيبان قبل ما ينزل.'),
+    ChangeItem(Icons.savings_outlined, "A circle's pot is in the plan",
+        'The projection counted a circle\'s instalments but never the money the circle pays back on your turn, so a circle read as a permanent loss. The pot now lands as income on the turn month.',
+        kind: ChangeKind.fix,
+        titleAr: 'فلوس الجمعية بقت في الخطة',
+        detailAr:
+            'الخطة كانت بتحسب أقساط الجمعية ومش بتحسب الفلوس اللي بترجعلك في دورك، فالجمعية كانت بتبان خسارة دايمة. المبلغ بقى بينزل دخل في شهر دورك.'),
     ChangeItem(Icons.keyboard_rounded, 'Typing in a split and writing a note',
         'The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.',
         kind: ChangeKind.fix,

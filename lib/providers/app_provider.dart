@@ -4482,28 +4482,49 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
+  /// How far the Outlook screen looks ahead. Twelve months covers a full
+  /// annual cycle of bills (the ones that fall every two months, the yearly
+  /// renewals) and a circle's turn, so a dip in month five is not invisible.
+  static const int outlookHorizonMonths = 12;
+
   /// Dated lines the forecast engine cannot derive on its own: جمعية
-  /// instalments for the next 18 months and money borrowed from a person with
-  /// a due date.
+  /// contributions for the whole circle, the pot it pays out on the user's
+  /// turn, and money borrowed from a person with a due date.
+  ///
+  /// Past periods are included too, so the variable-spend estimate can tell a
+  /// circle contribution apart from ordinary spending instead of counting it
+  /// twice. The month expansion drops whatever is already behind.
   List<ForecastItem> plannedExtras({DateTime? today}) {
     final now = today ?? DateTime.now();
+    final todayDate = DateTime(now.year, now.month, now.day);
     final out = <ForecastItem>[];
     for (final g in gam3yas) {
-      if (g.monthlyAmount <= 0) continue;
-      final amount = convertToMain(
-        g.monthlyAmount,
-        g.currency.isNotEmpty ? g.currency : settings.currency,
-      );
-      for (var i = 0; i < g.durationMonths; i++) {
-        final due = g.dueDateForMonth(i);
-        if (due.isBefore(DateTime(now.year, now.month, now.day))) continue;
-        if (due.isAfter(DateTime(now.year, now.month + 18, now.day))) break;
-        out.add(ForecastItem(
-          label: g.name,
-          date: due,
-          amount: amount,
-          kind: ForecastItemKind.recurring,
-        ));
+      final currency = g.currency.isNotEmpty ? g.currency : settings.currency;
+      if (g.monthlyAmount > 0) {
+        final amount = convertToMain(g.monthlyAmount, currency);
+        for (var i = 0; i < g.durationMonths; i++) {
+          out.add(ForecastItem(
+            label: g.name,
+            date: g.dueDateForMonth(i),
+            amount: amount,
+            kind: ForecastItemKind.recurring,
+          ));
+        }
+      }
+      // A circle is savings, not spending: the contributions leave the account
+      // and the pot comes back on the user's turn. Counting the instalments
+      // without the payout shows a deficit the account never actually has.
+      if (!g.payoutReceived) {
+        final pot = convertToMain(g.payoutAmount, currency);
+        final due = g.payoutDate;
+        if (pot > 0 && !due.isBefore(todayDate)) {
+          out.add(ForecastItem(
+            label: '${g.name} payout',
+            date: due,
+            amount: pot,
+            kind: ForecastItemKind.income,
+          ));
+        }
       }
     }
     for (final l in lended) {
@@ -4521,9 +4542,25 @@ class AppProvider extends ChangeNotifier {
     return out;
   }
 
-  List<ForecastMonth> buildOutlook({int months = 3, DateTime? today}) {
+  /// Circles the forecast has to assume never pay out: no turn month inside
+  /// the circle, or a turn that has already passed with the pot still marked
+  /// as not received. Naming them is what keeps a low point honest.
+  List<String> payoutGaps({DateTime? today}) {
     final now = today ?? DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    final out = <String>[];
+    for (final g in gam3yas) {
+      if (g.payoutReceived || g.payoutAmount <= 0) continue;
+      final turnValid = g.turnMonth >= 1 && g.turnMonth <= g.durationMonths;
+      if (!turnValid || g.payoutDate.isBefore(day)) out.add(g.name);
+    }
+    return out;
+  }
 
+  /// One set of inputs for every forecast on the Outlook screen, so the
+  /// headline, the monthly cards and the what-if can never be built from
+  /// different numbers.
+  ForecastInputs forecastInputs({required DateTime now, int months = 3}) {
     String accountCurrency(String? id) {
       if (id == null) return settings.currency;
       final acc = accountById(id);
@@ -4542,7 +4579,7 @@ class AppProvider extends ChangeNotifier {
       history[monthKey(m)] = monthTotalExpense(m);
     }
 
-    final inputs = ForecastInputs(
+    return ForecastInputs(
       today: now,
       months: months,
       openingBalance: availableCashNow,
@@ -4566,67 +4603,34 @@ class AppProvider extends ChangeNotifier {
         }
         final target = g.targetDate;
         if (target == null) return 0.0;
-        final monthsLeft = ((target.year - now.year) * 12 + (target.month - now.month));
+        final monthsLeft =
+            ((target.year - now.year) * 12 + (target.month - now.month));
         if (monthsLeft <= 0) return 0.0;
         return convertToMain(remaining / monthsLeft, g.currency);
       },
       extraItems: plannedExtras(today: now),
-    );
-    return buildForecast(inputs);
-  }
-
-  /// The practical cash-flow view: what is committed until the next payday,
-  /// what is genuinely free after the reserve, and what is coming up.
-  CashFlowPlan buildCashFlowPlanView({DateTime? today}) {
-    final now = today ?? DateTime.now();
-
-    String accountCurrency(String? id) {
-      if (id == null) return settings.currency;
-      final acc = accountById(id);
-      final cur = acc?.currency ?? '';
-      return cur.isEmpty ? settings.currency : cur;
-    }
-
-    final cardStatements = <CreditCardStatement>[
-      for (final a in accounts)
-        if (a.isCredit) getCreditCardStatement(a),
-    ];
-
-    final inputs = ForecastInputs(
-      today: now,
-      months: 2,
-      openingBalance: availableCashNow,
-      recurring: recurring,
-      loans: loans,
-      cards: cardStatements,
-      savingsGoals: savingsGoals,
-      monthlyExpenseHistory: const {},
-      minCashReserve: settings.minCashReserve,
-      recurringAmount: (r) => convertToMain(r.amount, accountCurrency(r.accountId)),
-      loanAmount: (l) => convertToMain(l.monthlyPayment, l.currency),
-      savingsAmount: (g) {
-        final remaining = g.targetAmount - g.currentAmount;
-        if (remaining <= 0) return 0.0;
-        final planned = g.monthlyTarget;
-        if (planned != null && planned > 0) {
-          return convertToMain(
-            planned > remaining ? remaining : planned,
-            g.currency,
-          );
-        }
-        final target = g.targetDate;
-        if (target == null) return 0.0;
-        final monthsLeft = ((target.year - now.year) * 12 + (target.month - now.month));
-        if (monthsLeft <= 0) return 0.0;
-        return convertToMain(remaining / monthsLeft, g.currency);
-      },
-      extraItems: plannedExtras(today: now),
+      assumedNoPayout: payoutGaps(today: now),
       salaryLabels: [
         for (final r in recurring)
           if (r.paymentType == 'income' && r.freqUnit == 'months') r.name,
       ],
     );
-    return buildCashFlowPlan(inputs);
+  }
+
+  List<ForecastMonth> buildOutlook({int months = 3, DateTime? today}) {
+    final now = today ?? DateTime.now();
+    return buildForecast(forecastInputs(now: now, months: months));
+  }
+
+  /// The practical cash-flow view: the lowest point of the whole forecast
+  /// against the reserve, what is committed until the next payday, and what is
+  /// coming up. Safe to spend comes from the horizon, so a bill due next month
+  /// cannot leave a comfortable green figure on the card today.
+  CashFlowPlan buildCashFlowPlanView({DateTime? today}) {
+    final now = today ?? DateTime.now();
+    return buildCashFlowPlan(
+      forecastInputs(now: now, months: outlookHorizonMonths),
+    );
   }
 
   /// Computes monthly story digest metrics for Expensy Wrapped.

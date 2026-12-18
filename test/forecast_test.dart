@@ -3,6 +3,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/providers/forecast.dart';
 
 RecurringPayment _rec({
@@ -266,9 +267,13 @@ void main() {
       expect(plan.nextPayday, isNotNull);
       expect(plan.nextPayday!.date, DateTime(2026, 3, 25));
       expect(plan.nextPayday!.amount, 9000);
-      expect(plan.horizonEnd, DateTime(2026, 3, 25));
+      expect(plan.paydayWindowEnd, DateTime(2026, 3, 25));
       // Only the rent falls before payday.
       expect(plan.committed, 3000);
+      // Free money is read off the lowest point of the whole forecast, which
+      // here is right after that rent and before the salary lands.
+      expect(plan.lowest, 2000);
+      expect(plan.lowestDate, DateTime(2026, 3, 10));
       expect(plan.safeToSpend, 2000);
       // The list still shows what comes after payday, including next month's
       // rent inside the 45-day window.
@@ -282,6 +287,7 @@ void main() {
         today: DateTime(2026, 3, 5),
         opening: 2000,
         reserve: 1500,
+        months: 1,
         recurring: [
           _rec(
             id: 'rent',
@@ -293,7 +299,7 @@ void main() {
       ));
 
       expect(plan.nextPayday, isNull);
-      expect(plan.horizonEnd, DateTime(2026, 3, 31));
+      expect(plan.paydayWindowEnd, DateTime(2026, 3, 31));
       expect(plan.committed, 1000);
       expect(plan.safeToSpend, 0);
       expect(plan.hasShortfall, isTrue);
@@ -330,14 +336,16 @@ void main() {
           ),
         ],
       ));
-      final ok = simulateWhatIf(plan, extraSpend: 400);
-      expect(ok.safeToSpend, 100);
+      // Lowest point of the plan is 400 (after three rents), reserve 300.
+      expect(plan.safeToSpend, 100);
+      final ok = simulateWhatIf(plan, extraSpend: 100);
+      expect(ok.safeToSpend, 0);
       expect(ok.breaksReserve, isFalse);
 
-      final tooMuch = simulateWhatIf(plan, extraSpend: 700);
+      final tooMuch = simulateWhatIf(plan, extraSpend: 400);
       expect(tooMuch.safeToSpend, 0);
       expect(tooMuch.breaksReserve, isTrue);
-      expect(tooMuch.shortfall, 200);
+      expect(tooMuch.shortfall, 300);
     });
 
     test('what-if income adds to free money', () {
@@ -415,5 +423,178 @@ void main() {
       expect(plan.nextPayday!.amount, 9000);
     });
   });
-}
+  group('his shape: a payday that clears nothing still leaves him short', () {
+    // 19 December 2026: 1,709.91 in hand, 6,295.00 salary on the 25th, and on
+    // 1 January two circles of 5,000 and 3,000, the internet bill and the last
+    // of the car instalments. Nothing is due before the 25th, so the old
+    // payday-only arithmetic printed 1,709.91 - 0 - 500 = 1,209.91 as safe
+    // while the plan underneath went under water the week after.
+    ForecastInputs inputs({int months = 3}) => ForecastInputs(
+          today: DateTime(2026, 12, 19),
+          months: months,
+          openingBalance: 1709.91,
+          recurring: [
+            _rec(
+              id: 'salary',
+              name: 'Sutherland Salary',
+              amount: 6295,
+              type: 'income',
+              nextDate: DateTime(2026, 12, 25),
+            ),
+            _rec(
+              id: 'net',
+              name: 'Home Internet Bill (Aug)',
+              amount: 148.15,
+              nextDate: DateTime(2027, 1, 1),
+              startDate: DateTime(2026, 8, 1),
+            ),
+            _rec(
+              id: 'g50',
+              name: '50K Gam3ya',
+              amount: 5000,
+              nextDate: DateTime(2027, 1, 1),
+              startDate: DateTime(2026, 4, 1),
+            ),
+            _rec(
+              id: 'g60',
+              name: '60K Gam3ya',
+              amount: 3000,
+              nextDate: DateTime(2027, 1, 1),
+              startDate: DateTime(2026, 4, 1),
+            ),
+          ],
+          extraItems: [
+            ForecastItem(
+                label: 'TNT H7 Mirror',
+                date: DateTime(2027, 1, 1),
+                amount: 200.98,
+                kind: ForecastItemKind.installment),
+            ForecastItem(
+                label: 'Mannol Engine Oil',
+                date: DateTime(2027, 1, 1),
+                amount: 200.98,
+                kind: ForecastItemKind.installment),
+            ForecastItem(
+                label: 'Fuel Bill',
+                date: DateTime(2027, 1, 1),
+                amount: 154.99,
+                kind: ForecastItemKind.recurring),
+          ],
+          minCashReserve: 500,
+          recurringAmount: (r) => r.amount,
+          loanAmount: (l) => l.monthlyPayment,
+          savingsAmount: (g) => 0,
+          salaryLabels: const ['Sutherland Salary'],
+        );
 
+    test('nothing is committed before payday, and the figure is still zero',
+        () {
+      final plan = buildCashFlowPlan(inputs());
+      expect(plan.committed, 0); // the premise the old figure rested on
+      expect(plan.safeToSpend, 0);
+      expect(plan.hasShortfall, isTrue);
+    });
+
+    test('the first day under the reserve is 1 January, at -700.19', () {
+      final plan = buildCashFlowPlan(inputs());
+      expect(plan.firstBreachDate, DateTime(2027, 1, 1));
+      expect(plan.firstBreachBalance, closeTo(-700.19, 0.001));
+      // At that date he is 1,200.19 short of keeping the 500 reserve.
+      expect(plan.minReserve - plan.firstBreachBalance, closeTo(1200.19, 0.001));
+      // The shortfall on the card is the worst point, not the first one.
+      expect(plan.shortfall, closeTo(3053.34, 0.001));
+    });
+
+    test('the lines responsible are named and they add up', () {
+      final plan = buildCashFlowPlan(inputs());
+      expect(plan.breachItems.map((i) => i.label),
+          containsAll(['50K Gam3ya', '60K Gam3ya']));
+      final total = plan.breachItems.fold<double>(0, (s, i) => s + i.amount);
+      expect(total, closeTo(8705.10, 0.001));
+    });
+
+    test('the lowest point is later and lower than the first breach', () {
+      final plan = buildCashFlowPlan(inputs());
+      expect(plan.lowest, lessThan(plan.firstBreachBalance));
+      expect(plan.lowestDate, DateTime(2027, 2, 1));
+      expect(plan.lowest, closeTo(-2553.34, 0.001));
+    });
+
+    test('the monthly cards reproduce the screen he was looking at', () {
+      final months = buildForecast(inputs());
+      expect(months[0].closing, closeTo(8004.91, 0.001));
+      expect(months[1].commitments, closeTo(8705.10, 0.001));
+      expect(months[1].closing, closeTo(5594.81, 0.001));
+      expect(months[2].commitments, closeTo(8148.15, 0.001));
+      expect(months[2].closing, closeTo(3741.66, 0.001));
+    });
+
+    test('February is the two circles plus the internet bill, each once', () {
+      final feb = buildForecast(inputs())[2];
+      final circles =
+          feb.items.where((i) => i.label.endsWith('Gam3ya')).toList();
+      expect(circles.length, 2);
+      expect(circles.fold<double>(0, (s, i) => s + i.amount), 8000);
+      final other = feb.items
+          .where((i) => !i.isIncome && !i.label.endsWith('Gam3ya'))
+          .toList();
+      expect(other.single.label, 'Home Internet Bill (Aug)');
+      expect(other.single.amount, 148.15);
+      expect(feb.items.where((i) => !i.isIncome).length, 3);
+    });
+  });
+
+  group('circle payout', () {
+    Gam3ya circle({int turn = 3, bool received = false}) => Gam3ya(
+          id: 'g1',
+          name: '50K Gam3ya',
+          monthlyAmount: 5000,
+          durationMonths: 10,
+          startDate: DateTime(2026, 11, 1),
+          turnMonth: turn,
+          payoutReceived: received,
+        );
+
+    test('the pot lands as income on the turn month', () {
+      final app = AppProvider();
+      app.gam3yas = [circle()];
+      final extras = app.plannedExtras(today: DateTime(2026, 12, 19));
+      final payouts = extras.where((e) => e.isIncome).toList();
+      final contributions = extras.where((e) => !e.isIncome).toList();
+      expect(contributions.length, 10);
+      expect(contributions.first.amount, 5000);
+      expect(payouts.single.amount, 50000);
+      expect(payouts.single.date, DateTime(2027, 1, 1));
+    });
+
+    test('a circle with no pot in the plan is named as an assumption', () {
+      final app = AppProvider();
+      // Turn on 1 January 2027, still ahead: the pot is in the plan.
+      app.gam3yas = [circle(turn: 3)];
+      expect(app.payoutGaps(today: DateTime(2026, 12, 19)), isEmpty);
+
+      // Turn already passed and the pot not marked received: the plan assumes
+      // it never arrives, and the card has to say which circle that is.
+      app.gam3yas = [
+        Gam3ya(
+          id: 'g2',
+          name: '60K Gam3ya',
+          monthlyAmount: 3000,
+          durationMonths: 20,
+          startDate: DateTime(2026, 6, 1),
+          turnMonth: 2,
+        ),
+      ];
+      expect(app.payoutGaps(today: DateTime(2026, 12, 19)), ['60K Gam3ya']);
+      final plan = app.buildCashFlowPlanView(today: DateTime(2026, 12, 19));
+      expect(plan.assumedNoPayout, ['60K Gam3ya']);
+    });
+
+    test('a pot already received is not counted again', () {
+      final app = AppProvider();
+      app.gam3yas = [circle(received: true)];
+      final extras = app.plannedExtras(today: DateTime(2026, 12, 19));
+      expect(extras.where((e) => e.isIncome), isEmpty);
+    });
+  });
+}

@@ -92,6 +92,11 @@ class ForecastInputs {
   /// cannot hijack the date.
   final List<String> salaryLabels;
 
+  /// Circles whose payout is not in the plan, so the projection assumes the
+  /// pot never arrives. The screen has to say that out loud: the same figure
+  /// means two different things with and without it.
+  final List<String> assumedNoPayout;
+
   const ForecastInputs({
     required this.today,
     this.months = 3,
@@ -107,6 +112,7 @@ class ForecastInputs {
     this.minCashReserve = 0,
     this.extraItems = const [],
     this.salaryLabels = const [],
+    this.assumedNoPayout = const [],
   });
 }
 
@@ -412,9 +418,192 @@ List<ForecastMonth> buildForecast(ForecastInputs inputs) {
   return out;
 }
 
-// ── Payday-to-payday plan ───────────────────────────────────────────────────
-// The practical view: what is already spoken for between now and the next time
-// money comes in, and what is genuinely free after the reserve is set aside.
+// ── Horizon plan ────────────────────────────────────────────────────────────
+// Spending X today lowers every later point of the plan, so the binding
+// constraint on free money is the lowest balance the horizon reaches, not
+// today's cash. Everything below walks the plan day by day to find it.
+
+/// One day of the projected running balance.
+class BalancePoint {
+  final DateTime date;
+  final double balance;
+  const BalancePoint(this.date, this.balance);
+}
+
+/// The whole forecast, walked day by day: the lowest point it reaches, the
+/// first day it falls under the reserve, and the lines that take it there.
+class HorizonPlan {
+  final DateTime today;
+  final DateTime end;
+  final double openingBalance;
+  final double reserve;
+  final List<ForecastMonth> months;
+  final List<BalancePoint> curve;
+
+  /// The lowest balance over the horizon and the day it happens.
+  final double lowest;
+  final DateTime lowestDate;
+
+  /// The first day the balance is projected to fall under [reserve].
+  final DateTime? firstBreachDate;
+  final double firstBreachBalance;
+
+  /// The scheduled lines due on [firstBreachDate]. When the dip comes from
+  /// ordinary spending rather than a bill, the largest lines of the run that
+  /// took the balance down.
+  final List<ForecastItem> breachItems;
+
+  /// Circles whose pot is not in the plan, so the low point assumes it never
+  /// arrives.
+  final List<String> assumedNoPayout;
+
+  const HorizonPlan({
+    required this.today,
+    required this.end,
+    required this.openingBalance,
+    required this.reserve,
+    required this.months,
+    required this.curve,
+    required this.lowest,
+    required this.lowestDate,
+    required this.firstBreachDate,
+    required this.firstBreachBalance,
+    required this.breachItems,
+    this.assumedNoPayout = const [],
+  });
+
+  /// What is genuinely free to spend today: the lowest point of the plan minus
+  /// the reserve, never below zero, so a positive figure can never survive a
+  /// dip under the reserve.
+  double get safeToSpend {
+    final v = lowest - reserve;
+    return v < 0 ? 0 : v;
+  }
+
+  /// How far the lowest point falls short of keeping the reserve intact.
+  double get shortfall {
+    final v = reserve - lowest;
+    return v < 0 ? 0 : v;
+  }
+
+  bool get isShort => shortfall > 0;
+
+  /// How far under zero the plan goes, when it does.
+  double get belowZero => lowest < 0 ? -lowest : 0;
+}
+
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Walks [inputs] day by day from today to the end of the forecast and returns
+/// the lowest balance, the first day the reserve breaks, and the lines that
+/// cause it. Scheduled bills land on their date; variable spending is spread
+/// evenly over the days it covers, so no single day is invented as the dip.
+HorizonPlan buildHorizonPlan(ForecastInputs inputs) {
+  final months = buildForecast(inputs);
+  final today =
+      DateTime(inputs.today.year, inputs.today.month, inputs.today.day);
+
+  final curve = <BalancePoint>[];
+  var balance = inputs.openingBalance;
+
+  for (final m in months) {
+    final lastDay = daysInMonth(m.month);
+    final firstDay =
+        (m.month.year == today.year && m.month.month == today.month)
+            ? today.day
+            : 1;
+    final days = lastDay - firstDay + 1;
+    final dailyVariable = days <= 0 ? 0.0 : m.variableEstimate / days;
+    var next = 0;
+    for (var d = firstDay; d <= lastDay; d++) {
+      final date = DateTime(m.month.year, m.month.month, d);
+      while (next < m.items.length && !m.items[next].date.isAfter(date)) {
+        final item = m.items[next++];
+        balance += item.isIncome ? item.amount : -item.amount;
+      }
+      balance -= dailyVariable;
+      curve.add(BalancePoint(date, balance));
+    }
+  }
+
+  if (curve.isEmpty) {
+    curve.add(BalancePoint(today, inputs.openingBalance));
+  }
+
+  var lowest = curve.first.balance;
+  var lowestDate = curve.first.date;
+  for (final p in curve) {
+    if (p.balance < lowest - 1e-9) {
+      lowest = p.balance;
+      lowestDate = p.date;
+    }
+  }
+
+  DateTime? breachDate;
+  var breachBalance = 0.0;
+  for (final p in curve) {
+    if (p.balance < inputs.minCashReserve - 1e-9) {
+      breachDate = p.date;
+      breachBalance = p.balance;
+      break;
+    }
+  }
+
+  var breachItems = <ForecastItem>[];
+  if (breachDate != null) {
+    final dueThatDay = <ForecastItem>[
+      for (final m in months)
+        for (final it in m.items)
+          if (!it.isIncome && _sameDay(it.date, breachDate)) it,
+    ];
+    if (dueThatDay.isNotEmpty) {
+      breachItems = dueThatDay..sort((a, b) => b.amount.compareTo(a.amount));
+    } else {
+      // Nothing scheduled that day: the run of spending since the last inflow
+      // is what broke it, so name the biggest lines in that run.
+      var since = today;
+      for (final m in months) {
+        for (final it in m.items) {
+          if (it.isIncome &&
+              !it.date.isAfter(breachDate) &&
+              it.date.isAfter(since)) {
+            since = it.date;
+          }
+        }
+      }
+      final run = <ForecastItem>[
+        for (final m in months)
+          for (final it in m.items)
+            if (!it.isIncome &&
+                it.date.isAfter(since) &&
+                !it.date.isAfter(breachDate))
+              it,
+      ]..sort((a, b) => b.amount.compareTo(a.amount));
+      breachItems = run.take(4).toList();
+    }
+  }
+
+  return HorizonPlan(
+    today: today,
+    end: curve.last.date,
+    openingBalance: inputs.openingBalance,
+    reserve: inputs.minCashReserve,
+    months: months,
+    curve: curve,
+    lowest: lowest,
+    lowestDate: lowestDate,
+    firstBreachDate: breachDate,
+    firstBreachBalance: breachBalance,
+    breachItems: breachItems,
+    assumedNoPayout: inputs.assumedNoPayout,
+  );
+}
+
+// ── Payday-to-payday view ───────────────────────────────────────────────────
+// The practical view on top of the horizon: what is already spoken for between
+// now and the next time money comes in, and what the whole forecast says is
+// genuinely free after the reserve is set aside.
 
 class PaydayInfo {
   final DateTime date;
@@ -436,19 +625,45 @@ class PaydayInfo {
 
 class CashFlowPlan {
   final DateTime today;
+
+  /// The end of the whole forecast the safe-to-spend figure is measured over.
   final DateTime horizonEnd;
+
+  /// The end of the payday window, used for the "committed until payday" list.
+  final DateTime paydayWindowEnd;
+  final int horizonMonths;
+
   final PaydayInfo? nextPayday;
   final double availableNow;
 
-  /// Everything already committed between now and [horizonEnd].
+  /// Everything already committed between now and [paydayWindowEnd].
   final double committed;
+
+  /// Everything committed across the whole forecast.
+  final double horizonCommitted;
+
   final double minReserve;
 
-  /// Available cash minus commitments minus the reserve, never below zero.
+  /// The lowest projected balance minus the reserve, never below zero.
   final double safeToSpend;
 
   /// The same figure before clamping, so a shortfall stays visible.
   final double rawSafe;
+
+  /// The lowest point of the plan and the day it happens.
+  final double lowest;
+  final DateTime lowestDate;
+
+  /// The first day the plan falls under the reserve, and the balance that day.
+  final DateTime? firstBreachDate;
+  final double firstBreachBalance;
+
+  /// The lines responsible for [firstBreachDate].
+  final List<ForecastItem> breachItems;
+
+  /// Circles whose pot is not in the plan. The headline rests on the
+  /// assumption that they never pay out, so the card has to name them.
+  final List<String> assumedNoPayout;
 
   final List<ForecastItem> obligations;
   final List<ForecastItem> upcoming;
@@ -457,12 +672,21 @@ class CashFlowPlan {
   const CashFlowPlan({
     required this.today,
     required this.horizonEnd,
+    required this.paydayWindowEnd,
+    required this.horizonMonths,
     required this.nextPayday,
     required this.availableNow,
     required this.committed,
+    required this.horizonCommitted,
     required this.minReserve,
     required this.safeToSpend,
     required this.rawSafe,
+    required this.lowest,
+    required this.lowestDate,
+    required this.firstBreachDate,
+    required this.firstBreachBalance,
+    required this.breachItems,
+    this.assumedNoPayout = const [],
     required this.obligations,
     required this.upcoming,
     required this.inflows,
@@ -472,49 +696,78 @@ class CashFlowPlan {
   double get shortfall => rawSafe < 0 ? -rawSafe : 0;
   bool get usesPayday => nextPayday != null;
 
+  /// How far under zero the lowest point goes, when it does.
+  double get belowZero => lowest < 0 ? -lowest : 0;
+
   int get daysLeft {
-    final end = DateTime(horizonEnd.year, horizonEnd.month, horizonEnd.day);
+    final end =
+        DateTime(paydayWindowEnd.year, paydayWindowEnd.month, paydayWindowEnd.day);
     final start = DateTime(today.year, today.month, today.day);
     final d = end.difference(start).inDays;
     return d < 0 ? 0 : d;
   }
 
-  /// Share of available cash already committed, for the progress bar.
+  /// Share of available cash already committed over the forecast, for the bar.
   double get committedShare {
-    if (availableNow <= 0) return committed > 0 ? 1 : 0;
-    final s = committed / availableNow;
+    if (availableNow <= 0) return horizonCommitted > 0 ? 1 : 0;
+    final s = horizonCommitted / availableNow;
     return s.clamp(0.0, 1.0);
   }
 }
 
-/// Builds the payday-to-payday plan. [extraObligations] lets callers add dated
-/// commitments the forecast engine does not model itself (money borrowed from
-/// a person, for example).
+ForecastInputs _withExtras(
+  ForecastInputs inputs,
+  List<ForecastItem> extra,
+) {
+  if (extra.isEmpty) return inputs;
+  return ForecastInputs(
+    today: inputs.today,
+    months: inputs.months,
+    openingBalance: inputs.openingBalance,
+    recurring: inputs.recurring,
+    loans: inputs.loans,
+    cards: inputs.cards,
+    savingsGoals: inputs.savingsGoals,
+    recurringAmount: inputs.recurringAmount,
+    loanAmount: inputs.loanAmount,
+    savingsAmount: inputs.savingsAmount,
+    monthlyExpenseHistory: inputs.monthlyExpenseHistory,
+    minCashReserve: inputs.minCashReserve,
+    extraItems: [...inputs.extraItems, ...extra],
+    salaryLabels: inputs.salaryLabels,
+    assumedNoPayout: inputs.assumedNoPayout,
+  );
+}
+
+/// Builds the cash-flow plan. Safe to spend is the lowest point of the whole
+/// forecast minus the reserve, so a bill next month can never leave a green
+/// figure on the card today. [extraObligations] and [extraInflows] let callers
+/// add dated lines the forecast engine does not model itself.
 CashFlowPlan buildCashFlowPlan(
   ForecastInputs inputs, {
   List<ForecastItem> extraObligations = const [],
   List<ForecastItem> extraInflows = const [],
   int upcomingDays = 45,
 }) {
-  final today = DateTime(inputs.today.year, inputs.today.month, inputs.today.day);
-  final horizon = today.add(Duration(days: upcomingDays));
+  final full = _withExtras(inputs, [...extraObligations, ...extraInflows]);
+  final horizon = buildHorizonPlan(full);
+
+  final today = horizon.today;
+  final window = today.add(Duration(days: upcomingDays));
   final cur = monthStartOf(today);
 
   final all = <ForecastItem>[
-    ...expandMonth(inputs, cur, onlyUpcoming: true),
-    ...expandMonth(inputs, addMonths(cur, 1), onlyUpcoming: false),
-    ...extraObligations,
-    ...extraInflows,
-  ].where((i) => !i.date.isBefore(today) && !i.date.isAfter(horizon)).toList()
+    ...expandMonth(full, cur, onlyUpcoming: true),
+    ...expandMonth(full, addMonths(cur, 1), onlyUpcoming: false),
+  ].where((i) => !i.date.isBefore(today) && !i.date.isAfter(window)).toList()
     ..sort((a, b) => a.date.compareTo(b.date));
 
   final incomes = all.where((i) => i.isIncome).toList();
   PaydayInfo? payday;
   if (incomes.isNotEmpty) {
     // A salary-like recurring income wins over a bigger one-off inflow.
-    final salary = incomes
-        .where((i) => inputs.salaryLabels.contains(i.label))
-        .toList();
+    final salary =
+        incomes.where((i) => full.salaryLabels.contains(i.label)).toList();
     final pool = salary.isNotEmpty ? salary : incomes;
     final biggest = pool.reduce((a, b) => b.amount > a.amount ? b : a);
     payday = PaydayInfo(
@@ -524,24 +777,36 @@ CashFlowPlan buildCashFlowPlan(
     );
   }
 
-  final horizonEnd = payday?.date ??
-      DateTime(today.year, today.month, daysInMonth(today));
+  final paydayWindowEnd =
+      payday?.date ?? DateTime(today.year, today.month, daysInMonth(today));
 
   final obligations = all
-      .where((i) => !i.isIncome && !i.date.isAfter(horizonEnd))
+      .where((i) => !i.isIncome && !i.date.isAfter(paydayWindowEnd))
       .toList();
   final committed = obligations.fold<double>(0, (s, i) => s + i.amount);
-  final rawSafe = inputs.openingBalance - committed - inputs.minCashReserve;
+  final horizonCommitted =
+      horizon.months.fold<double>(0, (s, m) => s + m.commitments);
+
+  final rawSafe = horizon.lowest - full.minCashReserve;
 
   return CashFlowPlan(
     today: today,
-    horizonEnd: horizonEnd,
+    horizonEnd: horizon.end,
+    paydayWindowEnd: paydayWindowEnd,
+    horizonMonths: full.months,
     nextPayday: payday,
-    availableNow: inputs.openingBalance,
+    availableNow: full.openingBalance,
     committed: committed,
-    minReserve: inputs.minCashReserve,
+    horizonCommitted: horizonCommitted,
+    minReserve: full.minCashReserve,
     safeToSpend: rawSafe < 0 ? 0 : rawSafe,
     rawSafe: rawSafe,
+    lowest: horizon.lowest,
+    lowestDate: horizon.lowestDate,
+    firstBreachDate: horizon.firstBreachDate,
+    firstBreachBalance: horizon.firstBreachBalance,
+    breachItems: horizon.breachItems,
+    assumedNoPayout: horizon.assumedNoPayout,
     obligations: obligations,
     upcoming: all.where((i) => !i.isIncome).toList(),
     inflows: incomes,
@@ -554,19 +819,22 @@ class WhatIfResult {
   final double shortfall;
   final double balanceAfter;
   final double reserve;
+  final double lowest;
 
   const WhatIfResult({
     required this.safeToSpend,
     required this.shortfall,
     required this.balanceAfter,
     required this.reserve,
+    required this.lowest,
   });
 
   bool get breaksReserve => shortfall > 0;
 }
 
-/// "What if I spend this now / get this extra?" - recomputes the same plan
-/// without touching stored data.
+/// "What if I spend this now / get this extra?" - moves the whole plan by the
+/// amount, because money spent today is missing at every later point too, and
+/// reads the answer off the lowest point.
 WhatIfResult simulateWhatIf(
   CashFlowPlan plan, {
   double extraSpend = 0,
@@ -575,11 +843,13 @@ WhatIfResult simulateWhatIf(
 }) {
   final reserve = reserveOverride ?? plan.minReserve;
   final balanceAfter = plan.availableNow + extraIncome - extraSpend;
-  final raw = balanceAfter - plan.committed - reserve;
+  final lowest = plan.lowest + extraIncome - extraSpend;
+  final raw = lowest - reserve;
   return WhatIfResult(
     safeToSpend: raw < 0 ? 0 : raw,
     shortfall: raw < 0 ? -raw : 0,
     balanceAfter: balanceAfter,
     reserve: reserve,
+    lowest: lowest,
   );
 }

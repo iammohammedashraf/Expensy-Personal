@@ -40,7 +40,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
-| **1.10.22** | **One day, one version** | +71 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
+| **1.10.22** | **One day, one version** | +72 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
 | **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
 | **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
 | **1.10.4** | **Deep Clean** | +49 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
@@ -81,13 +81,15 @@ One build carrying the whole day's work. The versions 1.10.5 to 1.10.21 were int
 - **Arabic throughout.** Tajawal ships inside the app, the About rows follow the app language, and the Home dashboard labels are translated.
 
 **Changed**
-- **The net worth card explains itself.** It states net worth, then what has already been taken off, then what moved in the window; both lines name that window (today, since a date, all time), so they cannot be read as the month of spending beside them.
+- **Safe to spend reads the whole forecast.** `buildHorizonPlan` walks the plan day by day and `buildCashFlowPlan` takes the lowest point minus the reserve, clamped at zero, instead of today's cash minus what falls due before payday; the card names the first day under the reserve with the bills on it, says which circles it has to assume never pay out (`payoutGaps`) and links to them, and the monthly cards and the what-if read the same inputs (`test/forecast_test.dart`, `test/outlook_shortfall_render_test.dart`).
+ It states net worth, then what has already been taken off, then what moved in the window; both lines name that window (today, since a date, all time), so they cannot be read as the month of spending beside them.
 - **Excluding an account now means everywhere.** `totalDebtAccounts` honours the exclusion flags, `periodTotals` and `categoryTotals` skip an excluded account through `excludedAccountSource`, the Insights isolate payload carries `excludedAccountIds`, and the Home budgets tile divides by `budgetEffectiveAllowance` instead of the raw budget amount.
 - **Every figure says what it measures.** The Accounts total respects exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, and a plan with no end date says so.
 - **Checked at 360 and 400.** Every screen above is drawn at both widths in the build (`test/width_audit_test.dart`).
 
 **Fixed**
-- **Typing in a split and writing a note.** The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.
+- **A circle's pot is in the plan.** `plannedExtras` counts a circle's instalments and now also the payout on the turn month when it has not been received, so a circle stops reading as a permanent loss.
+ The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.
 - **Figures that moved while you read them.** `CountUpText` starts from the value it was showing, never from zero, so a figure is never briefly wrong on mount.
 - **Sentences that said the wrong thing.** A quiet period says "No change in net worth today / since a date / all time" in the same window as the movement line, and the spent tile only calls the month quiet when it is (`monthCompareLine`).
 

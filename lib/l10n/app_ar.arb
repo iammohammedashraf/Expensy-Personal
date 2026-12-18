@@ -1300,6 +1300,68 @@
   "outlook_kindLoan": "سلفة",
   "outlook_kindCard": "بطاقة",
   "outlook_kindSavings": "توفير",
+  "outlook_assumesNoPayout": "الخطة مفترضة إن مفيش مبلغ جاي من {names}. ظبط شهر الدور من صفحة الجمعية.",
+  "@outlook_assumesNoPayout": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_dueInHorizon": "{amount} مستحق على الـ{months} شهر الجايين",
+  "@outlook_dueInHorizon": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_horizonMonths": "الـ{months} شهر الجايين",
+  "@outlook_horizonMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_shortBy": "ناقص {amount}",
+  "@outlook_shortBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_shortBody": "رصيدك المتوقع يوصل {balance} يوم {date}، وده أقل من الاحتياطي {reserve}.",
+  "@outlook_shortBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      },
+      "reserve": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_whatBreaksIt": "اللي بيكسر الخطة",
+  "outlook_lowPoint": "أقل نقطة: {amount} يوم {date}",
+  "@outlook_lowPoint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_total": "الإجمالي",
   "gam3ya_title": "الجمعيات",
   "gam3ya_subtitle": "جمعيات الادخار الدوارة",
   "gam3ya_empty": "لا توجد جمعيات بعد. أضف الجمعية التي تشترك فيها وستظهر أقساطها في خطتك.",

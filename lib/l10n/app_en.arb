@@ -2289,6 +2289,68 @@
   "outlook_kindLoan": "Loan",
   "outlook_kindCard": "Card",
   "outlook_kindSavings": "Savings",
+  "outlook_assumesNoPayout": "Assumes no payout from {names}. Set the turn month on the circle page.",
+  "@outlook_assumesNoPayout": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_dueInHorizon": "{amount} due over the next {months} months",
+  "@outlook_dueInHorizon": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_horizonMonths": "Next {months} months",
+  "@outlook_horizonMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "outlook_shortBy": "Short by {amount}",
+  "@outlook_shortBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_shortBody": "Your balance is projected to reach {balance} on {date}, below your {reserve} reserve.",
+  "@outlook_shortBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      },
+      "reserve": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_whatBreaksIt": "What breaks it",
+  "outlook_lowPoint": "Lowest point: {amount} on {date}",
+  "@outlook_lowPoint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "outlook_total": "Total",
   "gam3ya_title": "Gam3ya",
   "gam3ya_subtitle": "Rotating savings circles",
   "gam3ya_empty": "No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.",
