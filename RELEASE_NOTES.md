@@ -1,13 +1,23 @@
-## Expensy Personal 1.10.22 "One day, one entry"
+## Expensy Personal 1.10.22 "One day, one version"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
-**What's in this build**
+**New**
+- **Analysis is one screen.** Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.
+- **Budgets, goals, circles and plans have their own pages.** Budgets owns spending limits and goals have their own screen, both in More under Financial tools with their counts; a Gam3ya circle has a header with a due filter and can be paid from the card; an instalment plan header carries the month total.
+- **Recurring and the calendar are things you can act on.** Pause and resume a series, move its next date, and pay or skip several at once; a calendar day opens the bill, the instalment or the person behind it; Outlook opens with its horizon.
+- **Arabic throughout.** Tajawal ships inside the app, the About rows follow the app language, and the Home dashboard labels are translated.
 
-- **Split amounts can be typed.** Choosing an account row in Split across accounts now brings the number pad back; it used to select the row and leave nothing to type into, with the copy/share popup over it.
-- **A note takes more than one line.** Enter makes a newline in a note instead of saving the transaction, and the field grows to six lines.
-- **The net worth card explains its number.** It states net worth, names what it has already subtracted when there is debt, and says what moved in the period. It opens Net Worth, which breaks the figure down.
-- **One entry, not fourteen.** Everything shipped today is in this one entry.
+**Changed**
+- **The net worth card explains itself.** It states net worth, then what has already been taken off, then what moved in the window; both lines name that window (today, since a date, all time), so they cannot be read as the month of spending beside them.
+- **Excluding an account now means everywhere.** Debt, spending, Analysis, Yearly, Insights and budgets all leave an excluded account out, and the Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.
+- **Every figure says what it measures.** The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, and a plan with no end date says so.
+- **Checked at 360 and 400.** Every screen above is drawn at both widths in the build.
+
+**Fixed**
+- **Typing in a split and writing a note.** The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.
+- **Figures that moved while you read them.** Every count-up starts from the value it was showing, never from zero.
+- **Sentences that said the wrong thing.** A period with no change says so in the same window as the movement line, and the spent tile only calls the month quiet when it is.
 
 **Everything from today**
 

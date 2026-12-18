@@ -37,6 +37,7 @@ jobs:
           NAME="Expensy Personal $VERSION - $TITLE"
           echo "Release name: $NAME"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:
@@ -117,7 +118,10 @@ jobs:
       - name: Publish APK to releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: personal-build
+          # One release per version, tagged v<version>, so the date on the page
+          # is the version's date. Later builds of the same version replace that
+          # release's APK instead of creating another release.
+          tag_name: v${{ steps.release.outputs.version }}
           name: ${{ steps.release.outputs.name }}
           body_path: RELEASE_NOTES.md
           files: build/app/outputs/flutter-apk/app-release.apk
