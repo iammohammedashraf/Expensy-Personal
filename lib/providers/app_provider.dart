@@ -892,6 +892,17 @@ class AppProvider extends ChangeNotifier {
   /// What the credit and paylater cards owe, as a positive number, honouring
   /// the accounts the user left out of totals. Debit cards are skipped: their
   /// spending already sits in the bank account behind them.
+  /// Signed balance of every account, ignoring the exclusion flags. Used by
+  /// the balance-integrity test to prove the honouring totals still add up.
+  double get totalBalanceAll {
+    double sum = 0.0;
+    for (final a in accounts) {
+      if (a.isDebit) continue;
+      sum += convertToMain(a.balance, a.currency);
+    }
+    return sum;
+  }
+
   double get totalCardsOwed {
     double sum = 0.0;
     for (final a in accounts) {
@@ -936,9 +947,21 @@ class AppProvider extends ChangeNotifier {
       .where((l) => !l.isSettled && l.type == 'lent')
       .fold(0.0, (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
 
+  /// Money already paid into a جمعية that has not paid out yet. Shown as a
+  /// pending item only: it is NOT part of assets or net worth (the payout,
+  /// once received, is already cash in the receiving account).
+  double get totalGam3yaValue {
+    final now = DateTime.now();
+    return gam3yas
+        .where((g) => !g.payoutReceived)
+        .fold(0.0, (sum, g) =>
+            sum +
+            convertToMain(g.paidAmount(now, tracked: gam3yaTrackedPaid(g.id)),
+                g.currency));
+  }
+
   /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money.
-  /// Pending جمعية contributions are deliberately excluded: the payout, once
-  /// received, is already cash in the receiving account.
+  /// Pending جمعية contributions are deliberately excluded (see [totalGam3yaValue]).
   double get totalWealthAssets =>
       totalLiquidAccountsValue +
       totalGoldValue +
