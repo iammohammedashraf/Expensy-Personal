@@ -98,7 +98,8 @@ class _AccountsScreenState extends State<AccountsScreen> {
           FintechHeader(
             title: l10n.accounts_accounts,
             subtitle: l10n.accounts_headerSub(
-                '${regularAccounts.length}', '${cardAccounts.length}'),
+                l10n.accounts_countLabel(regularAccounts.length),
+                l10n.accounts_cardCountLabel(cardAccounts.length)),
             actions: [
               if (hasMultiCurrency)
                 FintechCircleButton(
@@ -614,11 +615,6 @@ class _AccountCard extends StatelessWidget {
           value:
               '-${_amt(app, app.getAccountExpense(acc.id), acc.currency)}',
           color: kDangerColor),
-      _Divider(),
-      _Stat(
-          label: l10n.accounts_txs,
-          value: '${app.getAccountTransactions(acc.id).length}',
-          color: cs.secondary),
     ]);
   }
 

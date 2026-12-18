@@ -5116,8 +5116,28 @@ class AppLocalizationsBn extends AppLocalizations {
   String get card_instalmentNewShort => 'New plan';
 
   @override
+  String accounts_countLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return '$_temp0';
+  }
+
+  String accounts_cardCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return '$_temp0';
+  }
+
   String accounts_headerSub(String accounts, String cards) {
-    return '$accounts accounts · $cards cards';
+    return '$accounts · $cards';
   }
 
   @override

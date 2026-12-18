@@ -2750,7 +2750,7 @@
   },
   "gam3ya_fullyPaid": "Fully paid",
   "card_instalmentNewShort": "New plan",
-  "accounts_headerSub": "{accounts} accounts · {cards} cards",
+  "accounts_headerSub": "{accounts} · {cards}",
   "@accounts_headerSub": {
     "placeholders": {
       "accounts": {
@@ -2761,5 +2761,21 @@
       }
     }
   },
-  "accounts_totalBalanceSub": "Cash and bank minus card balances, excluding the accounts you left out of totals"
+  "accounts_totalBalanceSub": "Cash and bank minus card balances, excluding the accounts you left out of totals",
+  "accounts_countLabel": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "@accounts_countLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accounts_cardCountLabel": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@accounts_cardCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
