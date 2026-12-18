@@ -5169,6 +5169,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get accounts_owedLabel => 'Owed';
+
+  @override
   String get accounts_cardsOwed => 'Card balances';
 
   @override

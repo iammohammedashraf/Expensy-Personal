@@ -8826,6 +8826,8 @@ abstract class AppLocalizations {
 
   String accounts_headerSub(String accounts, String cards);
 
+  String get accounts_owedLabel;
+
   String get accounts_cardsOwed;
 
   String get accounts_cardsOwedSub;

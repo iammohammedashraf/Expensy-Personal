@@ -5141,6 +5141,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get accounts_owedLabel => 'المستحق';
+
+  @override
   String get accounts_cardsOwed => 'أرصدة الكروت';
 
   @override

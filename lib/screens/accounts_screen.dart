@@ -2681,26 +2681,28 @@ class _RealWorldCard extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          if (acc.isCreditLike &&
-                              (acc.creditLimit ?? 0) > 0) ...[
-                            Text(
-                                '${l10n.creditCard_limit.toUpperCase()}: ${_amt(app, acc.creditLimit!, acc.currency)}',
-                                style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.8),
-                                    fontSize: 9,
-                                    letterSpacing: 1,
-                                    fontWeight: FontWeight.w700)),
-                            const SizedBox(height: 4),
-                          ],
-                          Text(l10n.accounts_balance.toUpperCase(),
+                          // The limit belongs to the panel under the deck, which
+                          // also has the utilisation bar; printing it here too
+                          // put the same figure on one screen twice.
+                          Text(
+                              (acc.isCreditLike
+                                      ? l10n.accounts_owedLabel
+                                      : l10n.accounts_balance)
+                                  .toUpperCase(),
                               style: const TextStyle(
                                   color: Colors.white54,
                                   fontSize: 9,
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
                           Text(
-                              _amt(app,
-                                  app.getEffectiveBalance(acc), acc.currency),
+                              _amt(
+                                  app,
+                                  acc.isCreditLike
+                                      ? app
+                                          .getEffectiveBalance(acc)
+                                          .abs()
+                                      : app.getEffectiveBalance(acc),
+                                  acc.currency),
                               style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
