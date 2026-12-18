@@ -607,13 +607,18 @@ class _AccountCard extends StatelessWidget {
       _Divider(),
       _Stat(
           label: l10n.accounts_income,
-          value: '+${_amt(app, app.getAccountIncome(acc.id), acc.currency)}',
+          value: app.settings.hideBalance
+              ? _amt(app, 0, acc.currency)
+              : signedAmount(
+                  app.getAccountIncome(acc.id), acc.currency, '+'),
           color: kSuccessColor),
       _Divider(),
       _Stat(
           label: l10n.accounts_expense,
-          value:
-              '-${_amt(app, app.getAccountExpense(acc.id), acc.currency)}',
+          value: app.settings.hideBalance
+              ? _amt(app, 0, acc.currency)
+              : signedAmount(
+                  app.getAccountExpense(acc.id), acc.currency, '-'),
           color: kDangerColor),
     ]);
   }

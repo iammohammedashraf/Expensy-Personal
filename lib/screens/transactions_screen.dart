@@ -1358,7 +1358,7 @@ class _LoanPaymentTile extends StatelessWidget {
                     fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
               ),
               const SizedBox(height: 2),
-              Text('-${formatAmount(p.amount, displayCurrency)}',
+              Text(signedAmount(p.amount, displayCurrency, '-'),
                   style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
@@ -1417,7 +1417,7 @@ class _LoanTakenTile extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-                '+${formatAmount(loan.principal, acc?.currency ?? loan.currency)}',
+                signedAmount(loan.principal, acc?.currency ?? loan.currency, '+'),
                 style: const TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
