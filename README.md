@@ -2,15 +2,22 @@
 
 <img src="assets/splash_icon.png" alt="Expensy Logo" width="112" height="112" />
 
-# Expensy
-
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.22_One-day--one-version-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
+# Expensy Personal
 
 <p align="center">
-  A local-first personal finance tracker and budget manager for Android that keeps all financial records, accounts, and transaction history strictly on your physical device.
+  <b>Mohamed Ashraf's daily-use finance app for Egypt.</b><br/>
+  Built for one person, on one phone, in EGP.
 </p>
 
-> **Personal fork.** This is a personal fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), the app written by mina-android. The original design and code are theirs; this fork keeps the same GPL-3.0 license and the attribution to the original author intact. What the fork adds is Egypt-focused: debts and lending, instalments, Gam3ya, paylater cards and a customisable Home, on top of the original app.
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.22_One-day--one-version-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/latest) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
+
+<p align="center">
+  A local-first personal finance tracker for Android that keeps every account, transaction and balance on the device and nowhere else.
+</p>
+
+> **This is Mohamed Ashraf's app.** I'm [@iammohammedashraf](https://github.com/iammohammedashraf), and this is the finance app I use every day. It is built for myself and shaped by how money actually works in Egypt: EGP accounts, instalments, Gam3ya circles, paylater cards, and money lent to and borrowed from people. Personal use only, not a product or a service.
+
+> **The original app is not mine.** Expensy was written by [mina-android](https://github.com/mina-android/Expensy), and the design, the architecture and the code this fork started from are theirs. The fork stays under the same **GPL-3.0** license and keeps that attribution intact. What I add sits on top of their app.
 
 </div>
 
@@ -109,11 +116,13 @@ Releases use the numbering **1.A.B.C.D** and each has a name. The full history, 
 
 ## Downloads
 
-The personal build is published on the fork's [personal-build release](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build). Every push to `main` rebuilds it, so that release always carries the latest build.
+Every version gets its own release, dated the day it shipped, and every build within that version replaces that release's APK, so the file is always the newest build of the newest version. This link always points at it:
+
+**https://github.com/iammohammedashraf/Expensy-Personal/releases/latest/download/app-release.apk**
 
 | Platform | Architecture | Package Type | Download Link | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Android** | arm64-v8a | `.apk` | [Download (1.10.22 One day, one version)](https://github.com/iammohammedashraf/Expensy-Personal/releases/download/personal-build/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
+| **Android** | arm64-v8a | `.apk` | [Download the latest build](https://github.com/iammohammedashraf/Expensy-Personal/releases/latest/download/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
 
 The original project's releases remain at [mina-android/Expensy](https://github.com/mina-android/Expensy/releases).
 
@@ -190,15 +199,17 @@ Contributions aimed at bug fixes, translation improvements, and performance opti
 
 ## About the Developer
 
-This project is authored and maintained by **mina-android**, focused on developing transparent, local-first Android utilities and privacy-conscious software.
+This fork is kept by **Mohamed Ashraf** ([@iammohammedashraf](https://github.com/iammohammedashraf)). It is his own daily-use finance app: built for himself, for EGP, and for the way money moves in Egypt, including instalments, paylater cards, Gam3ya circles and lending between people. It is personal use only, and not offered as a product.
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-mina--android-181717?style=flat&logo=cloudflare&logoColor=white)](https://portfolio.minaashraf285.workers.dev/) [![GitHub](https://img.shields.io/badge/GitHub-mina--android-181717?style=flat&logo=github&logoColor=white)](https://github.com/mina-android) [![Issues](https://img.shields.io/badge/Issues-Report%20a%20Bug-181717?style=flat&logo=github&logoColor=white)](https://github.com/mina-android/Expensy/issues)
+The app itself was written by **[mina-android](https://github.com/mina-android/Expensy)**, the original author of Expensy. The design, the architecture and the code this fork started from are theirs, and the GPL-3.0 license and that attribution stay in place.
+
+[![GitHub](https://img.shields.io/badge/GitHub-iammohammedashraf-181717?style=flat&logo=github&logoColor=white)](https://github.com/iammohammedashraf) [![Upstream](https://img.shields.io/badge/Upstream-mina--android%2FExpensy-181717?style=flat&logo=github&logoColor=white)](https://github.com/mina-android/Expensy)
 
 ---
 
-## Donate
+## Support the original author
 
-Development and maintenance of this software are independent and self-supported. If this project helps you manage your finances reliably, consider supporting development:
+This fork is a personal build with nothing to sell. If you want to support the work this app is built on, support **mina-android**, who wrote Expensy:
 
 [![PayPal](https://img.shields.io/badge/PayPal-Donate-00457C?style=flat&logo=paypal&logoColor=white)](https://paypal.me/minaashraf285) [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-EA4AAA?style=flat&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/mina-android) [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=flat&logo=kofi&logoColor=white)](https://ko-fi.com/minaashraf285)
 
@@ -208,8 +219,11 @@ Development and maintenance of this software are independent and self-supported.
 
 Distributed under the **GNU General Public License v3.0**. See the [`LICENSE`](LICENSE) file in the root directory for the complete legal text.
 
+Expensy is Copyright (c) 2026 **mina-android**, the original author, and is licensed under the GNU General Public License v3.0. The modifications in this fork are Copyright (c) 2026 **Mohamed Ashraf**, under the same license.
+
 ```text
-Copyright (c) 2026 mina-android
+Copyright (c) 2026 mina-android — original author of Expensy
+Copyright (c) 2026 Mohamed Ashraf — modifications in this fork
 Licensed under the GNU General Public License v3.0.
 ```
 
