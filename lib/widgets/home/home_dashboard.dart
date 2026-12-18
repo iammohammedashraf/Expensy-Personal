@@ -225,6 +225,25 @@ class _DataTile extends StatelessWidget {
   }
 }
 
+/// The comparison line under the month tile.
+///
+/// It compares this month with the same stretch of last month. When last month
+/// has nothing to compare against, it says that; it never claims this month is
+/// quiet while the figure above it is not.
+({String text, int? pct}) monthCompareLine({
+  required double thisMonth,
+  required double lastSame,
+}) {
+  if (thisMonth <= 0) {
+    return (text: 'No spending yet this month', pct: null);
+  }
+  if (lastSame <= 0) {
+    return (text: 'No spending last month to compare', pct: null);
+  }
+  final pct = ((thisMonth - lastSame) / lastSame * 100).round();
+  return (text: '${pct >= 0 ? '+' : ''}$pct% vs same days last month', pct: pct);
+}
+
 String _dateLabel(BuildContext context, DateTime d) =>
     DateFormat.MMMd(Localizations.localeOf(context).toString()).format(d);
 
@@ -367,15 +386,11 @@ List<_Spec> _buildSpecs() {
         final cap = start;
         final lastSame = expense(lastStart, lastEnd.isAfter(cap) ? cap : lastEnd);
         final lastAll = expense(lastStart, start);
-        String vs;
-        Color? color;
-        if (lastSame <= 0) {
-          vs = 'No spending yet this month';
-        } else {
-          final pct = ((thisM - lastSame) / lastSame * 100).round();
-          vs = '${pct >= 0 ? '+' : ''}$pct% vs same days last month';
-          color = pct <= 0 ? kSuccessColor : kDangerColor;
-        }
+        final line = monthCompareLine(thisMonth: thisM, lastSame: lastSame);
+        final vs = line.text;
+        final color = line.pct == null
+            ? null
+            : (line.pct! <= 0 ? kSuccessColor : kDangerColor);
         return _TileData(fmt(thisM), vs, valueColor: color, lines: [
           'Last month so far: ${fmt(lastSame)}',
           'Last month total: ${fmt(lastAll)}',
