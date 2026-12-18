@@ -3099,6 +3099,10 @@ class AppLocalizationsFr extends AppLocalizations {
     return '$amount / semaine';
   }
 
+  String recurring_perYear(String amount) {
+    return '$val'.replaceAll('{amount}', amount);
+  }
+
   @override
   String get recurring_perMonth => '/ mois';
 

@@ -3077,6 +3077,10 @@ class AppLocalizationsRu extends AppLocalizations {
     return '$amount / нед.';
   }
 
+  String recurring_perYear(String amount) {
+    return '$val'.replaceAll('{amount}', amount);
+  }
+
   @override
   String get recurring_perMonth => '/ мес.';
 

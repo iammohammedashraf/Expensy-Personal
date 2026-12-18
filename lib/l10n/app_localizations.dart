@@ -5514,6 +5514,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'/ month'**
+  String recurring_perYear(String amount);
+
   String get recurring_perMonth;
 
   /// No description provided for @recurring_fromAccount.

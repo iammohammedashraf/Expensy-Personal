@@ -2825,5 +2825,13 @@
   "settings_changelogSub": "Every version, newest first ({count})",
   "@settings_changelogSub": {
     "description": "Settings row"
+  },
+  "recurring_perYear": "{amount} / year",
+  "@recurring_perYear": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

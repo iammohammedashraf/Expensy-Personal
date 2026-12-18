@@ -3071,6 +3071,10 @@ class AppLocalizationsPt extends AppLocalizations {
     return '$amount / semana';
   }
 
+  String recurring_perYear(String amount) {
+    return '$val'.replaceAll('{amount}', amount);
+  }
+
   @override
   String get recurring_perMonth => '/ mês';
 

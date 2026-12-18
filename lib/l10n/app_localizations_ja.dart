@@ -2980,6 +2980,10 @@ class AppLocalizationsJa extends AppLocalizations {
     return '$amount / 週';
   }
 
+  String recurring_perYear(String amount) {
+    return '$val'.replaceAll('{amount}', amount);
+  }
+
   @override
   String get recurring_perMonth => '/ 月';
 

@@ -2968,6 +2968,10 @@ class AppLocalizationsZh extends AppLocalizations {
     return '$amount / 周';
   }
 
+  String recurring_perYear(String amount) {
+    return '$val'.replaceAll('{amount}', amount);
+  }
+
   @override
   String get recurring_perMonth => '/ 月';
 

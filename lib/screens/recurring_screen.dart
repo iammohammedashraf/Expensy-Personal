@@ -104,9 +104,6 @@ class _RecurringScreenState extends State<RecurringScreen> {
 
     _computeData(app);
 
-    final monthlyExpenses = _monthly(_expenses, app);
-    final monthlyIncomes = _monthly(_incomes, app);
-
     // Render Scaffold layout container.
     return Scaffold(
       body: Column(
@@ -161,8 +158,11 @@ class _RecurringScreenState extends State<RecurringScreen> {
                         ],
                       ),
                     ),
+                    // A year of the same commitment is arithmetic on the
+                    // monthly figure; a per-week number meant dividing by
+                    // 4.33 and calling an estimate a fact.
                     Text(
-                      l10n.recurring_perWeek(fmt(_m / 4.33)),
+                      l10n.recurring_perYear(fmt(_m * 12)),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
@@ -194,39 +194,6 @@ class _RecurringScreenState extends State<RecurringScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.3 : 0.45),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.arrow_downward_rounded, size: 14, color: kDangerColor),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${l10n.home_expenses}: ${fmt(monthlyExpenses)}',
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          const Icon(Icons.arrow_upward_rounded, size: 14, color: kSuccessColor),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${l10n.home_income}: ${fmt(monthlyIncomes)}',
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -241,17 +208,17 @@ class _RecurringScreenState extends State<RecurringScreen> {
               items: [
                 FintechSegmentItem<int>(
                   value: 0,
-                  label: l10n.recurring_expenses(_expenses.length.toString()),
+                  label: l10n.home_expenses,
                   icon: Icons.arrow_downward_rounded,
                 ),
                 FintechSegmentItem<int>(
                   value: 1,
-                  label: l10n.recurring_incomeList(_incomes.length.toString()),
+                  label: l10n.home_income,
                   icon: Icons.arrow_upward_rounded,
                 ),
                 FintechSegmentItem<int>(
                   value: 2,
-                  label: l10n.recurring_transfers(_transfers.length.toString()),
+                  label: l10n.recurring_transfer,
                   icon: Icons.swap_horiz_rounded,
                 ),
               ],

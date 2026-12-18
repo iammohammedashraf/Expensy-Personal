@@ -41,12 +41,14 @@ timeline
         1.10.13 Cards : the Cards tab reports what you owe, zero amounts lose their sign
         1.10.14 Calendar : every row due on a day opens the thing itself
         1.10.15 Settings : the About rows follow the app language
+        1.10.16 Recurring : a year instead of an estimated week
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.16** | **Recurring** | +61 | The Recurring total shows the year instead of a per-week figure divided by 4.33 |
 | **1.10.15** | **Settings** | +60 | Trash, What's new and Changelog follow the app language, with a proper plural for the trash count |
 | **1.10.14** | **Calendar** | +59 | Bills, instalments and repayments due on a day open the payment, the loan or the person, so the day is a place to act rather than a list to read |
 | **1.10.13** | **Cards** | +58 | The Cards tab hero reports what the cards owe across the cards you count, with a line saying so; zero amounts print without a sign everywhere |
@@ -83,6 +85,16 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.16] Recurring
+
+The hero printed a per-week figure derived from the month by dividing by 4.33. A month is not four and a third weeks, so the number was an estimate presented as fact.
+
+- **The year replaces it.** `recurring_perYear(fmt(_m * 12))` states the same commitment twelve times, which is arithmetic rather than an assumption.
+- **Screenshots:** `test/recurring_render_test.dart` draws the list at phone size with a payment due today and two later.
+
+---
+
 
 ## [1.10.15] Settings
 

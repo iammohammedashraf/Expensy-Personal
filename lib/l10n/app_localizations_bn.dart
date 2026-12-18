@@ -3065,6 +3065,10 @@ class AppLocalizationsBn extends AppLocalizations {
     return '$amount / সপ্তাহ';
   }
 
+  String recurring_perYear(String amount) {
+    return '$val'.replaceAll('{amount}', amount);
+  }
+
   @override
   String get recurring_perMonth => '/ মাস';
 
