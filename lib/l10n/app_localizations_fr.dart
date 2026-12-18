@@ -854,6 +854,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get calendar_subtitle => 'Carte thermique des dépenses et échéances';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'No-spend';
+
   String calendar_zeroSpendDays(Object count) {
     return '$count jours sans dépense';
   }

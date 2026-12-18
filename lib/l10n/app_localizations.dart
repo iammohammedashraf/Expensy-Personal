@@ -1580,6 +1580,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} Zero-Spend Days'**
+  String get calendar_noSpendPill;
+
   String calendar_zeroSpendDays(Object count);
 
   /// No description provided for @calendar_zeroSpendDayTitle.

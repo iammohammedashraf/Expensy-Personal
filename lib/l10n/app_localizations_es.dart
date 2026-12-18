@@ -853,6 +853,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get calendar_subtitle => 'Mapa de calor de gastos y vencimientos';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'No-spend';
+
   String calendar_zeroSpendDays(Object count) {
     return '$count días sin gastos';
   }

@@ -829,6 +829,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendar_subtitle => '每日支出热力图与到期提醒';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'No-spend';
+
   String calendar_zeroSpendDays(Object count) {
     return '$count 个零支出日';
   }
