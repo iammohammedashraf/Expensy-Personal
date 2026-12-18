@@ -12,64 +12,97 @@ import 'debts_loans_screen.dart';
 import 'transactions_screen.dart';
 import 'accounts_screen.dart';
 
+/// What kind of change an entry is, so the card can group them: something
+/// added, something that behaves differently, or something that was wrong.
+enum ChangeKind { feature, change, fix }
+
 class ChangeItem {
   final IconData icon;
   final String title;
   final String detail;
-  const ChangeItem(this.icon, this.title, this.detail);
+  final ChangeKind kind;
+  final String? titleAr;
+  final String? detailAr;
+  const ChangeItem(this.icon, this.title, this.detail,
+      {this.kind = ChangeKind.change, this.titleAr, this.detailAr});
 }
 
 class ReleaseNotes {
   final String version;
   final String headline;
+  final String? headlineAr;
   final Color color;
   final List<ChangeItem> items;
-  const ReleaseNotes(this.version, this.headline, this.color, this.items);
+  const ReleaseNotes(this.version, this.headline, this.color, this.items,
+      {this.headlineAr});
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.10.22', 'One day, one entry', Color(0xFFF57C00), [
-    ChangeItem(Icons.keyboard_rounded, 'Typing an amount in a split',
-        'Choosing an account row in Split across accounts brings the number pad back, so a split can be typed; the copy/share popup no longer lands on the row.'),
-    ChangeItem(Icons.sticky_note_2_outlined, 'A note can be more than a line',
-        'Enter makes a new line in a transaction note instead of saving the transaction, and the field grows to six lines.'),
-    ChangeItem(Icons.schedule_rounded, 'Home says which window it means',
-        'Both lines on the net worth card now name their window - today, since a date, or all time - so they cannot be read as the month of spending beside them; the spent tile only calls the month quiet when it is.'),
-    ChangeItem(Icons.tune_rounded, 'Totals obey the accounts you left out',
-        'An account excluded from totals stays out everywhere: no longer counted as debt in net worth, and no longer counted as spending in Analysis, Yearly, Insights or budgets. The Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.'),
-    ChangeItem(Icons.handshake_outlined, 'Debts say whose money it is',
-        'The Debts and Loans tile reads People owe you and You owe people, so it cannot be mistaken for the cards and instalments that net worth counts.'),
-    ChangeItem(Icons.event_outlined, 'Upcoming measures cash',
-        'The upcoming tile is Cash due in 7 days: the money actually leaving this week, not a monthly equivalent.'),
-    ChangeItem(Icons.credit_score_outlined, 'A plan with no end date says so',
-        'An instalment plan without an end date shows No end date where a remaining count would be, instead of a number it cannot know.'),
-    ChangeItem(Icons.trending_up_rounded, 'A figure arrives at its value',
-        'Net worth prints the real number the moment the card appears, then counts from the value it had when that value changes, instead of counting up from zero.'),
-    ChangeItem(Icons.info_outline_rounded, 'A quiet period says what it means',
-        'When nothing changed it reads "No change in net worth in this period", which says the figure held rather than that there was no activity.'),
-    ChangeItem(Icons.auto_graph_rounded, 'The net worth card explains itself',
-        'It states net worth, then what it has already taken off when there is debt, then what moved in the period. Tapping opens Net Worth, where the figure is broken down.'),
+  ReleaseNotes('1.10.22', 'One day, one version', Color(0xFFF57C00), [
     ChangeItem(Icons.analytics_outlined, 'Analysis is one screen',
-        'Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.'),
-    ChangeItem(Icons.account_balance_wallet_outlined, 'Accounts state the total you asked for',
-        'The Accounts total respects the accounts you excluded, counts accounts and cards apart, and opens Net Worth.'),
-    ChangeItem(Icons.credit_card_rounded, 'Cards report what you owe',
-        'The Cards tab totals what the cards owe, the card face says Owed rather than a negative balance, and zero amounts print without a sign anywhere in the app.'),
-    ChangeItem(Icons.repeat_rounded, 'Recurring answers when and how much',
-        'The total shows a year instead of an estimated week, a series can be paused and resumed, its next date moves from the due chip, and several can be paid or skipped at once.'),
-    ChangeItem(Icons.pie_chart_outline_rounded, 'Budgets and goals, apart',
-        'Budgets owns spending limits; goals have their own screen. Both sit in More under Financial tools, with their counts.'),
-    ChangeItem(Icons.calendar_today_rounded, 'A day you can act on',
-        'Bills, instalments and repayments due on a calendar day open the payment, the loan or the person.'),
-    ChangeItem(Icons.groups_2_outlined, 'Gam3ya and instalments say one thing each',
-        'One header, dues that lead to the circle, the month total where it belongs, and an empty state with its action.'),
-    ChangeItem(Icons.insights_outlined, 'Outlook opens with its horizon',
-        'The horizon sits in the header and the upcoming list opens its commitments.'),
-    ChangeItem(Icons.translate_rounded, 'Settings speaks your language',
-        'The About rows follow the app language and the trash count is a proper plural.'),
+        'Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.',
+        kind: ChangeKind.feature,
+        titleAr: 'التحليل بقى شاشة واحدة',
+        detailAr:
+            'الإحصاءات والتحليلات وتحليل السنة والـWrapped بقوا أربع تابات في شاشة تحليل واحدة، وكل رقم بيفتح الحركات اللي وراه.'),
+    ChangeItem(Icons.pie_chart_outline_rounded,
+        'Budgets, goals, circles and plans have their own pages',
+        'Budgets owns spending limits and goals have their own screen, both in More under Financial tools with their counts; a circle has a header with a due filter and can be paid from the card; an instalment plan header carries the month total.',
+        kind: ChangeKind.feature,
+        titleAr: 'الميزانيات والأهداف والجمعيات والأقساط ليهم صفحاتهم',
+        detailAr:
+            'الميزانيات للحدود والأهداف ليها شاشة لوحدها، والاتنين في More تحت أدوات مالية ومعاهم عددهم؛ الجمعية بقى ليها هيدر بفلتر المستحق ودفع من الكارت؛ وهيدر خطة التقسيط بيقول إجمالي الشهر.'),
+    ChangeItem(Icons.repeat_rounded, 'Recurring and the calendar are things you can act on',
+        'Pause and resume a series, move its next date, and pay or skip several at once; a calendar day opens the bill, the instalment or the person behind it; Outlook opens with its horizon.',
+        kind: ChangeKind.feature,
+        titleAr: 'المتكررة والتقويم بقت حاجات تتعمل',
+        detailAr:
+            'تقدر توقف سلسلة وترجعها، تحرك ميعادها الجاي، وتدفع أو تعدي أكتر من واحدة مرة واحدة؛ ويوم في التقويم بيفتح الفاتورة أو القسط أو الشخص؛ وOutlook بيفتح بالأفق بتاعه.'),
+    ChangeItem(Icons.translate_rounded, 'Arabic throughout',
+        'Tajawal ships inside the app, the About rows follow the app language, and the Home dashboard labels are translated.',
+        kind: ChangeKind.feature,
+        titleAr: 'عربي في كل حتة',
+        detailAr:
+            'خط Tajawal بقى جوه التطبيق، وصفوف About بتتبع لغة التطبيق، وليبلات الهوم اتترجمت.'),
+    ChangeItem(Icons.auto_graph_rounded, 'The net worth card explains itself',
+        'It states net worth, then what has already been taken off, then what moved in the window; both lines name that window (today, since a date, all time), so they cannot be read as the month of spending beside them.',
+        titleAr: 'كارت صافي الثروة بقى بيشرح نفسه',
+        detailAr:
+            'بيقول صافي الثروة، وبعدين اللي اتخصم منها، وبعدين اللي اتحرك في الفترة؛ والسطرين بقوا بيقولوا الفترة بنفس الكلام (النهارده، من تاريخ، من الأول) فمش ممكن يتقروا كمصروف الشهر اللي جنبهم.'),
+    ChangeItem(Icons.tune_rounded, 'Excluding an account now means everywhere',
+        'Debt, spending, Analysis, Yearly, Insights and budgets all leave an excluded account out, and the Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.',
+        titleAr: 'استبعاد حساب بقى معناه في كل حتة',
+        detailAr:
+            'الدين والمصروف والتحليل وتحليل السنة والتحليلات والميزانيات كلهم بيسيبوه برة؛ وكارت الميزانيات في الهوم بقى بيقسم على نفس المسموح بعد الترحيل اللي شاشة الميزانيات بتقسم عليه.'),
+    ChangeItem(Icons.straighten_rounded, 'Every figure says what it measures',
+        'The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, and a plan with no end date says so.',
+        titleAr: 'كل رقم بيقول بيقيس إيه',
+        detailAr:
+            'إجمالي الحسابات بيحترم المستبعد، الكروت بتقول عليك كام، الديون بتقول فلوس مين، المستحق بيقيس كاش، الأصفار بتتكتب من غير إشارة، والخطة اللي من غير تاريخ انتهاء بتقول كده.'),
     ChangeItem(Icons.straighten_rounded, 'Checked at 360 and 400',
-        'Every screen above is drawn at both widths in the build, so an amount or a label that truncates shows up before it ships.'),
-  ]),
+        'Every screen above is drawn at both widths in the build, so a truncated amount or label shows up before it ships.',
+        titleAr: 'اتجربت على 360 و400',
+        detailAr:
+            'كل شاشة فوق بتترسم بالعرضين في البيلد، فأي مبلغ أو ليبل بيتقطع بيبان قبل ما ينزل.'),
+    ChangeItem(Icons.keyboard_rounded, 'Typing in a split and writing a note',
+        'The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.',
+        kind: ChangeKind.fix,
+        titleAr: 'الكتابة في التقسيم والملاحظات',
+        detailAr:
+            'لوحة الأرقام بترجع لما تختار حساب في التقسيم على حسابات، وبوب-أب النسخ مش بيقع على الصف؛ وEnter بيعمل سطر جديد في الملاحظة والخانة بتكبر لستة سطور.'),
+    ChangeItem(Icons.trending_up_rounded, 'Figures that moved while you read them',
+        'Every count-up now starts from the value it was showing, never from zero.',
+        kind: ChangeKind.fix,
+        titleAr: 'الأرقام بتتحرك وانت بتقرا',
+        detailAr: 'كل عدّاد بقى يبدأ من الرقم اللي كان عليه، مش من الصفر.'),
+    ChangeItem(Icons.info_outline_rounded, 'Sentences that said the wrong thing',
+        'A period with no change says so in the same window as the movement line, and the spent tile only calls the month quiet when it is.',
+        kind: ChangeKind.fix,
+        titleAr: 'جمل كانت بتقول حاجة غلط',
+        detailAr:
+            'فترة مفيهاش تغيير بتقول كده بنفس كلام سطر الحركة، وكارت المصروف بيسيب الشهر هادي بس لو هو فعلاً هادي.'),
+  ],
+      headlineAr: 'يوم واحد، نسخة واحدة'),
   ReleaseNotes('1.10.7', 'Tajawal', Color(0xFF00897B), [
     ChangeItem(Icons.translate_rounded, 'Arabic has its own typeface',
         "Tajawal ships inside the app. Every Arabic string, and every Arabic word you type into a field, renders in it instead of the phone's system font."),
@@ -404,9 +437,24 @@ class ReleaseCard extends StatefulWidget {
 class _ReleaseCardState extends State<ReleaseCard> {
   int? _open;
 
+  static const Map<ChangeKind, String> _kindEn = {
+    ChangeKind.feature: 'New',
+    ChangeKind.change: 'Changed',
+    ChangeKind.fix: 'Fixed',
+  };
+  static const Map<ChangeKind, String> _kindAr = {
+    ChangeKind.feature: 'جديد',
+    ChangeKind.change: 'اتغير',
+    ChangeKind.fix: 'اتصلح',
+  };
+
   @override
   Widget build(BuildContext context) {
     final n = widget.notes;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final kindLabel = isAr ? _kindAr : _kindEn;
+    final headline =
+        isAr && n.headlineAr != null ? n.headlineAr! : n.headline;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       decoration: BoxDecoration(
@@ -429,16 +477,35 @@ class _ReleaseCardState extends State<ReleaseCard> {
                   color: Colors.black, fontWeight: FontWeight.w800)),
         ),
         const SizedBox(height: 12),
-        Text(n.headline,
+        Text(headline,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        for (var i = 0; i < n.items.length; i++) _item(n, i),
+        // Grouped by kind, so what was added, what changed and what was fixed
+        // read apart at a glance. A kind with nothing in it prints no heading.
+        for (final kind in ChangeKind.values)
+          if (n.items.any((it) => it.kind == kind)) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+              child: Text(
+                kindLabel[kind]!,
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                    color: n.color.withValues(alpha: 0.95)),
+              ),
+            ),
+            for (var i = 0; i < n.items.length; i++)
+              if (n.items[i].kind == kind) _item(n, i, isAr: isAr),
+          ],
       ]),
     );
   }
 
-  Widget _item(ReleaseNotes n, int i) {
+  Widget _item(ReleaseNotes n, int i, {required bool isAr}) {
     final it = n.items[i];
+    final title = isAr && it.titleAr != null ? it.titleAr! : it.title;
+    final detail = isAr && it.detailAr != null ? it.detailAr! : it.detail;
     final open = _open == i;
     return TweenAnimationBuilder<double>(
       key: ValueKey('${n.version}_$i${widget.active}'),
@@ -475,7 +542,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(it.title,
+                        child: Text(title,
                             style: const TextStyle(
                                 fontSize: 14.5, fontWeight: FontWeight.w700)),
                       ),
@@ -494,7 +561,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
                       firstChild: const SizedBox(width: double.infinity),
                       secondChild: Padding(
                         padding: const EdgeInsets.fromLTRB(48, 8, 4, 2),
-                        child: Text(it.detail,
+                        child: Text(detail,
                             style: const TextStyle(
                                 fontSize: 13,
                                 height: 1.4,

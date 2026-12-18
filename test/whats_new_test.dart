@@ -58,4 +58,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
   });
+
+  test('the 1.10.22 card covers the day in three kinds, in both languages', () {
+    final card = kReleaseNotes.firstWhere((n) => n.version == '1.10.22');
+    expect(card.items.length, greaterThanOrEqualTo(8));
+    for (final kind in ChangeKind.values) {
+      expect(card.items.where((i) => i.kind == kind), isNotEmpty,
+          reason: 'no $kind entry: its heading would print over nothing');
+    }
+    for (final it in card.items) {
+      expect(it.titleAr, isNotNull, reason: it.title);
+      expect(it.detailAr, isNotNull, reason: it.title);
+    }
+    expect(card.headlineAr, isNotNull);
+    final titles = card.items.map((i) => i.title).toList();
+    expect(titles.toSet().length, titles.length, reason: 'a duplicate title');
+  });
 }
