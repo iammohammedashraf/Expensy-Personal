@@ -209,19 +209,16 @@ class _RecurringScreenState extends State<RecurringScreen> {
                 FintechSegmentItem<int>(
                   value: 0,
                   label: l10n.home_expenses,
-                  badge: '${_expenses.length}',
                   icon: Icons.arrow_downward_rounded,
                 ),
                 FintechSegmentItem<int>(
                   value: 1,
                   label: l10n.home_income,
-                  badge: '${_incomes.length}',
                   icon: Icons.arrow_upward_rounded,
                 ),
                 FintechSegmentItem<int>(
                   value: 2,
                   label: l10n.recurring_transfer,
-                  badge: '${_transfers.length}',
                   icon: Icons.swap_horiz_rounded,
                 ),
               ],
