@@ -99,15 +99,20 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
         children: [
           Row(
             children: [
-              Text(
-                l10n.card_instalments,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.3,
+              // The title yields to the button instead of pushing it off a
+              // phone's edge.
+              Expanded(
+                child: Text(
+                  l10n.card_instalments,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                  ),
                 ),
               ),
-              const Spacer(),
               TextButton.icon(
                 onPressed: () => showModalBottomSheet<void>(
  sheetAnimationStyle: kSheetMotion,
