@@ -96,6 +96,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_version => 'الإصدار';
 
   @override
+  String get settings_trash => 'المهملات';
+
+  @override
+  String get settings_trashEmptySub => 'العناصر المحذوفة بتستنى هنا';
+
+  String settings_trashCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عناصر',
+      one: 'عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_whatsNew => 'الجديد';
+
+  @override
+  String get settings_whatsNewSub => 'اللي اتغير في النسخة دي';
+
+  @override
+  String get settings_changelog => 'سجل التغييرات';
+
+  @override
+  String get settings_changelogSub => 'كل النسخ، الأحدث الأول ({count})';
+
+  @override
   String get settings_privacy => 'الخصوصية';
 
   @override

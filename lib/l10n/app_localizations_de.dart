@@ -100,6 +100,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_version => 'Version';
 
   @override
+  String get settings_trash => 'Trash';
+
+  @override
+  String get settings_trashEmptySub => 'Deleted items wait here';
+
+  String settings_trashCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_whatsNew => 'What's new';
+
+  @override
+  String get settings_whatsNewSub => 'Changes in this version';
+
+  @override
+  String get settings_changelog => 'Changelog';
+
+  @override
+  String get settings_changelogSub => 'Every version, newest first ({count})';
+
+  @override
   String get settings_privacy => 'Datenschutz';
 
   @override
