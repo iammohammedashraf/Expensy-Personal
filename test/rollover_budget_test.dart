@@ -390,10 +390,8 @@ void main() {
       // Verify Rollover Badge
       expect(find.text('Rollover'), findsWidgets);
 
-      // Verify Base amount in breakdown
-      expect(find.textContaining('Base:'), findsOneWidget);
-
-      // Verify Rollover amount in breakdown
+      // The base amount sits beside the period, so the breakdown carries the
+      // rollover and the total, one per line.
       expect(find.textContaining('Rollover ('), findsOneWidget);
       expect(find.textContaining('+'), findsWidgets);
 

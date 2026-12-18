@@ -1,8 +1,13 @@
-## Expensy Personal 1.10.16 "Recurring"
+## Expensy Personal 1.10.17 "Budgets"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **Rollover reads in two lines.** A rollover budget squeezed its base, the rollover and the total into one 10.5pt line that cut off with an ellipsis, and printed the base twice. The strip now carries the rollover and the total available, one per line.
+- **The pacing sentence finishes.** "Safe to spend X a day for N days" wraps to a second line instead of losing its end.
+
+**From 1.10.16**
 
 - **A year, not an estimate.** The Recurring total showed "per week" by dividing the monthly figure by 4.33, which is an estimate dressed as a fact. It now shows the year: the same commitment twelve times, exact.
 
