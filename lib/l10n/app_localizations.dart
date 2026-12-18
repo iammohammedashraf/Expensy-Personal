@@ -8796,6 +8796,8 @@ abstract class AppLocalizations {
 
 
 
+  String insights_percentKept(String percent);
+
 }
 
 class _AppLocalizationsDelegate

@@ -5082,4 +5082,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
 
 
+
+  @override
+  String insights_percentKept(String percent) {
+    return '$percent% of income kept';
+  }
 }

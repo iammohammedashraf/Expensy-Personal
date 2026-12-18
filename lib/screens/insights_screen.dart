@@ -773,7 +773,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   if (thisInc > 0 && thisInc > thisExp) ...[
                     const SizedBox(height: 6),
                     Text(
-                      l10n.insights_percentSaved(((thisInc - thisExp) / thisInc * 100).toStringAsFixed(0)),
+                      l10n.insights_percentKept(((thisInc - thisExp) / thisInc * 100).toStringAsFixed(0)),
                       style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,

@@ -1663,5 +1663,6 @@
   "analysis_tabWrapped": "الملخص",
   "analysis_savingsRate": "نسبة التوفير",
   "analysis_empty": "لا يوجد ما نحلله بعد",
-  "analysis_emptySub": "سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً"
+  "analysis_emptySub": "سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً",
+  "insights_percentKept": "{percent}% من الدخل تم توفيره"
 }

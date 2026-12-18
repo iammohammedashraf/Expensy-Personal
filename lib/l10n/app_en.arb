@@ -2686,5 +2686,13 @@
   "analysis_tabWrapped": "Wrapped",
   "analysis_savingsRate": "Savings rate",
   "analysis_empty": "Nothing to analyse yet",
-  "analysis_emptySub": "Record one transaction and this screen fills in on its own"
+  "analysis_emptySub": "Record one transaction and this screen fills in on its own",
+  "insights_percentKept": "{percent}% of income kept",
+  "@insights_percentKept": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  }
 }

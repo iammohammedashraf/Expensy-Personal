@@ -774,28 +774,37 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    dateText,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+              // Both sides carry amounts that can be long: they share the row
+              // and ellipsize instead of running off a phone's edge.
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      dateText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  Text(
-                    AppLocalizations.of(context)!.netWorth_snapBreakdown(
-                      fmt(snap.totalAssets),
-                      fmt(snap.totalAccounts),
+                    Text(
+                      AppLocalizations.of(context)!.netWorth_snapBreakdown(
+                        fmt(snap.totalAssets),
+                        fmt(snap.totalAccounts),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: cs.onSurface.withValues(alpha: 0.55),
+                      ),
                     ),
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: cs.onSurface.withValues(alpha: 0.55),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -810,6 +819,8 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                   if (delta != null && delta.abs() > 0.01)
                     Text(
                       '${delta >= 0 ? '+' : ''}${fmt(delta)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,

@@ -5066,4 +5066,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
 
 
+
+  @override
+  String insights_percentKept(String percent) {
+    return '$percent% من الدخل تم توفيره';
+  }
 }
