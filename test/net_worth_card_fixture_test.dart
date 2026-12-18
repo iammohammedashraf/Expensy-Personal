@@ -203,9 +203,14 @@ void main() {
         ]),
         expectedChange: '+150.00 EGP in this period', previous: 1000);
 
-    // Leave nothing animating: a leftover callback fails the next test's
-    // teardown rather than anything in the card.
+    // Leave nothing animating, and let the font loader's system-fonts notice
+    // arrive: it comes over the platform channel and schedules a frame of its
+    // own, which is what the teardown complains about, not the card.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
   });
 }
