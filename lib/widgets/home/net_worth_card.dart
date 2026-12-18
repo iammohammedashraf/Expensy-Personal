@@ -29,6 +29,17 @@ String _movedLine(AppLocalizations l10n, String amount,
   return l10n.home_netChangedAllTime(amount);
 }
 
+/// The same window in words when nothing moved, so the quiet line and the
+/// movement line speak the same language.
+String _quietLine(AppLocalizations l10n,
+    {required DateTime? from, required bool singleDay}) {
+  if (singleDay) return l10n.home_netUnchangedToday;
+  if (from != null) {
+    return l10n.home_netUnchangedSince(DateFormat('d MMM').format(from));
+  }
+  return l10n.home_netUnchangedAllTime;
+}
+
 class NetWorthCard extends StatelessWidget {
   const NetWorthCard({super.key});
 
@@ -180,7 +191,8 @@ class NetWorthCard extends StatelessWidget {
                     hideBalance
                         ? '• • •'
                         : flat
-                            ? l10n.home_netUnchanged
+                            ? _quietLine(l10n,
+                                from: from, singleDay: singleDay)
                             : _movedLine(l10n,
                                 signedAmount(moved, currency, up ? '+' : '-'),
                                 from: from,

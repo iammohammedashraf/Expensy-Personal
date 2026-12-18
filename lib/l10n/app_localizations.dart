@@ -8398,6 +8398,12 @@ abstract class AppLocalizations {
 
   String get home_netUnchanged;
 
+  String get home_netUnchangedToday;
+
+  String home_netUnchangedSince(String date);
+
+  String get home_netUnchangedAllTime;
+
   String get home_netWorth;
 
   /// No description provided for @home_transactionsCount.

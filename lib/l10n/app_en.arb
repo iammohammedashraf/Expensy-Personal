@@ -2930,6 +2930,16 @@
     }
   },
   "home_netUnchanged": "No change in net worth in this period",
+  "home_netUnchangedToday": "No change in net worth today",
+  "home_netUnchangedSince": "No change in net worth since {date}",
+  "@home_netUnchangedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "home_netUnchangedAllTime": "No change in net worth all time",
   "@home_netUnchanged": {
     "description": "Net worth card"
   },
