@@ -108,24 +108,27 @@ void main() {
     return app;
   }
 
-  Future<void> report(WidgetTester tester, String name, AppProvider app) async {
+  Future<void> report(WidgetTester tester, String name, AppProvider app,
+      {required String expectedChange}) async {
     await tester.pumpWidget(_app(app, const NetWorthCard()));
-    // The card counts up from zero over 600ms on every mount, so read it
-    // twice: once mid-animation, once settled.
+    // The card must show the real figure immediately: a count-up from zero
+    // would print a smaller number here.
     await tester.pump(const Duration(milliseconds: 300));
     final mid = _cardLines(tester);
     await tester.pump(const Duration(milliseconds: 900));
-    final lines = _cardLines(tester);
+    final settled = _cardLines(tester);
+
+    final expected = formatAmount(app.liveNetWorth, app.settings.currency);
     // ignore: avoid_print
     print('FIXTURE [$name] period=${app.settings.periodType} '
-        'assets=${app.totalWealthAssets.toStringAsFixed(2)} '
-        'liabilities=${app.totalWealthLiabilities.toStringAsFixed(2)} '
-        'liveNetWorth=${app.liveNetWorth.toStringAsFixed(2)} '
-        'range=${app.periodRange.from}..${app.periodRange.to}');
-    // ignore: avoid_print
-    print('FIXTURE [$name] mid-animation: ${mid.join(' | ')}');
-    print('FIXTURE [$name] settled: ${lines.join(' | ')}');
-    expect(lines, isNotEmpty);
+        'liveNetWorth=$expected mid=${mid.join(' | ')} '
+        'settled=${settled.join(' | ')}');
+
+    expect(mid, contains(expected),
+        reason: '$name: the card showed $mid before settling, expected $expected');
+    expect(settled, contains(expected), reason: '$name: settled figure');
+    expect(settled, contains(expectedChange),
+        reason: '$name: change line should read "$expectedChange"');
   }
 
   testWidgets('net worth card fixtures', (tester) async {
@@ -136,7 +139,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     // 1. no activity at all.
-    await report(tester, 'no-activity', await seed(bank: 1000));
+    await report(tester, 'no-activity', await seed(bank: 1000),
+        expectedChange: 'Nothing moved in this period');
 
     // 2. activity that nets to zero: 200 in, 200 out.
     await report(
@@ -145,7 +149,8 @@ void main() {
         await seed(bank: 1000, txs: [
           ['income', 200.0, 'Refund'],
           ['expense', 200.0, 'Groceries'],
-        ]));
+        ]),
+        expectedChange: 'Nothing moved in this period');
 
     // 3. real movement: 200 in, 50 out.
     await report(
@@ -154,7 +159,8 @@ void main() {
         await seed(bank: 1000, txs: [
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
-        ]));
+        ]),
+        expectedChange: '+150.00 EGP in this period');
 
     // 4. the All Time baseline, the one on his home screen.
     await report(
@@ -163,7 +169,8 @@ void main() {
         await seed(bank: 1000, periodType: 'all', txs: [
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
-        ]));
+        ]),
+        expectedChange: '+150.00 EGP in this period');
 
     // 5. the same day window he has selected, 18 Dec to today.
     await report(
@@ -172,6 +179,12 @@ void main() {
         await seed(bank: 1000, periodType: 'pastDays', txs: [
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
-        ]));
+        ]),
+        expectedChange: '+150.00 EGP in this period');
+
+    // Leave nothing animating: a leftover callback fails the next test's
+    // teardown rather than anything in the card.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 }

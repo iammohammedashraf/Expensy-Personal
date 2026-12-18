@@ -29,7 +29,12 @@ class FadeSlideIn extends StatelessWidget {
 }
 
 /// Counts a number up to [value] when it first shows and when it changes.
-class CountUpText extends StatelessWidget {
+/// A figure that counts to its new value when that value changes.
+///
+/// It never counts up from zero on mount: a figure that reads 875 when the
+/// balance is 1,000 is a wrong number on screen, however brief. On the first
+/// build it shows the value; after that it animates from the value it had.
+class CountUpText extends StatefulWidget {
   final double value;
   final String Function(double) format;
   final TextStyle? style;
@@ -37,15 +42,34 @@ class CountUpText extends StatelessWidget {
       {super.key, required this.value, required this.format, this.style});
 
   @override
+  State<CountUpText> createState() => _CountUpTextState();
+}
+
+class _CountUpTextState extends State<CountUpText> {
+  /// The value the current animation starts from, or null when nothing is
+  /// animating.
+  double? _from;
+
+  @override
+  void didUpdateWidget(CountUpText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) _from = oldWidget.value;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) {
-      return Text(format(value), style: style);
+    final from = _from;
+    if (from == null || MediaQuery.of(context).disableAnimations) {
+      return Text(widget.format(widget.value), style: widget.style);
     }
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value),
+      tween: Tween(begin: from, end: widget.value),
       duration: const Duration(milliseconds: 600),
       curve: Curves.easeOutCubic,
-      builder: (_, v, __) => Text(format(v), style: style),
+      onEnd: () {
+        if (mounted) setState(() => _from = null);
+      },
+      builder: (_, v, __) => Text(widget.format(v), style: widget.style),
     );
   }
 }
