@@ -1671,5 +1671,8 @@
   "gam3ya_filterPaid": "مكتمل",
   "gam3ya_noneInView": "لا يوجد شيء في هذا العرض",
   "gam3ya_nextDueLine": "القسط القادم {date} · {amount}",
-  "gam3ya_payoutOn": "تُقبض في {date}"
+  "gam3ya_payoutOn": "تُقبض في {date}",
+  "card_instalmentsHeaderSub": "{plans} خطة · {amount} هذا الشهر",
+  "gam3ya_monthsLeft": "باقي {count} شهور",
+  "gam3ya_fullyPaid": "مدفوعة بالكامل"
 }

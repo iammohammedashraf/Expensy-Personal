@@ -42,6 +42,7 @@ jobs:
         run: |
           flutter test --no-pub test/analysis_render_test.dart
           flutter test --no-pub test/gam3ya_render_test.dart
+          flutter test --no-pub test/instalments_render_test.dart
           ls -l build/screenshots
 
       - name: Tests

@@ -35,12 +35,14 @@ timeline
         1.10.7 Tajawal : Arabic typeface everywhere, two debt payment paths, one version on What's new
         1.10.8 Analysis : one Analysis screen with four tabs, add-asset in Net Worth, rows that fit a phone
         1.10.9 Circles : Gam3ya header, due filter, pay from the card
+        1.10.10 Plans : instalment header with the month's total, empty state with its action, plainer circle wording
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.10** | **Plans** | +55 | Instalment plans open with the count and this month's total, the shared empty state carries the add-card action, Gam3ya says "10 months left" / "Fully paid" and keeps a period amount on one line |
 | **1.10.9** | **Circles** | +54 | Gam3ya gets a header that counts circles and how many are due this month, three filters (all, due, paid up), a pay action on the card with its next due date, and the shared empty state; the neutral money rules are unchanged |
 | **1.10.8** | **Analysis** | +53 | Statistics, Insights, Yearly Analysis and Wrapped become four tabs of one Analysis screen (this month, trends, year by year, Wrapped), each figure opens its transactions, Net Worth gains the add-asset entry point, the More hub lists one Analysis card with a computed counter, and the rows that overflowed a phone's width now fit |
 | **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
@@ -71,6 +73,18 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.10] Plans
+
+Instalment plans answer one question: what am I committed to each month, and on which card.
+
+- **A header with the figure that matters.** `CardInstalmentsScreen` uses the shared `FintechHeader` with "N plans · X this month", both computed from the active plans across every credit-like account (converted to the main currency), so the number cannot drift from the list below it.
+- **The empty state carries its action.** `EmptyState` gained an optional `action`, and the instalment screen passes the "Add card" button into it, so the app's one empty state is also the way forward instead of a dead end.
+- **Gam3ya wording.** "Remaining 10" now reads "10 months left" (`gam3ya_monthsLeft`) and a finished circle says "Fully paid" (`gam3ya_fullyPaid`); the period row on a circle's page keeps its amount on one line and ellipsizes, with the date and the actions taking the rest.
+- **Screenshots:** `test/instalments_render_test.dart` draws the screen at phone size with two cards and two plans.
+
+---
+
 
 ## [1.10.9] Circles
 

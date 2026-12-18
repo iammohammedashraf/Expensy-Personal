@@ -2728,5 +2728,25 @@
         "type": "String"
       }
     }
-  }
+  },
+  "card_instalmentsHeaderSub": "{plans} plans · {amount} this month",
+  "@card_instalmentsHeaderSub": {
+    "placeholders": {
+      "plans": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_monthsLeft": "{count} months left",
+  "@gam3ya_monthsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_fullyPaid": "Fully paid"
 }

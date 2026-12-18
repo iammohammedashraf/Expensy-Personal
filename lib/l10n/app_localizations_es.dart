@@ -5117,4 +5117,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String gam3ya_payoutOn(String date) {
     return 'Pays out on $date';
   }
+
+  @override
+  String card_instalmentsHeaderSub(String plans, String amount) {
+    return '$plans plans · $amount this month';
+  }
+
+  @override
+  String gam3ya_monthsLeft(String count) {
+    return '$count months left';
+  }
+
+  @override
+  String get gam3ya_fullyPaid => 'Fully paid';
 }

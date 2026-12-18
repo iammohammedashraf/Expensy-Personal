@@ -17,8 +17,16 @@ class EmptyState extends StatelessWidget {
   final IconData icon;
   final String message;
   final String? subMessage;
+
+  /// What to do about the emptiness, when there is something to do. An empty
+  /// state that only explains itself leaves the next step to guesswork.
+  final Widget? action;
   const EmptyState(
-      {super.key, required this.icon, required this.message, this.subMessage});
+      {super.key,
+      required this.icon,
+      required this.message,
+      this.subMessage,
+      this.action});
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +73,10 @@ class EmptyState extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 13,
                       color: cs.onSurface.withValues(alpha: 0.35))),
+            ],
+            if (action != null) ...[
+              const SizedBox(height: 16),
+              action!,
             ],
           ],
         ),

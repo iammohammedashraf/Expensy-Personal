@@ -1,8 +1,14 @@
-## Expensy Personal 1.10.9 "Circles"
+## Expensy Personal 1.10.10 "Plans"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **Instalment plans open with what they cost.** The header counts the plans running across your cards and adds up what falls due this month, both computed from the plans themselves rather than stored.
+- **An empty screen offers the next step.** With no credit card there is nothing to plan, so the shared empty state now carries the button that adds a card.
+- **Circles read plainly.** "Remaining 10" became "10 months left" and a finished circle says "Fully paid"; on a circle's page the amount stays on one line while the date and the actions take the room they need.
+
+**From 1.10.9**
 
 - **Gam3ya circles have a header that answers the question.** It counts the circles you track and how many are waiting on a payment this month, with three filters (all, due, paid up) so the count is a way in rather than a caption.
 - **A circle that is waiting shows it on the card**: the next due date, the amount, and the button that records the payment, so the figure is not a dead number. The circle's own page still holds every period with its date, status and the edit, skip and pay actions.

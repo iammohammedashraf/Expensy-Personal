@@ -8812,6 +8812,12 @@ abstract class AppLocalizations {
 
   String gam3ya_payoutOn(String date);
 
+  String card_instalmentsHeaderSub(String plans, String amount);
+
+  String gam3ya_monthsLeft(String count);
+
+  String get gam3ya_fullyPaid;
+
 }
 
 class _AppLocalizationsDelegate

@@ -28,6 +28,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.10', 'Plans', Color(0xFF7D5260), [
+    ChangeItem(Icons.credit_score_outlined, 'Instalment plans say what they cost',
+        'The screen opens with how many plans are running and what they come to this month, both counted from the plans themselves.'),
+    ChangeItem(Icons.checklist_rounded, 'A card with no plans has a way forward',
+        'The empty state now carries the button that adds a card, instead of explaining the emptiness and stopping there.'),
+    ChangeItem(Icons.straighten_rounded, 'Circles read plainly',
+        'A circle says "10 months left" or "Fully paid" instead of "Remaining 10", and a period amount stays on one line next to its date and actions.'),
+  ]),
   ReleaseNotes('1.10.9', 'Circles', Color(0xFF00695C), [
     ChangeItem(Icons.groups_2_outlined, 'Each circle says where it stands',
         'The header counts your circles and how many are waiting on this month, and three filters cut the list to all, due, or paid up.'),

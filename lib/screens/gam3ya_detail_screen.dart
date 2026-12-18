@@ -230,6 +230,8 @@ class Gam3yaDetailScreen extends StatelessWidget {
         ),
         title: Text(
           '${index + 1} · ${fmt(g.monthlyAmount)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
         ),
         subtitle: status,

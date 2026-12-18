@@ -254,7 +254,9 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                 child: _stat(
                   cs,
                   l10n.gam3ya_remaining,
-                  remaining == 0 ? l10n.common_none : '$remaining',
+                  remaining == 0
+                      ? l10n.gam3ya_fullyPaid
+                      : l10n.gam3ya_monthsLeft('$remaining'),
                 ),
               ),
             ],

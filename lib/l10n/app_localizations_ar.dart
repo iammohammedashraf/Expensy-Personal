@@ -5098,4 +5098,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String gam3ya_payoutOn(String date) {
     return 'تُقبض في $date';
   }
+
+  @override
+  String card_instalmentsHeaderSub(String plans, String amount) {
+    return '$plans خطة · $amount هذا الشهر';
+  }
+
+  @override
+  String gam3ya_monthsLeft(String count) {
+    return 'باقي $count شهور';
+  }
+
+  @override
+  String get gam3ya_fullyPaid => 'مدفوعة بالكامل';
 }
