@@ -117,10 +117,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
           // ── Transparent Edge-to-Edge Header ────────────────────────
           FintechHeader(
             title: l10n.budget_budgets,
-            subtitle: l10n.budget_goalsCountSubtitle(
-              app.budgets.length,
-              goals.length,
-            ),
+            subtitle: l10n.more_budgetsSub(app.budgets.length),
           ),
 
           // ── Elevated Budget & Pacing Hero Card ──────────────────────

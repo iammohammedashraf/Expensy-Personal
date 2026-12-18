@@ -1,22 +1,3 @@
-  await app.addSavingsGoal(SavingsGoal(
-    id: 'g_trip',
-    name: 'Alexandria trip',
-    targetAmount: 8000,
-    currentAmount: 3200,
-    currency: 'EGP',
-    colorValue: 0xFF2E7D32,
-    createdAt: today.subtract(const Duration(days: 90)),
-  ));
-  await app.addSavingsGoal(SavingsGoal(
-    id: 'g_laptop',
-    name: 'Laptop',
-    targetAmount: 40000,
-    currentAmount: 14500,
-    currency: 'EGP',
-    colorValue: 0xFF6A1B9A,
-    createdAt: today.subtract(const Duration(days: 200)),
-  ));
-
 // Draws Goals at phone size with two goals, and keeps the pixels in
 // build/screenshots.
 import 'dart:io';
@@ -84,38 +65,23 @@ Future<AppProvider> _seed() async {
 
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-
-  // A real category, so the card shows a name rather than Unknown.
-  final catId = app.categories.isNotEmpty
-      ? app.categories
-          .firstWhere((c) => c.type != 'income',
-              orElse: () => app.categories.first)
-          .id
-      : 'sys_other';
-  await app.addTransaction(AppTransaction(
-    id: 'tx_food',
-    type: 'expense',
-    amount: 1840,
-    description: 'Groceries',
-    accountId: 'acc_cib',
-    categoryId: catId,
-    date: today.subtract(const Duration(days: 3)),
+  await app.addSavingsGoal(SavingsGoal(
+    id: 'g_trip',
+    name: 'Alexandria trip',
+    targetAmount: 8000,
+    currentAmount: 3200,
+    currency: 'EGP',
+    colorValue: 0xFF2E7D32,
+    createdAt: today.subtract(const Duration(days: 90)),
   ));
-
-  await app.addBudget(Budget(
-    id: 'b_food',
-    categoryId: catId,
-    amount: 4000,
-    period: 'monthly',
-    createdAt: today.subtract(const Duration(days: 60)),
-    allowRollover: true,
-  ));
-  await app.addBudget(Budget(
-    id: 'b_fun',
-    categoryId: catId,
-    amount: 1200,
-    period: 'weekly',
-    createdAt: today.subtract(const Duration(days: 30)),
+  await app.addSavingsGoal(SavingsGoal(
+    id: 'g_laptop',
+    name: 'Laptop',
+    targetAmount: 40000,
+    currentAmount: 14500,
+    currency: 'EGP',
+    colorValue: 0xFF6A1B9A,
+    createdAt: today.subtract(const Duration(days: 200)),
   ));
 
   await app.load();
