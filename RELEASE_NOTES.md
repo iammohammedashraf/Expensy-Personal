@@ -1,8 +1,12 @@
-## Expensy Personal 1.10.13 "Cards"
+## Expensy Personal 1.10.14 "Calendar"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **A day you can act on.** Open a day in the Financial Calendar and every bill, instalment and repayment due on it now opens the thing itself, where you pay, skip or record it. The rows carry a chevron so it is clear they lead somewhere.
+
+**From 1.10.13**
 
 - **The card total is what you owe.** On the Cards tab the header card used to repeat the accounts total. It now reports what the cards owe across the ones you count, with a line saying so, and tapping it still opens Net Worth.
 - **Zero is just zero.** An expense that has not moved reads "0.00 EGP" instead of "-0.00 EGP", and an income of zero drops its plus sign. Same fix on the transaction row, the loan row and the split sheet.

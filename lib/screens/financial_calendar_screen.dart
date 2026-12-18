@@ -9,6 +9,9 @@ import '../utils/haptics.dart';
 import '../utils/transfer_pairs.dart';
 import '../widgets/shared_widgets.dart';
 import 'add_transaction_screen.dart';
+import 'loan_detail_screen.dart';
+import 'recurring_detail_screen.dart';
+import 'lended_person_screen.dart';
 import '../widgets/split_transaction_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
 
@@ -486,6 +489,18 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                         return ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
+                          // The day lists what is due; the row opens the
+                          // payment itself, where it is paid or skipped.
+                          onTap: () {
+                            AppHaptics.tap(context, HapticStrength.light);
+                            Navigator.push(
+                                context,
+                                ExpensyRoute(
+                                    builder: (_) => RecurringDetailScreen(
+                                        recurring: r,
+                                        fmt: (v) =>
+                                            formatAmount(v, rCur))));
+                          },
                           leading: CircleAvatar(
                             radius: 14,
                             backgroundColor:
@@ -511,9 +526,19 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                                   ),
                                 )
                               : null,
-                          trailing: Text(formatAmount(r.amount, rCur),
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w800, fontSize: 13)),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(formatAmount(r.amount, rCur),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13)),
+                              const SizedBox(width: 2),
+                              Icon(Icons.chevron_right_rounded,
+                                  size: 16,
+                                  color: cs.onSurface.withValues(alpha: 0.35)),
+                            ],
+                          ),
                         );
                       }),
                       const SizedBox(height: 10),
@@ -529,13 +554,34 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                       ...selectedDayLoans.map((l) => ListTile(
                             dense: true,
                             contentPadding: EdgeInsets.zero,
+                            onTap: () {
+                              AppHaptics.tap(context, HapticStrength.light);
+                              Navigator.push(
+                                  context,
+                                  ExpensyRoute(
+                                      builder: (_) =>
+                                          LoanDetailScreen(loan: l)));
+                            },
                             leading: const CircleAvatar(
                               radius: 14,
                               backgroundColor: kWarningColor,
                               child: Icon(Icons.account_balance_outlined, size: 14, color: Colors.white),
                             ),
                             title: Text(l.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                            trailing: Text(formatAmount(l.monthlyPayment, l.currency), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(formatAmount(l.monthlyPayment, l.currency),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 13)),
+                                const SizedBox(width: 2),
+                                Icon(Icons.chevron_right_rounded,
+                                    size: 16,
+                                    color:
+                                        cs.onSurface.withValues(alpha: 0.35)),
+                              ],
+                            ),
                           )),
                       const SizedBox(height: 10),
                     ],
@@ -552,13 +598,39 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                         return ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
+                          onTap: person == null
+                              ? null
+                              : () {
+                                  AppHaptics.tap(
+                                      context, HapticStrength.light);
+                                  Navigator.push(
+                                      context,
+                                      ExpensyRoute(
+                                          builder: (_) => LendedPersonScreen(
+                                              person: person)));
+                                },
                           leading: const CircleAvatar(
                             radius: 14,
                             backgroundColor: kCertificateColor,
                             child: Icon(Icons.handshake_outlined, size: 14, color: Colors.white),
                           ),
                           title: Text(person?.name ?? l10n.calendar_repayment, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                          trailing: Text(formatAmount(m.amount, app.lendedCurrency(m)), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(formatAmount(m.amount, app.lendedCurrency(m)),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13)),
+                              if (person != null) ...[
+                                const SizedBox(width: 2),
+                                Icon(Icons.chevron_right_rounded,
+                                    size: 16,
+                                    color:
+                                        cs.onSurface.withValues(alpha: 0.35)),
+                              ],
+                            ],
+                          ),
                         );
                       }),
                       const SizedBox(height: 10),

@@ -39,12 +39,14 @@ timeline
         1.10.11 Outlook : the horizon in the header, upcoming opens its commitments
         1.10.12 Balances : the Accounts total respects your exclusions, accounts and cards counted apart
         1.10.13 Cards : the Cards tab reports what you owe, zero amounts lose their sign
+        1.10.14 Calendar : every row due on a day opens the thing itself
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.14** | **Calendar** | +59 | Bills, instalments and repayments due on a day open the payment, the loan or the person, so the day is a place to act rather than a list to read |
 | **1.10.13** | **Cards** | +58 | The Cards tab hero reports what the cards owe across the cards you count, with a line saying so; zero amounts print without a sign everywhere |
 | **1.10.12** | **Balances** | +57 | The Accounts total respects accounts excluded from totals and counts card balances against the net, with a line saying what it includes; the header counts accounts and cards apart; the total opens Net Worth |
 | **1.10.11** | **Outlook** | +56 | Outlook opens with the horizon it plans for, the upcoming list opens the recurring payments behind it, and the arithmetic and the estimate note are unchanged |
@@ -79,6 +81,19 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.14] Calendar
+
+The day panel in the Financial Calendar listed what was due and stopped there: a figure with no way to act on it.
+
+- **Bills due open the payment.** Each recurring row pushes `RecurringDetailScreen`, where it is paid or skipped.
+- **Loans due open the loan.** Each loan row pushes `LoanDetailScreen`.
+- **Repayments due open the person.** Each repayment row pushes `LendedPersonScreen`, and stays inert when the person is missing rather than opening a blank screen.
+- **The rows say so.** A chevron on the trailing edge marks the rows that lead somewhere.
+- **Screenshots:** `test/calendar_render_test.dart` draws the month at phone size with a bill due today.
+
+---
+
 
 ## [1.10.13] Cards
 
