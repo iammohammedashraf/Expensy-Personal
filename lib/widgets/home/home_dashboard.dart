@@ -279,7 +279,7 @@ List<_Spec> _buildSpecs() {
   return [
     _Spec('netWorth', 'Net worth', Icons.account_balance_outlined, _fullOnly,
         HomeSize.l, (c, s) => const NetWorthCard()),
-    _Spec('safeToSpend', 'Safe to spend', Icons.shield_outlined, _fullOnly,
+    _Spec('safeToSpend', 'Daily budget', Icons.shield_outlined, _fullOnly,
         HomeSize.l, (c, s) => const SafeToSpendCard()),
     _Spec('accounts', 'Accounts', Icons.bubble_chart_outlined, _fullOnly,
         HomeSize.l, (c, s) => const AccountCircles()),

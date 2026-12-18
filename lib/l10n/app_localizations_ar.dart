@@ -792,7 +792,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get budget_lastWeek => 'الأسبوع الماضي';
 
   @override
-  String get pacing_dailyBudget => 'معدل الصرف الآمن';
+  String get pacing_dailyBudget => 'ميزانية اليوم';
 
   @override
   String pacing_safeToSpend(Object amount, Object days) {

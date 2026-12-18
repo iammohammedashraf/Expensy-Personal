@@ -391,7 +391,7 @@
     }
   },
   "budget_lastWeek": "Last Week",
-  "pacing_dailyBudget": "Safe-to-Spend",
+  "pacing_dailyBudget": "Daily budget",
   "pacing_safeToSpend": "Safe to spend: {amount}/day ({days} left)",
   "@pacing_safeToSpend": {
     "placeholders": {
