@@ -1675,5 +1675,9 @@
   "card_instalmentsHeaderSub": "{plans} خطة · {amount} هذا الشهر",
   "gam3ya_monthsLeft": "باقي {count} شهور",
   "gam3ya_fullyPaid": "مدفوعة بالكامل",
-  "card_instalmentNewShort": "خطة جديدة"
+  "card_instalmentNewShort": "خطة جديدة",
+  "accounts_headerSub": "{accounts} · {cards}",
+  "accounts_totalBalanceSub": "الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي",
+  "accounts_countLabel": "{count, plural, =1{حساب واحد} other{{count} حسابات}}",
+  "accounts_cardCountLabel": "{count, plural, =1{كارت واحد} other{{count} كروت}}"
 }

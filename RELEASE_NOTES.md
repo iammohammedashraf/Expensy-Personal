@@ -1,8 +1,14 @@
-## Expensy Personal 1.10.11 "Outlook"
+## Expensy Personal 1.10.12 "Balances"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **The Accounts total is the one you asked for.** It used to add up every account, including the ones you had excluded from totals; it now respects those exclusions and counts card balances against the net, and a line under the figure says exactly what is in it.
+- **Accounts and cards are counted apart.** The header reads "2 accounts · 1 card" instead of folding a card into an account count.
+- **The total leads somewhere.** Tapping it opens Net Worth, where the same money is broken down by cash, assets and liabilities.
+
+**From 1.10.11**
 
 - **Outlook opens with its horizon.** The shared header states the window the whole plan covers ("until 25 Dec · 8 days", or until month end when no payday is recorded), so the hero card below no longer explains the same dates again.
 - **The upcoming list opens its commitments.** The 45-day list has a way into the recurring payments that produce it, so a figure in it can be changed where it is set rather than only read.

@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import 'net_worth_screen.dart';
 import 'account_detail_screen.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
@@ -96,7 +97,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
           // ── Transparent Edge-to-Edge Header ────────────────────────
           FintechHeader(
             title: l10n.accounts_accounts,
-            subtitle: l10n.accounts_subtitleCount(app.accounts.length),
+            subtitle: l10n.accounts_headerSub(
+                l10n.accounts_countLabel(regularAccounts.length),
+                l10n.accounts_cardCountLabel(cardAccounts.length)),
             actions: [
               if (hasMultiCurrency)
                 FintechCircleButton(
@@ -126,6 +129,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
             accentColor: tabOrange,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            onTap: () {
+              AppHaptics.tap(context, HapticStrength.light);
+              Navigator.push(context,
+                  ExpensyRoute(builder: (_) => const NetWorthScreen()));
+            },
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -173,12 +181,22 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
+                // The net the settings ask for: accounts the user excluded from
+                // totals are left out, and card balances are counted against it.
                 Text(
-                  _amt(app, app.totalBalanceAll, app.settings.currency),
+                  _amt(app, app.totalBalance, app.settings.currency),
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
                       ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.accounts_totalBalanceSub,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: cs.onSurface.withValues(alpha: 0.6),
+                  ),
                 ),
                 if (hasMultiCurrency) ...[
                   const SizedBox(height: 10),
@@ -597,11 +615,6 @@ class _AccountCard extends StatelessWidget {
           value:
               '-${_amt(app, app.getAccountExpense(acc.id), acc.currency)}',
           color: kDangerColor),
-      _Divider(),
-      _Stat(
-          label: l10n.accounts_txs,
-          value: '${app.getAccountTransactions(acc.id).length}',
-          color: cs.secondary),
     ]);
   }
 

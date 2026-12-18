@@ -5114,4 +5114,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get card_instalmentNewShort => 'خطة جديدة';
+
+  @override
+  String accounts_countLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حسابات',
+      one: 'حساب واحد',
+    );
+    return '$_temp0';
+  }
+
+  String accounts_cardCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كروت',
+      one: 'كارت واحد',
+    );
+    return '$_temp0';
+  }
+
+  String accounts_headerSub(String accounts, String cards) {
+    return '$accounts · $cards';
+  }
+
+  @override
+  String get accounts_totalBalanceSub => 'الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي';
 }

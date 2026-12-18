@@ -37,12 +37,14 @@ timeline
         1.10.9 Circles : Gam3ya header, due filter, pay from the card
         1.10.10 Plans : instalment header with the month's total, empty state with its action, plainer circle wording
         1.10.11 Outlook : the horizon in the header, upcoming opens its commitments
+        1.10.12 Balances : the Accounts total respects your exclusions, accounts and cards counted apart
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.12** | **Balances** | +57 | The Accounts total respects accounts excluded from totals and counts card balances against the net, with a line saying what it includes; the header counts accounts and cards apart; the total opens Net Worth |
 | **1.10.11** | **Outlook** | +56 | Outlook opens with the horizon it plans for, the upcoming list opens the recurring payments behind it, and the arithmetic and the estimate note are unchanged |
 | **1.10.10** | **Plans** | +55 | Instalment plans open with the count and this month's total, the shared empty state carries the add-card action, Gam3ya says "10 months left" / "Fully paid" and keeps a period amount on one line |
 | **1.10.9** | **Circles** | +54 | Gam3ya gets a header that counts circles and how many are due this month, three filters (all, due, paid up), a pay action on the card with its next due date, and the shared empty state; the neutral money rules are unchanged |
@@ -75,6 +77,18 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.12] Balances
+
+The Accounts screen answers one question: how much is actually mine right now, across which accounts.
+
+- **The total respects your settings.** The hero used `totalBalanceAll`, which summed every account and silently ignored `excludeFromTotal` and `excludeFromBankTotal`. It now uses `totalBalance`: liquid accounts minus card balances, with the accounts you excluded left out. A line under the figure states that in words (`accounts_totalBalanceSub`).
+- **Accounts and cards are counted apart.** The header subtitle is `accounts_headerSub('{accounts}', '{cards}')`, so a card can no longer hide inside an account count.
+- **The total is a way in.** Tapping the hero opens Net Worth, where the same money is broken down by cash, assets and liabilities.
+- **Screenshots:** `test/accounts_render_test.dart` draws the screen at phone size with two accounts and one card.
+
+---
+
 
 ## [1.10.11] Outlook
 

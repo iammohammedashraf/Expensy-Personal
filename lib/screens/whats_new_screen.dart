@@ -28,6 +28,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.12', 'Balances', Color(0xFFF57C00), [
+    ChangeItem(Icons.account_balance_wallet_outlined, 'The total is the one you asked for',
+        'The Accounts total now respects the accounts you excluded from totals instead of quietly adding them back in, and the line under it says what the figure includes.'),
+    ChangeItem(Icons.credit_card_rounded, 'Accounts and cards counted apart',
+        'The header counts accounts and cards separately, so "3 accounts" can no longer hide a card.'),
+    ChangeItem(Icons.open_in_new_rounded, 'The total leads somewhere',
+        'Tapping the total opens Net Worth, where the same money is broken down.'),
+  ]),
   ReleaseNotes('1.10.11', 'Outlook', Color(0xFF006874), [
     ChangeItem(Icons.insights_outlined, 'The horizon is the header',
         'Outlook opens with the window it is planning for, so the cards below do not explain the same dates again.'),
