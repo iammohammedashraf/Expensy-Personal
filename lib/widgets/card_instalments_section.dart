@@ -113,19 +113,23 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                   ),
                 ),
               ),
-              TextButton.icon(
-                onPressed: () => showModalBottomSheet<void>(
+              Flexible(
+                child: TextButton.icon(
+                  onPressed: () => showModalBottomSheet<void>(
  sheetAnimationStyle: kSheetMotion,
-                  context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  builder: (_) => InstalmentPurchaseSheet(card: card),
-                ),
-                icon: const Icon(Icons.add, size: 16),
-                label: Text(l10n.card_instalmentNew),
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  textStyle: const TextStyle(fontSize: 12),
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    builder: (_) => InstalmentPurchaseSheet(card: card),
+                  ),
+                  icon: const Icon(Icons.add, size: 16),
+                  label: Text(l10n.card_instalmentNew,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    textStyle: const TextStyle(fontSize: 12),
+                  ),
                 ),
               ),
             ],
