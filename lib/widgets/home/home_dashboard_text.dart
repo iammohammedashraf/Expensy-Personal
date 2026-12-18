@@ -9,7 +9,7 @@ const List<MapEntry<String, String>> _ar = [
       'اسحب لإعادة الترتيب. اختر الحجم أو احذف الودجت.'),
   MapEntry('Reset to default layout', 'إعادة التخطيط الافتراضي'),
   MapEntry('Small, medium or large', 'صغير أو متوسط أو كبير'),
-  MapEntry('No spending last month yet', 'لا مصروفات الشهر الماضي'),
+  MapEntry('No spending yet this month', 'لا مصروفات الشهر ده لسه'),
   MapEntry('vs same days last month', 'مقارنة بنفس الأيام الشهر الماضي'),
   MapEntry('Last month so far', 'الشهر الماضي حتى الآن'),
   MapEntry('Last month total', 'إجمالي الشهر الماضي'),

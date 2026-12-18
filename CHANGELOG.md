@@ -45,12 +45,14 @@ timeline
         1.10.17 Budgets : the rollover strip stops cutting off, the pacing sentence wraps
         1.10.18 Recurring actions : pause and resume, move the next date, bulk pay and skip
         1.10.19 Goals : goals get their own screen, both listed in More
+        1.10.20 Home : the two-fact tile line wraps at 360, the month tile names its month
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.20** | **Home** | +65 | Home is checked at 360, 390 and 400: the Debts and Loans line wraps instead of truncating, and the month tile names the month it means |
 | **1.10.19** | **Goals** | +64 | Goals move to their own screen with their own total, and Budgets owns spending limits only; both are listed in More under Financial tools |
 | **1.10.18** | **Recurring actions** | +63 | Pause and resume a series, move its next date from the due chip, and pay or skip several at once |
 | **1.10.17** | **Budgets** | +62 | The rollover strip shows the rollover and the total on two lines instead of one truncated sentence, and the pacing line wraps |
@@ -91,6 +93,17 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.20] Home
+
+Home is the screen opened every day, so it is now drawn at three widths in CI (`test/home_render_test.dart`, 360 / 390 / 400) and the pass fixed what that showed.
+
+- **The two-fact line wraps.** The Debts and Loans tile prints "Owed to you X · You owe Y" under its title; at 360pt the second figure was truncated. It allows two lines now.
+- **The month tile names its month.** The Spent this month tile's empty text said "No spending last month yet"; it says "No spending yet this month", in both languages.
+- **Checked and left alone:** the Net Worth card's count excludes transfers, which is why it can read 0 while an account circle counts the transfer that moved money between your own accounts. The tiles that read 0.00 are each a way into their own screen.
+
+---
+
 
 ## [1.10.19] Goals
 

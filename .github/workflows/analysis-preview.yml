@@ -51,6 +51,7 @@ jobs:
           flutter test --no-pub test/recurring_render_test.dart
           flutter test --no-pub test/budgets_render_test.dart
           flutter test --no-pub test/goals_render_test.dart
+          flutter test --no-pub test/home_render_test.dart
           ls -l build/screenshots
 
       - name: Tests
