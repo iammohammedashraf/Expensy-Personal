@@ -4,7 +4,6 @@
 // lib/screens/budget_screen.dart
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
-import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
