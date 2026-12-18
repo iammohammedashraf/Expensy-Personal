@@ -3060,6 +3060,32 @@ class AppLocalizationsAr extends AppLocalizations {
     return '$amount / أسبوع';
   }
 
+  @override
+  String get recurring_pauseBtn => 'إيقاف مؤقت';
+
+  @override
+  String get recurring_resumeBtn => 'استئناف';
+
+  @override
+  String get recurring_pausedBadge => 'متوقف مؤقتًا';
+
+  @override
+  String get recurring_changeDate => 'تغيير التاريخ القادم';
+
+  @override
+  String get recurring_selectBtn => 'تحديد';
+
+  String recurring_paySelected(String count) {
+    return 'دفع {count}'.replaceAll('{count}', count);
+  }
+
+  String recurring_skipSelected(String count) {
+    return 'تخطي {count}'.replaceAll('{count}', count);
+  }
+
+  @override
+  String get recurring_pausedNotice => 'السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها';
+
   String recurring_perYear(String amount) {
     return '$val'.replaceAll('{amount}', amount);
   }

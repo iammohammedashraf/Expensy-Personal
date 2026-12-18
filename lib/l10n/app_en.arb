@@ -2833,5 +2833,45 @@
         "type": "String"
       }
     }
+  },
+  "recurring_pauseBtn": "Pause",
+  "@recurring_pauseBtn": {
+    "description": "Recurring action"
+  },
+  "recurring_resumeBtn": "Resume",
+  "@recurring_resumeBtn": {
+    "description": "Recurring action"
+  },
+  "recurring_pausedBadge": "Paused",
+  "@recurring_pausedBadge": {
+    "description": "Recurring action"
+  },
+  "recurring_changeDate": "Change the next date",
+  "@recurring_changeDate": {
+    "description": "Recurring action"
+  },
+  "recurring_selectBtn": "Select",
+  "@recurring_selectBtn": {
+    "description": "Recurring action"
+  },
+  "recurring_paySelected": "Pay {count}",
+  "@recurring_paySelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recurring_skipSelected": "Skip {count}",
+  "@recurring_skipSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recurring_pausedNotice": "A paused series stays out of what is due until you resume it",
+  "@recurring_pausedNotice": {
+    "description": "Recurring action"
   }
 }

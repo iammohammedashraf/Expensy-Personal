@@ -3072,6 +3072,32 @@ class AppLocalizationsHi extends AppLocalizations {
     return '$amount / सप्ताह';
   }
 
+  @override
+  String get recurring_pauseBtn => 'Pause';
+
+  @override
+  String get recurring_resumeBtn => 'Resume';
+
+  @override
+  String get recurring_pausedBadge => 'Paused';
+
+  @override
+  String get recurring_changeDate => 'Change the next date';
+
+  @override
+  String get recurring_selectBtn => 'Select';
+
+  String recurring_paySelected(String count) {
+    return 'Pay {count}'.replaceAll('{count}', count);
+  }
+
+  String recurring_skipSelected(String count) {
+    return 'Skip {count}'.replaceAll('{count}', count);
+  }
+
+  @override
+  String get recurring_pausedNotice => 'A paused series stays out of what is due until you resume it';
+
   String recurring_perYear(String amount) {
     return '$val'.replaceAll('{amount}', amount);
   }

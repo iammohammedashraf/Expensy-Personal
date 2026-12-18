@@ -1,8 +1,14 @@
-## Expensy Personal 1.10.17 "Budgets"
+## Expensy Personal 1.10.18 "Recurring actions"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **Pause a series.** A subscription you stopped for now can be paused: it keeps its next date, leaves what is due and leaves the monthly figure, and one tap resumes it. Pause state lives in the app preferences, so a paused series stays paused across restarts.
+- **Move the next date.** The due chip opens a date picker; moving a payment no longer means opening the whole editor.
+- **Pay or skip several at once.** The checklist in the header starts a selection, and a bar at the bottom pays or skips every selected payment through the same path a single one takes.
+
+**From 1.10.17**
 
 - **Rollover reads in two lines.** A rollover budget squeezed its base, the rollover and the total into one 10.5pt line that cut off with an ellipsis, and printed the base twice. The strip now carries the rollover and the total available, one per line.
 - **The pacing sentence finishes.** "Safe to spend X a day for N days" wraps to a second line instead of losing its end.

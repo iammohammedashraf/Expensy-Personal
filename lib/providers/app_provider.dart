@@ -431,6 +431,8 @@ class AppProvider extends ChangeNotifier {
     categories           = results[1] as List<AppCategory>;
     transactions         = results[2] as List<AppTransaction>;
     recurring            = results[3] as List<RecurringPayment>;
+    pausedRecurringIds =
+        (prefs.getStringList('paused_recurring_ids') ?? const []).toSet();
     wishlist             = results[4] as List<WishlistItem>;
     lendedPeople         = results[5] as List<LendedPerson>;
     lended               = results[6] as List<LendedMoney>;
@@ -3959,12 +3961,37 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  /// Recurring payments due on [day].
+  /// Ids of the recurring series the user paused. Kept in the preferences
+  /// rather than the row: pausing changes nothing about the payment itself,
+  /// and a schema change would have to be migrated on every install.
+  Set<String> pausedRecurringIds = {};
+
+  bool isRecurringPaused(String id) => pausedRecurringIds.contains(id);
+
+  /// Pauses or resumes a series. A paused series stays out of what is due and
+  /// out of the monthly commitment, and keeps its next date for the day it
+  /// resumes.
+  Future<void> setRecurringPaused(String id, bool paused) async {
+    if (paused) {
+      pausedRecurringIds.add(id);
+    } else {
+      pausedRecurringIds.remove(id);
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+        'paused_recurring_ids', pausedRecurringIds.toList());
+    notifyListeners();
+  }
+
+  /// Recurring payments due on [day]. Paused series are not due.
   List<RecurringPayment> recurringDueOnDay(DateTime day) {
-    return recurring.where((r) =>
-        r.nextDate.year == day.year &&
-        r.nextDate.month == day.month &&
-        r.nextDate.day == day.day).toList();
+    return recurring
+        .where((r) => !isRecurringPaused(r.id))
+        .where((r) =>
+            r.nextDate.year == day.year &&
+            r.nextDate.month == day.month &&
+            r.nextDate.day == day.day)
+        .toList();
   }
 
   /// Active loans with a payment due on [day].

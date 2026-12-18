@@ -43,12 +43,14 @@ timeline
         1.10.15 Settings : the About rows follow the app language
         1.10.16 Recurring : a year instead of an estimated week
         1.10.17 Budgets : the rollover strip stops cutting off, the pacing sentence wraps
+        1.10.18 Recurring actions : pause and resume, move the next date, bulk pay and skip
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.18** | **Recurring actions** | +63 | Pause and resume a series, move its next date from the due chip, and pay or skip several at once |
 | **1.10.17** | **Budgets** | +62 | The rollover strip shows the rollover and the total on two lines instead of one truncated sentence, and the pacing line wraps |
 | **1.10.16** | **Recurring** | +61 | The Recurring total shows the year instead of a per-week figure divided by 4.33 |
 | **1.10.15** | **Settings** | +60 | Trash, What's new and Changelog follow the app language, with a proper plural for the trash count |
@@ -87,6 +89,18 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.18] Recurring actions
+
+Three things the screen could not do.
+
+- **Pause and resume.** `AppProvider.setRecurringPaused` keeps the paused ids in the preferences (`paused_recurring_ids`), and `recurringDueOnDay` skips them, so a paused series stops being due without losing its next date. The screen's monthly figure excludes paused series too. No schema change was made: pausing is a state of the user's plan, not a column of the payment.
+- **Move the next date.** The due chip on each card opens `showDatePicker` and writes the picked date through `updateRecurring`.
+- **Bulk pay and skip.** The header checklist turns the cards into selectable rows, and `_BulkBar` pays (`markRecurringPaid`) or skips (`skipNextRecurring`) every selected payment, reporting how many went through.
+- **Screenshots:** `test/recurring_render_test.dart` seeds one paused series so the paused card is drawn.
+
+---
+
 
 ## [1.10.17] Budgets
 
