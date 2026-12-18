@@ -76,44 +76,67 @@ Releases use the numbering **1.A.B.C.D** and each has a name. The full history, 
 
 ## Screenshots
 
+Every image below is rendered from the app itself: the current build, 390 dp wide, light theme, one seeded set of accounts and transactions. They are produced by the render tests in `test/` on every push, so a screen that changes shows up here as it is, not as it was.
+
 <table width="100%" border="0" cellspacing="0" cellpadding="4">
   <tr>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/home.png" alt="Home Overview" width="100%" />
+      <img src="screenshots/home.png" alt="Home: net worth, daily pace and the accounts at a glance" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/accounts.png" alt="Accounts & Cards" width="100%" />
+      <img src="screenshots/accounts.png" alt="Accounts: every balance, the cards panel and the total" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/budgets.png" alt="Budgets & Goals" width="100%" />
-    </td>
-  </tr>
-  <tr>
-    <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/transactions.png" alt="Transaction History" width="100%" />
-    </td>
-    <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/recurring.png" alt="Recurring Payments" width="100%" />
-    </td>
-    <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/insights.png" alt="Financial Insights" width="100%" />
+      <img src="screenshots/transactions.png" alt="Transactions: the ledger grouped by day, with category chips" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/financial_calendar.png" alt="Financial Calendar" width="100%" />
+      <img src="screenshots/analysis.png" alt="Analysis, this month: income, spending, net and the category donut" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/currency_converter.png" alt="Currency Converter" width="100%" />
+      <img src="screenshots/analysis-trends.png" alt="Analysis, trends: how the months compare" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/more.png" alt="Settings & Data Management" width="100%" />
+      <img src="screenshots/budgets.png" alt="Budgets: limits, what is left and the rollover" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/calendar.png" alt="Financial calendar: what is due on each day" width="100%" />
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/recurring.png" alt="Recurring: subscriptions and when they are next due" width="100%" />
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/goals.png" alt="Savings goals: what is saved against each target" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/circles.png" alt="Gam3ya: the circles, who is due and the month total" width="100%" />
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/instalments.png" alt="Instalment plans: the plans, the month total and what is left" width="100%" />
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/more.png" alt="More: the tools, budgets and goals, and the app settings" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/settings.png" alt="Settings: language, theme, currency and the About rows" width="100%" />
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/home-ar.png" alt="Home in Arabic" width="100%" />
+    </td>
+    <td width="33.33%" align="center" valign="top">
+      <img src="screenshots/analysis-ar.png" alt="Analysis in Arabic" width="100%" />
     </td>
   </tr>
 </table>
 
 ---
-
 ## Downloads
 
 Every version gets its own release, dated the day it shipped, and every build within that version replaces that release's APK, so the file is always the newest build of the newest version. This link always points at it:
