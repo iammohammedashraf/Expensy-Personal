@@ -8810,6 +8810,8 @@ abstract class AppLocalizations {
 
   String gam3ya_nextDueLine(String date, String amount);
 
+  String gam3ya_payoutOn(String date);
+
 }
 
 class _AppLocalizationsDelegate

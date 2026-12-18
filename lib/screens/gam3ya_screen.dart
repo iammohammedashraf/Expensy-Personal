@@ -282,6 +282,10 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
               ),
             ],
           ),
+          // Only when nothing is waiting on a payment: an unpaid period
+          // already shows its date and its button below, and the same date
+          // printed twice is the same fact reported twice.
+          if (next == null) ...[
           const SizedBox(height: 6),
           Row(
             children: [
@@ -305,6 +309,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
               ),
             ],
           ),
+          ],
           if (payoutDue || g.payoutReceived) ...[
             const SizedBox(height: 10),
             GestureDetector(

@@ -5087,4 +5087,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String gam3ya_nextDueLine(String date, String amount) {
     return 'Next due $date · $amount';
   }
+
+  @override
+  String gam3ya_payoutOn(String date) {
+    return 'Pays out on $date';
+  }
 }

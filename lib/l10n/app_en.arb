@@ -2720,5 +2720,13 @@
         "type": "String"
       }
     }
+  },
+  "gam3ya_payoutOn": "Pays out on {date}",
+  "@gam3ya_payoutOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -5093,4 +5093,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String gam3ya_nextDueLine(String date, String amount) {
     return 'القسط القادم $date · $amount';
   }
+
+  @override
+  String gam3ya_payoutOn(String date) {
+    return 'تُقبض في $date';
+  }
 }
