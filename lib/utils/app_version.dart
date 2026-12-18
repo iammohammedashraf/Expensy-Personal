@@ -2,4 +2,4 @@
 // the full number lives here). A = new feature or finished round,
 // B = improvement to an existing feature, C = fix, D = tiny tweak.
 const String kAppVersion = '1.10.22';
-const String kAppVersionName = 'One day, one entry';
+const String kAppVersionName = 'One day, one version';
