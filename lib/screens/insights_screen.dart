@@ -676,12 +676,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                        RichText(
-                          text: TextSpan(
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: cs.onSurface),
+                        // Text.rich, not RichText: the sentence inherits the
+                        // app's font instead of falling back to the system one.
+                        Text.rich(
+                          TextSpan(
                             children: [
                               TextSpan(
                                   text: l10n.insights_forecastPrefix),
@@ -696,6 +694,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                   )),
                             ],
                           ),
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: cs.onSurface),
                         ),
                         const SizedBox(height: 4),
                         Text(

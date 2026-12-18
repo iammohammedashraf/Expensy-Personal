@@ -1,7 +1,8 @@
-// Draws the four Analysis tabs and Net Worth at a normal phone size with real
-// seeded transactions, and keeps the pixels in build/screenshots for the build
-// to publish. The fonts are the ones the app ships (Inter for Latin, Tajawal
-// for Arabic), so what the screenshots show is what a phone draws.
+// Draws the four Analysis tabs, the More hub and Net Worth at a normal phone
+// size, with data written through the provider's own write and load path so
+// categories, balances and totals are the ones the app would compute. The fonts
+// are the ones the app ships (Inter for Latin, Tajawal for Arabic) plus the
+// Material icon font, so the render shows real icons rather than empty squares.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -12,6 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
@@ -35,69 +37,82 @@ Future<ByteData> _fontBytes(String path) async {
 Future<void> _loadFonts() async {
   final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
   await inter.load();
+
   final tajawal = FontLoader(kArabicFontFamily);
   for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
     tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
   }
   await tajawal.load();
+
+  // Icons are glyphs like any other: without their font they draw as squares.
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null) {
+    final icons = File(
+        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icons.existsSync()) {
+      final loader = FontLoader('MaterialIcons')
+        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
+      await loader.load();
+    }
+  }
 }
 
-AppProvider _seed() {
+/// Writes real rows through AppProvider, then reads them back through the same
+/// load path the app uses on start, so every cache and derived figure is the
+/// one the app would show.
+Future<AppProvider> _seed() async {
   final app = AppProvider();
-  final now = DateTime.now();
+  await app.load();
 
   app.settings.currency = 'EGP';
   app.settings.appFont = 'inter';
 
-  app.accounts.clear();
-  app.accounts.addAll([
-    Account(
-        id: 'acc_cash',
-        name: 'Cash',
-        type: 'cash',
-        balance: 4850,
-        currency: 'EGP',
-        colorValue: 0xFF43A047),
-    Account(
-        id: 'acc_cib',
-        name: 'CIB',
-        type: 'bank',
-        balance: 26400,
-        currency: 'EGP',
-        colorValue: 0xFF1E88E5),
-    Account(
-        id: 'acc_card',
-        name: 'CIB Card',
-        type: 'credit',
-        balance: -3200,
-        currency: 'EGP',
-        colorValue: 0xFF8E24AA),
-  ]);
+  await app.addAccount(Account(
+      id: 'acc_cash',
+      name: 'Cash',
+      type: 'cash',
+      balance: 0,
+      currency: 'EGP',
+      colorValue: 0xFF43A047));
+  await app.addAccount(Account(
+      id: 'acc_cib',
+      name: 'CIB',
+      type: 'bank',
+      balance: 0,
+      currency: 'EGP',
+      colorValue: 0xFF1E88E5));
+  await app.addAccount(Account(
+      id: 'acc_card',
+      name: 'CIB Card',
+      type: 'credit',
+      balance: 0,
+      currency: 'EGP',
+      colorValue: 0xFF8E24AA,
+      creditLimit: 40000));
 
-  app.categories.clear();
-  app.categories.addAll([
-    AppCategory(
-        id: 'cat_salary', name: 'Salary', type: 'income', colorValue: 0xFF2E7D32),
-    AppCategory(
-        id: 'cat_free', name: 'Freelance', type: 'income', colorValue: 0xFF00897B),
-    AppCategory(
-        id: 'cat_food', name: 'Food', type: 'expense', colorValue: 0xFFE65100),
-    AppCategory(
-        id: 'cat_home', name: 'Home', type: 'expense', colorValue: 0xFF6A1B9A),
-    AppCategory(
-        id: 'cat_transport',
-        name: 'Transport',
-        type: 'expense',
-        colorValue: 0xFF1976D2),
-    AppCategory(
-        id: 'cat_health', name: 'Health', type: 'expense', colorValue: 0xFFC62828),
-  ]);
+  await app.addCategory(AppCategory(
+      id: 'cat_salary', name: 'Salary', type: 'income', colorValue: 0xFF2E7D32));
+  await app.addCategory(AppCategory(
+      id: 'cat_free', name: 'Freelance', type: 'income', colorValue: 0xFF00897B));
+  await app.addCategory(AppCategory(
+      id: 'cat_food', name: 'Food', type: 'expense', colorValue: 0xFFE65100));
+  await app.addCategory(AppCategory(
+      id: 'cat_home', name: 'Home', type: 'expense', colorValue: 0xFF6A1B9A));
+  await app.addCategory(AppCategory(
+      id: 'cat_transport',
+      name: 'Transport',
+      type: 'expense',
+      colorValue: 0xFF1976D2));
+  await app.addCategory(AppCategory(
+      id: 'cat_health', name: 'Health', type: 'expense', colorValue: 0xFFC62828));
+  await app.addCategory(AppCategory(
+      id: 'cat_fun', name: 'Fun', type: 'expense', colorValue: 0xFF00838F));
 
-  final tx = <AppTransaction>[];
+  final now = DateTime.now();
   var id = 0;
-  void add(String type, double amount, String desc, String account,
-      String category, DateTime date) {
-    tx.add(AppTransaction(
+  Future<void> add(String type, double amount, String desc, String account,
+      String category, DateTime date) async {
+    await app.addTransaction(AppTransaction(
       id: 'tx_${id++}',
       type: type,
       amount: amount,
@@ -109,40 +124,48 @@ AppProvider _seed() {
     ));
   }
 
-  // Eight months of history, so the trend tabs have something to compare.
+  // Eight months of history, so the trends tab has a comparison window.
   for (var back = 7; back >= 0; back--) {
     final m = DateTime(now.year, now.month - back, 1);
-    add('income', 14500 + back * 250, 'الراتب', 'acc_cib', 'cat_salary',
+    await add('income', 14500 + back * 250, 'الراتب', 'acc_cib', 'cat_salary',
         DateTime(m.year, m.month, 1, 9));
     if (back % 2 == 0) {
-      add('income', 3200, 'Freelance project', 'acc_cib', 'cat_free',
+      await add('income', 3200, 'Freelance project', 'acc_cib', 'cat_free',
           DateTime(m.year, m.month, 12, 16));
     }
-    add('expense', 2100 + back * 40, 'إيجار الشقة', 'acc_cib', 'cat_home',
+    await add('expense', 2100 + back * 40, 'إيجار الشقة', 'acc_cib', 'cat_home',
         DateTime(m.year, m.month, 2, 10));
-    add('expense', 1450 + back * 60, 'بقالة الشهر', 'acc_cash', 'cat_food',
+    await add('expense', 1450 + back * 60, 'بقالة الشهر', 'acc_cash', 'cat_food',
         DateTime(m.year, m.month, 6, 19));
-    add('expense', 640, 'بنزين ومواصلات', 'acc_cash', 'cat_transport',
+    await add('expense', 640, 'بنزين ومواصلات', 'acc_cash', 'cat_transport',
         DateTime(m.year, m.month, 9, 8));
+    await add('expense', 380, 'Cinema and dinner', 'acc_card', 'cat_fun',
+        DateTime(m.year, m.month, 18, 21));
     if (back % 3 == 0) {
-      add('expense', 820, 'صيدلية', 'acc_card', 'cat_health',
+      await add('expense', 820, 'صيدلية', 'acc_card', 'cat_health',
           DateTime(m.year, m.month, 15, 13));
     }
-    add('expense', 390, 'Coffee and lunch', 'acc_cash', 'cat_food',
+    await add('expense', 390, 'Coffee and lunch', 'acc_cash', 'cat_food',
         DateTime(m.year, m.month, 21, 14));
   }
-  // This month, still running.
-  add('expense', 275, 'Supermarket run', 'acc_cash', 'cat_food',
+
+  // This month, still running: a few more expenses spread over the categories.
+  await add('expense', 275, 'Supermarket run', 'acc_cash', 'cat_food',
       DateTime(now.year, now.month, now.day, 11));
-  app.transactions.clear();
-  app.transactions.addAll(tx);
+  await add('expense', 120, 'Taxi home', 'acc_cash', 'cat_transport',
+      DateTime(now.year, now.month, now.day, 22));
+  await add('expense', 240, 'Pharmacy', 'acc_card', 'cat_health',
+      DateTime(now.year, now.month, now.day - 2, 18));
 
-  app.assets.clear();
-  app.assets.addAll([
-    AssetItem(id: 'as_car', name: 'Car', value: 240000, currency: 'EGP'),
-    AssetItem(id: 'as_laptop', name: 'Laptop', value: 38000, currency: 'EGP'),
-  ]);
+  await app.addAsset(
+      AssetItem(id: 'as_car', name: 'Car', value: 240000, currency: 'EGP'));
+  await app.addAsset(
+      AssetItem(id: 'as_laptop', name: 'Laptop', value: 38000, currency: 'EGP'));
 
+  // Read everything back through the real load path.
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
   return app;
 }
 
@@ -192,15 +215,17 @@ void main() {
   late AppDatabase db;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase(NativeDatabase.memory());
     AppDatabase.setInstanceForTesting(db);
   });
 
   tearDown(() async {
     await db.close();
+    AppDatabase.setInstanceForTesting(null);
   });
 
-  testWidgets('Analysis, its four tabs, and Net Worth at phone size',
+  testWidgets('Analysis, its four tabs, Net Worth and the hub at phone size',
       (tester) async {
     await _loadFonts();
     // A normal phone: 390 x 844 logical points at 3x.
@@ -209,7 +234,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final app = _seed();
+    final app = await _seed();
     await tester.pumpWidget(_app(app, const AnalysisScreen()));
     await _settle(tester);
     await _capture(tester, 'analysis-1-this-month');
@@ -226,19 +251,18 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'analysis-4-wrapped');
 
-    // Net Worth, with the add-asset entry point that came back from the hub:
-    // once at the top (the app bar action) and once scrolled to the quick-nav
-    // row, so the labelled button is visible too.
+    // The hub: the four old cards are one Analysis card now.
+    await tester.pumpWidget(_app(app, const MoreScreen()));
+    await _settle(tester);
+    await _capture(tester, 'more-hub');
+
+    // Net Worth, with the add-asset entry: the app bar action at the top, then
+    // the labelled button in the quick-nav row.
     await tester.pumpWidget(_app(app, const NetWorthScreen()));
     await _settle(tester);
     await _capture(tester, 'net-worth-with-add-asset');
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
     await _settle(tester);
     await _capture(tester, 'net-worth-add-asset-button');
-
-    // The hub itself, to show the four old cards are one now.
-    await tester.pumpWidget(_app(app, const MoreScreen()));
-    await _settle(tester);
-    await _capture(tester, 'more-hub');
   });
 }
