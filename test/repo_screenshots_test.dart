@@ -83,27 +83,28 @@ Future<AppProvider> _seed() async {
   app.settings.userName = 'Mohamed Ashraf';
 
   // ── Accounts ────────────────────────────────────────────────────────────
-  // Balances are set at the end: they are the snapshot the screens show, not a
-  // running total of the months of history seeded for the trends chart.
+  // Opening balances. Every balance the screens show is these plus the
+  // transactions below, worked out by the app itself, so an account's balance
+  // and its income and expense always tell the same story.
   await app.addAccount(Account(
       id: 'acc_cib',
       name: 'CIB',
       type: 'bank',
-      balance: 0,
+      balance: 12000,
       currency: 'EGP',
       colorValue: 0xFF1E88E5));
   await app.addAccount(Account(
       id: 'acc_cash',
       name: 'Cash',
       type: 'cash',
-      balance: 0,
+      balance: 10000,
       currency: 'EGP',
       colorValue: 0xFF43A047));
   await app.addAccount(Account(
       id: 'acc_savings',
       name: 'Savings',
       type: 'savings',
-      balance: 0,
+      balance: 25000,
       currency: 'EGP',
       colorValue: 0xFF6D4C41));
   await app.addAccount(Account(
@@ -187,18 +188,18 @@ Future<AppProvider> _seed() async {
     await tx('h_${back}_rent', 'expense', 6500, 'Rent', 'acc_cib', 'cw_home',
         monthsAgo(back, 2));
     await tx('h_${back}_groc', 'expense', 2400 + back * 120, 'Groceries',
-        'acc_cash', 'cw_food_grocery', monthsAgo(back, 6));
-    await tx('h_${back}_fuel', 'expense', 580, 'Fuel', 'acc_cash',
+        'acc_cib', 'cw_food_grocery', monthsAgo(back, 6));
+    await tx('h_${back}_fuel', 'expense', 580, 'Fuel', 'acc_cib',
         'cw_vehicle_fuel', monthsAgo(back, 9));
     await tx('h_${back}_bills', 'expense', 1180, 'Bills', 'acc_cib',
         'cw_bills_utilities', monthsAgo(back, 12));
-    await tx('h_${back}_health', 'expense', 400, 'Pharmacy', 'acc_cash',
+    await tx('h_${back}_health', 'expense', 400, 'Pharmacy', 'acc_cib',
         'cw_health_pharmacy', monthsAgo(back, 15));
     await tx('h_${back}_fun', 'expense', 350, 'Outing', 'acc_cib',
         'cw_lifestyle_dating', monthsAgo(back, 18));
     await tx('h_${back}_shop', 'expense', 900, 'Shopping', 'acc_cib',
         'cw_shopping', monthsAgo(back, 22));
-    await tx('h_${back}_food', 'expense', 300, 'Restaurant', 'acc_cash',
+    await tx('h_${back}_food', 'expense', 300, 'Restaurant', 'acc_cib',
         'cw_food_restaurants', monthsAgo(back, 25));
   }
 
@@ -232,6 +233,24 @@ Future<AppProvider> _seed() async {
       id: 'b_vehicle',
       categoryId: 'cw_vehicle',
       amount: 1500,
+      period: 'monthly',
+      createdAt: monthsAgo(6, 1)));
+  await app.addBudget(Budget(
+      id: 'b_health',
+      categoryId: 'cw_health',
+      amount: 1500,
+      period: 'monthly',
+      createdAt: monthsAgo(6, 1)));
+  await app.addBudget(Budget(
+      id: 'b_lifestyle',
+      categoryId: 'cw_lifestyle',
+      amount: 1000,
+      period: 'monthly',
+      createdAt: monthsAgo(6, 1)));
+  await app.addBudget(Budget(
+      id: 'b_transport',
+      categoryId: 'cw_transport',
+      amount: 600,
       period: 'monthly',
       createdAt: monthsAgo(6, 1)));
 
@@ -309,7 +328,7 @@ Future<AppProvider> _seed() async {
     name: 'Office circle',
     monthlyAmount: 2000,
     durationMonths: 10,
-    startDate: monthsAgo(2, 1),
+    startDate: monthsAgo(2, 25),
     monthsPaid: 2,
     turnMonth: 4,
     accountId: 'acc_cib',
@@ -321,7 +340,7 @@ Future<AppProvider> _seed() async {
     name: 'Family circle',
     monthlyAmount: 1500,
     durationMonths: 12,
-    startDate: monthsAgo(5, 1),
+    startDate: monthsAgo(5, 25),
     monthsPaid: 5,
     turnMonth: 7,
     accountId: 'acc_cib',
@@ -354,23 +373,23 @@ Future<AppProvider> _seed() async {
     createdAt: monthsAgo(1, 12),
   ));
 
-  // ── The balances the screens show ───────────────────────────────────────
-  for (final entry in const {
-    'acc_cib': 38650.0,
-    'acc_cash': 6400.0,
-    'acc_savings': 25000.0,
-    'acc_card': 0.0,
-  }.entries) {
-    final acc = app.accountById(entry.key);
-    if (acc != null) {
-      await app.updateAccount(acc.copyWith(balance: entry.value));
-    }
-  }
-
   await app.load();
   app.settings.currency = 'EGP';
   app.settings.appFont = 'inter';
   app.settings.userName = 'Mohamed Ashraf';
+  app.settings.homeLayout = const [
+    'netWorth:l',
+    'safeToSpend:l',
+    'accounts:l',
+    'monthSpend:s',
+    'recurring:s',
+    'debts:m',
+    'instalments:s',
+    'gam3ya:s',
+    'upcoming:m',
+    'budgets:m',
+    'quickLog:l',
+  ];
   return app;
 }
 
@@ -530,12 +549,16 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'transactions');
 
-    await tester.pumpWidget(_app(app, const AnalysisScreen()));
+    await tester.pumpWidget(_app(
+        app, const AnalysisScreen(key: ValueKey('analysis-month'))));
     await _settle(tester, waitForIsolate: true);
     await _capture(tester, 'analysis');
 
-    await tester.pumpWidget(
-        _app(app, const AnalysisScreen(initialTab: AnalysisScreen.trendsTab)));
+    await tester.pumpWidget(_app(
+        app,
+        const AnalysisScreen(
+            key: ValueKey('analysis-trends'),
+            initialTab: AnalysisScreen.trendsTab)));
     await _settle(tester, waitForIsolate: true);
     await _capture(tester, 'analysis-trends');
 
@@ -575,8 +598,10 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'home-ar');
 
-    await tester.pumpWidget(
-        _app(app, const AnalysisScreen(), locale: 'ar'));
+    await tester.pumpWidget(_app(
+        app,
+        const AnalysisScreen(key: ValueKey('analysis-ar')),
+        locale: 'ar'));
     await _settle(tester, waitForIsolate: true);
     await _capture(tester, 'analysis-ar');
   });
