@@ -217,15 +217,20 @@ This fork is a personal build with nothing to sell. If you want to support the w
 
 ## License
 
-Distributed under the **GNU General Public License v3.0**. See the [`LICENSE`](LICENSE) file in the root directory for the complete legal text.
-
-Expensy is Copyright (c) 2026 **mina-android**, the original author, and is licensed under the GNU General Public License v3.0. The modifications in this fork are Copyright (c) 2026 **Mohamed Ashraf**, under the same license.
+Distributed under the **GNU General Public License v3.0**. See the [`LICENSE`](LICENSE) file in the root directory for the complete legal text. That file is the unmodified GPL-3.0 text, and its only copyright line is the Free Software Foundation's own:
 
 ```text
-Copyright (c) 2026 mina-android — original author of Expensy
-Copyright (c) 2026 Mohamed Ashraf — modifications in this fork
+Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+```
+
+The original project states its own copyright in its README, in these words:
+
+```text
+Copyright (c) 2026 mina-android
 Licensed under the GNU General Public License v3.0.
 ```
+
+Expensy was written by **mina-android** ([mina-android/Expensy](https://github.com/mina-android/Expensy)). This fork keeps the same licence and that attribution, as GPL-3.0 requires of a modified version, and the changes made in this fork are recorded in the repository's commit history.
 
 ## Bundled fonts
 
