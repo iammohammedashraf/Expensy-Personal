@@ -1,11 +1,11 @@
-name: Analysis preview
+name: Branch preview
 
-# Branch-only gate for the Analysis merge. It runs the same analyze and test
+# Branch-only gate for the screen revamps. It runs the same analyze and test
 # steps as the release build and keeps the rendered screenshots, and it never
 # publishes anything: the release workflow only runs on main.
 on:
   push:
-    branches: [analysis-revamp]
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
