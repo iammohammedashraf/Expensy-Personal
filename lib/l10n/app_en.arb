@@ -2889,5 +2889,17 @@
         "type": "int"
       }
     }
+  },
+  "home_netChanged": "{amount} in this period",
+  "@home_netChanged": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "home_netUnchanged": "Nothing moved in this period",
+  "@home_netUnchanged": {
+    "description": "Net worth card"
   }
 }

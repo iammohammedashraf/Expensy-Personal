@@ -4848,6 +4848,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get period_every => 'كل';
 
+  String home_netChanged(String amount) {
+    return '{amount} في الفترة دي'.replaceAll('{amount}', amount);
+  }
+
+  @override
+  String get home_netUnchanged => 'مفيش حركة في الفترة دي';
+
   @override
   String get home_netWorth => 'صافي الثروة';
 

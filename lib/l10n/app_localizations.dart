@@ -8386,6 +8386,10 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Net Worth'**
+  String home_netChanged(String amount);
+
+  String get home_netUnchanged;
+
   String get home_netWorth;
 
   /// No description provided for @home_transactionsCount.

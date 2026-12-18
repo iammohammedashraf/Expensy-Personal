@@ -1701,5 +1701,7 @@
   "recurring_skipSelected": "تخطي {count}",
   "recurring_pausedNotice": "السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها",
   "more_budgetsSub": "{count, plural, =1{ميزانية واحدة} other{{count} ميزانيات}}",
-  "more_goalsSub": "{count, plural, =1{هدف واحد} other{{count} أهداف}}"
+  "more_goalsSub": "{count, plural, =1{هدف واحد} other{{count} أهداف}}",
+  "home_netChanged": "{amount} في الفترة دي",
+  "home_netUnchanged": "مفيش حركة في الفترة دي"
 }

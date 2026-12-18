@@ -4864,6 +4864,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get period_every => 'Every';
 
+  String home_netChanged(String amount) {
+    return '{amount} in this period'.replaceAll('{amount}', amount);
+  }
+
+  @override
+  String get home_netUnchanged => 'Nothing moved in this period';
+
   @override
   String get home_netWorth => 'Net Worth';
 
