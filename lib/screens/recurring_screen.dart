@@ -104,9 +104,6 @@ class _RecurringScreenState extends State<RecurringScreen> {
 
     _computeData(app);
 
-    final monthlyExpenses = _monthly(_expenses, app);
-    final monthlyIncomes = _monthly(_incomes, app);
-
     // Render Scaffold layout container.
     return Scaffold(
       body: Column(
@@ -197,39 +194,6 @@ class _RecurringScreenState extends State<RecurringScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.3 : 0.45),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.arrow_downward_rounded, size: 14, color: kDangerColor),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${l10n.home_expenses}: ${fmt(monthlyExpenses)}',
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          const Icon(Icons.arrow_upward_rounded, size: 14, color: kSuccessColor),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${l10n.home_income}: ${fmt(monthlyIncomes)}',
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -244,17 +208,20 @@ class _RecurringScreenState extends State<RecurringScreen> {
               items: [
                 FintechSegmentItem<int>(
                   value: 0,
-                  label: l10n.recurring_expenses(_expenses.length.toString()),
+                  label: l10n.home_expenses,
+                  badge: '${_expenses.length}',
                   icon: Icons.arrow_downward_rounded,
                 ),
                 FintechSegmentItem<int>(
                   value: 1,
-                  label: l10n.recurring_incomeList(_incomes.length.toString()),
+                  label: l10n.home_income,
+                  badge: '${_incomes.length}',
                   icon: Icons.arrow_upward_rounded,
                 ),
                 FintechSegmentItem<int>(
                   value: 2,
-                  label: l10n.recurring_transfers(_transfers.length.toString()),
+                  label: l10n.recurring_transfer,
+                  badge: '${_transfers.length}',
                   icon: Icons.swap_horiz_rounded,
                 ),
               ],
