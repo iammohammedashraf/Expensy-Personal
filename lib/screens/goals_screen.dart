@@ -138,16 +138,24 @@ class GoalsScreen extends StatelessWidget {
       floatingActionButtonLocation: NavAwareFabLocation(
         bottomOffset: NavMetrics.fabBottomOffset(context),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: tabRose,
-        onPressed: () => showModalBottomSheet(
-          sheetAnimationStyle: kSheetMotion,
-          context: context,
-          isScrollControlled: true,
-          builder: (_) => const SavingsGoalSheet(),
-        ),
-        icon: const Icon(Icons.savings_rounded),
-        label: Text(l10n.budget_addGoal),
+      // The same add control the rest of the app uses, so the button reads
+      // the same here as on every other list.
+      floatingActionButton: ExpandableFab(
+        label: l10n.home_add,
+        color: tabRose,
+        items: [
+          ExpandableFabItem(
+            label: l10n.budget_addGoal,
+            icon: Icons.savings_rounded,
+            color: tabRose,
+            onTap: () => showModalBottomSheet(
+              sheetAnimationStyle: kSheetMotion,
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => const SavingsGoalSheet(),
+            ),
+          ),
+        ],
       ),
     );
   }
