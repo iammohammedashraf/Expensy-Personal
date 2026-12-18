@@ -10,6 +10,8 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../providers/forecast.dart';
 import '../theme/app_theme.dart';
+import '../widgets/fintech_components.dart';
+import 'recurring_screen.dart';
 import '../utils/haptics.dart';
 
 class OutlookScreen extends StatefulWidget {
@@ -46,9 +48,26 @@ class _OutlookScreenState extends State<OutlookScreen> {
     final plan = app.buildCashFlowPlanView();
     final projection = app.buildOutlook();
 
+    // The header carries the horizon the whole screen is about, so the cards
+    // below do not have to explain it again.
+    final horizon = plan.nextPayday == null
+        ? l10n.outlook_untilMonthEnd
+        : l10n.outlook_untilPayday(
+            DateFormat('d MMM').format(plan.horizonEnd), plan.daysLeft);
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.outlook_title)),
-      body: ListView(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            FintechHeader(
+              title: l10n.outlook_title,
+              subtitle: horizon,
+              padding:
+                  const EdgeInsets.only(top: 8, left: 20, right: 16, bottom: 4),
+            ),
+            Expanded(
+              child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           _heroCard(context, l10n, cs, app, plan, fmt),
@@ -73,6 +92,10 @@ class _OutlookScreenState extends State<OutlookScreen> {
             ),
           ),
         ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -420,6 +443,17 @@ class _OutlookScreenState extends State<OutlookScreen> {
                   fontSize: 11.5,
                   color: cs.onSurface.withValues(alpha: 0.55),
                 ),
+              ),
+              IconButton(
+                key: const Key('outlookSeeCommitments'),
+                visualDensity: VisualDensity.compact,
+                tooltip: l10n.outlook_upcoming,
+                icon: const Icon(Icons.chevron_right_rounded, size: 18),
+                onPressed: () {
+                  AppHaptics.tap(context, HapticStrength.selection);
+                  Navigator.push(context,
+                      ExpensyRoute(builder: (_) => const RecurringScreen()));
+                },
               ),
             ],
           ),

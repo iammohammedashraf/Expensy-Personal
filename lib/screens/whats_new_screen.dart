@@ -28,6 +28,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.11', 'Outlook', Color(0xFF006874), [
+    ChangeItem(Icons.insights_outlined, 'The horizon is the header',
+        'Outlook opens with the window it is planning for, so the cards below do not explain the same dates again.'),
+    ChangeItem(Icons.event_note_rounded, 'Upcoming names its source',
+        'The upcoming list now opens the commitments behind it, so the figures in it can be changed where they are set.'),
+    ChangeItem(Icons.calculate_outlined, 'Estimates stay labelled',
+        'What the plan works out stays an estimate and says so, and nothing is counted twice between the plan and the projection.'),
+  ]),
   ReleaseNotes('1.10.10', 'Plans', Color(0xFF7D5260), [
     ChangeItem(Icons.credit_score_outlined, 'Instalment plans say what they cost',
         'The screen opens with how many plans are running and what they come to this month, both counted from the plans themselves.'),

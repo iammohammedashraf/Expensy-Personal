@@ -1,8 +1,14 @@
-## Expensy Personal 1.10.10 "Plans"
+## Expensy Personal 1.10.11 "Outlook"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **Outlook opens with its horizon.** The shared header states the window the whole plan covers ("until 25 Dec · 8 days", or until month end when no payday is recorded), so the hero card below no longer explains the same dates again.
+- **The upcoming list opens its commitments.** The 45-day list has a way into the recurring payments that produce it, so a figure in it can be changed where it is set rather than only read.
+- **Nothing about the arithmetic changed.** Safe-to-spend is still the available balance minus what is already committed, the what-if simulator still runs on the same plan, and the estimate note stays on the screen.
+
+**From 1.10.10**
 
 - **Instalment plans open with what they cost.** The header counts the plans running across your cards and adds up what falls due this month, both computed from the plans themselves rather than stored.
 - **An empty screen offers the next step.** With no credit card there is nothing to plan, so the shared empty state now carries the button that adds a card.

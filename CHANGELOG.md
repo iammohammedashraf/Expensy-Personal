@@ -36,12 +36,14 @@ timeline
         1.10.8 Analysis : one Analysis screen with four tabs, add-asset in Net Worth, rows that fit a phone
         1.10.9 Circles : Gam3ya header, due filter, pay from the card
         1.10.10 Plans : instalment header with the month's total, empty state with its action, plainer circle wording
+        1.10.11 Outlook : the horizon in the header, upcoming opens its commitments
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.11** | **Outlook** | +56 | Outlook opens with the horizon it plans for, the upcoming list opens the recurring payments behind it, and the arithmetic and the estimate note are unchanged |
 | **1.10.10** | **Plans** | +55 | Instalment plans open with the count and this month's total, the shared empty state carries the add-card action, Gam3ya says "10 months left" / "Fully paid" and keeps a period amount on one line |
 | **1.10.9** | **Circles** | +54 | Gam3ya gets a header that counts circles and how many are due this month, three filters (all, due, paid up), a pay action on the card with its next due date, and the shared empty state; the neutral money rules are unchanged |
 | **1.10.8** | **Analysis** | +53 | Statistics, Insights, Yearly Analysis and Wrapped become four tabs of one Analysis screen (this month, trends, year by year, Wrapped), each figure opens its transactions, Net Worth gains the add-asset entry point, the More hub lists one Analysis card with a computed counter, and the rows that overflowed a phone's width now fit |
@@ -73,6 +75,18 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.11] Outlook
+
+Outlook answers one question: what can I spend before the next payday without breaking what is already committed.
+
+- **The header states the horizon.** `FintechHeader` carries "until 25 Dec · 8 days" (or until month end when no payday is recorded), so the hero card no longer restates the window.
+- **The upcoming list opens its commitments.** A chevron in the card header (`outlookSeeCommitments`) opens `RecurringScreen`, where the payments that make up the list are set, so the figures lead to their source.
+- **Unchanged on purpose:** safe-to-spend stays available minus committed, the what-if simulator still runs on the same plan, and the estimate note remains on screen. `test/outlook_screen_test.dart` still passes.
+- **Screenshots:** `test/outlook_render_test.dart` draws the screen at phone size with a salary, rent and a subscription.
+
+---
+
 
 ## [1.10.10] Plans
 
