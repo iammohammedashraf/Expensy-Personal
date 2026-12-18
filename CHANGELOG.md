@@ -40,12 +40,14 @@ timeline
         1.10.12 Balances : the Accounts total respects your exclusions, accounts and cards counted apart
         1.10.13 Cards : the Cards tab reports what you owe, zero amounts lose their sign
         1.10.14 Calendar : every row due on a day opens the thing itself
+        1.10.15 Settings : the About rows follow the app language
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.15** | **Settings** | +60 | Trash, What's new and Changelog follow the app language, with a proper plural for the trash count |
 | **1.10.14** | **Calendar** | +59 | Bills, instalments and repayments due on a day open the payment, the loan or the person, so the day is a place to act rather than a list to read |
 | **1.10.13** | **Cards** | +58 | The Cards tab hero reports what the cards owe across the cards you count, with a line saying so; zero amounts print without a sign everywhere |
 | **1.10.12** | **Balances** | +57 | The Accounts total respects accounts excluded from totals and counts card balances against the net, with a line saying what it includes; the header counts accounts and cards apart; the total opens Net Worth |
@@ -81,6 +83,17 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.15] Settings
+
+The About section was the last place with English baked into the widget.
+
+- **The rows follow the app language.** `settings_trash`, `settings_trashEmptySub`, `settings_whatsNew`, `settings_whatsNewSub`, `settings_changelog` and `settings_changelogSub` replace the hard-coded strings, in every locale file.
+- **The trash count is a plural.** `settings_trashCount` reads "1 item" or "12 items" instead of "12 item(s)".
+- **Screenshots:** `test/settings_render_test.dart` draws the screen at phone size.
+
+---
+
 
 ## [1.10.14] Calendar
 

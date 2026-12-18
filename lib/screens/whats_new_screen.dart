@@ -28,6 +28,10 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.15', 'Settings', Color(0xFFF57C00), [
+    ChangeItem(Icons.translate_rounded, 'Settings speaks your language',
+        'Trash, What is new and Changelog were hard-coded in English. They follow the app language now, including the count of items in the trash.'),
+  ]),
   ReleaseNotes('1.10.14', 'Calendar', Color(0xFFF57C00), [
     ChangeItem(Icons.touch_app_rounded, 'A day you can act on',
         'Bills, instalments and repayments due on a day now open the thing itself, so the day stops being a list you can only read.'),

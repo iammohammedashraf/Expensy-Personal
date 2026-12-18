@@ -1683,5 +1683,12 @@
   "accounts_cardsOwed": "أرصدة الكروت",
   "accounts_cardsOwedSub": "اللي عليك في الكروت، بدون الكروت اللي استبعدتها من الإجمالي",
   "accounts_owedLabel": "المستحق",
-  "calendar_noSpendPill": "بدون صرف"
+  "calendar_noSpendPill": "بدون صرف",
+  "settings_trash": "المهملات",
+  "settings_trashEmptySub": "العناصر المحذوفة بتستنى هنا",
+  "settings_trashCount": "{count, plural, =1{عنصر واحد} other{{count} عناصر}}",
+  "settings_whatsNew": "الجديد",
+  "settings_whatsNewSub": "اللي اتغير في النسخة دي",
+  "settings_changelog": "سجل التغييرات",
+  "settings_changelogSub": "كل النسخ، الأحدث الأول ({count})"
 }

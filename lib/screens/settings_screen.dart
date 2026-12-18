@@ -584,11 +584,11 @@ class SettingsScreen extends StatelessWidget {
                     ListTile(
                       key: const Key('openTrash'),
                       leading: Icon(Icons.delete_outline_rounded, color: cs.primary),
-                      title: const Text('Trash',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      title: Text(l10n.settings_trash,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text(app.trash.isEmpty
-                          ? 'Deleted items wait here'
-                          : '${app.trash.length} item(s)'),
+                          ? l10n.settings_trashEmptySub
+                          : l10n.settings_trashCount(app.trash.length)),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => const TrashScreen())),
@@ -597,9 +597,9 @@ class SettingsScreen extends StatelessWidget {
                     ListTile(
                       key: const Key('openWhatsNew'),
                       leading: Icon(Icons.auto_awesome_rounded, color: cs.primary),
-                      title: const Text("What's new",
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: const Text('Changes in this version'),
+                      title: Text(l10n.settings_whatsNew,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.settings_whatsNewSub),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => showWhatsNew(context),
                     ),
@@ -607,10 +607,10 @@ class SettingsScreen extends StatelessWidget {
                     ListTile(
                       key: const Key('openChangelog'),
                       leading: Icon(Icons.history_rounded, color: cs.primary),
-                      title: const Text('Changelog',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(
-                          'Every version, newest first (${kReleaseNotes.length})'),
+                      title: Text(l10n.settings_changelog,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.settings_changelogSub(
+                          '${kReleaseNotes.length}')),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(

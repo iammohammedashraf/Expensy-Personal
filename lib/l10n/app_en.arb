@@ -2793,5 +2793,37 @@
   "calendar_noSpendPill": "No-spend",
   "@calendar_noSpendPill": {
     "description": "Pill label for days with no spending"
+  },
+  "settings_trash": "Trash",
+  "@settings_trash": {
+    "description": "Settings row"
+  },
+  "settings_trashEmptySub": "Deleted items wait here",
+  "@settings_trashEmptySub": {
+    "description": "Settings row"
+  },
+  "settings_trashCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@settings_trashCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_whatsNew": "What's new",
+  "@settings_whatsNew": {
+    "description": "Settings row"
+  },
+  "settings_whatsNewSub": "Changes in this version",
+  "@settings_whatsNewSub": {
+    "description": "Settings row"
+  },
+  "settings_changelog": "Changelog",
+  "@settings_changelog": {
+    "description": "Settings row"
+  },
+  "settings_changelogSub": "Every version, newest first ({count})",
+  "@settings_changelogSub": {
+    "description": "Settings row"
   }
 }

@@ -296,6 +296,20 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Privacy'**
+  String get settings_trash;
+
+  String get settings_trashEmptySub;
+
+  String settings_trashCount(num count);
+
+  String get settings_whatsNew;
+
+  String get settings_whatsNewSub;
+
+  String get settings_changelog;
+
+  String settings_changelogSub(String count);
+
   String get settings_privacy;
 
   /// No description provided for @settings_privacySubtitle.

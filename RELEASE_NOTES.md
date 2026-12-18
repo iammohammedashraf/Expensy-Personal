@@ -1,8 +1,12 @@
-## Expensy Personal 1.10.14 "Calendar"
+## Expensy Personal 1.10.15 "Settings"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **Settings speaks your language.** The Trash, What's new and Changelog rows were hard-coded English. They follow the app language now, and the trash count is a proper plural.
+
+**From 1.10.14**
 
 - **A day you can act on.** Open a day in the Financial Calendar and every bill, instalment and repayment due on it now opens the thing itself, where you pay, skip or record it. The rows carry a chevron so it is clear they lead somewhere.
 
