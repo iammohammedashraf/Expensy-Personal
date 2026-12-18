@@ -846,6 +846,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calendar_subtitle => 'Daily spending heatmap & due dates';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'No-spend';
+
   String calendar_zeroSpendDays(Object count) {
     return '$count Zero-Spend Days';
   }

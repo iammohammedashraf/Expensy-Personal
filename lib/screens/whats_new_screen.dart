@@ -28,6 +28,10 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.14', 'Calendar', Color(0xFFF57C00), [
+    ChangeItem(Icons.touch_app_rounded, 'A day you can act on',
+        'Bills, instalments and repayments due on a day now open the thing itself, so the day stops being a list you can only read.'),
+  ]),
   ReleaseNotes('1.10.13', 'Cards', Color(0xFFF57C00), [
     ChangeItem(Icons.credit_card_rounded, 'The card total is what you owe',
         'The header card on the Cards tab now reports what the cards owe across the ones you count, instead of repeating the accounts total.'),

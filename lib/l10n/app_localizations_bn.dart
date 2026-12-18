@@ -847,6 +847,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get calendar_subtitle => 'দৈনিক খরচের মানচিত্র ও নির্ধারিত তারিখ';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'No-spend';
+
   String calendar_zeroSpendDays(Object count) {
     return '$countটি শূন্য-ব্যয়ের দিন';
   }

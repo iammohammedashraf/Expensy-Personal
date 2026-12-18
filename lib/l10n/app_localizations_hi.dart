@@ -849,6 +849,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get calendar_subtitle => 'दैनिक खर्च हीटमैप और देय तिथियां';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'No-spend';
+
   String calendar_zeroSpendDays(Object count) {
     return '$count शून्य-खर्च दिन';
   }

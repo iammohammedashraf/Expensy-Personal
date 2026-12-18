@@ -844,6 +844,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get calendar_subtitle => 'خريطة المصروفات اليومية ومواعيد الاستحقاق';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'بدون صرف';
+
   String calendar_zeroSpendDays(Object count) {
     return '$count أيام بدون إنفاق';
   }

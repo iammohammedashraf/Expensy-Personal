@@ -850,6 +850,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get calendar_subtitle => 'Тепловая карта расходов и сроки платежей';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'No-spend';
+
   String calendar_zeroSpendDays(Object count) {
     return '$count дней без трат';
   }

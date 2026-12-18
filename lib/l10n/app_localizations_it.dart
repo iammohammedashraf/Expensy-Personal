@@ -852,6 +852,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get calendar_subtitle => 'Mappa termica delle spese e scadenze';
 
   @override
+  @override
+  String get calendar_noSpendPill => 'No-spend';
+
   String calendar_zeroSpendDays(Object count) {
     return '$count giorni senza spese';
   }

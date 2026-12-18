@@ -2789,5 +2789,9 @@
   "accounts_owedLabel": "Owed",
   "@accounts_owedLabel": {
     "description": "What a credit card owes on its face"
+  },
+  "calendar_noSpendPill": "No-spend",
+  "@calendar_noSpendPill": {
+    "description": "Pill label for days with no spending"
   }
 }
