@@ -153,22 +153,13 @@ void main() {
 
   testWidgets('a quiet day says so in the same window', (tester) async {
     final app = await seed();
-    final catId = app.categories.firstWhere((c) => c.type == 'expense').id;
     final now = DateTime.now();
+    // The seed leaves the day at -77.00; this income squares it to nothing.
     await app.addTransaction(AppTransaction(
-      id: 'off',
-      type: 'expense',
-      amount: 200,
-      description: 'off',
-      accountId: 'acc_bank',
-      categoryId: catId,
-      date: DateTime(now.year, now.month, now.day),
-    ));
-    await app.addTransaction(AppTransaction(
-      id: 'on',
+      id: 'square',
       type: 'income',
-      amount: 200,
-      description: 'on',
+      amount: 77,
+      description: 'square',
       accountId: 'acc_bank',
       categoryId: app.categories.firstWhere((c) => c.type == 'income').id,
       date: DateTime(now.year, now.month, now.day),
