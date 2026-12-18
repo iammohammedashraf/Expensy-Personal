@@ -81,10 +81,10 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'بقى أقل نقطة توصلها الخطة في الـ12 شهر الجايين ناقص الاحتياطي، فمش ممكن فاتورة بعد الراتب تسيب رقم أخضر مطمن على الكارت. ولما الخطة تنزل تحت، الكارت بيقول ناقص كام وبيسمّي اليوم والفواتير والإجمالي اللي عملوا كده. ولما مبلغ الجمعية ميكونش في الخطة، الكارت بيسمّي الجمعية ويقول إن الخطة مفترضة إن مفيش مبلغ جاي، وبتدوس عليها تظبط شهر الدور.'),
     ChangeItem(Icons.straighten_rounded, 'Every figure says what it measures',
-        'The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, and a plan with no end date says so.',
+        'The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, a plan with no end date says so, and the Home allowance is called Daily budget so it cannot be read as the safe-to-spend figure in Outlook.',
         titleAr: 'كل رقم بيقول بيقيس إيه',
         detailAr:
-            'إجمالي الحسابات بيحترم المستبعد، الكروت بتقول عليك كام، الديون بتقول فلوس مين، المستحق بيقيس كاش، الأصفار بتتكتب من غير إشارة، والخطة اللي من غير تاريخ انتهاء بتقول كده.'),
+            'إجمالي الحسابات بيحترم المستبعد، الكروت بتقول عليك كام، الديون بتقول فلوس مين، المستحق بيقيس كاش، الأصفار بتتكتب من غير إشارة، والخطة اللي من غير تاريخ انتهاء بتقول كده، والمسموح في الهوم اسمه ميزانية اليوم فمش ممكن يتقري كرقم آمن للإنفاق بتاع Outlook.'),
     ChangeItem(Icons.straighten_rounded, 'Checked at 360 and 400',
         'Every screen above is drawn at both widths in the build, so a truncated amount or label shows up before it ships.',
         titleAr: 'اتجربت على 360 و400',

@@ -28,7 +28,7 @@ const List<MapEntry<String, String>> _ar = [
   MapEntry('Daily average', 'المتوسط اليومي'),
   MapEntry('Savings goals', 'أهداف الادخار'),
   MapEntry('No goals yet', 'لا أهداف بعد'),
-  MapEntry('Safe to spend', 'آمن للإنفاق'),
+  MapEntry('Daily budget', 'ميزانية اليوم'),
   MapEntry('Cash due in 7 days', 'كاش مستحق خلال 7 أيام'),
   MapEntry('Add a widget', 'إضافة ودجت'),
   MapEntry('Add widget', 'إضافة ودجت'),

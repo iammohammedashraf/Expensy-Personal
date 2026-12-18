@@ -795,7 +795,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budget_lastWeek => 'Last Week';
 
   @override
-  String get pacing_dailyBudget => 'Safe-to-Spend';
+  String get pacing_dailyBudget => 'Daily budget';
 
   @override
   String pacing_safeToSpend(Object amount, Object days) {
