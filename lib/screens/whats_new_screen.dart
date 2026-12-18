@@ -28,6 +28,10 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.21', 'Net worth', Color(0xFFF57C00), [
+    ChangeItem(Icons.auto_graph_rounded, 'One question, one card',
+        'The Home card answered three: net worth, a transaction count and two zeros for income and expenses. It states the net worth and what moved it in the period, with the direction, and says so in one line when nothing moved. Income, expenses and the count live in Analysis, which owns them.'),
+  ]),
   ReleaseNotes('1.10.20', 'Home', Color(0xFFF57C00), [
     ChangeItem(Icons.wrap_text_rounded, 'Home fits a smaller phone',
         'On a 360pt screen the Debts and Loans tile cut its second figure off. The line carries both figures and now wraps instead of truncating.'),

@@ -1,8 +1,12 @@
-## Expensy Personal 1.10.20 "Home"
+## Expensy Personal 1.10.21 "Net worth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **One question, one card.** The Home card showed the net worth, then a transaction count, then income and expenses. It now states the net worth and what moved it since the period started, with the direction, and says "Nothing moved in this period" in one line when nothing did. Income, expenses and the count of transactions stay in Analysis, where they already live.
+
+**From 1.10.20**
 
 - **Home fits a smaller phone.** The Debts and Loans tile prints two figures on its second line; at 360pt the second one was cut off with an ellipsis. The line wraps now, checked at 360, 390 and 400.
 - **The month tile names the right month.** The Spent this month tile said "No spending last month yet" when this month was empty.

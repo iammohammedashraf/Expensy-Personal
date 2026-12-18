@@ -46,12 +46,14 @@ timeline
         1.10.18 Recurring actions : pause and resume, move the next date, bulk pay and skip
         1.10.19 Goals : goals get their own screen, both listed in More
         1.10.20 Home : the two-fact tile line wraps at 360, the month tile names its month
+        1.10.21 Net worth : the Home card states the change, not three figures
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.21** | **Net worth** | +66 | The Home card states net worth and what moved it in the period, one line, and leaves income, expenses and the count to Analysis |
 | **1.10.20** | **Home** | +65 | Home is checked at 360, 390 and 400: the Debts and Loans line wraps instead of truncating, and the month tile names the month it means |
 | **1.10.19** | **Goals** | +64 | Goals move to their own screen with their own total, and Budgets owns spending limits only; both are listed in More under Financial tools |
 | **1.10.18** | **Recurring actions** | +63 | Pause and resume a series, move its next date from the due chip, and pay or skip several at once |
@@ -93,6 +95,17 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.21] Net worth
+
+The first card on Home answered three questions at once: the net worth, how many transactions there were, and income against expenses. Two zeros under a six-figure total read as if the total were wrong.
+
+- **It states the change.** `totals.net` for the shared period, printed with its direction and colour, through `home_netChanged`. When nothing moved it prints `home_netUnchanged` in one line instead of three figures.
+- **The rest moved out.** The transaction count and the income/expense chips are gone from the card; the Analysis month tab already owns those figures, and the card still opens Insights.
+- **Checked:** the width audit (`test/width_audit_test.dart`) draws it at 360 and 400.
+
+---
+
 
 ## [1.10.20] Home
 

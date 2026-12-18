@@ -1,7 +1,8 @@
 // lib/widgets/home/net_worth_card.dart
-// Glanceable Net Worth hero: total, income/expense and transaction count for
-// the shared Home/Insights period, with the period label and a filter icon
-// that opens the Select Period sheet. Tapping the card opens Insights.
+// Glanceable Net Worth hero: the net worth, and what moved it since the last
+// period, with the period label and a filter icon that opens the Select Period
+// sheet. Income, expenses and transaction counts belong to the Analysis month
+// tab, which owns them. Tapping the card opens Insights.
 import 'package:flutter/material.dart';
 import '../motion.dart';
 import 'package:provider/provider.dart';
@@ -36,49 +37,6 @@ class NetWorthCard extends StatelessWidget {
       resolveCurrency: app.txCurrency,
       convert: app.convertToMain,
     );
-
-    Widget chip(IconData icon, Color color, String label, String value) {
-      return Expanded(
-        child: Row(
-          children: [
-            Container(
-              width: 30,
-              height: 30,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: isDark ? 0.25 : 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 16, color: color),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface.withValues(alpha: 0.55),
-                    ),
-                  ),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
 
     return FintechHeroCard(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -165,25 +123,45 @@ class NetWorthCard extends StatelessWidget {
                     letterSpacing: -0.6,
                   ),
                 ),
-          const SizedBox(height: 2),
-          Text(
-            l10n.home_transactionsCount(totals.count),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: cs.onSurface.withValues(alpha: 0.5),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              chip(Icons.arrow_downward_rounded, kSuccessColor,
-                  l10n.home_income, hideBalance ? '• • •' : fmt(totals.income)),
-              const SizedBox(width: 12),
-              chip(Icons.arrow_upward_rounded, kDangerColor,
-                  l10n.home_expenses, hideBalance ? '• • •' : fmt(totals.expense)),
-            ],
-          ),
+          const SizedBox(height: 4),
+          // One line: what moved the number, or that nothing did. The card
+          // answers one question; income, expenses and the count of
+          // transactions live in Analysis, which owns them.
+          Builder(builder: (context) {
+            final moved = totals.net;
+            final flat = moved.abs() < 0.005;
+            final up = moved > 0;
+            final color = flat
+                ? cs.onSurface.withValues(alpha: 0.5)
+                : (up ? kSuccessColor : kDangerColor);
+            return Row(
+              children: [
+                if (!flat)
+                  Icon(
+                      up
+                          ? Icons.trending_up_rounded
+                          : Icons.trending_down_rounded,
+                      size: 15,
+                      color: color),
+                if (!flat) const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    hideBalance
+                        ? '• • •'
+                        : flat
+                            ? l10n.home_netUnchanged
+                            : l10n.home_netChanged(
+                                signedAmount(moved, currency, up ? '+' : '-')),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }),
         ],
       ),
     );
