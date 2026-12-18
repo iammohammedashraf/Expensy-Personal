@@ -28,6 +28,14 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.18', 'Recurring actions', Color(0xFFF57C00), [
+    ChangeItem(Icons.pause_circle_outline_rounded, 'Pause a series, resume it later',
+        'A subscription you stopped for now can be paused. It keeps its next date, leaves what is due and leaves the monthly figure, and one tap brings it back.'),
+    ChangeItem(Icons.edit_calendar_outlined, 'Move the next date',
+        'The due chip on a payment opens a date picker, so moving a payment is one tap instead of opening the whole editor.'),
+    ChangeItem(Icons.checklist_rounded, 'Pay or skip several at once',
+        'Select a few payments with the checklist in the header and pay or skip them in one action.'),
+  ]),
   ReleaseNotes('1.10.17', 'Budgets', Color(0xFFF57C00), [
     ChangeItem(Icons.view_headline_rounded, 'Rollover reads in two lines',
         'A rollover budget packed its base, the rollover and the total into one small line that cut off. The base is already printed beside the period, so the strip now shows the rollover and the total, one per line.'),

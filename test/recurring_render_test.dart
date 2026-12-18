@@ -145,7 +145,9 @@ void main() {
   late AppDatabase db;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    // One series paused, so the card shows the paused state.
+    SharedPreferences.setMockInitialValues(
+        {'paused_recurring_ids': ['rec_spotify']});
     db = AppDatabase(NativeDatabase.memory());
     AppDatabase.setInstanceForTesting(db);
   });

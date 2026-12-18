@@ -1691,5 +1691,13 @@
   "settings_whatsNewSub": "اللي اتغير في النسخة دي",
   "settings_changelog": "سجل التغييرات",
   "settings_changelogSub": "كل النسخ، الأحدث الأول ({count})",
-  "recurring_perYear": "{amount} / سنة"
+  "recurring_perYear": "{amount} / سنة",
+  "recurring_pauseBtn": "إيقاف مؤقت",
+  "recurring_resumeBtn": "استئناف",
+  "recurring_pausedBadge": "متوقف مؤقتًا",
+  "recurring_changeDate": "تغيير التاريخ القادم",
+  "recurring_selectBtn": "تحديد",
+  "recurring_paySelected": "دفع {count}",
+  "recurring_skipSelected": "تخطي {count}",
+  "recurring_pausedNotice": "السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها"
 }

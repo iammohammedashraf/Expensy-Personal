@@ -5514,6 +5514,22 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'/ month'**
+  String get recurring_pauseBtn;
+
+  String get recurring_resumeBtn;
+
+  String get recurring_pausedBadge;
+
+  String get recurring_changeDate;
+
+  String get recurring_selectBtn;
+
+  String recurring_paySelected(String count);
+
+  String recurring_skipSelected(String count);
+
+  String get recurring_pausedNotice;
+
   String recurring_perYear(String amount);
 
   String get recurring_perMonth;

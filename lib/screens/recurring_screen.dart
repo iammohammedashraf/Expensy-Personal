@@ -30,6 +30,9 @@ class RecurringScreen extends StatefulWidget {
 // ── class _RecurringScreenState ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for _RecurringScreenState.
 class _RecurringScreenState extends State<RecurringScreen> {
+  /// Selecting several payments at once, for a bulk pay or skip.
+  bool _selecting = false;
+  final Set<String> _selected = {};
   AppLocalizations get l10n => AppLocalizations.of(context)!;
   int _tabIndex = 0; // 0 = Expenses, 1 = Income, 2 = Transfers
   String _expenseSubFilter = 'subscription'; // 'subscription' or 'installment'
@@ -70,6 +73,54 @@ class _RecurringScreenState extends State<RecurringScreen> {
     return t;
   }
 
+  void _toggleSelected(String id) {
+    setState(() {
+      if (!_selected.remove(id)) _selected.add(id);
+    });
+  }
+
+  List<RecurringPayment> _selectedItems(AppProvider app) {
+    final ids = _selected.toList();
+    return app.recurring.where((r) => ids.contains(r.id)).toList();
+  }
+
+  /// Pays every selected payment in one go, each through the same path a
+  /// single payment takes, and says how many actually went through.
+  Future<void> _bulkPay(AppProvider app) async {
+    final items = _selectedItems(app);
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+    var done = 0;
+    for (final r in items) {
+      if (app.isRecurringPaused(r.id)) continue;
+      await app.markRecurringPaid(r);
+      done++;
+    }
+    if (mounted) {
+      showAppSnackbar(context, l10n.recurring_paySelected('$done'));
+    }
+  }
+
+  /// Skips this occurrence of every selected payment.
+  Future<void> _bulkSkip(AppProvider app) async {
+    final items = _selectedItems(app);
+    setState(() {
+      _selecting = false;
+      _selected.clear();
+    });
+    var done = 0;
+    for (final r in items) {
+      if (app.isRecurringPaused(r.id)) continue;
+      await app.skipNextRecurring(r, at: r.nextDate);
+      done++;
+    }
+    if (mounted) {
+      showAppSnackbar(context, l10n.recurring_skipSelected('$done'));
+    }
+  }
+
   // Helper method `_computeData`: handles user action or computes derived UI state.
   void _computeData(AppProvider app) {
     if (identical(_cachedRecurring, app.recurring) &&
@@ -89,7 +140,10 @@ class _RecurringScreenState extends State<RecurringScreen> {
     _shown = _tabIndex == 0
         ? _filteredExpenses
         : (_tabIndex == 1 ? _incomes : _transfers);
-    _m = _monthly(_shown, app);
+    // A paused series is not a commitment right now, so it stays out of the
+    // monthly figure; it keeps its row and its date for the day it resumes.
+    _m = _monthly(
+        _shown.where((r) => !app.isRecurringPaused(r.id)).toList(), app);
   }
 
   @override
@@ -114,6 +168,18 @@ class _RecurringScreenState extends State<RecurringScreen> {
             subtitle: l10n.recurring_subtitleCount(
               _expenses.length + _incomes.length + _transfers.length,
             ),
+            actions: [
+              IconButton(
+                tooltip: l10n.recurring_selectBtn,
+                icon: Icon(_selecting
+                    ? Icons.close_rounded
+                    : Icons.checklist_rounded),
+                onPressed: () => setState(() {
+                  _selecting = !_selecting;
+                  if (!_selecting) _selected.clear();
+                }),
+              ),
+            ],
           ),
 
           // ── Elevated Committed Cash Flow Hero Card ──────────────────
@@ -278,6 +344,9 @@ class _RecurringScreenState extends State<RecurringScreen> {
                       app: app,
                       fmt: fmt,
                       empty: l10n.recurring_noRecurringExpenses,
+                      selecting: _selecting,
+                      selected: _selected,
+                      onToggle: _toggleSelected,
                     )
                   : _tabIndex == 1
                       ? _RecurringList(
@@ -286,6 +355,9 @@ class _RecurringScreenState extends State<RecurringScreen> {
                           app: app,
                           fmt: fmt,
                           empty: l10n.recurring_noRecurringIncome,
+                          selecting: _selecting,
+                          selected: _selected,
+                          onToggle: _toggleSelected,
                         )
                       : _RecurringList(
                           key: const ValueKey('transfers_list'),
@@ -293,9 +365,18 @@ class _RecurringScreenState extends State<RecurringScreen> {
                           app: app,
                           fmt: fmt,
                           empty: l10n.recurring_noRecurringTransfers,
+                          selecting: _selecting,
+                          selected: _selected,
+                          onToggle: _toggleSelected,
                         ),
             ),
           ),
+          if (_selecting && _selected.isNotEmpty)
+            _BulkBar(
+              count: _selected.length,
+              onPay: () => _bulkPay(app),
+              onSkip: () => _bulkSkip(app),
+            ),
         ],
       ),
       floatingActionButtonLocation: NavAwareFabLocation(
@@ -393,12 +474,18 @@ class _RecurringList extends StatelessWidget {
   final AppProvider app;
   final String Function(double) fmt;
   final String empty;
+  final bool selecting;
+  final Set<String> selected;
+  final void Function(String id)? onToggle;
   const _RecurringList(
       {super.key,
       required this.items,
       required this.app,
       required this.fmt,
-      required this.empty});
+      required this.empty,
+      this.selecting = false,
+      this.selected = const {},
+      this.onToggle});
 
   @override
   // Builds the widget subtree using theme-adaptive colors and localization.
@@ -415,7 +502,13 @@ class _RecurringList extends StatelessWidget {
       itemCount: items.length,
       itemBuilder: (_, i) {
         final card = _RecurringCard(
-            key: ValueKey(items[i].id), r: items[i], app: app, fmt: fmt);
+            key: ValueKey(items[i].id),
+            r: items[i],
+            app: app,
+            fmt: fmt,
+            selecting: selecting,
+            selected: selected.contains(items[i].id),
+            onToggle: onToggle);
         return i < 8 ? FadeSlideIn(index: i, child: card) : card;
       },
     );
@@ -427,11 +520,17 @@ class _RecurringCard extends StatefulWidget {
   final RecurringPayment r;
   final AppProvider app;
   final String Function(double) fmt;
+  final bool selecting;
+  final bool selected;
+  final void Function(String id)? onToggle;
   const _RecurringCard({
     super.key,
     required this.r,
     required this.app,
     required this.fmt,
+    this.selecting = false,
+    this.selected = false,
+    this.onToggle,
   });
   @override
   State<_RecurringCard> createState() => _RecurringCardState();
@@ -441,6 +540,20 @@ class _RecurringCard extends StatefulWidget {
 // Encapsulates UI state and rendering logic for _RecurringCardState.
 class _RecurringCardState extends State<_RecurringCard> {
   AppLocalizations get l10n => AppLocalizations.of(context)!;
+
+  /// Moves the next date of this series without opening the whole editor.
+  Future<void> _changeNextDate(BuildContext context, AppProvider app,
+      RecurringPayment r, AppLocalizations l10n) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: r.nextDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      helpText: l10n.recurring_changeDate,
+    );
+    if (picked == null) return;
+    await app.updateRecurring(r.copyWith(nextDate: picked));
+  }
   @override
   // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
@@ -464,6 +577,7 @@ class _RecurringCardState extends State<_RecurringCard> {
     final nextDay = DateTime(r.nextDate.year, r.nextDate.month, r.nextDate.day);
     final days = nextDay.difference(today).inDays;
     final overdue = days < 0;
+    final paused = app.isRecurringPaused(r.id);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -485,6 +599,10 @@ class _RecurringCardState extends State<_RecurringCard> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () {
+            if (widget.selecting) {
+              widget.onToggle?.call(r.id);
+              return;
+            }
             Navigator.push(
               context,
               ExpensyRoute(
@@ -636,28 +754,61 @@ class _RecurringCardState extends State<_RecurringCard> {
           // ── Action buttons ───────────────────────────────────────────
           const SizedBox(height: 10),
           Row(children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                  color: overdue
-                      ? kDangerColor.withValues(alpha: 0.14)
-                      : kSuccessColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8)),
-              child: Text(
-                overdue
-                    ? l10n.recurring_overdue
-                    : days == 0
-                        ? l10n.recurring_dueToday
-                        : l10n.recurring_dueInDays(days.toString()),
-                style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: overdue
-                        ? kDangerColor
-                        : kSuccessColor),
+            // The date is the thing people want to move, so the chip that
+            // shows it opens the picker.
+            GestureDetector(
+              onTap: () => _changeNextDate(context, app, r, l10n),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                    color: paused
+                        ? cs.onSurface.withValues(alpha: 0.08)
+                        : (overdue
+                            ? kDangerColor.withValues(alpha: 0.14)
+                            : kSuccessColor.withValues(alpha: 0.14)),
+                    borderRadius: BorderRadius.circular(8)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (paused)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: Icon(Icons.pause_circle_outline_rounded,
+                          size: 11,
+                          color: cs.onSurface.withValues(alpha: 0.6)),
+                    ),
+                  Text(
+                    paused
+                        ? l10n.recurring_pausedBadge
+                        : (overdue
+                            ? l10n.recurring_overdue
+                            : days == 0
+                                ? l10n.recurring_dueToday
+                                : l10n.recurring_dueInDays(days.toString())),
+                    style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: paused
+                            ? cs.onSurface.withValues(alpha: 0.6)
+                            : (overdue ? kDangerColor : kSuccessColor)),
+                  ),
+                  if (!paused)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 3),
+                      child: Icon(Icons.edit_calendar_outlined,
+                          size: 11,
+                          color: overdue ? kDangerColor : kSuccessColor),
+                    ),
+                ]),
               ),
             ),
             const Spacer(),
+            if (paused)
+              _Btn(
+                  icon: Icons.play_arrow_rounded,
+                  label: l10n.recurring_resumeBtn,
+                  color: kSuccessColor,
+                  onTap: () => app.setRecurringPaused(r.id, false)),
+            if (!paused) ...[
             _Btn(
                 icon: Icons.skip_next_outlined,
                 label: l10n.recurring_skipBtn,
@@ -679,6 +830,13 @@ class _RecurringCardState extends State<_RecurringCard> {
                   await payRecurringWithConfirm(
                       context, context.read<AppProvider>(), r);
                 }),
+            const SizedBox(width: 6),
+            _Btn(
+                icon: Icons.pause_rounded,
+                label: '',
+                color: cs.onSurface.withValues(alpha: 0.55),
+                onTap: () => app.setRecurringPaused(r.id, true)),
+            ],
             ]),
           ]),
         ),
@@ -689,6 +847,44 @@ class _RecurringCardState extends State<_RecurringCard> {
 }
 
 
+
+// ── Bulk action bar ──────────────────────────────────────────────────────────
+class _BulkBar extends StatelessWidget {
+  final int count;
+  final VoidCallback onPay;
+  final VoidCallback onSkip;
+  const _BulkBar(
+      {required this.count, required this.onPay, required this.onSkip});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer,
+        border: Border(top: BorderSide(color: hairlineBorderColor(cs))),
+      ),
+      child: Row(children: [
+        Text(l10n.recurring_selectBtn + ' · $count',
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+        const Spacer(),
+        TextButton.icon(
+          onPressed: onSkip,
+          icon: const Icon(Icons.skip_next_outlined, size: 16),
+          label: Text(l10n.recurring_skipSelected('$count')),
+        ),
+        const SizedBox(width: 6),
+        FilledButton.icon(
+          onPressed: onPay,
+          icon: const Icon(Icons.check_circle_outline, size: 16),
+          label: Text(l10n.recurring_paySelected('$count')),
+        ),
+      ]),
+    );
+  }
+}
 
 // ── Small action button ───────────────────────────────────────────────────────
 class _Btn extends StatelessWidget {
