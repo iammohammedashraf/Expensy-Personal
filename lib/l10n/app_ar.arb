@@ -1704,6 +1704,9 @@
   "more_budgetsSub": "{count, plural, =1{ميزانية واحدة} other{{count} ميزانيات}}",
   "more_goalsSub": "{count, plural, =1{هدف واحد} other{{count} أهداف}}",
   "home_netChanged": "{amount} في الفترة دي",
+  "home_netChangedToday": "{amount} النهارده",
+  "home_netChangedSince": "{amount} من {date}",
+  "home_netChangedAllTime": "{amount} من الأول",
   "home_netUnchanged": "مفيش تغيير في صافي الثروة في الفترة دي",
   "home_netAfterDebts": "بعد خصم {amount} كروت وقروض وأقساط"
 }

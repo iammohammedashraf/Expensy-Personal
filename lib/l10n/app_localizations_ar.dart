@@ -4852,6 +4852,20 @@ class AppLocalizationsAr extends AppLocalizations {
     return '{amount} في الفترة دي'.replaceAll('{amount}', amount);
   }
 
+  String home_netChangedToday(String amount) {
+    return '{amount} النهارده'.replaceAll('{amount}', amount);
+  }
+
+  String home_netChangedSince(String amount, String date) {
+    return '{amount} من {date}'
+        .replaceAll('{amount}', amount)
+        .replaceAll('{date}', date);
+  }
+
+  String home_netChangedAllTime(String amount) {
+    return '{amount} من الأول'.replaceAll('{amount}', amount);
+  }
+
   String home_netAfterDebts(String amount) {
     return 'بعد خصم $amount كروت وقروض وأقساط';
   }

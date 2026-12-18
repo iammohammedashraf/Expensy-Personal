@@ -3,13 +3,17 @@
 //   2. the net worth card printed -77.00 for a window that is one day long
 //      while the tile below it covered the whole month.
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/aggregations.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/widgets/home/net_worth_card.dart';
 import 'package:expensy/widgets/home/home_dashboard.dart';
 
 void main() {
@@ -124,5 +128,26 @@ void main() {
         '+50% vs same days last month');
     expect(monthCompareLine(thisMonth: 200, lastSame: 300).text,
         '-33% vs same days last month');
+  });
+
+  testWidgets('the card names its window: today for a one-day cycle',
+      (tester) async {
+    final app = await seed();
+    await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+      value: app,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: const Scaffold(body: NetWorthCard()),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 900));
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((w) => w.data ?? '')
+        .toList();
+    // The window is one day, so the line says today, not "in this period".
+    expect(texts, contains('-77.00 EGP today'));
   });
 }
