@@ -85,7 +85,8 @@ void main() {
     final range = app.periodRange;
     expect(range.from, isNotNull);
     // The cycle starts today, so the window the card speaks for is one day.
-    expect(range.from, DateTime(range.to!.year, range.to.month, range.to.day));
+    final to = range.to!;
+    expect(range.from, DateTime(to.year, to.month, to.day));
     // Income 423 less spending 500 today: the -77.00 he saw.
     expect(netOf(app), closeTo(-77.0, 0.005));
   });
