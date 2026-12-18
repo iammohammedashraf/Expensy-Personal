@@ -4889,7 +4889,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get home_netUnchanged => 'Nothing moved in this period';
+  String get home_netUnchanged => 'No change in net worth in this period';
 
   @override
   String get home_netWorth => 'Net Worth';

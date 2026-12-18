@@ -4857,7 +4857,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get home_netUnchanged => 'مفيش حركة في الفترة دي';
+  String get home_netUnchanged => 'مفيش تغيير في صافي الثروة في الفترة دي';
 
   @override
   String get home_netWorth => 'صافي الثروة';

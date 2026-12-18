@@ -47,6 +47,15 @@ Widget _app(AppProvider app, Widget child) =>
       ),
     );
 
+/// The net worth figure on its own line, as a number: "1,150.00 EGP".
+double? _figure(List<String> lines) {
+  for (final l in lines) {
+    final m = RegExp(r'^([-\d,]+\.\d\d) EGP$').firstMatch(l);
+    if (m != null) return double.tryParse(m.group(1)!.replaceAll(',', ''));
+  }
+  return null;
+}
+
 /// Everything the card prints, top to bottom, with the numbers it used.
 List<String> _cardLines(WidgetTester tester) {
   final out = <String>[];
@@ -108,11 +117,11 @@ void main() {
     return app;
   }
 
+  /// [previous] is the figure the card was showing before this fixture, or
+  /// null when the card is mounting for the first time.
   Future<void> report(WidgetTester tester, String name, AppProvider app,
-      {required String expectedChange}) async {
+      {required String expectedChange, double? previous}) async {
     await tester.pumpWidget(_app(app, const NetWorthCard()));
-    // The card must show the real figure immediately: a count-up from zero
-    // would print a smaller number here.
     await tester.pump(const Duration(milliseconds: 300));
     final mid = _cardLines(tester);
     await tester.pump(const Duration(milliseconds: 900));
@@ -124,8 +133,19 @@ void main() {
         'liveNetWorth=$expected mid=${mid.join(' | ')} '
         'settled=${settled.join(' | ')}');
 
-    expect(mid, contains(expected),
-        reason: '$name: the card showed $mid before settling, expected $expected');
+    if (previous == null) {
+      // On the way in the card prints the real figure at once. Counting up
+      // from zero would show a smaller, wrong number here.
+      expect(mid, contains(expected),
+          reason: '$name: card showed $mid on the way in, expected $expected');
+    } else {
+      // The figure changed under it, so it counts from the value it had: the
+      // number on screen stays inside that range and never drops below it.
+      final shown = _figure(mid);
+      expect(shown, isNotNull, reason: '$name: no figure in $mid');
+      expect(shown, inInclusiveRange(previous, app.liveNetWorth),
+          reason: '$name: showed $shown, outside $previous..${app.liveNetWorth}');
+    }
     expect(settled, contains(expected), reason: '$name: settled figure');
     expect(settled, contains(expectedChange),
         reason: '$name: change line should read "$expectedChange"');
@@ -140,7 +160,7 @@ void main() {
 
     // 1. no activity at all.
     await report(tester, 'no-activity', await seed(bank: 1000),
-        expectedChange: 'Nothing moved in this period');
+        expectedChange: 'No change in net worth in this period');
 
     // 2. activity that nets to zero: 200 in, 200 out.
     await report(
@@ -150,7 +170,8 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 200.0, 'Groceries'],
         ]),
-        expectedChange: 'Nothing moved in this period');
+        expectedChange: 'No change in net worth in this period',
+        previous: 1000);
 
     // 3. real movement: 200 in, 50 out.
     await report(
@@ -160,7 +181,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP in this period');
+        expectedChange: '+150.00 EGP in this period', previous: 1000);
 
     // 4. the All Time baseline, the one on his home screen.
     await report(
@@ -170,7 +191,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP in this period');
+        expectedChange: '+150.00 EGP in this period', previous: 1000);
 
     // 5. the same day window he has selected, 18 Dec to today.
     await report(
@@ -180,7 +201,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP in this period');
+        expectedChange: '+150.00 EGP in this period', previous: 1000);
 
     // Leave nothing animating: a leftover callback fails the next test's
     // teardown rather than anything in the card.

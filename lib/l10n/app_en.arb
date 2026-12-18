@@ -2898,7 +2898,7 @@
       }
     }
   },
-  "home_netUnchanged": "Nothing moved in this period",
+  "home_netUnchanged": "No change in net worth in this period",
   "@home_netUnchanged": {
     "description": "Net worth card"
   },
