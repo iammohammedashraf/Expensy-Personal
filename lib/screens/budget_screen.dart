@@ -617,15 +617,40 @@ class _BudgetCard extends StatelessWidget {
                     color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(
-                    '${l10n.budget_base(formatAmount(budget.amount, cur))}  •  ${l10n.budget_rolloverFrom(app.previousPeriodName(budget, l10n.budget_lastWeek), (rollover > 0 ? '+' : '') + formatAmount(rollover, cur))}  •  ${l10n.budget_totalAvailable(formatAmount(allowance, cur))}',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface.withValues(alpha: 0.75),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  // The base amount already sits beside the period above, so the
+                  // strip carries the two figures that are not printed anywhere
+                  // else, one per line instead of one truncated sentence.
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.budget_rolloverFrom(
+                          app.previousPeriodName(
+                              budget, l10n.budget_lastWeek),
+                          (rollover > 0 ? '+' : '') +
+                              formatAmount(rollover, cur),
+                        ),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface.withValues(alpha: 0.75),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.budget_totalAvailable(
+                            formatAmount(allowance, cur)),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface.withValues(alpha: 0.85),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -721,8 +746,9 @@ class _BudgetPacingRow extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: fgColor,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              // The pacing sentence names an amount and a number of days; it
+              // wraps rather than losing the end of the sentence.
+              maxLines: 2,
             ),
           ),
         ],

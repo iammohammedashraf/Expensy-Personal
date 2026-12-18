@@ -28,6 +28,12 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.17', 'Budgets', Color(0xFFF57C00), [
+    ChangeItem(Icons.view_headline_rounded, 'Rollover reads in two lines',
+        'A rollover budget packed its base, the rollover and the total into one small line that cut off. The base is already printed beside the period, so the strip now shows the rollover and the total, one per line.'),
+    ChangeItem(Icons.wrap_text_rounded, 'The pacing sentence finishes',
+        'The line telling you what is safe to spend a day wrapped to a second line instead of losing its end.'),
+  ]),
   ReleaseNotes('1.10.16', 'Recurring', Color(0xFFF57C00), [
     ChangeItem(Icons.calculate_rounded, 'A year, not an estimate',
         'The Recurring total showed a per-week figure worked out by dividing the month by 4.33. It shows the year instead, which is the same commitment twelve times, with nothing estimated.'),

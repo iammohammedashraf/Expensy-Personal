@@ -42,12 +42,14 @@ timeline
         1.10.14 Calendar : every row due on a day opens the thing itself
         1.10.15 Settings : the About rows follow the app language
         1.10.16 Recurring : a year instead of an estimated week
+        1.10.17 Budgets : the rollover strip stops cutting off, the pacing sentence wraps
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.17** | **Budgets** | +62 | The rollover strip shows the rollover and the total on two lines instead of one truncated sentence, and the pacing line wraps |
 | **1.10.16** | **Recurring** | +61 | The Recurring total shows the year instead of a per-week figure divided by 4.33 |
 | **1.10.15** | **Settings** | +60 | Trash, What's new and Changelog follow the app language, with a proper plural for the trash count |
 | **1.10.14** | **Calendar** | +59 | Bills, instalments and repayments due on a day open the payment, the loan or the person, so the day is a place to act rather than a list to read |
@@ -85,6 +87,17 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.17] Budgets
+
+The rollover strip on a budget card was a single 10.5pt sentence of three figures separated by dots, truncated with an ellipsis, and it repeated the base amount already printed beside the period.
+
+- **Two figures, two lines.** The strip now prints the rollover from the previous period and the total available, each on its own line with room to be read.
+- **The pacing line wraps.** `_BudgetPacingRow` allows two lines, so the amount and the number of days both survive.
+- **Screenshots:** `test/budgets_render_test.dart` draws a monthly rollover budget and a weekly one at phone size.
+
+---
+
 
 ## [1.10.16] Recurring
 
