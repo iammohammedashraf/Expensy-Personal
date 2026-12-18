@@ -81,10 +81,10 @@ Every image below is rendered from the app itself: the current build, 390 dp wid
 <table width="100%" border="0" cellspacing="0" cellpadding="4">
   <tr>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/home.png" alt="Home: net worth, daily pace and the accounts at a glance" width="100%" />
+      <img src="screenshots/home.png" alt="Home: net worth, the daily budget and the accounts at a glance" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/accounts.png" alt="Accounts: every balance, the cards panel and the total" width="100%" />
+      <img src="screenshots/accounts.png" alt="Accounts: every balance and the total, with the cards on their own tab" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
       <img src="screenshots/transactions.png" alt="Transactions: the ledger grouped by day, with category chips" width="100%" />
@@ -114,18 +114,18 @@ Every image below is rendered from the app itself: the current build, 390 dp wid
   </tr>
   <tr>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/circles.png" alt="Gam3ya: the circles, who is due and the month total" width="100%" />
+      <img src="screenshots/circles.png" alt="Gam3ya: each circle, what it takes a month and when the next payment is due" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
       <img src="screenshots/instalments.png" alt="Instalment plans: the plans, the month total and what is left" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/more.png" alt="More: the tools, budgets and goals, and the app settings" width="100%" />
+      <img src="screenshots/more.png" alt="More: total wealth, assets against liabilities, and every tool in one place" width="100%" />
     </td>
   </tr>
   <tr>
     <td width="33.33%" align="center" valign="top">
-      <img src="screenshots/settings.png" alt="Settings: language, theme, currency and the About rows" width="100%" />
+      <img src="screenshots/settings.png" alt="Settings: the theme, the accent colour and the app font" width="100%" />
     </td>
     <td width="33.33%" align="center" valign="top">
       <img src="screenshots/home-ar.png" alt="Home in Arabic" width="100%" />
