@@ -385,7 +385,7 @@ List<_Spec> _buildSpecs() {
     }),
     _Spec('upcoming', 'Upcoming payments', Icons.event_outlined,
         _allSizes, HomeSize.m, (c, size) {
-      return tile(c, size, Icons.event_outlined, 'Due in 7 days',
+      return tile(c, size, Icons.event_outlined, 'Cash due in 7 days',
           (app, fmt) {
         final now = DateTime.now();
         final today = DateTime(now.year, now.month, now.day);

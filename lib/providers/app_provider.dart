@@ -264,7 +264,21 @@ class AppProvider extends ChangeNotifier {
   AppProvider() {
     FinancialAggregations.loanInterestSource = loanInterestItems;
     FinancialAggregations.gam3yaLinkedTxIdsSource = _gam3yaLinkedIdsFn;
+    FinancialAggregations.excludedAccountSource = accountExcludedFromTotals;
   }
+
+  /// True when the transaction's account is one the user left out of totals.
+  bool accountExcludedFromTotals(AppTransaction t) {
+    final a = accountById(t.accountId);
+    return a != null && a.excludeFromTotal;
+  }
+
+  /// One rule for what stays out of income and spending: the neutral flows
+  /// (transfers, settlements, investments, circle-linked) and anything sitting
+  /// in an account left out of totals.
+  bool isExcludedFromReporting(AppTransaction t) =>
+      FinancialAggregations.isExcludedFromTotals(t) ||
+      accountExcludedFromTotals(t);
 
   /// Ids of transactions auto-logged by a Gam3ya circle (contribution or
   /// payout): those stay out of income/expense totals. Manual transactions
@@ -540,6 +554,10 @@ class AppProvider extends ChangeNotifier {
     if (FinancialAggregations.gam3yaLinkedTxIdsSource ==
         _gam3yaLinkedIdsFn) {
       FinancialAggregations.gam3yaLinkedTxIdsSource = null;
+    }
+    if (FinancialAggregations.excludedAccountSource ==
+        accountExcludedFromTotals) {
+      FinancialAggregations.excludedAccountSource = null;
     }
     pauseAutoPayTimer();
     _homeWidgetDebounceTimer?.cancel();
@@ -886,15 +904,6 @@ class AppProvider extends ChangeNotifier {
     return sum;
   }
 
-  double get totalBalanceAll {
-    double sum = 0.0;
-    for (final a in accounts) {
-      if (a.isDebit) continue;
-      sum += convertToMain(a.balance, a.currency);
-    }
-    return sum;
-  }
-
   // ── Wealth Management & Net Worth Helpers ──────────────────────────────
 
   /// Liquid Cash and Bank accounts with positive balances converted to main currency,
@@ -927,21 +936,9 @@ class AppProvider extends ChangeNotifier {
       .where((l) => !l.isSettled && l.type == 'lent')
       .fold(0.0, (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
 
-  /// Money already paid into a جمعية that has not paid out yet. Shown as a
-  /// pending item only: it is NOT part of assets or net worth (the payout,
-  /// once received, is already cash in the receiving account).
-  double get totalGam3yaValue {
-    final now = DateTime.now();
-    return gam3yas
-        .where((g) => !g.payoutReceived)
-        .fold(0.0, (sum, g) =>
-            sum +
-            convertToMain(g.paidAmount(now, tracked: gam3yaTrackedPaid(g.id)),
-                g.currency));
-  }
-
   /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money.
-  /// Pending جمعية contributions are deliberately excluded (see [totalGam3yaValue]).
+  /// Pending جمعية contributions are deliberately excluded: the payout, once
+  /// received, is already cash in the receiving account.
   double get totalWealthAssets =>
       totalLiquidAccountsValue +
       totalGoldValue +
@@ -3708,7 +3705,7 @@ class AppProvider extends ChangeNotifier {
     return transactions
         .where((t) =>
             t.type == 'expense' &&
-            !FinancialAggregations.isExcludedFromTotals(t) &&
+            !isExcludedFromReporting(t) &&
             !t.date.isBefore(start) &&
             t.date.isBefore(end))
         .fold(0.0, (sum, t) {
@@ -3924,7 +3921,7 @@ class AppProvider extends ChangeNotifier {
   double dayExpense(DateTime day) {
     final dayTxs = transactions.where((t) =>
         t.type == 'expense' &&
-        !FinancialAggregations.isExcludedFromTotals(t) &&
+        !isExcludedFromReporting(t) &&
         t.date.year == day.year &&
         t.date.month == day.month &&
         t.date.day == day.day);
@@ -3948,7 +3945,7 @@ class AppProvider extends ChangeNotifier {
   double dayIncome(DateTime day) {
     final dayTxs = transactions.where((t) =>
         t.type == 'income' &&
-        !FinancialAggregations.isExcludedFromTotals(t) &&
+        !isExcludedFromReporting(t) &&
         t.date.year == day.year &&
         t.date.month == day.month &&
         t.date.day == day.day);
@@ -4624,7 +4621,7 @@ class AppProvider extends ChangeNotifier {
     final monthExpenses = transactions
         .where((t) =>
             t.type == 'expense' &&
-            !FinancialAggregations.isExcludedFromTotals(t) &&
+            !isExcludedFromReporting(t) &&
             !t.date.isBefore(start) &&
             t.date.isBefore(end))
         .toList();
@@ -7112,13 +7109,13 @@ class AppProvider extends ChangeNotifier {
 
   double getAccountIncome(String id) {
     return getAccountTransactions(id)
-        .where((t) => t.type == 'income' && !FinancialAggregations.isExcludedFromTotals(t))
+        .where((t) => t.type == 'income' && !isExcludedFromReporting(t))
         .fold(0.0, (sum, t) => sum + txShareForAccount(t, id));
   }
 
   double getAccountExpense(String id) {
     return getAccountTransactions(id)
-        .where((t) => t.type == 'expense' && !FinancialAggregations.isExcludedFromTotals(t))
+        .where((t) => t.type == 'expense' && !isExcludedFromReporting(t))
         .fold(0.0, (sum, t) => sum + txShareForAccount(t, id));
   }
 

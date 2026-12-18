@@ -218,10 +218,12 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            l10n.card_instalmentLeft(
-                              plan.remainingPayments ?? 0,
-                              plan.totalPayments ?? 0,
-                            ),
+                            plan.endDate == null
+                                ? l10n.card_noEndDate
+                                : l10n.card_instalmentLeft(
+                                    plan.remainingPayments ?? 0,
+                                    plan.totalPayments ?? 0,
+                                  ),
                             style: TextStyle(
                               fontSize: 11.5,
                               color: cs.onSurface.withValues(alpha: 0.6),

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/aggregations.dart';
 import 'package:expensy/providers/app_provider.dart';
 
 void main() {
@@ -60,5 +61,32 @@ void main() {
     expect(app.totalDebtAccounts, 0.0);
     expect(app.totalCardsOwed, 0.0);
     expect(app.liveNetWorth, 1000.0);
+  });
+
+  Future<double> spentOn(AppProvider app, String accountId) async {
+    final catId = app.categories.firstWhere((c) => c.type == 'expense').id;
+    await app.addTransaction(AppTransaction(
+      id: 'tx_$accountId',
+      type: 'expense',
+      amount: 250,
+      description: 'Spend',
+      accountId: accountId,
+      categoryId: catId,
+      date: DateTime.now(),
+    ));
+    await app.load();
+    return FinancialAggregations.periodTotals(app.transactions,
+            resolveCurrency: app.txCurrency, convert: app.convertToMain)
+        .expense;
+  }
+
+  test('spending on a counted account is spending', () async {
+    final app = await seed(excludeCard: false);
+    expect(await spentOn(app, 'acc_bank'), 250.0);
+  });
+
+  test('spending in an excluded account is not spending', () async {
+    final app = await seed(excludeCard: true);
+    expect(await spentOn(app, 'acc_card'), 0.0);
   });
 }

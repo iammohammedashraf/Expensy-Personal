@@ -4893,10 +4893,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get home_debtsLoans => 'Debts & Loans';
 
   @override
-  String get home_owedToYou => 'Owed to you';
+  String get card_noEndDate => 'No end date';
+
+  String get home_owedToYou => 'People owe you';
 
   @override
-  String get home_youOwe => 'You owe';
+  String get home_youOwe => 'You owe people';
 
   @override
   String home_activeCount(int count) {

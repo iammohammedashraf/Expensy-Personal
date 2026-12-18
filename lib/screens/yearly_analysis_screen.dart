@@ -84,7 +84,7 @@ Map<int, Map<int, YearlyMonthData>> buildYearlyAnalysis(AppProvider app) {
   // 0. What was actually recorded, month by month. This is the cash flow the
   // tab reports; everything below it is a projection and is labelled as one.
   for (final t in app.transactions) {
-    if (FinancialAggregations.isExcludedFromTotals(t)) continue;
+    if (app.isExcludedFromReporting(t)) continue;
     final amount = app.convertToMain(t.amount, app.txCurrency(t));
     final b = bucket(t.date);
     if (t.type == 'income') {

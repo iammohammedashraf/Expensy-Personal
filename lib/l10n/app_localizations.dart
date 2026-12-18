@@ -8406,6 +8406,13 @@ abstract class AppLocalizations {
   /// **'Debts & Loans'**
   String get home_debtsLoans;
 
+  /// Shown for an instalment plan that has no end date, where a remaining
+  /// count would be.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get card_noEndDate;
+
   /// No description provided for @home_owedToYou.
   ///
   /// In en, this message translates to:

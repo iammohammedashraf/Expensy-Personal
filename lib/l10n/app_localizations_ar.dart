@@ -4879,10 +4879,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_debtsLoans => 'الديون والقروض';
 
   @override
-  String get home_owedToYou => 'مستحق لك';
+  String get card_noEndDate => 'بدون تاريخ انتهاء';
+
+  String get home_owedToYou => 'ناس عليهم لك';
 
   @override
-  String get home_youOwe => 'مستحق عليك';
+  String get home_youOwe => 'إنت عليك لناس';
 
   @override
   String home_activeCount(int count) {

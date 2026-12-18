@@ -56,6 +56,12 @@ class FinancialAggregations {
   /// see this static, so isolate payloads carry the id set explicitly.
   static Set<String> Function()? gam3yaLinkedTxIdsSource;
 
+  /// Set by the provider: true when a transaction's account is one the user
+  /// left out of totals. An exclusion is a truth filter, not a display filter:
+  /// money in an excluded account stays out of spending, the same way it stays
+  /// out of the account totals.
+  static bool Function(AppTransaction)? excludedAccountSource;
+
   /// Excludes transfers, debt settlements, and investments from standard income/expense cashflow.
   static bool isExcludedFromTotals(AppTransaction t) {
     return t.isTransfer ||
@@ -85,6 +91,7 @@ class FinancialAggregations {
 
     for (final t in transactions) {
       if (isExcludedFromTotals(t)) continue;
+      if (excludedAccountSource?.call(t) ?? false) continue;
       if (accountId != null &&
           !(touchesAccount != null
               ? touchesAccount(t, accountId)
@@ -142,6 +149,7 @@ class FinancialAggregations {
 
     for (final t in transactions) {
       if (isExcludedFromTotals(t)) continue;
+      if (excludedAccountSource?.call(t) ?? false) continue;
       if (t.type != type) continue;
       if (accountId != null &&
           !(touchesAccount != null

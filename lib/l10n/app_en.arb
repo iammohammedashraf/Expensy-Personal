@@ -2564,8 +2564,12 @@
     }
   },
   "home_debtsLoans": "Debts & Loans",
-  "home_owedToYou": "Owed to you",
-  "home_youOwe": "You owe",
+  "card_noEndDate": "No end date",
+  "@card_noEndDate": {
+    "description": "Shown for an instalment plan that has no end date, where a remaining count would be."
+  },
+  "home_owedToYou": "People owe you",
+  "home_youOwe": "You owe people",
   "home_activeCount": "{count, plural, =1{1 active} other{{count} active}}",
   "@home_activeCount": {
     "placeholders": {

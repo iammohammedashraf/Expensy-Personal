@@ -26,6 +26,9 @@ class InsightsPayload {
   final String mainCurrency;
   final Map<String, double> rates;
   final Map<String, String> accountCurrencies;
+  /// Accounts the user left out of totals: their money is not counted here
+  /// either. The flags cannot be read off the transactions in the isolate.
+  final Set<String> excludedAccountIds;
   final DateTime now;
   final Map<String, String> parentByCatId;
   final DateTime? periodFrom;
@@ -42,6 +45,7 @@ class InsightsPayload {
     required this.mainCurrency,
     required this.rates,
     required this.accountCurrencies,
+    this.excludedAccountIds = const {},
     required this.now,
     required this.parentByCatId,
     this.periodFrom,
@@ -105,6 +109,7 @@ InsightsData computeInsights(InsightsPayload p) {
   // transactions (the static source is not visible inside this isolate).
   bool excluded(AppTransaction t) =>
       FinancialAggregations.isExcludedFromTotals(t) ||
+      p.excludedAccountIds.contains(t.accountId) ||
       p.gam3yaLinkedTxIds.contains(t.id);
 
   // Helper method `sum`: handles user action or computes derived UI state.
@@ -337,6 +342,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
       mainCurrency: app.settings.currency,
       rates: app.exchangeRates,
       accountCurrencies: { for (var a in app.accounts) a.id: a.currency },
+      excludedAccountIds: {
+        for (var a in app.accounts)
+          if (a.excludeFromTotal) a.id
+      },
       now: DateTime.now(),
       parentByCatId: {
         for (var c in app.categories)
