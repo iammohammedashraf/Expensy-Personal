@@ -5141,5 +5141,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get accounts_cardsOwed => 'أرصدة الكروت';
+
+  @override
+  String get accounts_cardsOwedSub => 'اللي عليك في الكروت، بدون الكروت اللي استبعدتها من الإجمالي';
+
+  @override
   String get accounts_totalBalanceSub => 'الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي';
 }

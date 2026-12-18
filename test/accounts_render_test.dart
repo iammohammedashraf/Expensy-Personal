@@ -142,5 +142,10 @@ void main() {
     await tester.pumpWidget(_app(app, const AccountsScreen()));
     await _settle(tester);
     await _capture(tester, 'accounts-1-list');
+
+    // The Cards tab reports what the cards owe, not the accounts total.
+    await tester.tap(find.text('Cards'));
+    await _settle(tester);
+    await _capture(tester, 'accounts-2-cards');
   });
 }

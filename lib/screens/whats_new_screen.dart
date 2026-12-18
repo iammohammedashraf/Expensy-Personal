@@ -28,6 +28,12 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.13', 'Cards', Color(0xFFF57C00), [
+    ChangeItem(Icons.credit_card_rounded, 'The card total is what you owe',
+        'The header card on the Cards tab now reports what the cards owe across the ones you count, instead of repeating the accounts total.'),
+    ChangeItem(Icons.remove_circle_outline_rounded, 'Zero is just zero',
+        'An expense that has not moved yet reads 0.00 EGP, not -0.00 EGP, and income that has not moved drops its plus sign.'),
+  ]),
   ReleaseNotes('1.10.12', 'Balances', Color(0xFFF57C00), [
     ChangeItem(Icons.account_balance_wallet_outlined, 'The total is the one you asked for',
         'The Accounts total now respects the accounts you excluded from totals instead of quietly adding them back in, and the line under it says what the figure includes.'),

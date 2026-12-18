@@ -38,12 +38,14 @@ timeline
         1.10.10 Plans : instalment header with the month's total, empty state with its action, plainer circle wording
         1.10.11 Outlook : the horizon in the header, upcoming opens its commitments
         1.10.12 Balances : the Accounts total respects your exclusions, accounts and cards counted apart
+        1.10.13 Cards : the Cards tab reports what you owe, zero amounts lose their sign
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.13** | **Cards** | +58 | The Cards tab hero reports what the cards owe across the cards you count, with a line saying so; zero amounts print without a sign everywhere |
 | **1.10.12** | **Balances** | +57 | The Accounts total respects accounts excluded from totals and counts card balances against the net, with a line saying what it includes; the header counts accounts and cards apart; the total opens Net Worth |
 | **1.10.11** | **Outlook** | +56 | Outlook opens with the horizon it plans for, the upcoming list opens the recurring payments behind it, and the arithmetic and the estimate note are unchanged |
 | **1.10.10** | **Plans** | +55 | Instalment plans open with the count and this month's total, the shared empty state carries the add-card action, Gam3ya says "10 months left" / "Fully paid" and keeps a period amount on one line |
@@ -77,6 +79,17 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.13] Cards
+
+The Cards tab was reporting the accounts total above a deck of cards.
+
+- **The hero follows the tab.** On Cards it reads "Card balances", the amount is `totalCardsOwed` (what the cards owe, as a positive figure, honouring the accounts left out of totals), and the line under it says what that number covers. Tapping it still opens Net Worth.
+- **Zero is just zero.** A new shared `signedAmount(amount, currency, sign)` prints a zero amount with no sign, so an expense that has not moved reads "0.00 EGP" rather than "-0.00 EGP", and zero income drops its plus. Applied on the account stats row, the transaction row, the loan row and the split sheet.
+- **Screenshots:** `test/cards_render_test.dart` draws the Cards tab at phone size.
+
+---
+
 
 ## [1.10.12] Balances
 

@@ -5157,5 +5157,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get accounts_cardsOwed => 'Card balances';
+
+  @override
+  String get accounts_cardsOwedSub => 'What you owe across your cards, excluding the cards you left out of totals';
+
+  @override
   String get accounts_totalBalanceSub => 'Cash and bank minus card balances, excluding the accounts you left out of totals';
 }

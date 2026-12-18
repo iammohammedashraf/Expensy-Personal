@@ -155,11 +155,18 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.account_balance_wallet_rounded,
-                              size: 12, color: tabOrange),
+                          Icon(
+                              _tabIndex == 0
+                                  ? Icons.account_balance_wallet_rounded
+                                  : Icons.credit_card_rounded,
+                              size: 12,
+                              color: tabOrange),
                           const SizedBox(width: 5),
                           Text(
-                            l10n.accounts_totalBalance.toUpperCase(),
+                            (_tabIndex == 0
+                                    ? l10n.accounts_totalBalance
+                                    : l10n.accounts_cardsOwed)
+                                .toUpperCase(),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
@@ -184,7 +191,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 // The net the settings ask for: accounts the user excluded from
                 // totals are left out, and card balances are counted against it.
                 Text(
-                  _amt(app, app.totalBalance, app.settings.currency),
+                  _amt(
+                      app,
+                      _tabIndex == 0
+                          ? app.totalBalance
+                          : app.totalCardsOwed,
+                      app.settings.currency),
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
@@ -192,7 +204,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  l10n.accounts_totalBalanceSub,
+                  _tabIndex == 0
+                      ? l10n.accounts_totalBalanceSub
+                      : l10n.accounts_cardsOwedSub,
                   style: TextStyle(
                     fontSize: 11.5,
                     color: cs.onSurface.withValues(alpha: 0.6),

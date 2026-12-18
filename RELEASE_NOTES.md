@@ -1,8 +1,13 @@
-## Expensy Personal 1.10.12 "Balances"
+## Expensy Personal 1.10.13 "Cards"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **The card total is what you owe.** On the Cards tab the header card used to repeat the accounts total. It now reports what the cards owe across the ones you count, with a line saying so, and tapping it still opens Net Worth.
+- **Zero is just zero.** An expense that has not moved reads "0.00 EGP" instead of "-0.00 EGP", and an income of zero drops its plus sign. Same fix on the transaction row, the loan row and the split sheet.
+
+**From 1.10.12**
 
 - **The Accounts total is the one you asked for.** It used to add up every account, including the ones you had excluded from totals; it now respects those exclusions and counts card balances against the net, and a line under the figure says exactly what is in it.
 - **Accounts and cards are counted apart.** The header reads "2 accounts · 1 card" instead of folding a card into an account count.
