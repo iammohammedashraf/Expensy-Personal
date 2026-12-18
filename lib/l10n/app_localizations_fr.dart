@@ -1200,6 +1200,26 @@ class AppLocalizationsFr extends AppLocalizations {
     return '$_temp0';
   }
 
+  String more_budgetsSub(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count budgets',
+      one: '1 budget',
+    );
+    return '$_temp0';
+  }
+
+  String more_goalsSub(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0';
+  }
+
   @override
   String get more_categories => 'Catégories';
 

@@ -1,8 +1,13 @@
-## Expensy Personal 1.10.18 "Recurring actions"
+## Expensy Personal 1.10.19 "Goals"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **Budgets and goals, apart.** Budgets used to answer two questions behind one title and a tab. Goals have their own screen now: total saved against the target, the progress bar, and the goal cards. Budgets keeps the limits on spending.
+- **Both reachable from More.** Budgets and Goals are listed in More under Financial tools with the count of each, so neither is only reachable from Home.
+
+**From 1.10.18**
 
 - **Pause a series.** A subscription you stopped for now can be paused: it keeps its next date, leaves what is due and leaves the monthly figure, and one tap resumes it. Pause state lives in the app preferences, so a paused series stays paused across restarts.
 - **Move the next date.** The due chip opens a date picker; moving a payment no longer means opening the whole editor.
