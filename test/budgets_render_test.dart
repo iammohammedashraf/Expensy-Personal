@@ -65,6 +65,14 @@ Future<AppProvider> _seed() async {
 
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
+
+  // A real category, so the card shows a name rather than Unknown.
+  final catId = app.categories.isNotEmpty
+      ? app.categories
+          .firstWhere((c) => c.type != 'income',
+              orElse: () => app.categories.first)
+          .id
+      : 'sys_other';
   await app.addTransaction(AppTransaction(
     id: 'tx_food',
     type: 'expense',
@@ -75,13 +83,6 @@ Future<AppProvider> _seed() async {
     date: today.subtract(const Duration(days: 3)),
   ));
 
-  // A real category, so the card shows a name rather than Unknown.
-  final catId = app.categories.isNotEmpty
-      ? app.categories
-          .firstWhere((c) => c.type != 'income',
-              orElse: () => app.categories.first)
-          .id
-      : 'sys_other';
   await app.addBudget(Budget(
     id: 'b_food',
     categoryId: catId,
