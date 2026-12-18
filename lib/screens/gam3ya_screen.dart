@@ -76,7 +76,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
           children: [
             FintechHeader(
               title: l10n.gam3ya_title,
-              subtitle: l10n.gam3ya_headerSub(circles.length, dueCount),
+              subtitle: l10n.gam3ya_headerSub('${circles.length}', '$dueCount'),
               padding:
                   const EdgeInsets.only(top: 8, left: 20, right: 16, bottom: 4),
             ),
