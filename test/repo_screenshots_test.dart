@@ -90,8 +90,17 @@ Future<AppProvider> _seed() async {
       currency: 'EGP',
       colorValue: 0xFF6D4C41));
 
+  // A real expense category, not the system ones: the transfer-fee category is
+  // typed expense, and using it drew every row as a transfer.
   final catId = app.categories
-      .firstWhere((c) => c.type == 'expense', orElse: () => app.categories.first)
+      .firstWhere((c) => c.type == 'expense' && !c.id.startsWith('sys_'),
+          orElse: () => app.categories.firstWhere((c) => c.type == 'expense',
+              orElse: () => app.categories.first))
+      .id;
+  final incomeCat = app.categories
+      .firstWhere((c) => c.type == 'income' && !c.id.startsWith('sys_'),
+          orElse: () => app.categories.firstWhere((c) => c.type == 'income',
+              orElse: () => app.categories.first))
       .id;
   final today = DateTime.now();
   Future<void> tx(String id, String type, double amount, String note, int days) =>
@@ -101,7 +110,7 @@ Future<AppProvider> _seed() async {
         amount: amount,
         description: note,
         accountId: 'acc_cib',
-        categoryId: catId,
+        categoryId: type == 'income' ? incomeCat : catId,
         date: today.subtract(Duration(days: days)),
       ));
   await tx('tx_1', 'expense', 320.5, 'Groceries', 1);
