@@ -4,13 +4,13 @@
 
 # Expensy
 
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.22_One-day-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.22_One-day--one-version-blue?style=flat)](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
 
 <p align="center">
   A local-first personal finance tracker and budget manager for Android that keeps all financial records, accounts, and transaction history strictly on your physical device.
 </p>
 
-> **Personal fork.** This is a personal fork of [mina-android/Expensy](https://github.com/mina-android/Expensy) by its original author, kept under the same GPL-3.0 license with attribution intact. The fork adds Egypt-focused features (debts and lending, instalments, Gam3ya, paylater cards, a customisable Home) on top of the original app.
+> **Personal fork.** This is a personal fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), the app written by mina-android. The original design and code are theirs; this fork keeps the same GPL-3.0 license and the attribution to the original author intact. What the fork adds is Egypt-focused: debts and lending, instalments, Gam3ya, paylater cards and a customisable Home, on top of the original app.
 
 </div>
 
@@ -18,7 +18,26 @@
 
 ## What's new
 
-Latest: **1.10.4 Deep Clean** (a full code audit pass: savings goals count in net worth, Gam3ya flows stay out of income and expense, lent-money deletes restore balances exactly, reconcile preview covers loans and lending, budgets show monthly equivalents, transfers and fees save atomically). Releases use the numbering **1.A.B.C.D** and each has a name. See the full [CHANGELOG](CHANGELOG.md) for every release with diagrams, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the app fits together.
+Latest: **1.10.22 One day, one version**. One day of work, in three groups:
+
+**New**
+- **Analysis is one screen.** Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.
+- **Budgets, goals, circles and plans have their own pages.** Budgets owns spending limits and goals have their own screen, both in More under Financial tools with their counts; a circle has a header with a due filter and can be paid from the card; an instalment plan header carries the month total.
+- **Recurring and the calendar are things you can act on.** Pause and resume a series, move its next date, and pay or skip several at once; a calendar day opens the bill, the instalment or the person behind it; Outlook opens with its horizon.
+- **Arabic throughout.** Tajawal ships inside the app, the About rows follow the app language, and the Home dashboard labels are translated.
+
+**Changed**
+- **The net worth card explains itself.** It states net worth, then what has already been taken off, then what moved in the window; both lines name that window (today, since a date, all time), so they cannot be read as the month of spending beside them.
+- **Excluding an account now means everywhere.** Debt, spending, Analysis, Yearly, Insights and budgets all leave an excluded account out, and the Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.
+- **Every figure says what it measures.** The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, and a plan with no end date says so.
+- **Checked at 360 and 400.** Every screen above is drawn at both widths in the build, so a truncated amount or label shows up before it ships.
+
+**Fixed**
+- **Typing in a split and writing a note.** The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.
+- **Figures that moved while you read them.** Every count-up starts from the value it was showing, never from zero.
+- **Sentences that said the wrong thing.** A period with no change says so in the same window as the movement line, and the spent tile only calls the month quiet when it is.
+
+Releases use the numbering **1.A.B.C.D** and each has a name. The full history, release by release, is in [CHANGELOG](CHANGELOG.md), and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the app fits together.
 
 ## Navigation
 
@@ -36,7 +55,7 @@ Latest: **1.10.4 Deep Clean** (a full code audit pass: savings goals count in ne
 - **Budgeting with Roll-Over Tracking**: Establish category or subcategory budgets where unused allocations carry forward into subsequent billing cycles, complemented by a Safe-to-Spend daily allowance pacer.
 - **Fast Transaction Logging**: Register routine transactions using configurable one-tap presets, split transactions across multiple categories/subcategories, a dedicated `Transfer` category for internal transfers, and an integrated expression-evaluating numeric keypad.
 - **Recurring Bills, Installments, Debt & Goals**: Track recurring subscriptions and installments (with background auto-pay and skip/pay progress tracking), incoming/outgoing loans, lent/borrowed contacts, wishlists, and savings goals.
-- **Insights, Statistics & Expensy Wrapped**: Explore monthly spending trends, category-matched pie charts with subcategory drill-down, a financial calendar, and a story-style Expensy Wrapped summary.
+- **Analysis, in four tabs**: Statistics, Insights, Yearly Analysis and Expensy Wrapped sit in one Analysis screen, covering monthly trends, category-matched pie charts with subcategory drill-down, a financial calendar and a story-style summary. Every figure opens the transactions behind it.
 - **Data Export, Encrypted Backups & Migration**: Export Excel (`.xlsx`) workbooks (with `Category` and `Subcategory` columns) and formatted PDF financial statements, create encrypted (`.enc`) or JSON backups with selective restore and scheduled SAF auto-backup, or migrate directly from **TrackWallet (`.csv`)** and **GreenStash (`.json`)**.
 - **Multi-Language & Material You**: Supports Material You dynamic colors, pitch-black AMOLED mode, and 12 languages including English, Arabic, Bangla (`বাংলা`), French, German, Hindi, Spanish, Portuguese, Chinese, Japanese, Russian, and Italian.
 
@@ -44,7 +63,7 @@ Latest: **1.10.4 Deep Clean** (a full code audit pass: savings goals count in ne
 
 - **Local-First Architecture**: All transactional ledgers, accounts, and preferences reside exclusively in an on-device SQLite database. No external account registration or cloud connectivity is required.
 - **Zero Outbound Telemetry**: No diagnostic events, behavioral metrics, or personal financial figures are transmitted across the network. Network access is used only to fetch public currency exchange and gold rates.
-- **Resource Footprint**: Minimal storage footprint under 30 MB with near-instant startup times and zero persistent background services outside optional local notification triggers.
+- **Resource Footprint**: The published APK is about 33 MB, with near-instant startup times and no persistent background services outside optional local notification triggers.
 
 ---
 
@@ -90,19 +109,13 @@ Latest: **1.10.4 Deep Clean** (a full code audit pass: savings goals count in ne
 
 ## Downloads
 
-The personal build is published on the fork's [personal-build release](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build). Every push to `main` rebuilds it.
+The personal build is published on the fork's [personal-build release](https://github.com/iammohammedashraf/Expensy-Personal/releases/tag/personal-build). Every push to `main` rebuilds it, so that release always carries the latest build.
 
 | Platform | Architecture | Package Type | Download Link | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **Android** | arm64-v8a | `.apk` | [Download (1.10.22 One day, one entry)](https://github.com/iammohammedashraf/Expensy-Personal/releases/download/personal-build/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
+| **Android** | arm64-v8a | `.apk` | [Download (1.10.22 One day, one version)](https://github.com/iammohammedashraf/Expensy-Personal/releases/download/personal-build/app-release.apk) | Modern 64-bit devices. Installs over the previous build and keeps your data. |
 
 The original project's releases remain at [mina-android/Expensy](https://github.com/mina-android/Expensy/releases).
-
---- | :--- | :--- | :--- | :--- |
-| **Android** | arm64-v8a | `.apk` | [Download (v1.2.6)](https://github.com/mina-android/Expensy/releases/latest) | Modern 64-bit devices (recommended) |
-| **Android** | armeabi-v7a | `.apk` | [Download (v1.2.6)](https://github.com/mina-android/Expensy/releases/latest) | Legacy 32-bit devices |
-| **Android** | x86_64 | `.apk` | [Download (v1.2.6)](https://github.com/mina-android/Expensy/releases/latest) | Android emulators and Intel-based tablets |
-| **Android** | Universal | `.apk` | [Download (v1.2.6)](https://github.com/mina-android/Expensy/releases/latest) | Combined installer supporting all architectures |
 
 ---
 
@@ -112,20 +125,20 @@ The original project's releases remain at [mina-android/Expensy](https://github.
 
 Ensure your development environment has the following software installed:
 
-- **Flutter SDK**: `3.47.6` or higher (stable channel)
-- **Dart SDK**: `3.13.5` or higher
-- **Android SDK**: API level `36`
-- **Java Development Kit**: JDK `21`
+- **Flutter SDK**: `3.50.1` (stable channel), the version the release is built with
+- **Dart SDK**: `3.3.0` or higher, which is what the package pins
+- **Android SDK**: the platform Flutter `3.50.1` pins; the project follows the Flutter default rather than fixing a level
+- **Java Development Kit**: JDK `17`, which the Gradle build targets
 - **Git**: `2.30+`
 
 ### 2. Repository Setup
 
 ```bash
-# Clone the repository
-git clone https://github.com/mina-android/Expensy.git
+# Clone this fork
+git clone https://github.com/iammohammedashraf/Expensy-Personal.git
 
 # Navigate into the project root
-cd Expensy
+cd Expensy-Personal
 
 # Verify Flutter environment
 flutter doctor
@@ -202,4 +215,4 @@ Licensed under the GNU General Public License v3.0.
 
 ## Bundled fonts
 
-The Settings font choices ship inside the app (assets/fonts) under the SIL Open Font License 1.1: Inter, DM Sans, Nunito, Nunito Sans, Outfit, Plus Jakarta Sans, Sora, Space Grotesk and Poppins. Copyright belongs to their respective authors; see fonts.google.com for each family's license and credits.
+The Settings font choices ship inside the app (assets/fonts) under the SIL Open Font License 1.1: Inter, DM Sans, Nunito, Nunito Sans, Outfit, Plus Jakarta Sans, Sora, Space Grotesk and Poppins, plus Tajawal and Noto Sans Arabic for Arabic text. Copyright belongs to their respective authors; see fonts.google.com for each family's license and credits.
