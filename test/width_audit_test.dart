@@ -221,8 +221,8 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'Expensy',
       packageName: 'com.ma.expensy',
-      version: '1.10.21',
-      buildNumber: '66',
+      version: '1.10.22',
+      buildNumber: '67',
       buildSignature: '',
     );
     await _loadFonts();

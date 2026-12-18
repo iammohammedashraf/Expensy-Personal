@@ -930,6 +930,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     keyboardType: TextInputType.none,
                     readOnly: true,
                     showCursor: true,
+                    enableInteractiveSelection: false,
                     onTap: () {
                       FocusScope.of(context).unfocus();
                       AppHaptics.tap(context, HapticStrength.light);
@@ -1408,6 +1409,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   controller: _feeCtrl,
                   readOnly: true,
                   showCursor: true,
+                  enableInteractiveSelection: false,
                   onTap: () => setState(() {
                     _activeAmountController = _feeCtrl;
                     _keypadVisible = true;
@@ -1520,6 +1522,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     controller: _feeCtrl,
                     readOnly: true,
                     showCursor: true,
+                    enableInteractiveSelection: false,
                     onTap: () => setState(() {
                     _activeAmountController = _feeCtrl;
                     _keypadVisible = true;
@@ -1592,9 +1595,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               // ── Note ──────────────────────────────────────────────────────
               TextField(
                 controller: _noteCtrl,
-                maxLines: 2,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
+                // Enter is a new line here, not a submit: a note is often more
+                // than one line, and Enter used to save the transaction.
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                minLines: 2,
+                maxLines: 6,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                     labelText: l10n.add_transaction_noteOptional,
@@ -1934,10 +1940,20 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   controller: _accSplits[i].amountCtrl,
                   readOnly: true,
                   showCursor: true,
+                  // A read-only field still offers the copy/share toolbar,
+                  // which lands on top of the row and hides it.
+                  enableInteractiveSelection: false,
                   textAlign: TextAlign.end,
-                  onTap: () => setState(() =>
-                      _activeAmountController =
-                          _accSplits[i].amountCtrl),
+                  onTap: () {
+                    AppHaptics.tap(context, HapticStrength.light);
+                    FocusScope.of(context).unfocus();
+                    setState(() {
+                      _activeAmountController = _accSplits[i].amountCtrl;
+                      // The app's own keypad is the only way to type here;
+                      // selecting the row has to bring it back.
+                      _keypadVisible = true;
+                    });
+                  },
                   decoration: InputDecoration(
                     isDense: true,
                     prefixText: '$sym ',

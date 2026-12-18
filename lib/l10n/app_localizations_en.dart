@@ -4850,6 +4850,10 @@ class AppLocalizationsEn extends AppLocalizations {
     return '{amount} in this period'.replaceAll('{amount}', amount);
   }
 
+  String home_netAfterDebts(String amount) {
+    return 'After $amount of cards, loans and instalments';
+  }
+
   @override
   String get home_netUnchanged => 'Nothing moved in this period';
 

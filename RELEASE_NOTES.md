@@ -1,10 +1,25 @@
-## Expensy Personal 1.10.21 "Net worth"
+## Expensy Personal 1.10.22 "One day, one entry"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
 
-- **One question, one card.** The Home card showed the net worth, then a transaction count, then income and expenses. It now states the net worth and what moved it since the period started, with the direction, and says "Nothing moved in this period" in one line when nothing did. Income, expenses and the count of transactions stay in Analysis, where they already live.
+- **Split amounts can be typed.** Choosing an account row in Split across accounts now brings the number pad back; it used to select the row and leave nothing to type into, with the copy/share popup over it.
+- **A note takes more than one line.** Enter makes a newline in a note instead of saving the transaction, and the field grows to six lines.
+- **The net worth card explains its number.** It states net worth, names what it has already subtracted when there is debt, and says what moved in the period. It opens Net Worth, which breaks the figure down.
+- **One entry, not fourteen.** Everything shipped today is in this one entry.
+
+**Everything from today**
+
+- Analysis: Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one screen.
+- Accounts: the total respects your exclusions, accounts and cards are counted apart, and it opens Net Worth.
+- Cards: the tab totals what the cards owe, the face says Owed, and zero amounts print without a sign.
+- Financial Calendar: bills, instalments and repayments due on a day open the thing itself.
+- Settings: the About rows follow the app language.
+- Recurring: a year instead of an estimated week, pause and resume, the next date from the due chip, bulk pay and skip.
+- Budgets and Goals: goals have their own screen; both are listed in More under Financial tools.
+- Gam3ya, Instalment plans, Outlook: one header each, figures that lead somewhere, empty states with their action.
+- Home: checked at 360, 390 and 400, with the two-fact line wrapping and the month tile naming its month.
 
 **From 1.10.20**
 
