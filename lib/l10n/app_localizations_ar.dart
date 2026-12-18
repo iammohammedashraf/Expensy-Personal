@@ -4874,6 +4874,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_netUnchanged => 'مفيش تغيير في صافي الثروة في الفترة دي';
 
   @override
+  String get home_netUnchangedToday => 'مفيش تغيير في صافي الثروة النهارده';
+
+  String home_netUnchangedSince(String date) {
+    return 'مفيش تغيير في صافي الثروة من {date}'.replaceAll('{date}', date);
+  }
+
+  String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
+
   String get home_netWorth => 'صافي الثروة';
 
   @override

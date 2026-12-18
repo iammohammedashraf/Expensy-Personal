@@ -1708,5 +1708,8 @@
   "home_netChangedSince": "{amount} من {date}",
   "home_netChangedAllTime": "{amount} من الأول",
   "home_netUnchanged": "مفيش تغيير في صافي الثروة في الفترة دي",
+  "home_netUnchangedToday": "مفيش تغيير في صافي الثروة النهارده",
+  "home_netUnchangedSince": "مفيش تغيير في صافي الثروة من {date}",
+  "home_netUnchangedAllTime": "مفيش تغيير في صافي الثروة من الأول",
   "home_netAfterDebts": "بعد خصم {amount} كروت وقروض وأقساط"
 }

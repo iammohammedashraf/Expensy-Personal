@@ -4762,6 +4762,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get home_netUnchanged => 'No change in net worth in this period';
 
   @override
+  String get home_netUnchangedToday => 'No change in net worth today';
+
+  String home_netUnchangedSince(String date) {
+    return 'No change in net worth since {date}'.replaceAll('{date}', date);
+  }
+
+  String get home_netUnchangedAllTime => 'No change in net worth all time';
+
   String get home_netWorth => 'Net Worth';
 
   @override

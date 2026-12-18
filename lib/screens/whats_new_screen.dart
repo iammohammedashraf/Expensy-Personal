@@ -34,7 +34,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.sticky_note_2_outlined, 'A note can be more than a line',
         'Enter makes a new line in a transaction note instead of saving the transaction, and the field grows to six lines.'),
     ChangeItem(Icons.schedule_rounded, 'Home says which window it means',
-        'The net worth line now reads today, since a date, or all time, so it cannot be read as the month of spending beside it; the spent tile only calls the month quiet when it is.'),
+        'Both lines on the net worth card now name their window - today, since a date, or all time - so they cannot be read as the month of spending beside them; the spent tile only calls the month quiet when it is.'),
     ChangeItem(Icons.tune_rounded, 'Totals obey the accounts you left out',
         'An account excluded from totals stays out everywhere: no longer counted as debt in net worth, and no longer counted as spending in Analysis, Yearly, Insights or budgets. The Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.'),
     ChangeItem(Icons.handshake_outlined, 'Debts say whose money it is',

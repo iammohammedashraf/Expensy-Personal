@@ -150,4 +150,44 @@ void main() {
     // The window is one day, so the line says today, not "in this period".
     expect(texts, contains('-77.00 EGP today'));
   });
+
+  testWidgets('a quiet day says so in the same window', (tester) async {
+    final app = await seed();
+    final catId = app.categories.firstWhere((c) => c.type == 'expense').id;
+    final now = DateTime.now();
+    await app.addTransaction(AppTransaction(
+      id: 'off',
+      type: 'expense',
+      amount: 200,
+      description: 'off',
+      accountId: 'acc_bank',
+      categoryId: catId,
+      date: DateTime(now.year, now.month, now.day),
+    ));
+    await app.addTransaction(AppTransaction(
+      id: 'on',
+      type: 'income',
+      amount: 200,
+      description: 'on',
+      accountId: 'acc_bank',
+      categoryId: app.categories.firstWhere((c) => c.type == 'income').id,
+      date: DateTime(now.year, now.month, now.day),
+    ));
+    await app.load();
+    await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+      value: app,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: const Scaffold(body: NetWorthCard()),
+      ),
+    ));
+    await tester.pump(const Duration(milliseconds: 900));
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((w) => w.data ?? '')
+        .toList();
+    expect(texts, contains('No change in net worth today'));
+  });
 }
