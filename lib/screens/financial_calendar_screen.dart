@@ -386,7 +386,14 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                   color: hairlineBorderColor(cs),
                 ),
               ),
-              child: Padding(
+              // The rows here are tappable ListTiles. Their ink needs a
+              // Material of its own: painted on the Scaffold's Material it
+              // would sit under this container's background and never show.
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: BorderRadius.circular(20),
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -690,6 +697,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                     ],
                   ],
                 ),
+              ),
               ),
             ),
           ],
