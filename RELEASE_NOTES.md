@@ -1,8 +1,13 @@
-## Expensy Personal 1.10.19 "Goals"
+## Expensy Personal 1.10.20 "Home"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **Home fits a smaller phone.** The Debts and Loans tile prints two figures on its second line; at 360pt the second one was cut off with an ellipsis. The line wraps now, checked at 360, 390 and 400.
+- **The month tile names the right month.** The Spent this month tile said "No spending last month yet" when this month was empty.
+
+**From 1.10.19**
 
 - **Budgets and goals, apart.** Budgets used to answer two questions behind one title and a tab. Goals have their own screen now: total saved against the target, the progress bar, and the goal cards. Budgets keeps the limits on spending.
 - **Both reachable from More.** Budgets and Goals are listed in More under Financial tools with the count of each, so neither is only reachable from Home.

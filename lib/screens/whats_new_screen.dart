@@ -28,6 +28,12 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.20', 'Home', Color(0xFFF57C00), [
+    ChangeItem(Icons.wrap_text_rounded, 'Home fits a smaller phone',
+        'On a 360pt screen the Debts and Loans tile cut its second figure off. The line carries both figures and now wraps instead of truncating.'),
+    ChangeItem(Icons.edit_calendar_outlined, 'The month tile names the right month',
+        'The Spent this month tile said "No spending last month yet" when this month was empty.'),
+  ]),
   ReleaseNotes('1.10.19', 'Goals', Color(0xFFF57C00), [
     ChangeItem(Icons.call_split_rounded, 'Budgets and goals, apart',
         'Budgets asked two questions on one screen. Goals have their own screen now, and Budgets owns limits on spending only.'),
