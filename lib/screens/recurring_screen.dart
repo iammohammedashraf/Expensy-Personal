@@ -161,8 +161,11 @@ class _RecurringScreenState extends State<RecurringScreen> {
                         ],
                       ),
                     ),
+                    // A year of the same commitment is arithmetic on the
+                    // monthly figure; a per-week number meant dividing by
+                    // 4.33 and calling an estimate a fact.
                     Text(
-                      l10n.recurring_perWeek(fmt(_m / 4.33)),
+                      l10n.recurring_perYear(fmt(_m * 12)),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,

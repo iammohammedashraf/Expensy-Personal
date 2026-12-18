@@ -3060,6 +3060,10 @@ class AppLocalizationsAr extends AppLocalizations {
     return '$amount / أسبوع';
   }
 
+  String recurring_perYear(String amount) {
+    return '$val'.replaceAll('{amount}', amount);
+  }
+
   @override
   String get recurring_perMonth => '/ شهر';
 

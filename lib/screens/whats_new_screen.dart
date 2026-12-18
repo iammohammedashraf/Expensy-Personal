@@ -28,6 +28,10 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.16', 'Recurring', Color(0xFFF57C00), [
+    ChangeItem(Icons.calculate_rounded, 'A year, not an estimate',
+        'The Recurring total showed a per-week figure worked out by dividing the month by 4.33. It shows the year instead, which is the same commitment twelve times, with nothing estimated.'),
+  ]),
   ReleaseNotes('1.10.15', 'Settings', Color(0xFFF57C00), [
     ChangeItem(Icons.translate_rounded, 'Settings speaks your language',
         'Trash, What is new and Changelog were hard-coded in English. They follow the app language now, including the count of items in the trash.'),

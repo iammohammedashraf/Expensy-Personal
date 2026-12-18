@@ -1,8 +1,12 @@
-## Expensy Personal 1.10.15 "Settings"
+## Expensy Personal 1.10.16 "Recurring"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **What's in this build**
+
+- **A year, not an estimate.** The Recurring total showed "per week" by dividing the monthly figure by 4.33, which is an estimate dressed as a fact. It now shows the year: the same commitment twelve times, exact.
+
+**From 1.10.15**
 
 - **Settings speaks your language.** The Trash, What's new and Changelog rows were hard-coded English. They follow the app language now, and the trash count is a proper plural.
 
