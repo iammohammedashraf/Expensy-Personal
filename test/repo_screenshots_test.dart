@@ -103,23 +103,31 @@ Future<AppProvider> _seed() async {
               orElse: () => app.categories.first))
       .id;
   final today = DateTime.now();
-  Future<void> tx(String id, String type, double amount, String note, int days) =>
+  // One category per row, so the ledger reads like a real one instead of seven
+  // rows filed under the same heading.
+  String cat(String id, String type) => app.categories
+          .where((c) => c.id == id)
+          .map((c) => c.id)
+          .firstOrNull ??
+      (type == 'income' ? incomeCat : catId);
+  Future<void> row(String id, String type, double amount, String note, int days,
+          String categoryId) =>
       app.addTransaction(AppTransaction(
         id: id,
         type: type,
         amount: amount,
         description: note,
         accountId: 'acc_cib',
-        categoryId: type == 'income' ? incomeCat : catId,
+        categoryId: cat(categoryId, type),
         date: today.subtract(Duration(days: days)),
       ));
-  await tx('tx_1', 'expense', 320.5, 'Groceries', 1);
-  await tx('tx_2', 'income', 21000, 'Salary', 6);
-  await tx('tx_3', 'expense', 150, 'Fuel', 0);
-  await tx('tx_4', 'expense', 89.75, 'Pharmacy', 2);
-  await tx('tx_5', 'expense', 640, 'Electricity', 4);
-  await tx('tx_6', 'expense', 210, 'Internet', 6);
-  await tx('tx_7', 'expense', 1200, 'Instalment', 8);
+  await row('tx_1', 'expense', 320.5, 'Groceries', 1, 'cw_food_grocery');
+  await row('tx_2', 'income', 21000, 'Salary', 6, 'cw_income');
+  await row('tx_3', 'expense', 150, 'Fuel', 0, 'cw_vehicle_fuel');
+  await row('tx_4', 'expense', 89.75, 'Pharmacy', 2, 'cw_health_pharmacy');
+  await row('tx_5', 'expense', 640, 'Electricity', 4, 'cw_bills_utilities');
+  await row('tx_6', 'expense', 210, 'Internet', 6, 'cw_bills_telecom');
+  await row('tx_7', 'expense', 1200, 'Instalment', 8, 'cw_fin_taqseet');
 
   await app.load();
   app.settings.currency = 'EGP';
