@@ -8820,6 +8820,10 @@ abstract class AppLocalizations {
 
   String get card_instalmentNewShort;
 
+  String accounts_headerSub(String accounts, String cards);
+
+  String get accounts_totalBalanceSub;
+
 }
 
 class _AppLocalizationsDelegate

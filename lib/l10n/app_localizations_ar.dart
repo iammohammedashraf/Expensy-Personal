@@ -5114,4 +5114,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get card_instalmentNewShort => 'خطة جديدة';
+
+  @override
+  String accounts_headerSub(String accounts, String cards) {
+    return '$accounts حساب · $cards كارت';
+  }
+
+  @override
+  String get accounts_totalBalanceSub => 'الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي';
 }

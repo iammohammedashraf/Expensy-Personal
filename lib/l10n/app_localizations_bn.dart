@@ -5114,4 +5114,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get card_instalmentNewShort => 'New plan';
+
+  @override
+  String accounts_headerSub(String accounts, String cards) {
+    return '$accounts accounts · $cards cards';
+  }
+
+  @override
+  String get accounts_totalBalanceSub => 'Cash and bank minus card balances, excluding the accounts you left out of totals';
 }
