@@ -33,12 +33,14 @@ timeline
     section Fix rounds
         1.10.5 Linked : account totals, transfer fees, Lent card, net worth, card deck, forecast
         1.10.7 Tajawal : Arabic typeface everywhere, two debt payment paths, one version on What's new
+        1.10.8 Analysis : one Analysis screen with four tabs, add-asset in Net Worth, rows that fit a phone
 ```
 
 ## Version index
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.8** | **Analysis** | +53 | Statistics, Insights, Yearly Analysis and Wrapped become four tabs of one Analysis screen (this month, trends, year by year, Wrapped), each figure opens its transactions, Net Worth gains the add-asset entry point, the More hub lists one Analysis card with a computed counter, and the rows that overflowed a phone's width now fit |
 | **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
 | **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
 | **1.10.4** | **Deep Clean** | +49 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
@@ -67,6 +69,24 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.8] Analysis
+
+One screen for the numbers, and one question per tab. Statistics, Insights and Yearly Analysis merged into Analysis, Wrapped became a tab instead of a card, and the figures on it lead somewhere.
+
+- **One screen, four tabs.** `lib/screens/analysis_screen.dart` owns the header, the tab bar and the empty state. The three old screens render inside it through an `embedded` flag, so none of them draws a second app bar, and a single empty state covers all four tabs when nothing is recorded.
+- **This month** is the month view: account pills, month stepper, income, spending, the share of income kept (an em dash when no income was recorded, rather than a rate against zero), the net, and the category split. The income and expense cards open the ledger filtered to that side (`TransactionsScreen` gained `initialType`), and each category row opens that category.
+- **Trends** is the old Insights body minus what other screens own: the Wrapped banner (now a tab), the top-categories block (the month tab owns the split) and the net worth block (Net Worth has its own screen).
+- **Year by year** is the old Yearly Analysis body; **Wrapped** is the story as a tab, with its close button removed because the tab is the way out.
+- **The hub lists one card.** More shows Analysis, Net Worth and Financial Calendar in the analytics section, and the header counter is computed from the real card list.
+- **Add an asset inside Net Worth.** `AssetsScreen.openAssetSheet` is public and Net Worth calls it from an app-bar action and a quick-nav button, now that the Assets card has left the hub.
+- **Rows that fit.** Two rows in the old Insights screen overflowed a 400 pt phone with real amounts (the income/expense labels by 169 px, the daily-average caption by 185 px) and the net worth snapshot rows by 50 px. All three now share the width and ellipsize. The forecast sentence uses `Text.rich` so it inherits the app font instead of the system one, and the "saved" line reads as a share of income kept so it is true for a period of any length.
+- **New strings** in English and Arabic for the screen title, the four tab labels, the savings rate, the empty state and the hub subtitle.
+
+Tests: `test/analysis_screen_test.dart`, `test/analysis_render_test.dart`.
+
+---
+
 
 ## [1.10.7] Tajawal
 

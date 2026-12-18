@@ -398,8 +398,10 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  // With no history recorded there is nothing to plot, so the
+                  // chart does not reserve 190 points of empty card.
                   SizedBox(
-                    height: 190,
+                    height: spots.length <= 1 ? 0 : 190,
                     child: LineChart(
                       LineChartData(
                         lineBarsData: [

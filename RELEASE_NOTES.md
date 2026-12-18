@@ -1,36 +1,15 @@
-## Expensy Personal 1.10.7 "Tajawal"
+## Expensy Personal 1.10.8 "Analysis"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
-**What's in this build** (one version on the update screen, the whole history in Settings)
+**What's in this build**
 
-- Arabic has its own bundled typeface. Tajawal (SIL OFL, weights 400/500/700/800) ships inside the app and is the fallback for every text style, so every Arabic string and every Arabic character typed into a field renders in Tajawal instead of the device's system font. Latin text keeps the family chosen in Settings.
-- Recording a debt payment now offers two labelled paths. From a tracked account: that account's balance moves with the debt. Cash or someone else paid: the payment is recorded on the debt and no balance moves. Both show in the debt's history, and the debt screen's Record payment button opens this sheet.
-- The What's new sheet now opens on the version you are running and the changes in it, instead of paging through every past release.
-- A new Settings entry, Changelog, lists every version as a card, newest first, in the same visual language as the sheet.
-- The release name is built from the version in `pubspec.yaml` and the title in this file, so a publish no longer resets it to "Expensy Personal build".
-- One transaction row for the whole app: the ledger, an account's history, a card's purchases, a calendar day and a debt's payments all draw the same row, with the same colours, chips and tabs, and long-press selects rows for bulk edit or delete.
-- A fee is never a row of its own. It sits inside the transfer or payment that carried it, with a small coloured tab, in every list and every filter.
-- A payment drawn from two accounts shows one faded tab naming both, with their colours blended, instead of a pill per account with its amount.
-- A debt opens as a full screen: its details and notes at the top, every payment against it underneath.
-- Wishlist, Time Deposits & Certificates and Assets left the More screen's Financial Tools. Existing records and their net worth contribution are unchanged.
+- One Analysis screen replaces Statistics, Insights and Yearly Analysis. Four tabs, one header, one empty state: **This month**, **Trends**, **Year by year** and **Wrapped**. Each tab answers one question and none of them reports the same window twice.
+- **This month** shows income, spending, the share of income kept, the net and the category split for the chosen month, with an account filter. Each figure opens the transactions behind it: the income and expense cards open the ledger filtered to that side, and every category row opens that category's transactions.
+- **Trends** keeps the averages and the long view: the period against the equivalent window before it, the daily average, the forecast, income against expenses, the biggest expense, category trends, the period chart and the accounts you spend from. The Wrapped banner, the top-categories block and the net worth block are gone from it, because the Wrapped tab, the month tab and the Net Worth screen own those.
+- **Year by year** is the month-by-month cash flow, and **Wrapped** is your monthly story as a tab instead of a permanent card.
+- The More screen lists one **Analysis** card where four used to be, and its header counter is computed from the cards that are really there.
+- **Net Worth** gained the add-asset entry point: an action in the app bar and a labelled button in the quick row, both opening the same asset sheet the Assets screen uses.
+- Fixes found while building it: two rows in the old Insights screen overflowed a phone's width with real amounts (the income/expense labels and the daily-average caption) and now share the width and ellipsize; the net worth snapshot rows do the same; the forecast sentence now inherits the app font instead of falling back to the system one; and the "saved" line now says how much income was kept, so it is true for any period, not only a month.
 
-**Also in this build** (the six screen fixes, shipped first in 1.10.5)
-
-- An account can no longer show a balance with nothing recorded behind it. Its income, expense and transaction count now include the loan, savings-goal and lending movements that changed that balance, and each one is listed in the account's own history.
-- A transfer fee is shown on the transfer itself instead of sitting in the list as a separate transaction, and a payment split across two accounts shows both accounts with the amount taken from each.
-- The active Lent card on a person's page now opens a sheet with the amount, what is paid, what is outstanding and every payment on it, instead of doing nothing when tapped.
-- Net worth counts instalments still to be billed as a liability, the stray "$0.00" in an EGP app is gone, and a line under Snapshot History says what it is for.
-- The card deck no longer draws a second set of text under the front card, and a card that carries instalment plans no longer claims it has no activity.
-- The spending forecast states the dates it projects over and can no longer print "0 days left", and the Wrapped banner names a month that has actually finished.
-
-**Recent releases**
-| Version | Name | Highlights |
-|---|---|---|
-| 1.10.5 | Linked | Six screens that showed the wrong picture: account totals, transfer fees, the Lent card, net worth, the card deck, the forecast |
-| 1.10.4 | Deep Clean | 35 audit findings across the money rules and totals |
-| 1.10.3.1 | Tidy Rows | Debt rows show "date · time" above the amount like the rest |
-| 1.10.3 | Tidy Transfers | One row per transfer, calculator stays readable, coloured debt rows |
-
-Numbering is 1.A.B.C.D: A new feature or finished round, B improvement, C fix, D tiny tweak.
-Full history with diagrams: [CHANGELOG](https://github.com/iammohammedashraf/Expensy-Personal/blob/main/CHANGELOG.md).
+Tests: `test/analysis_screen_test.dart` (the merge, the tabs, the hub, the add-asset entry), `test/analysis_render_test.dart` (draws all four tabs, the hub and Net Worth at phone size), plus the existing suite.

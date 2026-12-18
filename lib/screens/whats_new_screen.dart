@@ -28,6 +28,20 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.8', 'Analysis', Color(0xFF006874), [
+    ChangeItem(Icons.analytics_outlined, 'One screen for the numbers',
+        'Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen: this month, trends, year by year and your Wrapped story.'),
+    ChangeItem(Icons.pie_chart_outline_rounded, 'This month answers one question',
+        'Income, spending, the share of income you kept and the net, then where the money went by category. Each figure opens the transactions behind it.'),
+    ChangeItem(Icons.trending_up_rounded, 'Trends keeps the long view',
+        'Averages, the period against the one before it, the forecast, category trends and the accounts you spend from, without repeating this month\'s split.'),
+    ChangeItem(Icons.account_balance_rounded, 'Add an asset where it counts',
+        'The Assets card left the More screen, so adding one now starts inside Net Worth, next to the figure it changes.'),
+    ChangeItem(Icons.tune_rounded, 'Fewer cards in More',
+        'The four analytics cards are one Analysis card, and the counter at the top counts the cards that are really there.'),
+    ChangeItem(Icons.straighten_rounded, 'Rows that fit a phone',
+        'Long amounts share the width and ellipsize instead of running off the edge, the forecast sentence uses the app font, and a period label no longer says "this month" when it covers a year.'),
+  ]),
   ReleaseNotes('1.10.7', 'Tajawal', Color(0xFF00897B), [
     ChangeItem(Icons.translate_rounded, 'Arabic has its own typeface',
         "Tajawal ships inside the app. Every Arabic string, and every Arabic word you type into a field, renders in it instead of the phone's system font."),
