@@ -1,3 +1,12 @@
+## Expensy Personal 1.10.26 "One column"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Changed**
+- **One column of figures.** Every amount in the accounts section ends on the same right edge, the currency sits in the same slot after it, and the eye keeps its own fixed slot outside that column.
+- **No repeated header.** The row of text and total above the accounts is gone: the summary block directly above already names both groups and gives both figures. The set-aside card keeps a quiet label so the two groups read as two rather than one labelled and one bare.
+- **The Arabic field's helper line fits.** It was cutting off mid-sentence in the category editor.
+
 ## Expensy Personal 1.10.25 "Two names"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

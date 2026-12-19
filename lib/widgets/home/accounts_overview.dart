@@ -103,8 +103,6 @@ class AccountsOverview extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _TierCard(
-          title: l10n.accountsOverview_spendableNow,
-          subtotal: spendable,
           currency: app.settings.currency,
           rows: spendableRows,
           leftOut: spendableLeftOut,
@@ -114,8 +112,7 @@ class AccountsOverview extends StatelessWidget {
         if (setAsideRows.isNotEmpty || setAsideLeftOut.isNotEmpty) ...[
           const SizedBox(height: 12),
           _TierCard(
-            title: l10n.accountsOverview_setAside,
-            subtotal: setAside,
+            caption: l10n.accountsOverview_setAside,
             currency: app.settings.currency,
             rows: setAsideRows,
             leftOut: setAsideLeftOut,
@@ -335,17 +332,23 @@ class _SplitValue extends StatelessWidget {
   }
 }
 
+/// Width of the currency suffix and of the eye, so every figure in the
+/// section ends on the same right edge and the eye sits outside that column.
+const double _kCurrencySlot = 30;
+const double _kEyeSlot = 34;
+
 class _TierCard extends StatelessWidget {
-  final String title;
-  final double subtotal;
+  /// A quiet label for a tier that needs one. The spendable tier needs none:
+  /// the summary block directly above already names it and gives its total, so
+  /// repeating either here only adds a second figure to read.
+  final String? caption;
   final String currency;
   final List<Account> rows;
   final List<Account> leftOut;
   final double leftOutValue;
 
   const _TierCard({
-    required this.title,
-    required this.subtotal,
+    this.caption,
     required this.currency,
     required this.rows,
     required this.leftOut,
@@ -364,41 +367,23 @@ class _TierCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Padding(
-            // Same right padding and same trailing slot as a row, so the
-            // header total and every row figure share one right edge.
-            padding: const EdgeInsets.fromLTRB(16, 14, 10, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                Text(
-                  _amountOnly(subtotal, currency),
+          if (caption != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  caption!.toUpperCase(),
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    color: cs.onSurface.withValues(alpha: 0.6),
+                    letterSpacing: 1.1,
+                    color: cs.onSurface.withValues(alpha: 0.4),
                   ),
                 ),
-                const SizedBox(width: 3),
-                Text(
-                  currency,
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurface.withValues(alpha: 0.45),
-                  ),
-                ),
-                const SizedBox(width: 4),
-                const SizedBox(width: 30),
-              ],
+              ),
             ),
-          ),
+          if (caption == null) const SizedBox(height: 6),
           for (final a in rows) _AccountRow(account: a),
           if (leftOut.isNotEmpty) ...[
             Padding(
@@ -422,16 +407,29 @@ class _TierCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   // A tier whose only account is left out reads 0.00 above;
-                  // this says what the 0.00 is leaving out.
+                  // this says what that 0.00 is leaving out, in the same
+                  // column as every other figure.
                   Text(
-                    formatAmount(leftOutValue, currency),
+                    _amountOnly(leftOutValue, currency),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: cs.onSurface.withValues(alpha: 0.4),
                     ),
                   ),
-                  const SizedBox(width: 30),
+                  const SizedBox(width: 4),
+                  SizedBox(
+                    width: _kCurrencySlot,
+                    child: Text(
+                      currency,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: _kEyeSlot),
                 ],
               ),
             ),
@@ -479,39 +477,48 @@ class _AccountRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            Flexible(
-              child: Text(
-                account.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface.withValues(alpha: leftOut ? 0.5 : 1),
-                ),
+            // One expanded block for the name and its badge: with a flexible
+            // name and a Spacer sharing the slack, the amount column started
+            // at a different place on every row.
+            Expanded(
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      account.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color:
+                            cs.onSurface.withValues(alpha: leftOut ? 0.5 : 1),
+                      ),
+                    ),
+                  ),
+                  if (leftOut) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                      child: Text(
+                        l10n.accountsOverview_notCounted.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6,
+                          color: cs.onSurface.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-            if (leftOut) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: Text(
-                  l10n.accountsOverview_notCounted.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                    color: cs.onSurface.withValues(alpha: 0.5),
-                  ),
-                ),
-              ),
-            ],
-            const Spacer(),
             Text(
               _amountOnly(account.balance, account.currency),
               style: TextStyle(
@@ -520,38 +527,45 @@ class _AccountRow extends StatelessWidget {
                 color: cs.onSurface.withValues(alpha: leftOut ? 0.45 : 1),
               ),
             ),
-            const SizedBox(width: 3),
-            Text(
-              account.currency,
-              style: TextStyle(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w600,
-                color: muted,
+            const SizedBox(width: 4),
+            SizedBox(
+              width: _kCurrencySlot,
+              child: Text(
+                account.currency,
+                style: TextStyle(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: muted,
+                ),
               ),
             ),
-            const SizedBox(width: 4),
-            IconButton(
-              key: Key('accountEye_${account.id}'),
-              tooltip: account.excludeFromTotal
-                  ? l10n.accountsOverview_include
-                  : l10n.accountsOverview_exclude,
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.all(6),
-              constraints: const BoxConstraints(),
-              icon: Icon(
-                account.excludeFromTotal
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-                size: 18,
-                color: account.excludeFromTotal
-                    ? cs.onSurface.withValues(alpha: 0.7)
-                    : muted,
+            SizedBox(
+              width: _kEyeSlot,
+              child: Center(
+                child: IconButton(
+                  key: Key('accountEye_${account.id}'),
+                  tooltip: account.excludeFromTotal
+                      ? l10n.accountsOverview_include
+                      : l10n.accountsOverview_exclude,
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.all(6),
+                  constraints: const BoxConstraints(),
+                  icon: Icon(
+                    account.excludeFromTotal
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    size: 18,
+                    color: account.excludeFromTotal
+                        ? cs.onSurface.withValues(alpha: 0.7)
+                        : muted,
+                  ),
+                  onPressed: () {
+                    AppHaptics.tap(context, HapticStrength.light);
+                    app.updateAccount(account.copyWith(
+                        excludeFromTotal: !account.excludeFromTotal));
+                  },
+                ),
               ),
-              onPressed: () {
-                AppHaptics.tap(context, HapticStrength.light);
-                app.updateAccount(
-                    account.copyWith(excludeFromTotal: !account.excludeFromTotal));
-              },
             ),
           ],
         ),

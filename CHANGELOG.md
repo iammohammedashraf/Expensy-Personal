@@ -40,6 +40,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.26** | **One column** | +79 | The accounts section on Home in one true column: every amount on the same right edge, currency in a fixed suffix slot, the eye outside it; the repeated tier header removed and the set-aside group given a quiet label instead |
 | **1.10.25** | **Two names** | +78 | Categories carry an optional Arabic name beside the English one, shown by interface language with a fallback so nothing shows blank; the accounts section clears the + button, lines its totals up with its rows, and states what a LEFT OUT group removed |
 | **1.10.24** | **Owned** | +77 | The Accounts section on Home as one owned total split into spendable now and set aside, a per-account set-aside flag with savings on by default, and an eye that leaves an account out of every figure and keeps it one tap from coming back |
 | **1.10.23** | **Edit together** | +76 | Editing several things at once from one sheet, a time to go with a new date, a sheet that says what the selection holds and what each change reaches, and a transfer that takes a new date, title and note instead of refusing every change |
@@ -72,6 +73,17 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.26] One column
+
+The accounts section reads as a ledger now: one column of figures with the currency in the same place on every row and the eye outside it, and no second header repeating what the summary block above already says.
+
+**Changed**
+- **`_AccountRow` pins its trailing group.** A flexible name and a `Spacer` were sharing the slack, so the amount column started at a different place on every row; the name and its badge now sit in one expanded block, and the amount, the currency slot and the eye slot are fixed.
+- **`_TierCard` lost its title and total.** The spendable tier starts straight at the rows; the set-aside tier carries a quiet caption instead of a repeated figure.
+- **The category editor's Arabic helper line** says what it needs in five words, so it no longer truncates.
+
+Fixtures that hold it: `test/accounts_overview_test.dart`, `test/accounts_overview_render_test.dart`.
 
 ## [1.10.25] Two names
 

@@ -38,6 +38,19 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.26', 'One column', Color(0xFF3F8F7A), [
+    ChangeItem(Icons.format_align_right_rounded, 'One column of figures',
+        'Every amount in the accounts section ends on the same right edge, with the currency in the same place and the eye in its own slot outside the column.',
+        kind: ChangeKind.change,
+        titleAr: 'عمود أرقام واحد',
+        detailAr:
+            'كل مبلغ في قسم الحسابات بقى بينتهي على نفس الخط اليمين، والعملة في نفس المكان، والعين في مكانها برة العمود.'),
+    ChangeItem(Icons.layers_clear_outlined, 'No repeated header',
+        'The row of text and total above the accounts is gone: the summary block already names both groups and gives both figures, so the list starts straight at the accounts. The set-aside card keeps a quiet label so the two groups read as two.',
+        titleAr: 'مفيش هيدر مكرر',
+        detailAr:
+            'سطر النص والإجمالي اللي كان فوق الحسابات اتشال: بلوك الملخص بيسمّي المجموعتين وبيقول الرقمين، فالقائمة بقت تبدأ بالحسابات على طول. وكارت «مُدّخر» بقى عليه ليبل هادي عشان المجموعتين يبانوا مجموعتين.'),
+  ]),
   ReleaseNotes('1.10.25', 'Two names', Color(0xFF6D8CDE), [
     ChangeItem(Icons.translate_rounded, 'A category can have two names',
         'English is the primary name and the Arabic one is optional. The app shows the name for the language it is in and falls back to the other when that field is empty, so a category never shows blank.',
