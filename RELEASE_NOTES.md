@@ -1,3 +1,16 @@
+## Expensy Personal 1.10.27 "Ember entry"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**New**
+- **The entry flow wears Ember.** Enter Transaction is drawn in the new look: a warm ground with a soft ember haze, three pills for Expense / Income / Transfer, and one card that holds the amount at full size with the currency beside it and the day underneath.
+- **A debt payment reads like a receipt.** Receive and Repay open a sheet with the amount at full size, who it is for and what it was, a line that says whether the amount settles the record or what is left, then Into, Date, Time and Note as rows, and one mint Save.
+
+**Changed**
+- **The form became rows.** Account, Category, Date, extra fee, Description and Note are rows inside one card. A row opens its picker or a small sheet, so the screen is one glance instead of a scroll past fields. Splits are pills under the card and each split is a card of its own with its category, its amount and its note.
+- **The keypad and the save button are Ember's.** Dark keys with an ember equals key on a frosted tray, and a single full-width gradient button that takes the direction's colour: ember for money out, mint for money in, the transfer label when it is a transfer.
+- **The date row reads in full** at phone width, and the date and time keep their own order in Arabic.
+
 ## Expensy Personal 1.10.26 "One column"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

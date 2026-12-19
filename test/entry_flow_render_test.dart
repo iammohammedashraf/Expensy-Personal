@@ -18,6 +18,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
+import 'package:expensy/screens/lended_person_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 
 const Key _shotKey = Key('shot');
@@ -191,6 +192,65 @@ void main() {
     await _loadFonts();
     await open(tester, initialType: 'transfer');
     await _capture(tester, 'entry-3-transfer');
+  });
+
+  testWidgets('Entry flow: split categories', (tester) async {
+    await _loadFonts();
+    await open(tester);
+    // Put the keypad away so the split editor has the screen.
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Split Categories'));
+    await tester.pumpAndSettle();
+    await tester.drag(
+        find.byType(SingleChildScrollView).first, const Offset(0, -320));
+    await tester.pumpAndSettle();
+    await _capture(tester, 'entry-6-split');
+  });
+
+  testWidgets('Entry flow: debt payment sheet', (tester) async {
+    await _loadFonts();
+    final app = await _seed();
+    final person = LendedPerson(
+      id: 'p1',
+      name: 'Mohand',
+      colorValue: 0xFF42A5F5,
+    );
+    app.lendedPeople = [person];
+    app.lended = [
+      LendedMoney(
+        id: 'l1',
+        personId: 'p1',
+        amount: 100,
+        type: 'lent',
+        date: DateTime(2026, 12, 19),
+        notes: 'Internet bill',
+      ),
+    ];
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    // The RepaintBoundary sits outside MaterialApp so a sheet, which lives in
+    // the app's overlay rather than in the page, is in the picture too.
+    await tester.pumpWidget(RepaintBoundary(
+      key: _shotKey,
+      child: ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          home: LendedPersonScreen(person: person),
+        ),
+      ),
+    ));
+    await _settle(tester);
+    await tester.tap(find.text('Receive debt payment').first);
+    await tester.pumpAndSettle();
+    await _capture(tester, 'entry-5-debt-payment');
   });
 
   testWidgets('Entry flow: expense in Arabic', (tester) async {

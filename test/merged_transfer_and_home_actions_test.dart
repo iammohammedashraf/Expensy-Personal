@@ -138,24 +138,25 @@ void main() {
     await tester.pump();
     expect(find.text('150'), findsOneWidget);
 
-    // Enter description
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Description (optional)'),
-      'Rent reserve',
-    );
+    // Enter description. In the Ember entry flow the description is a row
+    // that opens a small sheet rather than a field sitting on the page.
+    await tester.tap(find.text('Description (optional)'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Rent reserve');
     await tester.pump();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent reserve'), findsOneWidget);
 
     // Swap From and To accounts (Cash Wallet -> Main Bank)
-    // (Description moved below the account pickers in 1.8.0, so entering
-    // text scrolls the sheet: bring the swap button back into view first.)
     await tester.ensureVisible(find.byIcon(Icons.swap_vert_rounded));
     await tester.pump();
     await tester.tap(find.byIcon(Icons.swap_vert_rounded));
     await tester.pump();
 
-    // Submit transfer via pinned button
-    final submitButton = find.widgetWithIcon(FilledButton, Icons.swap_horiz_rounded);
-    expect(submitButton, findsOneWidget);
+    // Submit transfer via the pinned Save button (the second "Transfer" on
+    // screen: the first is the type pill).
+    final submitButton = find.text('Transfer').last;
     await tester.tap(submitButton);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump(const Duration(seconds: 1));

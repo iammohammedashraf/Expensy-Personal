@@ -38,6 +38,30 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.27', 'Ember entry', Color(0xFFFF6F5E), [
+    ChangeItem(Icons.add_circle_outline_rounded,
+        'The entry flow is drawn in Ember',
+        'Enter Transaction opens with three pills for Expense, Income and Transfer and one card holding the amount at full size, the currency beside it and the day underneath.',
+        kind: ChangeKind.feature,
+        titleAr: 'شاشة الإدخال بقت بستايل إمبر',
+        detailAr:
+            'شاشة إدخال معاملة بقت تبدأ بثلاث أزرار: مصروف، دخل، تحويل، وكارت واحد فيه المبلغ بحجم كبير والعملة جنبه والتاريخ تحته.'),
+    ChangeItem(Icons.list_alt_rounded, 'The form became rows',
+        'Account, Category, Date, extra fee, Description and Note sit as rows in one card, and each row opens its picker or a small sheet, so the whole entry is one glance instead of a scroll past fields.',
+        titleAr: 'الفورم بقت صفوف',
+        detailAr:
+            'الحساب والفئة والتاريخ والرسوم والوصف والملاحظة بقوا صفوف في كارت واحد، وكل صف بيفتح منتقي أو شيت صغير، فالإدخال كله يبان من نظرة.'),
+    ChangeItem(Icons.calculate_outlined, 'Keypad and Save in the same hand',
+        'Dark keys with an ember equals key on a frosted tray, and one full-width gradient button that takes the colour of the direction: ember for money out, mint for money in.',
+        titleAr: 'الكيبورد وزرار الحفظ بنفس الستايل',
+        detailAr:
+            'أزرار غامقة وزرار يساوي بلون إمبر على تراي مطفي، وزرار حفظ واحد بعرض الشاشة بلون الاتجاه: إمبر للفلوس الخارجة ونعناع للداخلة.'),
+    ChangeItem(Icons.receipt_long_rounded, 'A debt payment reads like a receipt',
+        'Receive or Repay opens a sheet with the amount, who it is for, a line that says whether it settles the record or what is left, then Into, Date, Time and Note, and one mint Save.',
+        titleAr: 'دفعة الدين بقت زي الإيصال',
+        detailAr:
+            'استلام أو سداد دين بيفتح شيت فيه المبلغ، واسم الشخص، وسطر بيقول لو الدفعة بتقفل السجل ولا فاضل كام، وبعده الحساب والتاريخ والوقت والملاحظة، وزرار حفظ نعناع.'),
+  ]),
   ReleaseNotes('1.10.26', 'One column', Color(0xFF3F8F7A), [
     ChangeItem(Icons.format_align_right_rounded, 'One column of figures',
         'Every amount in the accounts section ends on the same right edge, with the currency in the same place and the eye in its own slot outside the column.',

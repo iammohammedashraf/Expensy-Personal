@@ -204,10 +204,17 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('HDFC UPI Bank'), findsOneWidget);
-    expect(find.text('Chase Bank'), findsOneWidget);
-    expect(find.text('Chase Credit'), findsOneWidget);
-    expect(find.text('Citi Debit'), findsOneWidget);
+    // The account picker is a sheet in the Ember entry flow: open the Account
+    // row to see the accounts on offer.
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+
+    // The chosen account also shows on the row behind the sheet, so the
+    // selected one can appear twice.
+    expect(find.text('HDFC UPI Bank'), findsAtLeastNWidgets(1));
+    expect(find.text('Chase Bank'), findsAtLeastNWidgets(1));
+    expect(find.text('Chase Credit'), findsAtLeastNWidgets(1));
+    expect(find.text('Citi Debit'), findsAtLeastNWidgets(1));
     expect(find.text('Citi Bank'), findsNothing);
   });
 
@@ -340,10 +347,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Sapphire Reserve'), findsOneWidget);
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sapphire Reserve'), findsAtLeastNWidgets(1));
     // The picker is compact now: names only, no balances.
     expect(find.textContaining('4,800'), findsNothing);
-    expect(find.text('Legacy Credit'), findsOneWidget);
+    expect(find.text('Legacy Credit'), findsAtLeastNWidgets(1));
     expect(find.textContaining('150.00'), findsNothing);
   });
 }

@@ -1,4 +1,5 @@
 // lib/screens/lended_person_screen.dart
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../utils/record_time.dart';
 import '../widgets/motion.dart';
@@ -9,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../services/lended_notification_service.dart';
@@ -903,226 +905,320 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
   // 'settlement' -> cash or someone else: only the debt changes.
   var path = payAccountId != null ? 'account' : 'settlement';
   final isLent = l.type == 'lent';
+  final currency = app.lendedCurrency(l);
+  final personName = app.lendedPeople
+      .where((p) => p.id == l.personId)
+      .map((p) => p.name)
+      .firstOrNull;
+  final what = personName == null
+      ? l.notes.trim()
+      : (l.notes.trim().isEmpty ? personName : '$personName · ${l.notes.trim()}');
+  final accent = isLent ? Ember.income : Ember.accent;
 
-  await showDialog<void>(
+  await showModalBottomSheet<void>(
     context: ctx,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
     builder: (dialogCtx) => StatefulBuilder(
-      builder: (dialogCtx, setLocal) => AlertDialog(
-        title: Text(isLent
-            ? l10n.lended_payment_receive
-            : l10n.lended_payment_repay),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: controller,
-                onChanged: (_) => setLocal(() {}),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: const [ThousandsFormatter()],
-                decoration: InputDecoration(
-                  labelText: l10n.lended_payment_amount,
-                  suffixText: app.lendedCurrency(l),
-                ),
+      builder: (dialogCtx, setLocal) {
+        final typed = parseAmountText(
+                controller.text.trim().replaceAll(',', '')) ??
+            0;
+        final left = l.outstanding - typed;
+        final settles = left.abs() < 0.005;
+        return Padding(
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(dialogCtx).viewInsets.bottom),
+          child: EmberPage(
+            glowColor: isLent ? const Color(0x4035D6BE) : Ember.glow,
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Ember.surfaceSunken,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
               ),
-              if ((parseAmountText(
-                          controller.text.trim().replaceAll(',', '')) ??
-                      0) >
-                  l.outstanding + 0.005)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    isLent
-                        ? l10n.lended_payment_flipToBorrowed
-                        : l10n.lended_payment_flipToLent,
-                    key: const ValueKey('flipHint'),
-                    style: const TextStyle(fontSize: 12),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: Ember.lineStrong,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
                   ),
-                ),
-              const SizedBox(height: 8),
-              InkWell(
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: dialogCtx,
-                    initialDate: date,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime.now().add(const Duration(days: 3650)),
-                  );
-                  if (picked != null) {
-                    setLocal(() => date = keepTimeOfDay(picked, date));
-                  }
-                },
-                child: InputDecorator(
-                  decoration:
-                      InputDecoration(labelText: l10n.lended_payment_date),
-                  child: Text(DateFormat('d MMM yyyy').format(date)),
-                ),
+                  Text(
+                    isLent
+                        ? l10n.lended_payment_receive
+                        : l10n.lended_payment_repay,
+                    style: const TextStyle(
+                      color: Ember.text,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    decoration: BoxDecoration(
+                      color: Ember.surface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Ember.tint(accent, 0.30)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Expanded(
+                            child: TextField(
+                              controller: controller,
+                              onChanged: (_) => setLocal(() {}),
+                              keyboardType: const TextInputType.numberWithOptions(
+                                  decimal: true),
+                              inputFormatters: const [ThousandsFormatter()],
+                              style: Ember.amountStyle(size: 42),
+                              cursorColor: accent,
+                              decoration: InputDecoration(
+                                isCollapsed: true,
+                                filled: false,
+                                fillColor: Colors.transparent,
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                hintText: '0',
+                                hintStyle: Ember.amountStyle(size: 42)
+                                    .copyWith(color: Ember.faint),
+                                suffixIcon: Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                      start: 6, top: 12),
+                                  child: Text(
+                                    currency,
+                                    style: TextStyle(
+                                      color: accent,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                suffixIconConstraints:
+                                    const BoxConstraints(minWidth: 0),
+                              ),
+                            ),
+                          ),
+                        ]),
+                        if (what.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            what,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Ember.muted,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                        const SizedBox(height: 8),
+                        Row(children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: settles
+                                  ? Ember.income
+                                  : (typed > l.outstanding + 0.005
+                                      ? Ember.danger
+                                      : Ember.muted),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              typed > l.outstanding + 0.005
+                                  ? (isLent
+                                      ? l10n.lended_payment_flipToBorrowed
+                                      : l10n.lended_payment_flipToLent)
+                                  : settles
+                                      ? 'Settles the record'
+                                      : '${formatAmount(left, currency)} left',
+                              key: typed > l.outstanding + 0.005
+                                  ? const ValueKey('flipHint')
+                                  : null,
+                              style: TextStyle(
+                                color: settles
+                                    ? Ember.income
+                                    : (typed > l.outstanding + 0.005
+                                        ? Ember.danger
+                                        : Ember.muted),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ]),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  EmberGroup(children: [
+                    if (path == 'account')
+                      EmberRow(
+                        icon: Icons.account_balance_wallet_outlined,
+                        label: isLent ? 'Into' : 'From',
+                        value: app.accountById(payAccountId ?? '')?.name,
+                        accent: accent,
+                        onTap: () async {
+                          final id = await showEmberAccountSheet(
+                            dialogCtx,
+                            accounts: accounts,
+                            selectedId: payAccountId,
+                            title: isLent ? 'Into' : 'From',
+                          );
+                          if (id != null) setLocal(() => payAccountId = id);
+                        },
+                      ),
+                    EmberRow(
+                      icon: Icons.event_outlined,
+                      label: l10n.lended_payment_date,
+                      valueWidget: Directionality(
+                        textDirection: ui.TextDirection.ltr,
+                        child: Text(
+                          DateFormat('d MMM yyyy').format(date),
+                          style: const TextStyle(
+                              color: Ember.text,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      accent: accent,
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: dialogCtx,
+                          initialDate: date,
+                          firstDate: DateTime(2000),
+                          lastDate:
+                              DateTime.now().add(const Duration(days: 3650)),
+                        );
+                        if (picked != null) {
+                          setLocal(() => date = keepTimeOfDay(picked, date));
+                        }
+                      },
+                    ),
+                    EmberRow(
+                      key: const Key('lendedPayTime'),
+                      icon: Icons.schedule_outlined,
+                      label: l10n.payConfirm_time,
+                      valueWidget: Directionality(
+                        textDirection: ui.TextDirection.ltr,
+                        child: Text(
+                          DateFormat('h:mm a').format(date),
+                          style: const TextStyle(
+                              color: Ember.text,
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      accent: accent,
+                      onTap: () async {
+                        final t = await showTimePicker(
+                            context: dialogCtx,
+                            initialTime: TimeOfDay.fromDateTime(date));
+                        if (t != null) {
+                          setLocal(() => date = withPickedTime(date, t));
+                        }
+                      },
+                    ),
+                    EmberRow(
+                      icon: Icons.sticky_note_2_outlined,
+                      label: l10n.lended_payment_note,
+                      value: noteController.text.trim().isEmpty
+                          ? null
+                          : noteController.text.trim(),
+                      accent: accent,
+                      onTap: () async {
+                        final v = await showEmberTextSheet(
+                          dialogCtx,
+                          title: l10n.lended_payment_note,
+                          initial: noteController.text,
+                          maxLines: 3,
+                        );
+                        if (v != null) setLocal(() => noteController.text = v);
+                      },
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    EmberPill(
+                      key: const Key('debtPayPathAccount'),
+                      label: isLent ? 'Into an account' : 'From an account',
+                      icon: Icons.account_balance_outlined,
+                      selected: path == 'account',
+                      accent: accent,
+                      onTap: accounts.isEmpty
+                          ? null
+                          : () => setLocal(() {
+                                path = 'account';
+                                payAccountId ??= accounts.first.id;
+                              }),
+                    ),
+                    EmberPill(
+                      key: const Key('debtPayPathSettlement'),
+                      label: isLent
+                          ? 'Cash, or someone else paid me'
+                          : 'Cash, or someone else paid it',
+                      icon: Icons.payments_outlined,
+                      selected: path == 'settlement',
+                      accent: accent,
+                      onTap: () => setLocal(() => path = 'settlement'),
+                    ),
+                  ]),
+                  const SizedBox(height: 8),
+                  Text(
+                    path == 'account'
+                        ? (isLent
+                            ? 'That account goes up and the debt goes down by the same amount.'
+                            : 'That account goes down and the debt goes down by the same amount.')
+                        : 'Records the payment on the debt only. No account balance changes.',
+                    style: const TextStyle(
+                        fontSize: 11.5, height: 1.35, color: Ember.faint),
+                  ),
+                  const SizedBox(height: 14),
+                  EmberSaveButton(
+                    key: const Key('debtPaySave'),
+                    label: l10n.settings_save,
+                    gradient:
+                        isLent ? Ember.incomeGradient : Ember.saveGradient,
+                    onPressed: () async {
+                      final amount = parseAmountText(
+                              controller.text.trim().replaceAll(',', '')) ??
+                          0;
+                      if (amount <= 0) return;
+                      Navigator.pop(dialogCtx);
+                      await app.recordLendedPayment(l, amount,
+                          date: date,
+                          notes: noteController.text.trim(),
+                          accountId: path == 'account' ? payAccountId : null,
+                          noTransaction: path == 'settlement');
+                      if (ctx.mounted) {
+                        showAppSnackbar(ctx, l10n.lended_payment_saved);
+                      }
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              InkWell(
-                key: const Key('lendedPayTime'),
-                onTap: () async {
-                  final t = await showTimePicker(
-                      context: dialogCtx,
-                      initialTime: TimeOfDay.fromDateTime(date));
-                  if (t != null) setLocal(() => date = withPickedTime(date, t));
-                },
-                child: InputDecorator(
-                  decoration: InputDecoration(labelText: l10n.payConfirm_time),
-                  child: Text(DateFormat('h:mm a').format(date)),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: noteController,
-                decoration: InputDecoration(labelText: l10n.lended_payment_note),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                isLent ? 'How did the money come back?' : 'How was it paid?',
-                style:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              _PayPathCard(
-                key: const Key('debtPayPathAccount'),
-                icon: Icons.account_balance_outlined,
-                title: isLent ? 'Into an account' : 'From an account',
-                subtitle: isLent
-                    ? 'That account goes up and the debt goes down by the same amount.'
-                    : 'That account goes down and the debt goes down by the same amount.',
-                selected: path == 'account',
-                onTap: accounts.isEmpty
-                    ? null
-                    : () => setLocal(() {
-                          path = 'account';
-                          payAccountId ??= accounts.first.id;
-                        }),
-              ),
-              const SizedBox(height: 8),
-              _PayPathCard(
-                key: const Key('debtPayPathSettlement'),
-                icon: Icons.payments_outlined,
-                title: isLent
-                    ? 'Cash, or someone else paid me'
-                    : 'Cash, or someone else paid it',
-                subtitle:
-                    'Records the payment on the debt only. No account balance changes.',
-                selected: path == 'settlement',
-                onTap: () => setLocal(() => path = 'settlement'),
-              ),
-              if (path == 'account') ...[
-                const SizedBox(height: 12),
-                AccountCardPicker(
-                  accounts: accounts,
-                  selectedId: payAccountId,
-                  onSelected: (id) => setLocal(() => payAccountId = id),
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogCtx),
-            child: Text(l10n.settings_cancel),
-          ),
-          FilledButton(
-            key: const Key('debtPaySave'),
-            onPressed: () async {
-              final amount = parseAmountText(
-                      controller.text.trim().replaceAll(',', '')) ??
-                  0;
-              if (amount <= 0) return;
-              Navigator.pop(dialogCtx);
-              await app.recordLendedPayment(l, amount,
-                  date: date,
-                  notes: noteController.text.trim(),
-                  accountId: path == 'account' ? payAccountId : null,
-                  noTransaction: path == 'settlement');
-              if (ctx.mounted) {
-                showAppSnackbar(ctx, l10n.lended_payment_saved);
-              }
-            },
-            child: Text(l10n.settings_save),
-          ),
-        ],
-      ),
+        );
+      },
     ),
   );
   controller.dispose();
   noteController.dispose();
-}
-
-/// One of the two payment paths, drawn as a selectable card so the difference
-/// between "a tracked account moved" and "only the debt moved" is visible
-/// before anything is saved.
-class _PayPathCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  const _PayPathCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final enabled = onTap != null;
-    final tint = enabled ? cs.primary : cs.outline;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: selected ? tint.withValues(alpha: 0.12) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected
-                ? tint.withValues(alpha: 0.9)
-                : cs.outlineVariant.withValues(alpha: 0.6),
-            width: selected ? 1.6 : 1,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 20, color: tint),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: enabled ? cs.onSurface : cs.outline)),
-                  const SizedBox(height: 2),
-                  Text(subtitle,
-                      style: TextStyle(
-                          fontSize: 11.5,
-                          height: 1.35,
-                          color: cs.onSurface.withValues(alpha: 0.65))),
-                ],
-              ),
-            ),
-            if (selected)
-              Icon(Icons.check_circle_rounded, size: 18, color: tint),
-          ],
-        ),
-      ),
-    );
-  }
 }

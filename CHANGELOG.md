@@ -40,6 +40,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.27** | **Ember entry** | +80 | The entry flow redrawn in Ember: three type pills, one amount card with the currency beside the figure, the form as rows that open their own picker or sheet, splits as cards, an ember keypad and one gradient Save; the debt payment sheet rebuilt as a receipt with a line that says whether it settles the record |
 | **1.10.26** | **One column** | +79 | The accounts section on Home in one true column: every amount on the same right edge, currency in a fixed suffix slot, the eye outside it; the repeated tier header removed and the set-aside group given a quiet label instead |
 | **1.10.25** | **Two names** | +78 | Categories carry an optional Arabic name beside the English one, shown by interface language with a fallback so nothing shows blank; the accounts section clears the + button, lines its totals up with its rows, and states what a LEFT OUT group removed |
 | **1.10.24** | **Owned** | +77 | The Accounts section on Home as one owned total split into spendable now and set aside, a per-account set-aside flag with savings on by default, and an eye that leaves an account out of every figure and keeps it one tap from coming back |
@@ -73,6 +74,22 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.27] Ember entry
+
+The entry flow is the first screen to be drawn in Ember rather than repainted: the amount leads, the rest of the form is a handful of rows, and the keypad and the Save button belong to the same hand.
+
+**New**
+- **`lib/theme/ember.dart`**: the palette and the parts a screen needs to be Ember (page with its haze, header, segmented pills, hero card, row group, row, pill, gradient save, frosted tray), plus the text and account sheets the entry flow opens. No screen gets Ember by turning a theme on; each stage brings its own screens over.
+- **The debt payment sheet** (`_openPaymentDialog` in `lended_person_screen.dart`) is a bottom sheet now: amount at full size, who and what, a settle line, Into / Date / Time / Note rows, the two payment paths as pills, one Save in the direction's colour.
+
+**Changed**
+- **`AddTransactionScreen.build`** was rewritten around the hero card and a row group. The type switch is three pills, every field is a row that opens its picker or a sheet, the split and account-split editors are Ember cards, and the keypad sits on a frosted tray above one gradient button.
+- **`AppNumericKeypad`** takes an `ember` flag that changes the keys' look only; every key behaves exactly as before.
+- **`ExpressionAmountField`** takes `textStyle` and `textAlign` so the hero can set the amount in its own scale.
+- **`issues_32_33_and_ui_fixes_test.dart` and `merged_transfer_and_home_actions_test.dart`** were rewritten where they asserted the old form (the account picker is a sheet now, the description is a row that opens a sheet, the save button is not a `FilledButton`).
+
+Fixtures that hold it: `test/entry_flow_render_test.dart` (expense, income, transfer, split, debt payment, Arabic).
 
 ## [1.10.26] One column
 
