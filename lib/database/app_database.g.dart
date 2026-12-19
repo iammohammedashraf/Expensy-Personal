@@ -13149,6 +13149,430 @@ class LendedPaymentsCompanion extends UpdateCompanion<LendedPaymentRow> {
   }
 }
 
+class $BalanceEditsTable extends BalanceEdits
+    with TableInfo<$BalanceEditsTable, BalanceEditEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BalanceEditsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _accountIdMeta =
+      const VerificationMeta('accountId');
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+      'account_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _oldBalanceMeta =
+      const VerificationMeta('oldBalance');
+  @override
+  late final GeneratedColumn<double> oldBalance = GeneratedColumn<double>(
+      'old_balance', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _newBalanceMeta =
+      const VerificationMeta('newBalance');
+  @override
+  late final GeneratedColumn<double> newBalance = GeneratedColumn<double>(
+      'new_balance', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _deltaMeta = const VerificationMeta('delta');
+  @override
+  late final GeneratedColumn<double> delta = GeneratedColumn<double>(
+      'delta', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+      'source', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+      'note', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, accountId, oldBalance, newBalance, delta, source, note, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'balance_edits';
+  @override
+  VerificationContext validateIntegrity(Insertable<BalanceEditEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(_accountIdMeta,
+          accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta));
+    } else if (isInserting) {
+      context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('old_balance')) {
+      context.handle(
+          _oldBalanceMeta,
+          oldBalance.isAcceptableOrUnknown(
+              data['old_balance']!, _oldBalanceMeta));
+    } else if (isInserting) {
+      context.missing(_oldBalanceMeta);
+    }
+    if (data.containsKey('new_balance')) {
+      context.handle(
+          _newBalanceMeta,
+          newBalance.isAcceptableOrUnknown(
+              data['new_balance']!, _newBalanceMeta));
+    } else if (isInserting) {
+      context.missing(_newBalanceMeta);
+    }
+    if (data.containsKey('delta')) {
+      context.handle(
+          _deltaMeta, delta.isAcceptableOrUnknown(data['delta']!, _deltaMeta));
+    } else if (isInserting) {
+      context.missing(_deltaMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(_sourceMeta,
+          source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+          _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BalanceEditEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BalanceEditEntry(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      accountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}account_id'])!,
+      oldBalance: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}old_balance'])!,
+      newBalance: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}new_balance'])!,
+      delta: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}delta'])!,
+      source: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      note: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}note']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $BalanceEditsTable createAlias(String alias) {
+    return $BalanceEditsTable(attachedDatabase, alias);
+  }
+}
+
+class BalanceEditEntry extends DataClass
+    implements Insertable<BalanceEditEntry> {
+  final String id;
+  final String accountId;
+  final double oldBalance;
+  final double newBalance;
+  final double delta;
+  final String source;
+  final String? note;
+  final String createdAt;
+  const BalanceEditEntry(
+      {required this.id,
+      required this.accountId,
+      required this.oldBalance,
+      required this.newBalance,
+      required this.delta,
+      required this.source,
+      this.note,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['account_id'] = Variable<String>(accountId);
+    map['old_balance'] = Variable<double>(oldBalance);
+    map['new_balance'] = Variable<double>(newBalance);
+    map['delta'] = Variable<double>(delta);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  BalanceEditsCompanion toCompanion(bool nullToAbsent) {
+    return BalanceEditsCompanion(
+      id: Value(id),
+      accountId: Value(accountId),
+      oldBalance: Value(oldBalance),
+      newBalance: Value(newBalance),
+      delta: Value(delta),
+      source: Value(source),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BalanceEditEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BalanceEditEntry(
+      id: serializer.fromJson<String>(json['id']),
+      accountId: serializer.fromJson<String>(json['accountId']),
+      oldBalance: serializer.fromJson<double>(json['oldBalance']),
+      newBalance: serializer.fromJson<double>(json['newBalance']),
+      delta: serializer.fromJson<double>(json['delta']),
+      source: serializer.fromJson<String>(json['source']),
+      note: serializer.fromJson<String?>(json['note']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'accountId': serializer.toJson<String>(accountId),
+      'oldBalance': serializer.toJson<double>(oldBalance),
+      'newBalance': serializer.toJson<double>(newBalance),
+      'delta': serializer.toJson<double>(delta),
+      'source': serializer.toJson<String>(source),
+      'note': serializer.toJson<String?>(note),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  BalanceEditEntry copyWith(
+          {String? id,
+          String? accountId,
+          double? oldBalance,
+          double? newBalance,
+          double? delta,
+          String? source,
+          Value<String?> note = const Value.absent(),
+          String? createdAt}) =>
+      BalanceEditEntry(
+        id: id ?? this.id,
+        accountId: accountId ?? this.accountId,
+        oldBalance: oldBalance ?? this.oldBalance,
+        newBalance: newBalance ?? this.newBalance,
+        delta: delta ?? this.delta,
+        source: source ?? this.source,
+        note: note.present ? note.value : this.note,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  BalanceEditEntry copyWithCompanion(BalanceEditsCompanion data) {
+    return BalanceEditEntry(
+      id: data.id.present ? data.id.value : this.id,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      oldBalance:
+          data.oldBalance.present ? data.oldBalance.value : this.oldBalance,
+      newBalance:
+          data.newBalance.present ? data.newBalance.value : this.newBalance,
+      delta: data.delta.present ? data.delta.value : this.delta,
+      source: data.source.present ? data.source.value : this.source,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BalanceEditEntry(')
+          ..write('id: $id, ')
+          ..write('accountId: $accountId, ')
+          ..write('oldBalance: $oldBalance, ')
+          ..write('newBalance: $newBalance, ')
+          ..write('delta: $delta, ')
+          ..write('source: $source, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      id, accountId, oldBalance, newBalance, delta, source, note, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BalanceEditEntry &&
+          other.id == this.id &&
+          other.accountId == this.accountId &&
+          other.oldBalance == this.oldBalance &&
+          other.newBalance == this.newBalance &&
+          other.delta == this.delta &&
+          other.source == this.source &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt);
+}
+
+class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
+  final Value<String> id;
+  final Value<String> accountId;
+  final Value<double> oldBalance;
+  final Value<double> newBalance;
+  final Value<double> delta;
+  final Value<String> source;
+  final Value<String?> note;
+  final Value<String> createdAt;
+  final Value<int> rowid;
+  const BalanceEditsCompanion({
+    this.id = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.oldBalance = const Value.absent(),
+    this.newBalance = const Value.absent(),
+    this.delta = const Value.absent(),
+    this.source = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BalanceEditsCompanion.insert({
+    required String id,
+    required String accountId,
+    required double oldBalance,
+    required double newBalance,
+    required double delta,
+    required String source,
+    this.note = const Value.absent(),
+    required String createdAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        accountId = Value(accountId),
+        oldBalance = Value(oldBalance),
+        newBalance = Value(newBalance),
+        delta = Value(delta),
+        source = Value(source),
+        createdAt = Value(createdAt);
+  static Insertable<BalanceEditEntry> custom({
+    Expression<String>? id,
+    Expression<String>? accountId,
+    Expression<double>? oldBalance,
+    Expression<double>? newBalance,
+    Expression<double>? delta,
+    Expression<String>? source,
+    Expression<String>? note,
+    Expression<String>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (accountId != null) 'account_id': accountId,
+      if (oldBalance != null) 'old_balance': oldBalance,
+      if (newBalance != null) 'new_balance': newBalance,
+      if (delta != null) 'delta': delta,
+      if (source != null) 'source': source,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BalanceEditsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? accountId,
+      Value<double>? oldBalance,
+      Value<double>? newBalance,
+      Value<double>? delta,
+      Value<String>? source,
+      Value<String?>? note,
+      Value<String>? createdAt,
+      Value<int>? rowid}) {
+    return BalanceEditsCompanion(
+      id: id ?? this.id,
+      accountId: accountId ?? this.accountId,
+      oldBalance: oldBalance ?? this.oldBalance,
+      newBalance: newBalance ?? this.newBalance,
+      delta: delta ?? this.delta,
+      source: source ?? this.source,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (oldBalance.present) {
+      map['old_balance'] = Variable<double>(oldBalance.value);
+    }
+    if (newBalance.present) {
+      map['new_balance'] = Variable<double>(newBalance.value);
+    }
+    if (delta.present) {
+      map['delta'] = Variable<double>(delta.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BalanceEditsCompanion(')
+          ..write('id: $id, ')
+          ..write('accountId: $accountId, ')
+          ..write('oldBalance: $oldBalance, ')
+          ..write('newBalance: $newBalance, ')
+          ..write('delta: $delta, ')
+          ..write('source: $source, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13184,6 +13608,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $Gam3yasTable gam3yas = $Gam3yasTable(this);
   late final $Gam3yaPaymentsTable gam3yaPayments = $Gam3yaPaymentsTable(this);
   late final $LendedPaymentsTable lendedPayments = $LendedPaymentsTable(this);
+  late final $BalanceEditsTable balanceEdits = $BalanceEditsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13212,7 +13637,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         certificates,
         gam3yas,
         gam3yaPayments,
-        lendedPayments
+        lendedPayments,
+        balanceEdits
       ];
 }
 
@@ -19589,6 +20015,228 @@ typedef $$LendedPaymentsTableProcessedTableManager = ProcessedTableManager<
     ),
     LendedPaymentRow,
     PrefetchHooks Function()>;
+typedef $$BalanceEditsTableCreateCompanionBuilder = BalanceEditsCompanion
+    Function({
+  required String id,
+  required String accountId,
+  required double oldBalance,
+  required double newBalance,
+  required double delta,
+  required String source,
+  Value<String?> note,
+  required String createdAt,
+  Value<int> rowid,
+});
+typedef $$BalanceEditsTableUpdateCompanionBuilder = BalanceEditsCompanion
+    Function({
+  Value<String> id,
+  Value<String> accountId,
+  Value<double> oldBalance,
+  Value<double> newBalance,
+  Value<double> delta,
+  Value<String> source,
+  Value<String?> note,
+  Value<String> createdAt,
+  Value<int> rowid,
+});
+
+class $$BalanceEditsTableFilterComposer
+    extends Composer<_$AppDatabase, $BalanceEditsTable> {
+  $$BalanceEditsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+      column: $table.accountId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get oldBalance => $composableBuilder(
+      column: $table.oldBalance, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get newBalance => $composableBuilder(
+      column: $table.newBalance, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get delta => $composableBuilder(
+      column: $table.delta, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get source => $composableBuilder(
+      column: $table.source, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$BalanceEditsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BalanceEditsTable> {
+  $$BalanceEditsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+      column: $table.accountId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get oldBalance => $composableBuilder(
+      column: $table.oldBalance, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get newBalance => $composableBuilder(
+      column: $table.newBalance, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get delta => $composableBuilder(
+      column: $table.delta, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get source => $composableBuilder(
+      column: $table.source, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BalanceEditsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BalanceEditsTable> {
+  $$BalanceEditsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<double> get oldBalance => $composableBuilder(
+      column: $table.oldBalance, builder: (column) => column);
+
+  GeneratedColumn<double> get newBalance => $composableBuilder(
+      column: $table.newBalance, builder: (column) => column);
+
+  GeneratedColumn<double> get delta =>
+      $composableBuilder(column: $table.delta, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$BalanceEditsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $BalanceEditsTable,
+    BalanceEditEntry,
+    $$BalanceEditsTableFilterComposer,
+    $$BalanceEditsTableOrderingComposer,
+    $$BalanceEditsTableAnnotationComposer,
+    $$BalanceEditsTableCreateCompanionBuilder,
+    $$BalanceEditsTableUpdateCompanionBuilder,
+    (
+      BalanceEditEntry,
+      BaseReferences<_$AppDatabase, $BalanceEditsTable, BalanceEditEntry>
+    ),
+    BalanceEditEntry,
+    PrefetchHooks Function()> {
+  $$BalanceEditsTableTableManager(_$AppDatabase db, $BalanceEditsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BalanceEditsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BalanceEditsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BalanceEditsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> accountId = const Value.absent(),
+            Value<double> oldBalance = const Value.absent(),
+            Value<double> newBalance = const Value.absent(),
+            Value<double> delta = const Value.absent(),
+            Value<String> source = const Value.absent(),
+            Value<String?> note = const Value.absent(),
+            Value<String> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BalanceEditsCompanion(
+            id: id,
+            accountId: accountId,
+            oldBalance: oldBalance,
+            newBalance: newBalance,
+            delta: delta,
+            source: source,
+            note: note,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String accountId,
+            required double oldBalance,
+            required double newBalance,
+            required double delta,
+            required String source,
+            Value<String?> note = const Value.absent(),
+            required String createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BalanceEditsCompanion.insert(
+            id: id,
+            accountId: accountId,
+            oldBalance: oldBalance,
+            newBalance: newBalance,
+            delta: delta,
+            source: source,
+            note: note,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$BalanceEditsTable, BalanceEditEntry>(table),
+                    BaseReferences<_$AppDatabase, $BalanceEditsTable,
+                        BalanceEditEntry>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$BalanceEditsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $BalanceEditsTable,
+    BalanceEditEntry,
+    $$BalanceEditsTableFilterComposer,
+    $$BalanceEditsTableOrderingComposer,
+    $$BalanceEditsTableAnnotationComposer,
+    $$BalanceEditsTableCreateCompanionBuilder,
+    $$BalanceEditsTableUpdateCompanionBuilder,
+    (
+      BalanceEditEntry,
+      BaseReferences<_$AppDatabase, $BalanceEditsTable, BalanceEditEntry>
+    ),
+    BalanceEditEntry,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -19642,4 +20290,6 @@ class $AppDatabaseManager {
       $$Gam3yaPaymentsTableTableManager(_db, _db.gam3yaPayments);
   $$LendedPaymentsTableTableManager get lendedPayments =>
       $$LendedPaymentsTableTableManager(_db, _db.lendedPayments);
+  $$BalanceEditsTableTableManager get balanceEdits =>
+      $$BalanceEditsTableTableManager(_db, _db.balanceEdits);
 }

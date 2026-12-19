@@ -40,7 +40,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
-| **1.10.22** | **One day, one version** | +74 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
+| **1.10.22** | **One day, one version** | +75 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
 | **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
 | **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
 | **1.10.4** | **Deep Clean** | +49 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
@@ -71,6 +71,8 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 ---
 
 ## [1.10.22] One day, one version
+
+A balance moved by hand is now written down: editing an account or card balance records the old balance, the new one, the difference, the date and why (a hand edit, a reconcile, a gold repricing) in the same transaction as the move, on the account page and the card page, carried in every backup, and never as a transaction, so spending, budgets and Analysis do not move.
 
 One build carrying the whole day's work. The versions 1.10.5 to 1.10.21 were interim builds of the same day; their notes are folded in here instead of standing as seventeen separate entries, and the in-app card groups them the same way: what is new, what changed, what is fixed.
 

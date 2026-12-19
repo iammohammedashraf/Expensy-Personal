@@ -321,6 +321,9 @@ class AppProvider extends ChangeNotifier {
   Map<String, List<TransactionSplit>> _splitsByTxId = {};
   List<AccountSplit>          accountSplits = [];
   Map<String, List<AccountSplit>> _accountSplitsByTxId = {};
+  /// Every recorded hand-made balance change, newest first. Written by the
+  /// database in the same transaction as the change itself.
+  List<BalanceEdit>           balanceEdits = [];
 
   void rebuildSplitsCache() {
     final map = <String, List<TransactionSplit>>{};
@@ -466,6 +469,7 @@ class AppProvider extends ChangeNotifier {
     gam3yaPayments       = await DBHelper.getGam3yaPayments();
     lendedPayments       = results[19] as List<LendedPayment>;
     accountSplits        = results[20] as List<AccountSplit>;
+    balanceEdits         = await DBHelper.getBalanceEdits();
     _rebuildSplitsCache();
     _rebuildAccountSplitsCache();
     _loaded = true;
@@ -746,6 +750,11 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> refreshRates() => _loadRates(forceNetwork: true);
 
+  /// Runs the gold repricing against whatever [exchangeRates] holds. A test
+  /// hook: the repricing itself is private so no screen can trigger it.
+  @visibleForTesting
+  Future<void> refreshGoldBalancesForTest() => _refreshGoldBalances();
+
   Future<void> _refreshGoldBalances() async {
     // Serialized like every other balance write, so a gold reprice cannot
     // overwrite a concurrent account edit.
@@ -773,12 +782,15 @@ class AppProvider extends ChangeNotifier {
       if ((newBalance - acc.balance).abs() < 0.001) continue;
 
       final updated = acc.copyWith(balance: newBalance);
-      await DBHelper.updateAccount(updated);
+      // A repricing is not something he did: recorded, but never read as his
+      // edit. No transaction, no category.
+      await DBHelper.updateAccount(updated, balanceSource: 'gold');
       nextAccounts[i] = updated;
       changed = true;
     }
     if (changed) {
       accounts = nextAccounts;
+      balanceEdits = await DBHelper.getBalanceEdits();
       notifyListeners();
       await recordNetWorthSnapshot();
     }
@@ -1318,6 +1330,7 @@ class AppProvider extends ChangeNotifier {
           await CreditReminderService().scheduleReminder(a);
         }
       }
+      balanceEdits = await DBHelper.getBalanceEdits();
       notifyListeners();
       updateHomeWidgets();
       recordNetWorthSnapshot();
@@ -1596,13 +1609,36 @@ class AppProvider extends ChangeNotifier {
     final delta = p.computed - p.current;
     if (delta.abs() < 0.005) return;
     await _serializeMutation(() async {
-      await DBHelper.applyBalanceDelta(accountId, delta);
+      // Recorded in the same transaction as the change, so the correction is
+      // never a balance that moved with nothing to explain it.
+      await DBHelper.applyManualBalanceDelta(accountId, delta,
+          source: 'reconcile');
       _patchAccountBalance(accountId, delta);
+      balanceEdits = await DBHelper.getBalanceEdits();
       notifyListeners();
       updateHomeWidgets();
       recordNetWorthSnapshot();
     });
   }
+
+  /// The recorded hand-made changes for one account, newest first.
+  List<BalanceEdit> balanceEditsFor(String accountId) => balanceEdits
+      .where((e) => e.accountId == accountId)
+      .toList()
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+  /// How much of an account's balance was moved by hand: the recorded edits
+  /// and reconciles added up. Gold repricing is left out, because that is the
+  /// price moving rather than him.
+  double recordedManualEditsTotal(String accountId) => balanceEdits
+      .where((e) =>
+          e.accountId == accountId && e.source != BalanceEditSource.gold)
+      .fold(0.0, (sum, e) => sum + e.delta);
+
+  int recordedManualEditsCount(String accountId) => balanceEdits
+      .where((e) =>
+          e.accountId == accountId && e.source != BalanceEditSource.gold)
+      .length;
 
   /// Calculates the billing cycle, statement balance, unbilled charges, and utilization for a credit card.
   CreditCardStatement getCreditCardStatement(Account acc) {
@@ -5987,7 +6023,7 @@ class AppProvider extends ChangeNotifier {
   }
 
   static const Map<String, List<String>> entityGroupTables = {
-    'accounts': ['accounts'],
+    'accounts': ['accounts', 'balance_edits'],
     'transactions': [
       'transactions',
       'transaction_splits',

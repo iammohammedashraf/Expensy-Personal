@@ -457,3 +457,27 @@ class Gam3yaPayments extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// One balance that moved by hand, written in the same transaction as the
+/// move itself.
+///
+/// A balance is edited from the account and card editors, set by the card's
+/// reconcile action, and repriced for gold. None of those is a transaction:
+/// they move the balance, the account totals and net worth, so without this
+/// row the change has no explanation anywhere in the app. [source] is one of
+/// `edit`, `reconcile` or `gold`; nothing here is spending, and no category is
+/// involved.
+@DataClassName('BalanceEditEntry')
+class BalanceEdits extends Table {
+  TextColumn get id => text().named('id')();
+  TextColumn get accountId => text().named('account_id')();
+  RealColumn get oldBalance => real().named('old_balance')();
+  RealColumn get newBalance => real().named('new_balance')();
+  RealColumn get delta => real().named('delta')();
+  TextColumn get source => text().named('source')();
+  TextColumn get note => text().named('note').nullable()();
+  TextColumn get createdAt => text().named('created_at')();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

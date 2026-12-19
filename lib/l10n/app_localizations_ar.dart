@@ -5345,4 +5345,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String home_netAfterDebts(String amount) {
     return 'بعد خصم $amount كروت وقروض وأقساط';
   }
+
+  @override
+  String get balanceChanges_title => 'تغييرات الرصيد';
+
+  @override
+  String get balanceChanges_notSpending => 'مش مصروف';
+
+  @override
+  String get balanceChanges_sourceEdit => 'تعديل يدوي';
+
+  @override
+  String get balanceChanges_sourceReconcile => 'تسوية مع الحركات';
+
+  @override
+  String get balanceChanges_sourceGold => 'إعادة تقييم الذهب';
+
+  @override
+  String balanceChanges_range(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String card_reconcileRecorded(String amount, int count) {
+    return 'التعديلات اليدوية المسجلة: $amount ($count)';
+  }
+
+  @override
+  String get backup_balanceChanges => 'تغييرات الرصيد';
 }

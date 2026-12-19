@@ -1495,7 +1495,7 @@ abstract class AppLocalizations {
   /// No description provided for @pacing_dailyBudget.
   ///
   /// In en, this message translates to:
-  /// **'Safe-to-Spend'**
+  /// **'Daily budget'**
   String get pacing_dailyBudget;
 
   /// No description provided for @pacing_safeToSpend.
@@ -9201,6 +9201,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After {amount} of cards, loans and instalments'**
   String home_netAfterDebts(String amount);
+
+  /// No description provided for @balanceChanges_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance changes'**
+  String get balanceChanges_title;
+
+  /// No description provided for @balanceChanges_notSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not spending'**
+  String get balanceChanges_notSpending;
+
+  /// No description provided for @balanceChanges_sourceEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited by hand'**
+  String get balanceChanges_sourceEdit;
+
+  /// No description provided for @balanceChanges_sourceReconcile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconciled with transactions'**
+  String get balanceChanges_sourceReconcile;
+
+  /// No description provided for @balanceChanges_sourceGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold repriced'**
+  String get balanceChanges_sourceGold;
+
+  /// One recorded balance change: what it was and what it became
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String balanceChanges_range(String from, String to);
+
+  /// In the reconcile dialog: how much of the gap is recorded hand-made balance changes
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded manual changes: {amount} ({count})'**
+  String card_reconcileRecorded(String amount, int count);
+
+  /// No description provided for @backup_balanceChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance changes'**
+  String get backup_balanceChanges;
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,7 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/haptics.dart';
+import '../widgets/balance_changes_section.dart';
 import '../widgets/home/select_period_sheet.dart';
 import '../widgets/shared_widgets.dart';
 import 'accounts_screen.dart';
@@ -511,6 +512,15 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 hideAmount: hideBalance,
               ),
           ],
+
+          // ── Balances moved by hand ───────────────────────────────────
+          // Old, new, the difference, the date and why: the trace a hand
+          // edit leaves. Never a transaction, so never spending.
+          BalanceChangesSection(
+            accountId: acc.id,
+            currency: acc.currency,
+            hideAmount: hideBalance,
+          ),
 
           // ── History ─────────────────────────────────────────────────
           const SizedBox(height: 18),

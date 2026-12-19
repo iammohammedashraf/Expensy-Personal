@@ -1,0 +1,189 @@
+// test/balance_changes_render_test.dart
+// The record is visible where he looks: the account page lists the balance
+// changes newest first, and a card's reconcile dialog says how much of the
+// gap is recorded. Pure widget state, so no database is touched here: the
+// recording itself is covered by balance_edits_test.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/account_detail_screen.dart';
+import 'package:expensy/screens/card_detail_screen.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppProvider provider;
+
+  BalanceEdit edit({
+    required String id,
+    required String accountId,
+    required double from,
+    required double to,
+    required DateTime at,
+    BalanceEditSource source = BalanceEditSource.edit,
+  }) =>
+      BalanceEdit(
+        id: id,
+        accountId: accountId,
+        oldBalance: from,
+        newBalance: to,
+        delta: to - from,
+        source: source,
+        createdAt: at,
+      );
+
+  setUp(() {
+    provider = AppProvider();
+    provider.accounts = [
+      Account(
+        id: 'a1',
+        name: 'CIB',
+        type: 'bank',
+        balance: 1450,
+        currency: 'EGP',
+        colorValue: 0xFF1565C0,
+      ),
+      Account(
+        id: 'a2',
+        name: 'Cash',
+        type: 'cash',
+        balance: 200,
+        currency: 'EGP',
+        colorValue: 0xFF43A047,
+      ),
+      Account(
+        id: 'c1',
+        name: 'Visa',
+        type: 'credit',
+        balance: -850,
+        currency: 'EGP',
+        colorValue: 0xFFE53935,
+      ),
+    ];
+    provider.balanceEdits = [
+      edit(
+        id: 'e1',
+        accountId: 'a1',
+        from: 1000,
+        to: 1600,
+        at: DateTime(2026, 12, 17, 9, 30),
+      ),
+      edit(
+        id: 'e2',
+        accountId: 'a1',
+        from: 1600,
+        to: 1450,
+        at: DateTime(2026, 12, 19, 11, 15),
+      ),
+      edit(
+        id: 'e3',
+        accountId: 'c1',
+        from: -500,
+        to: -750,
+        at: DateTime(2026, 12, 18, 20, 5),
+      ),
+      edit(
+        id: 'e4',
+        accountId: 'c1',
+        from: -750,
+        to: -850,
+        at: DateTime(2026, 12, 19, 8, 0),
+        source: BalanceEditSource.reconcile,
+      ),
+    ];
+  });
+
+  tearDown(() {
+    provider.dispose();
+  });
+
+  Widget wrap(Widget child) => ChangeNotifierProvider<AppProvider>.value(
+        value: provider,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: child,
+        ),
+      );
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+  }
+
+  testWidgets('the account page lists a hand-made change, newest first',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a1')));
+    await settle(tester);
+
+    expect(find.text('Balance changes'), findsOneWidget);
+    expect(find.text('Not spending'), findsOneWidget);
+    expect(find.text('Edited by hand'), findsNWidgets(2));
+    // Old to new, in the account's own currency.
+    expect(
+        find.textContaining('1,000.00 → 1,600.00'), findsOneWidget);
+    expect(
+        find.textContaining('1,600.00 → 1,450.00'), findsOneWidget);
+    // The signed difference.
+    expect(find.text('+600.00 EGP'), findsOneWidget);
+    expect(find.text('-150.00 EGP'), findsOneWidget);
+
+    // Newest first: the 19 December row is drawn above the 17 December one.
+    final newer = tester.getTopLeft(find.textContaining('1,600.00 → 1,450.00'));
+    final older = tester.getTopLeft(find.textContaining('1,000.00 → 1,600.00'));
+    expect(newer.dy, lessThan(older.dy));
+  });
+
+  testWidgets('an account with no hand-made change shows no such section',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a2')));
+    await settle(tester);
+    expect(find.text('Balance changes'), findsNothing);
+  });
+
+  testWidgets('the card page shows its own changes, and the reconcile dialog '
+      'says what is recorded', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final card = provider.accountById('c1')!;
+    await tester.pumpWidget(wrap(CardDetailScreen(account: card)));
+    await settle(tester);
+    // The card screen already draws ListTiles inside a decorated card, which
+    // trips a debug assertion about ink splashes. It is not this change's and
+    // it is not a failure of the screen, so it is consumed here.
+    final preExisting = tester.takeException();
+    expect(preExisting.toString(), contains('ListTile background color'));
+
+    expect(find.text('Balance changes'), findsOneWidget);
+    expect(find.text('Reconciled with transactions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+        find.byKey(const Key('reconcileCard')), 300,
+        scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('reconcileCard')));
+    await settle(tester);
+    tester.takeException();
+
+    // The two hand-made changes on this card add up to -350.
+    expect(find.textContaining('Recorded manual changes:'), findsOneWidget);
+    expect(find.textContaining('-350.00 EGP (2)'), findsOneWidget);
+  });
+}

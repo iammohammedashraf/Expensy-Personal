@@ -20,8 +20,24 @@ class DBHelper {
   static Future<void> insertAccount(Account a) =>
       AppDatabase.instance.insertAccount(a);
 
-  static Future<void> updateAccount(Account a, {double? balanceDelta}) =>
-      AppDatabase.instance.updateAccount(a, balanceDelta: balanceDelta);
+  static Future<void> updateAccount(Account a,
+          {double? balanceDelta,
+          String balanceSource = 'edit',
+          String? balanceNote}) =>
+      AppDatabase.instance.updateAccount(a,
+          balanceDelta: balanceDelta,
+          balanceSource: balanceSource,
+          balanceNote: balanceNote);
+
+  /// A balance change made outside a transaction (the card's reconcile
+  /// action), recorded in the same transaction as the change.
+  static Future<void> applyManualBalanceDelta(String accountId, double delta,
+          {required String source, String? note}) =>
+      AppDatabase.instance
+          .applyManualBalanceDelta(accountId, delta, source: source, note: note);
+
+  static Future<List<BalanceEdit>> getBalanceEdits({String? accountId}) =>
+      AppDatabase.instance.getBalanceEdits(accountId: accountId);
 
   static Future<void> updateAccountOrder(List<String> accountIds) =>
       AppDatabase.instance.updateAccountOrder(accountIds);

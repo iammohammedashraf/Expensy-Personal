@@ -3042,5 +3042,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "balanceChanges_title": "Balance changes",
+  "balanceChanges_notSpending": "Not spending",
+  "balanceChanges_sourceEdit": "Edited by hand",
+  "balanceChanges_sourceReconcile": "Reconciled with transactions",
+  "balanceChanges_sourceGold": "Gold repriced",
+  "balanceChanges_range": "{from} → {to}",
+  "@balanceChanges_range": {
+    "description": "One recorded balance change: what it was and what it became",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "card_reconcileRecorded": "Recorded manual changes: {amount} ({count})",
+  "@card_reconcileRecorded": {
+    "description": "In the reconcile dialog: how much of the gap is recorded hand-made balance changes",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backup_balanceChanges": "Balance changes"
 }

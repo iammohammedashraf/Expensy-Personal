@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart' as sqflite show getDatabasesPath;
 import 'package:collection/collection.dart';
+import 'package:uuid/uuid.dart';
 import '../models/models.dart';
 import 'tables.dart';
 
@@ -60,6 +61,7 @@ LazyDatabase _openConnection() {
   Gam3yas,
   Gam3yaPayments,
   LendedPayments,
+  BalanceEdits,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
@@ -72,7 +74,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 39;
+  static const int currentSchemaVersion = 40;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -99,6 +101,8 @@ class AppDatabase extends _$AppDatabase {
               'CREATE INDEX IF NOT EXISTS idx_tx_category ON transactions(category_id);');
           await customStatement(
               'CREATE INDEX IF NOT EXISTS idx_cat_parent ON categories(parent_id);');
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
           await _insertDefaultCategories();
         },
         onUpgrade: (m, from, to) async {
@@ -210,6 +214,11 @@ class AppDatabase extends _$AppDatabase {
           // before 32 creates the table above with every current column.
           if (from < 39 && from >= 32) {
             await m.addColumn(gam3yas, gam3yas.turnMonthSet);
+          }
+          if (from < 40) {
+            await m.createTable(balanceEdits);
+            await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
           }
         },
         beforeOpen: (details) async {
@@ -381,18 +390,110 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> insertAccount(Account a) async => insertMap('accounts', a.toMap());
 
-  Future<void> updateAccount(Account a, {double? balanceDelta}) async {
-    if (balanceDelta == null) {
-      await updateMap('accounts', a.toMap(), 'id', a.id);
-      return;
-    }
+  /// Saves an account's fields and, when the balance moves, writes the
+  /// balance change in the same transaction as the move.
+  ///
+  /// [balanceSource] names why the balance moved: `edit` for the account and
+  /// card editors, `gold` for a repricing. The old and new balance are read
+  /// from the row itself, so a save that does not move the balance writes no
+  /// row, and a gold account (whose balance [applyBalanceDelta] refuses to
+  /// touch) records only the change the caller actually made.
+  Future<void> updateAccount(Account a,
+      {double? balanceDelta,
+      String balanceSource = 'edit',
+      String? balanceNote}) async {
     await transaction(() async {
-      final metaMap = Map<String, dynamic>.from(a.toMap())..remove('balance');
-      await updateMap('accounts', metaMap, 'id', a.id);
-      if (balanceDelta != 0) {
-        await applyBalanceDelta(a.id, balanceDelta);
+      final before = await _storedBalance(a.id);
+      if (balanceDelta == null) {
+        await updateMap('accounts', a.toMap(), 'id', a.id);
+      } else {
+        final metaMap = Map<String, dynamic>.from(a.toMap())..remove('balance');
+        await updateMap('accounts', metaMap, 'id', a.id);
+        if (balanceDelta != 0) {
+          await applyBalanceDelta(a.id, balanceDelta);
+        }
+      }
+      final after = await _storedBalance(a.id);
+      if (before != null && after != null) {
+        await _insertBalanceEdit(
+          accountId: a.id,
+          oldBalance: before,
+          newBalance: after,
+          source: balanceSource,
+          note: balanceNote,
+        );
       }
     });
+  }
+
+  /// The account's stored balance, or null when the row is gone.
+  Future<double?> _storedBalance(String accountId) async {
+    final rows = await customSelect(
+      'SELECT balance FROM accounts WHERE id = ?',
+      variables: [Variable<String>(accountId)],
+    ).get();
+    if (rows.isEmpty) return null;
+    return (rows.first.data['balance'] as num?)?.toDouble();
+  }
+
+  /// Writes one balance change. Called inside the transaction that moves the
+  /// balance, never on its own. A change below half a piastre is not a change.
+  Future<void> _insertBalanceEdit({
+    required String accountId,
+    required double oldBalance,
+    required double newBalance,
+    required String source,
+    String? note,
+    DateTime? at,
+  }) async {
+    final delta = newBalance - oldBalance;
+    if (delta.abs() < 0.0000005) return;
+    await into(balanceEdits).insert(BalanceEditsCompanion.insert(
+      id: const Uuid().v4(),
+      accountId: accountId,
+      oldBalance: oldBalance,
+      newBalance: newBalance,
+      delta: delta,
+      source: source,
+      note: Value(note),
+      createdAt: (at ?? DateTime.now()).toIso8601String(),
+    ));
+  }
+
+  /// Applies a balance change the user made outside a transaction (the card's
+  /// reconcile action) and records it in the same transaction. No transaction
+  /// row is written: this is a balance correction, not spending.
+  Future<void> applyManualBalanceDelta(String accountId, double delta,
+      {required String source, String? note}) async {
+    if (delta == 0) return;
+    await transaction(() async {
+      final before = await _storedBalance(accountId);
+      await applyBalanceDelta(accountId, delta);
+      final after = await _storedBalance(accountId);
+      if (before != null && after != null) {
+        await _insertBalanceEdit(
+          accountId: accountId,
+          oldBalance: before,
+          newBalance: after,
+          source: source,
+          note: note,
+        );
+      }
+    });
+  }
+
+  /// Every recorded balance change, newest first, optionally for one account.
+  Future<List<BalanceEdit>> getBalanceEdits({String? accountId}) async {
+    final rows = await customSelect(
+      accountId == null
+          ? 'SELECT * FROM balance_edits ORDER BY created_at DESC'
+          : 'SELECT * FROM balance_edits WHERE account_id = ? '
+              'ORDER BY created_at DESC',
+      variables: accountId == null
+          ? const []
+          : [Variable<String>(accountId)],
+    ).get();
+    return rows.map((r) => BalanceEdit.fromMap(r.data)).toList();
   }
 
   Future<void> updateAccountOrder(List<String> accountIds) async {
@@ -1193,6 +1294,7 @@ class AppDatabase extends _$AppDatabase {
     'gam3ya_payments',
     'lended_payments',
     'trash_items',
+    'balance_edits',
   ];
 
   /// Executes idempotent data-integrity repairs.
@@ -1404,6 +1506,7 @@ class AppDatabase extends _$AppDatabase {
         'lended_payments',
         'transaction_account_splits',
         'trash_items',
+        'balance_edits',
       ]) {
         await customStatement('DELETE FROM $t');
       }
@@ -1753,6 +1856,18 @@ class AppDatabase extends _$AppDatabase {
       _ensureDefault(row, 'label', '');
       _ensureDefault(row, 'payload', '{}');
       _ensureDefault(row, 'deleted_at', nowIso);
+    }
+
+    // Schema 40. A backup from before this table has no key for it, and a
+    // hand-edited file may be missing a field: nothing here may fail the
+    // restore of the money itself.
+    data.putIfAbsent('balance_edits', () => <dynamic>[]);
+    for (final row in _rows(data, 'balance_edits')) {
+      _ensureDefault(row, 'source', 'edit');
+      _ensureDefault(row, 'created_at', nowIso);
+      _ensureDefault(row, 'delta',
+          ((row['new_balance'] as num?) ?? 0) - ((row['old_balance'] as num?) ?? 0));
+      row.putIfAbsent('note', () => null);
     }
 
     for (final row in _rows(data, 'loan_payments')) {

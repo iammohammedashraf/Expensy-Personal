@@ -2560,3 +2560,77 @@ class AccountMovement {
   bool get isIncome => amount > 0;
   double get absAmount => amount.abs();
 }
+
+/// Where a recorded balance change came from.
+enum BalanceEditSource {
+  /// The balance field in the account or card editor.
+  edit,
+
+  /// The card's reconcile action, which sets the stored balance to the one
+  /// its transactions add up to.
+  reconcile,
+
+  /// A gold account repriced from the live gold rate. Never something he did.
+  gold;
+
+  static BalanceEditSource parse(String raw) => switch (raw) {
+        'reconcile' => BalanceEditSource.reconcile,
+        'gold' => BalanceEditSource.gold,
+        _ => BalanceEditSource.edit,
+      };
+
+  String get key => name;
+}
+
+/// One recorded balance change: what it was, what it became, when, and why.
+///
+/// This is the only trace a hand-edited balance leaves. It is not a
+/// transaction and carries no category, so it never counts as income or
+/// spending.
+class BalanceEdit {
+  final String id;
+  final String accountId;
+  final double oldBalance;
+  final double newBalance;
+  final double delta;
+  final BalanceEditSource source;
+  final String? note;
+  final DateTime createdAt;
+
+  const BalanceEdit({
+    required this.id,
+    required this.accountId,
+    required this.oldBalance,
+    required this.newBalance,
+    required this.delta,
+    required this.source,
+    required this.createdAt,
+    this.note,
+  });
+
+  bool get isIncrease => delta > 0;
+  double get absDelta => delta.abs();
+
+  factory BalanceEdit.fromMap(Map<String, dynamic> m) => BalanceEdit(
+        id: m['id'] as String,
+        accountId: m['account_id'] as String,
+        oldBalance: ((m['old_balance'] as num?) ?? 0).toDouble(),
+        newBalance: ((m['new_balance'] as num?) ?? 0).toDouble(),
+        delta: ((m['delta'] as num?) ?? 0).toDouble(),
+        source: BalanceEditSource.parse((m['source'] as String?) ?? 'edit'),
+        note: m['note'] as String?,
+        createdAt: DateTime.tryParse((m['created_at'] as String?) ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+      );
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'account_id': accountId,
+        'old_balance': oldBalance,
+        'new_balance': newBalance,
+        'delta': delta,
+        'source': source.key,
+        'note': note,
+        'created_at': createdAt.toIso8601String(),
+      };
+}

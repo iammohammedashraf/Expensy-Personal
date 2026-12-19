@@ -3,6 +3,7 @@
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **New**
+- **A balance you changed by hand is written down.** Editing an account or card balance records the old balance, the new one, the difference, the date and how it happened, in the same write that moves the balance. The account page lists them newest first, a card's reconcile line says how much of the gap is recorded, and none of it is a transaction, so spending, budgets and Analysis do not move by a pound. The record travels in every backup.
 - **Your turn and the pot live on the circle.** Every circle carries its turn month and whether the pot was received, on its card and in its editor, so the forecast reads them from the circle instead of asking. Where the circle's own record already says when the pot came, the turn is shown as derived from that date and the field stays empty for you to correct it. A circle with neither keeps the assumption on the Outlook card.
 - **Analysis is one screen.** Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.
 - **Budgets, goals, circles and plans have their own pages.** Budgets owns spending limits and goals have their own screen, both in More under Financial tools with their counts; a Gam3ya circle has a header with a due filter and can be paid from the card; an instalment plan header carries the month total.

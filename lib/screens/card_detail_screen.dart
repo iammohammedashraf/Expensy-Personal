@@ -12,6 +12,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import 'account_detail_screen.dart';
+import '../widgets/balance_changes_section.dart';
 import '../widgets/card_instalments_section.dart';
 import 'accounts_screen.dart';
 import 'add_transaction_screen.dart';
@@ -298,7 +299,8 @@ class CardDetailScreen extends StatelessWidget {
                                 content: Text(
                                     'Stored balance: ${fmt(rp.current)}\n'
                                     'From ${rp.txCount} transaction(s): ${fmt(rp.computed)}\n'
-                                    'Change: ${(rp.computed - rp.current) >= 0 ? '+' : ''}${fmt(rp.computed - rp.current)}\n\n'
+                                    'Change: ${(rp.computed - rp.current) >= 0 ? '+' : ''}${fmt(rp.computed - rp.current)}\n'
+                                    '${l10n.card_reconcileRecorded(fmt(app.recordedManualEditsTotal(acc.id)), app.recordedManualEditsCount(acc.id))}\n\n'
                                     'Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.'),
                                 actions: [
                                   TextButton(
@@ -340,6 +342,13 @@ class CardDetailScreen extends StatelessWidget {
             CardInstalmentsSection(card: acc),
             const SizedBox(height: 16),
           ],
+
+          // ── Balances moved by hand ───────────────────────────────────
+          BalanceChangesSection(
+            accountId: acc.id,
+            currency: currency,
+            hideAmount: app.settings.hideBalance,
+          ),
 
           // ── Recent transactions ──────────────────────────────────────
           Row(children: [

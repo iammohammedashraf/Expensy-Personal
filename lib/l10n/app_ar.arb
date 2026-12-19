@@ -1803,5 +1803,13 @@
   "home_netUnchangedToday": "مفيش تغيير في صافي الثروة النهارده",
   "home_netUnchangedSince": "مفيش تغيير في صافي الثروة من {date}",
   "home_netUnchangedAllTime": "مفيش تغيير في صافي الثروة من الأول",
-  "home_netAfterDebts": "بعد خصم {amount} كروت وقروض وأقساط"
+  "home_netAfterDebts": "بعد خصم {amount} كروت وقروض وأقساط",
+  "balanceChanges_title": "تغييرات الرصيد",
+  "balanceChanges_notSpending": "مش مصروف",
+  "balanceChanges_sourceEdit": "تعديل يدوي",
+  "balanceChanges_sourceReconcile": "تسوية مع الحركات",
+  "balanceChanges_sourceGold": "إعادة تقييم الذهب",
+  "balanceChanges_range": "{from} → {to}",
+  "card_reconcileRecorded": "التعديلات اليدوية المسجلة: {amount} ({count})",
+  "backup_balanceChanges": "تغييرات الرصيد"
 }

@@ -80,6 +80,13 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'دور الجمعية واستلام المبلغ بقوا على الجمعية نفسها',
         detailAr:
             'كل جمعية بقى عليها شهر دورها وهل استلمت المبلغ ولا لأ، على الكارت وجوه التعديل، والخطة بتقراهم من الجمعية بدل ما تفترض. ولو سجل الجمعية نفسه بيقول المبلغ جه امتى، الدور بيظهر مستنتج من التاريخ والخانة بتفضل فاضية تظبطها. والجمعية اللي مفيهاش الاتنين بيفضل الافتراض مكتوب على كارت Outlook.'),
+    ChangeItem(Icons.edit_note_rounded,
+        'A balance you changed by hand is written down',
+        'Editing an account or card balance records the old balance, the new one, the difference, the date and how it happened, in the same write that moves the balance. The account page lists them newest first, a card\'s reconcile line says how much of the gap is recorded, and none of it is a transaction, so spending, budgets and Analysis do not move by a pound. The record travels in every backup.',
+        kind: ChangeKind.feature,
+        titleAr: 'الرصيد اللي بتعدله بإيدك بقى مكتوب',
+        detailAr:
+            'تعديل رصيد حساب أو كارت بقى بيسجل الرصيد القديم والجديد والفرق والتاريخ وطريقة التغيير، في نفس الكتابة اللي بتحرك الرصيد. صفحة الحساب بتعرضهم من الأحدث، وسطر التسوية في الكارت بيقول قد إيه من الفرق مسجل، ومفيش حاجة منهم حركة، فالمصروف والميزانيات والتحليل مش بيتحركوا جنيه. والسجل بينزل مع كل نسخة احتياطية.'),
     ChangeItem(Icons.account_balance_wallet_outlined,
         'Safe to spend reads the whole forecast',
         'It is the lowest point the plan reaches over the next 12 months, minus your minimum reserve, so a bill due after payday can no longer leave a comfortable green number on the card. When the plan goes under, the card says how short you are and names the day, the bills and the total that do it. When a circle has no pot in the plan, the card names the circle and says the projection assumes no payout, with a tap to set the turn month.',

@@ -279,6 +279,8 @@ class _BackupScreenState extends State<BackupScreen> {
     final counts = [
       _CountRow(Icons.account_balance_wallet_outlined, l10n.backup_accounts,
           app.accounts.length),
+      _CountRow(Icons.edit_note_rounded, l10n.backup_balanceChanges,
+          app.balanceEdits.length),
       _CountRow(Icons.receipt_long_outlined, l10n.backup_transactions,
           app.transactions.length),
       _CountRow(Icons.call_split_rounded, l10n.split_transactions_title,

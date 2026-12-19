@@ -5364,4 +5364,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String home_netAfterDebts(String amount) {
     return 'After $amount of cards, loans and instalments';
   }
+
+  @override
+  String get balanceChanges_title => 'Balance changes';
+
+  @override
+  String get balanceChanges_notSpending => 'Not spending';
+
+  @override
+  String get balanceChanges_sourceEdit => 'Edited by hand';
+
+  @override
+  String get balanceChanges_sourceReconcile => 'Reconciled with transactions';
+
+  @override
+  String get balanceChanges_sourceGold => 'Gold repriced';
+
+  @override
+  String balanceChanges_range(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String card_reconcileRecorded(String amount, int count) {
+    return 'Recorded manual changes: $amount ($count)';
+  }
+
+  @override
+  String get backup_balanceChanges => 'Balance changes';
 }
