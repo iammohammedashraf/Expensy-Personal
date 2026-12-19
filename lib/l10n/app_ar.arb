@@ -307,7 +307,7 @@
   "categories_editCategory": "تعديل الفئة",
   "categories_addCategory": "إضافة فئة",
   "categories_nameArabic": "الاسم بالعربي (اختياري)",
-  "categories_nameArabicHint": "بيظهر لما التطبيق يكون بالعربي. لو سيبته فاضي، بيستخدم الاسم الإنجليزي.",
+  "categories_nameArabicHint": "بيظهر لما التطبيق بالعربي",
   "categories_categoryName": "اسم الفئة",
   "categories_saveChanges": "حفظ التغييرات",
   "statistics_other": "أخرى",

@@ -91,7 +91,7 @@ class CategoriesScreen extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _CategorySheet(
+      builder: (_) => CategorySheet(
         existing: existing,
         initialParentId: initialParentId,
         initialType: initialType,
@@ -293,20 +293,20 @@ void showCategoryEditorSheet(
 }
 
 // ── Sheet ─────────────────────────────────────────────────────────────────────
-class _CategorySheet extends StatefulWidget {
+class CategorySheet extends StatefulWidget {
   final AppCategory? existing;
   final String? initialParentId;
   final String? initialType;
-  const _CategorySheet({
+  const CategorySheet({
     this.existing,
     this.initialParentId,
     this.initialType,
   });
   @override
-  State<_CategorySheet> createState() => _CategorySheetState();
+  State<CategorySheet> createState() => _CategorySheetState();
 }
 
-class _CategorySheetState extends State<_CategorySheet> {
+class _CategorySheetState extends State<CategorySheet> {
   final _nameCtrl = TextEditingController();
   final _nameArCtrl = TextEditingController();
   String _type = 'expense';

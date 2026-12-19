@@ -1087,8 +1087,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categories_nameArabic => 'الاسم بالعربي (اختياري)';
 
   @override
-  String get categories_nameArabicHint =>
-      'بيظهر لما التطبيق يكون بالعربي. لو سيبته فاضي، بيستخدم الاسم الإنجليزي.';
+  String get categories_nameArabicHint => 'بيظهر لما التطبيق بالعربي';
 
   @override
   String get categories_categoryName => 'اسم الفئة';

@@ -1987,7 +1987,7 @@ abstract class AppLocalizations {
   /// No description provided for @categories_nameArabicHint.
   ///
   /// In en, this message translates to:
-  /// **'Shown when the app is in Arabic. Left empty, the English name is used.'**
+  /// **'Shown when the app is in Arabic'**
   String get categories_nameArabicHint;
 
   /// No description provided for @categories_categoryName.
