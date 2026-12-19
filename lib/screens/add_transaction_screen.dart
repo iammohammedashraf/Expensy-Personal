@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/category_picker_sheets.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -271,16 +272,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       if (t == 'transfer') {
         _activeAmountController = _amtCtrl;
       }
-    });
-  }
-
-  void _swapTransferAccounts() {
-    if (_fromId == null || _toId == null) return;
-    AppHaptics.tap(context, HapticStrength.light);
-    setState(() {
-      final tmp = _fromId;
-      _fromId = _toId;
-      _toId = tmp;
     });
   }
 
@@ -852,7 +843,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final isTransferCrossCurrency =
         fromAcc != null && toAcc != null && fromCurrency != toCurrency;
 
-    // Show converted amount preview when transaction currency != account currency
     final acc = app.accountById(_accountId ?? '');
     final accCurrency = acc?.currency ?? app.settings.currency;
     final displayCurrency = _isTransferMode
@@ -877,906 +867,683 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         : null;
 
     final isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    final isLocked = isEdit &&
+        (widget.existing!.isTransfer || widget.existing!.isInvestment);
+
+    final cat = app.categoryById(_categoryId ?? '');
+    final Color accent = _type == 'income' ? Ember.income : Ember.accent;
+    final Color catColor = cat != null ? Color(cat.colorValue) : accent;
+    final String typeLabel = _isTransferMode
+        ? l10n.transfer_transfer
+        : (_type == 'income'
+            ? l10n.add_transaction_income
+            : l10n.add_transaction_expense);
+    final String categoryLabel = _isSplit
+        ? l10n.split_transactions_title
+        : (cat != null
+            ? app.localizedCategoryName(cat, l10n)
+            : l10n.add_transaction_selectCategory);
+    final String dateMeta =
+        '${DateFormat('EEE, d MMM yyyy').format(_date)} · ${DateFormat('h:mm a').format(_date)}';
+
+    final amountError = _submitted &&
+            ((evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0) <= 0)
+        ? l10n.error_required
+        : null;
+    final amountHelper = (_amtCtrl.text.contains('+') ||
+                _amtCtrl.text.contains('-') ||
+                _amtCtrl.text.contains('×') ||
+                _amtCtrl.text.contains('÷')) &&
+            evalAmount != null
+        ? '= ${formatAmount(evalAmount, displayCurrency)}'
+        : null;
+
+    void openKeypad(TextEditingController c) {
+      FocusScope.of(context).unfocus();
+      AppHaptics.tap(context, HapticStrength.light);
+      setState(() {
+        _activeAmountController = c;
+        _keypadVisible = true;
+      });
+      _amtFocusNode.requestFocus();
+    }
+
+    Future<void> pickCategory() async {
+      AppHaptics.tap(context, HapticStrength.light);
+      final effCat = app.categoryById(_categoryId ?? '');
+      final parentId =
+          effCat != null && effCat.isSubcategory ? effCat.parentId : _categoryId;
+      final picked = await showCategoryGridSheet(
+        context,
+        type: _type,
+        selectedId: parentId,
+      );
+      if (picked != null && mounted) setState(() => _categoryId = picked);
+    }
+
+    Future<void> pickDate() async {
+      final p = await showDatePicker(
+          context: context,
+          initialDate: _date,
+          firstDate: DateTime(2000),
+          lastDate: DateTime(2100));
+      if (p != null) {
+        setState(() => _date =
+            DateTime(p.year, p.month, p.day, _date.hour, _date.minute));
+      }
+      if (!mounted) return;
+      final t = await showTimePicker(
+          context: context, initialTime: TimeOfDay.fromDateTime(_date));
+      if (t != null) {
+        setState(() =>
+            _date = DateTime(_date.year, _date.month, _date.day, t.hour, t.minute));
+      }
+    }
+
+    Future<void> pickAccount({required bool isFrom}) async {
+      final id = await showEmberAccountSheet(
+        context,
+        accounts: transferable,
+        selectedId: isFrom ? _fromId : _toId,
+        title: isFrom ? l10n.transfer_from : l10n.transfer_to,
+        subtitle: (a) => formatAmount(a.balance as double, a.currency as String),
+      );
+      if (id == null || !mounted) return;
+      setState(() {
+        if (isFrom) {
+          _fromId = id;
+          if (_toId == id) _toId = null;
+        } else {
+          _toId = id;
+        }
+      });
+    }
+
+    final rows = <Widget>[];
+    if (_isTransferMode) {
+      rows.add(EmberRow(
+        icon: Icons.north_east_rounded,
+        label: l10n.transfer_from,
+        value: fromAcc?.name,
+        accent: accent,
+        onTap: () => pickAccount(isFrom: true),
+      ));
+      rows.add(EmberRow(
+        icon: Icons.south_west_rounded,
+        label: l10n.transfer_to,
+        value: toAcc?.name,
+        accent: accent,
+        onTap: () => pickAccount(isFrom: false),
+        trailing: IconButton(
+          visualDensity: VisualDensity.compact,
+          tooltip: l10n.transfer_transfer,
+          icon: Icon(Icons.swap_vert_rounded, size: 18, color: accent),
+          onPressed: (_fromId != null && _toId != null)
+              ? () {
+                  AppHaptics.tap(context, HapticStrength.light);
+                  setState(() {
+                    final tmp = _fromId;
+                    _fromId = _toId;
+                    _toId = tmp;
+                  });
+                }
+              : null,
+        ),
+      ));
+      rows.add(EmberRow(
+        icon: Icons.request_quote_outlined,
+        label: l10n.add_transaction_transferFeeOptional,
+        value: _feeCtrl.text.isEmpty ? null : _feeCtrl.text,
+        accent: accent,
+        onTap: () => openKeypad(_feeCtrl),
+      ));
+    } else {
+      rows.add(EmberRow(
+        icon: Icons.account_balance_wallet_outlined,
+        label: l10n.add_transaction_account,
+        value: _isAccSplit
+            ? l10n.add_transaction_splitAccounts
+            : (acc?.name ?? ''),
+        accent: accent,
+        onTap: _isAccSplit ? null : () async {
+          final id = await showEmberAccountSheet(
+            context,
+            accounts: app.spendableAccounts,
+            selectedId: _accountId,
+            title: l10n.add_transaction_account,
+            subtitle: (a) =>
+                formatAmount(a.balance as double, a.currency as String),
+          );
+          if (id != null && mounted) _onAccountSelected(id);
+        },
+      ));
+      rows.add(EmberRow(
+        icon: Icons.sell_outlined,
+        label: l10n.add_transaction_category,
+        value: categoryLabel,
+        accent: catColor,
+        selected: cat != null,
+        onTap: isLocked || _isSplit || _isNeutral ? null : pickCategory,
+      ));
+      rows.add(EmberRow(
+        icon: Icons.event_outlined,
+        label: l10n.export_headerDate,
+        value:
+            '${DateFormat('d MMM').format(_date)} · ${DateFormat('h:mm a').format(_date)}',
+        accent: accent,
+        onTap: pickDate,
+      ));
+      rows.add(EmberRow(
+        icon: Icons.request_quote_outlined,
+        label: l10n.add_transaction_extraFeeOptional,
+        value: _feeCtrl.text.isEmpty ? null : _feeCtrl.text,
+        accent: accent,
+        onTap: () => openKeypad(_feeCtrl),
+      ));
+    }
+    rows.add(EmberRow(
+      icon: Icons.notes_outlined,
+      label: l10n.add_transaction_descriptionOptional,
+      value: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+      accent: accent,
+      onTap: () async {
+        final v = await showEmberTextSheet(
+          context,
+          title: l10n.add_transaction_descriptionOptional,
+          initial: _descCtrl.text,
+        );
+        if (v != null && mounted) setState(() => _descCtrl.text = v);
+      },
+    ));
+    rows.add(EmberRow(
+      icon: Icons.sticky_note_2_outlined,
+      label: l10n.add_transaction_noteOptional,
+      value: _noteCtrl.text.trim().isEmpty
+          ? null
+          : _noteCtrl.text.trim().replaceAll('\n', ' '),
+      accent: accent,
+      onTap: () async {
+        final v = await showEmberTextSheet(
+          context,
+          title: l10n.add_transaction_noteOptional,
+          initial: _noteCtrl.text,
+          maxLines: 4,
+        );
+        if (v != null && mounted) setState(() => _noteCtrl.text = v);
+      },
+    ));
+
+    final showSuggestTransfer = !isEdit &&
+        _type != 'transfer' &&
+        RegExp(r'\b(deposit|withdraw(al)?|atm)\b|ايداع|إيداع|سحب',
+                caseSensitive: false)
+            .hasMatch(_descCtrl.text);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-            isEdit
-                ? l10n.add_transaction_editTransaction
-                : l10n.add_transaction_addTransaction,
-            style: const TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () {
-                if (_keypadVisible) setState(() => _keypadVisible = false);
-              },
-              child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child:
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              // ── Type toggle ───────────────────────────────────────────────
-              TypeToggleChips(
-                selectedValue: _type,
-                firstValue: 'expense',
-                firstLabel: l10n.add_transaction_expense,
-                firstLightTint: kDangerColor.withValues(alpha: 0.1),
-                secondValue: 'income',
-                secondLabel: l10n.add_transaction_income,
-                secondLightTint: kSuccessColor.withValues(alpha: 0.1),
-                thirdValue: isEdit ? null : 'transfer',
-                thirdLabel: isEdit ? null : l10n.transfer_transfer,
-                thirdColor: cs.primary,
-                verticalPadding: 12,
-                onChanged: _setType,
+      backgroundColor: Ember.bg,
+      body: EmberPage(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              EmberHeader(
+                title: isEdit
+                    ? l10n.add_transaction_editTransaction
+                    : l10n.add_transaction_addTransaction,
+                onBack: () => Navigator.of(context).maybePop(),
               ),
-              if (_type != 'transfer' && !_isSplit) ...[
-                const SizedBox(height: 10),
-                _buildFlowChip(l10n, cs),
-              ],
-              const SizedBox(height: 16),
-
-              // ── Amount: category block (regular) or amount row (transfer) ──
-              if (_isTransferMode)
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  flex: 3,
-                  child: TextField(
-                    controller: _amtCtrl,
-                    focusNode: _amtFocusNode,
-                    keyboardType: TextInputType.none,
-                    readOnly: true,
-                    showCursor: true,
-                    enableInteractiveSelection: false,
-                    onTap: () {
-                      FocusScope.of(context).unfocus();
-                      AppHaptics.tap(context, HapticStrength.light);
-                      setState(() {
-                        _activeAmountController = _amtCtrl;
-                        _keypadVisible = true;
-                      });
-                      _amtFocusNode.requestFocus();
-                    },
-                    decoration: InputDecoration(
-                      labelText: l10n.add_transaction_amount,
-                      prefixText: '$sym ',
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(
-                          color: (_activeAmountController == _amtCtrl ||
-                                  _activeAmountController == null)
-                              ? cs.primary
-                              : cs.outline.withValues(alpha: 0.4),
-                          width: (_activeAmountController == _amtCtrl ||
-                                  _activeAmountController == null)
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () {
+                    if (_keypadVisible) setState(() => _keypadVisible = false);
+                  },
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // ── Expense / Income / Transfer ────────────────────
+                        EmberSegmented(
+                          index: _isTransferMode
                               ? 2
-                              : 1,
+                              : (_type == 'income' ? 1 : 0),
+                          segments: [
+                            EmberSegment(l10n.add_transaction_expense,
+                                Ember.accent),
+                            EmberSegment(
+                                l10n.add_transaction_income, Ember.income),
+                            if (!isEdit)
+                              EmberSegment(
+                                  l10n.transfer_transfer, Ember.accentSoft),
+                          ],
+                          onChanged: (i) => _setType(
+                              const ['expense', 'income', 'transfer'][i]),
                         ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: cs.primary, width: 2),
-                      ),
-                      errorText: _submitted &&
-                              ((evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0) <= 0)
-                          ? l10n.error_required
-                          : null,
-                      helperText: (_amtCtrl.text.contains('+') ||
-                                  _amtCtrl.text.contains('-') ||
-                                  _amtCtrl.text.contains('×') ||
-                                  _amtCtrl.text.contains('÷')) &&
-                              evalAmount != null
-                          ? '= ${formatAmount(evalAmount, displayCurrency)}'
-                          : ' ',
-                    ),
-                    style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
-                  child: _isTransferMode
-                      ? Container(
-                          height: 56,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: cs.surfaceContainerHighest
-                                .withValues(alpha: 0.35),
-                            border: Border.all(
-                                color: cs.outline.withValues(alpha: 0.3)),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(
-                                    child: Text(
+                        const SizedBox(height: 14),
+
+                        // ── The amount, and what it is ─────────────────────
+                        EmberHero(
+                          dotColor: catColor,
+                          eyebrow: cat != null || _isSplit
+                              ? '$typeLabel · $categoryLabel'
+                              : typeLabel,
+                          accent: catColor,
+                          meta: dateMeta,
+                          onEyebrowTap:
+                              isLocked || _isSplit || _isNeutral || _isTransferMode
+                                  ? null
+                                  : pickCategory,
+                          amount: ExpressionAmountField(
+                            controller: _amtCtrl,
+                            focusNode: _amtFocusNode,
+                            height: 60,
+                            textAlign: TextAlign.end,
+                            textStyle: Ember.amountStyle(
+                              size: expressionFontSize(_amtCtrl.text) * 1.9,
+                            ),
+                            onTap: () => openKeypad(_amtCtrl),
+                            decoration: InputDecoration(
+                              isCollapsed: true,
+                              filled: false,
+                              fillColor: Colors.transparent,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              hintText: '0',
+                              hintStyle: Ember.amountStyle(size: 44)
+                                  .copyWith(color: Ember.faint),
+                              suffixIcon: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                    start: 6, top: 18),
+                                child: Text(
                                   displayCurrency,
                                   style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 15,
-                                      color: cs.onSurface
-                                          .withValues(alpha: 0.75)),
-                                )),
-                                Icon(Icons.lock_outline_rounded,
-                                    size: 16,
-                                    color:
-                                        cs.onSurface.withValues(alpha: 0.45)),
-                              ]),
-                        )
-                      : InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () async {
-                            final picked = await showCurrencyPicker(context,
-                                current: _currency.isNotEmpty
-                                    ? _currency
-                                    : accCurrency);
-                            if (picked != null) {
-                              setState(() => _currency = picked);
-                            }
-                          },
-                          child: Container(
-                            height: 56,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                  color: cs.outline.withValues(alpha: 0.4)),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Expanded(
-                                      child: Text(
-                                    displayCurrency,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 15),
-                                  )),
-                                  const Icon(Icons.arrow_drop_down, size: 20),
-                                ]),
-                          ),
-                        ),
-                ),
-              ])
-              else ...[
-                _buildCategoryAmountBlock(app, sym, displayCurrency, accCurrency),
-                if (!_isSplit && _categoryId == null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ActionChip(
-                        key: const Key('pickCategoryHint'),
-                        avatar: Icon(Icons.category_outlined,
-                            size: 16,
-                            color: _submitted ? kDangerColor : cs.primary),
-                        label: Text(l10n.add_transaction_selectCategory,
-                            style: TextStyle(
-                                color:
-                                    _submitted ? kDangerColor : cs.primary)),
-                        onPressed: () async {
-                          final picked = await showCategoryGridSheet(context,
-                              type: _type, selectedId: null);
-                          if (picked != null && mounted) {
-                            setState(() => _categoryId = picked);
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-                if (!_isSplit) _buildSubcategoryChips(app),
-              ],
-              // Conversion preview banner
-              if (convertedPreview != null) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(children: [
-                    Icon(Icons.swap_horiz_rounded, size: 16, color: cs.primary),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.add_transaction_conversionPreview(
-                          formatAmount(convertedPreview, accCurrency),
-                          acc?.name ?? l10n.add_transaction_accountFallback),
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: cs.onPrimaryContainer,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ]),
-                ),
-              ] else if (_isTransferMode && isTransferCrossCurrency) ...[
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: transferConverted != null
-                      ? Row(children: [
-                          Icon(Icons.currency_exchange_rounded,
-                              size: 16, color: cs.primary),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              '${formatAmount(inputAmount!, fromCurrency)} '
-                              '→ ${formatAmount(transferConverted, toCurrency)}',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: cs.onPrimaryContainer,
-                                  fontWeight: FontWeight.w600),
+                                    color: accent,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              suffixIconConstraints:
+                                  const BoxConstraints(minWidth: 0),
+                              errorText: amountError,
+                              errorStyle: const TextStyle(
+                                  color: Ember.danger, fontSize: 12),
+                              helperText: amountHelper,
+                              helperStyle: const TextStyle(
+                                  color: Ember.muted, fontSize: 12),
                             ),
                           ),
-                        ])
-                      : Text(
-                          app.exchangeRates.isEmpty
-                              ? l10n.transfer_exchangeRatesNotLoaded
-                              : l10n.transfer_enterAnAmountToSeeTh,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: app.exchangeRates.isEmpty
-                                ? cs.error
-                                : cs.onPrimaryContainer.withValues(alpha: 0.75),
-                            fontWeight: FontWeight.w600,
+                        ),
+                        const SizedBox(height: 14),
+
+                        // ── The rows ───────────────────────────────────────
+                        EmberGroup(children: rows),
+                        if (_isTransferMode) ...[
+                          const SizedBox(height: 8),
+                          Row(children: [
+                            const Icon(Icons.lock_outline_rounded,
+                                size: 14, color: Ember.faint),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                l10n.transfer_categoryLocked,
+                                style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Ember.muted,
+                                    fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ]),
+                        ],
+
+                        // ── Split / Upcoming / Repeat ──────────────────────
+                        if (!isEdit || _isSplit || _isAccSplit) ...[
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              if (!isLocked && _type != 'transfer')
+                                EmberPill(
+                                  label: l10n.split_transactions_title,
+                                  icon: Icons.call_split_rounded,
+                                  selected: _isSplit,
+                                  accent: accent,
+                                  onTap: () => _toggleSplit(!_isSplit, cats),
+                                ),
+                              if (!isLocked && _type != 'transfer')
+                                EmberPill(
+                                  label: l10n.add_transaction_splitAccounts,
+                                  icon: Icons.account_balance_wallet_outlined,
+                                  selected: _isAccSplit,
+                                  accent: accent,
+                                  onTap: () => _toggleAccSplit(!_isAccSplit),
+                                ),
+                              if (!isEdit && !_isTransferMode && !_isSplit) ...[
+                                EmberPill(
+                                  label: l10n.add_transaction_subUpcoming,
+                                  icon: Icons.schedule_rounded,
+                                  selected: _subType == 'upcoming',
+                                  accent: accent,
+                                  onTap: () => setState(() => _subType =
+                                      _subType == 'upcoming'
+                                          ? 'default'
+                                          : 'upcoming'),
+                                ),
+                                EmberPill(
+                                  label: l10n.add_transaction_subRepetitive,
+                                  icon: Icons.repeat_rounded,
+                                  selected: _subType == 'repetitive',
+                                  accent: accent,
+                                  onTap: () => setState(() => _subType =
+                                      _subType == 'repetitive'
+                                          ? 'default'
+                                          : 'repetitive'),
+                                ),
+                              ],
+                            ],
                           ),
-                        ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              // ── Split categories ─────────────────────────────────────────────
-              if (_isTransferMode || (isEdit && widget.existing!.isTransfer))
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                        color: cs.outlineVariant.withValues(alpha: 0.5)),
-                  ),
-                  child: Row(
-                    children: [
-                      CategoryDot(category: app.transferCategory, size: 30),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.transfer_categoryLocked,
-                          style: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      Icon(Icons.lock_outline_rounded,
-                          size: 16,
-                          color: cs.onSurface.withValues(alpha: 0.5)),
-                    ],
-                  ),
-                )
-              else if (_type == 'expense' &&
-                  !(isEdit && widget.existing!.isInvestment)) ...[
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FilterChip(
-                    selected: _isSplit,
-                    onSelected: (val) => _toggleSplit(val, cats),
-                    avatar: Icon(Icons.call_split_rounded,
-                        size: 14,
-                        color: _isSplit ? cs.onPrimaryContainer : cs.primary),
-                    label: Text(l10n.split_transactions_title,
-                        style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: _isSplit ? cs.onPrimaryContainer : cs.primary)),
-                    backgroundColor: cs.surfaceContainerHigh.withValues(alpha: 0.5),
-                    selectedColor: cs.primaryContainer,
-                    showCheckmark: false,
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ),
-                if (_isSplit) ...[
-                  const SizedBox(height: 8),
-                  _buildSplitEditor(context, app, cats, sym),
-                ],
-              ],
-              const SizedBox(height: 16),
-              // ── Date & time ───────────────────────────────────────────────
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today_outlined),
-                title: Text(DateFormat('EEEE, d MMM yyyy').format(_date),
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-                trailing: TextButton.icon(
-                  icon: const Icon(Icons.schedule_outlined, size: 18),
-                  label: Text(DateFormat('h:mm a').format(_date)),
-                  onPressed: () async {
-                    final t = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay.fromDateTime(_date));
-                    if (t != null) {
-                      setState(() => _date = DateTime(
-                          _date.year, _date.month, _date.day, t.hour, t.minute));
-                    }
-                  },
-                ),
-                onTap: () async {
-                  final p = await showDatePicker(
-                      context: context,
-                      initialDate: _date,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100));
-                  if (p != null) {
-                    setState(() => _date = DateTime(
-                        p.year, p.month, p.day, _date.hour, _date.minute));
-                  }
-                },
-              ),
-              // ── Sub-type ─────────────────────────────────────────────────
-              if (!isEdit && !_isTransferMode && !_isSplit) ...[
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  ChoiceChip(
-                    label: Text(l10n.add_transaction_subDefault),
-                    selected: _subType == 'default',
-                    onSelected: (_) => setState(() => _subType = 'default'),
-                  ),
-                  ChoiceChip(
-                    label: Text(l10n.add_transaction_subUpcoming),
-                    selected: _subType == 'upcoming',
-                    onSelected: (_) => setState(() => _subType = 'upcoming'),
-                  ),
-                  ChoiceChip(
-                    label: Text(l10n.add_transaction_subRepetitive),
-                    selected: _subType == 'repetitive',
-                    onSelected: (_) => setState(() => _subType = 'repetitive'),
-                  ),
-                ]),
-                if (_subType == 'upcoming')
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      l10n.add_transaction_upcomingHint,
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: cs.primary,
-                          fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                if (_isRepetitive) ...[
-                  Row(children: [
-                    Text(l10n.recurring_every,
-                        style: const TextStyle(fontSize: 15)),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                        width: 70,
-                        child: TextField(
-                          controller: _repFreqCtrl,
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                              isDense: true,
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 12)),
-                          onChanged: (_) => setState(() {}),
-                        )),
-                    const SizedBox(width: 10),
-                    Expanded(
-                        child: AppDropdownFormField<String>(
-                      value: _repUnit,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
-                      items: [
-                        DropdownMenuItem(
-                            value: 'days',
-                            child: Text(l10n.recurring_days)),
-                        DropdownMenuItem(
-                            value: 'weeks',
-                            child: Text(l10n.recurring_weeks)),
-                        DropdownMenuItem(
-                            value: 'months',
-                            child: Text(l10n.recurring_months)),
-                        DropdownMenuItem(
-                            value: 'years',
-                            child: Text(l10n.recurring_years)),
+                        ],
+
+                        if (showSuggestTransfer) ...[
+                          const SizedBox(height: 10),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: EmberPill(
+                              key: const Key('suggestTransfer'),
+                              label:
+                                  'Looks like a deposit/withdrawal: use Transfer',
+                              icon: Icons.swap_horiz_rounded,
+                              accent: accent,
+                              onTap: () => _setType('transfer'),
+                            ),
+                          ),
+                        ],
+
+                        if (!_isSplit && !_isTransferMode && !isLocked) ...[
+                          const SizedBox(height: 8),
+                          _buildFlowChip(l10n, cs),
+                        ],
+
+                        // Conversion preview
+                        if (convertedPreview != null) ...[
+                          const SizedBox(height: 10),
+                          _emberNotice(
+                            icon: Icons.swap_horiz_rounded,
+                            text: l10n.add_transaction_conversionPreview(
+                                formatAmount(convertedPreview, accCurrency),
+                                acc?.name ?? l10n.add_transaction_accountFallback),
+                            color: accent,
+                          ),
+                        ] else if (_isTransferMode && isTransferCrossCurrency) ...[
+                          const SizedBox(height: 10),
+                          _emberNotice(
+                            icon: Icons.currency_exchange_rounded,
+                            text: transferConverted != null
+                                ? '${formatAmount(inputAmount!, fromCurrency)} → ${formatAmount(transferConverted, toCurrency)}'
+                                : (app.exchangeRates.isEmpty
+                                    ? l10n.transfer_exchangeRatesNotLoaded
+                                    : l10n.transfer_enterAnAmountToSeeTh),
+                            color: app.exchangeRates.isEmpty && transferConverted == null
+                                ? Ember.danger
+                                : accent,
+                          ),
+                        ],
+
+                        // Subcategory chips
+                        if (!_isSplit && !_isTransferMode) _buildSubcategoryChips(app),
+
+                        // Split editors
+                        if (_isSplit) ...[
+                          const SizedBox(height: 12),
+                          _buildSplitEditor(context, app, cats, sym),
+                        ],
+                        if (_isAccSplit && !_isTransferMode) ...[
+                          const SizedBox(height: 12),
+                          _buildAccountSplitEditor(app, sym),
+                        ],
+
+                        // Repetition settings
+                        if (_isRepetitive && !isEdit) ...[
+                          const SizedBox(height: 12),
+                          _emberRepeatEditor(l10n),
+                        ] else if (_subType == 'upcoming') ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.add_transaction_upcomingHint,
+                            style: const TextStyle(
+                                fontSize: 12,
+                                color: Ember.muted,
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ],
+
+                        // Fee destination (kept from the old form)
+                        if (_feeCtrl.text.trim().isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Wrap(spacing: 8, runSpacing: 8, children: [
+                            EmberPill(
+                              label: l10n.add_transaction_sameAccount,
+                              selected: _txFeeTarget == 'same',
+                              accent: accent,
+                              onTap: () =>
+                                  setState(() => _txFeeTarget = 'same'),
+                            ),
+                            EmberPill(
+                              label: l10n.add_transaction_feeOtherAccount,
+                              selected: _txFeeTarget == 'other',
+                              accent: accent,
+                              onTap: () =>
+                                  setState(() => _txFeeTarget = 'other'),
+                            ),
+                          ]),
+                          if (_txFeeTarget == 'other') ...[
+                            const SizedBox(height: 8),
+                            _emberFeeAccountRow(app, accent),
+                          ],
+                        ],
+                        const SizedBox(height: 8),
                       ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _repUnit = v);
-                      },
-                    )),
+                    ),
+                  ),
+                ),
+              ),
+              if (!isKeyboardOpen && _keypadVisible)
+                EmberTray(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    SizedBox(
+                      height: 26,
+                      child: Center(
+                        child: IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          tooltip: l10n.add_transaction_hideKeypad,
+                          icon: const Icon(Icons.keyboard_hide_outlined,
+                              size: 20, color: Ember.muted),
+                          onPressed: () =>
+                              setState(() => _keypadVisible = false),
+                        ),
+                      ),
+                    ),
+                    AppNumericKeypad(
+                      ember: true,
+                      controller: _activeAmountController ?? _amtCtrl,
+                      onChanged: (_) => setState(() => _submitted = false),
+                    ),
                   ]),
-                  const SizedBox(height: 4),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.stop_circle_outlined),
-                    title: Text(
-                        _repEnd != null
-                            ? l10n.recurring_lastDate(
-                                DateFormat('d MMM yyyy').format(_repEnd!))
-                            : l10n.recurring_noLastPaymentOngoing,
-                        style:
-                            const TextStyle(fontWeight: FontWeight.w600)),
-                    trailing: _repEnd != null
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () => setState(() => _repEnd = null))
-                        : null,
-                    onTap: () async {
-                      final p = await showDatePicker(
-                          context: context,
-                          initialDate:
-                              _repEnd ?? _date.add(const Duration(days: 365)),
-                          firstDate: _date,
-                          lastDate: DateTime(2140));
-                      if (p != null) setState(() => _repEnd = p);
+                ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: EmberSaveButton(
+                    label: _isTransferMode
+                        ? l10n.transfer_transfer
+                        : (isEdit
+                            ? l10n.add_transaction_saveChanges
+                            : l10n.settings_save),
+                    gradient: _type == 'income'
+                        ? Ember.incomeGradient
+                        : Ember.saveGradient,
+                    onPressed: () {
+                      AppHaptics.tap(context, HapticStrength.light);
+                      _submit();
                     },
                   ),
-                  if (_repEstimate != null && _repEstimate! > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(
-                        l10n.add_transaction_repeatCount(_repEstimate!),
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: cs.primary,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                ],
-                const SizedBox(height: 12),
-              ],
-              // ── Account(s) ────────────────────────────────────────────────
-              if (_isTransferMode) ...[
-                Text(l10n.transfer_from,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(letterSpacing: 1)),
-                const SizedBox(height: 8),
-                AccountCardPicker(
-                  accounts: transferable,
-                  selectedId: _fromId,
-                  onSelected: (id) => setState(() {
-                    _fromId = id;
-                    if (_toId == id) _toId = null;
-                  }),
                 ),
-                const SizedBox(height: 14),
-                Row(children: [
-                  Text(l10n.transfer_to,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelMedium
-                          ?.copyWith(letterSpacing: 1)),
-                  const Spacer(),
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.swap_vert_rounded,
-                        size: 20, color: cs.primary),
-                    onPressed: (_fromId != null && _toId != null)
-                        ? _swapTransferAccounts
-                        : null,
-                    tooltip: l10n.transfer_transfer,
-                  ),
-                ]),
-                const SizedBox(height: 4),
-                AccountCardPicker(
-                  accounts: transferable,
-                  selectedId: _toId,
-                  disabledId: _fromId,
-                  onSelected: (id) => setState(() => _toId = id),
-                ),
-                if (fromAcc != null && toAcc != null) ...[
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: cs.primaryContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(children: [
-                      Expanded(
-                          child: _TransferBalanceCol(
-                              name: fromAcc.name,
-                              balance: formatAmount(
-                                  fromAcc.balance, fromAcc.currency),
-                              label: l10n.transfer_fromAcc(fromAcc.currency))),
-                      Icon(Icons.arrow_forward_rounded, color: cs.primary),
-                      Expanded(
-                          child: _TransferBalanceCol(
-                              name: toAcc.name,
-                              balance:
-                                  formatAmount(toAcc.balance, toAcc.currency),
-                              label: l10n.transfer_toAcc(toAcc.currency),
-                              align: CrossAxisAlignment.end)),
-                    ]),
-                  ),
-                ],
-                // Transfer fee (optional)
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _feeCtrl,
-                  readOnly: true,
-                  showCursor: true,
-                  enableInteractiveSelection: false,
-                  onTap: () => setState(() {
-                    _activeAmountController = _feeCtrl;
-                    _keypadVisible = true;
-                  }),
-                  decoration: InputDecoration(
-                    labelText: l10n.add_transaction_transferFeeOptional,
-                    prefixIcon:
-                        const Icon(Icons.request_quote_rounded, size: 20),
-                    suffixText: (app
-                                .accountById(_feeSource == 'to'
-                                    ? (_toId ?? '')
-                                    : _feeSource == 'other'
-                                        ? (_feeOtherId ?? _fromId ?? '')
-                                        : (_fromId ?? ''))
-                                ?.currency ??
-                            app.settings.currency)
-                        .toUpperCase(),
-                    filled: true,
-                    fillColor:
-                        cs.surfaceContainerHighest.withValues(alpha: 0.35),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(children: [
-                  Text(l10n.add_transaction_feeChargedTo,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelMedium
-                          ?.copyWith(letterSpacing: 1)),
-                ]),
-                const SizedBox(height: 6),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  ChoiceChip(
-                    label: Text(fromAcc?.name ?? l10n.transfer_from),
-                    selected: _feeSource == 'from',
-                    onSelected: (_) => setState(() => _feeSource = 'from'),
-                  ),
-                  ChoiceChip(
-                    label: Text(toAcc?.name ?? l10n.transfer_to),
-                    selected: _feeSource == 'to',
-                    onSelected: (_) => setState(() => _feeSource = 'to'),
-                  ),
-                  ChoiceChip(
-                    label: Text(l10n.add_transaction_feeOtherAccount),
-                    selected: _feeSource == 'other',
-                    onSelected: (_) => setState(() => _feeSource = 'other'),
-                  ),
-                ]),
-                if (_feeSource == 'other') ...[
-                  const SizedBox(height: 8),
-                  AccountCardPicker(
-                    accounts: transferable,
-                    selectedId: _feeOtherId,
-                    onSelected: (id) => setState(() => _feeOtherId = id),
-                  ),
-                ],
-                const SizedBox(height: 16),
-              ] else ...[
-                Row(children: [
-                  Text(l10n.add_transaction_account,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelMedium
-                          ?.copyWith(letterSpacing: 1)),
-                  const Spacer(),
-                  if (!(isEdit &&
-                      (widget.existing!.isTransfer ||
-                          widget.existing!.isInvestment)))
-                    FilterChip(
-                      selected: _isAccSplit,
-                      onSelected: _toggleAccSplit,
-                      avatar: Icon(Icons.account_balance_wallet_outlined,
-                          size: 14,
-                          color:
-                              _isAccSplit ? cs.onPrimaryContainer : cs.primary),
-                      label: Text(l10n.add_transaction_splitAccounts,
-                          style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: _isAccSplit
-                                  ? cs.onPrimaryContainer
-                                  : cs.primary)),
-                      backgroundColor:
-                          cs.surfaceContainerHigh.withValues(alpha: 0.5),
-                      selectedColor: cs.primaryContainer,
-                      showCheckmark: false,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                ]),
-                const SizedBox(height: 8),
-                if (!_isAccSplit)
-                  AccountCardPicker(
-                    accounts: app.spendableAccounts,
-                    selectedId: _accountId,
-                    onSelected: _onAccountSelected,
-                  )
-                else
-                  _buildAccountSplitEditor(app, sym),
-                const SizedBox(height: 16),
-                // ── Extra fee (optional) ─────────────────────────────────
-                if (!(isEdit &&
-                    (widget.existing!.isTransfer ||
-                        widget.existing!.isInvestment))) ...[
-                  TextField(
-                    controller: _feeCtrl,
-                    readOnly: true,
-                    showCursor: true,
-                    enableInteractiveSelection: false,
-                    onTap: () => setState(() {
-                    _activeAmountController = _feeCtrl;
-                    _keypadVisible = true;
-                  }),
-                    decoration: InputDecoration(
-                      labelText: l10n.add_transaction_extraFeeOptional,
-                      prefixIcon:
-                          const Icon(Icons.request_quote_rounded, size: 20),
-                      filled: true,
-                      fillColor:
-                          cs.surfaceContainerHighest.withValues(alpha: 0.35),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      isDense: true,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    ChoiceChip(
-                      label: Text(l10n.add_transaction_sameAccount),
-                      selected: _txFeeTarget == 'same',
-                      onSelected: (_) => setState(() => _txFeeTarget = 'same'),
-                    ),
-                    ChoiceChip(
-                      label: Text(l10n.add_transaction_feeOtherAccount),
-                      selected: _txFeeTarget == 'other',
-                      onSelected: (_) => setState(() => _txFeeTarget = 'other'),
-                    ),
-                  ]),
-                  if (_txFeeTarget == 'other') ...[
-                    const SizedBox(height: 8),
-                    AccountCardPicker(
-                      accounts: app.spendableAccounts,
-                      selectedId: _txFeeOtherId,
-                      onSelected: (id) => setState(() => _txFeeOtherId = id),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                ],
-              ],
-              // ── Description ───────────────────────────────────────────────
-              TextField(
-                controller: _descCtrl,
-                textInputAction: TextInputAction.next,
-                textCapitalization: TextCapitalization.sentences,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                    labelText: l10n.add_transaction_descriptionOptional,
-                    prefixIcon: const Icon(Icons.notes_outlined)),
               ),
-              if (!isEdit &&
-                  _type != 'transfer' &&
-                  RegExp(r'\b(deposit|withdraw(al)?|atm)\b|ايداع|إيداع|سحب',
-                          caseSensitive: false)
-                      .hasMatch(_descCtrl.text))
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: ActionChip(
-                    key: const Key('suggestTransfer'),
-                    avatar: const Icon(Icons.swap_horiz_rounded, size: 18),
-                    label: const Text(
-                        'Looks like a deposit/withdrawal: use Transfer'),
-                    onPressed: () => _setType('transfer'),
-                  ),
-                ),
-              const SizedBox(height: 16),
-
-              // ── Note ──────────────────────────────────────────────────────
-              TextField(
-                controller: _noteCtrl,
-                // Enter is a new line here, not a submit: a note is often more
-                // than one line, and Enter used to save the transaction.
-                keyboardType: TextInputType.multiline,
-                textInputAction: TextInputAction.newline,
-                minLines: 2,
-                maxLines: 6,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                    labelText: l10n.add_transaction_noteOptional,
-                    prefixIcon: const Icon(Icons.sticky_note_2_outlined)),
-              ),
-              const SizedBox(height: 12),
-            ]),
-          ))),
-          if (!isKeyboardOpen && _keypadVisible)
-            SafeArea(
-              top: false,
-              bottom: false,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                SizedBox(
-                  height: 30,
-                  child: Center(
-                    child: IconButton(
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      tooltip: l10n.add_transaction_hideKeypad,
-                      icon: const Icon(Icons.keyboard_hide_outlined, size: 22),
-                      onPressed: () =>
-                          setState(() => _keypadVisible = false),
-                    ),
-                  ),
-                ),
-                AppNumericKeypad(
-                  controller: _activeAmountController ?? _amtCtrl,
-                  onChanged: (_) => setState(() => _submitted = false),
-                ),
-              ]),
-            ),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: FilledButton.icon(
-                onPressed: () {
-                  AppHaptics.tap(context, HapticStrength.light);
-                  _submit();
-                },
-                icon: Icon(_isTransferMode
-                    ? Icons.swap_horiz_rounded
-                    : (isEdit ? Icons.save_outlined : Icons.add)),
-                label: Text(_isTransferMode
-                    ? l10n.transfer_transfer
-                    : (isEdit
-                        ? l10n.add_transaction_saveChanges
-                        : l10n.add_transaction_addTransaction)),
-                style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24))),
-              ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  // Category + amount in one block: takes the category's icon, name and
-  // colour; tapping the category part opens Select Category.
-  Widget _buildCategoryAmountBlock(
-    AppProvider app,
-    String sym,
-    String displayCurrency,
-    String accCurrency,
-  ) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final cat = app.categoryById(_categoryId ?? '');
-    final catColor = cat != null ? Color(cat.colorValue) : cs.primary;
-    final isLocked = isEdit &&
-        (widget.existing!.isTransfer || widget.existing!.isInvestment);
-    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-
+  Widget _emberNotice({
+    required IconData icon,
+    required String text,
+    required Color color,
+  }) {
     return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: catColor.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(18),
-        border:
-            Border.all(color: catColor.withValues(alpha: 0.35), width: 1.2),
+        color: Ember.tint(color, 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Ember.tint(color, 0.30)),
       ),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          _SpringPress(
-            onTap: isLocked || _isSplit || _isNeutral
-                ? null
-                : () async {
-                      AppHaptics.tap(context, HapticStrength.light);
-                      final effCat = app.categoryById(_categoryId ?? '');
-                      final parentId =
-                          effCat != null && effCat.isSubcategory
-                              ? effCat.parentId
-                              : _categoryId;
-                      final picked = await showCategoryGridSheet(
-                        context,
-                        type: _type,
-                        selectedId: parentId,
-                      );
-                      if (picked != null && mounted) {
-                        setState(() => _categoryId = picked);
-                      }
-                    },
-            child: _isSplit
-                ? Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      color: cs.primary.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Icon(Icons.call_split_rounded,
-                        color: cs.primary, size: 30),
-                  )
-                : CategoryDot(category: cat, size: 76),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-        ExpressionAmountField(
-          controller: _amtCtrl,
-          focusNode: _amtFocusNode,
-          onTap: () {
-            FocusScope.of(context).unfocus();
-            AppHaptics.tap(context, HapticStrength.light);
-            setState(() {
-              _activeAmountController = _amtCtrl;
-              _keypadVisible = true;
-            });
-            _amtFocusNode.requestFocus();
-          },
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: catColor.withValues(alpha: 0.10),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-            border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(19),
-                borderSide: BorderSide.none),
-            enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(19),
-                borderSide: BorderSide.none),
-            focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(19),
-                borderSide:
-                    BorderSide(color: catColor.withValues(alpha: 0.6))),
-            prefixText: '$sym ',
-            hintText: '0',
-            errorText: _submitted &&
-                    ((evalAmount ??
-                                parseAmountText(_amtCtrl.text) ??
-                                0) <=
-                            0)
-                ? l10n.error_required
-                : null,
-            helperText: (_amtCtrl.text.contains('+') ||
-                        _amtCtrl.text.contains('-') ||
-                        _amtCtrl.text.contains('×') ||
-                        _amtCtrl.text.contains('÷')) &&
-                    evalAmount != null
-                ? '= ${formatAmount(evalAmount, displayCurrency)}'
-                : null,
+      child: Row(children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+                fontSize: 12.5, color: color, fontWeight: FontWeight.w600),
           ),
         ),
-              ],
-            ),
-          ),
-        ]),
       ]),
     );
   }
+
+  Widget _emberRepeatEditor(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Ember.line),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text(l10n.recurring_every,
+              style: const TextStyle(color: Ember.muted, fontSize: 14)),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 64,
+            child: TextField(
+              controller: _repFreqCtrl,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(
+                  color: Ember.text, fontWeight: FontWeight.w700),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: true,
+                fillColor: Ember.surfaceAlt,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: AppDropdownFormField<String>(
+              value: _repUnit,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              items: [
+                DropdownMenuItem(value: 'days', child: Text(l10n.recurring_days)),
+                DropdownMenuItem(
+                    value: 'weeks', child: Text(l10n.recurring_weeks)),
+                DropdownMenuItem(
+                    value: 'months', child: Text(l10n.recurring_months)),
+                DropdownMenuItem(
+                    value: 'years', child: Text(l10n.recurring_years)),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _repUnit = v);
+              },
+            ),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        EmberRow(
+          icon: Icons.stop_circle_outlined,
+          label: _repEnd != null
+              ? l10n.recurring_lastDate(DateFormat('d MMM yyyy').format(_repEnd!))
+              : l10n.recurring_noLastPaymentOngoing,
+          value: '',
+          trailing: _repEnd != null
+              ? IconButton(
+                  icon: const Icon(Icons.clear, size: 18, color: Ember.muted),
+                  onPressed: () => setState(() => _repEnd = null))
+              : const SizedBox(width: 20),
+          onTap: () async {
+            final p = await showDatePicker(
+                context: context,
+                initialDate: _repEnd ?? _date.add(const Duration(days: 365)),
+                firstDate: _date,
+                lastDate: DateTime(2140));
+            if (p != null) setState(() => _repEnd = p);
+          },
+        ),
+        if (_repEstimate != null && _repEstimate! > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              l10n.add_transaction_repeatCount(_repEstimate!),
+              style: const TextStyle(
+                  fontSize: 12,
+                  color: Ember.muted,
+                  fontWeight: FontWeight.w600),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _emberFeeAccountRow(AppProvider app, Color accent) {
+    final acc = app.accountById(_txFeeOtherId ?? '');
+    return EmberGroup(children: [
+      EmberRow(
+        icon: Icons.account_balance_wallet_outlined,
+        label: l10n_feeAccountLabel,
+        value: acc?.name,
+        accent: accent,
+        onTap: () async {
+          final id = await showEmberAccountSheet(
+            context,
+            accounts: app.spendableAccounts,
+            selectedId: _txFeeOtherId,
+            title: l10n_feeAccountLabel,
+            subtitle: (a) =>
+                formatAmount(a.balance as double, a.currency as String),
+          );
+          if (id != null && mounted) setState(() => _txFeeOtherId = id);
+        },
+      ),
+    ]);
+  }
+
+  String get l10n_feeAccountLabel =>
+      AppLocalizations.of(context)!.add_transaction_feeOtherAccount;
 
   // Deposit / Withdraw: money crossing into or out of the user's accounts
   // that is neither income nor spending. Stored as an income / expense row
@@ -2288,63 +2055,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _TransferBalanceCol extends StatelessWidget {
-  final String name, balance, label;
-  final CrossAxisAlignment align;
-  const _TransferBalanceCol({
-    required this.name,
-    required this.balance,
-    required this.label,
-    this.align = CrossAxisAlignment.start,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Column(crossAxisAlignment: align, children: [
-      Text(label,
-          style: TextStyle(
-              fontSize: 10,
-              color: cs.onPrimaryContainer.withValues(alpha: 0.6))),
-      Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-      Text(balance,
-          style: TextStyle(
-              fontSize: 12, color: cs.primary, fontWeight: FontWeight.w600)),
-    ]);
-  }
-}
-
-/// Wraps a tappable child with a springy press-down / release animation.
-class _SpringPress extends StatefulWidget {
-  final Widget child;
-  final VoidCallback? onTap;
-  const _SpringPress({required this.child, this.onTap});
-
-  @override
-  State<_SpringPress> createState() => _SpringPressState();
-}
-
-class _SpringPressState extends State<_SpringPress> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: widget.onTap == null ? null : (_) => setState(() => _down = true),
-      onTapCancel: () => setState(() => _down = false),
-      onTapUp: (_) => setState(() => _down = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _down ? 0.88 : 1.0,
-        duration: const Duration(milliseconds: 420),
-        curve: _down ? Curves.easeOut : Curves.elasticOut,
-        child: widget.child,
-      ),
     );
   }
 }

@@ -198,11 +198,16 @@ class AppNumericKeypad extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final bool compact;
 
+  /// Draws the keys in the Ember language (dark rounded keys, ember equals
+  /// key) without changing how any key behaves.
+  final bool ember;
+
   const AppNumericKeypad({
     super.key,
     required this.controller,
     this.onChanged,
     this.compact = false,
+    this.ember = false,
   });
 
   void _onKeyPress(BuildContext context, String key) {
@@ -340,6 +345,29 @@ class AppNumericKeypad extends StatelessWidget {
     final isAmoled = isAmoledSurface(cs);
     final double vSpacing = compact ? 3.0 : 6.0;
 
+    if (ember) {
+      return Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 8 : 12,
+          vertical: compact ? 4 : 6,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildRow(context, ['C', '÷', '×', '⌫']),
+            SizedBox(height: vSpacing),
+            _buildRow(context, ['7', '8', '9', '-']),
+            SizedBox(height: vSpacing),
+            _buildRow(context, ['4', '5', '6', '+']),
+            SizedBox(height: vSpacing),
+            _buildRow(context, ['1', '2', '3', '=']),
+            SizedBox(height: vSpacing),
+            _buildRow(context, ['00', '0', '.', '%']),
+          ],
+        ),
+      );
+    }
+
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 8 : 12,
@@ -385,6 +413,7 @@ class AppNumericKeypad extends StatelessWidget {
   }
 
   Widget _buildKeyButton(BuildContext context, String key) {
+    if (ember) return _buildEmberKey(context, key);
     final cs = Theme.of(context).colorScheme;
     final isAmoled = Theme.of(context).scaffoldBackgroundColor == Colors.black;
 
@@ -433,6 +462,50 @@ class AppNumericKeypad extends StatelessWidget {
         highlightColor: cs.primary.withValues(alpha: 0.1),
         child: Container(
           height: compact ? 36 : 44,
+          alignment: Alignment.center,
+          child: content,
+        ),
+      ),
+    );
+  }
+  Widget _buildEmberKey(BuildContext context, String key) {
+    final bool isOp = key == '=' || key == '+' || key == '-' || key == '×' ||
+        key == '÷' || key == '%';
+    Color bgColor;
+    Color fgColor;
+    if (key == '=') {
+      bgColor = const Color(0x33FF6F5E);
+      fgColor = const Color(0xFFFF8F7E);
+    } else if (isOp || key == 'C' || key == '⌫') {
+      bgColor = const Color(0xFF1A1617);
+      fgColor = const Color(0xFFB4A9A6);
+    } else {
+      bgColor = const Color(0xFF231E1F);
+      fgColor = const Color(0xFFF6F0ED);
+    }
+
+    final Widget content = key == '⌫'
+        ? Icon(Icons.backspace_outlined,
+            size: compact ? 17 : 19, color: fgColor)
+        : Text(
+            key,
+            style: TextStyle(
+              fontSize: isOp ? (compact ? 19 : 21) : (compact ? 18 : 20),
+              fontWeight: FontWeight.w600,
+              color: fgColor,
+            ),
+          );
+
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(compact ? 10 : 14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _onKeyPress(context, key),
+        splashColor: const Color(0x33FF6F5E),
+        highlightColor: const Color(0x1AFF6F5E),
+        child: Container(
+          height: compact ? 36 : 50,
           alignment: Alignment.center,
           child: content,
         ),

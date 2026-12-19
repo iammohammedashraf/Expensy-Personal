@@ -1,0 +1,753 @@
+// lib/theme/ember.dart
+//
+// The Ember look. Warm near-black ground, one ember accent for money going
+// out, a cool mint for money coming in, and cards that hold rows rather than
+// a page full of form fields.
+//
+// This file is the only place the Ember palette lives. Screens opt in by
+// using these widgets; nothing here changes the app-wide theme yet, so a
+// screen that has not been rebuilt keeps its old look until its own stage.
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/material.dart';
+
+class Ember {
+  // Ground and surfaces.
+  static const Color bg = Color(0xFF0B0908);
+  static const Color surface = Color(0xFF161213);
+  static const Color surfaceAlt = Color(0xFF1E191A);
+  static const Color surfaceSunken = Color(0xFF120F10);
+  static const Color line = Color(0x1FFFFFFF);
+  static const Color lineStrong = Color(0x33FFFFFF);
+
+  // Text.
+  static const Color text = Color(0xFFF6F0ED);
+  static const Color muted = Color(0xFF9A908E);
+  static const Color faint = Color(0xFF6B6260);
+
+  // Money out, money in.
+  static const Color accent = Color(0xFFFF6F5E);
+  static const Color accentSoft = Color(0xFFFFB4A3);
+  static const Color income = Color(0xFF35D6BE);
+  static const Color danger = Color(0xFFFF5C5C);
+
+  // The warm haze behind the top of the page.
+  static const Color glow = Color(0x4DFF5A45);
+
+  static const LinearGradient saveGradient = LinearGradient(
+    colors: [Color(0xFFFF6E63), Color(0xFFFFB08A)],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  static const LinearGradient incomeGradient = LinearGradient(
+    colors: [Color(0xFF3DDCC2), Color(0xFF8CF3D9)],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  /// A tint of the accent, for icon wells and selected pills.
+  static Color tint(Color c, double alpha) => c.withValues(alpha: alpha);
+
+  static TextStyle amountStyle({double size = 46}) => TextStyle(
+        color: text,
+        fontSize: size,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -1.5,
+        height: 1.05,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+}
+
+/// The page: warm ground with a soft ember haze at the top, no matter what
+/// the app-wide theme is set to.
+class EmberPage extends StatelessWidget {
+  final Widget child;
+  final Color glowColor;
+  const EmberPage({super.key, required this.child, this.glowColor = Ember.glow});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: Ember.bg),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -180,
+            left: -60,
+            right: -60,
+            height: 420,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0, -0.2),
+                    radius: 0.9,
+                    colors: [glowColor, const Color(0x000B0908)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// Back arrow + title, sitting on the ground rather than in a bar.
+class EmberHeader extends StatelessWidget {
+  final String title;
+  final VoidCallback? onBack;
+  final Widget? trailing;
+  const EmberHeader({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+      child: Row(
+        children: [
+          if (onBack != null)
+            IconButton(
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+              color: Ember.text,
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+            )
+          else
+            const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: Ember.text,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+  }
+}
+
+class EmberSegment {
+  final String label;
+  final Color accent;
+  const EmberSegment(this.label, this.accent);
+}
+
+/// Expense / Income / Transfer as three pills, the chosen one tinted.
+class EmberSegmented extends StatelessWidget {
+  final List<EmberSegment> segments;
+  final int index;
+  final ValueChanged<int> onChanged;
+  const EmberSegmented({
+    super.key,
+    required this.segments,
+    required this.index,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < segments.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: i == index
+                      ? Ember.tint(segments[i].accent, 0.14)
+                      : Ember.surface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    color: i == index
+                        ? segments[i].accent
+                        : Ember.lineStrong,
+                    width: i == index ? 1.4 : 1,
+                  ),
+                ),
+                child: Text(
+                  segments[i].label,
+                  style: TextStyle(
+                    color: i == index ? segments[i].accent : Ember.muted,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The amount card: what kind of entry it is, the number at full size, and
+/// when it happened.
+class EmberHero extends StatelessWidget {
+  final Color dotColor;
+  final String eyebrow;
+  final Widget amount;
+  final String meta;
+  final Color accent;
+  final VoidCallback? onEyebrowTap;
+  final Widget? underAmount;
+
+  const EmberHero({
+    super.key,
+    required this.dotColor,
+    required this.eyebrow,
+    required this.amount,
+    required this.meta,
+    required this.accent,
+    this.onEyebrowTap,
+    this.underAmount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Ember.tint(accent, 0.28), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Ember.tint(accent, 0.10),
+            blurRadius: 24,
+            spreadRadius: -6,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onEyebrowTap,
+            child: Row(
+              children: [
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    eyebrow,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Ember.muted,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (onEyebrowTap != null)
+                  const Icon(Icons.expand_more_rounded,
+                      size: 18, color: Ember.faint),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          amount,
+          if (underAmount != null) ...[
+            const SizedBox(height: 6),
+            underAmount!,
+          ],
+          const SizedBox(height: 8),
+          Text(
+            meta,
+            style: const TextStyle(
+              color: Ember.muted,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A card of rows. Rows are separated by hairlines that stop short of the
+/// card's edge, so the group reads as one block.
+class EmberGroup extends StatelessWidget {
+  final List<Widget> children;
+  const EmberGroup({super.key, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i++) {
+      if (i > 0) {
+        rows.add(const Padding(
+          padding: EdgeInsetsDirectional.only(start: 50, end: 16),
+          child: Divider(height: 1, thickness: 1, color: Ember.line),
+        ));
+      }
+      rows.add(children[i]);
+    }
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Ember.line),
+      ),
+      child: Column(children: rows),
+    );
+  }
+}
+
+/// One row: icon, label, value, chevron.
+class EmberRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String? value;
+  final Widget? valueWidget;
+  final Color? valueColor;
+  final VoidCallback? onTap;
+  final bool selected;
+  final Color accent;
+  final Widget? trailing;
+
+  const EmberRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.value,
+    this.valueWidget,
+    this.valueColor,
+    this.onTap,
+    this.selected = false,
+    this.accent = Ember.accent,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final showPlaceholder =
+        (value == null || value!.isEmpty) && valueWidget == null;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 15, 14, 15),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: Ember.muted),
+            const SizedBox(width: 14),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Ember.muted,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: valueWidget ??
+                    Text(
+                      showPlaceholder ? '' : value!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        color: showPlaceholder
+                            ? Ember.faint
+                            : (valueColor ??
+                                (selected ? accent : Ember.text)),
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            trailing ??
+                (onTap != null
+                    ? const Icon(Icons.chevron_right_rounded,
+                        size: 20, color: Ember.faint)
+                    : const SizedBox(width: 20)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The small "+ Split" style pills under the card.
+class EmberPill extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final Color accent;
+  final VoidCallback? onTap;
+
+  const EmberPill({
+    super.key,
+    required this.label,
+    this.icon,
+    this.selected = false,
+    this.accent = Ember.accent,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? Ember.tint(accent, 0.16) : Ember.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? accent : Ember.lineStrong,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 15, color: selected ? accent : Ember.muted),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? accent : Ember.muted,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The full-width gradient button at the bottom.
+class EmberSaveButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+  final Gradient gradient;
+  const EmberSaveButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.gradient = Ember.saveGradient,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: Container(
+        height: 56,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: onPressed == null
+              ? const LinearGradient(colors: [Color(0xFF3A3233), Color(0xFF3A3233)])
+              : gradient,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: onPressed == null
+              ? null
+              : [
+                  BoxShadow(
+                    color: Ember.tint(Ember.accent, 0.28),
+                    blurRadius: 22,
+                    spreadRadius: -4,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: onPressed == null ? Ember.faint : const Color(0xFF231A18),
+            fontSize: 16.5,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small bottom sheet in the Ember language, used for one-line text edits
+/// (note, description) so the entry screen keeps its rows.
+Future<String?> showEmberTextSheet(
+  BuildContext context, {
+  required String title,
+  required String initial,
+  String? hint,
+  int maxLines = 1,
+  bool capitalizeSentences = true,
+}) {
+  final controller = TextEditingController(text: initial);
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (ctx) {
+      final bottom = MediaQuery.of(ctx).viewInsets.bottom;
+      return Padding(
+        padding: EdgeInsets.only(bottom: bottom),
+        child: EmberPage(
+          glowColor: Ember.glow,
+          child: Container(
+            decoration: const BoxDecoration(
+              color: Ember.surfaceSunken,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+            ),
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 14),
+                    decoration: BoxDecoration(
+                      color: Ember.lineStrong,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Ember.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Ember.line),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: TextField(
+                    controller: controller,
+                    autofocus: true,
+                    maxLines: maxLines,
+                    minLines: 1,
+                    textCapitalization: capitalizeSentences
+                        ? TextCapitalization.sentences
+                        : TextCapitalization.none,
+                    style: const TextStyle(
+                        color: Ember.text,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600),
+                    cursorColor: Ember.accent,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: hint,
+                      hintStyle: const TextStyle(color: Ember.faint),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                EmberSaveButton(
+                  label: MaterialLocalizations.of(ctx).okButtonLabel,
+                  onPressed: () => Navigator.of(ctx).pop(controller.text),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// The account picker in the Ember language: one row per account, balance on
+/// the right, the chosen one marked in the accent.
+Future<String?> showEmberAccountSheet(
+  BuildContext context, {
+  required List<dynamic> accounts,
+  required String? selectedId,
+  required String title,
+  String Function(dynamic account)? subtitle,
+}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (ctx) {
+      final maxHeight = MediaQuery.of(ctx).size.height * 0.7;
+      return EmberPage(
+        glowColor: Ember.glow,
+        child: Container(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          decoration: const BoxDecoration(
+            color: Ember.surfaceSunken,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+          ),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: Ember.lineStrong,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 6, bottom: 10),
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: accounts.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 6),
+                  itemBuilder: (_, i) {
+                    final a = accounts[i];
+                    final id = a.id as String;
+                    final selected = id == selectedId;
+                    final color = Color(a.colorValue as int);
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.of(ctx).pop(id),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 13),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? Ember.tint(Ember.accent, 0.12)
+                              : Ember.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                              color: selected ? Ember.accent : Ember.line),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                  color: color, shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    a.name as String,
+                                    style: const TextStyle(
+                                      color: Ember.text,
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (subtitle != null)
+                                    Text(
+                                      subtitle(a),
+                                      style: const TextStyle(
+                                          color: Ember.muted, fontSize: 12),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (selected)
+                              const Icon(Icons.check_rounded,
+                                  size: 20, color: Ember.accent),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A frosted, rounded card used for the keypad tray.
+class EmberTray extends StatelessWidget {
+  final Widget child;
+  const EmberTray({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xF00E0B0C),
+            border: Border(top: BorderSide(color: Ember.line)),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

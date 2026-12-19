@@ -22,6 +22,11 @@ class ExpressionAmountField extends StatefulWidget {
   final InputDecoration decoration;
   final double height;
 
+  /// Overrides for screens that set the amount in their own type scale.
+  /// Null keeps the shared behaviour.
+  final TextStyle? textStyle;
+  final TextAlign? textAlign;
+
   const ExpressionAmountField({
     super.key,
     required this.controller,
@@ -29,6 +34,8 @@ class ExpressionAmountField extends StatefulWidget {
     this.focusNode,
     this.onTap,
     this.height = 76,
+    this.textStyle,
+    this.textAlign,
   });
 
   @override
@@ -96,10 +103,11 @@ class _ExpressionAmountFieldState extends State<ExpressionAmountField> {
         scrollPhysics: const ClampingScrollPhysics(),
         onTap: widget.onTap,
         decoration: widget.decoration,
-        textAlign: TextAlign.end,
-        style: TextStyle(
-            fontSize: expressionFontSize(widget.controller.text),
-            fontWeight: FontWeight.w800),
+        textAlign: widget.textAlign ?? TextAlign.end,
+        style: widget.textStyle ??
+            TextStyle(
+                fontSize: expressionFontSize(widget.controller.text),
+                fontWeight: FontWeight.w800),
       ),
     );
   }
