@@ -1,3 +1,19 @@
+## Expensy Personal 1.10.23 "Edit together"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**New**
+- **Change several things in one edit.** The edit sheet now takes date, category, amount, account, title and note at the same time. Turn on the ones you want, set each, and Apply writes them together in one pass instead of one field per trip.
+- **A time to go with the date.** Picking a new date leaves every transaction on its own clock time, and the time slot beside it sets one time for all of them, so a payment moved to another day keeps the hour it happened.
+- **A transfer is editable.** A transfer row is one payment in two entries, and it now takes a new date, a title and a note on both of them instead of refusing every change.
+
+**Changed**
+- **The sheet shows the selection.** Every field says what the selected transactions hold now, or that they differ; it says how many of the selected the change reaches when that is fewer than all, and it says why a field is closed: a split payment keeps its category, a transfer keeps its amount and account.
+
+**Fixed**
+- **A fee moves with its payment.** Moving a payment's date now moves the fee booked against it too, so the two never land on different days.
+- **The transfer refusal is gone.** A transfer used to close every field with "None of the selected transactions can change this"; it is editable for what its row actually shows.
+
 ## Expensy Personal 1.10.22 "One day, one version"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

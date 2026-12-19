@@ -40,6 +40,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.23** | **Edit together** | +76 | Editing several things at once from one sheet, a time to go with a new date, a sheet that says what the selection holds and what each change reaches, and a transfer that takes a new date, title and note instead of refusing every change |
 | **1.10.22** | **One day, one version** | +75 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
 | **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
 | **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
@@ -69,6 +70,24 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.23] Edit together
+
+Editing a selection is one sheet that can change several things at once. Every field is a card with a switch: turn on the date and the category and the title, set each, and Apply writes them in a single pass. A field a row cannot take is closed with the reason on it instead of disappearing, so a split payment still takes a new date while it keeps its own category, and a transfer takes a new date, title and note on both of its legs instead of being refused outright.
+
+**New**
+- **Several fields in one edit.** `AppProvider.bulkEditTransactions` takes every field at once and applies them per row, so a row keeps the fields it can take and skips the rest; the sheet keeps the set of turned-on fields and sends them together (`test/bulk_edit_test.dart`).
+- **A time to go with the date.** `date` carries the day and each row keeps its own clock time, unless `hour` and `minute` are given, which set one time for every row. The sheet shows a date slot and a time slot, each clearable on its own, and says what leaving the time alone does.
+- **A transfer is editable for what its row shows.** A transfer row stands for both legs and its fee; the date, the title and the note reach all of them, and the amount, the account and the category stay with the pair so the two legs cannot drift apart.
+
+**Changed**
+- **The sheet says what you are editing.** Every field shows what the selected transactions hold now (or that they differ), how many of the selected rows the change reaches when it is fewer than all, and why a field is closed.
+- **A fee moves with its payment.** A date change reaches the fee rows booked against the selected payment, so a payment and the fee it carried never land on different days.
+
+**Fixed**
+- **"None of the selected transactions can change this" is gone for transfers.** It was the sheet reading the pair's amount, account and category rules as a rule against every field.
+
+Fixtures that hold it: `test/bulk_edit_test.dart`, `test/account_splits_and_fees_test.dart`, `test/transfer_fees_and_bulk_test.dart`.
 
 ## [1.10.22] One day, one version
 

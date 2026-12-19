@@ -4944,6 +4944,70 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bulkEdit_tapToChoose => 'اضغط للاختيار';
 
   @override
+  String get bulkEdit_pickFields =>
+      'شغّل الحقول التي تريد تغييرها، والباقي يبقى كما هو.';
+
+  @override
+  String get bulkEdit_dateTime => 'التاريخ والوقت';
+
+  @override
+  String get bulkEdit_keepDate => 'الاحتفاظ بتاريخ كل معاملة';
+
+  @override
+  String get bulkEdit_keepTime => 'الاحتفاظ بوقت كل معاملة';
+
+  @override
+  String get bulkEdit_timeHint =>
+      'لو تركت الوقت فارغًا، كل معاملة تحتفظ بوقتها.';
+
+  @override
+  String bulkEdit_nOfM(int applied, int total) {
+    return '$applied من $total';
+  }
+
+  @override
+  String bulkEdit_changesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغيير',
+      few: '$count تغييرات',
+      two: 'تغييران',
+      one: 'تغيير واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bulkEdit_nothingSelected => 'شغّل حقلًا لتغييره';
+
+  @override
+  String get bulkEdit_mixed => 'مختلف';
+
+  @override
+  String get bulkEdit_none => 'لا شيء';
+
+  @override
+  String get bulkEdit_reasonTransferCategory => 'التحويل ملهوش فئة';
+
+  @override
+  String get bulkEdit_reasonTransferMoney =>
+      'التحويل بينقل مبلغ واحد بين حسابين';
+
+  @override
+  String get bulkEdit_reasonSplitCategory => 'المعاملة المقسمة بتحتفظ بفئاتها';
+
+  @override
+  String get bulkEdit_reasonSplitMoney =>
+      'المعاملة المقسمة بتحتفظ بمبلغها وحسابها';
+
+  @override
+  String get bulkEdit_noteClears => 'اتركها فارغة لمسح الملاحظة';
+
+  @override
+  String get bulkEdit_titleEmpty => 'العنوان لا يكون فارغًا';
+
+  @override
   String get accountDetail_transactions => 'الحركات المالية';
 
   @override

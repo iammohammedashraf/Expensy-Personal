@@ -2717,6 +2717,39 @@
   },
   "bulkEdit_noEligible": "None of the selected transactions can change this",
   "bulkEdit_tapToChoose": "Tap to choose",
+  "bulkEdit_pickFields": "Turn on what you want to change. The rest stays as it is.",
+  "bulkEdit_dateTime": "Date & time",
+  "bulkEdit_keepDate": "Keep each date",
+  "bulkEdit_keepTime": "Keep each time",
+  "bulkEdit_timeHint": "Leave the time alone and every transaction keeps its own.",
+  "bulkEdit_nOfM": "{applied} of {total}",
+  "@bulkEdit_nOfM": {
+    "placeholders": {
+      "applied": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEdit_changesCount": "{count, plural, =1{1 change} other{{count} changes}}",
+  "@bulkEdit_changesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkEdit_nothingSelected": "Turn on a field to change it",
+  "bulkEdit_mixed": "Mixed",
+  "bulkEdit_none": "None",
+  "bulkEdit_reasonTransferCategory": "A transfer has no category",
+  "bulkEdit_reasonTransferMoney": "A transfer moves one amount between its two accounts",
+  "bulkEdit_reasonSplitCategory": "A split payment keeps its own categories",
+  "bulkEdit_reasonSplitMoney": "A split payment keeps its own amount and account",
+  "bulkEdit_noteClears": "Leave it empty to clear the note",
+  "bulkEdit_titleEmpty": "A title cannot be empty",
   "accountDetail_transactions": "Transactions",
   "accountDetail_linkedCards": "Linked cards",
   "accountDetail_linkedAccount": "Linked account",

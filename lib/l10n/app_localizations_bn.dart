@@ -4944,6 +4944,69 @@ class AppLocalizationsBn extends AppLocalizations {
   String get bulkEdit_tapToChoose => 'Tap to choose';
 
   @override
+  String get bulkEdit_pickFields =>
+      'Turn on what you want to change. The rest stays as it is.';
+
+  @override
+  String get bulkEdit_dateTime => 'Date & time';
+
+  @override
+  String get bulkEdit_keepDate => 'Keep each date';
+
+  @override
+  String get bulkEdit_keepTime => 'Keep each time';
+
+  @override
+  String get bulkEdit_timeHint =>
+      'Leave the time alone and every transaction keeps its own.';
+
+  @override
+  String bulkEdit_nOfM(int applied, int total) {
+    return '$applied of $total';
+  }
+
+  @override
+  String bulkEdit_changesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bulkEdit_nothingSelected => 'Turn on a field to change it';
+
+  @override
+  String get bulkEdit_mixed => 'Mixed';
+
+  @override
+  String get bulkEdit_none => 'None';
+
+  @override
+  String get bulkEdit_reasonTransferCategory => 'A transfer has no category';
+
+  @override
+  String get bulkEdit_reasonTransferMoney =>
+      'A transfer moves one amount between its two accounts';
+
+  @override
+  String get bulkEdit_reasonSplitCategory =>
+      'A split payment keeps its own categories';
+
+  @override
+  String get bulkEdit_reasonSplitMoney =>
+      'A split payment keeps its own amount and account';
+
+  @override
+  String get bulkEdit_noteClears => 'Leave it empty to clear the note';
+
+  @override
+  String get bulkEdit_titleEmpty => 'A title cannot be empty';
+
+  @override
   String get accountDetail_transactions => 'Transactions';
 
   @override

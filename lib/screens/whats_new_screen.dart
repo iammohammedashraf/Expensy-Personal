@@ -38,6 +38,32 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.23', 'Edit together', Color(0xFF7E57C2), [
+    ChangeItem(Icons.playlist_add_check_rounded,
+        'Change several things in one edit',
+        'Date, category, amount, account, title and note sit in one sheet with a switch each: turn on as many as you want and Apply writes them in a single pass.',
+        kind: ChangeKind.feature,
+        titleAr: 'غيّر أكتر من حاجة في تعديل واحد',
+        detailAr:
+            'التاريخ والفئة والمبلغ والحساب والعنوان والملاحظة بقوا في شاشة واحدة ولكل واحد مفتاح: شغّل اللي عايزه ودوس تطبيق يكتبهم كلهم مرة واحدة.'),
+    ChangeItem(Icons.schedule_rounded, 'A time to go with the date',
+        'Choosing a new date leaves every transaction on its own clock time, and the time beside it sets one time for all of them, so a payment moved to another day keeps the hour it happened.',
+        kind: ChangeKind.feature,
+        titleAr: 'وقت مع التاريخ',
+        detailAr:
+            'لما تختار تاريخ جديد كل معاملة بتفضل بوقتها، والخانة اللي جنبه تخليهم كلهم على نفس الوقت، فالحركة اللي تتنقل ليوم تاني بتحتفظ بالساعة اللي حصلت فيها.'),
+    ChangeItem(Icons.tune_rounded, 'The edit sheet shows the selection',
+        'Every field says what the selected transactions hold now (or that they differ), how many of them the change reaches, and why a field is closed: a split payment keeps its category, a transfer keeps its amount and account.',
+        titleAr: 'شاشة التعديل بتوريك المحدد',
+        detailAr:
+            'كل خانة بتقول المحدد فيه إيه دلوقتي (أو إنهم مختلفين)، والتغيير هيوصل لكام واحدة منهم، وليه خانة مقفولة: المعاملة المقسمة بتحتفظ بفئتها، والتحويل بمبلغه وحسابه.'),
+    ChangeItem(Icons.swap_horiz_rounded, 'A transfer is editable',
+        'A transfer row is one payment in two entries, and it now takes a new date, title and note on both of them instead of refusing every change.',
+        kind: ChangeKind.fix,
+        titleAr: 'التحويل بقى يتعدل',
+        detailAr:
+            'صف التحويل دفعة واحدة في قيدين، وبقى ياخد تاريخ وعنوان وملاحظة جداد على الاتنين بدل ما كان بيرفض أي تغيير.'),
+  ]),
   ReleaseNotes('1.10.22', 'One day, one version', Color(0xFFF57C00), [
     ChangeItem(Icons.analytics_outlined, 'Analysis is one screen',
         'Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.',

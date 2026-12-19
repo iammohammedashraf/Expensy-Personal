@@ -8566,6 +8566,102 @@ abstract class AppLocalizations {
   /// **'Tap to choose'**
   String get bulkEdit_tapToChoose;
 
+  /// No description provided for @bulkEdit_pickFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on what you want to change. The rest stays as it is.'**
+  String get bulkEdit_pickFields;
+
+  /// No description provided for @bulkEdit_dateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time'**
+  String get bulkEdit_dateTime;
+
+  /// No description provided for @bulkEdit_keepDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each date'**
+  String get bulkEdit_keepDate;
+
+  /// No description provided for @bulkEdit_keepTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each time'**
+  String get bulkEdit_keepTime;
+
+  /// No description provided for @bulkEdit_timeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the time alone and every transaction keeps its own.'**
+  String get bulkEdit_timeHint;
+
+  /// No description provided for @bulkEdit_nOfM.
+  ///
+  /// In en, this message translates to:
+  /// **'{applied} of {total}'**
+  String bulkEdit_nOfM(int applied, int total);
+
+  /// No description provided for @bulkEdit_changesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
+  String bulkEdit_changesCount(int count);
+
+  /// No description provided for @bulkEdit_nothingSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on a field to change it'**
+  String get bulkEdit_nothingSelected;
+
+  /// No description provided for @bulkEdit_mixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get bulkEdit_mixed;
+
+  /// No description provided for @bulkEdit_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get bulkEdit_none;
+
+  /// No description provided for @bulkEdit_reasonTransferCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer has no category'**
+  String get bulkEdit_reasonTransferCategory;
+
+  /// No description provided for @bulkEdit_reasonTransferMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer moves one amount between its two accounts'**
+  String get bulkEdit_reasonTransferMoney;
+
+  /// No description provided for @bulkEdit_reasonSplitCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'A split payment keeps its own categories'**
+  String get bulkEdit_reasonSplitCategory;
+
+  /// No description provided for @bulkEdit_reasonSplitMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'A split payment keeps its own amount and account'**
+  String get bulkEdit_reasonSplitMoney;
+
+  /// No description provided for @bulkEdit_noteClears.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty to clear the note'**
+  String get bulkEdit_noteClears;
+
+  /// No description provided for @bulkEdit_titleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'A title cannot be empty'**
+  String get bulkEdit_titleEmpty;
+
   /// No description provided for @accountDetail_transactions.
   ///
   /// In en, this message translates to:

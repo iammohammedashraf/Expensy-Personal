@@ -35,6 +35,7 @@ import 'package:path/path.dart' as p;
 import 'package:expensy_saf/expensy_saf.dart';
 import '../theme/app_theme.dart';
 import '../utils/service_localizations.dart';
+import '../utils/transfer_pairs.dart';
 
 // Thrown when a cross-currency transaction or transfer is attempted before
 // live or cached exchange rates have loaded.
@@ -2144,41 +2145,29 @@ class AppProvider extends ChangeNotifier {
   /// Bulk date change: moves the selected transactions to [date]. Transfer
   /// pairs move together (both legs of the group). Dates do not affect
   /// balances, so no balance recomputation is needed.
+  /// Moves the selected transactions to [date], clock time included. A
+  /// transfer is one payment stored in two rows, so both legs move together.
   Future<void> bulkChangeTransactionDate(List<String> ids, DateTime date) async {
-    await _serializeMutation(() async {
-      final seenGroups = <String>{};
-      var changed = 0;
-      for (final id in ids) {
-        final t = transactions.where((x) => x.id == id).firstOrNull;
-        if (t == null) continue;
-        final g = t.transferGroupId;
-        if (g != null && g.isNotEmpty) {
-          if (!seenGroups.add(g)) continue;
-          for (final m
-              in transactions.where((x) => x.transferGroupId == g).toList()) {
-            final updated = m.copyWith(date: date);
-            await DBHelper.updateTransaction(updated);
-            _updateTransactionInMemory(updated);
-            changed++;
-          }
-        } else {
-          final updated = t.copyWith(date: date);
-          await DBHelper.updateTransaction(updated);
-          _updateTransactionInMemory(updated);
-          changed++;
-        }
-      }
-      if (changed > 0) {
-        notifyListeners();
-        updateHomeWidgets();
-      }
-    });
+    await bulkEditTransactions(ids,
+        date: date, hour: date.hour, minute: date.minute);
   }
 
-  /// Bulk edit: applies one field to all selected transactions at once.
-  /// Transfers are skipped (their pairs and balances must stay in sync;
-  /// use bulkChangeTransactionDate for dates). Account-split transactions
-  /// keep their split, so amount/account edits skip them too.
+  /// Bulk edit: applies every given field to every selected transaction in one
+  /// pass. Each row takes the fields it can take and skips the rest, so asking
+  /// for a date and a category together still moves the date on a split
+  /// transaction whose category has to stay put.
+  ///
+  /// What a row refuses, and why:
+  ///  * a transfer leg takes the date, the title and the note, which is how the
+  ///    single row it shows is read; its amount, account and category belong to
+  ///    the pair and are left alone so the two legs cannot drift apart;
+  ///  * a fee row (never a row of its own) takes the date only, so a payment
+  ///    and the fee it carried never land on different days;
+  ///  * a split transaction keeps its category, and an account-split payment
+  ///    keeps its amount and account.
+  ///
+  /// [date] carries the day and every row keeps its own clock time, unless
+  /// [hour] and [minute] are given, which set the time for every row.
   Future<int> bulkEditTransactions(
     List<String> ids, {
     String? categoryId,
@@ -2187,58 +2176,59 @@ class AppProvider extends ChangeNotifier {
     String? title,
     String? note,
     DateTime? date,
+    int? hour,
+    int? minute,
   }) async {
     return await _serializeMutation<int>(() async {
       var changed = 0;
       var balanceChanged = false;
+      final done = <String>{};
       for (final id in ids) {
-        final t = transactions.where((x) => x.id == id).firstOrNull;
-        if (t == null || t.isTransfer) continue;
-        // Fee rows follow their parent transaction; edit the parent instead.
-        if (t.feeGroupId != null) continue;
-        final touchesBalance = amount != null || accountId != null;
-        if (touchesBalance && isAccountSplit(t.id)) continue;
-        if (categoryId != null && isTransactionSplit(t.id)) continue;
-
-        var updated = t;
-        if (categoryId != null) updated = updated.copyWith(categoryId: categoryId);
-        if (title != null) updated = updated.copyWith(description: title);
-        if (note != null) updated = updated.copyWith(note: note);
-        if (amount != null) updated = updated.copyWith(amount: amount);
-        if (date != null) updated = updated.copyWith(date: date);
-        if (accountId != null) {
-          final newBalId = balanceAccountIdFor(accountId);
-          updated = updated.copyWith(
-            accountId: newBalId,
-            clearPaidViaAccountId: newBalId == accountId,
-            paidViaAccountId: newBalId != accountId ? accountId : null,
+        final selected = transactions.where((x) => x.id == id).firstOrNull;
+        if (selected == null) continue;
+        var selectionChanged = false;
+        for (final t in _bulkRowsFor(selected)) {
+          if (!done.add(t.id)) continue;
+          final updated = _bulkUpdated(
+            t,
+            categoryId: categoryId,
+            amount: amount,
+            accountId: accountId,
+            title: title,
+            note: note,
+            date: date,
+            hour: hour,
+            minute: minute,
           );
-        }
-
-        if (touchesBalance) {
-          final oldBalId = balanceAccountIdFor(t.accountId);
-          final newBalId = balanceAccountIdFor(updated.accountId);
-          final oldDelta = _txDelta(t, reverse: true);
-          final newDelta = _txDelta(updated, requireRates: true);
-          await DBHelper.applyTransactionEdit(
-            updated: updated,
-            oldAccountId: oldBalId,
-            oldDelta: oldDelta,
-            newAccountId: newBalId,
-            newDelta: newDelta,
-          );
-          if (oldBalId == newBalId) {
-            _patchAccountBalance(oldBalId, oldDelta + newDelta);
+          if (updated == null) continue;
+          final touchesBalance =
+              updated.amount != t.amount || updated.accountId != t.accountId;
+          if (touchesBalance) {
+            final oldBalId = balanceAccountIdFor(t.accountId);
+            final newBalId = balanceAccountIdFor(updated.accountId);
+            final oldDelta = _txDelta(t, reverse: true);
+            final newDelta = _txDelta(updated, requireRates: true);
+            await DBHelper.applyTransactionEdit(
+              updated: updated,
+              oldAccountId: oldBalId,
+              oldDelta: oldDelta,
+              newAccountId: newBalId,
+              newDelta: newDelta,
+            );
+            if (oldBalId == newBalId) {
+              _patchAccountBalance(oldBalId, oldDelta + newDelta);
+            } else {
+              _patchAccountBalance(oldBalId, oldDelta);
+              _patchAccountBalance(newBalId, newDelta);
+            }
+            balanceChanged = true;
           } else {
-            _patchAccountBalance(oldBalId, oldDelta);
-            _patchAccountBalance(newBalId, newDelta);
+            await DBHelper.updateTransaction(updated);
           }
-          balanceChanged = true;
-        } else {
-          await DBHelper.updateTransaction(updated);
+          _updateTransactionInMemory(updated);
+          selectionChanged = true;
         }
-        _updateTransactionInMemory(updated);
-        changed++;
+        if (selectionChanged) changed++;
       }
       if (changed > 0) {
         notifyListeners();
@@ -2247,6 +2237,90 @@ class AppProvider extends ChangeNotifier {
       }
       return changed;
     });
+  }
+
+  /// Every stored row one selected transaction stands for: a transfer brings
+  /// its other leg and any fee charged on it, an ordinary payment brings the
+  /// fee rows booked against it.
+  Iterable<AppTransaction> _bulkRowsFor(AppTransaction selected) {
+    final group = selected.transferGroupId;
+    if (group != null && group.isNotEmpty) {
+      return transactions.where(
+          (x) => x.transferGroupId == group || x.feeGroupId == group);
+    }
+    return transactions.where(
+        (x) => x.id == selected.id || feeParentTxId(x) == selected.id);
+  }
+
+  /// The row as it would be after the edit, or null when nothing on it changes.
+  AppTransaction? _bulkUpdated(
+    AppTransaction t, {
+    String? categoryId,
+    double? amount,
+    String? accountId,
+    String? title,
+    String? note,
+    DateTime? date,
+    int? hour,
+    int? minute,
+  }) {
+    var updated = t;
+    if (date != null || hour != null || minute != null) {
+      final day = date ?? t.date;
+      final next = DateTime(day.year, day.month, day.day,
+          hour ?? t.date.hour, minute ?? t.date.minute);
+      if (next != t.date) updated = updated.copyWith(date: next);
+    }
+    // A fee row carries nothing of its own but the day it landed on.
+    if (t.feeGroupId == null) {
+      if (title != null) {
+        final nextTitle =
+            t.isTransfer ? _transferTitleWith(t.description, title) : title;
+        if (nextTitle != t.description) {
+          updated = updated.copyWith(description: nextTitle);
+        }
+      }
+      if (note != null && note != t.note) {
+        updated = updated.copyWith(note: note);
+      }
+      if (!t.isTransfer) {
+        if (categoryId != null &&
+            categoryId != t.categoryId &&
+            !isTransactionSplit(t.id)) {
+          updated = updated.copyWith(categoryId: categoryId);
+        }
+        if ((amount != null || accountId != null) && !isAccountSplit(t.id)) {
+          if (amount != null && amount != t.amount) {
+            updated = updated.copyWith(amount: amount);
+          }
+          if (accountId != null && accountId != t.accountId) {
+            final newBalId = balanceAccountIdFor(accountId);
+            updated = updated.copyWith(
+              accountId: newBalId,
+              clearPaidViaAccountId: newBalId == accountId,
+              paidViaAccountId: newBalId != accountId ? accountId : null,
+            );
+          }
+        }
+      }
+    }
+    final unchanged = updated.amount == t.amount &&
+        updated.accountId == t.accountId &&
+        updated.categoryId == t.categoryId &&
+        updated.date == t.date &&
+        updated.description == t.description &&
+        updated.note == t.note;
+    return unchanged ? null : updated;
+  }
+
+  /// A transfer's description carries the leg it is ("... (Transfer out)") and
+  /// the row on screen shows it without that suffix. A new title keeps the leg
+  /// readable to the rest of the app.
+  static String _transferTitleWith(String oldDescription, String title) {
+    for (final suffix in const [' (Transfer out)', ' (Transfer in)']) {
+      if (oldDescription.endsWith(suffix)) return title + suffix;
+    }
+    return title;
   }
 
   // ── Home / Insights period ────────────────────────────────────────────
