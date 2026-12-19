@@ -1,3 +1,13 @@
+## Expensy Personal 1.10.28 "Solid ember"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Changed**
+- **One deep solid Save.** The entry flow's button is a flat deep colour of the direction rather than a gradient: ember for money out, mint for money in, indigo for a transfer. The debt payment sheet's Save is the same mint.
+- **A transfer reads indigo throughout.** The type pill, the dot, the label, the currency beside the figure, the glow behind the page and the button are all indigo, so the colour says which kind of entry it is instead of everything reading ember.
+- **The date and time are one phrase.** In Arabic the entry screen now writes the day, the month and the time as a single sentence, "الأحد، 20 ديسمبر 2026 · 1:54 ص", and the date row carries "20/12 · 1:54 ص", so a mirrored layout can no longer flip the pieces into the wrong order.
+- **No row cuts its label.** A row with nothing in its value column gives the whole width to its label, so "Transfer fee (optional)", "Description (optional)" and "Extra fee (optional)" read in full.
+
 ## Expensy Personal 1.10.27 "Ember entry"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

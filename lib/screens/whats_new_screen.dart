@@ -38,6 +38,24 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.28', 'Solid ember', Color(0xFFE9543F), [
+    ChangeItem(Icons.smart_button_rounded, 'One deep solid Save',
+        'The entry flow saves with a flat deep colour of the direction instead of a gradient: ember for money out, mint for money in, indigo for a transfer.',
+        kind: ChangeKind.change,
+        titleAr: 'زرار حفظ واحد بلون غامق',
+        detailAr:
+            'زرار الحفظ في شاشة الإدخال بقى لون غامق ثابت بلون الاتجاه بدل التدرّج: إمبر للفلوس الخارجة، نعناع للداخلة، نيلي للتحويل.'),
+    ChangeItem(Icons.swap_horiz_rounded, 'A transfer is indigo',
+        'The type pill, the dot, the label, the currency, the glow and the button are all indigo, so the colour says which kind of entry it is.',
+        titleAr: 'التحويل بقى نيلي',
+        detailAr:
+            'زرار النوع والنقطة والليبل والعملة والإضاءة وزرار الحفظ كلهم نيلي، فاللون بقى بيقول نوع المعاملة.'),
+    ChangeItem(Icons.event_available_rounded, 'The date reads as one phrase',
+        'In Arabic the day, the month and the time are written as one sentence instead of three pieces a mirrored layout can flip.',
+        titleAr: 'التاريخ بقى جملة واحدة',
+        detailAr:
+            'في العربي اليوم والشهر والوقت بقوا مكتوبين جملة واحدة بدل تلات أجزاء الترتيب المعكوس كان بيلخبطهم.'),
+  ]),
   ReleaseNotes('1.10.27', 'Ember entry', Color(0xFFFF6F5E), [
     ChangeItem(Icons.add_circle_outline_rounded,
         'The entry flow is drawn in Ember',

@@ -1193,8 +1193,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                   EmberSaveButton(
                     key: const Key('debtPaySave'),
                     label: l10n.settings_save,
-                    gradient:
-                        isLent ? Ember.incomeGradient : Ember.saveGradient,
+                    color: isLent ? Ember.saveIncome : Ember.saveExpense,
                     onPressed: () async {
                       final amount = parseAmountText(
                               controller.text.trim().replaceAll(',', '')) ??

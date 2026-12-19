@@ -40,6 +40,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.28** | **Solid ember** | +81 | The Save button is a deep solid of the direction's hue rather than a gradient, a transfer is indigo from the pill to the button, the Arabic entry screen writes the date and time as one phrase, and a row with no value gives its width to its label |
 | **1.10.27** | **Ember entry** | +80 | The entry flow redrawn in Ember: three type pills, one amount card with the currency beside the figure, the form as rows that open their own picker or sheet, splits as cards, an ember keypad and one gradient Save; the debt payment sheet rebuilt as a receipt with a line that says whether it settles the record |
 | **1.10.26** | **One column** | +79 | The accounts section on Home in one true column: every amount on the same right edge, currency in a fixed suffix slot, the eye outside it; the repeated tier header removed and the set-aside group given a quiet label instead |
 | **1.10.25** | **Two names** | +78 | Categories carry an optional Arabic name beside the English one, shown by interface language with a fallback so nothing shows blank; the accounts section clears the + button, lines its totals up with its rows, and states what a LEFT OUT group removed |
@@ -74,6 +75,18 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.28] Solid ember
+
+Four corrections to the entry flow, all visible in its first minute.
+
+**Changed**
+- **`EmberSaveButton`** takes a `color` and a `labelColor` instead of a gradient: `Ember.saveExpense`, `Ember.saveIncome`, `Ember.saveTransfer`, with `Ember.saveText` on the light two. Both call sites (the entry screen and the debt payment sheet) pass the direction's colour.
+- **`Ember.transfer` / `Ember.transferSoft`** join the palette, and `AddTransactionScreen` picks its accent from the direction: transfer indigo, income mint, expense ember. The page glow and the transfer pill follow the same rule.
+- **`emberDateTime` / `emberDateTimeShort`** in `ember.dart` write a day and a time as one phrase. Arabic spells the month and the ص/م marker itself and keeps the app's Latin digits; the short form uses figures for day and month so the row fits.
+- **`EmberRow`** gives its label the full width when it has no value, so optional-field labels are no longer truncated.
+
+Fixtures that hold it: `test/entry_flow_render_test.dart`.
 
 ## [1.10.27] Ember entry
 

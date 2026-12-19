@@ -871,7 +871,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         (widget.existing!.isTransfer || widget.existing!.isInvestment);
 
     final cat = app.categoryById(_categoryId ?? '');
-    final Color accent = _type == 'income' ? Ember.income : Ember.accent;
+    final localeName = Localizations.localeOf(context).languageCode;
+    final Color accent = _isTransferMode
+        ? Ember.transfer
+        : (_type == 'income' ? Ember.income : Ember.accent);
     final Color catColor = cat != null ? Color(cat.colorValue) : accent;
     final String typeLabel = _isTransferMode
         ? l10n.transfer_transfer
@@ -883,8 +886,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         : (cat != null
             ? app.localizedCategoryName(cat, l10n)
             : l10n.add_transaction_selectCategory);
-    final String dateMeta =
-        '${DateFormat('EEE, d MMM yyyy').format(_date)} · ${DateFormat('h:mm a').format(_date)}';
+    final String dateMeta = emberDateTime(_date, localeName, withWeekday: true);
 
     final amountError = _submitted &&
             ((evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0) <= 0)
@@ -1025,8 +1027,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       rows.add(EmberRow(
         icon: Icons.event_outlined,
         label: l10n.export_headerDate,
-        value:
-            '${DateFormat('d MMM').format(_date)} · ${DateFormat('h:mm a').format(_date)}',
+        value: emberDateTimeShort(_date, localeName),
         accent: accent,
         onTap: pickDate,
       ));
@@ -1079,6 +1080,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     return Scaffold(
       backgroundColor: Ember.bg,
       body: EmberPage(
+        glowColor: _isTransferMode
+            ? const Color(0x4D7B8CF7)
+            : (_type == 'income' ? const Color(0x4035D6BE) : Ember.glow),
         child: SafeArea(
           bottom: false,
           child: Column(
@@ -1112,7 +1116,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                 l10n.add_transaction_income, Ember.income),
                             if (!isEdit)
                               EmberSegment(
-                                  l10n.transfer_transfer, Ember.accentSoft),
+                                  l10n.transfer_transfer, Ember.transfer),
                           ],
                           onChanged: (i) => _setType(
                               const ['expense', 'income', 'transfer'][i]),
@@ -1381,9 +1385,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         : (isEdit
                             ? l10n.add_transaction_saveChanges
                             : l10n.settings_save),
-                    gradient: _type == 'income'
-                        ? Ember.incomeGradient
-                        : Ember.saveGradient,
+                    color: _isTransferMode
+                        ? Ember.saveTransfer
+                        : (_type == 'income'
+                            ? Ember.saveIncome
+                            : Ember.saveExpense),
+                    labelColor: _isTransferMode
+                        ? const Color(0xFFF6F5FF)
+                        : Ember.saveText,
                     onPressed: () {
                       AppHaptics.tap(context, HapticStrength.light);
                       _submit();

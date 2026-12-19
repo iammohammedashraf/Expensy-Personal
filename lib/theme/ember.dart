@@ -10,6 +10,7 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class Ember {
   // Ground and surfaces.
@@ -25,11 +26,19 @@ class Ember {
   static const Color muted = Color(0xFF9A908E);
   static const Color faint = Color(0xFF6B6260);
 
-  // Money out, money in.
+  // Money out, money in, money moving between your own accounts.
   static const Color accent = Color(0xFFFF6F5E);
   static const Color accentSoft = Color(0xFFFFB4A3);
   static const Color income = Color(0xFF35D6BE);
+  static const Color transfer = Color(0xFF7B8CF7);
+  static const Color transferSoft = Color(0xFF9F7BF0);
   static const Color danger = Color(0xFFFF5C5C);
+
+  // The one Save button, a deep solid of the direction's hue.
+  static const Color saveExpense = Color(0xFFE9543F);
+  static const Color saveIncome = Color(0xFF2FBFAE);
+  static const Color saveTransfer = Color(0xFF5C6BE0);
+  static const Color saveText = Color(0xFF1B1210);
 
   // The warm haze behind the top of the page.
   static const Color glow = Color(0x4DFF5A45);
@@ -357,6 +366,7 @@ class EmberRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final showPlaceholder =
         (value == null || value!.isEmpty) && valueWidget == null;
+    final hasValue = valueWidget != null || !showPlaceholder;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -366,40 +376,55 @@ class EmberRow extends StatelessWidget {
           children: [
             Icon(icon, size: 20, color: Ember.muted),
             const SizedBox(width: 14),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Ember.muted,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
+            if (hasValue)
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Ember.muted,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              )
+            else
+              // With no value the label owns the whole row, so a long one is
+              // never cut for a gap that holds nothing.
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Ember.muted,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: valueWidget ??
-                    Text(
-                      showPlaceholder ? '' : value!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: TextStyle(
-                        color: showPlaceholder
-                            ? Ember.faint
-                            : (valueColor ??
-                                (selected ? accent : Ember.text)),
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+            if (hasValue) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: valueWidget ??
+                      Text(
+                        value!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: TextStyle(
+                          color: valueColor ?? (selected ? accent : Ember.text),
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
+                ),
               ),
-            ),
-            const SizedBox(width: 4),
+              const SizedBox(width: 4),
+            ],
             trailing ??
                 (onTap != null
                     ? const Icon(Icons.chevron_right_rounded,
@@ -469,12 +494,17 @@ class EmberPill extends StatelessWidget {
 class EmberSaveButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  final Gradient gradient;
+
+  /// A deep solid of the direction's hue, not a gradient: money out is ember,
+  /// money in is mint, a transfer is indigo.
+  final Color color;
+  final Color labelColor;
   const EmberSaveButton({
     super.key,
     required this.label,
     this.onPressed,
-    this.gradient = Ember.saveGradient,
+    this.color = Ember.saveExpense,
+    this.labelColor = Ember.saveText,
   });
 
   @override
@@ -486,17 +516,15 @@ class EmberSaveButton extends StatelessWidget {
         height: 56,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          gradient: onPressed == null
-              ? const LinearGradient(colors: [Color(0xFF3A3233), Color(0xFF3A3233)])
-              : gradient,
+          color: onPressed == null ? const Color(0xFF3A3233) : color,
           borderRadius: BorderRadius.circular(28),
           boxShadow: onPressed == null
               ? null
               : [
                   BoxShadow(
-                    color: Ember.tint(Ember.accent, 0.28),
-                    blurRadius: 22,
-                    spreadRadius: -4,
+                    color: Ember.tint(color, 0.35),
+                    blurRadius: 20,
+                    spreadRadius: -6,
                     offset: const Offset(0, 8),
                   ),
                 ],
@@ -504,7 +532,7 @@ class EmberSaveButton extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: onPressed == null ? Ember.faint : const Color(0xFF231A18),
+            color: onPressed == null ? Ember.faint : labelColor,
             fontSize: 16.5,
             fontWeight: FontWeight.w800,
           ),
@@ -750,4 +778,55 @@ class EmberTray extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// A day and a time written as one phrase in the language the app is in, so
+/// a mirrored layout never reorders its parts. Arabic months and the ص/م
+/// marker are spelled here rather than through intl's locale data, and the
+/// digits stay the Latin ones the rest of the app uses.
+String emberDateTime(
+  DateTime when,
+  String localeName, {
+  bool withWeekday = false,
+}) {
+  final isArabic = localeName.toLowerCase().startsWith('ar');
+  final hour12 = when.hour % 12 == 0 ? 12 : when.hour % 12;
+  final minute = when.minute.toString().padLeft(2, '0');
+  final time = isArabic
+      ? '$hour12:$minute ${when.hour < 12 ? 'ص' : 'م'}'
+      : DateFormat('h:mm a').format(when);
+  if (isArabic) {
+    const months = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    ];
+    const weekdays = [
+      'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس',
+      'الجمعة', 'السبت', 'الأحد',
+    ];
+    final day = '${when.day} ${months[when.month - 1]} ${when.year}';
+    final weekday = weekdays[when.weekday - 1];
+    return withWeekday ? '$weekday، $day · $time' : '$day · $time';
+  }
+  final day = withWeekday
+      ? DateFormat('EEE, d MMM yyyy').format(when)
+      : DateFormat('d MMM yyyy').format(when);
+  return '$day · $time';
+}
+
+/// The same phrase without the year, for a row that has less width.
+String emberDateTimeShort(DateTime when, String localeName) {
+  final isArabic = localeName.toLowerCase().startsWith('ar');
+  final hour12 = when.hour % 12 == 0 ? 12 : when.hour % 12;
+  final minute = when.minute.toString().padLeft(2, '0');
+  final time = isArabic
+      ? '$hour12:$minute ${when.hour < 12 ? 'ص' : 'م'}'
+      : DateFormat('h:mm a').format(when);
+  if (isArabic) {
+    // Day and month as figures: the spelled month makes the row too wide, and
+    // a figure pair is what an Arabic date row usually shows anyway.
+    return '${when.day}/${when.month} · $time';
+  }
+  return '${DateFormat('d MMM').format(when)} · $time';
 }
