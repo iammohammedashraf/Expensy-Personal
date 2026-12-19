@@ -72,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 38;
+  static const int currentSchemaVersion = 39;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -205,6 +205,11 @@ class AppDatabase extends _$AppDatabase {
             if (!cols.any((c) => c.data['name'] == 'folder')) {
               await m.addColumn(lendedPeople, lendedPeople.folder);
             }
+          }
+          // Only an existing gam3yas table needs the column: an upgrade from
+          // before 32 creates the table above with every current column.
+          if (from < 39 && from >= 32) {
+            await m.addColumn(gam3yas, gam3yas.turnMonthSet);
           }
         },
         beforeOpen: (details) async {

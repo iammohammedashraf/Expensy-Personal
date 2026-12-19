@@ -18,6 +18,7 @@ Gam3ya _circle({
       startDate: start ?? DateTime(2026, 1, 31),
       monthsPaid: paid,
       turnMonth: turn,
+      turnMonthSet: true,
     );
 
 void main() {

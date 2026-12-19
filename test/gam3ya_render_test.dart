@@ -74,6 +74,7 @@ Future<AppProvider> _seed() async {
     startDate: DateTime(now.year, now.month, 1),
     monthsPaid: 0,
     turnMonth: 4,
+    turnMonthSet: true,
     accountId: 'acc_cib',
     currency: 'EGP',
     memberCount: 10,

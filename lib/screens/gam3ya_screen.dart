@@ -675,8 +675,10 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     // Blank means the circle has no turn the app can trust yet. It is not
     // filled with a default: an invented position is what the forecast would
     // then present as fact.
+    // An old row's turn_month 1 is the default it was created with, not a
+    // position he chose, so it opens blank like any other unset turn.
     _turnCtrl = TextEditingController(
-        text: e == null || e.turnMonth < 1 ? '' : '${e.turnMonth}');
+        text: e == null || !e.hasTurn ? '' : '${e.turnMonth}');
     _totalCtrl = TextEditingController(
         text: e == null
             ? ''
@@ -809,6 +811,9 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       startDate: start,
       monthsPaid: paid < 0 ? 0 : (paid > months ? months : paid),
       turnMonth: turn < 1 ? 0 : (turn > months ? months : turn),
+      // Saving the field is what turns a stored number into a position he
+      // chose, month 1 included. A blank field leaves the flag off.
+      turnMonthSet: turn >= 1,
       accountId: _accountId,
       currency: widget.existing?.currency ?? app.settings.currency,
       payoutReceived: _payoutReceived,
@@ -1000,6 +1005,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
+                    key: const Key('gam3yaSheetTurn'),
                     controller: _turnCtrl,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(

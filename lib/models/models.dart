@@ -1928,6 +1928,11 @@ class Gam3ya {
   DateTime startDate;
   int monthsPaid; // months already paid before the app started tracking
   int turnMonth; // 1-based month in which the pot is received
+  // Whether turnMonth was actually chosen. Every circle created before build
+  // 74 carries turn_month 1 from an old default that the app cannot tell
+  // apart from a real month-1 turn, so a position is only trusted when this
+  // flag says it was set. A stored 1 with the flag off reads as unset.
+  bool turnMonthSet;
   String? accountId;
   String currency;
   bool payoutReceived;
@@ -1949,6 +1954,7 @@ class Gam3ya {
     required this.startDate,
     this.monthsPaid = 0,
     this.turnMonth = 1,
+    this.turnMonthSet = false,
     this.accountId,
     this.currency = 'EGP',
     this.payoutReceived = false,
@@ -2023,7 +2029,8 @@ class Gam3ya {
   /// A turn of 0 means the circle has no position the app can trust yet. The
   /// forecast must not invent one: an unset turn is what the Outlook card
   /// names on its face instead of assuming a payout.
-  bool get hasTurn => turnMonth >= 1 && turnMonth <= durationMonths;
+  bool get hasTurn =>
+      turnMonthSet && turnMonth >= 1 && turnMonth <= durationMonths;
 
   DateTime? get payoutDate => hasTurn ? dueDateForMonth(turnMonth - 1) : null;
 
@@ -2065,6 +2072,7 @@ class Gam3ya {
         'start_date': startDate.toIso8601String(),
         'months_paid': monthsPaid,
         'turn_month': turnMonth,
+        'turn_month_set': turnMonthSet ? 1 : 0,
         'account_id': accountId,
         'currency': currency,
         'payout_received': payoutReceived ? 1 : 0,
@@ -2089,6 +2097,9 @@ class Gam3ya {
             : DateTime.now(),
         monthsPaid: (m['months_paid'] as num?)?.toInt() ?? 0,
         turnMonth: (m['turn_month'] as num?)?.toInt() ?? 1,
+        // Absent in rows and backups written before build 74: an old row's
+        // turn_month is a default, not a position he chose.
+        turnMonthSet: (m['turn_month_set'] as num?)?.toInt() == 1,
         accountId: m['account_id'] as String?,
         currency: (m['currency'] as String?) ?? 'EGP',
         payoutReceived: (m['payout_received'] as num?)?.toInt() == 1,
@@ -2112,6 +2123,7 @@ class Gam3ya {
     DateTime? startDate,
     int? monthsPaid,
     int? turnMonth,
+    bool? turnMonthSet,
     String? accountId,
     String? currency,
     bool? payoutReceived,
@@ -2134,6 +2146,7 @@ class Gam3ya {
         startDate: startDate ?? this.startDate,
         monthsPaid: monthsPaid ?? this.monthsPaid,
         turnMonth: turnMonth ?? this.turnMonth,
+        turnMonthSet: turnMonthSet ?? this.turnMonthSet,
         accountId: clearAccount ? null : (accountId ?? this.accountId),
         currency: currency ?? this.currency,
         payoutReceived: payoutReceived ?? this.payoutReceived,

@@ -416,6 +416,12 @@ class Gam3yas extends Table {
   TextColumn get startDate => text().named('start_date')();
   IntColumn get monthsPaid => integer().named('months_paid').withDefault(const Constant(0))();
   IntColumn get turnMonth => integer().named('turn_month').withDefault(const Constant(1))();
+
+  /// Whether [turnMonth] was chosen rather than left at the old default of 1.
+  /// Rows written before this column existed default to 0, which reads as an
+  /// unset turn: the forecast must not place a payout nobody chose.
+  IntColumn get turnMonthSet =>
+      integer().named('turn_month_set').withDefault(const Constant(0))();
   TextColumn get accountId => text().named('account_id').nullable()();
   TextColumn get currency => text().named('currency').withDefault(const Constant('EGP'))();
   IntColumn get payoutReceived => integer().named('payout_received').withDefault(const Constant(0))();

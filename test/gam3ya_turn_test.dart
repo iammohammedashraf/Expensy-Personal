@@ -1,12 +1,19 @@
 // The turn and the pot live on the circle, and the forecast reads them from
 // there. A circle with no turn must not be given one by default.
+import 'dart:io';
+
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import 'package:expensy/database/app_database.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/gam3ya_screen.dart';
 
 Gam3ya _circle({
   String id = 'g1',
@@ -25,6 +32,7 @@ Gam3ya _circle({
       startDate: start ?? DateTime(2026, 4, 1),
       monthsPaid: monthsPaid,
       turnMonth: turn,
+      turnMonthSet: turn >= 1,
       payoutReceived: received,
     );
 
@@ -123,6 +131,165 @@ void main() {
         app.plannedExtras(today: DateTime(2026, 12, 19)).where((e) => e.isIncome),
         isEmpty,
       );
+    });
+  });
+
+  group('the flag that tells a chosen turn from the old default', () {
+    // A row written before build 74: it has a turn_month, but no
+    // turn_month_set, because the column did not exist yet.
+    Future<void> insertOldRow({String id = 'old1', int turn = 1}) async {
+      await db.customStatement(
+        'INSERT INTO gam3yas (id, name, monthly_amount, duration_months, '
+        'start_date, months_paid, turn_month, currency, payout_received, '
+        'notes, created_at, member_count) '
+        'VALUES (?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, 10)',
+        [
+          id,
+          'Old circle',
+          5000.0,
+          10,
+          DateTime(2026, 4, 1).toIso8601String(),
+          turn,
+          'EGP',
+          '',
+          DateTime(2026, 4, 1).toIso8601String(),
+        ],
+      );
+    }
+
+    test('an old row that says month 1 reads as unset', () async {
+      await insertOldRow();
+      final g = (await db.getGam3yas()).single;
+      expect(g.turnMonth, 1, reason: 'the stored number is left alone');
+      expect(g.turnMonthSet, isFalse);
+      expect(g.hasTurn, isFalse, reason: 'a default is not a position');
+      expect(g.payoutDate, isNull);
+
+      final app = AppProvider();
+      app.gam3yas = [g];
+      expect(app.payoutGaps(today: DateTime(2026, 12, 19)), ['Old circle']);
+      expect(
+        app.buildCashFlowPlanView(today: DateTime(2026, 12, 19)).assumedNoPayout,
+        ['Old circle'],
+      );
+    });
+
+    test('month 1 sticks once the field is set', () async {
+      final g = Gam3ya(
+        id: 'm1',
+        name: 'Month one',
+        monthlyAmount: 5000,
+        durationMonths: 10,
+        startDate: DateTime(2027, 1, 1),
+        turnMonth: 1,
+        turnMonthSet: true,
+      );
+      await db.insertGam3ya(g);
+      final fresh = (await db.getGam3yas()).single;
+      expect(fresh.hasTurn, isTrue);
+      expect(fresh.payoutDate, DateTime(2027, 1, 1));
+
+      final app = AppProvider();
+      app.gam3yas = [fresh];
+      expect(app.payoutGaps(today: DateTime(2026, 12, 19)), isEmpty);
+      final pots = app
+          .plannedExtras(today: DateTime(2026, 12, 19))
+          .where((e) => e.isIncome)
+          .toList();
+      expect(pots.single.date, DateTime(2027, 1, 1));
+    });
+
+    testWidgets('the editor writes the flag, month 1 included', (tester) async {
+      await insertOldRow(id: 'edit', turn: 1);
+      final app = AppProvider();
+      await app.load();
+      app.gam3yas = await db.getGam3yas();
+      expect(app.gam3yas.single.hasTurn, isFalse);
+
+      await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: const Gam3yaScreen(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.edit_outlined).first);
+      await tester.pumpAndSettle();
+
+      final field = find.byKey(const Key('gam3yaSheetTurn'));
+      expect(field, findsOneWidget);
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        '',
+        reason: 'an old default is not shown as a turn he chose',
+      );
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.enterText(field, '1');
+
+      final save = find.widgetWithText(FilledButton, 'Save');
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final saved = (await db.getGam3yas()).single;
+      expect(saved.turnMonth, 1);
+      expect(saved.turnMonthSet, isTrue);
+      expect(saved.hasTurn, isTrue);
+      expect(saved.payoutDate, DateTime(2026, 4, 1));
+    });
+
+    test('an upgrade from schema 38 adds the flag and trusts nothing it did not set',
+        () async {
+      final dir = await Directory.systemTemp.createTemp('gam3ya-mig');
+      final file = File('${dir.path}/expensy.db');
+      // The pre-39 table, taken from the current one so the two cannot drift.
+      final current = await db
+          .customSelect(
+              "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gam3yas'")
+          .getSingle();
+      // Cut the column out of the CREATE statement, whatever its formatting.
+      final sql = current.data['sql'] as String;
+      final at = sql.indexOf('turn_month_set');
+      expect(at, greaterThan(0));
+      final from = sql.lastIndexOf(',', at);
+      var to = sql.indexOf(',', at);
+      if (to == -1) to = sql.indexOf(')', at);
+      final oldSql = sql.substring(0, from) + sql.substring(to);
+      expect(oldSql.contains('turn_month_set'), isFalse);
+
+      final raw = sqlite.sqlite3.open(file.path);
+      raw.execute(oldSql);
+      raw.execute(
+          "INSERT INTO gam3yas (id, name, monthly_amount, duration_months, "
+          "start_date, created_at) VALUES ('old', 'Old circle', 5000, 10, "
+          "'2026-04-01T00:00:00.000', '2026-04-01T00:00:00.000')");
+      raw.execute('PRAGMA user_version = 38');
+      raw.dispose();
+
+      final upgraded = AppDatabase(NativeDatabase(file));
+      addTearDown(() async {
+        await upgraded.close();
+        await dir.delete(recursive: true);
+      });
+
+      final cols = await upgraded.customSelect('PRAGMA table_info(gam3yas)').get();
+      expect(cols.map((c) => c.data['name']), contains('turn_month_set'));
+
+      final row = (await upgraded.getGam3yas()).single;
+      expect(row.turnMonth, 1);
+      expect(row.hasTurn, isFalse, reason: 'the upgrade must not invent a turn');
+
+      await upgraded
+          .updateGam3ya(row.copyWith(turnMonth: 1, turnMonthSet: true));
+      final chosen = (await upgraded.getGam3yas()).single;
+      expect(chosen.hasTurn, isTrue);
+      expect(chosen.payoutDate, DateTime(2026, 4, 1));
     });
   });
 }

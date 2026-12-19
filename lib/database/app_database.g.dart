@@ -11336,6 +11336,14 @@ class $Gam3yasTable extends Gam3yas with TableInfo<$Gam3yasTable, Gam3yaEntry> {
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(1));
+  static const VerificationMeta _turnMonthSetMeta =
+      const VerificationMeta('turnMonthSet');
+  @override
+  late final GeneratedColumn<int> turnMonthSet = GeneratedColumn<int>(
+      'turn_month_set', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   static const VerificationMeta _accountIdMeta =
       const VerificationMeta('accountId');
   @override
@@ -11434,6 +11442,7 @@ class $Gam3yasTable extends Gam3yas with TableInfo<$Gam3yasTable, Gam3yaEntry> {
         startDate,
         monthsPaid,
         turnMonth,
+        turnMonthSet,
         accountId,
         currency,
         payoutReceived,
@@ -11499,6 +11508,12 @@ class $Gam3yasTable extends Gam3yas with TableInfo<$Gam3yasTable, Gam3yaEntry> {
     if (data.containsKey('turn_month')) {
       context.handle(_turnMonthMeta,
           turnMonth.isAcceptableOrUnknown(data['turn_month']!, _turnMonthMeta));
+    }
+    if (data.containsKey('turn_month_set')) {
+      context.handle(
+          _turnMonthSetMeta,
+          turnMonthSet.isAcceptableOrUnknown(
+              data['turn_month_set']!, _turnMonthSetMeta));
     }
     if (data.containsKey('account_id')) {
       context.handle(_accountIdMeta,
@@ -11583,6 +11598,8 @@ class $Gam3yasTable extends Gam3yas with TableInfo<$Gam3yasTable, Gam3yaEntry> {
           .read(DriftSqlType.int, data['${effectivePrefix}months_paid'])!,
       turnMonth: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}turn_month'])!,
+      turnMonthSet: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}turn_month_set'])!,
       accountId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}account_id']),
       currency: attachedDatabase.typeMapping
@@ -11624,6 +11641,11 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
   final String startDate;
   final int monthsPaid;
   final int turnMonth;
+
+  /// Whether [turnMonth] was chosen rather than left at the old default of 1.
+  /// Rows written before this column existed default to 0, which reads as an
+  /// unset turn: the forecast must not place a payout nobody chose.
+  final int turnMonthSet;
   final String? accountId;
   final String currency;
   final int payoutReceived;
@@ -11644,6 +11666,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       required this.startDate,
       required this.monthsPaid,
       required this.turnMonth,
+      required this.turnMonthSet,
       this.accountId,
       required this.currency,
       required this.payoutReceived,
@@ -11666,6 +11689,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
     map['start_date'] = Variable<String>(startDate);
     map['months_paid'] = Variable<int>(monthsPaid);
     map['turn_month'] = Variable<int>(turnMonth);
+    map['turn_month_set'] = Variable<int>(turnMonthSet);
     if (!nullToAbsent || accountId != null) {
       map['account_id'] = Variable<String>(accountId);
     }
@@ -11694,6 +11718,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       startDate: Value(startDate),
       monthsPaid: Value(monthsPaid),
       turnMonth: Value(turnMonth),
+      turnMonthSet: Value(turnMonthSet),
       accountId: accountId == null && nullToAbsent
           ? const Value.absent()
           : Value(accountId),
@@ -11724,6 +11749,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       startDate: serializer.fromJson<String>(json['startDate']),
       monthsPaid: serializer.fromJson<int>(json['monthsPaid']),
       turnMonth: serializer.fromJson<int>(json['turnMonth']),
+      turnMonthSet: serializer.fromJson<int>(json['turnMonthSet']),
       accountId: serializer.fromJson<String?>(json['accountId']),
       currency: serializer.fromJson<String>(json['currency']),
       payoutReceived: serializer.fromJson<int>(json['payoutReceived']),
@@ -11749,6 +11775,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       'startDate': serializer.toJson<String>(startDate),
       'monthsPaid': serializer.toJson<int>(monthsPaid),
       'turnMonth': serializer.toJson<int>(turnMonth),
+      'turnMonthSet': serializer.toJson<int>(turnMonthSet),
       'accountId': serializer.toJson<String?>(accountId),
       'currency': serializer.toJson<String>(currency),
       'payoutReceived': serializer.toJson<int>(payoutReceived),
@@ -11772,6 +11799,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
           String? startDate,
           int? monthsPaid,
           int? turnMonth,
+          int? turnMonthSet,
           Value<String?> accountId = const Value.absent(),
           String? currency,
           int? payoutReceived,
@@ -11792,6 +11820,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
         startDate: startDate ?? this.startDate,
         monthsPaid: monthsPaid ?? this.monthsPaid,
         turnMonth: turnMonth ?? this.turnMonth,
+        turnMonthSet: turnMonthSet ?? this.turnMonthSet,
         accountId: accountId.present ? accountId.value : this.accountId,
         currency: currency ?? this.currency,
         payoutReceived: payoutReceived ?? this.payoutReceived,
@@ -11819,6 +11848,9 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       monthsPaid:
           data.monthsPaid.present ? data.monthsPaid.value : this.monthsPaid,
       turnMonth: data.turnMonth.present ? data.turnMonth.value : this.turnMonth,
+      turnMonthSet: data.turnMonthSet.present
+          ? data.turnMonthSet.value
+          : this.turnMonthSet,
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
       currency: data.currency.present ? data.currency.value : this.currency,
       payoutReceived: data.payoutReceived.present
@@ -11852,6 +11884,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
           ..write('startDate: $startDate, ')
           ..write('monthsPaid: $monthsPaid, ')
           ..write('turnMonth: $turnMonth, ')
+          ..write('turnMonthSet: $turnMonthSet, ')
           ..write('accountId: $accountId, ')
           ..write('currency: $currency, ')
           ..write('payoutReceived: $payoutReceived, ')
@@ -11877,6 +11910,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
       startDate,
       monthsPaid,
       turnMonth,
+      turnMonthSet,
       accountId,
       currency,
       payoutReceived,
@@ -11900,6 +11934,7 @@ class Gam3yaEntry extends DataClass implements Insertable<Gam3yaEntry> {
           other.startDate == this.startDate &&
           other.monthsPaid == this.monthsPaid &&
           other.turnMonth == this.turnMonth &&
+          other.turnMonthSet == this.turnMonthSet &&
           other.accountId == this.accountId &&
           other.currency == this.currency &&
           other.payoutReceived == this.payoutReceived &&
@@ -11922,6 +11957,7 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
   final Value<String> startDate;
   final Value<int> monthsPaid;
   final Value<int> turnMonth;
+  final Value<int> turnMonthSet;
   final Value<String?> accountId;
   final Value<String> currency;
   final Value<int> payoutReceived;
@@ -11943,6 +11979,7 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
     this.startDate = const Value.absent(),
     this.monthsPaid = const Value.absent(),
     this.turnMonth = const Value.absent(),
+    this.turnMonthSet = const Value.absent(),
     this.accountId = const Value.absent(),
     this.currency = const Value.absent(),
     this.payoutReceived = const Value.absent(),
@@ -11965,6 +12002,7 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
     required String startDate,
     this.monthsPaid = const Value.absent(),
     this.turnMonth = const Value.absent(),
+    this.turnMonthSet = const Value.absent(),
     this.accountId = const Value.absent(),
     this.currency = const Value.absent(),
     this.payoutReceived = const Value.absent(),
@@ -11992,6 +12030,7 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
     Expression<String>? startDate,
     Expression<int>? monthsPaid,
     Expression<int>? turnMonth,
+    Expression<int>? turnMonthSet,
     Expression<String>? accountId,
     Expression<String>? currency,
     Expression<int>? payoutReceived,
@@ -12014,6 +12053,7 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
       if (startDate != null) 'start_date': startDate,
       if (monthsPaid != null) 'months_paid': monthsPaid,
       if (turnMonth != null) 'turn_month': turnMonth,
+      if (turnMonthSet != null) 'turn_month_set': turnMonthSet,
       if (accountId != null) 'account_id': accountId,
       if (currency != null) 'currency': currency,
       if (payoutReceived != null) 'payout_received': payoutReceived,
@@ -12038,6 +12078,7 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
       Value<String>? startDate,
       Value<int>? monthsPaid,
       Value<int>? turnMonth,
+      Value<int>? turnMonthSet,
       Value<String?>? accountId,
       Value<String>? currency,
       Value<int>? payoutReceived,
@@ -12059,6 +12100,7 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
       startDate: startDate ?? this.startDate,
       monthsPaid: monthsPaid ?? this.monthsPaid,
       turnMonth: turnMonth ?? this.turnMonth,
+      turnMonthSet: turnMonthSet ?? this.turnMonthSet,
       accountId: accountId ?? this.accountId,
       currency: currency ?? this.currency,
       payoutReceived: payoutReceived ?? this.payoutReceived,
@@ -12098,6 +12140,9 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
     }
     if (turnMonth.present) {
       map['turn_month'] = Variable<int>(turnMonth.value);
+    }
+    if (turnMonthSet.present) {
+      map['turn_month_set'] = Variable<int>(turnMonthSet.value);
     }
     if (accountId.present) {
       map['account_id'] = Variable<String>(accountId.value);
@@ -12151,6 +12196,7 @@ class Gam3yasCompanion extends UpdateCompanion<Gam3yaEntry> {
           ..write('startDate: $startDate, ')
           ..write('monthsPaid: $monthsPaid, ')
           ..write('turnMonth: $turnMonth, ')
+          ..write('turnMonthSet: $turnMonthSet, ')
           ..write('accountId: $accountId, ')
           ..write('currency: $currency, ')
           ..write('payoutReceived: $payoutReceived, ')
@@ -18670,6 +18716,7 @@ typedef $$Gam3yasTableCreateCompanionBuilder = Gam3yasCompanion Function({
   required String startDate,
   Value<int> monthsPaid,
   Value<int> turnMonth,
+  Value<int> turnMonthSet,
   Value<String?> accountId,
   Value<String> currency,
   Value<int> payoutReceived,
@@ -18692,6 +18739,7 @@ typedef $$Gam3yasTableUpdateCompanionBuilder = Gam3yasCompanion Function({
   Value<String> startDate,
   Value<int> monthsPaid,
   Value<int> turnMonth,
+  Value<int> turnMonthSet,
   Value<String?> accountId,
   Value<String> currency,
   Value<int> payoutReceived,
@@ -18737,6 +18785,9 @@ class $$Gam3yasTableFilterComposer
 
   ColumnFilters<int> get turnMonth => $composableBuilder(
       column: $table.turnMonth, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get turnMonthSet => $composableBuilder(
+      column: $table.turnMonthSet, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get accountId => $composableBuilder(
       column: $table.accountId, builder: (column) => ColumnFilters(column));
@@ -18809,6 +18860,10 @@ class $$Gam3yasTableOrderingComposer
   ColumnOrderings<int> get turnMonth => $composableBuilder(
       column: $table.turnMonth, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get turnMonthSet => $composableBuilder(
+      column: $table.turnMonthSet,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get accountId => $composableBuilder(
       column: $table.accountId, builder: (column) => ColumnOrderings(column));
 
@@ -18879,6 +18934,9 @@ class $$Gam3yasTableAnnotationComposer
   GeneratedColumn<int> get turnMonth =>
       $composableBuilder(column: $table.turnMonth, builder: (column) => column);
 
+  GeneratedColumn<int> get turnMonthSet => $composableBuilder(
+      column: $table.turnMonthSet, builder: (column) => column);
+
   GeneratedColumn<String> get accountId =>
       $composableBuilder(column: $table.accountId, builder: (column) => column);
 
@@ -18946,6 +19004,7 @@ class $$Gam3yasTableTableManager extends RootTableManager<
             Value<String> startDate = const Value.absent(),
             Value<int> monthsPaid = const Value.absent(),
             Value<int> turnMonth = const Value.absent(),
+            Value<int> turnMonthSet = const Value.absent(),
             Value<String?> accountId = const Value.absent(),
             Value<String> currency = const Value.absent(),
             Value<int> payoutReceived = const Value.absent(),
@@ -18968,6 +19027,7 @@ class $$Gam3yasTableTableManager extends RootTableManager<
             startDate: startDate,
             monthsPaid: monthsPaid,
             turnMonth: turnMonth,
+            turnMonthSet: turnMonthSet,
             accountId: accountId,
             currency: currency,
             payoutReceived: payoutReceived,
@@ -18990,6 +19050,7 @@ class $$Gam3yasTableTableManager extends RootTableManager<
             required String startDate,
             Value<int> monthsPaid = const Value.absent(),
             Value<int> turnMonth = const Value.absent(),
+            Value<int> turnMonthSet = const Value.absent(),
             Value<String?> accountId = const Value.absent(),
             Value<String> currency = const Value.absent(),
             Value<int> payoutReceived = const Value.absent(),
@@ -19012,6 +19073,7 @@ class $$Gam3yasTableTableManager extends RootTableManager<
             startDate: startDate,
             monthsPaid: monthsPaid,
             turnMonth: turnMonth,
+            turnMonthSet: turnMonthSet,
             accountId: accountId,
             currency: currency,
             payoutReceived: payoutReceived,

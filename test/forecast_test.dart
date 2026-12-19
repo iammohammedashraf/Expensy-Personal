@@ -552,6 +552,7 @@ void main() {
           durationMonths: 10,
           startDate: DateTime(2026, 11, 1),
           turnMonth: turn,
+          turnMonthSet: true,
           payoutReceived: received,
         );
 
@@ -583,6 +584,7 @@ void main() {
           durationMonths: 20,
           startDate: DateTime(2026, 6, 1),
           turnMonth: 2,
+          turnMonthSet: true,
         ),
       ];
       expect(app.payoutGaps(today: DateTime(2026, 12, 19)), ['60K Gam3ya']);
