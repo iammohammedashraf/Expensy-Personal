@@ -198,7 +198,8 @@ void main() {
       await tester.pumpWidget(buildTestApp(const HomeScreen()));
       await tester.pump();
 
-      expect(find.text('0 transactions'), findsWidgets);
+      // The accounts section on Home reads the account's own figure.
+      expect(find.text('10,000.00'), findsWidgets);
 
       final tx = AppTransaction(
         id: 'tx_home_sync',
@@ -214,14 +215,14 @@ void main() {
       });
       await tester.pump();
 
-      expect(find.text('1 transaction'), findsWidgets);
+      expect(find.text('9,950.00'), findsWidgets);
 
       await tester.runAsync(() async {
         await provider.deleteTransaction(tx.id);
       });
       await tester.pump();
 
-      expect(find.text('0 transactions'), findsWidgets);
+      expect(find.text('10,000.00'), findsWidgets);
     });
   });
 }

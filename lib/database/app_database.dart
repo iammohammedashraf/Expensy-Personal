@@ -226,14 +226,18 @@ class AppDatabase extends _$AppDatabase {
             // would fail the whole upgrade.
             final cols =
                 await customSelect('PRAGMA table_info(accounts)').get();
-            if (!cols.any((c) => c.data['name'] == 'set_aside')) {
-              await m.addColumn(accounts, accounts.setAside);
+            // A fixture that builds a partial database has no accounts table
+            // at all; nothing to add and nothing to fill there.
+            if (cols.isNotEmpty) {
+              if (!cols.any((c) => c.data['name'] == 'set_aside')) {
+                await m.addColumn(accounts, accounts.setAside);
+              }
+              // A savings account was already money he set aside. Reading it
+              // as spendable for one launch would move 10,000 into the figure
+              // he can spend, so the column is filled in as the type implies.
+              await customStatement(
+                  "UPDATE accounts SET set_aside = 1 WHERE type = 'savings';");
             }
-            // A savings account was already money he set aside. Reading it as
-            // spendable for one launch would move 10,000 into the figure he
-            // can spend, so the column is filled in as the type implies.
-            await customStatement(
-                "UPDATE accounts SET set_aside = 1 WHERE type = 'savings';");
           }
         },
         beforeOpen: (details) async {
