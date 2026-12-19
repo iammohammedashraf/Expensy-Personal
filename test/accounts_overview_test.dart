@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
