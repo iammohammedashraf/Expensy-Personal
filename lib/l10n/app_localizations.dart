@@ -7666,6 +7666,42 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get outlook_total;
 
+  /// No description provided for @gam3ya_payoutNoTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout {amount}, turn not set'**
+  String gam3ya_payoutNoTurn(String amount);
+
+  /// No description provided for @gam3ya_turnRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get gam3ya_turnRow;
+
+  /// No description provided for @gam3ya_turnNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set yet'**
+  String get gam3ya_turnNotSet;
+
+  /// No description provided for @gam3ya_turnValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {month} · {date}'**
+  String gam3ya_turnValue(int month, String date);
+
+  /// No description provided for @gam3ya_turnDerived.
+  ///
+  /// In en, this message translates to:
+  /// **'From the payout on {date}'**
+  String gam3ya_turnDerived(String date);
+
+  /// No description provided for @gam3ya_potReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Pot received'**
+  String get gam3ya_potReceived;
+
   /// No description provided for @gam3ya_title.
   ///
   /// In en, this message translates to:

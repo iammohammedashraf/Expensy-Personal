@@ -2351,6 +2351,36 @@
     }
   },
   "outlook_total": "Total",
+  "gam3ya_payoutNoTurn": "Payout {amount}, turn not set",
+  "@gam3ya_payoutNoTurn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_turnRow": "Your turn",
+  "gam3ya_turnNotSet": "Not set yet",
+  "gam3ya_turnValue": "Month {month} · {date}",
+  "@gam3ya_turnValue": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_turnDerived": "From the payout on {date}",
+  "@gam3ya_turnDerived": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_potReceived": "Pot received",
   "gam3ya_title": "Gam3ya",
   "gam3ya_subtitle": "Rotating savings circles",
   "gam3ya_empty": "No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.",

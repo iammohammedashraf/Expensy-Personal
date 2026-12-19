@@ -3,6 +3,7 @@
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **New**
+- **Your turn and the pot live on the circle.** Every circle carries its turn month and whether the pot was received, on its card and in its editor, so the forecast reads them from the circle instead of asking. Where the circle's own record already says when the pot came, the turn is shown as derived from that date and the field stays empty for you to correct it. A circle with neither keeps the assumption on the Outlook card.
 - **Analysis is one screen.** Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.
 - **Budgets, goals, circles and plans have their own pages.** Budgets owns spending limits and goals have their own screen, both in More under Financial tools with their counts; a Gam3ya circle has a header with a due filter and can be paid from the card; an instalment plan header carries the month total.
 - **Recurring and the calendar are things you can act on.** Pause and resume a series, move its next date, and pay or skip several at once; a calendar day opens the bill, the instalment or the person behind it; Outlook opens with its horizon.

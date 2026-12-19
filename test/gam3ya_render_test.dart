@@ -79,6 +79,7 @@ Future<AppProvider> _seed() async {
     memberCount: 10,
     adminFee: 100.0,
   ));
+  // No turn set: the card says so instead of the forecast inventing one.
   await app.addGam3ya(Gam3ya(
     id: 'g2',
     name: 'Family circle',
@@ -86,11 +87,12 @@ Future<AppProvider> _seed() async {
     durationMonths: 12,
     startDate: DateTime(now.year, now.month - 5, 1),
     monthsPaid: 5,
-    turnMonth: 7,
+    turnMonth: 0,
     accountId: 'acc_cib',
     currency: 'EGP',
     memberCount: 12,
   ));
+  // Finished, with the pot recorded: the turn is derived from the day it came.
   await app.addGam3ya(Gam3ya(
     id: 'g3',
     name: 'Old circle',
@@ -98,11 +100,17 @@ Future<AppProvider> _seed() async {
     durationMonths: 6,
     startDate: DateTime(now.year - 1, now.month, 1),
     monthsPaid: 6,
-    turnMonth: 6,
+    turnMonth: 0,
     accountId: 'acc_cib',
     currency: 'EGP',
     memberCount: 6,
   ));
+  await app.receiveGam3yaPayout(
+    app.gam3yas.firstWhere((g) => g.id == 'g3'),
+    accountId: 'acc_cib',
+    date: DateTime(now.year - 1, now.month + 5, 1),
+    amount: 6000,
+  );
 
   await app.load();
   app.settings.currency = 'EGP';

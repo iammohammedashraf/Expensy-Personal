@@ -1362,6 +1362,36 @@
     }
   },
   "outlook_total": "الإجمالي",
+  "gam3ya_payoutNoTurn": "المبلغ {amount}، الدور مش متسجل",
+  "@gam3ya_payoutNoTurn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_turnRow": "دورك",
+  "gam3ya_turnNotSet": "مش متسجل لسه",
+  "gam3ya_turnValue": "الشهر {month} · {date}",
+  "@gam3ya_turnValue": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_turnDerived": "من الاستلام يوم {date}",
+  "@gam3ya_turnDerived": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gam3ya_potReceived": "استلمت المبلغ",
   "gam3ya_title": "الجمعيات",
   "gam3ya_subtitle": "جمعيات الادخار الدوارة",
   "gam3ya_empty": "لا توجد جمعيات بعد. أضف الجمعية التي تشترك فيها وستظهر أقساطها في خطتك.",

@@ -272,15 +272,127 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  l10n.gam3ya_payoutLine(
-                    fmt(g.payoutAmount),
-                    DateFormat('d MMM yyyy').format(g.payoutDate),
-                  ),
+                  g.payoutDate == null
+                      ? l10n.gam3ya_payoutNoTurn(fmt(g.payoutAmount))
+                      : l10n.gam3ya_payoutLine(
+                          fmt(g.payoutAmount),
+                          DateFormat('d MMM yyyy').format(g.payoutDate!),
+                        ),
                   style: TextStyle(
                     fontSize: 12,
                     color: cs.onSurface.withValues(alpha: 0.75),
                   ),
                 ),
+              ),
+            ],
+          ),
+          // The turn and the pot, on the card: the forecast reads both from
+          // here, so neither is a question asked in chat. A turn the data
+          // already points at is shown as derived and left for him to correct.
+          const SizedBox(height: 6),
+          InkWell(
+            key: const Key('gam3yaTurnRow'),
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => _openSheet(context, l10n, app, g),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.event_repeat_rounded,
+                    size: 15,
+                    color: cs.onSurface.withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.gam3ya_turnRow,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: cs.onSurface.withValues(alpha: 0.7),
+                          ),
+                        ),
+                        if (!g.hasTurn && app.derivedGam3yaTurn(g) != null)
+                          Text(
+                            l10n.gam3ya_turnDerived(DateFormat('d MMM yyyy')
+                                .format(g.dueDateForMonth(
+                                    app.derivedGam3yaTurn(g)! - 1))),
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: cs.onSurface.withValues(alpha: 0.5),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    g.hasTurn
+                        ? l10n.gam3ya_turnValue(
+                            g.turnMonth,
+                            DateFormat('d MMM yyyy').format(g.payoutDate!),
+                          )
+                        : (app.derivedGam3yaTurn(g) == null
+                            ? l10n.gam3ya_turnNotSet
+                            : l10n.gam3ya_turnValue(
+                                app.derivedGam3yaTurn(g)!,
+                                DateFormat('d MMM yyyy').format(
+                                    g.dueDateForMonth(
+                                        app.derivedGam3yaTurn(g)! - 1)),
+                              )),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      // A turn already behind us with the pot not received is
+                      // the case the forecast has to assume away: say it here
+                      // in the same colour as that assumption.
+                      color: (!g.payoutReceived &&
+                              g.payoutDate != null &&
+                              g.payoutDate!.isBefore(today))
+                          ? kWarningColor
+                          : cs.onSurface,
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: cs.onSurface.withValues(alpha: 0.4),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              Icon(
+                Icons.savings_outlined,
+                size: 15,
+                color: cs.onSurface.withValues(alpha: 0.5),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.gam3ya_potReceived,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: cs.onSurface.withValues(alpha: 0.7),
+                  ),
+                ),
+              ),
+              Switch.adaptive(
+                key: const Key('gam3yaPotReceived'),
+                value: g.payoutReceived,
+                onChanged: (v) {
+                  AppHaptics.tap(context, HapticStrength.light);
+                  if (v) {
+                    app.markGam3yaPayoutReceivedOnly(g);
+                  } else {
+                    app.undoGam3yaPayout(g);
+                  }
+                },
               ),
             ],
           ),
@@ -343,7 +455,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                           ? l10n.gam3ya_payoutReceived
                           : l10n.gam3ya_payoutReady(
                               fmt(g.payoutAmount),
-                              DateFormat('d MMM yyyy').format(g.payoutDate),
+                              DateFormat('d MMM yyyy').format(g.payoutDate!),
                             ),
                       style: TextStyle(
                         fontSize: 12,
@@ -542,6 +654,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   String? _accountId;
   bool _reminder = false;
   bool _autoPay = false;
+  bool _payoutReceived = false;
   bool _submitted = false;
 
   @override
@@ -559,7 +672,11 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       text: DateFormat('yyyy-MM-dd', 'en_US').format(e?.startDate ?? DateTime.now()),
     );
     _paidCtrl = TextEditingController(text: e == null ? '0' : '${e.monthsPaid}');
-    _turnCtrl = TextEditingController(text: e == null ? '1' : '${e.turnMonth}');
+    // Blank means the circle has no turn the app can trust yet. It is not
+    // filled with a default: an invented position is what the forecast would
+    // then present as fact.
+    _turnCtrl = TextEditingController(
+        text: e == null || e.turnMonth < 1 ? '' : '${e.turnMonth}');
     _totalCtrl = TextEditingController(
         text: e == null
             ? ''
@@ -577,6 +694,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     _accountId = e?.accountId;
     _reminder = e?.reminderEnabled ?? false;
     _autoPay = e?.autoPay ?? false;
+    _payoutReceived = e?.payoutReceived ?? false;
     _syncEnd();
   }
 
@@ -680,7 +798,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
     final start = DateTime.tryParse(_startCtrl.text.trim());
     final paid = int.tryParse(_paidCtrl.text.trim()) ?? 0;
-    final turn = int.tryParse(_turnCtrl.text.trim()) ?? 1;
+    final turn = int.tryParse(_turnCtrl.text.trim()) ?? 0;
     if (name.isEmpty || amount <= 0 || months <= 0 || start == null) return;
 
     final circle = Gam3ya(
@@ -690,10 +808,10 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       durationMonths: months,
       startDate: start,
       monthsPaid: paid < 0 ? 0 : (paid > months ? months : paid),
-      turnMonth: turn < 1 ? 1 : (turn > months ? months : turn),
+      turnMonth: turn < 1 ? 0 : (turn > months ? months : turn),
       accountId: _accountId,
       currency: widget.existing?.currency ?? app.settings.currency,
-      payoutReceived: widget.existing?.payoutReceived ?? false,
+      payoutReceived: _payoutReceived,
       notes: _noteCtrl.text.trim(),
       createdAt: widget.existing?.createdAt,
       memberCount: widget.existing?.memberCount ?? 0,
@@ -892,6 +1010,30 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                 ),
               ],
             ),
+            const SizedBox(height: 4),
+            SwitchListTile(
+              key: const Key('gam3yaSheetPotReceived'),
+              contentPadding: EdgeInsets.zero,
+              value: _payoutReceived,
+              onChanged: (v) => setState(() => _payoutReceived = v),
+              title: Text(l10n.gam3ya_potReceived,
+                  style: const TextStyle(fontSize: 13.5)),
+            ),
+            if (_turnCtrl.text.trim().isEmpty &&
+                widget.existing != null &&
+                app.derivedGam3yaTurn(widget.existing!) != null) ...[
+              Text(
+                l10n.gam3ya_turnDerived(DateFormat('d MMM yyyy').format(
+                    widget.existing!.dueDateForMonth(
+                        app.derivedGam3yaTurn(widget.existing!)! - 1))),
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  height: 1.35,
+                  color: kWarningColor,
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
             const SizedBox(height: 8),
             Text(
               l10n.gam3ya_turnHint,

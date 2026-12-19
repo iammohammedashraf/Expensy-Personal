@@ -4349,6 +4349,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get outlook_total => 'الإجمالي';
 
   @override
+  String gam3ya_payoutNoTurn(String amount) {
+    return 'المبلغ $amount، الدور مش متسجل';
+  }
+
+  @override
+  String get gam3ya_turnRow => 'دورك';
+
+  @override
+  String get gam3ya_turnNotSet => 'مش متسجل لسه';
+
+  @override
+  String gam3ya_turnValue(int month, String date) {
+    return 'الشهر $month · $date';
+  }
+
+  @override
+  String gam3ya_turnDerived(String date) {
+    return 'من الاستلام يوم $date';
+  }
+
+  @override
+  String get gam3ya_potReceived => 'استلمت المبلغ';
+
+  @override
   String get gam3ya_title => 'الجمعيات';
 
   @override

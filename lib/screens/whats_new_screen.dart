@@ -74,6 +74,12 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'استبعاد حساب بقى معناه في كل حتة',
         detailAr:
             'الدين والمصروف والتحليل وتحليل السنة والتحليلات والميزانيات كلهم بيسيبوه برة؛ وكارت الميزانيات في الهوم بقى بيقسم على نفس المسموح بعد الترحيل اللي شاشة الميزانيات بتقسم عليه.'),
+    ChangeItem(Icons.event_repeat_rounded, 'Your turn and the pot live on the circle',
+        'Every circle carries its turn month and whether the pot was received, on its card and in its editor, so the forecast reads them from the circle instead of asking. Where the circle\'s own record already says when the pot came, the turn is shown as derived from that date and the field stays empty for you to correct it. A circle with neither keeps the assumption on the Outlook card.',
+        kind: ChangeKind.feature,
+        titleAr: 'دور الجمعية واستلام المبلغ بقوا على الجمعية نفسها',
+        detailAr:
+            'كل جمعية بقى عليها شهر دورها وهل استلمت المبلغ ولا لأ، على الكارت وجوه التعديل، والخطة بتقراهم من الجمعية بدل ما تفترض. ولو سجل الجمعية نفسه بيقول المبلغ جه امتى، الدور بيظهر مستنتج من التاريخ والخانة بتفضل فاضية تظبطها. والجمعية اللي مفيهاش الاتنين بيفضل الافتراض مكتوب على كارت Outlook.'),
     ChangeItem(Icons.account_balance_wallet_outlined,
         'Safe to spend reads the whole forecast',
         'It is the lowest point the plan reaches over the next 12 months, minus your minimum reserve, so a bill due after payday can no longer leave a comfortable green number on the card. When the plan goes under, the card says how short you are and names the day, the bills and the total that do it. When a circle has no pot in the plan, the card names the circle and says the projection assumes no payout, with a tap to set the turn month.',

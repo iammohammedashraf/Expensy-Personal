@@ -2020,11 +2020,30 @@ class Gam3ya {
   double paidAmount(DateTime today, {int tracked = 0}) =>
       monthlyAmount * paidMonths(today, tracked: tracked);
 
-  DateTime get payoutDate => dueDateForMonth(turnMonth - 1);
+  /// A turn of 0 means the circle has no position the app can trust yet. The
+  /// forecast must not invent one: an unset turn is what the Outlook card
+  /// names on its face instead of assuming a payout.
+  bool get hasTurn => turnMonth >= 1 && turnMonth <= durationMonths;
+
+  DateTime? get payoutDate => hasTurn ? dueDateForMonth(turnMonth - 1) : null;
+
+  /// The turn a recorded payout points at: the first period whose due date is
+  /// on or after the day the pot arrived. Null when no payout date is known,
+  /// which is the case for a circle marked received without a transaction.
+  int? derivedTurnMonth(DateTime? paidOn) {
+    if (paidOn == null || durationMonths < 1) return null;
+    final day = DateTime(paidOn.year, paidOn.month, paidOn.day);
+    for (var i = 0; i < durationMonths; i++) {
+      if (!day.isAfter(dueDateForMonth(i))) return i + 1;
+    }
+    return durationMonths;
+  }
 
   bool payoutDue(DateTime today) {
     if (payoutReceived) return false;
-    final d = DateTime(payoutDate.year, payoutDate.month, payoutDate.day);
+    final date = payoutDate;
+    if (date == null) return false;
+    final d = DateTime(date.year, date.month, date.day);
     final t = DateTime(today.year, today.month, today.day);
     return !t.isBefore(d);
   }

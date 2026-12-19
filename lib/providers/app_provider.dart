@@ -4517,7 +4517,7 @@ class AppProvider extends ChangeNotifier {
       if (!g.payoutReceived) {
         final pot = convertToMain(g.payoutAmount, currency);
         final due = g.payoutDate;
-        if (pot > 0 && !due.isBefore(todayDate)) {
+        if (pot > 0 && due != null && !due.isBefore(todayDate)) {
           out.add(ForecastItem(
             label: '${g.name} payout',
             date: due,
@@ -4542,17 +4542,33 @@ class AppProvider extends ChangeNotifier {
     return out;
   }
 
-  /// Circles the forecast has to assume never pay out: no turn month inside
-  /// the circle, or a turn that has already passed with the pot still marked
-  /// as not received. Naming them is what keeps a low point honest.
+  /// The day a circle's pot was actually recorded as received, when the app
+  /// has a transaction for it. A circle marked received without a transaction
+  /// has no date, and its turn cannot be derived from anything.
+  DateTime? gam3yaPayoutDate(String gam3yaId) {
+    for (final p in gam3yaPayments) {
+      if (p.gam3yaId == gam3yaId && p.monthIndex == -1) return p.date;
+    }
+    return null;
+  }
+
+  /// The turn a circle's own data points at: the period its recorded payout
+  /// lands in. Null when there is no payout date to read it from, which leaves
+  /// the field for him rather than inventing a position.
+  int? derivedGam3yaTurn(Gam3ya g) =>
+      g.hasTurn ? g.turnMonth : g.derivedTurnMonth(gam3yaPayoutDate(g.id));
+
+  /// Circles the forecast has to assume never pay out: no turn set inside the
+  /// circle, or a turn that has already passed with the pot still marked as not
+  /// received. Naming them is what keeps a low point honest.
   List<String> payoutGaps({DateTime? today}) {
     final now = today ?? DateTime.now();
     final day = DateTime(now.year, now.month, now.day);
     final out = <String>[];
     for (final g in gam3yas) {
       if (g.payoutReceived || g.payoutAmount <= 0) continue;
-      final turnValid = g.turnMonth >= 1 && g.turnMonth <= g.durationMonths;
-      if (!turnValid || g.payoutDate.isBefore(day)) out.add(g.name);
+      final due = g.payoutDate;
+      if (due == null || due.isBefore(day)) out.add(g.name);
     }
     return out;
   }

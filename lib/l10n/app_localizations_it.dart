@@ -4377,6 +4377,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get outlook_total => 'Total';
 
   @override
+  String gam3ya_payoutNoTurn(String amount) {
+    return 'Payout $amount, turn not set';
+  }
+
+  @override
+  String get gam3ya_turnRow => 'Your turn';
+
+  @override
+  String get gam3ya_turnNotSet => 'Not set yet';
+
+  @override
+  String gam3ya_turnValue(int month, String date) {
+    return 'Month $month · $date';
+  }
+
+  @override
+  String gam3ya_turnDerived(String date) {
+    return 'From the payout on $date';
+  }
+
+  @override
+  String get gam3ya_potReceived => 'Pot received';
+
+  @override
   String get gam3ya_title => 'Gam3ya';
 
   @override

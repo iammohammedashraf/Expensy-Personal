@@ -95,9 +95,11 @@ class Gam3yaDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  l10n.gam3ya_payoutOn(
-                    DateFormat('d MMM yyyy').format(g.payoutDate),
-                  ),
+                  g.payoutDate == null
+                      ? '${l10n.gam3ya_turnRow}: ${l10n.gam3ya_turnNotSet}'
+                      : l10n.gam3ya_payoutOn(
+                          DateFormat('d MMM yyyy').format(g.payoutDate!),
+                        ),
                   style: TextStyle(
                     fontSize: 12,
                     color: cs.onSurface.withValues(alpha: 0.7),
