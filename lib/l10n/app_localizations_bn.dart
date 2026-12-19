@@ -1088,6 +1088,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get categories_addCategory => 'বিভাগ যোগ করুন';
 
   @override
+  String get categories_nameArabic => 'Arabic name (optional)';
+
+  @override
+  String get categories_nameArabicHint =>
+      'Shown when the app is in Arabic. Left empty, the English name is used.';
+
+  @override
   String get categories_categoryName => 'বিভাগের নাম';
 
   @override

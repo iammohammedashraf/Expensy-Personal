@@ -1446,6 +1446,13 @@ class $CategoriesTable extends Categories
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
       'type', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _nameArMeta = const VerificationMeta('nameAr');
+  @override
+  late final GeneratedColumn<String> nameAr = GeneratedColumn<String>(
+      'name_ar', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
   static const VerificationMeta _colorValueMeta =
       const VerificationMeta('colorValue');
   @override
@@ -1476,7 +1483,7 @@ class $CategoriesTable extends Categories
       type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, name, type, colorValue, iconCodePoint, orderIndex, parentId];
+      [id, name, type, nameAr, colorValue, iconCodePoint, orderIndex, parentId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1503,6 +1510,10 @@ class $CategoriesTable extends Categories
           _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
     } else if (isInserting) {
       context.missing(_typeMeta);
+    }
+    if (data.containsKey('name_ar')) {
+      context.handle(_nameArMeta,
+          nameAr.isAcceptableOrUnknown(data['name_ar']!, _nameArMeta));
     }
     if (data.containsKey('color_value')) {
       context.handle(
@@ -1543,6 +1554,8 @@ class $CategoriesTable extends Categories
           .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       type: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
+      nameAr: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name_ar'])!,
       colorValue: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}color_value'])!,
       iconCodePoint: attachedDatabase.typeMapping
@@ -1564,6 +1577,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
   final String id;
   final String name;
   final String type;
+  final String nameAr;
   final int colorValue;
   final int iconCodePoint;
   final int orderIndex;
@@ -1572,6 +1586,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       {required this.id,
       required this.name,
       required this.type,
+      required this.nameAr,
       required this.colorValue,
       required this.iconCodePoint,
       required this.orderIndex,
@@ -1582,6 +1597,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['type'] = Variable<String>(type);
+    map['name_ar'] = Variable<String>(nameAr);
     map['color_value'] = Variable<int>(colorValue);
     map['icon_code_point'] = Variable<int>(iconCodePoint);
     map['order_index'] = Variable<int>(orderIndex);
@@ -1596,6 +1612,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       id: Value(id),
       name: Value(name),
       type: Value(type),
+      nameAr: Value(nameAr),
       colorValue: Value(colorValue),
       iconCodePoint: Value(iconCodePoint),
       orderIndex: Value(orderIndex),
@@ -1612,6 +1629,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       type: serializer.fromJson<String>(json['type']),
+      nameAr: serializer.fromJson<String>(json['nameAr']),
       colorValue: serializer.fromJson<int>(json['colorValue']),
       iconCodePoint: serializer.fromJson<int>(json['iconCodePoint']),
       orderIndex: serializer.fromJson<int>(json['orderIndex']),
@@ -1625,6 +1643,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'type': serializer.toJson<String>(type),
+      'nameAr': serializer.toJson<String>(nameAr),
       'colorValue': serializer.toJson<int>(colorValue),
       'iconCodePoint': serializer.toJson<int>(iconCodePoint),
       'orderIndex': serializer.toJson<int>(orderIndex),
@@ -1636,6 +1655,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
           {String? id,
           String? name,
           String? type,
+          String? nameAr,
           int? colorValue,
           int? iconCodePoint,
           int? orderIndex,
@@ -1644,6 +1664,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
         id: id ?? this.id,
         name: name ?? this.name,
         type: type ?? this.type,
+        nameAr: nameAr ?? this.nameAr,
         colorValue: colorValue ?? this.colorValue,
         iconCodePoint: iconCodePoint ?? this.iconCodePoint,
         orderIndex: orderIndex ?? this.orderIndex,
@@ -1654,6 +1675,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       type: data.type.present ? data.type.value : this.type,
+      nameAr: data.nameAr.present ? data.nameAr.value : this.nameAr,
       colorValue:
           data.colorValue.present ? data.colorValue.value : this.colorValue,
       iconCodePoint: data.iconCodePoint.present
@@ -1671,6 +1693,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('type: $type, ')
+          ..write('nameAr: $nameAr, ')
           ..write('colorValue: $colorValue, ')
           ..write('iconCodePoint: $iconCodePoint, ')
           ..write('orderIndex: $orderIndex, ')
@@ -1681,7 +1704,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
 
   @override
   int get hashCode => Object.hash(
-      id, name, type, colorValue, iconCodePoint, orderIndex, parentId);
+      id, name, type, nameAr, colorValue, iconCodePoint, orderIndex, parentId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1689,6 +1712,7 @@ class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
           other.id == this.id &&
           other.name == this.name &&
           other.type == this.type &&
+          other.nameAr == this.nameAr &&
           other.colorValue == this.colorValue &&
           other.iconCodePoint == this.iconCodePoint &&
           other.orderIndex == this.orderIndex &&
@@ -1699,6 +1723,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
   final Value<String> id;
   final Value<String> name;
   final Value<String> type;
+  final Value<String> nameAr;
   final Value<int> colorValue;
   final Value<int> iconCodePoint;
   final Value<int> orderIndex;
@@ -1708,6 +1733,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.type = const Value.absent(),
+    this.nameAr = const Value.absent(),
     this.colorValue = const Value.absent(),
     this.iconCodePoint = const Value.absent(),
     this.orderIndex = const Value.absent(),
@@ -1718,6 +1744,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
     required String id,
     required String name,
     required String type,
+    this.nameAr = const Value.absent(),
     required int colorValue,
     this.iconCodePoint = const Value.absent(),
     this.orderIndex = const Value.absent(),
@@ -1731,6 +1758,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? type,
+    Expression<String>? nameAr,
     Expression<int>? colorValue,
     Expression<int>? iconCodePoint,
     Expression<int>? orderIndex,
@@ -1741,6 +1769,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (type != null) 'type': type,
+      if (nameAr != null) 'name_ar': nameAr,
       if (colorValue != null) 'color_value': colorValue,
       if (iconCodePoint != null) 'icon_code_point': iconCodePoint,
       if (orderIndex != null) 'order_index': orderIndex,
@@ -1753,6 +1782,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
       {Value<String>? id,
       Value<String>? name,
       Value<String>? type,
+      Value<String>? nameAr,
       Value<int>? colorValue,
       Value<int>? iconCodePoint,
       Value<int>? orderIndex,
@@ -1762,6 +1792,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
       id: id ?? this.id,
       name: name ?? this.name,
       type: type ?? this.type,
+      nameAr: nameAr ?? this.nameAr,
       colorValue: colorValue ?? this.colorValue,
       iconCodePoint: iconCodePoint ?? this.iconCodePoint,
       orderIndex: orderIndex ?? this.orderIndex,
@@ -1781,6 +1812,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
     }
     if (type.present) {
       map['type'] = Variable<String>(type.value);
+    }
+    if (nameAr.present) {
+      map['name_ar'] = Variable<String>(nameAr.value);
     }
     if (colorValue.present) {
       map['color_value'] = Variable<int>(colorValue.value);
@@ -1806,6 +1840,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('type: $type, ')
+          ..write('nameAr: $nameAr, ')
           ..write('colorValue: $colorValue, ')
           ..write('iconCodePoint: $iconCodePoint, ')
           ..write('orderIndex: $orderIndex, ')
@@ -14255,6 +14290,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String id,
   required String name,
   required String type,
+  Value<String> nameAr,
   required int colorValue,
   Value<int> iconCodePoint,
   Value<int> orderIndex,
@@ -14265,6 +14301,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String> id,
   Value<String> name,
   Value<String> type,
+  Value<String> nameAr,
   Value<int> colorValue,
   Value<int> iconCodePoint,
   Value<int> orderIndex,
@@ -14289,6 +14326,9 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<String> get type => $composableBuilder(
       column: $table.type, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nameAr => $composableBuilder(
+      column: $table.nameAr, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get colorValue => $composableBuilder(
       column: $table.colorValue, builder: (column) => ColumnFilters(column));
@@ -14321,6 +14361,9 @@ class $$CategoriesTableOrderingComposer
   ColumnOrderings<String> get type => $composableBuilder(
       column: $table.type, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get nameAr => $composableBuilder(
+      column: $table.nameAr, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get colorValue => $composableBuilder(
       column: $table.colorValue, builder: (column) => ColumnOrderings(column));
 
@@ -14352,6 +14395,9 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get nameAr =>
+      $composableBuilder(column: $table.nameAr, builder: (column) => column);
 
   GeneratedColumn<int> get colorValue => $composableBuilder(
       column: $table.colorValue, builder: (column) => column);
@@ -14395,6 +14441,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String> name = const Value.absent(),
             Value<String> type = const Value.absent(),
+            Value<String> nameAr = const Value.absent(),
             Value<int> colorValue = const Value.absent(),
             Value<int> iconCodePoint = const Value.absent(),
             Value<int> orderIndex = const Value.absent(),
@@ -14405,6 +14452,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             id: id,
             name: name,
             type: type,
+            nameAr: nameAr,
             colorValue: colorValue,
             iconCodePoint: iconCodePoint,
             orderIndex: orderIndex,
@@ -14415,6 +14463,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             required String id,
             required String name,
             required String type,
+            Value<String> nameAr = const Value.absent(),
             required int colorValue,
             Value<int> iconCodePoint = const Value.absent(),
             Value<int> orderIndex = const Value.absent(),
@@ -14425,6 +14474,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             id: id,
             name: name,
             type: type,
+            nameAr: nameAr,
             colorValue: colorValue,
             iconCodePoint: iconCodePoint,
             orderIndex: orderIndex,

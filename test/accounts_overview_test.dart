@@ -110,7 +110,7 @@ void main() {
     expect(find.text('OWNED'), findsOneWidget);
     expect(find.text('3 of 4 counted'), findsOneWidget);
     expect(find.text('10,274.43'), findsOneWidget);
-    expect(find.text('274.43'), findsOneWidget);
+    expect(find.text('274.43'), findsWidgets);
     expect(find.text('10,000.00'), findsWidgets);
     expect(find.text('LEFT OUT'), findsOneWidget);
     expect(find.text('NOT COUNTED'), findsOneWidget);

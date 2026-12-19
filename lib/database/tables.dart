@@ -43,6 +43,7 @@ class Categories extends Table {
   TextColumn get id => text().named('id')();
   TextColumn get name => text().named('name')();
   TextColumn get type => text().named('type')();
+  TextColumn get nameAr => text().named('name_ar').withDefault(const Constant(''))();
   IntColumn get colorValue => integer().named('color_value')();
   IntColumn get iconCodePoint => integer().named('icon_code_point').withDefault(const Constant(0))();
   IntColumn get orderIndex => integer().named('order_index').withDefault(const Constant(0))();

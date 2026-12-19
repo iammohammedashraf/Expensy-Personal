@@ -576,6 +576,8 @@
   "categories_incomeLabel": "Income",
   "categories_editCategory": "Edit Category",
   "categories_addCategory": "Add Category",
+  "categories_nameArabic": "Arabic name (optional)",
+  "categories_nameArabicHint": "Shown when the app is in Arabic. Left empty, the English name is used.",
   "categories_categoryName": "Category Name",
   "categories_saveChanges": "Save Changes",
   "statistics_other": "Other",

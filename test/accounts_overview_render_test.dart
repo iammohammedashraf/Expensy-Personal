@@ -93,7 +93,7 @@ Widget _app(AppProvider app, {bool arabic = false}) =>
           child: const Scaffold(
             body: SafeArea(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(16),
+                padding: EdgeInsets.symmetric(vertical: 16),
                 child: AccountsOverview(),
               ),
             ),

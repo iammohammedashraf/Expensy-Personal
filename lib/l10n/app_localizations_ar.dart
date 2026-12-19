@@ -1084,6 +1084,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categories_addCategory => 'إضافة فئة';
 
   @override
+  String get categories_nameArabic => 'الاسم بالعربي (اختياري)';
+
+  @override
+  String get categories_nameArabicHint =>
+      'بيظهر لما التطبيق يكون بالعربي. لو سيبته فاضي، بيستخدم الاسم الإنجليزي.';
+
+  @override
   String get categories_categoryName => 'اسم الفئة';
 
   @override

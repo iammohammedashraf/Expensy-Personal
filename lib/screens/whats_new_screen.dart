@@ -38,6 +38,20 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.25', 'Two names', Color(0xFF6D8CDE), [
+    ChangeItem(Icons.translate_rounded, 'A category can have two names',
+        'English is the primary name and the Arabic one is optional. The app shows the name for the language it is in and falls back to the other when that field is empty, so a category never shows blank.',
+        kind: ChangeKind.feature,
+        titleAr: 'الفئة بقى ليها اسمين',
+        detailAr:
+            'الاسم الإنجليزي هو الأساسي والعربي اختياري. التطبيق بيعرض اسم اللغة اللي شغال بيها ويرجع للتاني لو الخانة فاضية، فمفيش فئة تظهر فاضية.'),
+    ChangeItem(Icons.account_balance_wallet_outlined,
+        'The accounts section lines up',
+        'The rows clear the + button instead of running under it, the tier total sits on the same right edge as every row figure, and a LEFT OUT group states the amount it took out of its tier.',
+        titleAr: 'قسم الحسابات اتظبط',
+        detailAr:
+            'الصفوف بقت متغطيش زرار +، وإجمالي الطبقة بقى على نفس الخط اليمين بتاع أرقام الصفوف، ومجموعة «مستبعد» بتقول المبلغ اللي خرج من طبقتها.'),
+  ]),
   ReleaseNotes('1.10.24', 'Owned', Color(0xFF2E9E7E), [
     ChangeItem(Icons.account_balance_wallet_outlined,
         'What you own, in one figure',

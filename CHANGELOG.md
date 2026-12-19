@@ -40,6 +40,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.25** | **Two names** | +78 | Categories carry an optional Arabic name beside the English one, shown by interface language with a fallback so nothing shows blank; the accounts section clears the + button, lines its totals up with its rows, and states what a LEFT OUT group removed |
 | **1.10.24** | **Owned** | +77 | The Accounts section on Home as one owned total split into spendable now and set aside, a per-account set-aside flag with savings on by default, and an eye that leaves an account out of every figure and keeps it one tap from coming back |
 | **1.10.23** | **Edit together** | +76 | Editing several things at once from one sheet, a time to go with a new date, a sheet that says what the selection holds and what each change reaches, and a transfer that takes a new date, title and note instead of refusing every change |
 | **1.10.22** | **One day, one version** | +75 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
@@ -71,6 +72,18 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.25] Two names
+
+A category now carries its English name and, if he wants one, an Arabic name. English is the primary; the Arabic field is optional and may be empty. The app shows the name for the language it is in and falls back to the other when that field is empty, so a category never shows blank.
+
+**New**
+- **`AppCategory.nameAr`** with a `name_ar` column (schema 42, additive and guarded), the field in the category editor, and `AppProvider.categoryNameForLocale` applying the rule in both directions; `localizeCategoryName` now ends there instead of returning the English name.
+
+**Changed**
+- **The accounts section on Home.** The list clears the floating + button, the tier total shares a right edge with the row figures, and a LEFT OUT group states the amount it removed from its tier.
+
+Fixtures that hold it: `test/category_names_test.dart`, `test/accounts_overview_test.dart`.
 
 ## [1.10.24] Owned
 

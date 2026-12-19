@@ -308,6 +308,7 @@ class _CategorySheet extends StatefulWidget {
 
 class _CategorySheetState extends State<_CategorySheet> {
   final _nameCtrl = TextEditingController();
+  final _nameArCtrl = TextEditingController();
   String _type = 'expense';
   String? _parentId;
   int _color = 0xFF6750A4;
@@ -325,6 +326,7 @@ class _CategorySheetState extends State<_CategorySheet> {
     final e = widget.existing;
     if (e != null) {
       _nameCtrl.text = e.name;
+      _nameArCtrl.text = e.nameAr;
       _type = e.type;
       _parentId = e.parentId;
       _color = e.colorValue;
@@ -347,6 +349,7 @@ class _CategorySheetState extends State<_CategorySheet> {
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _nameArCtrl.dispose();
     super.dispose();
   }
 
@@ -377,6 +380,7 @@ class _CategorySheetState extends State<_CategorySheet> {
       final before = widget.existing!;
       await app.updateCategory(before.copyWith(
         name: _nameCtrl.text.trim(),
+        nameAr: _nameArCtrl.text.trim(),
         colorValue: _color,
         iconCodePoint: _iconIndex, // 1-based index stored as iconCodePoint
         parentId: _parentId,
@@ -395,6 +399,7 @@ class _CategorySheetState extends State<_CategorySheet> {
       await app.addCategory(AppCategory(
         id: app.newId(),
         name: _nameCtrl.text.trim(),
+        nameAr: _nameArCtrl.text.trim(),
         type: _type,
         colorValue: _color,
         iconCodePoint: _iconIndex,
@@ -458,6 +463,20 @@ class _CategorySheetState extends State<_CategorySheet> {
                   errorText: _submitted && _nameCtrl.text.trim().isEmpty
                       ? l10n.error_required
                       : null,
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              // ── Arabic name (optional) ──────────────────────────────────
+              TextField(
+                key: const Key('categoryNameAr'),
+                controller: _nameArCtrl,
+                textDirection: TextDirection.rtl,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l10n.categories_nameArabic,
+                  helperText: l10n.categories_nameArabicHint,
+                  prefixIcon: const Icon(Icons.translate_rounded),
                 ),
               ),
               const SizedBox(height: 14),

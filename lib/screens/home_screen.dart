@@ -47,6 +47,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
+          // The last widget must clear the floating + button rather than run
+          // under it: the accounts rows were the ones it covered.
+          padding: const EdgeInsets.only(bottom: 96),
           children: [
             // Header: greeting + date + hide-balance toggle.
             Padding(

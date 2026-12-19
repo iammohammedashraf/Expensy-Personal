@@ -74,7 +74,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 41;
+  static const int currentSchemaVersion = 42;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -219,6 +219,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 42) {
+            final cols =
+                await customSelect('PRAGMA table_info(categories)').get();
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'name_ar')) {
+              await m.addColumn(categories, categories.nameAr);
+            }
           }
           if (from < 41) {
             // Checked rather than assumed: a database rebuilt by a test or

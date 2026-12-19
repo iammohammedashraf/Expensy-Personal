@@ -1978,6 +1978,18 @@ abstract class AppLocalizations {
   /// **'Add Category'**
   String get categories_addCategory;
 
+  /// No description provided for @categories_nameArabic.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic name (optional)'**
+  String get categories_nameArabic;
+
+  /// No description provided for @categories_nameArabicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown when the app is in Arabic. Left empty, the English name is used.'**
+  String get categories_nameArabicHint;
+
   /// No description provided for @categories_categoryName.
   ///
   /// In en, this message translates to:

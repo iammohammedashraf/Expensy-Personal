@@ -1,3 +1,15 @@
+## Expensy Personal 1.10.25 "Two names"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**New**
+- **A category can carry an Arabic name beside its English one.** English stays the primary name; the Arabic field is optional and may be empty. The app shows the name for the language it is running in and falls back to the other one when that field is empty, so a category never shows blank. The field is in the category editor and every place a category name is drawn goes through the same rule.
+
+**Changed**
+- **The accounts section clears the + button.** The Home list now leaves room at the bottom, so the floating button no longer sits on the last account row.
+- **The tier total lines up with the rows.** The header total and every row figure share one right edge, with the eye outside it.
+- **A LEFT OUT group says what it took out.** A tier whose only account is left out reads 0.00 above it; the group now states the amount it removed, so the zero is explained where it happens.
+
 ## Expensy Personal 1.10.24 "Owned"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

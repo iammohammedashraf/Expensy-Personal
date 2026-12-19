@@ -253,6 +253,11 @@ class Account {
 class AppCategory {
   final String id;
   String name;
+
+  /// The same category's name in Arabic. Optional and may be empty: English is
+  /// the primary name, and whichever language the app is in shows its own
+  /// field, falling back to the other one when that field is empty.
+  String nameAr;
   String type; // income|expense
   int colorValue;
 
@@ -278,6 +283,7 @@ class AppCategory {
   AppCategory(
       {required this.id,
       required this.name,
+      this.nameAr = '',
       required this.type,
       required this.colorValue,
       this.iconCodePoint = 0,
@@ -287,6 +293,7 @@ class AppCategory {
   Map<String, dynamic> toMap() => {
         'id': id,
         'name': name,
+        'name_ar': nameAr,
         'type': type,
         'color_value': colorValue,
         'icon_code_point': iconCodePoint,
@@ -297,6 +304,7 @@ class AppCategory {
   static AppCategory fromMap(Map<String, dynamic> m) => AppCategory(
         id: (m['id'] as String?) ?? '',
         name: (m['name'] as String?) ?? 'Unknown',
+        nameAr: (m['name_ar'] as String?) ?? '',
         type: (m['type'] as String?) ?? 'expense',
         colorValue: (m['color_value'] as int?) ?? 0xFF6750A4,
         iconCodePoint: m['icon_code_point'] as int? ?? 0,
@@ -308,6 +316,7 @@ class AppCategory {
 
   AppCategory copyWith(
           {String? name,
+          String? nameAr,
           int? colorValue,
           int? iconCodePoint,
           int? orderIndex,
@@ -316,6 +325,7 @@ class AppCategory {
       AppCategory(
           id: id,
           name: name ?? this.name,
+          nameAr: nameAr ?? this.nameAr,
           type: type,
           colorValue: colorValue ?? this.colorValue,
           iconCodePoint: iconCodePoint ?? this.iconCodePoint,

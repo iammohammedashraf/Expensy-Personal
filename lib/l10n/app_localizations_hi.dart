@@ -1093,6 +1093,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get categories_addCategory => 'श्रेणी जोड़ें';
 
   @override
+  String get categories_nameArabic => 'Arabic name (optional)';
+
+  @override
+  String get categories_nameArabicHint =>
+      'Shown when the app is in Arabic. Left empty, the English name is used.';
+
+  @override
   String get categories_categoryName => 'श्रेणी का नाम';
 
   @override

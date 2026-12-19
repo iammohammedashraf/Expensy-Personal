@@ -1208,7 +1208,19 @@ class AppProvider extends ChangeNotifier {
       case 'sub_entertainment_subscriptions':
         if (lower == 'Subscriptions') return loc.sub_subscriptions;
     }
-    return cat.name;
+    return categoryNameForLocale(cat, loc.localeName);
+  }
+
+  /// The name to show for [cat] in [localeName]: the field for that language,
+  /// falling back to the other one when that field is empty, so a category
+  /// never shows blank.
+  static String categoryNameForLocale(AppCategory cat, String localeName) {
+    final english = cat.name.trim();
+    final arabic = cat.nameAr.trim();
+    if (localeName.toLowerCase().startsWith('ar')) {
+      return arabic.isNotEmpty ? arabic : english;
+    }
+    return english.isNotEmpty ? english : arabic;
   }
 
   /// Instance convenience wrapper using active [AppLocalizations].

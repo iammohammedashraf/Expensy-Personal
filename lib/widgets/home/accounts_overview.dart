@@ -72,7 +72,11 @@ class AccountsOverview extends StatelessWidget {
     final setAsideLeftOut =
         accounts.where((a) => a.setAside && a.excludeFromTotal).toList();
 
-    return Column(
+    return Padding(
+      // The rest of Home insets its cards; this section used to be handed the
+      // full width, so it has to inset itself to sit inside the page.
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -120,6 +124,7 @@ class AccountsOverview extends StatelessWidget {
           ),
         ],
       ],
+      ),
     );
   }
 }
@@ -360,7 +365,9 @@ class _TierCard extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            // Same right padding and same trailing slot as a row, so the
+            // header total and every row figure share one right edge.
+            padding: const EdgeInsets.fromLTRB(16, 14, 10, 6),
             child: Row(
               children: [
                 Expanded(
@@ -371,20 +378,31 @@ class _TierCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  formatAmount(subtotal, currency),
+                  _amountOnly(subtotal, currency),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: cs.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
+                const SizedBox(width: 3),
+                Text(
+                  currency,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface.withValues(alpha: 0.45),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const SizedBox(width: 30),
               ],
             ),
           ),
           for (final a in rows) _AccountRow(account: a),
           if (leftOut.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              padding: const EdgeInsets.fromLTRB(16, 8, 10, 4),
               child: Row(
                 children: [
                   Text(
@@ -402,6 +420,18 @@ class _TierCard extends StatelessWidget {
                         color: cs.outlineVariant.withValues(alpha: 0.4),
                         height: 1),
                   ),
+                  const SizedBox(width: 8),
+                  // A tier whose only account is left out reads 0.00 above;
+                  // this says what the 0.00 is leaving out.
+                  Text(
+                    formatAmount(leftOutValue, currency),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: cs.onSurface.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  const SizedBox(width: 30),
                 ],
               ),
             ),
