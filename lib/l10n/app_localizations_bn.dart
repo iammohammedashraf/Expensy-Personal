@@ -250,6 +250,56 @@ class AppLocalizationsBn extends AppLocalizations {
   String get recurring_noLastPaymentOngoing => 'শেষ তারিখ নেই (চলমান)';
 
   @override
+  String get accountsOverview_title => 'Accounts';
+
+  @override
+  String get accountsOverview_subtitle =>
+      'What you can spend, and what you set aside';
+
+  @override
+  String get accountsOverview_owned => 'Owned';
+
+  @override
+  String accountsOverview_counted(int counted, int total) {
+    return '$counted of $total counted';
+  }
+
+  @override
+  String get accountsOverview_spendableNow => 'Spendable now';
+
+  @override
+  String get accountsOverview_setAside => 'Set aside';
+
+  @override
+  String get accountsOverview_leftOut => 'Left out';
+
+  @override
+  String get accountsOverview_notCounted => 'Not counted';
+
+  @override
+  String accountsOverview_leftOutLine(String name, String amount) {
+    return '$name left out · $amount';
+  }
+
+  @override
+  String accountsOverview_leftOutMore(String name, int count, String amount) {
+    return '$name +$count more left out · $amount';
+  }
+
+  @override
+  String get accountsOverview_include => 'Count this account again';
+
+  @override
+  String get accountsOverview_exclude => 'Leave this account out of the total';
+
+  @override
+  String get accounts_setAside => 'Set aside';
+
+  @override
+  String get accounts_setAsideHint =>
+      'Kept apart from what you can spend now, still yours';
+
+  @override
   String get accounts_refreshExchangeRates => 'বিনিময় হার রিফ্রেশ করুন';
 
   @override

@@ -138,6 +138,53 @@
     }
   },
   "recurring_noLastPaymentOngoing": "No last payment (ongoing)",
+  "accountsOverview_title": "Accounts",
+  "accountsOverview_subtitle": "What you can spend, and what you set aside",
+  "accountsOverview_owned": "Owned",
+  "accountsOverview_counted": "{counted} of {total} counted",
+  "@accountsOverview_counted": {
+    "placeholders": {
+      "counted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "accountsOverview_spendableNow": "Spendable now",
+  "accountsOverview_setAside": "Set aside",
+  "accountsOverview_leftOut": "Left out",
+  "accountsOverview_notCounted": "Not counted",
+  "accountsOverview_leftOutLine": "{name} left out \u00b7 {amount}",
+  "@accountsOverview_leftOutLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOverview_leftOutMore": "{name} +{count} more left out \u00b7 {amount}",
+  "@accountsOverview_leftOutMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsOverview_include": "Count this account again",
+  "accountsOverview_exclude": "Leave this account out of the total",
+  "accounts_setAside": "Set aside",
+  "accounts_setAsideHint": "Kept apart from what you can spend now, still yours",
   "accounts_refreshExchangeRates": "Refresh exchange rates",
   "accounts_noAccounts": "No accounts",
   "accounts_tapPlusToAddYourFirst": "Tap + to add your first account",

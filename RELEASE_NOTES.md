@@ -1,3 +1,17 @@
+## Expensy Personal 1.10.24 "Owned"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**New**
+- **What you own, in one figure.** The Accounts section on Home now opens with one owned total, split into what you can spend now and what you set aside, then every account as a full-width row with its figure at full size.
+- **Set aside.** A per-account switch, on for a savings account by default: the money stays in the owned total and leaves the figure you can spend. It is a flag, not a new account type.
+
+**Changed**
+- **The eye leaves an account out.** The eye on a row takes that account out of every figure above it and moves it into a LEFT OUT group inside its own tier, one tap from coming back. The header names the account and how much it took out, so no total moves without saying why.
+
+**Fixed**
+- **A savings account reads as savings on the first launch after the update.** The new flag is filled in from the account type as the database upgrades, so 10,000 kept aside does not appear as spendable for one launch.
+
 ## Expensy Personal 1.10.23 "Edit together"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

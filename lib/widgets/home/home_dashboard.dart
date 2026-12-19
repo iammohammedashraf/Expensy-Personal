@@ -22,7 +22,7 @@ import '../../screens/wishlist_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../presets_carousel.dart';
-import 'account_circles.dart';
+import 'accounts_overview.dart';
 import 'net_worth_card.dart';
 import 'safe_to_spend_card.dart';
 import '../motion.dart';
@@ -281,8 +281,8 @@ List<_Spec> _buildSpecs() {
         HomeSize.l, (c, s) => const NetWorthCard()),
     _Spec('safeToSpend', 'Daily budget', Icons.shield_outlined, _fullOnly,
         HomeSize.l, (c, s) => const SafeToSpendCard()),
-    _Spec('accounts', 'Accounts', Icons.bubble_chart_outlined, _fullOnly,
-        HomeSize.l, (c, s) => const AccountCircles()),
+    _Spec('accounts', 'Accounts', Icons.account_balance_wallet_outlined,
+        _fullOnly, HomeSize.l, (c, s) => const AccountsOverview()),
     _Spec('debts', 'Debts & Loans', Icons.handshake_outlined, _allSizes,
         HomeSize.m, (c, size) {
       final l10n = AppLocalizations.of(c)!;

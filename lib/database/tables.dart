@@ -27,6 +27,7 @@ class Accounts extends Table {
   TextColumn get linkedAccountId => text().named('linked_account_id').nullable()();
   IntColumn get orderIndex => integer().named('order_index').nullable().withDefault(const Constant(0))();
   IntColumn get excludeFromBankTotal => integer().named('exclude_from_bank_total').withDefault(const Constant(0))();
+  IntColumn get setAside => integer().named('set_aside').withDefault(const Constant(0))();
   IntColumn get dontLinkToCard => integer().named('dont_link_to_card').withDefault(const Constant(0))();
   TextColumn get walletPhone => text().named('wallet_phone').nullable()();
   RealColumn get savingsTarget => real().named('savings_target').nullable()();

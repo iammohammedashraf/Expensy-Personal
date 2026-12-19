@@ -74,7 +74,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 40;
+  static const int currentSchemaVersion = 41;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -219,6 +219,21 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 41) {
+            // Checked rather than assumed: a database rebuilt by a test or
+            // half-upgraded can already carry the column, and adding it twice
+            // would fail the whole upgrade.
+            final cols =
+                await customSelect('PRAGMA table_info(accounts)').get();
+            if (!cols.any((c) => c.data['name'] == 'set_aside')) {
+              await m.addColumn(accounts, accounts.setAside);
+            }
+            // A savings account was already money he set aside. Reading it as
+            // spendable for one launch would move 10,000 into the figure he
+            // can spend, so the column is filled in as the type implies.
+            await customStatement(
+                "UPDATE accounts SET set_aside = 1 WHERE type = 'savings';");
           }
         },
         beforeOpen: (details) async {

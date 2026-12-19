@@ -68,7 +68,7 @@ void main() {
       db = AppDatabase(NativeDatabase(dbFile));
       AppDatabase.setInstanceForTesting(db);
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.data['user_version'], 40);
+      expect(version.data['user_version'], AppDatabase.currentSchemaVersion);
 
       final table = await db.customSelect(
           "SELECT name FROM sqlite_master WHERE type='table' AND name='balance_edits'")

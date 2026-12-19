@@ -40,6 +40,7 @@ timeline
 
 | Version | Name | Build | What changed |
 |---|---|---|---|
+| **1.10.24** | **Owned** | +77 | The Accounts section on Home as one owned total split into spendable now and set aside, a per-account set-aside flag with savings on by default, and an eye that leaves an account out of every figure and keeps it one tap from coming back |
 | **1.10.23** | **Edit together** | +76 | Editing several things at once from one sheet, a time to go with a new date, a sheet that says what the selection holds and what each change reaches, and a transfer that takes a new date, title and note instead of refusing every change |
 | **1.10.22** | **One day, one version** | +75 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
 | **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
@@ -70,6 +71,19 @@ timeline
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.10.24] Owned
+
+The Accounts section on Home answers one question first: what do you own. One figure, split into the money he can spend now and the money he set aside, then every account as a full-width row with its own figure. An account can be left out of the total with the eye on its row, and it stays visible in a LEFT OUT group inside its tier, one tap from coming back.
+
+**New**
+- **An owned total with two tiers.** `AccountsOverview` replaces the bubble cluster on Home: `ownedTotal` is the two tiers added, `tierTotal` is one tier, both in the main currency and both honouring the exclusions.
+- **Set aside is a flag, not a type.** `Account.setAside` defaults to true for a savings account at creation and in the schema-41 upgrade, so no existing balance changes meaning on the first launch.
+
+**Changed**
+- **Exclusion is one tap from the section.** The eye writes the existing `excludeFromTotal` through `updateAccount`, and the header line names the account and the amount it took out (`test/accounts_overview_test.dart`).
+
+Fixtures that hold it: `test/accounts_overview_test.dart`, `test/accounts_overview_render_test.dart`, `test/handoff_passes_test.dart`.
 
 ## [1.10.23] Edit together
 

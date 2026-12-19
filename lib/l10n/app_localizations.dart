@@ -550,6 +550,90 @@ abstract class AppLocalizations {
   /// **'No last payment (ongoing)'**
   String get recurring_noLastPaymentOngoing;
 
+  /// No description provided for @accountsOverview_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get accountsOverview_title;
+
+  /// No description provided for @accountsOverview_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can spend, and what you set aside'**
+  String get accountsOverview_subtitle;
+
+  /// No description provided for @accountsOverview_owned.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get accountsOverview_owned;
+
+  /// No description provided for @accountsOverview_counted.
+  ///
+  /// In en, this message translates to:
+  /// **'{counted} of {total} counted'**
+  String accountsOverview_counted(int counted, int total);
+
+  /// No description provided for @accountsOverview_spendableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Spendable now'**
+  String get accountsOverview_spendableNow;
+
+  /// No description provided for @accountsOverview_setAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get accountsOverview_setAside;
+
+  /// No description provided for @accountsOverview_leftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out'**
+  String get accountsOverview_leftOut;
+
+  /// No description provided for @accountsOverview_notCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted'**
+  String get accountsOverview_notCounted;
+
+  /// No description provided for @accountsOverview_leftOutLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left out · {amount}'**
+  String accountsOverview_leftOutLine(String name, String amount);
+
+  /// No description provided for @accountsOverview_leftOutMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} +{count} more left out · {amount}'**
+  String accountsOverview_leftOutMore(String name, int count, String amount);
+
+  /// No description provided for @accountsOverview_include.
+  ///
+  /// In en, this message translates to:
+  /// **'Count this account again'**
+  String get accountsOverview_include;
+
+  /// No description provided for @accountsOverview_exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this account out of the total'**
+  String get accountsOverview_exclude;
+
+  /// No description provided for @accounts_setAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get accounts_setAside;
+
+  /// No description provided for @accounts_setAsideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept apart from what you can spend now, still yours'**
+  String get accounts_setAsideHint;
+
   /// No description provided for @accounts_refreshExchangeRates.
   ///
   /// In en, this message translates to:

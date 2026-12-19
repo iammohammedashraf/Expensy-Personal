@@ -38,6 +38,27 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.10.24', 'Owned', Color(0xFF2E9E7E), [
+    ChangeItem(Icons.account_balance_wallet_outlined,
+        'What you own, in one figure',
+        'The Accounts section on Home opens with one owned total, split into what you can spend now and what you set aside, then every account as a full-width row with its own figure.',
+        kind: ChangeKind.feature,
+        titleAr: 'اللي تملكه في رقم واحد',
+        detailAr:
+            'قسم الحسابات في الهوم بقى يبدأ بإجمالي واحد للي تملكه، مقسوم للي تقدر تصرفه دلوقتي ولي محتجز، وبعدين كل حساب في صف كامل برقمه.'),
+    ChangeItem(Icons.savings_outlined, 'Set aside',
+        'Mark an account as set aside and it keeps its place in the total but leaves the figure you can spend. Savings is set aside by default, and the switch sits in the account editor.',
+        kind: ChangeKind.feature,
+        titleAr: 'مُدّخر',
+        detailAr:
+            'علّم حساب إنه محتجز يفضل في الإجمالي ويخرج من الرقم اللي تقدر تصرفه. حساب التوفير محتجز افتراضيًا، والمفتاح في تعديل الحساب.'),
+    ChangeItem(Icons.visibility_off_outlined,
+        'The eye leaves an account out',
+        'The eye on a row takes that account out of every figure above it and drops it into a LEFT OUT group inside its own tier, one tap from coming back. The header names the account and how much it took out.',
+        titleAr: 'العين بتستبعد الحساب',
+        detailAr:
+            'العين على أي صف بتخرج الحساب من كل الأرقام اللي فوقه وبتنزّله في مجموعة «مستبعد» جوه طبقته، وبضغطة واحدة يرجع. والهيدر بيقول الحساب وقد إيه اتشال.'),
+  ]),
   ReleaseNotes('1.10.23', 'Edit together', Color(0xFF7E57C2), [
     ChangeItem(Icons.playlist_add_check_rounded,
         'Change several things in one edit',

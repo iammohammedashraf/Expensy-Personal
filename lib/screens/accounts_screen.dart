@@ -805,6 +805,8 @@ class _AccountSheetState extends State<_AccountSheet> {
   String _currency = 'EGP';
   int _color = 0xFF6750A4;
   bool _excludeFromTotal = false;
+  bool _setAside = false;
+  bool _setAsideTouched = false;
   int _goldKarat = 24;
 
   // Linked card for new bank accounts.
@@ -832,6 +834,7 @@ class _AccountSheetState extends State<_AccountSheet> {
       _currency = e.currency;
       _color = e.colorValue;
       _excludeFromTotal = e.excludeFromTotal;
+      _setAside = e.setAside;
       if (e.isGold) {
         _goldKarat = e.goldKarat ?? 24;
         _gramsCtrl.text = e.goldGrams?.toStringAsFixed(2) ?? '';
@@ -913,6 +916,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           balance: computedBalance,
           colorValue: _color,
           excludeFromTotal: _excludeFromTotal,
+          setAside: _setAside,
           goldKarat: _goldKarat,
           goldGrams: grams,
         ));
@@ -925,6 +929,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           balance: computedBalance,
           colorValue: _color,
           excludeFromTotal: _excludeFromTotal,
+          setAside: _setAside,
           goldKarat: _goldKarat,
           goldGrams: grams,
         ));
@@ -1000,6 +1005,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           balance: balance,
           colorValue: _color,
           excludeFromTotal: _excludeFromTotal,
+          setAside: _setAside,
           excludeFromBankTotal: widget.existing!.excludeFromBankTotal,
           dontLinkToCard: widget.existing!.dontLinkToCard,
           clearGold: true,
@@ -1025,6 +1031,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           balance: balance,
           colorValue: _color,
           excludeFromTotal: _excludeFromTotal,
+          setAside: _setAside,
           creditLimit:
               _type == 'paylater' ? parseAmountText(_limitCtrl.text) : null,
           statementDay: stmtDay,
@@ -1128,6 +1135,7 @@ class _AccountSheetState extends State<_AccountSheet> {
               return GestureDetector(
                 onTap: () => setState(() {
                   _type = val;
+                  if (!_setAsideTouched) _setAside = val == 'savings';
                   // When switching to gold, default currency to main currency.
                   if (val == 'gold') {
                     _currency = app.settings.currency;
@@ -1513,6 +1521,20 @@ class _AccountSheetState extends State<_AccountSheet> {
                   fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5))),
           value: _excludeFromTotal,
           onChanged: (v) => setState(() => _excludeFromTotal = v),
+        ),
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.accounts_setAside,
+              style:
+                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+          subtitle: Text(l10n.accounts_setAsideHint,
+              style: TextStyle(
+                  fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5))),
+          value: _setAside,
+          onChanged: (v) => setState(() {
+            _setAside = v;
+            _setAsideTouched = true;
+          }),
         ),
         const SizedBox(height: 14),
 

@@ -11,7 +11,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/insights_screen.dart';
-import 'package:expensy/widgets/home/account_circles.dart';
+import 'package:expensy/widgets/home/accounts_overview.dart';
 import 'package:expensy/widgets/home/home_dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -187,7 +187,7 @@ void main() {
         tx(id: 't1', type: 'expense', amount: 100, date: DateTime(2026, 11, 2)),
       ];
 
-      await tester.pumpWidget(harness(const AccountCircles()));
+      await tester.pumpWidget(harness(const AccountsOverview()));
       await tester.pumpAndSettle();
 
       expect(find.text('CIB'), findsOneWidget);

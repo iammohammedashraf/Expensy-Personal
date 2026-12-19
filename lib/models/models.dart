@@ -10,6 +10,11 @@ class Account {
   int colorValue;
   bool excludeFromTotal;
   bool excludeFromBankTotal;
+
+  /// Money he keeps rather than spends: savings by default, and anything else
+  /// he marks. It stays his and stays in the owned total, but it sits in its
+  /// own tier on Home so the figure he can spend is the figure he can spend.
+  bool setAside;
   bool dontLinkToCard;
   DateTime createdAt;
   // Gold-specific fields (null for non-gold accounts)
@@ -45,6 +50,7 @@ class Account {
     required this.colorValue,
     this.excludeFromTotal = false,
     this.excludeFromBankTotal = false,
+    bool? setAside,
     this.dontLinkToCard = false,
     DateTime? createdAt,
     this.goldKarat,
@@ -66,7 +72,8 @@ class Account {
     this.savingsTarget,
     this.savingsYield,
     this.savingsLockUntil,
-  }) : createdAt = createdAt ?? DateTime.now();
+  })  : setAside = setAside ?? (type == 'savings'),
+        createdAt = createdAt ?? DateTime.now();
 
   /// True when this account tracks a physical gold holding.
   bool get isGold => type == 'gold';
@@ -100,6 +107,7 @@ class Account {
         'color_value': colorValue,
         'exclude_from_total': excludeFromTotal ? 1 : 0,
         'exclude_from_bank_total': excludeFromBankTotal ? 1 : 0,
+        'set_aside': setAside ? 1 : 0,
         'dont_link_to_card': dontLinkToCard ? 1 : 0,
         'created_at': createdAt.toIso8601String(),
         'gold_karat': goldKarat,
@@ -132,6 +140,9 @@ class Account {
         colorValue: (m['color_value'] as int?) ?? 0xFF6750A4,
         excludeFromTotal: (m['exclude_from_total'] as int? ?? 0) == 1,
         excludeFromBankTotal: (m['exclude_from_bank_total'] as int? ?? 0) == 1,
+        setAside: m['set_aside'] == null
+            ? null
+            : (m['set_aside'] as int? ?? 0) == 1,
         dontLinkToCard: (m['dont_link_to_card'] as int? ?? 0) == 1,
         createdAt: m['created_at'] != null
             ? DateTime.parse(m['created_at'] as String)
@@ -166,6 +177,7 @@ class Account {
     int? colorValue,
     bool? excludeFromTotal,
     bool? excludeFromBankTotal,
+    bool? setAside,
     bool? dontLinkToCard,
     int? goldKarat,
     double? goldGrams,
@@ -201,6 +213,7 @@ class Account {
         colorValue: colorValue ?? this.colorValue,
         excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
         excludeFromBankTotal: excludeFromBankTotal ?? this.excludeFromBankTotal,
+        setAside: setAside ?? this.setAside,
         dontLinkToCard: dontLinkToCard ?? this.dontLinkToCard,
         createdAt: createdAt,
         goldKarat: clearGold ? null : (goldKarat ?? this.goldKarat),

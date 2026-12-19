@@ -248,6 +248,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurring_noLastPaymentOngoing => 'لا توجد دفعة أخيرة (مستمر)';
 
   @override
+  String get accountsOverview_title => 'الحسابات';
+
+  @override
+  String get accountsOverview_subtitle => 'اللي تقدر تصرفه، واللي محتجز';
+
+  @override
+  String get accountsOverview_owned => 'المملوك';
+
+  @override
+  String accountsOverview_counted(int counted, int total) {
+    return '$counted من $total محسوب';
+  }
+
+  @override
+  String get accountsOverview_spendableNow => 'متاح الآن';
+
+  @override
+  String get accountsOverview_setAside => 'مُدّخر';
+
+  @override
+  String get accountsOverview_leftOut => 'مستبعد';
+
+  @override
+  String get accountsOverview_notCounted => 'غير محسوب';
+
+  @override
+  String accountsOverview_leftOutLine(String name, String amount) {
+    return '$name مستبعد · $amount';
+  }
+
+  @override
+  String accountsOverview_leftOutMore(String name, int count, String amount) {
+    return '$name و$count غيرهم مستبعدون · $amount';
+  }
+
+  @override
+  String get accountsOverview_include => 'احسب الحساب تاني';
+
+  @override
+  String get accountsOverview_exclude => 'استبعد الحساب من الإجمالي';
+
+  @override
+  String get accounts_setAside => 'مُدّخر';
+
+  @override
+  String get accounts_setAsideHint => 'منفصل عن اللي تقدر تصرفه، ويفضل ملكك';
+
+  @override
   String get accounts_refreshExchangeRates => 'تحديث أسعار الصرف';
 
   @override

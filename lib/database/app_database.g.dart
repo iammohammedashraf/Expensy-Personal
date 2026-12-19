@@ -163,6 +163,14 @@ class $AccountsTable extends Accounts
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _setAsideMeta =
+      const VerificationMeta('setAside');
+  @override
+  late final GeneratedColumn<int> setAside = GeneratedColumn<int>(
+      'set_aside', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   static const VerificationMeta _dontLinkToCardMeta =
       const VerificationMeta('dontLinkToCard');
   @override
@@ -221,6 +229,7 @@ class $AccountsTable extends Accounts
         linkedAccountId,
         orderIndex,
         excludeFromBankTotal,
+        setAside,
         dontLinkToCard,
         walletPhone,
         savingsTarget,
@@ -375,6 +384,10 @@ class $AccountsTable extends Accounts
           excludeFromBankTotal.isAcceptableOrUnknown(
               data['exclude_from_bank_total']!, _excludeFromBankTotalMeta));
     }
+    if (data.containsKey('set_aside')) {
+      context.handle(_setAsideMeta,
+          setAside.isAcceptableOrUnknown(data['set_aside']!, _setAsideMeta));
+    }
     if (data.containsKey('dont_link_to_card')) {
       context.handle(
           _dontLinkToCardMeta,
@@ -463,6 +476,8 @@ class $AccountsTable extends Accounts
           .read(DriftSqlType.int, data['${effectivePrefix}order_index']),
       excludeFromBankTotal: attachedDatabase.typeMapping.read(
           DriftSqlType.int, data['${effectivePrefix}exclude_from_bank_total'])!,
+      setAside: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}set_aside'])!,
       dontLinkToCard: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}dont_link_to_card'])!,
       walletPhone: attachedDatabase.typeMapping
@@ -507,6 +522,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   final String? linkedAccountId;
   final int? orderIndex;
   final int excludeFromBankTotal;
+  final int setAside;
   final int dontLinkToCard;
   final String? walletPhone;
   final double? savingsTarget;
@@ -537,6 +553,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       this.linkedAccountId,
       this.orderIndex,
       required this.excludeFromBankTotal,
+      required this.setAside,
       required this.dontLinkToCard,
       this.walletPhone,
       this.savingsTarget,
@@ -598,6 +615,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       map['order_index'] = Variable<int>(orderIndex);
     }
     map['exclude_from_bank_total'] = Variable<int>(excludeFromBankTotal);
+    map['set_aside'] = Variable<int>(setAside);
     map['dont_link_to_card'] = Variable<int>(dontLinkToCard);
     if (!nullToAbsent || walletPhone != null) {
       map['wallet_phone'] = Variable<String>(walletPhone);
@@ -668,6 +686,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           ? const Value.absent()
           : Value(orderIndex),
       excludeFromBankTotal: Value(excludeFromBankTotal),
+      setAside: Value(setAside),
       dontLinkToCard: Value(dontLinkToCard),
       walletPhone: walletPhone == null && nullToAbsent
           ? const Value.absent()
@@ -717,6 +736,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       orderIndex: serializer.fromJson<int?>(json['orderIndex']),
       excludeFromBankTotal:
           serializer.fromJson<int>(json['excludeFromBankTotal']),
+      setAside: serializer.fromJson<int>(json['setAside']),
       dontLinkToCard: serializer.fromJson<int>(json['dontLinkToCard']),
       walletPhone: serializer.fromJson<String?>(json['walletPhone']),
       savingsTarget: serializer.fromJson<double?>(json['savingsTarget']),
@@ -753,6 +773,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       'linkedAccountId': serializer.toJson<String?>(linkedAccountId),
       'orderIndex': serializer.toJson<int?>(orderIndex),
       'excludeFromBankTotal': serializer.toJson<int>(excludeFromBankTotal),
+      'setAside': serializer.toJson<int>(setAside),
       'dontLinkToCard': serializer.toJson<int>(dontLinkToCard),
       'walletPhone': serializer.toJson<String?>(walletPhone),
       'savingsTarget': serializer.toJson<double?>(savingsTarget),
@@ -786,6 +807,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           Value<String?> linkedAccountId = const Value.absent(),
           Value<int?> orderIndex = const Value.absent(),
           int? excludeFromBankTotal,
+          int? setAside,
           int? dontLinkToCard,
           Value<String?> walletPhone = const Value.absent(),
           Value<double?> savingsTarget = const Value.absent(),
@@ -831,6 +853,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
             : this.linkedAccountId,
         orderIndex: orderIndex.present ? orderIndex.value : this.orderIndex,
         excludeFromBankTotal: excludeFromBankTotal ?? this.excludeFromBankTotal,
+        setAside: setAside ?? this.setAside,
         dontLinkToCard: dontLinkToCard ?? this.dontLinkToCard,
         walletPhone: walletPhone.present ? walletPhone.value : this.walletPhone,
         savingsTarget:
@@ -893,6 +916,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       excludeFromBankTotal: data.excludeFromBankTotal.present
           ? data.excludeFromBankTotal.value
           : this.excludeFromBankTotal,
+      setAside: data.setAside.present ? data.setAside.value : this.setAside,
       dontLinkToCard: data.dontLinkToCard.present
           ? data.dontLinkToCard.value
           : this.dontLinkToCard,
@@ -937,6 +961,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           ..write('linkedAccountId: $linkedAccountId, ')
           ..write('orderIndex: $orderIndex, ')
           ..write('excludeFromBankTotal: $excludeFromBankTotal, ')
+          ..write('setAside: $setAside, ')
           ..write('dontLinkToCard: $dontLinkToCard, ')
           ..write('walletPhone: $walletPhone, ')
           ..write('savingsTarget: $savingsTarget, ')
@@ -972,6 +997,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
         linkedAccountId,
         orderIndex,
         excludeFromBankTotal,
+        setAside,
         dontLinkToCard,
         walletPhone,
         savingsTarget,
@@ -1006,6 +1032,7 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           other.linkedAccountId == this.linkedAccountId &&
           other.orderIndex == this.orderIndex &&
           other.excludeFromBankTotal == this.excludeFromBankTotal &&
+          other.setAside == this.setAside &&
           other.dontLinkToCard == this.dontLinkToCard &&
           other.walletPhone == this.walletPhone &&
           other.savingsTarget == this.savingsTarget &&
@@ -1038,6 +1065,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   final Value<String?> linkedAccountId;
   final Value<int?> orderIndex;
   final Value<int> excludeFromBankTotal;
+  final Value<int> setAside;
   final Value<int> dontLinkToCard;
   final Value<String?> walletPhone;
   final Value<double?> savingsTarget;
@@ -1069,6 +1097,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     this.linkedAccountId = const Value.absent(),
     this.orderIndex = const Value.absent(),
     this.excludeFromBankTotal = const Value.absent(),
+    this.setAside = const Value.absent(),
     this.dontLinkToCard = const Value.absent(),
     this.walletPhone = const Value.absent(),
     this.savingsTarget = const Value.absent(),
@@ -1101,6 +1130,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     this.linkedAccountId = const Value.absent(),
     this.orderIndex = const Value.absent(),
     this.excludeFromBankTotal = const Value.absent(),
+    this.setAside = const Value.absent(),
     this.dontLinkToCard = const Value.absent(),
     this.walletPhone = const Value.absent(),
     this.savingsTarget = const Value.absent(),
@@ -1138,6 +1168,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     Expression<String>? linkedAccountId,
     Expression<int>? orderIndex,
     Expression<int>? excludeFromBankTotal,
+    Expression<int>? setAside,
     Expression<int>? dontLinkToCard,
     Expression<String>? walletPhone,
     Expression<double>? savingsTarget,
@@ -1174,6 +1205,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       if (orderIndex != null) 'order_index': orderIndex,
       if (excludeFromBankTotal != null)
         'exclude_from_bank_total': excludeFromBankTotal,
+      if (setAside != null) 'set_aside': setAside,
       if (dontLinkToCard != null) 'dont_link_to_card': dontLinkToCard,
       if (walletPhone != null) 'wallet_phone': walletPhone,
       if (savingsTarget != null) 'savings_target': savingsTarget,
@@ -1208,6 +1240,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       Value<String?>? linkedAccountId,
       Value<int?>? orderIndex,
       Value<int>? excludeFromBankTotal,
+      Value<int>? setAside,
       Value<int>? dontLinkToCard,
       Value<String?>? walletPhone,
       Value<double?>? savingsTarget,
@@ -1241,6 +1274,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       linkedAccountId: linkedAccountId ?? this.linkedAccountId,
       orderIndex: orderIndex ?? this.orderIndex,
       excludeFromBankTotal: excludeFromBankTotal ?? this.excludeFromBankTotal,
+      setAside: setAside ?? this.setAside,
       dontLinkToCard: dontLinkToCard ?? this.dontLinkToCard,
       walletPhone: walletPhone ?? this.walletPhone,
       savingsTarget: savingsTarget ?? this.savingsTarget,
@@ -1328,6 +1362,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       map['exclude_from_bank_total'] =
           Variable<int>(excludeFromBankTotal.value);
     }
+    if (setAside.present) {
+      map['set_aside'] = Variable<int>(setAside.value);
+    }
     if (dontLinkToCard.present) {
       map['dont_link_to_card'] = Variable<int>(dontLinkToCard.value);
     }
@@ -1376,6 +1413,7 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
           ..write('linkedAccountId: $linkedAccountId, ')
           ..write('orderIndex: $orderIndex, ')
           ..write('excludeFromBankTotal: $excludeFromBankTotal, ')
+          ..write('setAside: $setAside, ')
           ..write('dontLinkToCard: $dontLinkToCard, ')
           ..write('walletPhone: $walletPhone, ')
           ..write('savingsTarget: $savingsTarget, ')
@@ -13667,6 +13705,7 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<String?> linkedAccountId,
   Value<int?> orderIndex,
   Value<int> excludeFromBankTotal,
+  Value<int> setAside,
   Value<int> dontLinkToCard,
   Value<String?> walletPhone,
   Value<double?> savingsTarget,
@@ -13699,6 +13738,7 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<String?> linkedAccountId,
   Value<int?> orderIndex,
   Value<int> excludeFromBankTotal,
+  Value<int> setAside,
   Value<int> dontLinkToCard,
   Value<String?> walletPhone,
   Value<double?> savingsTarget,
@@ -13797,6 +13837,9 @@ class $$AccountsTableFilterComposer
   ColumnFilters<int> get excludeFromBankTotal => $composableBuilder(
       column: $table.excludeFromBankTotal,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get setAside => $composableBuilder(
+      column: $table.setAside, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get dontLinkToCard => $composableBuilder(
       column: $table.dontLinkToCard,
@@ -13908,6 +13951,9 @@ class $$AccountsTableOrderingComposer
       column: $table.excludeFromBankTotal,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get setAside => $composableBuilder(
+      column: $table.setAside, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get dontLinkToCard => $composableBuilder(
       column: $table.dontLinkToCard,
       builder: (column) => ColumnOrderings(column));
@@ -14009,6 +14055,9 @@ class $$AccountsTableAnnotationComposer
   GeneratedColumn<int> get excludeFromBankTotal => $composableBuilder(
       column: $table.excludeFromBankTotal, builder: (column) => column);
 
+  GeneratedColumn<int> get setAside =>
+      $composableBuilder(column: $table.setAside, builder: (column) => column);
+
   GeneratedColumn<int> get dontLinkToCard => $composableBuilder(
       column: $table.dontLinkToCard, builder: (column) => column);
 
@@ -14072,6 +14121,7 @@ class $$AccountsTableTableManager extends RootTableManager<
             Value<String?> linkedAccountId = const Value.absent(),
             Value<int?> orderIndex = const Value.absent(),
             Value<int> excludeFromBankTotal = const Value.absent(),
+            Value<int> setAside = const Value.absent(),
             Value<int> dontLinkToCard = const Value.absent(),
             Value<String?> walletPhone = const Value.absent(),
             Value<double?> savingsTarget = const Value.absent(),
@@ -14104,6 +14154,7 @@ class $$AccountsTableTableManager extends RootTableManager<
             linkedAccountId: linkedAccountId,
             orderIndex: orderIndex,
             excludeFromBankTotal: excludeFromBankTotal,
+            setAside: setAside,
             dontLinkToCard: dontLinkToCard,
             walletPhone: walletPhone,
             savingsTarget: savingsTarget,
@@ -14136,6 +14187,7 @@ class $$AccountsTableTableManager extends RootTableManager<
             Value<String?> linkedAccountId = const Value.absent(),
             Value<int?> orderIndex = const Value.absent(),
             Value<int> excludeFromBankTotal = const Value.absent(),
+            Value<int> setAside = const Value.absent(),
             Value<int> dontLinkToCard = const Value.absent(),
             Value<String?> walletPhone = const Value.absent(),
             Value<double?> savingsTarget = const Value.absent(),
@@ -14168,6 +14220,7 @@ class $$AccountsTableTableManager extends RootTableManager<
             linkedAccountId: linkedAccountId,
             orderIndex: orderIndex,
             excludeFromBankTotal: excludeFromBankTotal,
+            setAside: setAside,
             dontLinkToCard: dontLinkToCard,
             walletPhone: walletPhone,
             savingsTarget: savingsTarget,

@@ -68,6 +68,8 @@ void main() {
         'ALTER TABLE accounts DROP COLUMN savings_target',
         'ALTER TABLE accounts DROP COLUMN savings_yield',
         'ALTER TABLE accounts DROP COLUMN savings_lock_until',
+        // Added in schema 41, so a real v33 install has not got it either.
+        'ALTER TABLE accounts DROP COLUMN set_aside',
         'DROP TABLE gam3ya_payments',
         'ALTER TABLE lended_payments DROP COLUMN account_id',
         'ALTER TABLE lended_payments DROP COLUMN no_transaction',
