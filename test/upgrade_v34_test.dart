@@ -61,6 +61,8 @@ void main() {
         'ALTER TABLE gam3yas DROP COLUMN reminder_day',
         'ALTER TABLE gam3yas DROP COLUMN reminder_time',
         'ALTER TABLE gam3yas DROP COLUMN auto_pay',
+        // Added in schema 39, so a real v33 install has not got it either.
+        'ALTER TABLE gam3yas DROP COLUMN turn_month_set',
         'ALTER TABLE transactions DROP COLUMN fee_group_id',
         'ALTER TABLE accounts DROP COLUMN wallet_phone',
         'ALTER TABLE accounts DROP COLUMN savings_target',
@@ -94,6 +96,10 @@ void main() {
       expect(circles.first.memberCount, 0);
       expect(circles.first.frequency, 'monthly');
       expect(circles.first.autoPay, isFalse);
+      // The old default turn is not a position he chose, so the upgrade
+      // leaves the circle without one.
+      expect(circles.first.turnMonth, 12);
+      expect(circles.first.hasTurn, isFalse);
       // Payout falls back to contribution x months with no fee.
       expect(circles.first.payoutAmount, 60000);
 
