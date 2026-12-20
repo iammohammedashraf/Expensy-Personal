@@ -190,13 +190,38 @@ jobs:
       # One release per card, tagged card-<tag>. This build's APK is added to it
       # as its own asset, named with the version and the build number, so every
       # build of the card stays downloadable on its own.
+      # The card is generated, not appended: one version number, four sections,
+      # and every build's work written once. The curated copy in
+      # .github/cards/<card>.md owns the wording and the notes of the builds
+      # after it supply what is new. Composing may never fail a publish: on any
+      # error the body falls back to the one the release already has.
+      - name: The card's body
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CARD: ${{ steps.release.outputs.card }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          OUT="$RUNNER_TEMP/body.md"
+          BODY_OUT="$OUT" python3 .github/scripts/card_body.py \
+            || echo "::warning::the card body could not be composed; the release keeps the body it has"
+          if [ ! -s "$OUT" ]; then
+            echo "::warning::no composed body; falling back to the card's current text"
+            gh api "repos/${{ github.repository }}/releases/tags/card-${{ steps.release.outputs.card }}" \
+              --jq .body > "$OUT" 2>/dev/null || true
+          fi
+          if [ ! -s "$OUT" ]; then
+            echo "**Qirsh ${{ steps.release.outputs.version }}** - the newest build on this card." > "$OUT"
+          fi
+          head -3 "$OUT"
+
       - name: Publish this build's APK to its card
         uses: softprops/action-gh-release@v2
         with:
           tag_name: card-${{ steps.release.outputs.card }}
           name: ${{ steps.release.outputs.title_line }}
-          body_path: ${{ runner.temp }}/notes.md
-          append_body: true
+          body_path: ${{ runner.temp }}/body.md
           files: |
             ${{ runner.temp }}/assets/${{ steps.release.outputs.asset }}
             ${{ runner.temp }}/assets/app-release.apk
