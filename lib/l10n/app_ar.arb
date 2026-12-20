@@ -1451,6 +1451,7 @@
     }
   },
   "gam3ya_finished": "تم دفع كل الأقساط",
+  "gam3ya_payoutReadyToLog": "المبلغ مستحق",
   "gam3ya_payoutReady": "مبلغك {amount} مستحق منذ {date}.",
   "@gam3ya_payoutReady": {
     "placeholders": {

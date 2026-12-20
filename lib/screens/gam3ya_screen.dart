@@ -452,10 +452,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                       child: Text(
                         g.payoutReceived
                             ? l10n.gam3ya_payoutReceived
-                            : l10n.gam3ya_payoutReady(
-                                fmt(g.payoutAmount),
-                                AppDate('d MMM yyyy').format(g.payoutDate!),
-                              ),
+                            : l10n.gam3ya_payoutReadyToLog,
                         style: const TextStyle(
                           color: Ember.text,
                           fontSize: 12,

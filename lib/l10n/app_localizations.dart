@@ -7955,6 +7955,12 @@ abstract class AppLocalizations {
   /// **'All instalments paid'**
   String get gam3ya_finished;
 
+  /// No description provided for @gam3ya_payoutReadyToLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout due'**
+  String get gam3ya_payoutReadyToLog;
+
   /// No description provided for @gam3ya_payoutReady.
   ///
   /// In en, this message translates to:

@@ -4529,6 +4529,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gam3ya_finished => 'تم دفع كل الأقساط';
 
   @override
+  String get gam3ya_payoutReadyToLog => 'المبلغ مستحق';
+
+  @override
   String gam3ya_payoutReady(String amount, String date) {
     return 'مبلغك $amount مستحق منذ $date.';
   }

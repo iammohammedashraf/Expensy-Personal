@@ -4554,6 +4554,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gam3ya_finished => 'All instalments paid';
 
   @override
+  String get gam3ya_payoutReadyToLog => 'Payout due';
+
+  @override
   String gam3ya_payoutReady(String amount, String date) {
     return 'Your payout of $amount is due since $date.';
   }
