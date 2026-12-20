@@ -1067,15 +1067,6 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               ],
             ),
             const SizedBox(height: 4),
-            SwitchListTile(
-              key: const Key('gam3yaSheetPotReceived'),
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              value: _payoutReceived,
-              onChanged: (v) => setState(() => _payoutReceived = v),
-              title: Text(l10n.gam3ya_potReceived,
-                  style: const TextStyle(fontSize: 13.5)),
-            ),
             if (_turnCtrl.text.trim().isEmpty &&
                 widget.existing != null &&
                 app.derivedGam3yaTurn(widget.existing!) != null) ...[
@@ -1101,6 +1092,15 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               ),
             ),
             const SizedBox(height: 8),
+            SwitchListTile(
+              key: const Key('gam3yaSheetPotReceived'),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              value: _payoutReceived,
+              onChanged: (v) => setState(() => _payoutReceived = v),
+              title: Text(l10n.gam3ya_potReceived,
+                  style: const TextStyle(fontSize: 13.5)),
+            ),
             pair(
               TextField(
                 key: const Key('gam3yaNote'),
@@ -1142,6 +1142,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               accounts: app.spendableAccounts,
               selectedId: _accountId,
               allowNone: true,
+              inlineNone: true,
               excludePaylater: true,
               onSelected: (v) => setState(() => _accountId = v),
             ),
@@ -1161,6 +1162,11 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                     fontSize: 13.5,
                     color: _accountId == null ? Ember.muted : null,
                   )),
+              subtitle: _accountId == null
+                  ? Text(l10n.gam3ya_autoPayNeedsAccount,
+                      style:
+                          const TextStyle(color: Ember.muted, fontSize: 11.5))
+                  : null,
               value: _autoPay,
               onChanged: _accountId == null
                   ? null

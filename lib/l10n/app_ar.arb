@@ -1511,6 +1511,7 @@
   "gam3ya_freqBiweekly": "كل أسبوعين",
   "gam3ya_freqWeekly": "أسبوعي",
   "gam3ya_autoPay": "دفع تلقائي من الحساب المرتبط",
+  "gam3ya_autoPayNeedsAccount": "اربط حسابًا لتفعيل الدفع التلقائي.",
   "gam3ya_reminder": "تذكير بالدفع",
   "gam3ya_linkedAccount": "الحساب المرتبط",
   "gam3ya_noAccount": "لا يوجد حساب مرتبط",

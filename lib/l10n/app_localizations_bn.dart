@@ -4631,6 +4631,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get gam3ya_autoPay => 'Auto-pay from linked account';
 
   @override
+  String get gam3ya_autoPayNeedsAccount =>
+      'Link an account to enable auto-pay.';
+
+  @override
   String get gam3ya_reminder => 'Payment reminder';
 
   @override

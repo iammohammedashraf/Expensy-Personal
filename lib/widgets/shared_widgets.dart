@@ -378,6 +378,7 @@ class AccountCardPicker extends StatelessWidget {
   final String? selectedId;
   final String? disabledId;
   final bool allowNone;
+  final bool inlineNone;
   final bool excludePaylater;
   final void Function(String?) onSelected;
 
@@ -387,6 +388,7 @@ class AccountCardPicker extends StatelessWidget {
     required this.selectedId,
     this.disabledId,
     this.allowNone = false,
+    this.inlineNone = false,
     this.excludePaylater = false,
     required this.onSelected,
   });
@@ -479,7 +481,8 @@ class AccountCardPicker extends StatelessWidget {
     }
 
     final blocks = <Widget>[];
-    if (allowNone) {
+    final noneInGroup = allowNone && inlineNone && order.length == 1;
+    if (allowNone && !noneInGroup) {
       blocks.add(Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Wrap(children: [chip(null, child: false)]),
@@ -498,6 +501,7 @@ class AccountCardPicker extends StatelessWidget {
         ));
       }
       blocks.add(Wrap(spacing: 8, runSpacing: 8, children: [
+        if (noneInGroup) chip(null, child: false),
         for (final a in groups[g]!) ...[
           chip(a, child: false),
           for (final k in children[a.id] ?? const <Account>[])

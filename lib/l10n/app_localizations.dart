@@ -8111,6 +8111,12 @@ abstract class AppLocalizations {
   /// **'Auto-pay from linked account'**
   String get gam3ya_autoPay;
 
+  /// No description provided for @gam3ya_autoPayNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Link an account to enable auto-pay.'**
+  String get gam3ya_autoPayNeedsAccount;
+
   /// No description provided for @gam3ya_reminder.
   ///
   /// In en, this message translates to:

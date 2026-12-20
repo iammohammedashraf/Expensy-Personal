@@ -4618,6 +4618,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gam3ya_autoPay => 'دفع تلقائي من الحساب المرتبط';
 
   @override
+  String get gam3ya_autoPayNeedsAccount => 'اربط حسابًا لتفعيل الدفع التلقائي.';
+
+  @override
   String get gam3ya_reminder => 'تذكير بالدفع';
 
   @override
