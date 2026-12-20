@@ -127,8 +127,10 @@ class _RecurringScreenState extends State<RecurringScreen> {
         _expenses.where((r) => r.recurringType == 'subscription').length;
     _installmentCount =
         _expenses.where((r) => r.recurringType == 'installment').length;
+    // The figures below cover the whole tab, not the sub-filter: the card is
+    // what the tab commits to, and the chips only narrow the rows underneath.
     _shown = _tabIndex == 0
-        ? _filteredExpenses
+        ? _expenses
         : (_tabIndex == 1 ? _incomes : _transfers);
     // A paused series is not a commitment right now, so it stays out of the
     // monthly figure; it keeps its row and its date for the day it resumes.
@@ -260,12 +262,16 @@ class _RecurringScreenState extends State<RecurringScreen> {
                     const SizedBox(width: 8),
                     // The month names itself, so a month where a quarterly
                     // plan takes nothing reads as a quiet month, not a bug.
-                    Text(
-                      AppDate('MMMM yyyy').format(_monthShown),
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: cs.onSurface.withValues(alpha: 0.45),
+                    Flexible(
+                      child: Text(
+                        AppDate('MMMM yyyy').format(_monthShown),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurface.withValues(alpha: 0.45),
+                        ),
                       ),
                     ),
                   ],
