@@ -1,3 +1,12 @@
+## Expensy Personal 1.18.0.1.92 "Index"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+One Add on the recurring screen.
+
+**Improved**
+- **The top-bar Add is gone.** The floating Add at the bottom was the original way to add a recurring payment and it stays exactly where it was; the second one in the top bar, added with the picker batch, is removed. Nothing else on the screen moved.
+
 ## Expensy Personal 1.18.0.0.91 "Index"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

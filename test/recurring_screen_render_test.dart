@@ -18,7 +18,6 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/theme/app_theme.dart';
-import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/screens/recurring_screen.dart';
 
@@ -118,32 +117,6 @@ Future<AppProvider> _seed() async {
   }
   return app;
 }
-
-Widget _host(AppProvider app, String locale, Future<void> Function(BuildContext) open) =>
-    ChangeNotifierProvider<AppProvider>.value(
-      value: app,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale(locale),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
-        // The boundary sits above the navigator, so the sheet - which is its
-        // own route - is inside the picture.
-        builder: (context, child) =>
-            RepaintBoundary(key: _shotKey, child: child!),
-        home: Builder(
-            builder: (ctx) => Scaffold(
-              body: Center(
-                child: TextButton(
-                  onPressed: () => open(ctx),
-                  child: const Text('open'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {

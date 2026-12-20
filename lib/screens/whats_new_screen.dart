@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.18.0.1.92', 'Index', Color(0xFF35D6BE), [
+    ChangeItem(
+        Icons.touch_app_rounded,
+        'One Add on the recurring screen',
+        'The Add in the top bar is gone, so the floating Add at the bottom is the only one and there is no longer a second way to do the same thing.',
+        kind: ChangeKind.improved,
+        titleAr: 'زرار إضافة واحد في المتكرر',
+        detailAr:
+            'زرار الإضافة اللي فوق اتشال، فبقى زرار الإضافة العايم تحت هو الوحيد، ومابقاش في طريقتين لنفس الحاجة.',
+    ),
+  ]),
   ReleaseNotes('1.18.0.0.91', 'Index', Color(0xFF35D6BE), [
     ChangeItem(
         Icons.splitscreen_rounded,

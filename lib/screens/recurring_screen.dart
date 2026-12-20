@@ -171,13 +171,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                   _expenseCount + _incomes.length + _transfers.length),
             ),
             actions: [
-              // The same add the floating button does, in the top bar. The
-              // floating button stays where it is and nothing is padded for it.
-              IconButton(
-                tooltip: l10n.recurring_addRecurringBtn,
-                icon: const Icon(Icons.add_rounded),
-                onPressed: () => openRecurringSheet(context),
-              ),
+              // The floating Add is the only Add on this screen.
               IconButton(
                 tooltip: l10n.recurring_selectBtn,
                 icon: Icon(

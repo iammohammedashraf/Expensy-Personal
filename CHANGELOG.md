@@ -76,6 +76,16 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.18.0.1.92] Index
+
+One Add on the recurring screen.
+
+**Improved**
+- **The top-bar Add is removed.** The floating Add at the bottom stays as it
+  was; the duplicate icon button in the header, added with 1.18.0.0.91, is
+  gone, so the screen has a single way to add a recurring payment. No other
+  change to the screen, and the pickers are untouched.
+
 ## [1.18.0.0.91] Index
 
 Both pickers are one sheet, and the recurring form reads straight.

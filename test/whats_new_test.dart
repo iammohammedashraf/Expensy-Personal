@@ -59,7 +59,12 @@ void main() {
     expect(find.textContaining('1.10.28'), findsNothing);
     expect(find.textContaining('1.11.0'), findsNothing,
         reason: 'the card carries the day number, not the builds inside it');
-    expect(card.items.length, greaterThan(3),
+    // The day's items are one list, with no per-build sections inside it. The
+    // running card may carry a single line, so the merge is checked on the
+    // card that has several.
+    expect(card.items, isNotEmpty);
+    final merged = kReleaseNotes.firstWhere((n) => n.version == '1.18.0.0.91');
+    expect(merged.items.length, greaterThan(3),
         reason: 'the day items are merged into one list');
     await tester.tap(find.byKey(const Key('whatsNewTour')));
     await tester.pumpAndSettle();
