@@ -32,7 +32,10 @@ android {
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        // The five-part number is the display version: generation, capability,
+        // behaviour, fix, build. pubspec can only carry three parts, so the
+        // full number is written here, in step with lib/utils/app_version.dart.
+        versionName = "1.17.1.0.85"
     }
 
     signingConfigs {

@@ -245,15 +245,15 @@ class _RecurringScreenState extends State<RecurringScreen> {
                 const SizedBox(height: 10),
                 // The figure and the month below it both start at the reading
                 // edge: left in English, right in Arabic.
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        fmt(_m),
+                // The figure and its unit are one run, aligned to the reading
+                // edge: left in English, right in Arabic, with the month line
+                // under it in the same place.
+                SizedBox(
+                  width: double.infinity,
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                        text: fmt(_m),
                         style: Theme.of(context)
                             .textTheme
                             .headlineMedium
@@ -262,16 +262,16 @@ class _RecurringScreenState extends State<RecurringScreen> {
                               letterSpacing: -0.5,
                             ),
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.recurring_perMonth,
+                      TextSpan(
+                        text: '  ${l10n.recurring_perMonth}',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: cs.onSurface.withValues(alpha: 0.6),
                         ),
                       ),
-                    ],
+                    ]),
+                    textAlign: TextAlign.start,
                   ),
                 ),
                 const SizedBox(height: 2),

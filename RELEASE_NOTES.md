@@ -1,3 +1,18 @@
+## Expensy Personal 1.17.1.0.85 "Mother Tongue"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The recurring screen now counts what is actually due: an instalment that has one payment left costs one payment, not twelve.
+
+**Changed**
+- **The year is what is really due.** The yearly figure walks each plan's own dates instead of multiplying a monthly average by twelve. An instalment counts only the payments it has left, and nothing after its end date.
+- **The month says what it counts.** The monthly figure covers the rest of the month and names it, so a month where a quarterly plan takes nothing reads as a quiet month rather than a wrong number.
+- **Each tab counts its own list.** Every tab carries the number of things inside it and the header is their sum, so a tab can no longer disagree with what it shows.
+- **The card opens in four parts.** New, Changed, Fixed and Improved, each closing with a tap and all of them open every time the card appears.
+
+**Also in this build**
+- The whole history carries the five-part number: generation, capability, behaviour, fix, build.
+
 ## Expensy Personal 1.13.0 "Mother Tongue"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

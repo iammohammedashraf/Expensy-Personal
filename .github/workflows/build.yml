@@ -29,7 +29,9 @@ jobs:
       - name: Which build this is, and which card it belongs to
         id: release
         run: |
-          VERSION=$(sed -nE 's/^version:[[:space:]]*([0-9]+(\.[0-9]+)*).*/\1/p' pubspec.yaml | head -1)
+          # The display version is the five-part number in app_version.dart;
+          # pubspec can only hold three parts, so it supplies the build only.
+          VERSION=$(sed -nE "s/^const String kAppVersion = '([0-9.]+)'.*/\1/p" lib/utils/app_version.dart | head -1)
           BUILD=$(sed -nE 's/^version:[^+]*\+([0-9]+).*/\1/p' pubspec.yaml | head -1)
           TITLE=$(sed -nE 's/^##[[:space:]]+Expensy Personal [0-9]+(\.[0-9]+)*[[:space:]]+"([^"]+)".*/\2/p' RELEASE_NOTES.md | head -1)
           if [ -z "$VERSION" ] || [ -z "$BUILD" ] || [ -z "$TITLE" ]; then

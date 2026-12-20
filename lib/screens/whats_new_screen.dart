@@ -39,7 +39,33 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.17.1.0.84', 'Mother Tongue', Color(0xFF7B8CF7), [
+  ReleaseNotes('1.17.1.0.85', 'Mother Tongue', Color(0xFF7B8CF7), [
+    ChangeItem(Icons.trending_up_rounded, 'The year is what is really due',
+        'The yearly figure walks each plan\'s own dates instead of multiplying a monthly average by twelve. An instalment counts only the payments it has left.',
+        kind: ChangeKind.change,
+        titleAr: 'السنة هي المستحق فعلًا',
+        detailAr:
+            'الرقم السنوي يمشي على تواريخ كل خطة بدل ضرب المتوسط الشهري في اثني عشر. القسط يحسب فقط الأقساط المتبقية عليه.'),
+    ChangeItem(Icons.calendar_month_rounded, 'The month says what it counts',
+        'The monthly figure covers the rest of the month and says so, so a quiet month reads as quiet rather than wrong.',
+        kind: ChangeKind.change,
+        titleAr: 'الشهر يقول ما يحسبه',
+        detailAr:
+            'الرقم الشهري يغطي بقية الشهر ويقول ذلك، فالشهر الهادئ يُقرأ هادئًا لا خطأً.'),
+    ChangeItem(
+        Icons.confirmation_number_outlined,
+        'Each tab counts its own list',
+        'Every tab carries the number of things inside it, and the header is their sum, so a tab can no longer disagree with what it shows.',
+        kind: ChangeKind.change,
+        titleAr: 'كل تبويب يعدّ قائمته',
+        detailAr:
+            'كل تبويب يحمل عدد ما بداخله، والترويسة مجموعه، فلا يختلف تبويب عمّا يعرضه.'),
+    ChangeItem(Icons.expand_more_rounded, 'The card opens in four parts',
+        'New, Changed, Fixed and Improved, each one closing with a tap and all of them open every time the card appears.',
+        kind: ChangeKind.feature,
+        titleAr: 'البطاقة تفتح على أربعة أقسام',
+        detailAr:
+            'جديد، اتغير، اتصلح، اتحسن - كل قسم يُغلق بلمسة، وكلها مفتوحة في كل مرة تظهر البطاقة.'),
     ChangeItem(Icons.receipt_long_rounded, 'A transfer keeps its fee',
         'The fee belongs to the transfer: change the date or the time and the fee moves with it, and it never shows as a row of its own.',
         kind: ChangeKind.fix,
@@ -90,7 +116,9 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'شاشة الإدخال بإمبر',
         detailAr:
             'ثلاث أزرار: مصروف ودخل وتحويل، وكارت واحد فيه الفئة والمبلغ والتاريخ، والباقي سطور كل واحد بيفتح منتقي أو شيت.'),
-    ChangeItem(Icons.account_balance_wallet_outlined, 'Accounts as one owned total',
+    ChangeItem(
+        Icons.account_balance_wallet_outlined,
+        'Accounts as one owned total',
         'Spendable now and set aside, every account a full-width row, an eye that leaves one out of every figure, and one column of figures with the currency in the same place.',
         titleAr: 'الحسابات كإجمالي واحد',
         detailAr:
@@ -120,7 +148,8 @@ const List<ReleaseNotes> kReleaseNotes = [
             'في العربي اليوم والشهر والوقت بقوا مكتوبين جملة واحدة بدل تلات أجزاء الترتيب المعكوس كان بيلخبطهم.'),
   ]),
   ReleaseNotes('1.16.0.0.80', 'Ember entry', Color(0xFFFF6F5E), [
-    ChangeItem(Icons.add_circle_outline_rounded,
+    ChangeItem(
+        Icons.add_circle_outline_rounded,
         'The entry flow is drawn in Ember',
         'Enter Transaction opens with three pills for Expense, Income and Transfer and one card holding the amount at full size, the currency beside it and the day underneath.',
         kind: ChangeKind.feature,
@@ -137,7 +166,9 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'الكيبورد وزرار الحفظ بنفس الستايل',
         detailAr:
             'أزرار غامقة وزرار يساوي بلون إمبر على تراي مطفي، وزرار حفظ واحد بعرض الشاشة بلون الاتجاه: إمبر للفلوس الخارجة ونعناع للداخلة.'),
-    ChangeItem(Icons.receipt_long_rounded, 'A debt payment reads like a receipt',
+    ChangeItem(
+        Icons.receipt_long_rounded,
+        'A debt payment reads like a receipt',
         'Receive or Repay opens a sheet with the amount, who it is for, a line that says whether it settles the record or what is left, then Into, Date, Time and Note, and one mint Save.',
         titleAr: 'دفعة الدين بقت زي الإيصال',
         detailAr:
@@ -163,7 +194,8 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'الفئة بقى ليها اسمين',
         detailAr:
             'الاسم الإنجليزي هو الأساسي والعربي اختياري. التطبيق بيعرض اسم اللغة اللي شغال بيها ويرجع للتاني لو الخانة فاضية، فمفيش فئة تظهر فاضية.'),
-    ChangeItem(Icons.account_balance_wallet_outlined,
+    ChangeItem(
+        Icons.account_balance_wallet_outlined,
         'The accounts section lines up',
         'The rows clear the + button instead of running under it, the tier total sits on the same right edge as every row figure, and a LEFT OUT group states the amount it took out of its tier.',
         titleAr: 'قسم الحسابات اتظبط',
@@ -171,7 +203,8 @@ const List<ReleaseNotes> kReleaseNotes = [
             'الصفوف بقت متغطيش زرار +، وإجمالي الطبقة بقى على نفس الخط اليمين بتاع أرقام الصفوف، ومجموعة «مستبعد» بتقول المبلغ اللي خرج من طبقتها.'),
   ]),
   ReleaseNotes('1.14.0.0.77', 'Owned', Color(0xFF2E9E7E), [
-    ChangeItem(Icons.account_balance_wallet_outlined,
+    ChangeItem(
+        Icons.account_balance_wallet_outlined,
         'What you own, in one figure',
         'The Accounts section on Home opens with one owned total, split into what you can spend now and what you set aside, then every account as a full-width row with its own figure.',
         kind: ChangeKind.feature,
@@ -184,15 +217,15 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'مُدّخر',
         detailAr:
             'علّم حساب إنه محتجز يفضل في الإجمالي ويخرج من الرقم اللي تقدر تصرفه. حساب التوفير محتجز افتراضيًا، والمفتاح في تعديل الحساب.'),
-    ChangeItem(Icons.visibility_off_outlined,
-        'The eye leaves an account out',
+    ChangeItem(Icons.visibility_off_outlined, 'The eye leaves an account out',
         'The eye on a row takes that account out of every figure above it and drops it into a LEFT OUT group inside its own tier, one tap from coming back. The header names the account and how much it took out.',
         titleAr: 'العين بتستبعد الحساب',
         detailAr:
             'العين على أي صف بتخرج الحساب من كل الأرقام اللي فوقه وبتنزّله في مجموعة «مستبعد» جوه طبقته، وبضغطة واحدة يرجع. والهيدر بيقول الحساب وقد إيه اتشال.'),
   ]),
   ReleaseNotes('1.13.0.0.76', 'Edit together', Color(0xFF7E57C2), [
-    ChangeItem(Icons.playlist_add_check_rounded,
+    ChangeItem(
+        Icons.playlist_add_check_rounded,
         'Change several things in one edit',
         'Date, category, amount, account, title and note sit in one sheet with a switch each: turn on as many as you want and Apply writes them in a single pass.',
         kind: ChangeKind.feature,
@@ -217,95 +250,118 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'صف التحويل دفعة واحدة في قيدين، وبقى ياخد تاريخ وعنوان وملاحظة جداد على الاتنين بدل ما كان بيرفض أي تغيير.'),
   ]),
-  ReleaseNotes('1.12.0.0.75', 'One day, one version', Color(0xFFF57C00), [
-    ChangeItem(Icons.analytics_outlined, 'Analysis is one screen',
-        'Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.',
-        kind: ChangeKind.feature,
-        titleAr: 'التحليل بقى شاشة واحدة',
-        detailAr:
-            'الإحصاءات والتحليلات وتحليل السنة والـWrapped بقوا أربع تابات في شاشة تحليل واحدة، وكل رقم بيفتح الحركات اللي وراه.'),
-    ChangeItem(Icons.pie_chart_outline_rounded,
-        'Budgets, goals, circles and plans have their own pages',
-        'Budgets owns spending limits and goals have their own screen, both in More under Financial tools with their counts; a circle has a header with a due filter and can be paid from the card; an instalment plan header carries the month total.',
-        kind: ChangeKind.feature,
-        titleAr: 'الميزانيات والأهداف والجمعيات والأقساط ليهم صفحاتهم',
-        detailAr:
-            'الميزانيات للحدود والأهداف ليها شاشة لوحدها، والاتنين في More تحت أدوات مالية ومعاهم عددهم؛ الجمعية بقى ليها هيدر بفلتر المستحق ودفع من الكارت؛ وهيدر خطة التقسيط بيقول إجمالي الشهر.'),
-    ChangeItem(Icons.repeat_rounded, 'Recurring and the calendar are things you can act on',
-        'Pause and resume a series, move its next date, and pay or skip several at once; a calendar day opens the bill, the instalment or the person behind it; Outlook opens with its horizon.',
-        kind: ChangeKind.feature,
-        titleAr: 'المتكررة والتقويم بقت حاجات تتعمل',
-        detailAr:
-            'تقدر توقف سلسلة وترجعها، تحرك ميعادها الجاي، وتدفع أو تعدي أكتر من واحدة مرة واحدة؛ ويوم في التقويم بيفتح الفاتورة أو القسط أو الشخص؛ وOutlook بيفتح بالأفق بتاعه.'),
-    ChangeItem(Icons.translate_rounded, 'Arabic throughout',
-        'Tajawal ships inside the app, the About rows follow the app language, and the Home dashboard labels are translated.',
-        kind: ChangeKind.feature,
-        titleAr: 'عربي في كل حتة',
-        detailAr:
-            'خط Tajawal بقى جوه التطبيق، وصفوف About بتتبع لغة التطبيق، وليبلات الهوم اتترجمت.'),
-    ChangeItem(Icons.auto_graph_rounded, 'The net worth card explains itself',
-        'It states net worth, then what has already been taken off, then what moved in the window; both lines name that window (today, since a date, all time), so they cannot be read as the month of spending beside them.',
-        titleAr: 'كارت صافي الثروة بقى بيشرح نفسه',
-        detailAr:
-            'بيقول صافي الثروة، وبعدين اللي اتخصم منها، وبعدين اللي اتحرك في الفترة؛ والسطرين بقوا بيقولوا الفترة بنفس الكلام (النهارده، من تاريخ، من الأول) فمش ممكن يتقروا كمصروف الشهر اللي جنبهم.'),
-    ChangeItem(Icons.tune_rounded, 'Excluding an account now means everywhere',
-        'Debt, spending, Analysis, Yearly, Insights and budgets all leave an excluded account out, and the Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.',
-        titleAr: 'استبعاد حساب بقى معناه في كل حتة',
-        detailAr:
-            'الدين والمصروف والتحليل وتحليل السنة والتحليلات والميزانيات كلهم بيسيبوه برة؛ وكارت الميزانيات في الهوم بقى بيقسم على نفس المسموح بعد الترحيل اللي شاشة الميزانيات بتقسم عليه.'),
-    ChangeItem(Icons.event_repeat_rounded, 'Your turn and the pot live on the circle',
-        'Every circle carries its turn month and whether the pot was received, on its card and in its editor, so the forecast reads them from the circle instead of asking. Where the circle\'s own record already says when the pot came, the turn is shown as derived from that date and the field stays empty for you to correct it. A circle with neither keeps the assumption on the Outlook card.',
-        kind: ChangeKind.feature,
-        titleAr: 'دور الجمعية واستلام المبلغ بقوا على الجمعية نفسها',
-        detailAr:
-            'كل جمعية بقى عليها شهر دورها وهل استلمت المبلغ ولا لأ، على الكارت وجوه التعديل، والخطة بتقراهم من الجمعية بدل ما تفترض. ولو سجل الجمعية نفسه بيقول المبلغ جه امتى، الدور بيظهر مستنتج من التاريخ والخانة بتفضل فاضية تظبطها. والجمعية اللي مفيهاش الاتنين بيفضل الافتراض مكتوب على كارت Outlook.'),
-    ChangeItem(Icons.edit_note_rounded,
-        'A balance you changed by hand is written down',
-        'Editing an account or card balance records the old balance, the new one, the difference, the date and how it happened, in the same write that moves the balance. The account page lists them newest first, a card\'s reconcile line says how much of the gap is recorded, and none of it is a transaction, so spending, budgets and Analysis do not move by a pound. The record travels in every backup.',
-        kind: ChangeKind.feature,
-        titleAr: 'الرصيد اللي بتعدله بإيدك بقى مكتوب',
-        detailAr:
-            'تعديل رصيد حساب أو كارت بقى بيسجل الرصيد القديم والجديد والفرق والتاريخ وطريقة التغيير، في نفس الكتابة اللي بتحرك الرصيد. صفحة الحساب بتعرضهم من الأحدث، وسطر التسوية في الكارت بيقول قد إيه من الفرق مسجل، ومفيش حاجة منهم حركة، فالمصروف والميزانيات والتحليل مش بيتحركوا جنيه. والسجل بينزل مع كل نسخة احتياطية.'),
-    ChangeItem(Icons.account_balance_wallet_outlined,
-        'Safe to spend reads the whole forecast',
-        'It is the lowest point the plan reaches over the next 12 months, minus your minimum reserve, so a bill due after payday can no longer leave a comfortable green number on the card. When the plan goes under, the card says how short you are and names the day, the bills and the total that do it. When a circle has no pot in the plan, the card names the circle and says the projection assumes no payout, with a tap to set the turn month.',
-        titleAr: 'آمن للإنفاق بقى بيقرا الخطة كلها',
-        detailAr:
-            'بقى أقل نقطة توصلها الخطة في الـ12 شهر الجايين ناقص الاحتياطي، فمش ممكن فاتورة بعد الراتب تسيب رقم أخضر مطمن على الكارت. ولما الخطة تنزل تحت، الكارت بيقول ناقص كام وبيسمّي اليوم والفواتير والإجمالي اللي عملوا كده. ولما مبلغ الجمعية ميكونش في الخطة، الكارت بيسمّي الجمعية ويقول إن الخطة مفترضة إن مفيش مبلغ جاي، وبتدوس عليها تظبط شهر الدور.'),
-    ChangeItem(Icons.straighten_rounded, 'Every figure says what it measures',
-        'The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, a plan with no end date says so, and the Home allowance is called Daily budget so it cannot be read as the safe-to-spend figure in Outlook.',
-        titleAr: 'كل رقم بيقول بيقيس إيه',
-        detailAr:
-            'إجمالي الحسابات بيحترم المستبعد، الكروت بتقول عليك كام، الديون بتقول فلوس مين، المستحق بيقيس كاش، الأصفار بتتكتب من غير إشارة، والخطة اللي من غير تاريخ انتهاء بتقول كده، والمسموح في الهوم اسمه ميزانية اليوم فمش ممكن يتقري كرقم آمن للإنفاق بتاع Outlook.'),
-    ChangeItem(Icons.straighten_rounded, 'Checked at 360 and 400',
-        'Every screen above is drawn at both widths in the build, so a truncated amount or label shows up before it ships.',
-        titleAr: 'اتجربت على 360 و400',
-        detailAr:
-            'كل شاشة فوق بتترسم بالعرضين في البيلد، فأي مبلغ أو ليبل بيتقطع بيبان قبل ما ينزل.'),
-    ChangeItem(Icons.savings_outlined, "A circle's pot is in the plan",
-        'The projection counted a circle\'s instalments but never the money the circle pays back on your turn, so a circle read as a permanent loss. The pot now lands as income on the turn month.',
-        kind: ChangeKind.fix,
-        titleAr: 'فلوس الجمعية بقت في الخطة',
-        detailAr:
-            'الخطة كانت بتحسب أقساط الجمعية ومش بتحسب الفلوس اللي بترجعلك في دورك، فالجمعية كانت بتبان خسارة دايمة. المبلغ بقى بينزل دخل في شهر دورك.'),
-    ChangeItem(Icons.keyboard_rounded, 'Typing in a split and writing a note',
-        'The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.',
-        kind: ChangeKind.fix,
-        titleAr: 'الكتابة في التقسيم والملاحظات',
-        detailAr:
-            'لوحة الأرقام بترجع لما تختار حساب في التقسيم على حسابات، وبوب-أب النسخ مش بيقع على الصف؛ وEnter بيعمل سطر جديد في الملاحظة والخانة بتكبر لستة سطور.'),
-    ChangeItem(Icons.trending_up_rounded, 'Figures that moved while you read them',
-        'Every count-up now starts from the value it was showing, never from zero.',
-        kind: ChangeKind.fix,
-        titleAr: 'الأرقام بتتحرك وانت بتقرا',
-        detailAr: 'كل عدّاد بقى يبدأ من الرقم اللي كان عليه، مش من الصفر.'),
-    ChangeItem(Icons.info_outline_rounded, 'Sentences that said the wrong thing',
-        'A period with no change says so in the same window as the movement line, and the spent tile only calls the month quiet when it is.',
-        kind: ChangeKind.fix,
-        titleAr: 'جمل كانت بتقول حاجة غلط',
-        detailAr:
-            'فترة مفيهاش تغيير بتقول كده بنفس كلام سطر الحركة، وكارت المصروف بيسيب الشهر هادي بس لو هو فعلاً هادي.'),
-  ],
+  ReleaseNotes(
+      '1.12.0.0.75',
+      'One day, one version',
+      Color(0xFFF57C00),
+      [
+        ChangeItem(Icons.analytics_outlined, 'Analysis is one screen',
+            'Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.',
+            kind: ChangeKind.feature,
+            titleAr: 'التحليل بقى شاشة واحدة',
+            detailAr:
+                'الإحصاءات والتحليلات وتحليل السنة والـWrapped بقوا أربع تابات في شاشة تحليل واحدة، وكل رقم بيفتح الحركات اللي وراه.'),
+        ChangeItem(
+            Icons.pie_chart_outline_rounded,
+            'Budgets, goals, circles and plans have their own pages',
+            'Budgets owns spending limits and goals have their own screen, both in More under Financial tools with their counts; a circle has a header with a due filter and can be paid from the card; an instalment plan header carries the month total.',
+            kind: ChangeKind.feature,
+            titleAr: 'الميزانيات والأهداف والجمعيات والأقساط ليهم صفحاتهم',
+            detailAr:
+                'الميزانيات للحدود والأهداف ليها شاشة لوحدها، والاتنين في More تحت أدوات مالية ومعاهم عددهم؛ الجمعية بقى ليها هيدر بفلتر المستحق ودفع من الكارت؛ وهيدر خطة التقسيط بيقول إجمالي الشهر.'),
+        ChangeItem(
+            Icons.repeat_rounded,
+            'Recurring and the calendar are things you can act on',
+            'Pause and resume a series, move its next date, and pay or skip several at once; a calendar day opens the bill, the instalment or the person behind it; Outlook opens with its horizon.',
+            kind: ChangeKind.feature,
+            titleAr: 'المتكررة والتقويم بقت حاجات تتعمل',
+            detailAr:
+                'تقدر توقف سلسلة وترجعها، تحرك ميعادها الجاي، وتدفع أو تعدي أكتر من واحدة مرة واحدة؛ ويوم في التقويم بيفتح الفاتورة أو القسط أو الشخص؛ وOutlook بيفتح بالأفق بتاعه.'),
+        ChangeItem(Icons.translate_rounded, 'Arabic throughout',
+            'Tajawal ships inside the app, the About rows follow the app language, and the Home dashboard labels are translated.',
+            kind: ChangeKind.feature,
+            titleAr: 'عربي في كل حتة',
+            detailAr:
+                'خط Tajawal بقى جوه التطبيق، وصفوف About بتتبع لغة التطبيق، وليبلات الهوم اتترجمت.'),
+        ChangeItem(
+            Icons.auto_graph_rounded,
+            'The net worth card explains itself',
+            'It states net worth, then what has already been taken off, then what moved in the window; both lines name that window (today, since a date, all time), so they cannot be read as the month of spending beside them.',
+            titleAr: 'كارت صافي الثروة بقى بيشرح نفسه',
+            detailAr:
+                'بيقول صافي الثروة، وبعدين اللي اتخصم منها، وبعدين اللي اتحرك في الفترة؛ والسطرين بقوا بيقولوا الفترة بنفس الكلام (النهارده، من تاريخ، من الأول) فمش ممكن يتقروا كمصروف الشهر اللي جنبهم.'),
+        ChangeItem(
+            Icons.tune_rounded,
+            'Excluding an account now means everywhere',
+            'Debt, spending, Analysis, Yearly, Insights and budgets all leave an excluded account out, and the Home budgets tile divides by the same rollover-adjusted allowance as the Budgets screen.',
+            titleAr: 'استبعاد حساب بقى معناه في كل حتة',
+            detailAr:
+                'الدين والمصروف والتحليل وتحليل السنة والتحليلات والميزانيات كلهم بيسيبوه برة؛ وكارت الميزانيات في الهوم بقى بيقسم على نفس المسموح بعد الترحيل اللي شاشة الميزانيات بتقسم عليه.'),
+        ChangeItem(
+            Icons.event_repeat_rounded,
+            'Your turn and the pot live on the circle',
+            'Every circle carries its turn month and whether the pot was received, on its card and in its editor, so the forecast reads them from the circle instead of asking. Where the circle\'s own record already says when the pot came, the turn is shown as derived from that date and the field stays empty for you to correct it. A circle with neither keeps the assumption on the Outlook card.',
+            kind: ChangeKind.feature,
+            titleAr: 'دور الجمعية واستلام المبلغ بقوا على الجمعية نفسها',
+            detailAr:
+                'كل جمعية بقى عليها شهر دورها وهل استلمت المبلغ ولا لأ، على الكارت وجوه التعديل، والخطة بتقراهم من الجمعية بدل ما تفترض. ولو سجل الجمعية نفسه بيقول المبلغ جه امتى، الدور بيظهر مستنتج من التاريخ والخانة بتفضل فاضية تظبطها. والجمعية اللي مفيهاش الاتنين بيفضل الافتراض مكتوب على كارت Outlook.'),
+        ChangeItem(
+            Icons.edit_note_rounded,
+            'A balance you changed by hand is written down',
+            'Editing an account or card balance records the old balance, the new one, the difference, the date and how it happened, in the same write that moves the balance. The account page lists them newest first, a card\'s reconcile line says how much of the gap is recorded, and none of it is a transaction, so spending, budgets and Analysis do not move by a pound. The record travels in every backup.',
+            kind: ChangeKind.feature,
+            titleAr: 'الرصيد اللي بتعدله بإيدك بقى مكتوب',
+            detailAr:
+                'تعديل رصيد حساب أو كارت بقى بيسجل الرصيد القديم والجديد والفرق والتاريخ وطريقة التغيير، في نفس الكتابة اللي بتحرك الرصيد. صفحة الحساب بتعرضهم من الأحدث، وسطر التسوية في الكارت بيقول قد إيه من الفرق مسجل، ومفيش حاجة منهم حركة، فالمصروف والميزانيات والتحليل مش بيتحركوا جنيه. والسجل بينزل مع كل نسخة احتياطية.'),
+        ChangeItem(
+            Icons.account_balance_wallet_outlined,
+            'Safe to spend reads the whole forecast',
+            'It is the lowest point the plan reaches over the next 12 months, minus your minimum reserve, so a bill due after payday can no longer leave a comfortable green number on the card. When the plan goes under, the card says how short you are and names the day, the bills and the total that do it. When a circle has no pot in the plan, the card names the circle and says the projection assumes no payout, with a tap to set the turn month.',
+            titleAr: 'آمن للإنفاق بقى بيقرا الخطة كلها',
+            detailAr:
+                'بقى أقل نقطة توصلها الخطة في الـ12 شهر الجايين ناقص الاحتياطي، فمش ممكن فاتورة بعد الراتب تسيب رقم أخضر مطمن على الكارت. ولما الخطة تنزل تحت، الكارت بيقول ناقص كام وبيسمّي اليوم والفواتير والإجمالي اللي عملوا كده. ولما مبلغ الجمعية ميكونش في الخطة، الكارت بيسمّي الجمعية ويقول إن الخطة مفترضة إن مفيش مبلغ جاي، وبتدوس عليها تظبط شهر الدور.'),
+        ChangeItem(
+            Icons.straighten_rounded,
+            'Every figure says what it measures',
+            'The Accounts total respects your exclusions, cards report what you owe, debts say whose money it is, upcoming measures cash, zero amounts print without a sign, a plan with no end date says so, and the Home allowance is called Daily budget so it cannot be read as the safe-to-spend figure in Outlook.',
+            titleAr: 'كل رقم بيقول بيقيس إيه',
+            detailAr:
+                'إجمالي الحسابات بيحترم المستبعد، الكروت بتقول عليك كام، الديون بتقول فلوس مين، المستحق بيقيس كاش، الأصفار بتتكتب من غير إشارة، والخطة اللي من غير تاريخ انتهاء بتقول كده، والمسموح في الهوم اسمه ميزانية اليوم فمش ممكن يتقري كرقم آمن للإنفاق بتاع Outlook.'),
+        ChangeItem(Icons.straighten_rounded, 'Checked at 360 and 400',
+            'Every screen above is drawn at both widths in the build, so a truncated amount or label shows up before it ships.',
+            titleAr: 'اتجربت على 360 و400',
+            detailAr:
+                'كل شاشة فوق بتترسم بالعرضين في البيلد، فأي مبلغ أو ليبل بيتقطع بيبان قبل ما ينزل.'),
+        ChangeItem(Icons.savings_outlined, "A circle's pot is in the plan",
+            'The projection counted a circle\'s instalments but never the money the circle pays back on your turn, so a circle read as a permanent loss. The pot now lands as income on the turn month.',
+            kind: ChangeKind.fix,
+            titleAr: 'فلوس الجمعية بقت في الخطة',
+            detailAr:
+                'الخطة كانت بتحسب أقساط الجمعية ومش بتحسب الفلوس اللي بترجعلك في دورك، فالجمعية كانت بتبان خسارة دايمة. المبلغ بقى بينزل دخل في شهر دورك.'),
+        ChangeItem(
+            Icons.keyboard_rounded,
+            'Typing in a split and writing a note',
+            'The number pad comes back when you pick an account row in Split across accounts and the copy popup no longer lands on it; Enter makes a new line in a note and the field grows to six lines.',
+            kind: ChangeKind.fix,
+            titleAr: 'الكتابة في التقسيم والملاحظات',
+            detailAr:
+                'لوحة الأرقام بترجع لما تختار حساب في التقسيم على حسابات، وبوب-أب النسخ مش بيقع على الصف؛ وEnter بيعمل سطر جديد في الملاحظة والخانة بتكبر لستة سطور.'),
+        ChangeItem(
+            Icons.trending_up_rounded,
+            'Figures that moved while you read them',
+            'Every count-up now starts from the value it was showing, never from zero.',
+            kind: ChangeKind.fix,
+            titleAr: 'الأرقام بتتحرك وانت بتقرا',
+            detailAr: 'كل عدّاد بقى يبدأ من الرقم اللي كان عليه، مش من الصفر.'),
+        ChangeItem(
+            Icons.info_outline_rounded,
+            'Sentences that said the wrong thing',
+            'A period with no change says so in the same window as the movement line, and the spent tile only calls the month quiet when it is.',
+            kind: ChangeKind.fix,
+            titleAr: 'جمل كانت بتقول حاجة غلط',
+            detailAr:
+                'فترة مفيهاش تغيير بتقول كده بنفس كلام سطر الحركة، وكارت المصروف بيسيب الشهر هادي بس لو هو فعلاً هادي.'),
+      ],
       headlineAr: 'يوم واحد، نسخة واحدة'),
   ReleaseNotes('1.11.0.0.52', 'Tajawal', Color(0xFF00897B), [
     ChangeItem(Icons.translate_rounded, 'Arabic has its own typeface',
@@ -372,7 +428,9 @@ const List<ReleaseNotes> kReleaseNotes = [
   ReleaseNotes('1.10.3.1.46', 'Ledger Check', Color(0xFF2E7D32), [
     ChangeItem(Icons.backup_rounded, 'Safer partial backups',
         'Gam3ya circles, lent-money payments and split-account payments are now included when you back up or restore by group.'),
-    ChangeItem(Icons.restore_from_trash_rounded, 'Trash restores split payments',
+    ChangeItem(
+        Icons.restore_from_trash_rounded,
+        'Trash restores split payments',
         'A grouped payment paid from several accounts comes back with its account split and balances.'),
     ChangeItem(Icons.account_balance_rounded, 'Loan overpayment is blocked',
         'A loan payment larger than what is left is refused with a clear message, including when editing.'),
@@ -497,7 +555,6 @@ const List<ReleaseNotes> kReleaseNotes = [
   ]),
 ];
 
-
 /// Every version string the app has ever shown, mapped to the number it
 /// carries now. A device that stored the old string keeps working: nothing on
 /// it is rewritten, and the comparison resolves through this map, so a card he
@@ -536,7 +593,7 @@ const Map<String, String> kVersionAliases = {
   '1.10.28': '1.16.1.0.81',
   '1.11.0': '1.16.2.0.82',
   '1.12.0': '1.17.0.0.83',
-  '1.13.0': '1.17.1.0.84',
+  '1.13.0': '1.17.1.0.85',
 };
 
 /// The window a version belongs to: generation, phase, capability, behaviour,
@@ -637,7 +694,9 @@ ReleaseNotes groupedReleaseNotes(ReleaseNotes entry) {
   final day = kShipDates[window];
   if (day == null) return entry;
   final sameDay = kReleaseNotes
-      .where((n) => kShipDates[windowKeyOf(kVersionAliases[n.version] ?? n.version)] == day)
+      .where((n) =>
+          kShipDates[windowKeyOf(kVersionAliases[n.version] ?? n.version)] ==
+          day)
       .toList();
   if (sameDay.length <= 1) return entry;
   final heading = sameDay.first; // the list is newest first
@@ -694,8 +753,8 @@ Future<void> maybeShowWhatsNew(BuildContext context) async {
   final app = context.read<AppProvider>();
   // A fresh install (no data yet) records nothing and shows nothing: there is
   // no earlier version to report changes against.
-  final existingInstall = prefs.getBool('whats_new_installed') == true ||
-      app.accounts.isNotEmpty;
+  final existingInstall =
+      prefs.getBool('whats_new_installed') == true || app.accounts.isNotEmpty;
   await prefs.setBool('whats_new_installed', true);
   if (!existingInstall || !context.mounted) return;
   await showWhatsNew(context);
@@ -809,8 +868,8 @@ class WhatsNewScreen extends StatelessWidget {
               icon: const Icon(Icons.explore_rounded),
               label: const Text('Take a quick tour (optional)'),
               onPressed: () async {
-                await Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const WhatsNewTour()));
+                await Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const WhatsNewTour()));
               },
             ),
           ),
@@ -857,8 +916,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
     final n = widget.notes;
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final kindLabel = isAr ? _kindAr : _kindEn;
-    final headline =
-        isAr && n.headlineAr != null ? n.headlineAr! : n.headline;
+    final headline = isAr && n.headlineAr != null ? n.headlineAr! : n.headline;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       decoration: BoxDecoration(
@@ -903,8 +961,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (var i = 0; i < n.items.length; i++)
-                          if (n.items[i].kind == kind)
-                            _item(n, i, isAr: isAr),
+                          if (n.items[i].kind == kind) _item(n, i, isAr: isAr),
                       ],
                     ),
             ),
@@ -975,8 +1032,8 @@ class _ReleaseCardState extends State<ReleaseCard> {
       curve: Curves.easeOutCubic,
       builder: (_, t, child) => Opacity(
         opacity: t,
-        child: Transform.translate(
-            offset: Offset(0, (1 - t) * 24), child: child),
+        child:
+            Transform.translate(offset: Offset(0, (1 - t) * 24), child: child),
       ),
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
@@ -1038,7 +1095,6 @@ class _ReleaseCardState extends State<ReleaseCard> {
   }
 }
 
-
 class _TourStep {
   final IconData icon;
   final String title;
@@ -1061,15 +1117,24 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
   static final List<_TourStep> _steps = [
     _TourStep(Icons.bubble_chart_rounded, 'Home bubbles',
         'Each bubble is an account. Bigger means a bigger share of your total, and the percentage is on it. Tap one to open it.'),
-    _TourStep(Icons.handshake_rounded, 'Debts & Lending',
+    _TourStep(
+        Icons.handshake_rounded,
+        'Debts & Lending',
         'One hub with tabs: All, Owed to me, I owe, Loans. Put people in folders like Family Home.',
-        'Open Debts & Lending', () => const DebtsLoansScreen()),
-    _TourStep(Icons.credit_card_rounded, 'Cards',
+        'Open Debts & Lending',
+        () => const DebtsLoansScreen()),
+    _TourStep(
+        Icons.credit_card_rounded,
+        'Cards',
         'Open a card to see statement and due dates, instalments by month, and Reconcile balance if a balance drifts.',
-        'Open Accounts', () => const AccountsScreen()),
-    _TourStep(Icons.filter_alt_rounded, 'Filters',
+        'Open Accounts',
+        () => const AccountsScreen()),
+    _TourStep(
+        Icons.filter_alt_rounded,
+        'Filters',
         'On Transactions, the filter button has account and debt chips with colour dots, Min and Max EGP, and a separate Adjustments section.',
-        'Open Transactions', () => const TransactionsScreen()),
+        'Open Transactions',
+        () => const TransactionsScreen()),
     _TourStep(Icons.auto_awesome_rounded, 'Come back any time',
         "Settings > About > What's new reopens this one, and Settings > Changelog holds every past version."),
   ];
@@ -1101,9 +1166,9 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
                 transitionBuilder: (c, a) => FadeTransition(
                   opacity: a,
                   child: SlideTransition(
-                      position: Tween(
-                              begin: const Offset(0.08, 0), end: Offset.zero)
-                          .animate(a),
+                      position:
+                          Tween(begin: const Offset(0.08, 0), end: Offset.zero)
+                              .animate(a),
                       child: c),
                 ),
                 child: Column(
@@ -1132,7 +1197,8 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
                       OutlinedButton(
                         key: Key('tourOpen$_i'),
                         onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => st.open!())),
+                            MaterialPageRoute<void>(
+                                builder: (_) => st.open!())),
                         child: Text(st.action ?? 'Open'),
                       ),
                     ],
