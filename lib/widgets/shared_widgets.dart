@@ -1236,9 +1236,13 @@ class SheetShell extends StatefulWidget {
   /// Stays visible below the scrolling content (e.g. an Apply button).
   final Widget? pinnedBottom;
 
+  /// Long forms can hint at more content before the first scroll.
+  final bool fadeAtRest;
+
   const SheetShell({
     super.key,
     this.pinnedBottom,
+    this.fadeAtRest = false,
     this.title,
     this.subtitle,
     this.showHandle = false,
@@ -1251,27 +1255,12 @@ class SheetShell extends StatefulWidget {
 }
 
 class _SheetShellState extends State<SheetShell> {
-  /// Whether the form has been scrolled away from its rest position. The fade
-  /// under the pinned bar only earns its place once it has: at rest a form that
-  /// dissolves into the bar reads as clipped, not as a page that continues.
-  bool _scrolled = false;
+  bool _showFade = false;
 
-  /// Whether there is more content than fits. At rest with a long form the bar
-  /// is still sitting over a field, and that field has to dissolve rather than
-  /// be sliced at the bar's edge, so the fade follows overflow as well as
-  /// scroll position.
-  bool _overflowing = false;
-
-  bool _onScroll(ScrollNotification n) {
-    final scrolled = n.metrics.pixels > 4;
-    final overflowing = n.metrics.maxScrollExtent > 0;
-    if (scrolled != _scrolled || overflowing != _overflowing) {
-      setState(() {
-        _scrolled = scrolled;
-        _overflowing = overflowing;
-      });
-    }
-    return false;
+  void _updateFade(ScrollMetrics metrics) {
+    final show =
+        metrics.extentAfter > 4 && (widget.fadeAtRest || metrics.pixels > 4);
+    if (show != _showFade) setState(() => _showFade = show);
   }
 
   @override
@@ -1299,90 +1288,102 @@ class _SheetShellState extends State<SheetShell> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          Flexible(child: Stack(children: [
-          NotificationListener<ScrollNotification>(
-          onNotification: _onScroll,
-          child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (showHandle) ...[
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: cs.outlineVariant,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (title != null)
-                Text(
-                  title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              if (subtitle != null)
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurface.withValues(alpha: 0.55),
-                  ),
-                ),
-              if (title != null || subtitle != null) const SizedBox(height: 12),
-              ...children,
-            ],
-          ),
-          ),
-          ),
-          // Content fades out under the pinned bar instead of being sliced by
-          // its edge mid-row - only once there is something under it.
-          if (pinnedBottom != null && (_scrolled || _overflowing))
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 56,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      // Ramp all the way to the bar: reaching full opacity
-                      // half way leaves a wall the content disappears behind
-                      // instead of a fade.
-                      colors: [
-                        cs.surface.withValues(alpha: 0),
-                        cs.surface.withValues(alpha: 0.75),
-                        cs.surface,
+            Flexible(
+                child: Stack(children: [
+              NotificationListener<ScrollMetricsNotification>(
+                onNotification: (n) {
+                  if (n.depth == 0) _updateFade(n.metrics);
+                  return false;
+                },
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.depth == 0) _updateFade(n.metrics);
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (showHandle) ...[
+                          Center(
+                            child: Container(
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: cs.outlineVariant,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        if (title != null)
+                          Text(
+                            title,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurface.withValues(alpha: 0.55),
+                            ),
+                          ),
+                        if (title != null || subtitle != null)
+                          const SizedBox(height: 12),
+                        ...children,
                       ],
-                      stops: const [0.0, 0.7, 1.0],
                     ),
                   ),
                 ),
               ),
-            ),
-          ])),
-          if (pinnedBottom != null)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                      color: _scrolled ? const Color(0x00000000) : cs.outlineVariant
-                          .withValues(alpha: 0.35)),
+              // Fade only while there is more body below the viewport.
+              if (pinnedBottom != null && _showFade)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: widget.fadeAtRest ? 56 : 40,
+                  child: IgnorePointer(
+                    key: const Key('sheetBottomFade'),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          // Ramp all the way to the bar: reaching full opacity
+                          // half way leaves a wall the content disappears behind
+                          // instead of a fade.
+                          colors: [
+                            cs.surface.withValues(alpha: 0),
+                            cs.surface.withValues(alpha: 0.75),
+                            cs.surface,
+                          ],
+                          stops: const [0.0, 0.7, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
+            ])),
+            if (pinnedBottom != null)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                        color: _showFade
+                            ? const Color(0x00000000)
+                            : cs.outlineVariant.withValues(alpha: 0.35)),
+                  ),
+                ),
+                child: pinnedBottom,
               ),
-              child: pinnedBottom,
-            ),
           ],
         ),
       ),

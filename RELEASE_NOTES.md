@@ -1,4 +1,4 @@
-## Qirsh 1.19.1.0.99 "Ember"
+## Expensy Personal 1.19.1.0.99 "Ember"
 
 **Home and accounts**
 - Home, the accounts list, account details, the cards tab and card details now use Ember. Income, spending and transfers each keep their own colour.

@@ -696,14 +696,9 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   late final TextEditingController _paidCtrl;
   late final TextEditingController _turnCtrl;
   late final TextEditingController _totalCtrl;
-  late final TextEditingController _endCtrl;
   late final TextEditingController _noteCtrl;
-  bool _endManual = false;
-  /// The two dates live as values, not as text: the field shows them in the
-  /// app's own date style (Arabic-Indic digits included), so nothing parses a
-  /// string back out of a label.
+  // The date picker edits a date value, not the localized display text.
   late DateTime _startAt;
-  DateTime? _endAt;
   late final TextEditingController _feeCtrl;
   String _frequency = 'monthly';
   String? _accountId;
@@ -741,7 +736,6 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
             : (e.monthlyAmount * e.durationMonths)
                 .toStringAsFixed(2)
                 .replaceAll('.00', ''));
-    _endCtrl = TextEditingController();
     _noteCtrl = TextEditingController(text: e?.notes ?? '');
     _feeCtrl = TextEditingController(
       text: e?.adminFee == null
@@ -753,7 +747,6 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     _reminder = e?.reminderEnabled ?? false;
     _autoPay = e?.autoPay ?? false;
     _payoutReceived = e?.payoutReceived ?? false;
-    _syncEnd();
   }
 
   static String _fmtDate(DateTime d) => AppDate('d MMM yyyy').format(d);
@@ -769,25 +762,18 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     return DateTime(m.year, m.month, start.day > last ? last : start.day);
   }
 
-  /// End date = the due date of the last cycle (start + cycles x frequency).
-  void _syncEnd() {
-    if (_endManual) return;
-    final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
-    _endAt = months <= 0 ? null : _dueAt(_startAt, months - 1);
-    _endCtrl.text = _endAt == null ? '' : _fmtDate(_endAt!);
+  /// The start date is the first scheduled contribution, not cycle zero.
+  DateTime? get _lastContribution {
+    final periods = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
+    return periods <= 0 ? null : _dueAt(_startAt, periods - 1);
   }
 
-  /// Keeps total, monthly amount and cycles consistent: whichever two are
-  /// known fill the third.
-  void _onMoney(String edited) {
-    // Monthly amount and months are the two things he sets. The total is their
-    // product and is read-only, so a figure he typed is never replaced by one
-    // he did not type.
-    final monthly = parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0;
-    final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
+  void _onContributionChanged(String _) {
+    final amount = parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0;
+    final periods = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
     _totalCtrl.text =
-        (monthly > 0 && months > 0) ? _fmtNum(monthly * months) : '';
-    setState(_syncEnd);
+        amount > 0 && periods > 0 ? _fmtNum(amount * periods) : '';
+    setState(() {});
   }
 
   Future<DateTime?> _pick(DateTime initial) => showDatePicker(
@@ -799,32 +785,10 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
 
   Future<void> _pickStart() async {
     final d = await _pick(_startAt);
-    if (d == null) return;
+    if (!mounted || d == null) return;
     setState(() {
       _startAt = d;
       _startCtrl.text = _fmtDate(d);
-      _syncEnd();
-    });
-  }
-
-  Future<void> _pickEnd() async {
-    final start = _startAt;
-    final d = await _pick(_endAt ?? start);
-    if (d == null || d.isBefore(start)) return;
-    // Manual override: the end date decides how many cycles there are.
-    var n = 1;
-    while (_dueAt(start, n).isBefore(d) || _dueAt(start, n) == d) {
-      n++;
-      if (n > 999) break;
-    }
-    setState(() {
-      _endManual = true;
-      _endAt = d;
-      _endCtrl.text = _fmtDate(d);
-      _monthsCtrl.text = '$n';
-      final monthly =
-          parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0;
-      if (monthly > 0) _totalCtrl.text = _fmtNum(monthly * n);
     });
   }
 
@@ -837,7 +801,6 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     _paidCtrl.dispose();
     _turnCtrl.dispose();
     _totalCtrl.dispose();
-    _endCtrl.dispose();
     _noteCtrl.dispose();
     _feeCtrl.dispose();
     super.dispose();
@@ -892,11 +855,13 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
-    final currency = app.settings.currency;
+    final currency = widget.existing?.currency ?? app.settings.currency;
+    final lastContribution = _lastContribution;
     // SheetShell owns the keyboard inset and the horizontal padding; adding
     // either here again squeezed the form to nothing.
     return SheetShell(
       showHandle: true,
+      fadeAtRest: true,
       title: widget.existing == null ? l10n.gam3ya_add : l10n.gam3ya_edit,
       // The form is long and the save bar is pinned, so the last field can
       // never sit behind it and the bar is reachable without scrolling.
@@ -958,10 +923,6 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               readOnly: true,
               showCursor: false,
               canRequestFocus: false,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [ThousandsFormatter()],
-              onChanged: (_) => _onMoney('total'),
               decoration: InputDecoration(
                 labelText: l10n.gam3ya_totalAmount,
                 suffixText: currency,
@@ -978,7 +939,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: const [ThousandsFormatter()],
-                    onChanged: (_) => _onMoney('monthly'),
+                    onChanged: _onContributionChanged,
                     decoration: InputDecoration(
                       labelText: l10n.gam3ya_monthly,
                       suffixText: currency,
@@ -992,10 +953,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                     key: const Key('gam3yaMonths'),
                     controller: _monthsCtrl,
                     keyboardType: TextInputType.number,
-                    onChanged: (_) {
-                      _endManual = false;
-                      _onMoney('months');
-                    },
+                    onChanged: _onContributionChanged,
                     decoration: InputDecoration(
                       labelText: l10n.gam3ya_months,
                       border: const OutlineInputBorder(),
@@ -1023,7 +981,6 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                 if (v != null) {
                   setState(() {
                     _frequency = v;
-                    _syncEnd();
                   });
                 }
               },
@@ -1043,39 +1000,32 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('gam3yaStart'),
-                    controller: _startCtrl,
-                    readOnly: true,
-                    onTap: _pickStart,
-                    decoration: InputDecoration(
-                      labelText: l10n.gam3ya_start,
-                      border: const OutlineInputBorder(),
-                      suffixIcon:
-                          const Icon(Icons.calendar_today_outlined, size: 18),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    key: const Key('gam3yaEnd'),
-                    controller: _endCtrl,
-                    readOnly: true,
-                    onTap: _pickEnd,
-                    decoration: InputDecoration(
-                      labelText: l10n.gam3ya_endDate,
-                      border: const OutlineInputBorder(),
-                      suffixIcon:
-                          const Icon(Icons.calendar_today_outlined, size: 18),
-                    ),
-                  ),
-                ),
-              ],
+            TextField(
+              key: const Key('gam3yaStart'),
+              controller: _startCtrl,
+              readOnly: true,
+              onTap: _pickStart,
+              decoration: InputDecoration(
+                labelText: l10n.gam3ya_start,
+                border: const OutlineInputBorder(),
+                suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
+              ),
             ),
+            if (lastContribution != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                key: const Key('gam3yaEnd'),
+                spacing: 10,
+                runSpacing: 4,
+                children: [
+                  Text(l10n.gam3ya_endDate,
+                      style: const TextStyle(color: Ember.muted)),
+                  Text(_fmtDate(lastContribution),
+                      style: const TextStyle(
+                          color: Ember.text, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [
