@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/gam3ya_sheets.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -700,6 +699,11 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   late final TextEditingController _endCtrl;
   late final TextEditingController _noteCtrl;
   bool _endManual = false;
+  /// The two dates live as values, not as text: the field shows them in the
+  /// app's own date style (Arabic-Indic digits included), so nothing parses a
+  /// string back out of a label.
+  late DateTime _startAt;
+  DateTime? _endAt;
   late final TextEditingController _feeCtrl;
   String _frequency = 'monthly';
   String? _accountId;
@@ -720,10 +724,8 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     );
     _monthsCtrl =
         TextEditingController(text: e == null ? '' : '${e.durationMonths}');
-    _startCtrl = TextEditingController(
-      text: DateFormat('yyyy-MM-dd', 'en_US')
-          .format(e?.startDate ?? DateTime.now()),
-    );
+    _startAt = e?.startDate ?? DateTime.now();
+    _startCtrl = TextEditingController(text: _fmtDate(_startAt));
     _paidCtrl =
         TextEditingController(text: e == null ? '0' : '${e.monthsPaid}');
     // Blank means the circle has no turn the app can trust yet. It is not
@@ -754,6 +756,8 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     _syncEnd();
   }
 
+  static String _fmtDate(DateTime d) => AppDate('d MMM yyyy').format(d);
+
   static String _fmtNum(double v) =>
       v.toStringAsFixed(2).replaceAll(RegExp(r'\.00$'), '');
 
@@ -768,28 +772,21 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   /// End date = the due date of the last cycle (start + cycles x frequency).
   void _syncEnd() {
     if (_endManual) return;
-    final start = DateTime.tryParse(_startCtrl.text.trim());
     final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
-    _endCtrl.text = (start == null || months <= 0)
-        ? ''
-        : DateFormat('yyyy-MM-dd', 'en_US').format(_dueAt(start, months - 1));
+    _endAt = months <= 0 ? null : _dueAt(_startAt, months - 1);
+    _endCtrl.text = _endAt == null ? '' : _fmtDate(_endAt!);
   }
 
   /// Keeps total, monthly amount and cycles consistent: whichever two are
   /// known fill the third.
   void _onMoney(String edited) {
+    // Monthly amount and months are the two things he sets. The total is their
+    // product and is read-only, so a figure he typed is never replaced by one
+    // he did not type.
     final monthly = parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0;
     final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
-    final total = parseAmountText(_totalCtrl.text.replaceAll(',', '')) ?? 0;
-    if (edited == 'total') {
-      if (total > 0 && monthly > 0) {
-        _monthsCtrl.text = '${(total / monthly).round().clamp(1, 999)}';
-      } else if (total > 0 && months > 0) {
-        _amountCtrl.text = _fmtNum(total / months);
-      }
-    } else if (monthly > 0 && months > 0) {
-      _totalCtrl.text = _fmtNum(monthly * months);
-    }
+    _totalCtrl.text =
+        (monthly > 0 && months > 0) ? _fmtNum(monthly * months) : '';
     setState(_syncEnd);
   }
 
@@ -801,18 +798,18 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       );
 
   Future<void> _pickStart() async {
-    final cur = DateTime.tryParse(_startCtrl.text.trim()) ?? DateTime.now();
-    final d = await _pick(cur);
+    final d = await _pick(_startAt);
     if (d == null) return;
     setState(() {
-      _startCtrl.text = DateFormat('yyyy-MM-dd', 'en_US').format(d);
+      _startAt = d;
+      _startCtrl.text = _fmtDate(d);
       _syncEnd();
     });
   }
 
   Future<void> _pickEnd() async {
-    final start = DateTime.tryParse(_startCtrl.text.trim()) ?? DateTime.now();
-    final d = await _pick(DateTime.tryParse(_endCtrl.text.trim()) ?? start);
+    final start = _startAt;
+    final d = await _pick(_endAt ?? start);
     if (d == null || d.isBefore(start)) return;
     // Manual override: the end date decides how many cycles there are.
     var n = 1;
@@ -822,7 +819,8 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     }
     setState(() {
       _endManual = true;
-      _endCtrl.text = DateFormat('yyyy-MM-dd', 'en_US').format(d);
+      _endAt = d;
+      _endCtrl.text = _fmtDate(d);
       _monthsCtrl.text = '$n';
       final monthly =
           parseAmountText(_amountCtrl.text.replaceAll(',', '')) ?? 0;
@@ -852,10 +850,10 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
     final amount =
         parseAmountText(_amountCtrl.text.replaceAll(',', '').trim()) ?? 0;
     final months = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
-    final start = DateTime.tryParse(_startCtrl.text.trim());
+    final start = _startAt;
     final paid = int.tryParse(_paidCtrl.text.trim()) ?? 0;
     final turn = int.tryParse(_turnCtrl.text.trim()) ?? 0;
-    if (name.isEmpty || amount <= 0 || months <= 0 || start == null) return;
+    if (name.isEmpty || amount <= 0 || months <= 0) return;
 
     final circle = Gam3ya(
       id: widget.existing?.id ?? app.newId(),
@@ -957,6 +955,9 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
             TextField(
               key: const Key('gam3yaTotal'),
               controller: _totalCtrl,
+              readOnly: true,
+              showCursor: false,
+              canRequestFocus: false,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: const [ThousandsFormatter()],
