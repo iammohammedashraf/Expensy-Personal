@@ -1,0 +1,151 @@
+name: Rebuild an old build's APK
+
+# Rebuilds the APK of a build whose own file is gone, and puts it on its card's
+# release. It is run by hand, one build at a time, and the asset it produces is
+# named with -rebuilt and carries a line saying so: a rebuild is not the file
+# that shipped. An original is never replaced - if the card already holds the
+# original asset for that build, this stops.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit SHA of the build to rebuild
+        required: true
+      card:
+        description: Card tag from .github/release-cards.json (e.g. keel, trellis)
+        required: true
+      flutter_version:
+        description: Flutter version that build used, when it is not 3.50.1
+        required: false
+        default: '3.50.1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild-apk
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+
+      - name: Which build this is
+        id: build
+        run: |
+          VERSION=$(sed -nE 's/^version:[[:space:]]*([0-9]+(\.[0-9]+)*).*/\1/p' pubspec.yaml | head -1)
+          BUILD=$(sed -nE 's/^version:[^+]*\+([0-9]+).*/\1/p' pubspec.yaml | head -1)
+          if [ -z "$VERSION" ] || [ -z "$BUILD" ]; then
+            echo "ERROR: could not read the version and build number from this commit."
+            exit 1
+          fi
+          CARD_NAME=$(jq -r --arg t "${{ inputs.card }}" '.[] | select(.tag == $t) | .name' \
+            .github/release-cards.json 2>/dev/null || true)
+          # The card list lives on main, not on the old commit being rebuilt.
+          if [ -z "$CARD_NAME" ] || [ "$CARD_NAME" = "null" ]; then
+            CARD_NAME=$(git show origin/main:.github/release-cards.json \
+              | jq -r --arg t "${{ inputs.card }}" '.[] | select(.tag == $t) | .name')
+          fi
+          if [ -z "$CARD_NAME" ] || [ "$CARD_NAME" = "null" ]; then
+            echo "ERROR: ${{ inputs.card }} is not a card in .github/release-cards.json."
+            exit 1
+          fi
+          echo "Rebuilding $VERSION build $BUILD for card $CARD_NAME"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "card_name=$CARD_NAME" >> "$GITHUB_OUTPUT"
+          echo "asset=expensy-personal-${VERSION}-b${BUILD}-rebuilt.apk" >> "$GITHUB_OUTPUT"
+
+      # The card's release already holding the original file for this build
+      # means there is nothing to rebuild.
+      - name: Refuse when the original is already there
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ORIGINAL="expensy-personal-${{ steps.build.outputs.version }}-b${{ steps.build.outputs.build }}.apk"
+          if gh release view "card-${{ inputs.card }}" --repo "${{ github.repository }}" \
+              --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$ORIGINAL"; then
+            echo "ERROR: $ORIGINAL is already on the card's release. A rebuild does not replace an original."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ inputs.flutter_version }}
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "ERROR: persistent signing secrets are missing. A rebuild must carry the same key as the original."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/personal.jks"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=expensy\nstoreFile=%s\n' \
+            "$STORE_PASSWORD" "$STORE_PASSWORD" "$RUNNER_TEMP/personal.jks" > android/key.properties
+
+      - name: Build release APK (arm64)
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Verify the signing certificate is the persistent one
+        env:
+          EXPECTED_SHA256: b72cc76e08a9ba298bfa483af50b04c109a8fdcb5003b3da352421235cd55566
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee "$RUNNER_TEMP/certs.txt"
+          ACTUAL=$(grep -m1 'certificate SHA-256 digest' "$RUNNER_TEMP/certs.txt" | awk '{print $NF}')
+          if [ "$ACTUAL" != "$EXPECTED_SHA256" ]; then
+            echo "ERROR: the rebuild is not signed with the persistent certificate. Not publishing."
+            exit 1
+          fi
+
+      - name: The APK must be this build
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          BADGING=$("$AAPT2" dump badging "$APK" | head -1)
+          echo "$BADGING"
+          CODE=$(printf '%s' "$BADGING" | sed -nE "s/.*versionCode='([0-9]+)'.*/\1/p")
+          if [ "$CODE" != "${{ steps.build.outputs.build }}" ]; then
+            echo "ERROR: the APK says build $CODE, but this commit is build ${{ steps.build.outputs.build }}."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/assets"
+          cp "$APK" "$RUNNER_TEMP/assets/${{ steps.build.outputs.asset }}"
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+
+## Expensy Personal ${{ steps.build.outputs.version }} "Rebuilt"
+
+**Rebuilt, not the original.** This file was built again from commit ${{ inputs.commit }} on $(date -u +%Y-%m-%d) with the same signing key. The APK that shipped on the day is gone; this is not it, and it is not byte-for-byte the same.
+
+Going back to it means uninstalling first if a newer build is installed, because Android refuses a lower build number over a higher one. Uninstalling takes the app's data with it: take a backup before you go back, not after.
+EOF
+
+      - name: Publish the rebuilt APK to its card
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: card-${{ inputs.card }}
+          name: ${{ steps.build.outputs.card_name }}
+          body_path: ${{ runner.temp }}/notes.md
+          append_body: true
+          files: ${{ runner.temp }}/assets/${{ steps.build.outputs.asset }}
+          overwrite_files: false
+          make_latest: false

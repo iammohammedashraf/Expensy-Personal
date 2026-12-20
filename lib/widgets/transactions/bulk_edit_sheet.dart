@@ -3,8 +3,9 @@
 // Bulk Edit: change any number of fields at once on every selected
 // transaction. Each field is a card that shows what the selection holds now
 // and turns on to replace it. A field a selected row cannot take is disabled
-// with the reason, so nothing is dropped in silence, and a transfer is
-// editable for what its single row actually shows: date, title and note.
+// with the reason, so nothing is dropped in silence. A transfer is editable
+// for what it actually is: the day, its title and note, the amount it moved,
+// and the fee it carried with the account that fee came out of.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -33,7 +34,16 @@ Future<int?> showBulkEditSheet(BuildContext context, List<String> ids) {
 
 /// One card per field. The order here is the order on screen: the two fields
 /// that change what a row says first, then what it is worth.
-enum BulkEditField { dateTime, category, title, note, amount, account }
+enum BulkEditField {
+  dateTime,
+  category,
+  title,
+  note,
+  amount,
+  account,
+  feeAmount,
+  feeAccount,
+}
 
 class BulkEditSheet extends StatefulWidget {
   final List<String> ids;
@@ -52,8 +62,10 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
   int? _minute;
   AppCategory? _category;
   Account? _account;
+  Account? _feeAccount;
 
   final TextEditingController _amountCtrl = TextEditingController();
+  final TextEditingController _feeCtrl = TextEditingController();
   final TextEditingController _titleCtrl = TextEditingController();
   final TextEditingController _noteCtrl = TextEditingController();
   final FocusNode _titleFocus = FocusNode();
@@ -62,6 +74,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
   @override
   void dispose() {
     _amountCtrl.dispose();
+    _feeCtrl.dispose();
     _titleCtrl.dispose();
     _noteCtrl.dispose();
     _titleFocus.dispose();
@@ -76,9 +89,15 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
   bool _applies(AppProvider app, AppTransaction t, BulkEditField f) {
     if (t.feeGroupId != null) return false;
     if (t.isTransfer) {
+      // The fee fields reach a transfer only when it actually carried a fee:
+      // there is nothing to change on a fee that was never charged.
+      final hasFee = _feeRowsOf(app, t).isNotEmpty;
       return f == BulkEditField.dateTime ||
           f == BulkEditField.title ||
-          f == BulkEditField.note;
+          f == BulkEditField.note ||
+          f == BulkEditField.amount ||
+          (hasFee &&
+              (f == BulkEditField.feeAmount || f == BulkEditField.feeAccount));
     }
     switch (f) {
       case BulkEditField.dateTime:
@@ -90,7 +109,32 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
       case BulkEditField.amount:
       case BulkEditField.account:
         return !app.isAccountSplit(t.id);
+      case BulkEditField.feeAmount:
+      case BulkEditField.feeAccount:
+        // A fee booked on a single payment is edited on that payment's own
+        // detail screen, not in a bulk pass over several rows.
+        return false;
     }
+  }
+
+  /// The fee rows a transfer carries, found by the group id they share.
+  List<AppTransaction> _feeRowsOf(AppProvider app, AppTransaction transfer) {
+    final g = transfer.transferGroupId;
+    if (g == null || g.isEmpty) return const [];
+    return app.transactions
+        .where((x) => x.feeGroupId == g && isFeeRow(x))
+        .toList();
+  }
+
+  /// The fee rows behind a field, for every selected transfer that has one.
+  List<AppTransaction> _feeRowsFor(AppProvider app, BulkEditField f) {
+    final out = <AppTransaction>[];
+    for (final id in widget.ids) {
+      final t = app.transactions.where((x) => x.id == id).firstOrNull;
+      if (t == null || !_applies(app, t, f)) continue;
+      out.addAll(_feeRowsOf(app, t));
+    }
+    return out;
   }
 
   List<AppTransaction> _rowsFor(AppProvider app, BulkEditField f) =>
@@ -114,6 +158,8 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
         BulkEditField.category => _category != null,
         BulkEditField.amount => (parseAmountText(_amountCtrl.text) ?? 0) > 0,
         BulkEditField.account => _account != null,
+        BulkEditField.feeAmount => (parseAmountText(_feeCtrl.text) ?? 0) > 0,
+        BulkEditField.feeAccount => _feeAccount != null,
         BulkEditField.title => _titleCtrl.text.trim().isNotEmpty,
         BulkEditField.note => true, // an empty note is a real change: it clears
       };
@@ -180,6 +226,18 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
         final ids = rows.map((t) => t.paidViaAccountId ?? t.accountId).toSet();
         if (ids.length != 1) return l10n.bulkEdit_mixed;
         return app.accountById(ids.first)?.name ?? l10n.bulkEdit_none;
+      case BulkEditField.feeAmount:
+        final fees = _feeRowsFor(app, f);
+        if (fees.isEmpty) return l10n.bulkEdit_none;
+        final amounts = fees.map((x) => x.amount).toSet();
+        if (amounts.length != 1) return l10n.bulkEdit_mixed;
+        return formatAmount(amounts.first, app.txCurrency(fees.first));
+      case BulkEditField.feeAccount:
+        final fees = _feeRowsFor(app, f);
+        if (fees.isEmpty) return l10n.bulkEdit_none;
+        final ids = fees.map((x) => x.accountId).toSet();
+        if (ids.length != 1) return l10n.bulkEdit_mixed;
+        return app.accountById(ids.first)?.name ?? l10n.bulkEdit_none;
     }
   }
 
@@ -193,10 +251,14 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
             ? l10n.bulkEdit_reasonTransferCategory
             : l10n.bulkEdit_reasonSplitCategory;
       case BulkEditField.amount:
+        return hasTransfer ? l10n.bulkEdit_none : l10n.bulkEdit_reasonSplitMoney;
       case BulkEditField.account:
         return hasTransfer
             ? l10n.bulkEdit_reasonTransferMoney
             : l10n.bulkEdit_reasonSplitMoney;
+      case BulkEditField.feeAmount:
+      case BulkEditField.feeAccount:
+        return l10n.bulkEdit_reasonNoFee;
       case BulkEditField.dateTime:
       case BulkEditField.title:
       case BulkEditField.note:
@@ -231,6 +293,11 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
           ? parseAmountText(_amountCtrl.text)
           : null,
       accountId: on.contains(BulkEditField.account) ? _account!.id : null,
+      feeAmount: on.contains(BulkEditField.feeAmount)
+          ? parseAmountText(_feeCtrl.text)
+          : null,
+      feeAccountId:
+          on.contains(BulkEditField.feeAccount) ? _feeAccount!.id : null,
       title: on.contains(BulkEditField.title) ? _titleCtrl.text.trim() : null,
       note: on.contains(BulkEditField.note) ? _noteCtrl.text.trim() : null,
       date: on.contains(BulkEditField.dateTime) ? _date : null,
@@ -605,7 +672,9 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
           inputFormatters: const [ThousandsFormatter()],
           decoration: InputDecoration(
             isDense: true,
-            hintText: l10n.bulkEdit_amount,
+            hintText: rows.every((t) => t.isTransfer)
+                ? l10n.bulkEdit_transferAmount
+                : l10n.bulkEdit_amount,
             suffixText: currencies.length == 1 ? currencies.first : null,
             border:
                 OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -623,6 +692,46 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
                 label: Text(a.name),
                 selected: _account?.id == a.id,
                 onSelected: (_) => setState(() => _account = a),
+              ),
+          ],
+        );
+
+      case BulkEditField.feeAmount:
+        final fees = _feeRowsFor(app, f);
+        final currencies = fees.map((t) => app.txCurrency(t)).toSet();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const Key('bulkEdit_feeField'),
+              controller: _feeCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: const [ThousandsFormatter()],
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: l10n.bulkEdit_feeAmount,
+                suffixText: currencies.length == 1 ? currencies.first : null,
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 6),
+            Text(l10n.bulkEdit_feeAmountHint, style: hintStyle),
+          ],
+        );
+
+      case BulkEditField.feeAccount:
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final a in app.spendableAccounts)
+              ChoiceChip(
+                label: Text(a.name),
+                selected: _feeAccount?.id == a.id,
+                onSelected: (_) => setState(() => _feeAccount = a),
               ),
           ],
         );
@@ -764,6 +873,8 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
         BulkEditField.note => l10n.bulkEdit_note,
         BulkEditField.amount => l10n.bulkEdit_amount,
         BulkEditField.account => l10n.bulkEdit_account,
+        BulkEditField.feeAmount => l10n.bulkEdit_feeAmount,
+        BulkEditField.feeAccount => l10n.bulkEdit_feeAccount,
       };
 
   IconData _icon(BulkEditField f) => switch (f) {
@@ -773,5 +884,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
         BulkEditField.note => Icons.sticky_note_2_outlined,
         BulkEditField.amount => Icons.payments_outlined,
         BulkEditField.account => Icons.account_balance_wallet_outlined,
+        BulkEditField.feeAmount => Icons.percent_rounded,
+        BulkEditField.feeAccount => Icons.account_balance_outlined,
       };
 }

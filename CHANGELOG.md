@@ -76,6 +76,34 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.13.0] Mother Tongue
+
+The keyboard and the fee follow the app: the keys read in the app's numerals,
+and a fee stranded by an older build finds its way back to its transfer.
+
+**New**
+- **The keypad reads in the app's numerals.** The amount keys, the picker keys
+  and the decimal key draw the numeral set of the language the app is in, while
+  what they type stays the character the field parses. Arabic keys, Latin
+  values: a field is still a number, never a word.
+- **A stranded fee is put back.** Older builds could leave a transfer's fee
+  behind as a row of its own. On load, every fee whose transfer still exists is
+  re-attached to it, on the transfer's day; the ones whose transfer is gone are
+  counted and reported, never guessed at or deleted.
+- **A transfer can be edited for what it is.** The bulk edit sheet now carries
+  the amount a transfer moved and the fee it carried, with the account that fee
+  came out of. Both legs take the same amount, so the pair cannot drift apart,
+  and a transfer that carried no fee offers no fee field rather than inventing
+  one.
+
+**Changed**
+- **A fee belongs to its transfer.** The fee row is edited only through the
+  transfer it was charged on, so a bulk pass over several rows can no longer
+  leave a fee on a day of its own.
+
+Fixtures that hold it: `test/transfer_fee_moves_test.dart`,
+`test/bulk_edit_fee_test.dart`, `test/numerals_render_test.dart`.
+
 ## [1.12.0] Numerals
 
 Every number the app writes now goes through one layer, and the numeral set is

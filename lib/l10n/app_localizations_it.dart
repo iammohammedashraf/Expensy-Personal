@@ -5074,6 +5074,22 @@ class AppLocalizationsIt extends AppLocalizations {
       'A split payment keeps its own amount and account';
 
   @override
+  String get bulkEdit_transferAmount => 'Transfer amount';
+
+  @override
+  String get bulkEdit_feeAmount => 'Fee';
+
+  @override
+  String get bulkEdit_feeAccount => 'Fee account';
+
+  @override
+  String get bulkEdit_feeAmountHint =>
+      'The fee stays on the transfer. This changes what it came to.';
+
+  @override
+  String get bulkEdit_reasonNoFee => 'This transfer carried no fee';
+
+  @override
   String get bulkEdit_noteClears => 'Leave it empty to clear the note';
 
   @override

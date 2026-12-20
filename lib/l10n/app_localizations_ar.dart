@@ -5057,6 +5057,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعاملة المقسمة بتحتفظ بمبلغها وحسابها';
 
   @override
+  String get bulkEdit_transferAmount => 'مبلغ التحويل';
+
+  @override
+  String get bulkEdit_feeAmount => 'الرسوم';
+
+  @override
+  String get bulkEdit_feeAccount => 'حساب الرسوم';
+
+  @override
+  String get bulkEdit_feeAmountHint =>
+      'الرسوم تبقى على التحويل. هذا يغيّر قيمتها فقط.';
+
+  @override
+  String get bulkEdit_reasonNoFee => 'هذا التحويل لم تُخصم عليه رسوم';
+
+  @override
   String get bulkEdit_noteClears => 'اتركها فارغة لمسح الملاحظة';
 
   @override

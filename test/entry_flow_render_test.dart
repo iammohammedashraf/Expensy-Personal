@@ -179,7 +179,9 @@ void main() {
     await _settle(tester);
     if (amount.isNotEmpty) {
       for (final k in amount.split('')) {
-        await tester.tap(find.text(k).last);
+        // The key draws the numeral set of the language the app is in, so the
+        // tap goes to the label the keypad actually shows.
+        await tester.tap(find.text(Numerals.digits(k)).last);
         await tester.pump(const Duration(milliseconds: 40));
       }
       await _settle(tester);

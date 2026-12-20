@@ -152,7 +152,7 @@ void main() {
     expect(plain.categoryId, 'cat_taxi');
   });
 
-  test('a transfer takes the date and the title on both legs and nothing else',
+  test('a transfer takes the day, the title, the amount it moved - not the rest',
       () async {
     provider.transactions = [
       mkTransferLeg('out'),
@@ -177,7 +177,9 @@ void main() {
       expect(t.date, DateTime(2026, 4, 10, 9, 30));
       expect(transferUserTitle(t), 'Rent');
       expect(t.note, 'March rent');
-      expect(t.amount, 40, reason: 'the pair keeps its own amount');
+      // Both legs take the amount the transfer moved, so the pair stays one
+      // movement of one figure.
+      expect(t.amount, 999);
       expect(t.accountId, t.id == 'out' ? 'acc_a' : 'acc_b');
       expect(t.categoryId, '');
     }
@@ -288,7 +290,7 @@ void main() {
         isTrue);
   });
 
-  testWidgets('a transfer can be edited for what its row shows', (tester) async {
+  testWidgets('a transfer can be edited for what it is', (tester) async {
     provider.transactions = [mkTransferLeg('out')];
     await pumpSheet(tester, ['out']);
 
@@ -296,8 +298,11 @@ void main() {
         findsNothing);
     expect(find.text('A transfer has no category'), findsOneWidget);
     expect(find.text('A transfer moves one amount between its two accounts'),
-        findsNWidgets(2),
-        reason: 'amount and account both say why they are closed');
+        findsOneWidget,
+        reason: 'the account is the one thing a transfer cannot hand over');
+    // A transfer that carried no fee offers no fee field: nothing to change.
+    expect(find.text('This transfer carried no fee'), findsNWidgets(2),
+        reason: 'the fee amount and the fee account both say so');
 
     await tester.tap(find.byKey(const Key('bulkEdit_dateTime')));
     await tester.pumpAndSettle();

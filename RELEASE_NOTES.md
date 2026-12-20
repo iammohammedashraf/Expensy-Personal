@@ -1,3 +1,17 @@
+## Expensy Personal 1.13.0 "Mother Tongue"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The keypad now reads in the numerals of the language the app is in, a transfer's fee stays with its transfer, and a transfer can be edited for the amount it moved and the fee it carried.
+
+**New**
+- **The keypad in Arabic numerals.** The amount keys and the picker keys draw ٠١٢٣ in Arabic and 0123 everywhere else, while what they type stays the character the field parses. A key is a key: the value in the field is still a number.
+- **A stranded fee is repaired.** A fee that an older build left behind as a row of its own is put back on its transfer, on the transfer's day. The ones whose transfer no longer exists are counted and reported, never guessed at.
+- **A transfer keeps its fee.** The edit sheet carries the amount the transfer moved and the fee it carried, with the account the fee came out of, so both can be corrected without touching the transfer's accounts.
+
+**Changed**
+- **A fee is edited through its transfer**, not as a row of its own, so a change can no longer leave a fee behind on a different day.
+
 ## Expensy Personal 1.12.0 "Numerals"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

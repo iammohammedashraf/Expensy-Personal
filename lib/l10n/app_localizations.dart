@@ -8746,6 +8746,36 @@ abstract class AppLocalizations {
   /// **'A split payment keeps its own amount and account'**
   String get bulkEdit_reasonSplitMoney;
 
+  /// No description provided for @bulkEdit_transferAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer amount'**
+  String get bulkEdit_transferAmount;
+
+  /// No description provided for @bulkEdit_feeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get bulkEdit_feeAmount;
+
+  /// No description provided for @bulkEdit_feeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee account'**
+  String get bulkEdit_feeAccount;
+
+  /// No description provided for @bulkEdit_feeAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The fee stays on the transfer. This changes what it came to.'**
+  String get bulkEdit_feeAmountHint;
+
+  /// No description provided for @bulkEdit_reasonNoFee.
+  ///
+  /// In en, this message translates to:
+  /// **'This transfer carried no fee'**
+  String get bulkEdit_reasonNoFee;
+
   /// No description provided for @bulkEdit_noteClears.
   ///
   /// In en, this message translates to:

@@ -21,23 +21,61 @@ jobs:
         with:
           ref: main
 
-      # The release name follows the version and the release title, so a publish
-      # never resets it to a fixed string. Version comes from pubspec.yaml
-      # (1.10.6+51 -> 1.10.6), the title from the heading in RELEASE_NOTES.md
-      # (## Expensy Personal 1.10.6 "Changelog" -> Changelog).
-      - name: Release name from version and notes
+      # What this build is, and which card it belongs to. The version and the
+      # build number come from pubspec.yaml (1.13.0+84 -> 1.13.0 and 84), the
+      # title from the heading in RELEASE_NOTES.md. The card is the newest one
+      # in .github/release-cards.json whose first build is at or below this
+      # build, so a new build joins the newest card until a card line is added.
+      - name: Which build this is, and which card it belongs to
         id: release
         run: |
           VERSION=$(sed -nE 's/^version:[[:space:]]*([0-9]+(\.[0-9]+)*).*/\1/p' pubspec.yaml | head -1)
+          BUILD=$(sed -nE 's/^version:[^+]*\+([0-9]+).*/\1/p' pubspec.yaml | head -1)
           TITLE=$(sed -nE 's/^##[[:space:]]+Expensy Personal [0-9]+(\.[0-9]+)*[[:space:]]+"([^"]+)".*/\2/p' RELEASE_NOTES.md | head -1)
-          if [ -z "$VERSION" ] || [ -z "$TITLE" ]; then
-            echo "ERROR: could not read the version from pubspec.yaml or the release title from RELEASE_NOTES.md."
+          if [ -z "$VERSION" ] || [ -z "$BUILD" ] || [ -z "$TITLE" ]; then
+            echo "ERROR: could not read the version, the build number or the release title."
             exit 1
           fi
-          NAME="Expensy Personal $VERSION - $TITLE"
-          echo "Release name: $NAME"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          CARD=$(jq -r --argjson b "$BUILD" \
+            'map(select(.from_build <= $b)) | sort_by(.from_build) | last | .tag' \
+            .github/release-cards.json)
+          CARD_NAME=$(jq -r --arg t "$CARD" '.[] | select(.tag == $t) | .name' \
+            .github/release-cards.json)
+          NEWEST=$(jq -r 'sort_by(.from_build) | last | .tag' .github/release-cards.json)
+          if [ -z "$CARD" ] || [ "$CARD" = "null" ]; then
+            echo "ERROR: build $BUILD belongs to no card in .github/release-cards.json. Add the card before shipping."
+            exit 1
+          fi
+          ASSET="expensy-personal-${VERSION}-b${BUILD}.apk"
+          echo "Version $VERSION, build $BUILD, card $CARD_NAME ($CARD)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+          echo "card=$CARD" >> "$GITHUB_OUTPUT"
+          echo "card_name=$CARD_NAME" >> "$GITHUB_OUTPUT"
+          echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
+          if [ "$CARD" = "$NEWEST" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The release body carries this build's own section of the notes, so a
+      # card's release reads as its builds in order, one after another.
+      - name: This build's notes
+        run: |
+          VERSION="${{ steps.release.outputs.version }}"
+          awk -v v="$VERSION" '
+            $0 ~ ("^## Expensy Personal " v " ") {on=1; print; next}
+            on && /^## Expensy Personal / {exit}
+            on {print}
+          ' RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "ERROR: RELEASE_NOTES.md has no section for $VERSION. A build cannot ship without its notes."
+            exit 1
+          fi
+          echo "Notes for $VERSION:"
+          head -5 "$RUNNER_TEMP/notes.md"
 
       - uses: actions/setup-java@v4
         with:
@@ -115,15 +153,38 @@ jobs:
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 30
 
-      - name: Publish APK to releases
+      # The APK is the record. A build that produced no APK, or an APK whose
+      # build number is not this build's, stops here instead of publishing.
+      - name: The APK must be this build
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          if [ ! -f "$APK" ]; then
+            echo "ERROR: no APK was produced. Nothing publishes."
+            exit 1
+          fi
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          BADGING=$("$AAPT2" dump badging "$APK" | head -1)
+          echo "$BADGING"
+          CODE=$(printf '%s' "$BADGING" | sed -nE "s/.*versionCode='([0-9]+)'.*/\1/p")
+          NAME=$(printf '%s' "$BADGING" | sed -nE "s/.*versionName='([^']+)'.*/\1/p")
+          if [ "$CODE" != "${{ steps.release.outputs.build }}" ] || [ "$NAME" != "${{ steps.release.outputs.version }}" ]; then
+            echo "ERROR: the APK says $NAME build $CODE, but this build is ${{ steps.release.outputs.version }} build ${{ steps.release.outputs.build }}."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/assets"
+          cp "$APK" "$RUNNER_TEMP/assets/${{ steps.release.outputs.asset }}"
+          ls -l "$RUNNER_TEMP/assets"
+
+      # One release per card, tagged card-<tag>. This build's APK is added to it
+      # as its own asset, named with the version and the build number, so every
+      # build of the card stays downloadable on its own.
+      - name: Publish this build's APK to its card
         uses: softprops/action-gh-release@v2
         with:
-          # One release per version, tagged v<version>, so the date on the page
-          # is the version's date. Later builds of the same version replace that
-          # release's APK instead of creating another release.
-          tag_name: v${{ steps.release.outputs.version }}
-          name: ${{ steps.release.outputs.name }}
-          body_path: RELEASE_NOTES.md
-          files: build/app/outputs/flutter-apk/app-release.apk
-          overwrite_files: true
-          make_latest: true
+          tag_name: card-${{ steps.release.outputs.card }}
+          name: ${{ steps.release.outputs.card_name }}
+          body_path: ${{ runner.temp }}/notes.md
+          append_body: true
+          files: ${{ runner.temp }}/assets/${{ steps.release.outputs.asset }}
+          overwrite_files: false
+          make_latest: ${{ steps.release.outputs.latest }}

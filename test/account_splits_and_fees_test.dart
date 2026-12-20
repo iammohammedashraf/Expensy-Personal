@@ -215,7 +215,8 @@ void main() {
     expect(fee.categoryId, 'sys_transfer_fee');
   });
 
-  test('bulk edit amount updates balances; transfers are skipped', () async {
+  test('bulk edit amount updates balances, and a transfer moves as one',
+      () async {
     await provider.addTransaction(mkTx('t1', 'acc_a', 100));
     await provider.addTransfer(
         fromId: 'acc_a', toId: 'acc_b', fromAmount: 40,
@@ -227,13 +228,29 @@ void main() {
     // 1000 - 100 (t1) - 40 (transfer) - 50 more (t1 raised to 150)
     expect(provider.accountById('acc_a')!.balance, 810);
 
+    // A transfer's amount is the amount it moved: both legs take it, so the
+    // pair stays one movement of one figure.
     final transferLegs = provider.transactions
         .where((t) => t.transferGroupId != null)
         .toList();
+    final before = {
+      for (final a in provider.accounts) a.id: a.balance,
+    };
     final changedTransfer = await provider.bulkEditTransactions(
         transferLegs.map((t) => t.id).toList(),
         amount: 999);
-    expect(changedTransfer, 0);
+    // The two legs are one selection's worth of change: the first selected
+    // leg brings the pair with it, and the second finds nothing left to do.
+    expect(changedTransfer, 1);
+    expect(
+        provider.transactions
+            .where((t) => t.transferGroupId != null)
+            .map((t) => t.amount)
+            .toSet(),
+        {999.0});
+    // What left the one account arrived in the other, to the coin.
+    expect(provider.accountById('acc_a')!.balance - before['acc_a']!, -959);
+    expect(provider.accountById('acc_b')!.balance - before['acc_b']!, 959);
   });
 
   test('bulk edit account moves balances between accounts', () async {

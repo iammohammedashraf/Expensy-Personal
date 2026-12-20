@@ -2198,11 +2198,12 @@ class AppProvider extends ChangeNotifier {
   /// transaction whose category has to stay put.
   ///
   /// What a row refuses, and why:
-  ///  * a transfer leg takes the date, the title and the note, which is how the
-  ///    single row it shows is read; its amount, account and category belong to
-  ///    the pair and are left alone so the two legs cannot drift apart;
-  ///  * a fee row (never a row of its own) takes the date only, so a payment
-  ///    and the fee it carried never land on different days;
+  ///  * a transfer leg takes the date, the title, the note and the amount it
+  ///    moves - the same figure goes on both legs, so the pair cannot drift
+  ///    apart - while its account and category stay with the pair;
+  ///  * a fee row (never a row of its own) takes the date, its own amount and
+  ///    the account it was charged to, and nothing else: a fee has no title of
+  ///    its own to keep;
   ///  * a split transaction keeps its category, and an account-split payment
   ///    keeps its amount and account.
   ///
@@ -2213,6 +2214,8 @@ class AppProvider extends ChangeNotifier {
     String? categoryId,
     double? amount,
     String? accountId,
+    double? feeAmount,
+    String? feeAccountId,
     String? title,
     String? note,
     DateTime? date,
@@ -2234,6 +2237,8 @@ class AppProvider extends ChangeNotifier {
             categoryId: categoryId,
             amount: amount,
             accountId: accountId,
+            feeAmount: feeAmount,
+            feeAccountId: feeAccountId,
             title: title,
             note: note,
             date: date,
@@ -2298,6 +2303,8 @@ class AppProvider extends ChangeNotifier {
     String? categoryId,
     double? amount,
     String? accountId,
+    double? feeAmount,
+    String? feeAccountId,
     String? title,
     String? note,
     DateTime? date,
@@ -2311,8 +2318,16 @@ class AppProvider extends ChangeNotifier {
           hour ?? t.date.hour, minute ?? t.date.minute);
       if (next != t.date) updated = updated.copyWith(date: next);
     }
-    // A fee row carries nothing of its own but the day it landed on.
-    if (t.feeGroupId == null) {
+    // A fee row carries the day it landed on, what it came to, and the account
+    // it was charged to. It has no title or category of its own.
+    if (t.feeGroupId != null) {
+      if (feeAmount != null && feeAmount != t.amount) {
+        updated = updated.copyWith(amount: feeAmount);
+      }
+      if (feeAccountId != null && feeAccountId != t.accountId) {
+        updated = _withAccount(updated, feeAccountId);
+      }
+    } else {
       if (title != null) {
         final nextTitle =
             t.isTransfer ? _transferTitleWith(t.description, title) : title;
@@ -2323,7 +2338,13 @@ class AppProvider extends ChangeNotifier {
       if (note != null && note != t.note) {
         updated = updated.copyWith(note: note);
       }
-      if (!t.isTransfer) {
+      if (t.isTransfer) {
+        // What the transfer moves: both legs carry the same figure, so the
+        // pair stays one movement of one amount.
+        if (amount != null && amount != t.amount) {
+          updated = updated.copyWith(amount: amount);
+        }
+      } else {
         if (categoryId != null &&
             categoryId != t.categoryId &&
             !isTransactionSplit(t.id)) {
@@ -2351,6 +2372,17 @@ class AppProvider extends ChangeNotifier {
         updated.description == t.description &&
         updated.note == t.note;
     return unchanged ? null : updated;
+  }
+
+  /// The row with its money moved to [accountId], keeping the account the
+  /// payment was made through when that is a different one.
+  AppTransaction _withAccount(AppTransaction t, String accountId) {
+    final newBalId = balanceAccountIdFor(accountId);
+    return t.copyWith(
+      accountId: newBalId,
+      clearPaidViaAccountId: newBalId == accountId,
+      paidViaAccountId: newBalId != accountId ? accountId : null,
+    );
   }
 
   /// A transfer's description carries the leg it is ("... (Transfer out)") and

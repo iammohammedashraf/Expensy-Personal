@@ -1,0 +1,10 @@
+[
+  { "tag": "keel", "name": "Keel", "from_build": 30 },
+  { "tag": "molting", "name": "Molting", "from_build": 31 },
+  { "tag": "trellis", "name": "Trellis", "from_build": 32 },
+  { "tag": "current", "name": "Current", "from_build": 40 },
+  { "tag": "detox", "name": "Detox", "from_build": 49 },
+  { "tag": "qalam", "name": "Qalam", "from_build": 50 },
+  { "tag": "chorus", "name": "Chorus", "from_build": 76 },
+  { "tag": "mother-tongue", "name": "Mother Tongue", "from_build": 78 }
+]
