@@ -43,7 +43,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("What's new"), findsOneWidget);
     expect(find.text('v$kAppVersion'), findsOneWidget);
-    expect(find.text(kAppVersionName), findsOneWidget);
+    // The card shows the window's name, not the build's own name.
+    expect(find.text(kWindowNames[kAppVersion] ?? kAppVersionName), findsOneWidget);
     // No carousel: the previous version is not on this screen.
     expect(find.text('v${kReleaseNotes[1].version}'), findsNothing);
     expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
