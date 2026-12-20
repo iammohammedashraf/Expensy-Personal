@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +21,8 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/outlook_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/utils/service_localizations.dart';
+import 'package:expensy/providers/forecast.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -32,7 +35,8 @@ Future<ByteData> _fontBytes(String path) async {
 }
 
 Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
+  final inter = FontLoader('Inter')
+    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
   await inter.load();
   final tajawal = FontLoader(kArabicFontFamily);
   for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
@@ -68,7 +72,10 @@ Future<AppProvider> _seed() async {
       currency: 'EGP',
       colorValue: 0xFF1E88E5));
   await app.addCategory(AppCategory(
-      id: 'cat_salary', name: 'Salary', type: 'income', colorValue: 0xFF2E7D32));
+      id: 'cat_salary',
+      name: 'Salary',
+      type: 'income',
+      colorValue: 0xFF2E7D32));
   await app.addCategory(AppCategory(
       id: 'cat_home', name: 'Home', type: 'expense', colorValue: 0xFF6A1B9A));
 
@@ -167,7 +174,8 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget child, {String locale = 'en'}) =>
+Widget _app(AppProvider app, Widget child,
+        {String locale = 'en', bool dark = false}) =>
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
@@ -175,7 +183,7 @@ Widget _app(AppProvider app, Widget child, {String locale = 'en'}) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(locale),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+        theme: buildTheme(seed: 'violet', dark: dark, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
     );
@@ -234,6 +242,29 @@ void main() {
     await tester.pumpWidget(_app(app, const OutlookScreen()));
     await _settle(tester);
     await _capture(tester, 'outlook-2-shortfall');
+    await tester.pumpWidget(_app(app, const OutlookScreen(), dark: true));
+    await _settle(tester);
+    final page = tester.element(find.byType(OutlookScreen));
+    expect(Theme.of(page).brightness, Brightness.dark);
+    await _capture(tester, 'outlook-2-shortfall-dark');
+
+    // Verify from the actual horizon, not the number of rows visible.
+    final horizon = buildHorizonPlan(
+        app.forecastInputs(now: plan.today, months: plan.horizonMonths));
+    final nextBill = plan.upcoming.firstWhere((event) => !event.isIncome);
+    final billedThatDay = horizon.months
+        .expand((month) => month.items)
+        .where((item) => !item.isIncome && item.date == nextBill.date);
+    expect(billedThatDay.map((e) => e.label), contains(nextBill.label));
+    final point = horizon.curve.indexWhere((p) => p.date == nextBill.date);
+    expect(point, greaterThan(0));
+    final events = horizon.months
+        .expand((month) => month.items)
+        .where((item) => item.date == nextBill.date);
+    final movement = events.fold<double>(
+        0, (sum, item) => sum + (item.isIncome ? item.amount : -item.amount));
+    expect(horizon.curve[point].balance,
+        closeTo(horizon.curve[point - 1].balance + movement, 0.01));
   });
 
   testWidgets('the left-out line reads in Arabic too', (tester) async {
@@ -246,10 +277,17 @@ void main() {
     final app = await _seed();
     // The real app sets this when the language changes; the harness has to do
     // it too, or the render is English numerals in Arabic words.
-    Numerals.setArabicIndic(true);
-    addTearDown(() => Numerals.setArabicIndic(false));
+    ServiceLocalizations.setLanguageCode('ar');
+    addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
     await tester.pumpWidget(_app(app, const OutlookScreen(), locale: 'ar'));
     await _settle(tester);
+    final payday = app.buildCashFlowPlanView().nextPayday!;
+    final weekday = DateFormat.EEEE('ar').format(payday.date);
+    expect(find.textContaining(weekday), findsOneWidget);
+    expect(find.textContaining(payday.label), findsOneWidget);
+    expect(
+        find.textContaining('مفيش جمعية محسوبة في التوقعات'), findsOneWidget);
+    expect(find.textContaining('شهر الجايين'), findsOneWidget);
     await _capture(tester, 'outlook-3-leftout-ar');
   });
 
@@ -286,8 +324,8 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'outlook-4-bar-en');
 
-    Numerals.setArabicIndic(true);
-    addTearDown(() => Numerals.setArabicIndic(false));
+    ServiceLocalizations.setLanguageCode('ar');
+    addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
     await tester.pumpWidget(_app(app, const OutlookScreen(), locale: 'ar'));
     await _settle(tester);
     await _capture(tester, 'outlook-5-bar-ar');

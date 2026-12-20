@@ -498,7 +498,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                 Text(
                   p == null
                       ? l10n.outlook_noPayday
-                      : '${AppDate('EEEE d MMM').format(p.date)}'
+                      : '${AppDate('EEEE d MMM', l10n.localeName).format(p.date)}'
                           '${p.label.isEmpty ? '' : ' · ${p.label}'}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

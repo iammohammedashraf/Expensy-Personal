@@ -4397,7 +4397,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get outlook_leftOutAll =>
-      'مفيش جمعية داخلة في الخطة: مفيش شهر دور متسجل لأي واحدة منهم.';
+      'مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.';
 
   @override
   String outlook_dueInHorizon(String amount, String months) {
@@ -4406,7 +4406,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String outlook_horizonMonths(String months) {
-    return 'آخر $months شهر الجايين';
+    return 'الـ$months شهر الجايين';
   }
 
   @override

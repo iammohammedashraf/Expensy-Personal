@@ -1323,7 +1323,7 @@
   "outlook_committedBeforePayday": "{amount} من {available} اللي في إيدك محجوزين قبل يوم القبض {date}.",
   "outlook_assumesNoPayout": "الخطة مفترضة إن مفيش مبلغ جاي من {names}: فات ميعاد الدور ومفيش مبلغ متسجل.",
   "outlook_leftOutNoTurn": "مش داخلين في الخطة: {names}. مفيش شهر دور متسجل للجمعية لسه.",
-  "outlook_leftOutAll": "مفيش جمعية داخلة في الخطة: مفيش شهر دور متسجل لأي واحدة منهم.",
+  "outlook_leftOutAll": "مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.",
   "@outlook_assumesNoPayout": {
     "placeholders": {
       "names": {
@@ -1342,7 +1342,7 @@
       }
     }
   },
-  "outlook_horizonMonths": "آخر {months} شهر الجايين",
+  "outlook_horizonMonths": "الـ{months} شهر الجايين",
   "@outlook_horizonMonths": {
     "placeholders": {
       "months": {
