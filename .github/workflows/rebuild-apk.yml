@@ -14,6 +14,10 @@ on:
       card:
         description: Card tag from .github/release-cards.json (e.g. keel, trellis)
         required: true
+      version:
+        description: Five-part display version for the asset name, for a build whose commit predates it (e.g. 1.1.0.0.30)
+        required: false
+        default: ''
       flutter_version:
         description: Flutter version that build used, when it is not 3.50.1
         required: false
@@ -40,6 +44,11 @@ jobs:
         id: build
         run: |
           VERSION=$(sed -nE 's/^version:[[:space:]]*([0-9]+(\.[0-9]+)*).*/\1/p' pubspec.yaml | head -1)
+          # An old commit carries a three-part version; the five-part number the
+          # cards use is passed in, and it wins when it is given.
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          fi
           BUILD=$(sed -nE 's/^version:[^+]*\+([0-9]+).*/\1/p' pubspec.yaml | head -1)
           if [ -z "$VERSION" ] || [ -z "$BUILD" ]; then
             echo "ERROR: could not read the version and build number from this commit."
