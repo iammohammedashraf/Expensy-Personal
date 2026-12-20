@@ -53,6 +53,8 @@ void main() {
 
   Future<void> openSheet(WidgetTester tester) async {
     // The app always loads before a sheet can open; the sheet reads settings
+    // the provider only fills in on load.
+    // The app always loads before a sheet can open; the sheet reads settings
     // the provider only fills in on load. runAsync because load() awaits real
     // platform channels, which the fake async clock never advances.
     await tester.runAsync(() => provider.load());
@@ -86,21 +88,18 @@ void main() {
       (tester) async {
     await openSheet(tester);
 
-    await tester.enterText(
-        fieldWithLabel('Account Name'), 'CIB');
+    await tester.enterText(fieldWithLabel('Account Name'), 'CIB');
     // Toggle the linked card switch (Debit is the default).
     await tester.ensureVisible(find.text('Linked card'));
     await tester.tap(find.text('Linked card'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-        fieldWithLabel('Last 4 Digits'), '4321');
-    await tester.enterText(
-        fieldWithLabel('Expiry Date (MM/YY)'), '09/28');
+    await tester.enterText(fieldWithLabel('Last 4'), '4321');
+    await tester.enterText(fieldWithLabel('Expiry Date (MM/YY)'), '09/28');
 
     await tester.ensureVisible(find.text('Add New Account').last);
     await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(FilledButton, 'Add New Account'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pump();
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
@@ -119,8 +118,7 @@ void main() {
       (tester) async {
     await openSheet(tester);
 
-    await tester.enterText(
-        fieldWithLabel('Account Name'), 'QNB');
+    await tester.enterText(fieldWithLabel('Account Name'), 'QNB');
     await tester.ensureVisible(find.text('Linked card'));
     await tester.tap(find.text('Linked card'));
     await tester.pumpAndSettle();
@@ -128,15 +126,12 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Credit Card'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-        fieldWithLabel('Credit Limit (Optional)'), '50000');
-    await tester.enterText(
-        fieldWithLabel('Statement Day (Optional)'), '12');
-    await tester.enterText(
-        fieldWithLabel('Due Day (Optional)'), '27');
+    await tester.enterText(fieldWithLabel('Credit Limit'), '50000');
+    await tester.enterText(fieldWithLabel('Statement Day'), '12');
+    await tester.enterText(fieldWithLabel('Due Day'), '27');
 
     await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(FilledButton, 'Add New Account'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pump();
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
