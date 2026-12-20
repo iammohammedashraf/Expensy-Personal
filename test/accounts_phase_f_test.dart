@@ -46,7 +46,16 @@ void main() {
     );
   }
 
+  /// Matches the field itself by its own label, not by a Text descendant: the
+  /// label is drawn on the field's outline, so widgetWithText misses it.
+  Finder fieldWithLabel(String label) => find.byWidgetPredicate(
+      (w) => w is TextField && w.decoration?.labelText == label);
+
   Future<void> openSheet(WidgetTester tester) async {
+    // The app always loads before a sheet can open; the sheet reads settings
+    // the provider only fills in on load. runAsync because load() awaits real
+    // platform channels, which the fake async clock never advances.
+    await tester.runAsync(() => provider.load());
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
@@ -78,16 +87,16 @@ void main() {
     await openSheet(tester);
 
     await tester.enterText(
-        find.widgetWithText(TextField, 'Account Name'), 'CIB');
+        fieldWithLabel('Account Name'), 'CIB');
     // Toggle the linked card switch (Debit is the default).
     await tester.ensureVisible(find.text('Linked card'));
     await tester.tap(find.text('Linked card'));
     await tester.pumpAndSettle();
 
     await tester.enterText(
-        find.widgetWithText(TextField, 'Last 4 Digits'), '4321');
+        fieldWithLabel('Last 4 Digits'), '4321');
     await tester.enterText(
-        find.widgetWithText(TextField, 'Expiry Date (MM/YY)'), '09/28');
+        fieldWithLabel('Expiry Date (MM/YY)'), '09/28');
 
     await tester.ensureVisible(find.text('Add New Account').last);
     await tester.runAsync(() async {
@@ -111,7 +120,7 @@ void main() {
     await openSheet(tester);
 
     await tester.enterText(
-        find.widgetWithText(TextField, 'Account Name'), 'QNB');
+        fieldWithLabel('Account Name'), 'QNB');
     await tester.ensureVisible(find.text('Linked card'));
     await tester.tap(find.text('Linked card'));
     await tester.pumpAndSettle();
@@ -120,11 +129,11 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-        find.widgetWithText(TextField, 'Credit Limit (Optional)'), '50000');
+        fieldWithLabel('Credit Limit (Optional)'), '50000');
     await tester.enterText(
-        find.widgetWithText(TextField, 'Statement Day (Optional)'), '12');
+        fieldWithLabel('Statement Day (Optional)'), '12');
     await tester.enterText(
-        find.widgetWithText(TextField, 'Due Day (Optional)'), '27');
+        fieldWithLabel('Due Day (Optional)'), '27');
 
     await tester.runAsync(() async {
       await tester.tap(find.widgetWithText(FilledButton, 'Add New Account'));

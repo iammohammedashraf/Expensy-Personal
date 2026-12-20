@@ -1357,8 +1357,15 @@ class _SheetShellState extends State<SheetShell> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [cs.surface.withValues(alpha: 0), cs.surface],
-                      stops: const [0.0, 0.5],
+                      // Ramp all the way to the bar: reaching full opacity
+                      // half way leaves a wall the content disappears behind
+                      // instead of a fade.
+                      colors: [
+                        cs.surface.withValues(alpha: 0),
+                        cs.surface.withValues(alpha: 0.75),
+                        cs.surface,
+                      ],
+                      stops: const [0.0, 0.7, 1.0],
                     ),
                   ),
                 ),
