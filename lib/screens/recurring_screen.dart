@@ -259,22 +259,18 @@ class _RecurringScreenState extends State<RecurringScreen> {
                         color: cs.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    // The month names itself, so a month where a quarterly
-                    // plan takes nothing reads as a quiet month, not a bug.
-                    Flexible(
-                      child: Text(
-                        AppDate('MMMM yyyy').format(_monthShown),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface.withValues(alpha: 0.45),
-                        ),
-                      ),
-                    ),
                   ],
+                ),
+                const SizedBox(height: 2),
+                // The month names itself, so a month where a quarterly plan
+                // takes nothing reads as a quiet month, not a bug.
+                Text(
+                  AppDate('MMMM yyyy').format(_monthShown),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface.withValues(alpha: 0.45),
+                  ),
                 ),
               ],
             ),
@@ -290,19 +286,18 @@ class _RecurringScreenState extends State<RecurringScreen> {
               items: [
                 FintechSegmentItem<int>(
                   value: 0,
-                  label: '${l10n.home_expenses} (${Numerals.count(_expenseCount)})',
-                  icon: Icons.arrow_downward_rounded,
+                  label: l10n.home_expenses,
+                  badge: Numerals.count(_expenseCount),
                 ),
                 FintechSegmentItem<int>(
                   value: 1,
-                  label: '${l10n.home_income} (${Numerals.count(_incomes.length)})',
-                  icon: Icons.arrow_upward_rounded,
+                  label: l10n.home_income,
+                  badge: Numerals.count(_incomes.length),
                 ),
                 FintechSegmentItem<int>(
                   value: 2,
-                  label:
-                      '${l10n.recurring_transfer} (${Numerals.count(_transfers.length)})',
-                  icon: Icons.swap_horiz_rounded,
+                  label: l10n.recurring_transfer,
+                  badge: Numerals.count(_transfers.length),
                 ),
               ],
             ),

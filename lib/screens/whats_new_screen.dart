@@ -39,7 +39,7 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.17.1.0', 'Mother Tongue', Color(0xFF7B8CF7), [
+  ReleaseNotes('1.17.1.0.84', 'Mother Tongue', Color(0xFF7B8CF7), [
     ChangeItem(Icons.receipt_long_rounded, 'A transfer keeps its fee',
         'The fee belongs to the transfer: change the date or the time and the fee moves with it, and it never shows as a row of its own.',
         kind: ChangeKind.fix,
@@ -59,7 +59,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'الجديد بيفضل يظهر في كل فتحة لحد ما تختار متعرضهوش تاني، وبعدها بيفضل بعيد لحد النسخة اللي بعدها.'),
   ]),
-  ReleaseNotes('1.17.0.0', 'Numerals', Color(0xFF7B8CF7), [
+  ReleaseNotes('1.17.0.0.83', 'Numerals', Color(0xFF7B8CF7), [
     ChangeItem(Icons.pin_rounded, 'Every figure in Arabic numerals',
         'In Arabic the app now writes ١٢٣٤ and ١٢٣٤٫٥٦ everywhere it writes a number, and keeps Latin digits in every other language.',
         kind: ChangeKind.feature,
@@ -78,7 +78,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'التاريخ بالعربي جملة واحدة: الشهر بالعربي، واليوم بـ ص أو م، والسنة كاملة، فمفيش قلب للترتيب.'),
   ]),
-  ReleaseNotes('1.16.2.0', 'Ember', Color(0xFFE9543F), [
+  ReleaseNotes('1.16.2.0.82', 'Ember', Color(0xFFE9543F), [
     ChangeItem(Icons.layers_rounded, 'One build, one number',
         'Everything from 19 and 20 December in one place. From here the middle number moves when a large batch ships and the last number only for fixes.',
         kind: ChangeKind.feature,
@@ -101,7 +101,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'الإنجليزي هو الأساسي والعربي اختياري، والتطبيق بيعرض لغة الواجهة ويرجع للتاني لو الخانة فاضية.'),
   ]),
-  ReleaseNotes('1.16.1.0', 'Solid ember', Color(0xFFE9543F), [
+  ReleaseNotes('1.16.1.0.81', 'Solid ember', Color(0xFFE9543F), [
     ChangeItem(Icons.smart_button_rounded, 'One deep solid Save',
         'The entry flow saves with a flat deep colour of the direction instead of a gradient: ember for money out, mint for money in, indigo for a transfer.',
         kind: ChangeKind.change,
@@ -119,7 +119,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'في العربي اليوم والشهر والوقت بقوا مكتوبين جملة واحدة بدل تلات أجزاء الترتيب المعكوس كان بيلخبطهم.'),
   ]),
-  ReleaseNotes('1.16.0.0', 'Ember entry', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.16.0.0.80', 'Ember entry', Color(0xFFFF6F5E), [
     ChangeItem(Icons.add_circle_outline_rounded,
         'The entry flow is drawn in Ember',
         'Enter Transaction opens with three pills for Expense, Income and Transfer and one card holding the amount at full size, the currency beside it and the day underneath.',
@@ -143,7 +143,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'استلام أو سداد دين بيفتح شيت فيه المبلغ، واسم الشخص، وسطر بيقول لو الدفعة بتقفل السجل ولا فاضل كام، وبعده الحساب والتاريخ والوقت والملاحظة، وزرار حفظ نعناع.'),
   ]),
-  ReleaseNotes('1.15.1.0', 'One column', Color(0xFF3F8F7A), [
+  ReleaseNotes('1.15.1.0.79', 'One column', Color(0xFF3F8F7A), [
     ChangeItem(Icons.format_align_right_rounded, 'One column of figures',
         'Every amount in the accounts section ends on the same right edge, with the currency in the same place and the eye in its own slot outside the column.',
         kind: ChangeKind.change,
@@ -156,7 +156,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'سطر النص والإجمالي اللي كان فوق الحسابات اتشال: بلوك الملخص بيسمّي المجموعتين وبيقول الرقمين، فالقائمة بقت تبدأ بالحسابات على طول. وكارت «مُدّخر» بقى عليه ليبل هادي عشان المجموعتين يبانوا مجموعتين.'),
   ]),
-  ReleaseNotes('1.15.0.0', 'Two names', Color(0xFF6D8CDE), [
+  ReleaseNotes('1.15.0.0.78', 'Two names', Color(0xFF6D8CDE), [
     ChangeItem(Icons.translate_rounded, 'A category can have two names',
         'English is the primary name and the Arabic one is optional. The app shows the name for the language it is in and falls back to the other when that field is empty, so a category never shows blank.',
         kind: ChangeKind.feature,
@@ -170,7 +170,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'الصفوف بقت متغطيش زرار +، وإجمالي الطبقة بقى على نفس الخط اليمين بتاع أرقام الصفوف، ومجموعة «مستبعد» بتقول المبلغ اللي خرج من طبقتها.'),
   ]),
-  ReleaseNotes('1.14.0.0', 'Owned', Color(0xFF2E9E7E), [
+  ReleaseNotes('1.14.0.0.77', 'Owned', Color(0xFF2E9E7E), [
     ChangeItem(Icons.account_balance_wallet_outlined,
         'What you own, in one figure',
         'The Accounts section on Home opens with one owned total, split into what you can spend now and what you set aside, then every account as a full-width row with its own figure.',
@@ -191,7 +191,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'العين على أي صف بتخرج الحساب من كل الأرقام اللي فوقه وبتنزّله في مجموعة «مستبعد» جوه طبقته، وبضغطة واحدة يرجع. والهيدر بيقول الحساب وقد إيه اتشال.'),
   ]),
-  ReleaseNotes('1.13.0.0', 'Edit together', Color(0xFF7E57C2), [
+  ReleaseNotes('1.13.0.0.76', 'Edit together', Color(0xFF7E57C2), [
     ChangeItem(Icons.playlist_add_check_rounded,
         'Change several things in one edit',
         'Date, category, amount, account, title and note sit in one sheet with a switch each: turn on as many as you want and Apply writes them in a single pass.',
@@ -217,7 +217,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'صف التحويل دفعة واحدة في قيدين، وبقى ياخد تاريخ وعنوان وملاحظة جداد على الاتنين بدل ما كان بيرفض أي تغيير.'),
   ]),
-  ReleaseNotes('1.12.0.0', 'One day, one version', Color(0xFFF57C00), [
+  ReleaseNotes('1.12.0.0.75', 'One day, one version', Color(0xFFF57C00), [
     ChangeItem(Icons.analytics_outlined, 'Analysis is one screen',
         'Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.',
         kind: ChangeKind.feature,
@@ -307,7 +307,7 @@ const List<ReleaseNotes> kReleaseNotes = [
             'فترة مفيهاش تغيير بتقول كده بنفس كلام سطر الحركة، وكارت المصروف بيسيب الشهر هادي بس لو هو فعلاً هادي.'),
   ],
       headlineAr: 'يوم واحد، نسخة واحدة'),
-  ReleaseNotes('1.11.0.0', 'Tajawal', Color(0xFF00897B), [
+  ReleaseNotes('1.11.0.0.52', 'Tajawal', Color(0xFF00897B), [
     ChangeItem(Icons.translate_rounded, 'Arabic has its own typeface',
         "Tajawal ships inside the app. Every Arabic string, and every Arabic word you type into a field, renders in it instead of the phone's system font."),
     ChangeItem(Icons.call_split_rounded, 'A payment says which path it takes',
@@ -327,7 +327,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.tune_rounded, 'Fewer tools in More',
         'Wishlist, Time Deposits & Certificates and Assets left the Financial Tools list. Records you already have still count in net worth.'),
   ]),
-  ReleaseNotes('1.10.4.2', 'Linked', Color(0xFF2E7D32), [
+  ReleaseNotes('1.10.4.2.50', 'Linked', Color(0xFF2E7D32), [
     ChangeItem(Icons.account_balance_wallet_rounded, 'Accounts add up',
         'An account can no longer show a balance with nothing recorded behind it: loans, savings goals and lending now count in its income, expense and transaction count, and each movement is listed in its history.'),
     ChangeItem(Icons.receipt_long_rounded, 'Fees and splits on the row',
@@ -341,7 +341,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.insights_rounded, 'Forecast states its dates',
         'The spending forecast names the dates it projects over and can no longer print "0 days left", and the Wrapped banner names a month that has finished.'),
   ]),
-  ReleaseNotes('1.10.4.1', 'Deep Clean', Color(0xFF2E7D32), [
+  ReleaseNotes('1.10.4.1.49', 'Deep Clean', Color(0xFF2E7D32), [
     ChangeItem(Icons.savings_rounded, 'Goals count in your money',
         'Savings goals now count in net worth and total assets, and moving money in or out converts at the live rate.'),
     ChangeItem(Icons.groups_rounded, 'Gam3ya stays out of totals',
@@ -355,11 +355,11 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.backup_rounded, 'Safer saves and restores',
         'Transfers with fees save atomically, trash restores fee and Gam3ya links, and older backups fill in missing columns.'),
   ]),
-  ReleaseNotes('1.10.4.0', 'Tidy Rows', Color(0xFF00897B), [
+  ReleaseNotes('1.10.4.0.48', 'Tidy Rows', Color(0xFF00897B), [
     ChangeItem(Icons.schedule_rounded, 'Debt rows match the rest',
         'Lent and borrowed rows now show the date and time above the amount, in the same place and format as every other row.'),
   ]),
-  ReleaseNotes('1.10.3.2', 'Tidy Transfers', Color(0xFF00897B), [
+  ReleaseNotes('1.10.3.2.47', 'Tidy Transfers', Color(0xFF00897B), [
     ChangeItem(Icons.swap_horiz_rounded, 'One row per transfer',
         'A transfer now shows as a single row: source to destination, the amount, and a fee badge when a fee was charged.'),
     ChangeItem(Icons.calculate_rounded, 'Calculator stays readable',
@@ -369,7 +369,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.label_rounded, 'Coloured debt rows',
         'Account, type and status on debt and loan rows are coloured chips like the rest.'),
   ]),
-  ReleaseNotes('1.10.3.1', 'Ledger Check', Color(0xFF2E7D32), [
+  ReleaseNotes('1.10.3.1.46', 'Ledger Check', Color(0xFF2E7D32), [
     ChangeItem(Icons.backup_rounded, 'Safer partial backups',
         'Gam3ya circles, lent-money payments and split-account payments are now included when you back up or restore by group.'),
     ChangeItem(Icons.restore_from_trash_rounded, 'Trash restores split payments',
@@ -379,7 +379,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.verified_user_rounded, 'Safer releases',
         'Builds are now checked and signed with your key only, and code checks must pass before a release.'),
   ]),
-  ReleaseNotes('1.10.3.0', 'Settle', Color(0xFF3949AB), [
+  ReleaseNotes('1.10.3.0.45', 'Settle', Color(0xFF3949AB), [
     ChangeItem(Icons.vertical_align_top_rounded, 'Softer sheets',
         'Bottom sheets rise and close with a smoother curve.'),
     ChangeItem(Icons.layers_rounded, 'Detail screens ease in',
@@ -387,7 +387,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.inbox_outlined, 'Friendlier empty pages',
         'Empty lists show a soft badge that pops in.'),
   ]),
-  ReleaseNotes('1.10.2.0', 'Glide', Color(0xFFD81B60), [
+  ReleaseNotes('1.10.2.0.43', 'Glide', Color(0xFFD81B60), [
     ChangeItem(Icons.swap_horiz_rounded, 'Smoother screens',
         'Screens slide and fade into each other.'),
     ChangeItem(Icons.view_list_rounded, 'Lists ease in',
@@ -397,7 +397,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.numbers_rounded, 'Counting totals',
         'Home widget totals count up.'),
   ]),
-  ReleaseNotes('1.10.1.0', 'Dip', Color(0xFFEF6C00), [
+  ReleaseNotes('1.10.1.0.42', 'Dip', Color(0xFFEF6C00), [
     ChangeItem(Icons.touch_app_rounded, 'Press feedback',
         'Home tiles and the add button dip slightly when pressed.'),
     ChangeItem(Icons.linear_scale_rounded, 'Progress bars glide',
@@ -405,13 +405,13 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.translate_rounded, 'Arabic dashboard',
         'The new Home widgets and the edit screen read in Arabic.'),
   ]),
-  ReleaseNotes('1.10.0.0', 'Parent Link', Color(0xFF00897B), [
+  ReleaseNotes('1.10.0.0.41', 'Parent Link', Color(0xFF00897B), [
     ChangeItem(Icons.link_rounded, 'Saved Fawry parent link',
         'Link Fawry+ (or any paylater) to an account in Edit and it stays under it.'),
     ChangeItem(Icons.animation_rounded, 'Smoother Insights',
         'Insights sections ease in as the page opens.'),
   ]),
-  ReleaseNotes('1.9.0.0', 'Dashboard', Color(0xFF5C6BC0), [
+  ReleaseNotes('1.9.0.0.40', 'Dashboard', Color(0xFF5C6BC0), [
     ChangeItem(Icons.dashboard_customize_outlined, 'Customise Home',
         'Reorder widgets, resize them, remove them or add any from the gallery.'),
     ChangeItem(Icons.trending_up_rounded, 'New Home widgets',
@@ -421,7 +421,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.animation_rounded, 'Count-up numbers',
         'Net worth counts up when you open Home.'),
   ]),
-  ReleaseNotes('1.8.0.0', 'Interest', Color(0xFF26A69A), [
+  ReleaseNotes('1.8.0.0.39', 'Interest', Color(0xFF26A69A), [
     ChangeItem(Icons.percent_rounded, 'Loan interest in reports',
         'Only the interest part of each loan payment counts as an expense.'),
     ChangeItem(Icons.call_received_rounded, 'Loan received row',
@@ -433,7 +433,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.animation_rounded, 'Smoother motion',
         'Cards ease in when a list opens.'),
   ]),
-  ReleaseNotes('1.7.1.0', 'Filters', Color(0xFF7E57C2), [
+  ReleaseNotes('1.7.1.0.38', 'Filters', Color(0xFF7E57C2), [
     ChangeItem(Icons.filter_alt_rounded, 'Pinned Apply',
         'Apply stays at the bottom of the filter sheet while you scroll.'),
     ChangeItem(Icons.account_balance_wallet_outlined, 'Several accounts',
@@ -441,7 +441,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.savings_outlined, 'Gam3ya filter',
         'One tap shows only Gam3ya contributions.'),
   ]),
-  ReleaseNotes('1.7.0.0', 'Icons', Color(0xFF42A5F5), [
+  ReleaseNotes('1.7.0.0.37', 'Icons', Color(0xFF42A5F5), [
     ChangeItem(Icons.grid_view_rounded, 'Icon browser',
         'Search 190+ icons in groups, tinted in the category colour.'),
     ChangeItem(Icons.auto_awesome_rounded, 'Smarter Auto icon',
@@ -449,7 +449,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.block_rounded, 'No-transaction repayments',
         'Every repayment can pick an account, or tap the barred circle to update only the debt, loan or plan. The ? explains it.'),
   ]),
-  ReleaseNotes('1.6.0.0', 'Trash', Color(0xFFEF5350), [
+  ReleaseNotes('1.6.0.0.36', 'Trash', Color(0xFFEF5350), [
     ChangeItem(Icons.delete_outline_rounded, 'Trash',
         'Deleted transactions, instalments, Gam3ya, debts, loans and accounts wait in Settings > Trash. Restore them or delete for good.'),
     ChangeItem(Icons.schedule_rounded, 'Auto-delete schedule',
@@ -457,7 +457,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.auto_awesome_rounded, "This screen",
         'It shows after each update, and reopens from Settings > About.'),
   ]),
-  ReleaseNotes('1.5.0.0', 'Commitments', Color(0xFF26A69A), [
+  ReleaseNotes('1.5.0.0.35', 'Commitments', Color(0xFF26A69A), [
     ChangeItem(Icons.rule_rounded, 'Reconcile card balance',
         'One tap on a card shows what changes, then fixes a stale balance. No transaction is touched.'),
     ChangeItem(Icons.event_repeat_rounded, 'Instalments on the card',
@@ -467,7 +467,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.delete_sweep_outlined, 'Delete a plan cleanly',
         'Deleting an instalment plan can also remove the payments it already posted.'),
   ]),
-  ReleaseNotes('1.4.0.0', 'Folders', Color(0xFFAB47BC), [
+  ReleaseNotes('1.4.0.0.34', 'Folders', Color(0xFFAB47BC), [
     ChangeItem(Icons.folder_rounded, 'Debt folders',
         'Group people in a folder, like Family Home with Dad and Mom. Folders are saved in backups.'),
     ChangeItem(Icons.calendar_month_rounded, 'Next statement dates',
@@ -477,7 +477,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.person_rounded, 'Credit where it is due',
         'Settings > About now credits Mohamed Ashraf, with the original project acknowledged.'),
   ]),
-  ReleaseNotes('1.3.1.0', 'Money in Motion', Color(0xFFFFB300), [
+  ReleaseNotes('1.3.1.0.33', 'Money in Motion', Color(0xFFFFB300), [
     ChangeItem(Icons.handshake_rounded, 'Debts & Lending hub',
         'All, Owed to me, I owe, and Loans in one place, kept out of real income and spending.'),
     ChangeItem(Icons.autorenew_rounded, 'Variable bills',
@@ -487,7 +487,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(Icons.swap_horiz_rounded, 'Transfer hint',
         'Typing deposit or withdraw suggests a Transfer.'),
   ]),
-  ReleaseNotes('1.3.0.0', 'New Look', Color(0xFF42A5F5), [
+  ReleaseNotes('1.3.0.0.32', 'New Look', Color(0xFF42A5F5), [
     ChangeItem(Icons.bubble_chart_outlined, 'Home bubbles',
         'Bubble size is the account\'s share of your total, with the percentage on it.'),
     ChangeItem(Icons.filter_alt_rounded, 'Advanced filters',
@@ -503,40 +503,40 @@ const List<ReleaseNotes> kReleaseNotes = [
 /// it is rewritten, and the comparison resolves through this map, so a card he
 /// dismissed stays dismissed through the renumbering.
 const Map<String, String> kVersionAliases = {
-  '1.0.1': '1.1.0.0',
-  '1.1': '1.2.0.0',
-  '1.1.1': '1.2.0.0',
-  '1.2': '1.2.0.0',
-  '1.2.1': '1.2.0.0',
-  '1.3': '1.3.0.0',
-  '1.4': '1.3.1.0',
-  '1.5': '1.4.0.0',
-  '1.6': '1.5.0.0',
-  '1.7': '1.6.0.0',
-  '1.8': '1.7.0.0',
-  '1.8.1': '1.7.1.0',
-  '1.9': '1.8.0.0',
-  '1.10': '1.9.0.0',
-  '1.10.1': '1.10.0.0',
-  '1.10.1.0.1': '1.10.1.0',
-  '1.10.2': '1.10.2.0',
-  '1.10.2.0.1': '1.10.3.0',
-  '1.10.2.1': '1.10.3.1',
-  '1.10.3': '1.10.3.2',
-  '1.10.3.1': '1.10.4.0',
-  '1.10.4': '1.10.4.1',
-  '1.10.5': '1.10.4.2',
-  '1.10.7': '1.11.0.0',
-  '1.10.22': '1.12.0.0',
-  '1.10.23': '1.13.0.0',
-  '1.10.24': '1.14.0.0',
-  '1.10.25': '1.15.0.0',
-  '1.10.26': '1.15.1.0',
-  '1.10.27': '1.16.0.0',
-  '1.10.28': '1.16.1.0',
-  '1.11.0': '1.16.2.0',
-  '1.12.0': '1.17.0.0',
-  '1.13.0': '1.17.1.0',
+  '1.0.1': '1.1.0.0.30',
+  '1.1': '1.2.0.0.31',
+  '1.1.1': '1.2.0.0.31',
+  '1.2': '1.2.0.0.31',
+  '1.2.1': '1.2.0.0.31',
+  '1.3': '1.3.0.0.32',
+  '1.4': '1.3.1.0.33',
+  '1.5': '1.4.0.0.34',
+  '1.6': '1.5.0.0.35',
+  '1.7': '1.6.0.0.36',
+  '1.8': '1.7.0.0.37',
+  '1.8.1': '1.7.1.0.38',
+  '1.9': '1.8.0.0.39',
+  '1.10': '1.9.0.0.40',
+  '1.10.1': '1.10.0.0.41',
+  '1.10.1.0.1': '1.10.1.0.42',
+  '1.10.2': '1.10.2.0.43',
+  '1.10.2.0.1': '1.10.3.0.45',
+  '1.10.2.1': '1.10.3.1.46',
+  '1.10.3': '1.10.3.2.47',
+  '1.10.3.1': '1.10.4.0.48',
+  '1.10.4': '1.10.4.1.49',
+  '1.10.5': '1.10.4.2.50',
+  '1.10.7': '1.11.0.0.52',
+  '1.10.22': '1.12.0.0.75',
+  '1.10.23': '1.13.0.0.76',
+  '1.10.24': '1.14.0.0.77',
+  '1.10.25': '1.15.0.0.78',
+  '1.10.26': '1.15.1.0.79',
+  '1.10.27': '1.16.0.0.80',
+  '1.10.28': '1.16.1.0.81',
+  '1.11.0': '1.16.2.0.82',
+  '1.12.0': '1.17.0.0.83',
+  '1.13.0': '1.17.1.0.84',
 };
 
 /// The window a version belongs to: generation, phase, capability, behaviour,
@@ -544,8 +544,8 @@ const Map<String, String> kVersionAliases = {
 /// resolve to the Mother Tongue window.
 String windowKeyOf(String version) {
   final parts = version.split('.');
-  if (parts.length < 4) return version;
-  return '${parts[0]}.${parts[1]}.${parts[2]}.0';
+  if (parts.length < 5) return version;
+  return '${parts[0]}.${parts[1]}.${parts[2]}.${parts[3]}';
 }
 
 /// Which day each build shipped, where the repository records it. Everything
