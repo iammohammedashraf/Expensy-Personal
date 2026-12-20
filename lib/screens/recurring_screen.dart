@@ -49,6 +49,11 @@ class _RecurringScreenState extends State<RecurringScreen> {
   List<RecurringPayment> _shown = [];
   double _m = 0;
   double _y = 0;
+  int _subscriptionCount = 0;
+  int _installmentCount = 0;
+
+  /// Every expense the two sub-filter chips between them draw.
+  int get _expenseCount => _subscriptionCount + _installmentCount;
   DateTime _monthShown = DateTime.now();
 
   // Helper method `_monthly`: handles user action or computes derived UI state.
@@ -116,6 +121,12 @@ class _RecurringScreenState extends State<RecurringScreen> {
     _transfers = app.recurring.where((r) => r.isTransfer).toList();
     _filteredExpenses =
         _expenses.where((r) => r.recurringType == _expenseSubFilter).toList();
+    // Each tab's count is the length of the list it opens, and the header is
+    // their sum, so a tab can never disagree with what it draws.
+    _subscriptionCount =
+        _expenses.where((r) => r.recurringType == 'subscription').length;
+    _installmentCount =
+        _expenses.where((r) => r.recurringType == 'installment').length;
     _shown = _tabIndex == 0
         ? _filteredExpenses
         : (_tabIndex == 1 ? _incomes : _transfers);
@@ -154,7 +165,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
           FintechHeader(
             title: l10n.recurring_recurring,
             subtitle: l10n.recurring_subtitleCount(
-              Numerals.count(_expenses.length + _incomes.length + _transfers.length),
+              Numerals.count(_expenseCount + _incomes.length + _transfers.length),
             ),
             actions: [
               IconButton(
@@ -273,17 +284,18 @@ class _RecurringScreenState extends State<RecurringScreen> {
               items: [
                 FintechSegmentItem<int>(
                   value: 0,
-                  label: l10n.home_expenses,
+                  label: '${l10n.home_expenses} (${Numerals.count(_expenseCount)})',
                   icon: Icons.arrow_downward_rounded,
                 ),
                 FintechSegmentItem<int>(
                   value: 1,
-                  label: l10n.home_income,
+                  label: '${l10n.home_income} (${Numerals.count(_incomes.length)})',
                   icon: Icons.arrow_upward_rounded,
                 ),
                 FintechSegmentItem<int>(
                   value: 2,
-                  label: l10n.recurring_transfer,
+                  label:
+                      '${l10n.recurring_transfer} (${Numerals.count(_transfers.length)})',
                   icon: Icons.swap_horiz_rounded,
                 ),
               ],
@@ -301,10 +313,8 @@ class _RecurringScreenState extends State<RecurringScreen> {
                       children: [
                         Expanded(
                           child: FilterCard(
-                            label: l10n.recurring_subscriptions(_expenses
-                                .where((e) => e.recurringType == 'subscription')
-                                .length
-                                .toString()),
+                            label: l10n.recurring_subscriptions(
+                                Numerals.count(_subscriptionCount)),
                             icon: Icons.sync_rounded,
                             selected: _expenseSubFilter == 'subscription',
                             onTap: () =>
@@ -315,10 +325,8 @@ class _RecurringScreenState extends State<RecurringScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: FilterCard(
-                            label: l10n.recurring_installments(_expenses
-                                .where((e) => e.recurringType == 'installment')
-                                .length
-                                .toString()),
+                            label: l10n.recurring_installments(
+                                Numerals.count(_installmentCount)),
                             icon: Icons.payments_outlined,
                             selected: _expenseSubFilter == 'installment',
                             onTap: () =>
