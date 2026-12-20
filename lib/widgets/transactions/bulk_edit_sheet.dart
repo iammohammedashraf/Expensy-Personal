@@ -669,7 +669,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
           key: const Key('bulkEdit_amountField'),
           controller: _amountCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: const [ThousandsFormatter()],
+          inputFormatters: const [NumeralAmountFormatter()],
           decoration: InputDecoration(
             isDense: true,
             hintText: rows.every((t) => t.isTransfer)
@@ -707,7 +707,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
               controller: _feeCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [ThousandsFormatter()],
+              inputFormatters: const [NumeralAmountFormatter()],
               decoration: InputDecoration(
                 isDense: true,
                 hintText: l10n.bulkEdit_feeAmount,

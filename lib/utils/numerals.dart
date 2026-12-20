@@ -4,8 +4,9 @@ import 'package:intl/intl.dart';
 ///
 /// Every figure the app shows goes through here, and the numeral set is
 /// chosen once, by the app's language: Arabic writes Arabic-Indic digits
-/// (٠١٢٣٤٥٦٧٨٩) with the Arabic decimal and thousands marks, every other
-/// language writes Latin digits with a dot and a comma.
+/// (٠١٢٣٤٥٦٧٨٩), every other language writes Latin digits. The separators are
+/// the ordinary comma and dot in both, because those are the ones a keyboard
+/// produces and the ones a reader can tell apart at a glance: ٤٩,٦٧٦.١٠.
 ///
 /// What never comes through here: an identifier. An account number, a card
 /// number, a reference, anything a person typed into a field and might read
@@ -23,9 +24,17 @@ class Numerals {
     '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩',
   ];
 
-  /// U+066B ARABIC DECIMAL SEPARATOR and U+066C ARABIC THOUSANDS SEPARATOR.
-  static const String arabicDecimal = '٫';
-  static const String arabicGroup = '٬';
+  /// The separators, the same in both numeral sets: an ordinary comma between
+  /// thousands and an ordinary dot before the decimals. The Arabic-specific
+  /// marks U+066C and U+066B were tried and dropped - they are small, they
+  /// misread, and the keyboard in his hand produces , and . anyway.
+  static const String arabicDecimal = '.';
+  static const String arabicGroup = ',';
+
+  /// The size that makes an Arabic-Indic digit read at the same optical weight
+  /// as a Latin digit of [size]. The Arabic glyphs sit smaller in the same
+  /// point size, so a figure would otherwise shrink when the language changes.
+  static double optical(double size) => _arabicIndic ? size * 1.34 : size;
 
   /// The numeral set follows the language the app is drawing in. Arabic gets
   /// Arabic-Indic digits; anything else keeps Latin digits.
@@ -45,6 +54,23 @@ class Numerals {
     for (final rune in s.runes) {
       if (rune >= 0x30 && rune <= 0x39) {
         out.write(_eastern[rune - 0x30]);
+      } else {
+        out.writeCharCode(rune);
+      }
+    }
+    return out.toString();
+  }
+
+  /// The same string with any Arabic-Indic digits turned back into Latin ones,
+  /// so what a field shows can be read by the parser underneath it.
+  static String toLatin(String s) {
+    if (s.isEmpty) return s;
+    final out = StringBuffer();
+    for (final rune in s.runes) {
+      if (rune >= 0x0660 && rune <= 0x0669) {
+        out.writeCharCode(0x30 + rune - 0x0660);
+      } else if (rune >= 0x06F0 && rune <= 0x06F9) {
+        out.writeCharCode(0x30 + rune - 0x06F0);
       } else {
         out.writeCharCode(rune);
       }

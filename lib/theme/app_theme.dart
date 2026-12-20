@@ -557,10 +557,14 @@ String signedAmount(double amount, String code, String sign) {
 /// spaces are ignored ("12,768,999.81" -> 12768999.81).
 double? parseAmountText(String? s) {
   if (s == null) return null;
-  return double.tryParse(s.replaceAll(',', '').replaceAll(' ', '').trim());
+  // A field in Arabic shows Arabic-Indic digits; the value it holds is still
+  // the same number.
+  final latin = Numerals.toLatin(s);
+  return double.tryParse(latin.replaceAll(',', '').replaceAll(' ', '').trim());
 }
 
-final RegExp _numRun = RegExp(r'\d[\d,]*(\.\d*)?');
+final RegExp _numRun = RegExp(
+    r'[\d\u0660-\u0669][\d\u0660-\u0669,]*(?:[.\u066B][\d\u0660-\u0669]*)?');
 
 /// Adds comma thousands separators to every number in [s], leaving
 /// operators, spaces and the decimal part alone ("1234.5 + 2000" ->
@@ -577,6 +581,40 @@ String groupThousandsText(String s) => s.replaceAllMapped(_numRun, (m) {
       }
       return '$b$frac';
     });
+
+/// The amount field beside a keypad: what the person types is shown in the
+/// app's numeral set, grouped the same way in every language, so the keys and
+/// the field are one control rather than two numeral systems.
+class NumeralAmountFormatter extends TextInputFormatter {
+  const NumeralAmountFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    final latin = Numerals.toLatin(newValue.text);
+    final grouped = groupThousandsText(latin);
+    final shown = Numerals.figure(grouped);
+    if (shown == newValue.text) return newValue;
+    // Keep the caret after the same number of significant characters: digits
+    // and the decimal mark, never the grouping commas.
+    final caret = newValue.selection.baseOffset.clamp(0, newValue.text.length);
+    final sig = RegExp(r'[^,]');
+    final before = sig.allMatches(newValue.text.substring(0, caret)).length;
+    var seen = 0;
+    var pos = shown.length;
+    for (var i = 0; i < shown.length; i++) {
+      if (seen == before) {
+        pos = i;
+        break;
+      }
+      if (shown[i] != ',') seen++;
+    }
+    return TextEditingValue(
+      text: shown,
+      selection: TextSelection.collapsed(offset: pos),
+    );
+  }
+}
 
 /// Live thousands grouping while typing in an amount field.
 class ThousandsFormatter extends TextInputFormatter {
