@@ -1156,5 +1156,12 @@
   "notif_lendedBorrowedDueBody": "{name}から借りた{amount}の返済期日が本日です",
   "notif_recurringTransferDueSoonBody": "{amount}の振替が2日後に予定されています",
   "notif_recurringIncomeDueSoonBody": "{amount}の収入が2日後に予定されています",
-  "notif_recurringExpenseDueSoonBody": "{amount}の支払いが2日後に予定されています"
+  "notif_recurringExpenseDueSoonBody": "{amount}の支払いが2日後に予定されています",
+  "entry_pill_split": "Split",
+  "entry_pill_splitAccounts": "Split accounts",
+  "entry_pill_upcoming": "Upcoming",
+  "entry_pill_repeat": "Repeat",
+  "entry_row_extraFee": "Extra fee",
+  "entry_row_description": "Description",
+  "entry_row_note": "Note"
 }

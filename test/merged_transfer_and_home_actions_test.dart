@@ -127,7 +127,7 @@ void main() {
     expect(find.text('FROM'), findsOneWidget);
     expect(find.text('TO'), findsOneWidget);
     expect(find.text('Transfer (Default & Only Category)'), findsOneWidget);
-    expect(find.text('Description (optional)'), findsOneWidget);
+    expect(find.text('Description'), findsOneWidget);
 
     // Tap keypad digits '1', '5', '0' -> amount = 150
     await tester.tap(find.text('1').last);
@@ -140,7 +140,7 @@ void main() {
 
     // Enter description. In the Ember entry flow the description is a row
     // that opens a small sheet rather than a field sitting on the page.
-    await tester.tap(find.text('Description (optional)'));
+    await tester.tap(find.text('Description'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Rent reserve');
     await tester.pump();

@@ -5491,4 +5491,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backup_balanceChanges => 'تغييرات الرصيد';
+
+  @override
+  String get entry_pill_split => 'تقسيم';
+
+  @override
+  String get entry_pill_splitAccounts => 'تقسيم الحساب';
+
+  @override
+  String get entry_pill_upcoming => 'قادم';
+
+  @override
+  String get entry_pill_repeat => 'متكرر';
+
+  @override
+  String get entry_row_extraFee => 'رسوم إضافية';
+
+  @override
+  String get entry_row_description => 'الوصف';
+
+  @override
+  String get entry_row_note => 'ملاحظة';
 }

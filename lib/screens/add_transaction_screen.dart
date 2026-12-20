@@ -1024,15 +1024,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         onTap: isLocked || _isSplit || _isNeutral ? null : pickCategory,
       ));
       rows.add(EmberRow(
-        icon: Icons.event_outlined,
-        label: l10n.export_headerDate,
-        value: emberDateTimeShort(_date, localeName),
+        icon: Icons.currency_exchange_rounded,
+        label: l10n.settings_currency,
+        value: emberCurrencyLabel(displayCurrency, localeName),
         accent: accent,
-        onTap: pickDate,
+        onTap: () async {
+          final picked = await showCurrencyPicker(context,
+              current: _currency.isNotEmpty ? _currency : accCurrency);
+          if (picked != null && mounted) setState(() => _currency = picked);
+        },
       ));
       rows.add(EmberRow(
         icon: Icons.request_quote_outlined,
-        label: l10n.add_transaction_extraFeeOptional,
+        label: l10n.entry_row_extraFee,
         value: _feeCtrl.text.isEmpty ? null : _feeCtrl.text,
         accent: accent,
         onTap: () => openKeypad(_feeCtrl),
@@ -1040,7 +1044,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
     rows.add(EmberRow(
       icon: Icons.notes_outlined,
-      label: l10n.add_transaction_descriptionOptional,
+      label: l10n.entry_row_description,
       value: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
       accent: accent,
       onTap: () async {
@@ -1054,7 +1058,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     ));
     rows.add(EmberRow(
       icon: Icons.sticky_note_2_outlined,
-      label: l10n.add_transaction_noteOptional,
+      label: l10n.entry_row_note,
       value: _noteCtrl.text.trim().isEmpty
           ? null
           : _noteCtrl.text.trim().replaceAll('\n', ' '),
@@ -1130,22 +1134,28 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                               : typeLabel,
                           accent: catColor,
                           meta: dateMeta,
+                          onMetaTap: pickDate,
                           onEyebrowTap:
                               isLocked || _isSplit || _isNeutral || _isTransferMode
                                   ? null
                                   : pickCategory,
                           amount: GestureDetector(
+                            key: const Key('entryAmountTap'),
                             behavior: HitTestBehavior.opaque,
                             onTap: () => openKeypad(_amtCtrl),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: EmberAmountDisplay(
-                                text: _amtCtrl.text,
-                                currency: displayCurrency,
-                                accent: accent,
-                                size: 48,
-                                errorText: amountError,
-                                helperText: amountHelper,
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: EmberAmountDisplay(
+                                  text: _amtCtrl.text,
+                                  currency: emberCurrencyLabel(
+                                      displayCurrency, localeName),
+                                  accent: accent,
+                                  size: 48,
+                                  errorText: amountError,
+                                  helperText: amountHelper,
+                                ),
                               ),
                             ),
                           ),
@@ -1175,50 +1185,46 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         // ── Split / Upcoming / Repeat ──────────────────────
                         if (!isEdit || _isSplit || _isAccSplit) ...[
                           const SizedBox(height: 12),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              if (!isLocked && _type != 'transfer')
-                                EmberPill(
-                                  label: l10n.split_transactions_title,
-                                  icon: Icons.call_split_rounded,
-                                  selected: _isSplit,
-                                  accent: accent,
-                                  onTap: () => _toggleSplit(!_isSplit, cats),
-                                ),
-                              if (!isLocked && _type != 'transfer')
-                                EmberPill(
-                                  label: l10n.add_transaction_splitAccounts,
-                                  icon: Icons.account_balance_wallet_outlined,
-                                  selected: _isAccSplit,
-                                  accent: accent,
-                                  onTap: () => _toggleAccSplit(!_isAccSplit),
-                                ),
-                              if (!isEdit && !_isTransferMode && !_isSplit) ...[
-                                EmberPill(
-                                  label: l10n.add_transaction_subUpcoming,
-                                  icon: Icons.schedule_rounded,
-                                  selected: _subType == 'upcoming',
-                                  accent: accent,
-                                  onTap: () => setState(() => _subType =
-                                      _subType == 'upcoming'
-                                          ? 'default'
-                                          : 'upcoming'),
-                                ),
-                                EmberPill(
-                                  label: l10n.add_transaction_subRepetitive,
-                                  icon: Icons.repeat_rounded,
-                                  selected: _subType == 'repetitive',
-                                  accent: accent,
-                                  onTap: () => setState(() => _subType =
-                                      _subType == 'repetitive'
-                                          ? 'default'
-                                          : 'repetitive'),
-                                ),
-                              ],
+                          _emberPillRows([
+                            if (!isLocked && _type != 'transfer')
+                              EmberPill(
+                                label: l10n.entry_pill_split,
+                                selected: _isSplit,
+                                accent: accent,
+                                compact: true,
+                                onTap: () => _toggleSplit(!_isSplit, cats),
+                              ),
+                            if (!isLocked && _type != 'transfer')
+                              EmberPill(
+                                label: l10n.entry_pill_splitAccounts,
+                                selected: _isAccSplit,
+                                accent: accent,
+                                compact: true,
+                                onTap: () => _toggleAccSplit(!_isAccSplit),
+                              ),
+                            if (!isEdit && !_isTransferMode && !_isSplit) ...[
+                              EmberPill(
+                                label: l10n.entry_pill_upcoming,
+                                selected: _subType == 'upcoming',
+                                accent: accent,
+                                compact: true,
+                                onTap: () => setState(() => _subType =
+                                    _subType == 'upcoming'
+                                        ? 'default'
+                                        : 'upcoming'),
+                              ),
+                              EmberPill(
+                                label: l10n.entry_pill_repeat,
+                                selected: _subType == 'repetitive',
+                                accent: accent,
+                                compact: true,
+                                onTap: () => setState(() => _subType =
+                                    _subType == 'repetitive'
+                                        ? 'default'
+                                        : 'repetitive'),
+                              ),
                             ],
-                          ),
+                          ]),
                         ],
 
                         if (showSuggestTransfer) ...[
@@ -1598,6 +1604,35 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
   // Split the payment across several accounts: rows of account + amount,
   // a Balanced check against the total, and Add account.
+  /// Two pills a line, so four of them read as two balanced rows rather than
+  /// three ragged ones. One pill or two stay on a single line.
+  Widget _emberPillRows(List<Widget> pills) {
+    if (pills.length <= 2) {
+      return Row(children: [
+        for (var i = 0; i < pills.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          pills[i],
+        ],
+      ]);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < pills.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+            child: Row(children: [
+              pills[i],
+              if (i + 1 < pills.length) ...[
+                const SizedBox(width: 6),
+                pills[i + 1],
+              ],
+            ]),
+          ),
+      ],
+    );
+  }
+
   Widget _buildAccountSplitEditor(AppProvider app, String sym) {
     final l10n = AppLocalizations.of(context)!;
     final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);

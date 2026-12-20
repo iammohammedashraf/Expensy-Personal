@@ -13,13 +13,15 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class Ember {
-  // Ground and surfaces.
-  static const Color bg = Color(0xFF0B0908);
-  static const Color surface = Color(0xFF161213);
-  static const Color surfaceAlt = Color(0xFF1E191A);
-  static const Color surfaceSunken = Color(0xFF120F10);
-  static const Color line = Color(0x1FFFFFFF);
-  static const Color lineStrong = Color(0x33FFFFFF);
+  // Ground and surfaces, measured off the mockup: the page is black, the card
+  // sits almost on top of it, and the only edge is a thin warm line rather
+  // than a grey outline.
+  static const Color bg = Color(0xFF000000);
+  static const Color surface = Color(0xFF0F0A0C);
+  static const Color surfaceAlt = Color(0xFF171114);
+  static const Color surfaceSunken = Color(0xFF070506);
+  static const Color line = Color(0x14FF9A82);
+  static const Color lineStrong = Color(0x24FF9A82);
 
   // Text.
   static const Color text = Color(0xFFF6F0ED);
@@ -40,8 +42,9 @@ class Ember {
   static const Color saveTransfer = Color(0xFF5C6BE0);
   static const Color saveText = Color(0xFF1B1210);
 
-  // The warm haze behind the top of the page.
-  static const Color glow = Color(0x4DFF5A45);
+  // The warm haze behind the top of the page: broad and strong enough to read
+  // through the card, so the black sits over red rather than over nothing.
+  static const Color glow = Color(0x59FF5A45);
 
   static const LinearGradient saveGradient = LinearGradient(
     colors: [Color(0xFFFF6E63), Color(0xFFFFB08A)],
@@ -82,17 +85,17 @@ class EmberPage extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            top: -180,
-            left: -60,
-            right: -60,
-            height: 420,
+            top: -240,
+            left: -80,
+            right: -80,
+            height: 620,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: RadialGradient(
-                    center: const Alignment(0, -0.2),
-                    radius: 0.9,
-                    colors: [glowColor, const Color(0x000B0908)],
+                    center: const Alignment(0, -0.1),
+                    radius: 1.15,
+                    colors: [glowColor, const Color(0x00000000)],
                   ),
                 ),
               ),
@@ -220,6 +223,7 @@ class EmberHero extends StatelessWidget {
   final String meta;
   final Color accent;
   final VoidCallback? onEyebrowTap;
+  final VoidCallback? onMetaTap;
   final Widget? underAmount;
 
   const EmberHero({
@@ -230,6 +234,7 @@ class EmberHero extends StatelessWidget {
     required this.meta,
     required this.accent,
     this.onEyebrowTap,
+    this.onMetaTap,
     this.underAmount,
   });
 
@@ -293,12 +298,30 @@ class EmberHero extends StatelessWidget {
             underAmount!,
           ],
           const SizedBox(height: 8),
-          Text(
-            meta,
-            style: const TextStyle(
-              color: Ember.muted,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+          GestureDetector(
+            key: const Key('entryDateTap'),
+            behavior: HitTestBehavior.opaque,
+            onTap: onMetaTap,
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Ember.muted,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (onMetaTap != null) ...[
+                  const SizedBox(width: 6),
+                  const Icon(Icons.edit_calendar_outlined,
+                      size: 14, color: Ember.faint),
+                ],
+              ],
             ),
           ),
         ],
@@ -349,6 +372,9 @@ class EmberRow extends StatelessWidget {
   final Color accent;
   final Widget? trailing;
 
+  /// Width of the value column, shared by every row so the figures line up.
+  static const double valueColumnWidth = 172;
+
   const EmberRow({
     super.key,
     required this.icon,
@@ -377,7 +403,7 @@ class EmberRow extends StatelessWidget {
             Icon(icon, size: 20, color: Ember.muted),
             const SizedBox(width: 14),
             if (hasValue)
-              Flexible(
+              Expanded(
                 child: Text(
                   label,
                   maxLines: 1,
@@ -406,7 +432,10 @@ class EmberRow extends StatelessWidget {
               ),
             if (hasValue) ...[
               const SizedBox(width: 10),
-              Expanded(
+              // A fixed value column: every row's value ends on the same edge
+              // and every chevron starts on the same edge, in both languages.
+              SizedBox(
+                width: valueColumnWidth,
                 child: Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: valueWidget ??
@@ -445,6 +474,10 @@ class EmberPill extends StatelessWidget {
   final Color accent;
   final VoidCallback? onTap;
 
+  /// The mockup's small pill: a plus sign and a short word, sized so four of
+  /// them sit on one line at 360dp.
+  final bool compact;
+
   const EmberPill({
     super.key,
     required this.label,
@@ -452,18 +485,22 @@ class EmberPill extends StatelessWidget {
     this.selected = false,
     this.accent = Ember.accent,
     this.onTap,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final fg = selected ? accent : Ember.muted;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+            : const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
           color: selected ? Ember.tint(accent, 0.16) : Ember.surface,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(compact ? 14 : 18),
           border: Border.all(
             color: selected ? accent : Ember.lineStrong,
           ),
@@ -471,16 +508,26 @@ class EmberPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[
-              Icon(icon, size: 15, color: selected ? accent : Ember.muted),
-              const SizedBox(width: 6),
-            ],
+            if (compact)
+              Text(
+                '+',
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                ),
+              )
+            else if (icon != null)
+              Icon(icon, size: 15, color: fg),
+            if (compact || icon != null) const SizedBox(width: 5),
             Text(
               label,
               style: TextStyle(
-                color: selected ? accent : Ember.muted,
-                fontSize: 13.5,
+                color: fg,
+                fontSize: compact ? 12 : 13.5,
                 fontWeight: FontWeight.w700,
+                height: 1.1,
               ),
             ),
           ],
@@ -770,7 +817,7 @@ class EmberTray extends StatelessWidget {
         filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           decoration: const BoxDecoration(
-            color: Color(0xF00E0B0C),
+            color: Color(0xF0070506),
             border: Border(top: BorderSide(color: Ember.line)),
           ),
           child: child,
@@ -898,7 +945,12 @@ class EmberAmountDisplay extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        // The figure keeps its own left-to-right order whatever the page is
+        // set to, so ".00" always sits after the whole number.
+        Directionality(
+          textDirection: ui.TextDirection.ltr,
+          child: Row(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
@@ -932,6 +984,7 @@ class EmberAmountDisplay extends StatelessWidget {
               ),
             ),
           ],
+          ),
         ),
         if (errorText != null) ...[
           const SizedBox(height: 4),
@@ -949,4 +1002,14 @@ class EmberAmountDisplay extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// The unit as a person reads it: Arabic spells the Egyptian pound out, the
+/// rest stay the code the app shows everywhere else.
+String emberCurrencyLabel(String code, String localeName) {
+  if (code.toUpperCase() == 'EGP' && localeName.toLowerCase().startsWith('ar')) {
+    return 'جنيه مصري';
+  }
+  return code;
 }

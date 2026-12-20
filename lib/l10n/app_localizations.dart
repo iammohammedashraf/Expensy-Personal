@@ -9441,6 +9441,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balance changes'**
   String get backup_balanceChanges;
+
+  /// No description provided for @entry_pill_split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get entry_pill_split;
+
+  /// No description provided for @entry_pill_splitAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Split accounts'**
+  String get entry_pill_splitAccounts;
+
+  /// No description provided for @entry_pill_upcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get entry_pill_upcoming;
+
+  /// No description provided for @entry_pill_repeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get entry_pill_repeat;
+
+  /// No description provided for @entry_row_extraFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra fee'**
+  String get entry_row_extraFee;
+
+  /// No description provided for @entry_row_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get entry_row_description;
+
+  /// No description provided for @entry_row_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get entry_row_note;
 }
 
 class _AppLocalizationsDelegate

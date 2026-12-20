@@ -76,8 +76,8 @@
   "accountsOverview_setAside": "مُدّخر",
   "accountsOverview_leftOut": "مستبعد",
   "accountsOverview_notCounted": "غير محسوب",
-  "accountsOverview_leftOutLine": "{name} مستبعد \u00b7 {amount}",
-  "accountsOverview_leftOutMore": "{name} و{count} غيرهم مستبعدون \u00b7 {amount}",
+  "accountsOverview_leftOutLine": "{name} مستبعد · {amount}",
+  "accountsOverview_leftOutMore": "{name} و{count} غيرهم مستبعدون · {amount}",
   "accountsOverview_include": "احسب الحساب تاني",
   "accountsOverview_exclude": "استبعد الحساب من الإجمالي",
   "accounts_setAside": "مُدّخر",
@@ -1843,5 +1843,12 @@
   "balanceChanges_sourceGold": "إعادة تقييم الذهب",
   "balanceChanges_range": "{from} → {to}",
   "card_reconcileRecorded": "التعديلات اليدوية المسجلة: {amount} ({count})",
-  "backup_balanceChanges": "تغييرات الرصيد"
+  "backup_balanceChanges": "تغييرات الرصيد",
+  "entry_pill_split": "تقسيم",
+  "entry_pill_splitAccounts": "تقسيم الحساب",
+  "entry_pill_upcoming": "قادم",
+  "entry_pill_repeat": "متكرر",
+  "entry_row_extraFee": "رسوم إضافية",
+  "entry_row_description": "الوصف",
+  "entry_row_note": "ملاحظة"
 }

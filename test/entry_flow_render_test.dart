@@ -194,6 +194,23 @@ void main() {
     await _capture(tester, 'entry-3-transfer');
   });
 
+  testWidgets('Entry flow: the figure and the subline open their editors',
+      (tester) async {
+    await open(tester, amount: '');
+    // Keypad away first, so the figure tap is the thing that brings it back.
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('7'), findsNothing);
+    await tester.tap(find.byKey(const Key('entryAmountTap')));
+    await tester.pumpAndSettle();
+    expect(find.text('7'), findsOneWidget, reason: 'keypad comes back');
+
+    final dateTap =
+        tester.widget<GestureDetector>(find.byKey(const Key('entryDateTap')));
+    expect(dateTap.onTap, isNotNull,
+        reason: 'the date subline is wired to the date and time pickers');
+  });
+
   testWidgets('Entry flow: the whole form card', (tester) async {
     await _loadFonts();
     await open(tester);
@@ -203,13 +220,21 @@ void main() {
     await _capture(tester, 'entry-7-expense-full');
   });
 
+  testWidgets('Entry flow: the whole form card in Arabic', (tester) async {
+    await _loadFonts();
+    await open(tester, arabic: true);
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.pumpAndSettle();
+    await _capture(tester, 'entry-8-arabic-full');
+  });
+
   testWidgets('Entry flow: split categories', (tester) async {
     await _loadFonts();
     await open(tester);
     // Put the keypad away so the split editor has the screen.
     await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Split Categories'));
+    await tester.tap(find.text('Split'));
     await tester.pumpAndSettle();
     await tester.drag(
         find.byType(SingleChildScrollView).first, const Offset(0, -320));

@@ -1156,5 +1156,12 @@
   "notif_lendedBorrowedDueBody": "{amount} que pediste prestado a {name} vence hoy",
   "notif_recurringTransferDueSoonBody": "Transferencia de {amount} vence en 2 días",
   "notif_recurringIncomeDueSoonBody": "{amount} esperado en 2 días",
-  "notif_recurringExpenseDueSoonBody": "{amount} vence en 2 días"
+  "notif_recurringExpenseDueSoonBody": "{amount} vence en 2 días",
+  "entry_pill_split": "Split",
+  "entry_pill_splitAccounts": "Split accounts",
+  "entry_pill_upcoming": "Upcoming",
+  "entry_pill_repeat": "Repeat",
+  "entry_row_extraFee": "Extra fee",
+  "entry_row_description": "Description",
+  "entry_row_note": "Note"
 }

@@ -1156,5 +1156,12 @@
   "notif_lendedBorrowedDueBody": "{amount} que vous avez emprunté à {name} est dû aujourd'hui",
   "notif_recurringTransferDueSoonBody": "Virement de {amount} dû dans 2 jours",
   "notif_recurringIncomeDueSoonBody": "{amount} attendu dans 2 jours",
-  "notif_recurringExpenseDueSoonBody": "{amount} dû dans 2 jours"
+  "notif_recurringExpenseDueSoonBody": "{amount} dû dans 2 jours",
+  "entry_pill_split": "Split",
+  "entry_pill_splitAccounts": "Split accounts",
+  "entry_pill_upcoming": "Upcoming",
+  "entry_pill_repeat": "Repeat",
+  "entry_row_extraFee": "Extra fee",
+  "entry_row_description": "Description",
+  "entry_row_note": "Note"
 }

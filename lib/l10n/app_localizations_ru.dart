@@ -5504,4 +5504,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backup_balanceChanges => 'Balance changes';
+
+  @override
+  String get entry_pill_split => 'Split';
+
+  @override
+  String get entry_pill_splitAccounts => 'Split accounts';
+
+  @override
+  String get entry_pill_upcoming => 'Upcoming';
+
+  @override
+  String get entry_pill_repeat => 'Repeat';
+
+  @override
+  String get entry_row_extraFee => 'Extra fee';
+
+  @override
+  String get entry_row_description => 'Description';
+
+  @override
+  String get entry_row_note => 'Note';
 }
