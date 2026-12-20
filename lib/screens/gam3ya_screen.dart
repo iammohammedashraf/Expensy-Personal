@@ -654,10 +654,20 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
 ({int count, DateTime? oldest}) gam3yaOverdue(
     Gam3ya g, AppProvider app, DateTime today) {
   final paid = g.paidMonths(today, tracked: app.gam3yaTrackedPaid(g.id));
-  final elapsed = g.elapsedMonths(today);
-  final count = elapsed - paid;
-  if (count <= 0) return (count: 0, oldest: null);
-  return (count: count, oldest: g.dueDateForMonth(paid));
+  final day = DateTime(today.year, today.month, today.day);
+  // Walk forward from the first unpaid period, which is the one the card's
+  // next-due row names. Starting anywhere else (the circle's first period, or
+  // elapsed-minus-paid) can print a date earlier than the row directly below
+  // it, and this is the one number where a month of drift reads as owing less.
+  var count = 0;
+  DateTime? oldest;
+  for (var i = paid; i < g.durationMonths; i++) {
+    final due = g.dueDateForMonth(i);
+    if (due.isAfter(day)) break;
+    oldest ??= due;
+    count++;
+  }
+  return (count: count, oldest: oldest);
 }
 
 Future<void> openGam3yaSheet(BuildContext context, Gam3ya? existing) async {
