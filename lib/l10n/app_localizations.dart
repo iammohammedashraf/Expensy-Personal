@@ -9452,7 +9452,7 @@ abstract class AppLocalizations {
   /// No description provided for @home_netUnchangedAllTime.
   ///
   /// In en, this message translates to:
-  /// **'No change in net worth all time'**
+  /// **'No change since you started'**
   String get home_netUnchangedAllTime;
 
   /// No description provided for @home_netAfterDebts.

@@ -87,17 +87,29 @@ class EmberPage extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            top: -240,
+            // Taller than the haze needs to be, so the gradient reaches zero
+            // well inside the box: a box edge that lands mid-page draws a
+            // straight line across the ground.
+            top: -260,
             left: -80,
             right: -80,
-            height: 620,
+            height: 1000,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
+                  // Three stops rather than two: a two-stop radial ends on a
+                  // hard edge where the haze meets the ground, and a straight
+                  // line across the page is the one thing an AMOLED ground
+                  // cannot hide.
                   gradient: RadialGradient(
-                    center: const Alignment(0, -0.1),
-                    radius: 1.15,
-                    colors: [glowColor, const Color(0x00000000)],
+                    center: const Alignment(0, -0.15),
+                    radius: 1.25,
+                    colors: [
+                      glowColor,
+                      glowColor.withValues(alpha: 0.35),
+                      const Color(0x00000000),
+                    ],
+                    stops: const [0.0, 0.45, 0.82],
                   ),
                 ),
               ),
@@ -227,11 +239,15 @@ class EmberSectionTitle extends StatelessWidget {
 /// Back arrow + title, sitting on the ground rather than in a bar.
 class EmberHeader extends StatelessWidget {
   final String title;
+
+  /// The line under the title: what the screen is counting, not what it is.
+  final String? subtitle;
   final VoidCallback? onBack;
   final Widget? trailing;
   const EmberHeader({
     super.key,
     required this.title,
+    this.subtitle,
     this.onBack,
     this.trailing,
   });
@@ -252,14 +268,28 @@ class EmberHeader extends StatelessWidget {
           else
             const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: Ember.text,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle!,
+                      style: const TextStyle(
+                          color: Ember.muted,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500)),
+                ],
+              ],
             ),
           ),
           if (trailing != null) trailing!,

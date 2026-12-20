@@ -159,7 +159,7 @@ class _DataTile extends StatelessWidget {
                 // wraps to a second line rather than cutting the second one
                 // off on a 360pt screen.
                 Text(data.subtitle,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontSize: 10.5,
@@ -291,9 +291,22 @@ List<_Spec> _buildSpecs() {
           (app, fmt) {
         final owed = app.totalLentMoneyValue;
         final owe = app.totalBorrowedMoneyValue + app.totalOutstandingLoanDebt;
+        // One short fact, not a sentence: this tile is half a screen wide and
+        // two clauses wrapped it across the width with the total floating at
+        // the end. Nothing owed says nothing beyond the zero.
+        final String line;
+        if (owed < 0.005 && owe < 0.005) {
+          line = '';
+        } else if (owe < 0.005) {
+          line = '${l10n.home_owedToYou} ${fmt(owed)}';
+        } else if (owed < 0.005) {
+          line = '${l10n.home_youOwe} ${fmt(owe)}';
+        } else {
+          line = '${l10n.home_owedToYou} ${fmt(owed)} · ${l10n.home_youOwe} ${fmt(owe)}';
+        }
         return _TileData(
           fmt(owed - owe),
-          '${l10n.home_owedToYou} ${fmt(owed)} · ${l10n.home_youOwe} ${fmt(owe)}',
+          line,
           lines: [
             '${l10n.home_owedToYou}: ${fmt(owed)}',
             '${l10n.home_youOwe}: ${fmt(owe)}',

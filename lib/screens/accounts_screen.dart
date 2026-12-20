@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import 'net_worth_screen.dart';
 import 'account_detail_screen.dart';
 import '../widgets/shared_widgets.dart';
@@ -99,10 +100,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tabOrange =
-        isDark ? const Color(0xFFFFB74D) : const Color(0xFFF57C00);
+    const tabOrange = Ember.accent;
 
     final hasMultiCurrency =
         app.accounts.any((a) => a.currency != app.settings.currency);
@@ -114,20 +112,22 @@ class _AccountsScreenState extends State<AccountsScreen> {
         app.accounts.where((a) => a.isCard || a.isPaylater).toList();
 
     return Scaffold(
-      body: Column(
+      backgroundColor: Ember.bg,
+      body: EmberPage(
+        child: Column(
         children: [
           // ── Transparent Edge-to-Edge Header ────────────────────────
-          FintechHeader(
+          EmberHeader(
             title: l10n.accounts_accounts,
             subtitle: l10n.accounts_headerSub(
                 l10n.accounts_countLabel(regularAccounts.length, Numerals.count(regularAccounts.length)),
                 l10n.accounts_cardCountLabel(cardAccounts.length, Numerals.count(cardAccounts.length))),
-            actions: [
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               if (hasMultiCurrency)
                 FintechCircleButton(
                   icon: app.ratesFetching ? null : Icons.sync_rounded,
                   tooltip: l10n.accounts_refreshExchangeRates,
-                  color: tabOrange.withValues(alpha: isDark ? 0.2 : 0.12),
+                  color: tabOrange.withValues(alpha: 0.16),
                   iconColor: tabOrange,
                   onPressed: app.ratesFetching
                       ? null
@@ -143,12 +143,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
                         )
                       : null,
                 ),
-            ],
+            ]),
           ),
 
           // ── Elevated Net Liquidity Hero Card ────────────────────────
-          FintechHeroCard(
-            accentColor: tabOrange,
+          EmberCard(
+            hero: true,
+            tint: Ember.accent,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             onTap: () {
@@ -167,11 +168,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color:
-                            tabOrange.withValues(alpha: isDark ? 0.25 : 0.12),
+                            tabOrange.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color:
-                              tabOrange.withValues(alpha: isDark ? 0.4 : 0.25),
+                              tabOrange.withValues(alpha: 0.32),
                         ),
                       ),
                       child: Row(
@@ -204,7 +205,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: cs.onSurface.withValues(alpha: 0.6),
+                        color: Ember.muted,
                       ),
                     ),
                   ],
@@ -219,10 +220,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           ? app.totalBalance
                           : app.totalCardsOwed,
                       app.settings.currency),
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                      ),
+                  style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.8,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -231,7 +234,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       : l10n.accounts_cardsOwedSub,
                   style: TextStyle(
                     fontSize: 11.5,
-                    color: cs.onSurface.withValues(alpha: 0.6),
+                    color: Ember.muted,
                   ),
                 ),
                 if (hasMultiCurrency) ...[
@@ -245,23 +248,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
           // ── Pill Segmented Control (Accounts / Cards) ───────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-            child: FintechSegmentedControl<int>(
-              activeColor: tabOrange,
-              selectedValue: _tabIndex,
-              onValueChanged: (val) => setState(() => _tabIndex = val),
-              items: [
-                FintechSegmentItem<int>(
-                  value: 0,
-                  label: l10n.accounts_tabAccounts,
-                  icon: Icons.account_balance_wallet_outlined,
-                  badge: Numerals.digits('${regularAccounts.length}'),
-                ),
-                FintechSegmentItem<int>(
-                  value: 1,
-                  label: l10n.accounts_tabCards,
-                  icon: Icons.credit_card_outlined,
-                  badge: Numerals.digits('${cardAccounts.length}'),
-                ),
+            child: EmberSegmented(
+              index: _tabIndex,
+              onChanged: (val) => setState(() => _tabIndex = val),
+              // The counts live in the header line, so the tabs are words.
+              segments: [
+                EmberSegment(l10n.accounts_tabAccounts, Ember.accent),
+                EmberSegment(l10n.accounts_tabCards, Ember.accent),
               ],
             ),
           ),
@@ -300,6 +293,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
             ),
           ),
         ],
+        ),
       ),
       floatingActionButtonLocation: NavAwareFabLocation(
         bottomOffset: NavMetrics.fabBottomOffset(context),
@@ -344,7 +338,7 @@ class _RatesBanner extends StatelessWidget {
     if (app.ratesFetching && !app.ratesLoaded) {
       label = l10n.accounts_fetchingExchangeRates;
       bgColor = cs.surfaceContainerHigh;
-      fgColor = cs.onSurface.withValues(alpha: 0.6);
+      fgColor = Ember.muted;
       icon = Icons.sync_rounded;
     } else if (app.exchangeRates.isEmpty) {
       label = l10n.accounts_exchangeRatesUnavailable;
@@ -396,9 +390,14 @@ class _AccountCard extends StatelessWidget {
     final color = Color(acc.colorValue);
     final showConverted = app.canShowConverted(acc);
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Ember.lineStrong),
+      ),
       child: InkWell(
         key: ValueKey('accountCard_${acc.id}'),
         onTap: () => Navigator.push(
@@ -410,9 +409,9 @@ class _AccountCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(16)),
+              color: color.withValues(alpha: 0.10),
+              border: const Border(
+                  bottom: BorderSide(color: Ember.line)),
             ),
             child: Row(children: [
               AccountTypeIcon(type: acc.type, size: 28, color: color),
@@ -715,12 +714,7 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
           child: Column(children: [
         Text(label,
-            style: TextStyle(
-                fontSize: 10,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.5))),
+            style: const TextStyle(fontSize: 10, color: Ember.muted)),
         const SizedBox(height: 2),
         Text(value,
             maxLines: 1,
@@ -731,13 +725,10 @@ class _Stat extends StatelessWidget {
           Text(subValue!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w500,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.45),
+                color: Ember.faint,
               )),
       ]));
 }
@@ -3128,7 +3119,7 @@ class _GoldPreviewCard extends StatelessWidget {
               label: l10n.accounts_weightTimesPurity,
               value:
                   '${grams!.toStringAsFixed(2)} g × ${(karat / 24 * 100).toStringAsFixed(1)}%',
-              color: cs.onSurface.withValues(alpha: 0.6),
+              color: Ember.muted,
             ),
           ],
         ],
@@ -3284,7 +3275,7 @@ class _CreditReminderSection extends StatelessWidget {
                           Text(l10n.recurring_remindMeAt,
                               style: TextStyle(
                                   fontSize: 11,
-                                  color: cs.onSurface.withValues(alpha: 0.55))),
+                                  color: Ember.muted)),
                           Text(time.format(context),
                               style: TextStyle(
                                   fontSize: 16,

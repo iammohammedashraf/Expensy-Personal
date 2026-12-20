@@ -5531,7 +5531,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get home_netUnchangedAllTime => 'No change in net worth all time';
+  String get home_netUnchangedAllTime => 'No change since you started';
 
   @override
   String home_netAfterDebts(String amount) {
