@@ -519,6 +519,20 @@ ReleaseNotes currentReleaseNotes() {
   return groupedReleaseNotes(own);
 }
 
+/// The name of each window, which is what the card shows: one number, one
+/// name, then the list. A window is named for what it did, not for the build
+/// that happened to land last in it.
+const Map<String, String> kWindowNames = {
+  '1.0.1': 'Groundwork',
+  '1.2.1': 'First rebuild',
+  '1.10.3': 'Dashboard and motion',
+  '1.10.4': 'Deep Clean',
+  '1.10.22': 'A typeface and a day',
+  '1.10.24': 'Edit together, owned',
+  '1.12.0': 'Ember in Arabic',
+  '1.13.0': 'Ember in Arabic',
+};
+
 /// Every build that shipped the same day as [entry], folded into one entry
 /// that carries the day's last version number. A build with no recorded date
 /// stands on its own, because inventing a day would be worse than a lone card.
@@ -545,7 +559,7 @@ ReleaseNotes groupedReleaseNotes(ReleaseNotes entry) {
   }
   return ReleaseNotes(
     heading.version,
-    heading.headline,
+    kWindowNames[heading.version] ?? heading.headline,
     heading.color,
     merged,
     headlineAr: heading.headlineAr,
