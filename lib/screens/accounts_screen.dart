@@ -408,10 +408,8 @@ class _AccountCard extends StatelessWidget {
           // Header
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.10),
-              border: const Border(
-                  bottom: BorderSide(color: Ember.line)),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Ember.line)),
             ),
             child: Row(children: [
               AccountTypeIcon(type: acc.type, size: 28, color: color),
@@ -714,7 +712,13 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
           child: Column(children: [
         Text(label,
-            style: const TextStyle(fontSize: 10, color: Ember.muted)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Ember.muted,
+                letterSpacing: 0.1)),
         const SizedBox(height: 2),
         Text(value,
             maxLines: 1,
@@ -738,7 +742,7 @@ class _Divider extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       height: 28,
       width: 1,
-      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1));
+      color: Ember.line);
 }
 
 // ── Account Sheet ─────────────────────────────────────────────────────────────

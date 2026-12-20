@@ -10,6 +10,7 @@ import '../models/models.dart';
 import '../providers/aggregations.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/haptics.dart';
 import '../widgets/balance_changes_section.dart';
@@ -182,10 +183,15 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     final hideBalance = app.settings.hideBalance;
 
     return Scaffold(
+      backgroundColor: Ember.bg,
       appBar: AppBar(
+        backgroundColor: Ember.bg,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: Ember.text,
         title: Text(
           acc.name,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: const TextStyle(
+              color: Ember.text, fontWeight: FontWeight.w800),
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
@@ -197,7 +203,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           ),
         ],
       ),
-      body: ListView(
+      body: EmberPage(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
         children: staggerChildren([
           // ── Balance hero ────────────────────────────────────────────
@@ -304,7 +311,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
 
           // ── Period + in/out summary ─────────────────────────────────
           Material(
-            color: cs.surfaceContainer.withValues(alpha: 0.55),
+            color: Ember.surfaceAlt.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
@@ -325,7 +332,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     ),
                     const Spacer(),
                     Icon(Icons.expand_more_rounded,
-                        size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
+                        size: 18, color: Ember.muted),
                   ],
                 ),
               ),
@@ -571,7 +578,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   l10n.accountDetail_empty,
                   style: TextStyle(
                     fontSize: 12.5,
-                    color: cs.onSurface.withValues(alpha: 0.5),
+                    color: Ember.muted,
                   ),
                 ),
               ),
@@ -580,6 +587,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             ..._buildHistory(context, app, l10n, shown, acc, hideBalance, pairs,
                 feesByTx, groupFeeTotal, groupFeeRow),
         ]),
+        ),
       ),
     );
   }
@@ -648,7 +656,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.3,
-              color: cs.onSurface.withValues(alpha: 0.45),
+              color: Ember.muted,
             ),
           ),
         ));
@@ -713,9 +721,9 @@ class _StatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: 0.55),
+        color: Ember.surfaceAlt.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
+        border: Border.all(color: Ember.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -727,7 +735,7 @@ class _StatTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: cs.onSurface.withValues(alpha: 0.5),
+              color: Ember.muted,
             ),
           ),
           const SizedBox(height: 3),
@@ -763,7 +771,7 @@ class _LinkTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: cs.surfaceContainerLow,
+        color: Ember.surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -799,14 +807,14 @@ class _LinkTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
-                          color: cs.onSurface.withValues(alpha: 0.5),
+                          color: Ember.muted,
                         ),
                       ),
                     ],
                   ),
                 ),
                 Icon(Icons.chevron_right_rounded,
-                    size: 20, color: cs.onSurface.withValues(alpha: 0.35)),
+                    size: 20, color: Ember.muted),
               ],
             ),
           ),
@@ -884,7 +892,7 @@ class _MovementRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
-                    color: cs.onSurface.withValues(alpha: 0.45),
+                    color: Ember.muted,
                   ),
                 ),
               ],
