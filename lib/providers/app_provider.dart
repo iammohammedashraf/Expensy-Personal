@@ -2121,7 +2121,29 @@ class AppProvider extends ChangeNotifier {
       this.accountSplits = await DBHelper.getAllAccountSplits();
       _rebuildAccountSplitsCache();
 
-      // Extra fee: replace the previous fee transaction with the new one.
+      // A fee belongs to the payment that carried it, so it moves with it.
+      // For a transfer that is the row whose feeGroupId is the transfer's
+      // group id: its date is set to the transfer's, always, in the same
+      // write. Before this, a transfer's fee was skipped entirely and stayed
+      // behind on the old day.
+      if (original.isTransfer || updated.isTransfer) {
+        final group = txToSave.transferGroupId;
+        if (group != null && group.isNotEmpty) {
+          final feeRows = transactions
+              .where((tx) => tx.feeGroupId == group && tx.id != txToSave.id)
+              .toList();
+          for (final fee in feeRows) {
+            if (fee.date == txToSave.date) continue;
+            final moved = fee.copyWith(date: txToSave.date);
+            await DBHelper.updateTransaction(moved);
+            transactions = transactions
+                .map((x) => x.id == moved.id ? moved : x)
+                .toList();
+          }
+        }
+      }
+
+      // Extra fee on an ordinary payment: replace the previous fee row.
       if (!original.isTransfer && !updated.isTransfer) {
         final oldFeeTxs = transactions
             .where((tx) => tx.feeGroupId == xfeeGroupIdFor(original.id))

@@ -451,6 +451,7 @@ class AppTransaction {
     bool clearPaidViaAccountId = false,
     String? certificateId,
     bool clearCertificateId = false,
+    String? feeGroupId,
   }) =>
       AppTransaction(
         id: id ?? this.id,
@@ -463,6 +464,9 @@ class AppTransaction {
         note: note ?? this.note,
         currency: currency ?? this.currency,
         transferGroupId: transferGroupId ?? this.transferGroupId,
+        // The link that makes a fee belong to the payment that carried it.
+        // Dropping it here turned a fee into a row of its own.
+        feeGroupId: feeGroupId ?? this.feeGroupId,
         paidViaAccountId: clearPaidViaAccountId
             ? null
             : (paidViaAccountId ?? this.paidViaAccountId),

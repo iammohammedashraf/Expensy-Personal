@@ -4,7 +4,6 @@
 // no extra packages. Content is the list below.
 import 'package:flutter/material.dart';
 import '../utils/app_version.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/app_provider.dart';
@@ -487,22 +486,34 @@ ReleaseNotes currentReleaseNotes() {
 }
 
 const String kSignature = 'Built by Mohamed Ashraf';
-const String _prefKey = 'whats_new_seen_version';
 
-/// Shows the popup once after an update. Fresh installs (no data yet) only
-/// record the version and show nothing.
+/// The version whose card he chose not to see again. It holds the version
+/// alone, not the build, so a new build of the same version keeps the card
+/// away and the next version brings it back without any migration.
+const String _prefKey = 'whats_new_silenced_version';
+
+/// The card keeps appearing on every open until he says "do not show again"
+/// on it. Opening the card, reading it and closing it changes nothing: only
+/// that control silences it, and only for this version.
 Future<void> maybeShowWhatsNew(BuildContext context) async {
   final prefs = await SharedPreferences.getInstance();
-  final info = await PackageInfo.fromPlatform();
-  final current = '$kAppVersion+${info.buildNumber}';
-  final seen = prefs.getString(_prefKey);
-  if (seen == current) return;
+  final silenced = prefs.getString(_prefKey);
+  if (silenced == kAppVersion) return;
   if (!context.mounted) return;
   final app = context.read<AppProvider>();
-  final existingInstall = seen != null || app.accounts.isNotEmpty;
-  await prefs.setString(_prefKey, current);
+  // A fresh install (no data yet) records nothing and shows nothing: there is
+  // no earlier version to report changes against.
+  final existingInstall = prefs.getBool('whats_new_installed') == true ||
+      app.accounts.isNotEmpty;
+  await prefs.setBool('whats_new_installed', true);
   if (!existingInstall || !context.mounted) return;
   await showWhatsNew(context);
+}
+
+/// His "do not show again": the card stops appearing until the next version.
+Future<void> silenceWhatsNewForThisVersion() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_prefKey, kAppVersion);
 }
 
 Future<void> showWhatsNew(BuildContext context) {
@@ -540,6 +551,18 @@ class WhatsNewScreen extends StatelessWidget {
                 child: Text("What's new",
                     style:
                         TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+              ),
+              // Closing the card leaves it armed: it comes back on the next
+              // open. Only this control silences it, and only for this
+              // version.
+              IconButton(
+                key: const Key('whatsNewSilence'),
+                tooltip: "Don't show again",
+                icon: const Icon(Icons.visibility_off_outlined),
+                onPressed: () async {
+                  await silenceWhatsNewForThisVersion();
+                  if (context.mounted) Navigator.of(context).pop();
+                },
               ),
               IconButton(
                 key: const Key('whatsNewClose'),

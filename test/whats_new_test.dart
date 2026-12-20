@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 import 'package:expensy/utils/app_version.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// 1.10.2.0.1 vs 1.10.5: compare part by part, missing parts count as zero.
 int compareVersions(String a, String b) {
@@ -73,5 +74,28 @@ void main() {
     expect(card.headlineAr, isNotNull);
     final titles = card.items.map((i) => i.title).toList();
     expect(titles.toSet().length, titles.length, reason: 'a duplicate title');
+  });
+
+  testWidgets('the card comes back on every open until he silences it',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'whats_new_installed': true});
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+        theme: ThemeData.dark(), home: const WhatsNewScreen()));
+    await tester.pumpAndSettle();
+
+    // Closing the card is not a dismissal: the stored value stays empty.
+    await tester.tap(find.byKey(const Key('whatsNewClose')));
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('whats_new_silenced_version'), isNull,
+        reason: 'closing the card must not silence it');
+
+    // Only the explicit control silences it, and it records this version.
+    await silenceWhatsNewForThisVersion();
+    expect(prefs.getString('whats_new_silenced_version'), kAppVersion);
   });
 }
