@@ -114,18 +114,18 @@ void main() {
 
   test('a three-part and a four-part version resolve to the same window', () {
     expect(windowKeyOf('1.17.0.0.83'), '1.17.0.0');
-    expect(windowKeyOf('1.17.1.0.84'), '1.17.1.0');
+    expect(windowKeyOf('1.17.1.1.84'), '1.17.1.1');
     // A later fix in the same window keeps the window's key.
-    expect(windowKeyOf('1.17.1.0.85'), '1.17.1.0');
+    expect(windowKeyOf('1.17.1.1.85'), '1.17.1.1');
     expect(kVersionAliases['1.12.0'], '1.17.0.0.83',
         reason: 'the string a device stored still resolves');
-    expect(kVersionAliases['1.13.0'], '1.17.1.0.85');
+    expect(kVersionAliases['1.13.0'], '1.17.1.1.85');
     expect(groupedReleaseNotes(kReleaseNotes.firstWhere((n) => n.version == '1.17.0.0.83')).items,
         isNotEmpty);
     // One card per window: the published 84 lines and the 85 lines share it.
-    final mother = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.0.85');
+    final mother = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.1.85');
     expect(groupedReleaseNotes(mother).items.length, greaterThan(4));
-    expect(kReleaseNotes.where((n) => n.version.startsWith('1.17.1.0.')).length, 1);
+    expect(kReleaseNotes.where((n) => n.version.startsWith('1.17.1.1.')).length, 1);
   });
 
   test('a version with no window shows its own lines and no borrowed name', () {
@@ -145,8 +145,8 @@ void main() {
     // level on the ladder.
     expect(ChangeKind.values.map((k) => k.name).toList(),
         ['feature', 'change', 'fix', 'improved']);
-    final card = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.0.85');
-    expect(card.version, '1.17.1.0.85');
+    final card = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.1.85');
+    expect(card.version, '1.17.1.1.85');
     // No second version number anywhere in the body.
     for (final it in card.items) {
       expect(RegExp(r'\b\d+\.\d+\.\d+').hasMatch(it.title), isFalse,

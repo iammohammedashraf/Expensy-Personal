@@ -39,7 +39,7 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.17.1.0.85', 'Mother Tongue', Color(0xFF7B8CF7), [
+  ReleaseNotes('1.17.1.1.85', 'Mother Tongue', Color(0xFF7B8CF7), [
     ChangeItem(Icons.trending_up_rounded, 'The year is what is really due',
         'The yearly figure walks each plan\'s own dates instead of multiplying a monthly average by twelve. An instalment counts only the payments it has left.',
         kind: ChangeKind.change,
@@ -593,7 +593,7 @@ const Map<String, String> kVersionAliases = {
   '1.10.28': '1.16.1.0.81',
   '1.11.0': '1.16.2.0.82',
   '1.12.0': '1.17.0.0.83',
-  '1.13.0': '1.17.1.0.85',
+  '1.13.0': '1.17.1.1.85',
 };
 
 /// The window a version belongs to: generation, phase, capability, behaviour,
@@ -639,7 +639,7 @@ const Map<String, String> kShipDates = {
   '1.16.1.0': '2026-12-20',
   '1.16.2.0': '2026-12-20',
   '1.17.0.0': '2026-12-20',
-  '1.17.1.0': '2026-12-20',
+  '1.17.1.1': '2026-12-20',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -669,7 +669,7 @@ const Map<String, String> kWindowNames = {
   '1.12.0.0': 'Qalam',
   '1.14.0.0': 'Chorus',
   '1.17.0.0': 'Mother Tongue',
-  '1.17.1.0': 'Mother Tongue',
+  '1.17.1.1': 'Mother Tongue',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -682,7 +682,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.12.0.0': 'القلم',
   '1.14.0.0': 'الجوقة',
   '1.17.0.0': 'اللغة الأم',
-  '1.17.1.0': 'اللغة الأم',
+  '1.17.1.1': 'اللغة الأم',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

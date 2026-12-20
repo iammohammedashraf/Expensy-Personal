@@ -1,4 +1,4 @@
-## Expensy Personal 1.17.1.0.85 "Mother Tongue"
+## Expensy Personal 1.17.1.1.85 "Mother Tongue"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 

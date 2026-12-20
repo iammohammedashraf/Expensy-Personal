@@ -76,7 +76,7 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
-## [1.17.1.0.85] Mother Tongue
+## [1.17.1.1.85] Mother Tongue
 
 The keyboard and the fee follow the app: the keys read in the app's numerals,
 and a fee stranded by an older build finds its way back to its transfer.
