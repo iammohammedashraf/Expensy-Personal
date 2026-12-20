@@ -52,11 +52,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(kReleaseNotes.first.items.first.detail), findsOneWidget);
     expect(find.byKey(const Key('whatsNewSignature')), findsOneWidget);
-    // One entry for the day, with the builds folded into it named inside.
-    expect(find.byKey(const Key('whatsNewAlsoIn')), findsOneWidget);
-    final alsoIn = tester.widget<Text>(find.byKey(const Key('whatsNewAlsoIn')));
-    expect(alsoIn.data, contains('1.11.0'));
-    expect(alsoIn.data, contains('1.10.28'));
+    // One number for the day and one list: no build names inside the card.
+    final card = currentReleaseNotes();
+    expect(find.textContaining('Also in this build'), findsNothing);
+    expect(find.textContaining('1.10.28'), findsNothing);
+    expect(find.textContaining('1.11.0'), findsNothing,
+        reason: 'the card carries the day number, not the builds inside it');
+    expect(card.items.length, greaterThan(3),
+        reason: 'the day items are merged into one list');
     await tester.tap(find.byKey(const Key('whatsNewTour')));
     await tester.pumpAndSettle();
     expect(find.text('Step 1 of 5'), findsOneWidget);

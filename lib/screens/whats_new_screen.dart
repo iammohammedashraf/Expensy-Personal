@@ -33,12 +33,8 @@ class ReleaseNotes {
   final Color color;
   final List<ChangeItem> items;
 
-  /// The other builds that shipped in the same window and are folded into this
-  /// one entry, by name. Empty when the entry stands for a single build.
-  final List<String> alsoIn;
-
   const ReleaseNotes(this.version, this.headline, this.color, this.items,
-      {this.headlineAr, this.alsoIn = const []});
+      {this.headlineAr});
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
@@ -537,17 +533,36 @@ ReleaseNotes groupedReleaseNotes(ReleaseNotes entry) {
   for (final n in sameDay) {
     items.addAll(n.items);
   }
+  // One list, under the day's number, with nothing marking where one build
+  // ended and the next began. Where a later build restates what an earlier one
+  // did, the earlier line is dropped: the card keeps the later state, once.
+  final seen = <String>{};
+  final merged = <ChangeItem>[];
+  for (final it in items) {
+    if (kRestatedByALaterBuild.contains(it.title)) continue;
+    if (!seen.add(it.title.toLowerCase())) continue;
+    merged.add(it);
+  }
   return ReleaseNotes(
     heading.version,
     heading.headline,
     heading.color,
-    items,
+    merged,
     headlineAr: heading.headlineAr,
-    alsoIn: [
-      for (final n in sameDay.skip(1)) '${n.version} ${n.headline}',
-    ],
   );
 }
+
+/// Lines an earlier build in the same window wrote that a later build states
+/// again. The card shows the later one; the repository's changelog keeps both.
+const Set<String> kRestatedByALaterBuild = {
+  'One build, one number',
+  'The entry flow is drawn in Ember',
+  'The form became rows',
+  'Keypad and Save in the same hand',
+  'A category can have two names',
+  'The accounts section lines up',
+  'The date reads as one phrase',
+};
 
 const String kSignature = 'Built by Mohamed Ashraf';
 
@@ -749,19 +764,6 @@ class _ReleaseCardState extends State<ReleaseCard> {
         const SizedBox(height: 12),
         Text(headline,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-        // The builds folded into this entry, so nothing looks missing.
-        if (n.alsoIn.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(
-            '${isAr ? 'كمان في نفس البيلد' : 'Also in this build'}: '
-            '${n.alsoIn.join(' · ')}',
-            key: const Key('whatsNewAlsoIn'),
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.white60),
-          ),
-        ],
         const SizedBox(height: 10),
         // Grouped by kind, so what was added, what changed and what was fixed
         // read apart at a glance. A kind with nothing in it prints no heading.
