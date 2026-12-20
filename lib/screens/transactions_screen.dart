@@ -355,7 +355,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       },
       child: EmberPage(
         child: Scaffold(
-        backgroundColor: Ember.bg,
+        // Transparent, so the page is EmberPage's ground and its warm lift
+        // rather than a flat black sheet painted over them.
+        backgroundColor: Colors.transparent,
         appBar: null,
         body: Column(
           children: [

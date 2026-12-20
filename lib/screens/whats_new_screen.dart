@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.3.0.102', 'Glass', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.gradient_rounded,
+        'The ledger sits on the Ember ground',
+        'Transactions now stands on the same warm ground as the rest of the app instead of a flat black sheet, so the day cards read as raised on the page rather than floating on it.',
+        kind: ChangeKind.fix,
+        titleAr: 'السجل بقى على أرضية إمبر',
+        detailAr:
+            'صفحة المعاملات بقت واقفة على نفس الأرضية الدافية اللي باقي التطبيق واقف عليها بدل أسود مفلطح، فكروت الأيام بقت باينة مرفوعة على الصفحة مش عايمة عليها.',
+    ),
+  ]),
   ReleaseNotes('1.19.3.0.101', 'Glass', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.blur_on_rounded,
@@ -1061,6 +1072,7 @@ const Map<String, String> kWindowNames = {
   '1.17.1.1': 'Mother Tongue',
   '1.19.2.0.100': 'Ember',
   '1.19.3.0.101': 'Glass',
+  '1.19.3.0.102': 'Glass',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1081,6 +1093,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.17.1.1': 'اللغة الأم',
   '1.19.2.0.100': 'إمبر',
   '1.19.3.0.101': 'زجاج',
+  '1.19.3.0.102': 'زجاج',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

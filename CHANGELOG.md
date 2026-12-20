@@ -76,6 +76,10 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.3.0.102] Glass
+
+- The transactions page stands on the Ember ground: EmberPage's own black with its warm lift, instead of the flat black the restored file painted over it. The day cards now read as raised on the page. Nothing else on the screen changed.
+
 ## [1.19.3.0.101] Glass
 
 - Every pop-up is one surface on frosted glass: the ledger's sheets, the transfer and certificate dialogs and the filters blur the page behind them and share one radius.

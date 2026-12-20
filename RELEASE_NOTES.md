@@ -1,3 +1,11 @@
+## Expensy Personal 1.19.3.0.102 "Glass"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The ledger's ground**
+
+- Transactions stands on the same warm ground as the rest of the app. The restored file painted its own flat black over the page, which flattened the Ember ground and left the day cards floating; the page is now EmberPage's own ground with its lift, and the cards read as raised on it. Nothing else on the screen changed.
+
 ## Expensy Personal 1.19.3.0.101 "Glass"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
