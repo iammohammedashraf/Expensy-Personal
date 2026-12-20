@@ -39,6 +39,35 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.1.0.99', 'Ember', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.dark_mode_rounded,
+        'Home and accounts in Ember',
+        'The Home screen, the accounts list, account detail, the cards tab and the card face are rebuilt on the near-black ground: money out in ember, money in mint, transfers in indigo. Nothing about how the numbers work changed.',
+        kind: ChangeKind.feature,
+        titleAr: 'الرئيسية والحسابات بإمبر',
+        detailAr:
+            'شاشة الرئيسية وقائمة الحسابات وتفاصيل الحساب وتبويب الكروت ووش الكارت اتبنوا من جديد على الأرضية السودا: الخارج بلون الجمر، الداخل بالنعناع، التحويلات بالنيلي. مفيش أي رقم اتغير طريقة حسابه.',
+    ),
+    ChangeItem(
+        Icons.event_available_rounded,
+        'Certificates and gam3ya follow',
+        'Both screens are rebuilt the same way, and the gam3ya card now names what is overdue instead of staying silent: how many instalments have passed unpaid and the oldest of them, matching the next-due line under it.',
+        kind: ChangeKind.feature,
+        titleAr: 'الشهادات والجمعيات كمان',
+        detailAr:
+            'الشاشتين اتبنوا بنفس الطريقة، وكارت الجمعية بقى يقول المتأخر بدل ما يسكت: كام قسط عدّى من غير دفع وأقدمهم، ومطابق للسطر اللي تحته.',
+    ),
+    ChangeItem(
+        Icons.straighten_rounded,
+        'Sheets hold their place',
+        'Add and edit sheets keep their save bar pinned, and the content only fades under it once you have scrolled, so the form never looks cut off at rest.',
+        kind: ChangeKind.improvement,
+        titleAr: 'الشيتات ثابتة',
+        detailAr:
+            'شيتات الإضافة والتعديل بقى فيها شريط حفظ ثابت، والمحتوى بيخف تحته بس لما تنزل، فالفورم مش بيبان مقطوع وهو ثابت.',
+    ),
+  ]),
   ReleaseNotes('1.19.0.4.98', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.translate_rounded,

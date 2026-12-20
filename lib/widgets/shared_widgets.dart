@@ -1256,9 +1256,21 @@ class _SheetShellState extends State<SheetShell> {
   /// dissolves into the bar reads as clipped, not as a page that continues.
   bool _scrolled = false;
 
+  /// Whether there is more content than fits. At rest with a long form the bar
+  /// is still sitting over a field, and that field has to dissolve rather than
+  /// be sliced at the bar's edge, so the fade follows overflow as well as
+  /// scroll position.
+  bool _overflowing = false;
+
   bool _onScroll(ScrollNotification n) {
     final scrolled = n.metrics.pixels > 4;
-    if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+    final overflowing = n.metrics.maxScrollExtent > 0;
+    if (scrolled != _scrolled || overflowing != _overflowing) {
+      setState(() {
+        _scrolled = scrolled;
+        _overflowing = overflowing;
+      });
+    }
     return false;
   }
 
@@ -1333,12 +1345,12 @@ class _SheetShellState extends State<SheetShell> {
           ),
           // Content fades out under the pinned bar instead of being sliced by
           // its edge mid-row - only once there is something under it.
-          if (pinnedBottom != null && _scrolled)
+          if (pinnedBottom != null && (_scrolled || _overflowing))
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              height: 40,
+              height: 56,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(

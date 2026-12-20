@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -191,6 +192,37 @@ void main() {
       await tester.tap(find.byType(TextField).first);
       await _settle(tester);
       await _capture(tester, 'gam3ya-sheet-${entry.key}');
+      // The other end of the behaviour: the last field has to be able to sit
+      // fully above the pinned bar, not stop under it.
+      await tester.drag(
+          find
+              .descendant(
+                  of: find.byType(SheetShell),
+                  matching: find.byType(Scrollable))
+              .first,
+          const Offset(0, -150));
+      await _settle(tester);
+      await _capture(tester, 'gam3ya-sheet-scrolled-${entry.key}');
+    });
+
+    testWidgets('Gam3ya empty state (${entry.key})', (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(entry.key);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      // A first run with nothing in it: the screen has to say what it is for
+      // and offer the one action, not sit blank behind a filter row.
+      final app = AppProvider();
+      await app.load();
+      app.settings.currency = 'EGP';
+      app.settings.appFont = 'inter';
+      ServiceLocalizations.setLanguageCode(entry.key);
+      await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
+      await _settle(tester);
+      await _capture(tester, 'gam3ya-empty-${entry.key}');
     });
 
     testWidgets('Gam3ya detail of the unset circle (${entry.key})',

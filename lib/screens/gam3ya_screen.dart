@@ -537,7 +537,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     showModalBottomSheet<void>(
       sheetAnimationStyle: kSheetMotion,
       context: context,
-      showDragHandle: true,
+      // The shell draws its own handle; two of them stacked read as a stray bar.
       backgroundColor: Ember.surface,
       barrierColor: const Color(0xCC000000),
       shape: const RoundedRectangleBorder(
@@ -669,7 +669,7 @@ Future<void> openGam3yaSheet(BuildContext context, Gam3ya? existing) async {
       sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
+      // The shell draws its own handle; two stacked read as a stray bar.
       backgroundColor: Ember.surface,
       barrierColor: const Color(0xCC000000),
       shape: const RoundedRectangleBorder(
@@ -1175,6 +1175,9 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                   ? null
                   : (v) => setState(() => _autoPay = v),
             ),
+            // Room for the last field to scroll clear of the pinned bar and
+            // its fade, instead of stopping under it.
+            const SizedBox(height: 64),
           ],
         ),
       ],
