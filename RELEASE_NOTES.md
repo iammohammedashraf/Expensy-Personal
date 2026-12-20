@@ -1,3 +1,18 @@
+## Expensy Personal 1.19.0.0.94 "Ember"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The way into the app is in the Ember language now.
+
+**New**
+- **The entry flow is Ember.** Language, welcome and restore, name, currency, the first account, the debit card and the notification ask all sit on the black ground with the warm haze, near-black surfaces and a thin warm edge, with one ember action per screen.
+- **One step bar.** Seven steps as a single thin bar: walked steps dim, the current one lit, the rest a line. Back is a quiet square beside Continue rather than a second button of equal weight.
+
+**Improved**
+- **Fields sit on the ground.** The label is above the field and the error underneath it, so the layout does not jump when one appears, and nothing is a white box on a black screen.
+- **The debit card preview is an Ember card.** Near-black with the warm edge and the chosen colour in its haze, the same language as every card in the app, instead of a coloured rectangle from the previous design.
+- **The restore block is one group.** Restore a backup, GreenStash and TrackWallet are rows in one surface instead of three separate buttons, so the road back into an existing file reads as one thing.
+
 ## Expensy Personal 1.18.0.2.93 "Index"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

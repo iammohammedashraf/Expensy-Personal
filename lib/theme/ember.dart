@@ -470,6 +470,73 @@ class EmberRow extends StatelessWidget {
   }
 }
 
+/// A labelled field on the Ember ground: the label above the surface, the
+/// field inside it, and one line under it that is the error when there is one
+/// and the helper when there is not - so nothing below moves when an error
+/// appears.
+class EmberField extends StatelessWidget {
+  final String label;
+  final Widget child;
+  final String? error;
+  final String? helper;
+  final Widget? trailing;
+
+  const EmberField({
+    super.key,
+    required this.label,
+    required this.child,
+    this.error,
+    this.helper,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasError = error != null && error!.isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: Ember.muted,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.2,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
+          decoration: BoxDecoration(
+            color: Ember.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: hasError ? Ember.tint(Ember.danger, 0.65) : Ember.line,
+            ),
+          ),
+          child: Row(children: [
+            Expanded(child: child),
+            if (trailing != null) trailing!,
+          ]),
+        ),
+        if (hasError)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 6, start: 4),
+            child: Text(error!,
+                style: const TextStyle(color: Ember.danger, fontSize: 12)),
+          )
+        else if (helper != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 6, start: 4),
+            child: Text(helper!,
+                style: const TextStyle(color: Ember.faint, fontSize: 12)),
+          ),
+      ],
+    );
+  }
+}
+
 /// The small "+ Split" style pills under the card.
 class EmberPill extends StatelessWidget {
   final String label;

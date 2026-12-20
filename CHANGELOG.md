@@ -76,6 +76,35 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.0.0.94] Ember
+
+Stage one of the Ember rebuild: the entry flow.
+
+**New**
+- **All seven onboarding pages in the Ember language.** `_PageLanguage`,
+  `_PageWelcome`, `_PageName`, `_PageCurrency`, `_PageAccount`,
+  `_PageDebitCard` and `_PageNotification` rebuilt on `EmberPage`,
+  `EmberGroup`, `EmberRow`, `EmberPill`, `EmberSaveButton` and the new
+  `EmberField`.
+- **`EmberField`** in the theme: label above, the field on the surface, and one
+  line under it that is the error when there is one and the helper when there
+  is not, so nothing below moves.
+- **`_EmberStepBar` and `_EmberBackButton`**: the seven steps as one thin bar,
+  and a quiet square back beside Continue.
+
+**Improved**
+- **The debit card preview** is drawn as an Ember card - near-black surface,
+  warm edge, the chosen colour in the radial haze - rather than a coloured
+  gradient card from the old design.
+- **The welcome restore block** is one `EmberGroup` of three rows instead of
+  three separate buttons, and the error is an Ember-tinted row.
+- **The old `_FintechPrimaryButton`, `_FintechSecondaryButton` and
+  `_fintechHeroIcon`** are gone: nothing in the file used them any more.
+
+**Also in this build**
+- `test/onboarding_render_test.dart` draws all seven pages in both languages,
+  fourteen renders, so a change in the entry flow is visible before it ships.
+
 ## [1.18.0.2.93] Index
 
 The Arabic screen mirrors the whole layout, not only its text.

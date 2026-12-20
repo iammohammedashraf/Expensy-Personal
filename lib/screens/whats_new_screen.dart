@@ -39,6 +39,44 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.0.0.94', 'Ember', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.door_front_door_outlined,
+        'The way in speaks Ember',
+        'Every screen a new install meets - language, welcome, name, currency, the first account, the debit card, the notification ask - is in the Ember language now: black ground with the warm haze, near-black surfaces, a thin warm edge, and one ember action per screen.',
+        kind: ChangeKind.feature,
+        titleAr: 'الطريق جوّه بقى بلغة إمبر',
+        detailAr:
+            'كل شاشة بيعيشها اللي بيثبت التطبيق جديد - اللغة، الترحيب، الاسم، العملة، أول حساب، بطاقة الخصم، طلب الإشعارات - بقت بلغة إمبر: أرضية سودة وهالة دافية، أسطح قريبة من السواد، حد رفيع دافي، وزرار إمبر واحد في كل شاشة.',
+    ),
+    ChangeItem(
+        Icons.splitscreen_outlined,
+        'The steps are a bar you can read',
+        'The seven steps are one thin bar across the top: what is done is dim, where you are is lit, what is left is a line. Back is a quiet square beside Continue instead of a second button competing with it.',
+        kind: ChangeKind.feature,
+        titleAr: 'الخطوات بقيت شريط تقدر تقراه',
+        detailAr:
+            'السبع خطوات بقوا شريط رفيع فوق: اللي خلص باهت، واللي انت فيه منوّر، واللي فاضل خط. وزرار الرجوع بقى مربع هادي جنب متابعة بدل زرار تاني بينافسه.',
+    ),
+    ChangeItem(
+        Icons.credit_card_outlined,
+        'The card preview is the app\'s card',
+        'The debit card you set up is drawn like every card in the app - near-black with a warm edge and the chosen colour in its haze - instead of a coloured rectangle that belonged to another design.',
+        kind: ChangeKind.improved,
+        titleAr: 'معاينة الكارت بقت كارت التطبيق',
+        detailAr:
+            'بطاقة الخصم اللي بتظبطها بقت مرسومة زي كل الكروت في التطبيق - سودة تقريبًا بحد دافي واللون اللي اخترته في هالتها - بدل مستطيل ملوّن من تصميم تاني.',
+    ),
+    ChangeItem(
+        Icons.text_fields_rounded,
+        'Fields that belong on the ground',
+        'The name, amount and card fields sit on the surface with their label above them and their error underneath, instead of a white box dropped on a black screen.',
+        kind: ChangeKind.improved,
+        titleAr: 'الخانات بقت من الأرضية',
+        detailAr:
+            'خانات الاسم والمبلغ والكارت بقت على السطح وعنوانها فوقها والخطأ تحتها، بدل صندوق أبيض مرمي على شاشة سودة.',
+    ),
+  ]),
   ReleaseNotes('1.18.0.2.93', 'Index', Color(0xFF35D6BE), [
     ChangeItem(
         Icons.swap_horiz_rounded,

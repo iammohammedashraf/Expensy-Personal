@@ -5,12 +5,138 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/service_localizations.dart';
 import '../services/notification_service.dart';
 import 'main_shell.dart';
+
+/// Seven segments, the ones already walked dimmed, the current one lit.
+class _EmberStepBar extends StatelessWidget {
+  final int page;
+  final int total;
+  const _EmberStepBar({required this.page, required this.total});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: List.generate(total, (i) {
+        final done = i < page;
+        final current = i == page;
+        return Expanded(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            height: 4,
+            margin: EdgeInsetsDirectional.only(end: i < total - 1 ? 6 : 0),
+            decoration: BoxDecoration(
+              color: current
+                  ? Ember.accent
+                  : (done ? Ember.tint(Ember.accent, 0.30) : Ember.line),
+              borderRadius: BorderRadius.circular(2),
+              boxShadow: current
+                  ? [
+                      BoxShadow(
+                        color: Ember.tint(Ember.accent, 0.45),
+                        blurRadius: 8,
+                        offset: const Offset(0, 1),
+                      ),
+                    ]
+                  : null,
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+/// The quiet back step beside Continue.
+class _EmberBackButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  const _EmberBackButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Semantics(
+      button: true,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: Ember.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Ember.line),
+          ),
+          child: Icon(
+            rtl ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
+            size: 20,
+            color: Ember.muted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One choice in a list: the chosen one carries the accent and a check.
+class _EmberChoice extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+  const _EmberChoice({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 15, 14, 15),
+        decoration: BoxDecoration(
+          color: selected ? Ember.tint(Ember.accent, 0.07) : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            if (icon != null) ...[
+              Icon(icon,
+                  size: 20, color: selected ? Ember.accent : Ember.muted),
+              const SizedBox(width: 14),
+            ],
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? Ember.text : Ember.muted,
+                  fontSize: 15.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ),
+            if (selected)
+              const Icon(Icons.check_rounded, size: 20, color: Ember.accent),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 const List<int> _kColors = [
   0xFF6750A4,
@@ -39,188 +165,6 @@ const List<int> _kColors = [
   0xFFB71C1C,
 ];
 
-Widget _fintechHeroIcon(BuildContext context, IconData icon, {Color? color}) {
-  final cs = Theme.of(context).colorScheme;
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  final accent = color ?? cs.primary;
-  return Container(
-    width: 68,
-    height: 68,
-    decoration: BoxDecoration(
-      color: accent.withValues(alpha: isDark ? 0.2 : 0.12),
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(
-        color: accent.withValues(alpha: isDark ? 0.35 : 0.22),
-        width: 1.5,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: accent.withValues(alpha: isDark ? 0.2 : 0.1),
-          blurRadius: 18,
-          offset: const Offset(0, 4),
-        ),
-      ],
-    ),
-    child: Center(
-      child: Icon(icon, color: accent, size: 32),
-    ),
-  );
-}
-
-class _FintechPrimaryButton extends StatelessWidget {
-  final VoidCallback? onPressed;
-  final String label;
-  final Widget? icon;
-  final bool loading;
-
-  const _FintechPrimaryButton({
-    required this.onPressed,
-    required this.label,
-    this.icon,
-    this.loading = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = cs.primary;
-    final fg = cs.onPrimary;
-
-    return Material(
-      color: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed == null
-            ? null
-            : () {
-                AppHaptics.tap(context, HapticStrength.light);
-                onPressed!();
-              },
-        child: Container(
-          height: 52,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              // A light sweep, not a reading direction: physical in both languages.
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                bg,
-                Color.lerp(bg, Colors.black, isDark ? 0.25 : 0.15)!,
-              ],
-            ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: isDark ? 0.25 : 0.35),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: bg.withValues(alpha: isDark ? 0.4 : 0.3),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: loading
-              ? SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: fg,
-                  ),
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[
-                      icon!,
-                      const SizedBox(width: 8),
-                    ],
-                    Text(
-                      label,
-                      style: TextStyle(
-                        color: fg,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ],
-                ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FintechSecondaryButton extends StatelessWidget {
-  final VoidCallback? onPressed;
-  final String label;
-  final Widget? icon;
-
-  const _FintechSecondaryButton({
-    required this.onPressed,
-    required this.label,
-    this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Material(
-      color: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed == null
-            ? null
-            : () {
-                AppHaptics.tap(context, HapticStrength.light);
-                onPressed!();
-              },
-        child: Container(
-          height: 52,
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerHigh.withValues(alpha: isDark ? 0.4 : 0.6),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.1)
-                  : Colors.black.withValues(alpha: 0.08),
-              width: 1,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                icon!,
-                const SizedBox(width: 8),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  color: cs.onSurface,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -530,174 +474,141 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
+  void _back() {
+    AppHaptics.tap(context, HapticStrength.light);
+    if (_page == 5) {
+      _goTo(4);
+    } else if (_page == 6) {
+      _goTo(_accType == 'bank' ? 5 : 4);
+    } else {
+      _pageCtrl.previousPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
 
-    // Show progress bar only on setup steps (hide on Page 1: Welcome and Page 6: Notification)
-    final showProgress = _page != 1 && _page != 6;
-    final showNavButtons = _page != 1 && _page != 6;
+    // The welcome and the notification ask are full-screen moments: they carry
+    // their own actions, so the step bar and the nav row step out of the way.
+    final showChrome = _page != 1 && _page != 6;
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(children: [
-          AnimatedOpacity(
-            opacity: showProgress ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 200),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Row(
-                children: List.generate(
-                  _totalPages,
-                  (i) => Expanded(
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      height: 5,
-                      margin: EdgeInsetsDirectional.only(
-                        end: i < _totalPages - 1 ? 6 : 0,
-                      ),
-                      decoration: BoxDecoration(
-                        color: i <= _page
-                            ? cs.primary
-                            : cs.surfaceContainerHighest.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(3),
-                        boxShadow: i == _page
-                            ? [
-                                BoxShadow(
-                                  color: cs.primary.withValues(alpha: 0.35),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ]
-                            : null,
-                      ),
-                    ),
-                  ),
-                ),
+      backgroundColor: Ember.bg,
+      body: EmberPage(
+        child: SafeArea(
+          child: Column(children: [
+            AnimatedOpacity(
+              opacity: showChrome ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 200),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 0),
+                child: _EmberStepBar(page: _page, total: _totalPages),
               ),
             ),
-          ),
-
-          Expanded(
-            child: PageView(
-              key: const PageStorageKey('onboarding_pageview'),
-              controller: _pageCtrl,
-              physics: const NeverScrollableScrollPhysics(),
-              onPageChanged: (i) => setState(() => _page = i),
-              children: [
-                _PageLanguage(onNext: _next),
-                _PageWelcome(
-                  restoring: _restoring,
-                  error: _restoreError,
-                  onRestore: _restoreFromWelcome,
-                  onRestoreExternal: _restoreExternal,
-                  onStartFresh: _next,
-                ),
-                _PageName(
-                  nameCtrl: _nameCtrl,
-                  nameError: _nameError,
-                ),
-                _PageCurrency(
-                  currency: _currency,
-                  onChanged: (v) => setState(() {
-                    _currency = v;
-                    _accCur = v;
-                  }),
-                ),
-                _PageAccount(
-                  nameCtrl: _accNameCtrl,
-                  balCtrl: _accBalCtrl,
-                  type: _accType,
-                  currency: _accCur,
-                  color: _accColor,
-                  excludeFromTotal: _accExcludeFromTotal,
-                  onType: (v) => setState(() => _accType = v),
-                  onCurrency: (v) => setState(() => _accCur = v),
-                  onColor: (v) => setState(() => _accColor = v),
-                  onExcludeFromTotal: (v) =>
-                      setState(() => _accExcludeFromTotal = v),
-                ),
-                _PageDebitCard(
-                  nameCtrl: _cardNameCtrl,
-                  holderCtrl: _cardHolderCtrl,
-                  digitsCtrl: _cardDigitsCtrl,
-                  color: _cardColor,
-                  currency: _accCur,
-                  bankName: _accNameCtrl.text.trim(),
-                  onColor: (c) => setState(() => _cardColor = c),
-                ),
-                _PageNotification(
-                  onAllow: () async {
-                    AppHaptics.tap(context, HapticStrength.light);
-                    try {
-                      await NotificationService().requestPermissions();
-                    } catch (_) {}
-                    await _finish();
-                  },
-                  onSkip: () async {
-                    AppHaptics.tap(context, HapticStrength.light);
-                    await _finish();
-                  },
-                ),
-              ],
-            ),
-          ),
-
-          if (showNavButtons)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            Expanded(
+              child: PageView(
+                key: const PageStorageKey('onboarding_pageview'),
+                controller: _pageCtrl,
+                physics: const NeverScrollableScrollPhysics(),
+                onPageChanged: (i) => setState(() => _page = i),
                 children: [
-                  Row(children: [
-                    Expanded(
-                      flex: 1,
-                      child: _FintechSecondaryButton(
-                        onPressed: _page == 0
-                            ? null
-                            : () {
-                                if (_page == 5) {
-                                  _goTo(4);
-                                } else if (_page == 6) {
-                                  _goTo(_accType == 'bank' ? 5 : 4);
-                                } else {
-                                  _pageCtrl.previousPage(
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeInOut,
-                                  );
-                                }
-                              },
-                        label: l10n.onboarding_back,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      flex: 2,
-                      child: _FintechPrimaryButton(
-                        onPressed: _next,
-                        label: l10n.onboarding_continue,
-                      ),
-                    ),
-                  ]),
-                  if (_page == 4 || _page == 5)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: TextButton(
-                        onPressed: _skip,
-                        style: TextButton.styleFrom(
-                          foregroundColor: cs.onSurface.withValues(alpha: 0.6),
-                          textStyle: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w500),
-                        ),
-                        child: Text(l10n.onboarding_skipForNow),
-                      ),
-                    ),
+                  _PageLanguage(onNext: _next),
+                  _PageWelcome(
+                    restoring: _restoring,
+                    error: _restoreError,
+                    onRestore: _restoreFromWelcome,
+                    onRestoreExternal: _restoreExternal,
+                    onStartFresh: _next,
+                  ),
+                  _PageName(
+                    nameCtrl: _nameCtrl,
+                    nameError: _nameError,
+                  ),
+                  _PageCurrency(
+                    currency: _currency,
+                    onChanged: (v) => setState(() {
+                      _currency = v;
+                      _accCur = v;
+                    }),
+                  ),
+                  _PageAccount(
+                    nameCtrl: _accNameCtrl,
+                    balCtrl: _accBalCtrl,
+                    type: _accType,
+                    currency: _accCur,
+                    color: _accColor,
+                    excludeFromTotal: _accExcludeFromTotal,
+                    onType: (v) => setState(() => _accType = v),
+                    onCurrency: (v) => setState(() => _accCur = v),
+                    onColor: (v) => setState(() => _accColor = v),
+                    onExcludeFromTotal: (v) =>
+                        setState(() => _accExcludeFromTotal = v),
+                  ),
+                  _PageDebitCard(
+                    nameCtrl: _cardNameCtrl,
+                    holderCtrl: _cardHolderCtrl,
+                    digitsCtrl: _cardDigitsCtrl,
+                    color: _cardColor,
+                    currency: _accCur,
+                    bankName: _accNameCtrl.text.trim(),
+                    onColor: (c) => setState(() => _cardColor = c),
+                  ),
+                  _PageNotification(
+                    onAllow: () async {
+                      AppHaptics.tap(context, HapticStrength.light);
+                      try {
+                        await NotificationService().requestPermissions();
+                      } catch (_) {}
+                      await _finish();
+                    },
+                    onSkip: () async {
+                      AppHaptics.tap(context, HapticStrength.light);
+                      await _finish();
+                    },
+                  ),
                 ],
               ),
             ),
-        ]),
+            if (showChrome)
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(children: [
+                      if (_page > 0) ...[
+                        _EmberBackButton(onPressed: _back),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: EmberSaveButton(
+                          label: l10n.onboarding_continue,
+                          onPressed: _next,
+                        ),
+                      ),
+                    ]),
+                    if (_page == 4 || _page == 5)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: TextButton(
+                          onPressed: _skip,
+                          style: TextButton.styleFrom(
+                            foregroundColor: Ember.faint,
+                            textStyle: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600),
+                          ),
+                          child: Text(l10n.onboarding_skipForNow),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ]),
+        ),
       ),
     );
   }
@@ -708,102 +619,74 @@ class _PageLanguage extends StatelessWidget {
   final VoidCallback onNext;
   const _PageLanguage({required this.onNext});
 
+  static const List<List<String>> _languages = [
+    ['system', ''],
+    ['en', 'English'],
+    ['ar', 'العربية'],
+    ['fr', 'Français'],
+    ['de', 'Deutsch'],
+    ['es', 'Español'],
+    ['hi', 'हिन्दी'],
+    ['bn', 'বাংলা'],
+    ['pt', 'Português'],
+    ['zh', '中文'],
+    ['ja', '日本語'],
+    ['ru', 'Русский'],
+    ['it', 'Italiano'],
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final s = context.watch<AppProvider>().settings;
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 12),
-        _fintechHeroIcon(context, Icons.language_rounded, color: cs.primary),
-        const SizedBox(height: 20),
-        Text(
-          l10n.onboarding_chooseLanguage,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          l10n.settings_language,
-          style: TextStyle(
-            fontSize: 14,
-            color: cs.onSurface.withValues(alpha: 0.6),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 24, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+            l10n.onboarding_chooseLanguage,
+            style: const TextStyle(
+              color: Ember.text,
+              fontSize: 27,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.6,
+            ),
           ),
-        ),
-        const SizedBox(height: 20),
-        Expanded(
-          child: ListView(
+          const SizedBox(height: 6),
+          Text(
+            l10n.settings_language,
+            style: const TextStyle(
+                color: Ember.muted, fontSize: 14, fontWeight: FontWeight.w500),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 18),
+      Expanded(
+        child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
+          child: EmberGroup(
             children: [
-              _langTile('system', l10n.settings_systemDefault, s.languageCode,
-                  context),
-              _langTile('en', 'English', s.languageCode, context),
-              _langTile('ar', 'العربية', s.languageCode, context),
-              _langTile('fr', 'Français', s.languageCode, context),
-              _langTile('de', 'Deutsch', s.languageCode, context),
-              _langTile('es', 'Español', s.languageCode, context),
-              _langTile('hi', 'हिन्दी', s.languageCode, context),
-              _langTile('bn', 'বাংলা', s.languageCode, context),
-              _langTile('pt', 'Português', s.languageCode, context),
-              _langTile('zh', '中文', s.languageCode, context),
-              _langTile('ja', '日本語', s.languageCode, context),
-              _langTile('ru', 'Русский', s.languageCode, context),
-              _langTile('it', 'Italiano', s.languageCode, context),
+              for (final lang in _languages)
+                _EmberChoice(
+                  label: lang[0] == 'system'
+                      ? l10n.settings_systemDefault
+                      : lang[1],
+                  icon: lang[0] == 'system' ? Icons.phone_android_rounded : null,
+                  selected: lang[0] == s.languageCode,
+                  onTap: () {
+                    AppHaptics.tap(context, HapticStrength.light);
+                    context
+                        .read<AppProvider>()
+                        .updateSetting('languageCode', lang[0]);
+                    onNext();
+                  },
+                ),
             ],
           ),
         ),
-      ]),
-    );
-  }
-
-  Widget _langTile(
-      String code, String name, String current, BuildContext context) {
-    final sel = code == current;
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Card(
-      elevation: 0,
-      color: sel
-          ? cs.primaryContainer.withValues(alpha: isDark ? 0.35 : 0.6)
-          : cs.surfaceContainerLow,
-      margin: const EdgeInsets.only(bottom: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: sel
-              ? cs.primary
-              : (isDark
-                  ? Colors.white.withValues(alpha: 0.06)
-                  : Colors.black.withValues(alpha: 0.04)),
-          width: sel ? 1.5 : 1,
-        ),
       ),
-      child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          name,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
-            color: sel ? cs.primary : cs.onSurface,
-          ),
-        ),
-        trailing: sel
-            ? Icon(Icons.check_circle_rounded, color: cs.primary)
-            : Icon(Icons.circle_outlined,
-                color: cs.onSurface.withValues(alpha: 0.25)),
-        onTap: () {
-          AppHaptics.tap(context, HapticStrength.light);
-          context.read<AppProvider>().updateSetting('languageCode', code);
-          onNext();
-        },
-      ),
-    );
+    ]);
   }
 }
 
@@ -825,169 +708,111 @@ class _PageWelcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 24, 28),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 12),
-        _fintechHeroIcon(context, Icons.account_balance_wallet_rounded,
-            color: cs.primary),
-        const SizedBox(height: 20),
         Text(
           l10n.onboarding_welcomeToExpensy,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
+          style: const TextStyle(
+            color: Ember.text,
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.8,
+            height: 1.1,
+          ),
         ),
         const SizedBox(height: 8),
         Text(
           l10n.onboarding_yourPersonalTracker,
-          style: TextStyle(
-            fontSize: 14,
-            color: cs.onSurface.withValues(alpha: 0.6),
-          ),
+          style: const TextStyle(
+              color: Ember.muted, fontSize: 14.5, height: 1.35),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 26),
 
-        // Restore Card
-        Container(
-          decoration: BoxDecoration(
-            color: cs.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
-              width: 1,
-            ),
+        // Restoring is the road back into an existing file, so it comes first
+        // and reads as one block rather than three separate buttons.
+        EmberGroup(children: [
+          EmberRow(
+            icon: Icons.restore_rounded,
+            label: restoring
+                ? l10n.onboarding_restoring
+                : l10n.onboarding_restoreABackup,
+            onTap: restoring ? null : onRestore,
+            trailing: restoring
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Ember.accent),
+                  )
+                : null,
           ),
-          padding: const EdgeInsets.all(20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: cs.primary.withValues(alpha: isDark ? 0.2 : 0.1),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(Icons.restore_rounded, color: cs.primary, size: 22),
-              ),
-              const SizedBox(width: 14),
+          EmberRow(
+            icon: Icons.savings_outlined,
+            label: l10n.onboarding_restoreGreenStash,
+            onTap: restoring ? null : () => onRestoreExternal('greenstash'),
+          ),
+          EmberRow(
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.onboarding_restoreTrackWallet,
+            onTap: restoring ? null : () => onRestoreExternal('trackwallet'),
+          ),
+        ]),
+
+        if (error != null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              color: Ember.tint(Ember.danger, 0.10),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Ember.tint(Ember.danger, 0.35)),
+            ),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.error_outline_rounded,
+                  color: Ember.danger, size: 16),
+              const SizedBox(width: 8),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.onboarding_restoreABackup,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 15),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.onboarding_loadAPreviouslySaved,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: cs.onSurface.withValues(alpha: 0.6),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  error!,
+                  style: const TextStyle(
+                      fontSize: 12.5, color: Ember.text, height: 1.3),
                 ),
               ),
             ]),
-            const SizedBox(height: 16),
-            _FintechPrimaryButton(
-              onPressed: restoring ? null : onRestore,
-              loading: restoring,
-              icon: const Icon(Icons.upload_file_rounded,
-                  size: 18, color: Colors.white),
-              label: restoring
-                  ? l10n.onboarding_restoring
-                  : l10n.onboarding_chooseBackupFile,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: cs.errorContainer.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: cs.error.withValues(alpha: 0.3), width: 1),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.error_outline_rounded,
-                        color: cs.error, size: 16),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        error!,
-                        style: TextStyle(
-                            fontSize: 12, color: cs.onErrorContainer),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ]),
-        ),
-
-        const SizedBox(height: 12),
-        // External GreenStash restore button
-        _FintechSecondaryButton(
-          onPressed: restoring ? null : () => onRestoreExternal('greenstash'),
-          icon: Icon(Icons.savings_outlined, size: 18, color: cs.primary),
-          label: l10n.onboarding_restoreGreenStash,
-        ),
-        const SizedBox(height: 10),
-        // External TrackWallet CSV restore button
-        _FintechSecondaryButton(
-          onPressed: restoring ? null : () => onRestoreExternal('trackwallet'),
-          icon: Icon(Icons.account_balance_wallet_outlined,
-              size: 18, color: cs.primary),
-          label: l10n.onboarding_restoreTrackWallet,
-        ),
-
-        const SizedBox(height: 20),
-        Row(children: [
-          Expanded(
-            child: Divider(
-              color: cs.outlineVariant.withValues(alpha: 0.4),
-              height: 1,
-            ),
           ),
+        ],
+
+        const SizedBox(height: 22),
+        Row(children: [
+          const Expanded(child: Divider(height: 1, color: Ember.line)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
               l10n.onboarding_or,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: cs.onSurface.withValues(alpha: 0.45),
-              ),
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Ember.faint),
             ),
           ),
-          Expanded(
-            child: Divider(
-              color: cs.outlineVariant.withValues(alpha: 0.4),
-              height: 1,
-            ),
-          ),
+          const Expanded(child: Divider(height: 1, color: Ember.line)),
         ]),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
 
-        _FintechPrimaryButton(
-          onPressed: restoring ? null : onStartFresh,
-          icon: const Icon(Icons.add_circle_outline_rounded,
-              size: 18, color: Colors.white),
+        EmberSaveButton(
           label: l10n.onboarding_startFresh,
+          color: Ember.saveExpense,
+          onPressed: restoring ? null : onStartFresh,
+        ),
+        const SizedBox(height: 10),
+        Center(
+          child: Text(
+            l10n.onboarding_yourPersonalTracker,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 11.5, color: Ember.faint),
+          ),
         ),
       ]),
     );
@@ -1006,60 +831,51 @@ class _PageName extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 24, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 12),
-        _fintechHeroIcon(context, Icons.waving_hand_rounded,
-            color: kWarningColor),
-        const SizedBox(height: 20),
         Text(
           l10n.onboarding_letsGetYouSetUp,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
+          style: const TextStyle(
+            color: Ember.text,
+            fontSize: 27,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
           l10n.onboarding_firstWhatShouldWeCal,
-          style: TextStyle(
-            fontSize: 14,
-            color: cs.onSurface.withValues(alpha: 0.6),
-          ),
+          style: const TextStyle(
+              color: Ember.muted, fontSize: 14, height: 1.35),
         ),
-        const SizedBox(height: 28),
-        TextField(
-          controller: nameCtrl,
-          autofocus: true,
-          decoration: InputDecoration(
-            labelText: l10n.onboarding_yourName,
-            errorText: nameError,
-            prefixIcon: const Icon(Icons.person_outline_rounded),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+        const SizedBox(height: 26),
+        // One field, on the Ember ground: the label sits above the line rather
+        // than inside a floating box, and the error replaces the helper line
+        // under it so the layout does not jump.
+        EmberField(
+          label: l10n.onboarding_yourName,
+          child: TextField(
+            controller: nameCtrl,
+            autofocus: true,
+            textCapitalization: TextCapitalization.words,
+            style: const TextStyle(
+              color: Ember.text,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.6)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: cs.primary, width: 2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: cs.error, width: 1.5),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: cs.error, width: 2),
+            cursorColor: Ember.accent,
+            decoration: const InputDecoration(
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsetsDirectional.only(bottom: 2),
             ),
           ),
-          textCapitalization: TextCapitalization.words,
+          error: nameError,
         ),
       ]),
     );
@@ -1077,164 +893,129 @@ class _PageCurrency extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final info = currencyInfo(currency);
 
+    Future<void> pick() async {
+      AppHaptics.tap(context, HapticStrength.light);
+      final picked = await showCurrencyPicker(context, current: currency);
+      if (picked != null) onChanged(picked);
+    }
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 24, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 12),
-        _fintechHeroIcon(context, Icons.currency_exchange_rounded,
-            color: cs.secondary),
-        const SizedBox(height: 20),
         Text(
           l10n.onboarding_defaultCurrency,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
+          style: const TextStyle(
+            color: Ember.text,
+            fontSize: 27,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
           l10n.onboarding_thisWillBeUsedAcross,
-          style: TextStyle(
-            fontSize: 14,
-            color: cs.onSurface.withValues(alpha: 0.6),
-          ),
+          style: const TextStyle(
+              color: Ember.muted, fontSize: 14, height: 1.35),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 22),
 
-        // Selected currency interactive display
-        Material(
-          color: cs.surfaceContainerLow,
+        // The chosen currency, big enough to read at a glance: the symbol on
+        // its own tile, the code and the name beside it, and the whole row a
+        // tap target for the full list.
+        InkWell(
+          onTap: pick,
           borderRadius: BorderRadius.circular(20),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(20),
-            onTap: () async {
-              AppHaptics.tap(context, HapticStrength.light);
-              final picked =
-                  await showCurrencyPicker(context, current: currency);
-              if (picked != null) onChanged(picked);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.1)
-                      : Colors.black.withValues(alpha: 0.06),
-                  width: 1,
+          child: Container(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 14, 16),
+            decoration: BoxDecoration(
+              color: Ember.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Ember.line),
+            ),
+            child: Row(children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Ember.tint(Ember.accent, 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Ember.tint(Ember.accent, 0.22)),
+                ),
+                child: Text(
+                  info.symbol,
+                  style: const TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: Ember.accent,
+                  ),
                 ),
               ),
-              child: Row(children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: cs.primary.withValues(alpha: isDark ? 0.2 : 0.1),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    info.symbol,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: cs.primary,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      currency,
+                      style: const TextStyle(
+                        color: Ember.text,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 3),
+                    Text(
+                      info.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13, color: Ember.muted),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        currency,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        info.name,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: cs.onSurface.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.swap_vert_rounded,
-                      color: cs.primary, size: 20),
-                ),
-              ]),
-            ),
+              ),
+              const Icon(Icons.unfold_more_rounded,
+                  color: Ember.accent, size: 20),
+            ]),
           ),
         ),
-        const SizedBox(height: 20),
 
-        // Popular Currency quick-select chips
+        const SizedBox(height: 24),
         Text(
           l10n.onboarding_popularCurrencies,
-          style: TextStyle(
-            fontSize: 12,
+          style: const TextStyle(
+            fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: cs.onSurface.withValues(alpha: 0.6),
+            letterSpacing: 1.1,
+            color: Ember.faint,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: _popularCurrencies.map((cur) {
-            final isSelected = cur == currency;
-            return ChoiceChip(
-              label: Text(cur),
-              selected: isSelected,
-              onSelected: (selected) {
-                if (selected) {
-                  AppHaptics.tap(context, HapticStrength.selection);
-                  onChanged(cur);
-                }
+            return EmberPill(
+              label: cur,
+              selected: cur == currency,
+              onTap: () {
+                if (cur == currency) return;
+                AppHaptics.tap(context, HapticStrength.selection);
+                onChanged(cur);
               },
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
             );
           }).toList(),
         ),
-        const SizedBox(height: 20),
 
-        OutlinedButton.icon(
-          onPressed: () async {
-            AppHaptics.tap(context, HapticStrength.light);
-            final picked =
-                await showCurrencyPicker(context, current: currency);
-            if (picked != null) onChanged(picked);
-          },
-          icon: const Icon(Icons.search_rounded, size: 18),
-          label: Text(l10n.onboarding_searchAllCurrencies),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-            side: BorderSide(
-                color: cs.outlineVariant.withValues(alpha: 0.6)),
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16)),
-            textStyle:
-                const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
-          ),
+        const SizedBox(height: 22),
+        EmberRow(
+          icon: Icons.search_rounded,
+          label: l10n.onboarding_searchAllCurrencies,
+          onTap: pick,
         ),
       ]),
     );
@@ -1274,76 +1055,67 @@ class _PageAccountState extends State<_PageAccount> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final sym = currencyInfo(widget.currency).symbol;
     final kbOpen = MediaQuery.of(context).viewInsets.bottom > 100;
     final showPad = _showKeypad && !kbOpen;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        left: 24,
-        right: 24,
-        top: 24,
+      padding: EdgeInsetsDirectional.only(
+        start: 24,
+        end: 24,
+        top: 18,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 12),
-        _fintechHeroIcon(context, Icons.account_balance_rounded,
-            color: cs.tertiary),
-        const SizedBox(height: 20),
         Text(
           l10n.onboarding_yourFirstAccount,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
+          style: const TextStyle(
+            color: Ember.text,
+            fontSize: 27,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           l10n.onboarding_setUpYourMainAccount,
-          style: TextStyle(
-            fontSize: 14,
-            color: cs.onSurface.withValues(alpha: 0.6),
-          ),
+          style: const TextStyle(
+              color: Ember.muted, fontSize: 14, height: 1.35),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
 
-        TextField(
-          controller: widget.nameCtrl,
-          onTap: () {
-            if (_showKeypad) setState(() => _showKeypad = false);
-          },
-          decoration: InputDecoration(
-            labelText: l10n.onboarding_accountName,
-            prefixIcon: const Icon(Icons.label_outline_rounded),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.6)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: cs.primary, width: 2),
+        EmberField(
+          label: l10n.onboarding_accountName,
+          child: TextField(
+            controller: widget.nameCtrl,
+            onTap: () {
+              if (_showKeypad) setState(() => _showKeypad = false);
+            },
+            style: const TextStyle(
+                color: Ember.text, fontSize: 16.5, fontWeight: FontWeight.w600),
+            cursorColor: Ember.accent,
+            decoration: const InputDecoration(
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
             ),
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
 
-        // Account Type pills
         Text(
           l10n.onboarding_accountType,
-          style: TextStyle(
-            fontSize: 12,
+          style: const TextStyle(
+            fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: cs.onSurface.withValues(alpha: 0.6),
+            letterSpacing: 1.1,
+            color: Ember.faint,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
@@ -1351,243 +1123,187 @@ class _PageAccountState extends State<_PageAccount> {
               ('bank', l10n.onboarding_bank, Icons.account_balance_rounded),
               ('cash', l10n.onboarding_cash, Icons.payments_rounded),
               ('savings', l10n.onboarding_savings, Icons.savings_rounded),
-              ('wallet', l10n.onboarding_wallet, Icons.account_balance_wallet_rounded),
+              ('wallet', l10n.onboarding_wallet,
+                  Icons.account_balance_wallet_rounded),
             ])
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 8),
-                child: Material(
-                  color: widget.type == opt.$1
-                      ? (isDark
-                          ? cs.primary.withValues(alpha: 0.25)
-                          : cs.primary)
-                      : cs.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () {
-                      AppHaptics.tap(context, HapticStrength.selection);
-                      widget.onType(opt.$1);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: widget.type == opt.$1
-                              ? (isDark
-                                  ? cs.primary.withValues(alpha: 0.5)
-                                  : cs.primary)
-                              : (isDark
-                                  ? Colors.white.withValues(alpha: 0.06)
-                                  : Colors.black.withValues(alpha: 0.04)),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            opt.$3,
-                            size: 16,
-                            color: widget.type == opt.$1
-                                ? (isDark ? cs.primary : Colors.white)
-                                : cs.onSurface.withValues(alpha: 0.7),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            opt.$2,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: widget.type == opt.$1
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: widget.type == opt.$1
-                                  ? (isDark ? cs.primary : Colors.white)
-                                  : cs.onSurface.withValues(alpha: 0.8),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                child: EmberPill(
+                  label: opt.$2,
+                  icon: opt.$3,
+                  selected: widget.type == opt.$1,
+                  onTap: () {
+                    AppHaptics.tap(context, HapticStrength.selection);
+                    widget.onType(opt.$1);
+                  },
                 ),
               ),
           ]),
         ),
-        const SizedBox(height: 18),
 
-        // If Bank, show fintech helper note
+        // Only a bank goes on to a debit card, so the promise is made here,
+        // where the choice is made, and disappears when it stops being true.
         if (widget.type == 'bank') ...[
+          const SizedBox(height: 14),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
             decoration: BoxDecoration(
-              color: cs.primaryContainer.withValues(alpha: 0.35),
+              color: Ember.tint(Ember.accent, 0.08),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: cs.primary.withValues(alpha: 0.2),
-              ),
+              border: Border.all(color: Ember.tint(Ember.accent, 0.20)),
             ),
-            child: Row(
-              children: [
-                Icon(Icons.credit_card_rounded, size: 20, color: cs.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    l10n.onboarding_debitCardNextStep,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: cs.onSurface,
-                    ),
+            child: Row(children: [
+              const Icon(Icons.credit_card_rounded,
+                  size: 18, color: Ember.accent),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.onboarding_debitCardNextStep,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: Ember.text,
+                    height: 1.3,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ]),
           ),
-          const SizedBox(height: 18),
         ],
 
-        // Currency Selector Card
+        const SizedBox(height: 20),
         Text(
           l10n.onboarding_currency,
-          style: TextStyle(
-            fontSize: 12,
+          style: const TextStyle(
+            fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: cs.onSurface.withValues(alpha: 0.6),
+            letterSpacing: 1.1,
+            color: Ember.faint,
           ),
         ),
         const SizedBox(height: 10),
-        Material(
-          color: cs.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+        EmberGroup(children: [
+          EmberRow(
+            icon: Icons.monetization_on_outlined,
+            label: widget.currency,
+            value: '${currencyInfo(widget.currency).symbol}  ${currencyInfo(widget.currency).name}',
             onTap: () async {
               AppHaptics.tap(context, HapticStrength.light);
               final picked =
                   await showCurrencyPicker(context, current: widget.currency);
               if (picked != null) widget.onCurrency(picked);
             },
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.05),
-                  width: 1,
-                ),
-              ),
-              child: Row(children: [
-                Icon(Icons.monetization_on_outlined,
-                    size: 20, color: cs.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    '${widget.currency}  ${currencyInfo(widget.currency).symbol}  —  ${currencyInfo(widget.currency).name}',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 13.5),
-                  ),
-                ),
-                Icon(Icons.keyboard_arrow_down_rounded,
-                    color: cs.onSurface.withValues(alpha: 0.5)),
-              ]),
-            ),
           ),
-        ),
-        const SizedBox(height: 16),
+        ]),
 
-        // Starting Balance field is ALWAYS visible for all account types
-        TextField(
-          controller: widget.balCtrl,
-          readOnly: true,
-          showCursor: true,
-          onTap: () {
-            FocusScope.of(context).unfocus();
-            setState(() => _showKeypad = true);
-          },
-          decoration: InputDecoration(
-            labelText: l10n.onboarding_startingBalance,
-            prefixText: '$sym ',
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+        const SizedBox(height: 20),
+        EmberField(
+          label: l10n.onboarding_startingBalance,
+          child: Row(children: [
+            Text(
+              sym,
+              style: const TextStyle(
+                  color: Ember.muted,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.6)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: cs.primary, width: 2),
-            ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                showPad
-                    ? Icons.keyboard_hide_outlined
-                    : Icons.dialpad_outlined,
-                size: 20,
-                color: cs.primary,
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                controller: widget.balCtrl,
+                readOnly: true,
+                showCursor: true,
+                onTap: () {
+                  FocusScope.of(context).unfocus();
+                  setState(() => _showKeypad = true);
+                },
+                style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700),
+                cursorColor: Ember.accent,
+                decoration: const InputDecoration(
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
               ),
-              onPressed: () {
+            ),
+            InkWell(
+              onTap: () {
                 AppHaptics.tap(context, HapticStrength.light);
                 FocusScope.of(context).unfocus();
                 setState(() => _showKeypad = !_showKeypad);
               },
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Icon(
+                  showPad
+                      ? Icons.keyboard_hide_outlined
+                      : Icons.dialpad_outlined,
+                  size: 20,
+                  color: Ember.accent,
+                ),
+              ),
             ),
-          ),
+          ]),
         ),
-        const SizedBox(height: 16),
 
-        // Exclude From Total Balance switch is ALWAYS visible
-        Material(
-          color: cs.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
-            ),
+        const SizedBox(height: 18),
+        EmberGroup(children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 6),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.accounts_excludeFromTotalBala,
+                      style: const TextStyle(
+                          color: Ember.text,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.accounts_wontCountTowardYourHome,
+                      style: const TextStyle(
+                          fontSize: 12, color: Ember.muted, height: 1.3),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: widget.excludeFromTotal,
+                activeThumbColor: Ember.accent,
+                activeTrackColor: Ember.tint(Ember.accent, 0.35),
+                inactiveThumbColor: Ember.muted,
+                inactiveTrackColor: Ember.surfaceAlt,
+                onChanged: (v) {
+                  AppHaptics.tap(context, HapticStrength.light);
+                  widget.onExcludeFromTotal(v);
+                },
+              ),
+            ]),
           ),
-          child: SwitchListTile.adaptive(
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            title: Text(
-              l10n.accounts_excludeFromTotalBala,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w600, fontSize: 14),
-            ),
-            subtitle: Text(
-              l10n.accounts_wontCountTowardYourHome,
-              style: TextStyle(
-                  fontSize: 12,
-                  color: cs.onSurface.withValues(alpha: 0.5)),
-            ),
-            value: widget.excludeFromTotal,
-            onChanged: (v) {
-              AppHaptics.tap(context, HapticStrength.light);
-              widget.onExcludeFromTotal(v);
-            },
-          ),
-        ),
-        const SizedBox(height: 16),
+        ]),
 
-        // Color selector
+        const SizedBox(height: 20),
         Text(
           l10n.onboarding_color,
-          style: TextStyle(
-            fontSize: 12,
+          style: const TextStyle(
+            fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: cs.onSurface.withValues(alpha: 0.6),
+            letterSpacing: 1.1,
+            color: Ember.faint,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         SizedBox(
           height: 44,
           child: SingleChildScrollView(
@@ -1609,16 +1325,15 @@ class _PageAccountState extends State<_PageAccount> {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: widget.color == col
-                                  ? (isDark ? Colors.white : Colors.black)
+                                  ? Ember.text
                                   : Colors.transparent,
-                              width: 3,
+                              width: 2.5,
                             ),
                             boxShadow: widget.color == col
                                 ? [
                                     BoxShadow(
-                                      color:
-                                          Color(col).withValues(alpha: 0.5),
-                                      blurRadius: 8,
+                                      color: Color(col).withValues(alpha: 0.55),
+                                      blurRadius: 10,
                                       spreadRadius: 1,
                                     )
                                   ]
@@ -1669,8 +1384,6 @@ class _PageDebitCardState extends State<_PageDebitCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final cardName = widget.nameCtrl.text.trim().isEmpty
         ? l10n.accounts_debitCard
@@ -1681,57 +1394,49 @@ class _PageDebitCardState extends State<_PageDebitCard> {
     final digits = widget.digitsCtrl.text.trim().isEmpty
         ? '1234'
         : widget.digitsCtrl.text.trim();
+    final cardColor = Color(widget.color);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.only(
-        left: 24,
-        right: 24,
-        top: 24,
+      padding: EdgeInsetsDirectional.only(
+        start: 24,
+        end: 24,
+        top: 18,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SizedBox(height: 12),
-        _fintechHeroIcon(context, Icons.credit_card_rounded,
-            color: Color(widget.color)),
-        const SizedBox(height: 20),
         Text(
           l10n.onboarding_addDebitCardTitle,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
-              ),
+          style: const TextStyle(
+            color: Ember.text,
+            fontSize: 27,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.6,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           l10n.onboarding_addDebitCardDesc,
-          style: TextStyle(
-            fontSize: 14,
-            color: cs.onSurface.withValues(alpha: 0.6),
-          ),
+          style: const TextStyle(
+              color: Ember.muted, fontSize: 14, height: 1.35),
         ),
         const SizedBox(height: 20),
 
-        // Realistic Fintech Debit Card Preview
+        // The preview speaks the same language as every card in the app: a
+        // near-black surface, a warm thin edge and a red haze. The chosen
+        // colour shows as the chip and the haze, so the choice still reads.
         Container(
-          height: 190,
+          height: 186,
           width: double.infinity,
           decoration: BoxDecoration(
+            color: Ember.surfaceAlt,
             borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(
-              // A light sweep, not a reading direction: physical in both languages.
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(widget.color),
-                Color.lerp(Color(widget.color), Colors.black, 0.45) ??
-                    Color(widget.color),
-              ],
-            ),
+            border: Border.all(color: Ember.lineStrong),
             boxShadow: [
               BoxShadow(
-                color: Color(widget.color).withValues(alpha: 0.35),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+                color: Ember.tint(cardColor, 0.30),
+                blurRadius: 26,
+                spreadRadius: -4,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
@@ -1739,31 +1444,22 @@ class _PageDebitCardState extends State<_PageDebitCard> {
             borderRadius: BorderRadius.circular(22),
             child: Stack(children: [
               PositionedDirectional(
-                end: -30,
-                top: -30,
+                end: -40,
+                top: -50,
                 child: Container(
-                  width: 140,
-                  height: 140,
+                  width: 190,
+                  height: 190,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.08),
-                  ),
-                ),
-              ),
-              PositionedDirectional(
-                start: 40,
-                bottom: -50,
-                child: Container(
-                  width: 180,
-                  height: 180,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.04),
+                    gradient: RadialGradient(colors: [
+                      Ember.tint(cardColor, 0.35),
+                      Ember.tint(cardColor, 0.0),
+                    ]),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1773,42 +1469,33 @@ class _PageDebitCardState extends State<_PageDebitCard> {
                       children: [
                         Row(children: [
                           Container(
-                            width: 32,
-                            height: 24,
+                            width: 34,
+                            height: 25,
                             decoration: BoxDecoration(
-                              color: kGoldColor
-                                  .withValues(alpha: 0.85),
+                              color: Ember.tint(cardColor, 0.85),
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.4),
-                                  width: 0.5),
+                              border: Border.all(color: Ember.lineStrong),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(
-                            Icons.contactless_rounded,
-                            color: Colors.white70,
-                            size: 20,
-                          ),
+                          const Icon(Icons.contactless_rounded,
+                              color: Ember.muted, size: 20),
                         ]),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                              10, 4, 10, 4),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
+                            color: Ember.tint(Ember.text, 0.06),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              width: 0.5,
-                            ),
+                            border: Border.all(color: Ember.line),
                           ),
                           child: Text(
                             l10n.accounts_debitCard.toUpperCase(),
                             style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10.5,
+                              color: Ember.muted,
+                              fontSize: 10,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: 1.2,
+                              letterSpacing: 1.4,
                             ),
                           ),
                         ),
@@ -1822,20 +1509,19 @@ class _PageDebitCardState extends State<_PageDebitCard> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
+                            color: Ember.text,
+                            fontSize: 16.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.2,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           '••••  ••••  ••••  $digits',
                           style: const TextStyle(
-                            color: Colors.white70,
+                            color: Ember.muted,
                             fontSize: 13,
-                            letterSpacing: 2,
-                            fontFamily: 'monospace',
+                            letterSpacing: 2.2,
                           ),
                         ),
                       ],
@@ -1846,35 +1532,33 @@ class _PageDebitCardState extends State<_PageDebitCard> {
                         Text(
                           holderName,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: Ember.muted,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: 1.1,
+                            letterSpacing: 1.2,
                           ),
                         ),
-                        Row(
-                          children: [
-                            Container(
-                              width: 14,
-                              height: 14,
+                        Row(children: [
+                          Container(
+                            width: 15,
+                            height: 15,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Ember.tint(Ember.accent, 0.85),
+                            ),
+                          ),
+                          Transform.translate(
+                            offset: const Offset(-6, 0),
+                            child: Container(
+                              width: 15,
+                              height: 15,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.red.withValues(alpha: 0.85),
+                                color: Ember.tint(Ember.income, 0.75),
                               ),
                             ),
-                            Transform.translate(
-                              offset: const Offset(-6, 0),
-                              child: Container(
-                                width: 14,
-                                height: 14,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.amber.withValues(alpha: 0.85),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ]),
                       ],
                     ),
                   ],
@@ -1883,89 +1567,83 @@ class _PageDebitCardState extends State<_PageDebitCard> {
             ]),
           ),
         ),
+        const SizedBox(height: 22),
+
+        EmberField(
+          label: l10n.onboarding_cardName,
+          child: TextField(
+            controller: widget.nameCtrl,
+            onChanged: (_) => setState(() {}),
+            style: const TextStyle(
+                color: Ember.text, fontSize: 16, fontWeight: FontWeight.w600),
+            cursorColor: Ember.accent,
+            decoration: const InputDecoration(
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        EmberField(
+          label: l10n.onboarding_cardholderName,
+          child: TextField(
+            controller: widget.holderCtrl,
+            onChanged: (_) => setState(() {}),
+            textCapitalization: TextCapitalization.characters,
+            style: const TextStyle(
+                color: Ember.text, fontSize: 16, fontWeight: FontWeight.w600),
+            cursorColor: Ember.accent,
+            decoration: const InputDecoration(
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        EmberField(
+          label: l10n.onboarding_last4Digits,
+          child: TextField(
+            controller: widget.digitsCtrl,
+            maxLength: 4,
+            keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() {}),
+            style: const TextStyle(
+                color: Ember.text,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 3),
+            cursorColor: Ember.accent,
+            decoration: const InputDecoration(
+              counterText: '',
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+
         const SizedBox(height: 20),
-
-        TextField(
-          controller: widget.nameCtrl,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: l10n.onboarding_cardName,
-            prefixIcon: const Icon(Icons.credit_card_outlined),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.6)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: cs.primary, width: 2),
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-
-        TextField(
-          controller: widget.holderCtrl,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            labelText: l10n.onboarding_cardholderName,
-            prefixIcon: const Icon(Icons.person_outline_rounded),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.6)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: cs.primary, width: 2),
-            ),
-          ),
-          textCapitalization: TextCapitalization.characters,
-        ),
-        const SizedBox(height: 14),
-
-        TextField(
-          controller: widget.digitsCtrl,
-          maxLength: 4,
-          keyboardType: TextInputType.number,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            counterText: '',
-            labelText: l10n.onboarding_last4Digits,
-            prefixIcon: const Icon(Icons.numbers_rounded),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(
-                  color: cs.outlineVariant.withValues(alpha: 0.6)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: cs.primary, width: 2),
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
-
-        // Color Picker
         Text(
           l10n.onboarding_cardColor,
-          style: TextStyle(
-            fontSize: 12,
+          style: const TextStyle(
+            fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: cs.onSurface.withValues(alpha: 0.6),
+            letterSpacing: 1.1,
+            color: Ember.faint,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         SizedBox(
           height: 44,
           child: SingleChildScrollView(
@@ -1987,16 +1665,15 @@ class _PageDebitCardState extends State<_PageDebitCard> {
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: widget.color == col
-                                  ? (isDark ? Colors.white : Colors.black)
+                                  ? Ember.text
                                   : Colors.transparent,
-                              width: 3,
+                              width: 2.5,
                             ),
                             boxShadow: widget.color == col
                                 ? [
                                     BoxShadow(
-                                      color:
-                                          Color(col).withValues(alpha: 0.5),
-                                      blurRadius: 8,
+                                      color: Color(col).withValues(alpha: 0.55),
+                                      blurRadius: 10,
                                       spreadRadius: 1,
                                     )
                                   ]
@@ -2026,140 +1703,115 @@ class _PageNotification extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsetsDirectional.fromSTEB(24, 22, 24, 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 16),
-          // Hero Glowing Bell Icon
+          // The bell carries the glow the rest of the app uses for the thing
+          // that matters on this screen, and nothing else competes with it.
           Center(
             child: Container(
-              width: 88,
-              height: 88,
+              width: 92,
+              height: 92,
               decoration: BoxDecoration(
-                color: cs.primary.withValues(alpha: isDark ? 0.22 : 0.12),
+                color: Ember.tint(Ember.accent, 0.12),
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: cs.primary.withValues(alpha: isDark ? 0.4 : 0.25),
-                  width: 2,
-                ),
+                border: Border.all(color: Ember.tint(Ember.accent, 0.32)),
                 boxShadow: [
                   BoxShadow(
-                    color: cs.primary.withValues(alpha: 0.25),
-                    blurRadius: 28,
-                    spreadRadius: 4,
+                    color: Ember.tint(Ember.accent, 0.28),
+                    blurRadius: 34,
+                    spreadRadius: 2,
                   ),
                 ],
               ),
-              child: Center(
-                child: Icon(
-                  Icons.notifications_active_rounded,
-                  size: 42,
-                  color: cs.primary,
-                ),
+              child: const Center(
+                child: Icon(Icons.notifications_active_rounded,
+                    size: 42, color: Ember.accent),
               ),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 26),
 
           Text(
             l10n.onboarding_stayOnTopOfFinances,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                ),
+            style: const TextStyle(
+              color: Ember.text,
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+              height: 1.2,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.onboarding_stayOnTopOfFinancesDesc,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              color: cs.onSurface.withValues(alpha: 0.65),
-              height: 1.4,
+            style: const TextStyle(
+                fontSize: 14, color: Ember.muted, height: 1.45),
+          ),
+          const SizedBox(height: 26),
+
+          EmberGroup(children: [
+            _featureTile(
+              icon: Icons.event_available_rounded,
+              title: l10n.onboarding_featureBillTitle,
+              desc: l10n.onboarding_featureBillDesc,
             ),
-          ),
-          const SizedBox(height: 32),
+            _featureTile(
+              icon: Icons.pie_chart_rounded,
+              title: l10n.onboarding_featureBudgetTitle,
+              desc: l10n.onboarding_featureBudgetDesc,
+            ),
+            _featureTile(
+              icon: Icons.repeat_rounded,
+              title: l10n.onboarding_featureRecurringTitle,
+              desc: l10n.onboarding_featureRecurringDesc,
+            ),
+          ]),
+          const SizedBox(height: 30),
 
-          // 3 Feature Value Props
-          _featureTile(
-            context,
-            icon: Icons.event_available_rounded,
-            title: l10n.onboarding_featureBillTitle,
-            desc: l10n.onboarding_featureBillDesc,
-          ),
-          const SizedBox(height: 14),
-          _featureTile(
-            context,
-            icon: Icons.pie_chart_rounded,
-            title: l10n.onboarding_featureBudgetTitle,
-            desc: l10n.onboarding_featureBudgetDesc,
-          ),
-          const SizedBox(height: 14),
-          _featureTile(
-            context,
-            icon: Icons.repeat_rounded,
-            title: l10n.onboarding_featureRecurringTitle,
-            desc: l10n.onboarding_featureRecurringDesc,
-          ),
-          const SizedBox(height: 40),
-
-          // Primary and secondary fintech buttons
-          _FintechPrimaryButton(
-            onPressed: onAllow,
+          EmberSaveButton(
             label: l10n.onboarding_allowNotifications,
-            icon: Icon(
-              Icons.notifications_active_rounded,
-              color: cs.onPrimary,
-              size: 20,
-            ),
+            onPressed: onAllow,
           ),
-          const SizedBox(height: 12),
-          _FintechSecondaryButton(
+          const SizedBox(height: 10),
+          TextButton(
             onPressed: onSkip,
-            label: l10n.onboarding_maybeLater,
+            style: TextButton.styleFrom(
+              foregroundColor: Ember.muted,
+              minimumSize: const Size.fromHeight(44),
+              textStyle:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+            child: Text(l10n.onboarding_maybeLater),
           ),
         ],
       ),
     );
   }
 
-  Widget _featureTile(
-    BuildContext context, {
+  Widget _featureTile({
     required IconData icon,
     required String title,
     required String desc,
   }) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: cs.primary.withValues(alpha: isDark ? 0.2 : 0.1),
+              color: Ember.tint(Ember.accent, 0.10),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: cs.primary, size: 20),
+            child: Icon(icon, color: Ember.accent, size: 19),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -2169,18 +1821,16 @@ class _PageNotification extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w700,
+                    color: Ember.text,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   desc,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: cs.onSurface.withValues(alpha: 0.6),
-                    height: 1.3,
-                  ),
+                  style: const TextStyle(
+                      fontSize: 12.5, color: Ember.muted, height: 1.35),
                 ),
               ],
             ),
