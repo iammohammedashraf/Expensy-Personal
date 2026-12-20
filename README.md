@@ -9,7 +9,7 @@
   Built for one person, on one phone, in EGP.
 </p>
 
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.22_One-day--one-version-blue?style=flat)](https://github.com/iammohammedashraf/qirsh/releases/latest) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat&logo=android&logoColor=white)](https://developer.android.com) [![Framework](https://img.shields.io/badge/Framework-Flutter-02569B?style=flat&logo=flutter&logoColor=white)](https://flutter.dev) [![Release](https://img.shields.io/badge/Release-v1.10.22_One-day--one-version-blue?style=flat)](https://github.com/iammohammedashraf/qirsh/releases/latest/download/app-release.apk) [![License](https://img.shields.io/badge/License-GPL--3.0-black?style=flat)](LICENSE)
 
 <p align="center">
   A local-first personal finance tracker for Android that keeps every account, transaction and balance on the device and nowhere else.

@@ -175,6 +175,9 @@ jobs:
           fi
           mkdir -p "$RUNNER_TEMP/assets"
           cp "$APK" "$RUNNER_TEMP/assets/${{ steps.release.outputs.asset }}"
+          # The stable name. A fixed address for the newest build is worth
+          # having, so the newest build's card always carries app-release.apk.
+          cp "$APK" "$RUNNER_TEMP/assets/app-release.apk"
           ls -l "$RUNNER_TEMP/assets"
 
       # One release per card, tagged card-<tag>. This build's APK is added to it
@@ -187,6 +190,28 @@ jobs:
           name: Qirsh ${{ steps.release.outputs.version }} - ${{ steps.release.outputs.card_name }}
           body_path: ${{ runner.temp }}/notes.md
           append_body: true
-          files: ${{ runner.temp }}/assets/${{ steps.release.outputs.asset }}
-          overwrite_files: false
-          make_latest: ${{ steps.release.outputs.latest }}
+          files: |
+            ${{ runner.temp }}/assets/${{ steps.release.outputs.asset }}
+            ${{ runner.temp }}/assets/app-release.apk
+          overwrite_files: true
+          make_latest: true
+
+      # No card may hold a stale copy of the stable name: the one that was
+      # latest before this build loses its app-release.apk, so the stable link
+      # can only ever fetch the newest build.
+      - name: Take the stable name off the card that held it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          KEEP="card-${{ steps.release.outputs.card }}"
+          gh release list --repo "${{ github.repository }}" --limit 100 \
+            --json tagName -q '.[].tagName' | while read -r TAG; do
+            case "$TAG" in card-*) ;; *) continue ;; esac
+            if [ "$TAG" = "$KEEP" ]; then continue; fi
+            if gh release view "$TAG" --repo "${{ github.repository }}" \
+                --json assets -q '.assets[].name' | grep -qx 'app-release.apk'; then
+              gh release delete-asset "$TAG" app-release.apk \
+                --repo "${{ github.repository }}" --yes
+              echo "Removed app-release.apk from $TAG"
+            fi
+          done
