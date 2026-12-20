@@ -145,10 +145,10 @@
   "@accountsOverview_counted": {
     "placeholders": {
       "counted": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -174,7 +174,7 @@
         "type": "String"
       },
       "count": {
-        "type": "int"
+        "type": "String"
       },
       "amount": {
         "type": "String"
@@ -642,7 +642,7 @@
   "@wishlist_funded": {
     "placeholders": {
       "percent": {
-        "type": "int"
+        "type": "String"
       },
       "saved": {
         "type": "String"
@@ -1186,11 +1186,14 @@
   "presets_presetUpdated": "Preset updated",
   "presets_presetAdded": "Preset added",
   "presets_presetDeleted": "Preset deleted",
-  "transactions_deletedCount": "{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}",
+  "transactions_deletedCount": "{count, plural, =1{Deleted 1 item} other{Deleted {countText} items}}",
   "@transactions_deletedCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -1224,7 +1227,7 @@
   "@accounts_dueOnDay": {
     "placeholders": {
       "day": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1285,7 +1288,7 @@
   "@categories_defaultsLoaded": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1297,7 +1300,7 @@
   "@backup_importedTransactions": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1335,7 +1338,7 @@
   "@recurring_subtitleCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1385,7 +1388,7 @@
   "@recurring_remainingCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1394,10 +1397,10 @@
   "@recurring_installmentOf": {
     "placeholders": {
       "num": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1414,19 +1417,25 @@
     }
   },
   "transactions_transfers": "Transfers",
-  "transactions_selectedItemsCount": "{count, plural, =1{1 item selected} other{{count} items selected}}",
+  "transactions_selectedItemsCount": "{count, plural, =1{1 item selected} other{{countText} items selected}}",
   "@transactions_selectedItemsCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "transactions_entriesCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "transactions_entriesCount": "{count, plural, =1{1 entry} other{{countText} entries}}",
   "@transactions_entriesCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -1445,11 +1454,14 @@
   "transactions_goalWithdrawal": "Goal Withdrawal",
   "calendar_repayment": "Repayment",
   "calendar_transfersDue": "Recurring Transfers Due",
-  "accounts_subtitleCount": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "accounts_subtitleCount": "{count, plural, =1{1 account} other{{countText} accounts}}",
   "@accounts_subtitleCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -1474,7 +1486,7 @@
   "@accounts_nextCycleCloses": {
     "placeholders": {
       "day": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1482,7 +1494,7 @@
   "@accounts_spotPriceLabel": {
     "placeholders": {
       "karat": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1491,7 +1503,7 @@
   "@accounts_blockDeleteRecurring": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1499,7 +1511,7 @@
   "@accounts_blockDeleteLoans": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1507,7 +1519,7 @@
   "@accounts_blockDeleteCertificates": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1515,7 +1527,7 @@
   "@accounts_blockDeleteLended": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1523,7 +1535,7 @@
   "@accounts_blockDeleteSavings": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1531,7 +1543,7 @@
   "@accounts_blockDeletePresets": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1539,17 +1551,20 @@
   "@accounts_blockDeleteCards": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
   "add_transaction_selectAccountOrCard": "Please select an account or card.",
   "add_transaction_balanced": "Balanced",
-  "add_transaction_similarExists": "{count, plural, =1{A similar transaction already exists:} other{{count} similar transactions already exist:}}",
+  "add_transaction_similarExists": "{count, plural, =1{A similar transaction already exists:} other{{countText} similar transactions already exist:}}",
   "@add_transaction_similarExists": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -1557,10 +1572,10 @@
   "@budget_goalsCountSubtitle": {
     "placeholders": {
       "budgets": {
-        "type": "int"
+        "type": "String"
       },
       "goals": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1643,7 +1658,7 @@
         "type": "String"
       },
       "days": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1662,7 +1677,7 @@
   "@insights_forecastSuffixPeriod": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1671,7 +1686,7 @@
   "@insights_forecastAccuracy": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1702,7 +1717,7 @@
   "@loans_dueDayTime": {
     "placeholders": {
       "day": {
-        "type": "int"
+        "type": "String"
       },
       "time": {
         "type": "String"
@@ -1713,7 +1728,7 @@
   "@more_activeCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1721,7 +1736,7 @@
   "@more_toolsSubtitle": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1749,7 +1764,7 @@
   "@netWorth_showAll": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1779,7 +1794,7 @@
   "@wrapped_zeroSpendOfDays": {
     "placeholders": {
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1818,10 +1833,10 @@
   "@export_pdfPageOf": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1927,7 +1942,7 @@
   "@backup_exportSelected": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1935,7 +1950,7 @@
   "@backup_restoreSelected": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1944,7 +1959,7 @@
   "@backup_countInBackup": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1959,7 +1974,7 @@
   "@common_daysShort": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2004,7 +2019,7 @@
         "type": "String"
       },
       "day": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2283,7 +2298,7 @@
         "type": "String"
       },
       "days": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2294,7 +2309,7 @@
   "@outlook_inDays": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2353,7 +2368,7 @@
         "type": "String"
       },
       "months": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2361,7 +2376,7 @@
   "@outlook_horizonMonths": {
     "placeholders": {
       "months": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2414,7 +2429,7 @@
   "@gam3ya_turnValue": {
     "placeholders": {
       "month": {
-        "type": "int"
+        "type": "String"
       },
       "date": {
         "type": "String"
@@ -2470,10 +2485,10 @@
   "@gam3ya_ofPaid": {
     "placeholders": {
       "paid": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2552,10 +2567,10 @@
   "@card_instalmentLeft": {
     "placeholders": {
       "remaining": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2582,7 +2597,7 @@
   "@card_instalmentStatementCycleSub": {
     "placeholders": {
       "day": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -2618,20 +2633,26 @@
   "add_transaction_feeOtherAccount": "Other account",
   "cat_sys_transfer_fee": "Transfer fee",
   "add_transaction_repeatThis": "Repeat this payment",
-  "add_transaction_repeatCount": "{count, plural, =1{1 payment in total} other{{count} payments in total}}",
+  "add_transaction_repeatCount": "{count, plural, =1{1 payment in total} other{{countText} payments in total}}",
   "@add_transaction_repeatCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
   "transactions_changeDate": "Change date",
-  "transactions_dateChangedCount": "{count, plural, =1{Moved 1 item to the new date} other{Moved {count} items to the new date}}",
+  "transactions_dateChangedCount": "{count, plural, =1{Moved 1 item to the new date} other{Moved {countText} items to the new date}}",
   "@transactions_dateChangedCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -2650,28 +2671,37 @@
   "add_transaction_accountSplitNeedTwo": "Pick at least two accounts",
   "add_transaction_accountSplitUnique": "Each account can be used once",
   "more_sectionMoney": "Money",
-  "more_accountsSub": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "more_accountsSub": "{count, plural, =1{1 account} other{{countText} accounts}}",
   "@more_accountsSub": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
   "more_cards": "Cards",
-  "more_cardsSub": "{count, plural, =1{1 card} other{{count} cards}}",
+  "more_cardsSub": "{count, plural, =1{1 card} other{{countText} cards}}",
   "@more_cardsSub": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "more_recurringSub": "{count, plural, =1{1 payment} other{{count} payments}}",
+  "more_recurringSub": "{count, plural, =1{1 payment} other{{countText} payments}}",
   "@more_recurringSub": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -2685,22 +2715,28 @@
   "period_to": "To",
   "period_clear": "Clear",
   "period_apply": "Apply",
-  "period_pastNDays": "Past {count, plural, =1{1 day} other{{count} days}}",
+  "period_pastNDays": "Past {count, plural, =1{1 day} other{{countText} days}}",
   "@period_pastNDays": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
   "period_today": "Today",
   "period_every": "Every",
   "home_netWorth": "Net Worth",
-  "home_transactionsCount": "{count, plural, =1{1 transaction} other{{count} transactions}}",
+  "home_transactionsCount": "{count, plural, =1{1 transaction} other{{countText} transactions}}",
   "@home_transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -2711,27 +2747,36 @@
   },
   "home_owedToYou": "People owe you",
   "home_youOwe": "You owe people",
-  "home_activeCount": "{count, plural, =1{1 active} other{{count} active}}",
+  "home_activeCount": "{count, plural, =1{1 active} other{{countText} active}}",
   "@home_activeCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "home_circlesCount": "{count, plural, =1{1 circle} other{{count} circles}}",
+  "home_circlesCount": "{count, plural, =1{1 circle} other{{countText} circles}}",
   "@home_circlesCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "home_cardsCount": "{count, plural, =1{1 card} other{{count} cards}}",
+  "home_cardsCount": "{count, plural, =1{1 card} other{{countText} cards}}",
   "@home_cardsCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -2749,18 +2794,21 @@
   "@bulkEdit_appliesTo": {
     "placeholders": {
       "applied": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
-  "bulkEdit_updatedCount": "{count, plural, =1{Updated 1 transaction} other{Updated {count} transactions}}",
+  "bulkEdit_updatedCount": "{count, plural, =1{Updated 1 transaction} other{Updated {countText} transactions}}",
   "@bulkEdit_updatedCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -2775,18 +2823,21 @@
   "@bulkEdit_nOfM": {
     "placeholders": {
       "applied": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
-  "bulkEdit_changesCount": "{count, plural, =1{1 change} other{{count} changes}}",
+  "bulkEdit_changesCount": "{count, plural, =1{1 change} other{{countText} changes}}",
   "@bulkEdit_changesCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -2940,19 +2991,25 @@
     }
   },
   "accounts_totalBalanceSub": "Cash and bank minus card balances, excluding the accounts you left out of totals",
-  "accounts_countLabel": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "accounts_countLabel": "{count, plural, =1{1 account} other{{countText} accounts}}",
   "@accounts_countLabel": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "accounts_cardCountLabel": "{count, plural, =1{1 card} other{{count} cards}}",
+  "accounts_cardCountLabel": "{count, plural, =1{1 card} other{{countText} cards}}",
   "@accounts_cardCountLabel": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -2980,11 +3037,14 @@
   "@settings_trashEmptySub": {
     "description": "Settings row"
   },
-  "settings_trashCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "settings_trashCount": "{count, plural, =1{1 item} other{{countText} items}}",
   "@settings_trashCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -3052,19 +3112,25 @@
   "@recurring_pausedNotice": {
     "description": "Recurring action"
   },
-  "more_budgetsSub": "{count, plural, =1{1 budget} other{{count} budgets}}",
+  "more_budgetsSub": "{count, plural, =1{1 budget} other{{countText} budgets}}",
   "@more_budgetsSub": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "more_goalsSub": "{count, plural, =1{1 goal} other{{count} goals}}",
+  "more_goalsSub": "{count, plural, =1{1 goal} other{{countText} goals}}",
   "@more_goalsSub": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -3150,7 +3216,7 @@
         "type": "String"
       },
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },

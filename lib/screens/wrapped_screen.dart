@@ -816,7 +816,7 @@ class _HeroHabitSlide extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  l10n.wrapped_zeroSpendOfDays(data.totalDaysInMonth),
+                  l10n.wrapped_zeroSpendOfDays(Numerals.count(data.totalDaysInMonth)),
                   style: TextStyle(
                     fontSize: 13,
                     color: cs.onSurface.withValues(alpha: 0.6),

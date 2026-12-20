@@ -14,6 +14,7 @@ import '../../providers/app_provider.dart';
 import '../../screens/account_detail_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
+import '../../utils/numerals.dart';
 
 /// The figure on its own. [formatAmount] carries the currency code; the card
 /// prints the code once, in smaller type, so the number is not repeated.
@@ -185,7 +186,7 @@ class _OwnedCard extends StatelessWidget {
                       color: cs.outlineVariant.withValues(alpha: 0.6)),
                 ),
                 child: Text(
-                  l10n.accountsOverview_counted(counted, totalAccounts),
+                  l10n.accountsOverview_counted(Numerals.count(counted), Numerals.count(totalAccounts)),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -262,7 +263,7 @@ class _OwnedCard extends StatelessWidget {
                         ? l10n.accountsOverview_leftOutLine(leftOut.first.name,
                             formatAmount(leftOutValue, currency))
                         : l10n.accountsOverview_leftOutMore(leftOut.first.name,
-                            leftOut.length - 1, formatAmount(leftOutValue, currency)),
+                            Numerals.count(leftOut.length - 1), formatAmount(leftOutValue, currency)),
                     maxLines: 2,
                     style: TextStyle(fontSize: 12, color: muted),
                   ),

@@ -810,7 +810,7 @@
   "presets_presetUpdated": "تم تحديث النموذج",
   "presets_presetAdded": "تمت إضافة النموذج",
   "presets_presetDeleted": "تم حذف النموذج",
-  "transactions_deletedCount": "{count, plural, =0{لم يتم حذف عناصر} =1{تم حذف عنصر واحد} =2{تم حذف عنصرين} few{تم حذف {count} عناصر} many{تم حذف {count} عنصراً} other{تم حذف {count} عنصر}}",
+  "transactions_deletedCount": "{count, plural, =0{لم يتم حذف عناصر} =1{تم حذف عنصر واحد} =2{تم حذف عنصرين} few{تم حذف {countText} عناصر} many{تم حذف {countText} عنصراً} other{تم حذف {countText} عنصر}}",
   "split_atLeastTwoCategories": "يلزم فئتان على الأقل لتقسيم المعاملة.",
   "split_categoryAndAmountRequired": "يجب أن يحتوي كل بند مقسم على فئة ومبلغ أكبر من 0.",
   "presets_addQuickPresets": "إضافة نماذج سريعة بضغطة واحدة",
@@ -933,8 +933,8 @@
   "presets_selectDifferentAccounts": "يرجى اختيار حسابين مختلفين للمصدر والوجهة.",
   "presets_targetAmountOptional": "المبلغ المستلم بـ {currency} (اختياري)",
   "transactions_transfers": "التحويلات",
-  "transactions_selectedItemsCount": "{count, plural, =1{تم تحديد عنصر واحد} other{تم تحديد {count} عناصر}}",
-  "transactions_entriesCount": "{count, plural, =1{سجل واحد} other{{count} سجلات}}",
+  "transactions_selectedItemsCount": "{count, plural, =1{تم تحديد عنصر واحد} other{تم تحديد {countText} عناصر}}",
+  "transactions_entriesCount": "{count, plural, =1{سجل واحد} other{{countText} سجلات}}",
   "transactions_clearSelection": "مسح التحديد",
   "transactions_transferTitle": "عملية تحويل",
   "transactions_transferBody": "هذه المعاملة جزء من تحويل بين الحسابات. لا يمكن تعديل أحد الطرفين منفرداً للحفاظ على دقة الأرصدة. هل تريد حذف هذا التحويل؟",
@@ -950,7 +950,7 @@
   "transactions_goalWithdrawal": "سحب من هدف",
   "calendar_repayment": "سداد",
   "calendar_transfersDue": "التحويلات المتكررة المستحقة",
-  "accounts_subtitleCount": "{count, plural, =1{حساب واحد} other{{count} حسابات}}",
+  "accounts_subtitleCount": "{count, plural, =1{حساب واحد} other{{countText} حسابات}}",
   "accounts_tabAccounts": "الحسابات",
   "accounts_tabCards": "البطاقات",
   "accounts_addCardBtn": "إضافة بطاقة",
@@ -980,7 +980,7 @@
   "accounts_blockDeleteCards": "الحساب مرتبط بـ {count} بطاقات. يرجى إلغاء ربطها أو حذفها أولاً.",
   "add_transaction_selectAccountOrCard": "يرجى اختيار حساب أو بطاقة.",
   "add_transaction_balanced": "متوازن",
-  "add_transaction_similarExists": "{count, plural, =1{توجد معاملة مشابهة بالفعل:} other{توجد {count} معاملات مشابهة بالفعل:}}",
+  "add_transaction_similarExists": "{count, plural, =1{توجد معاملة مشابهة بالفعل:} other{توجد {countText} معاملات مشابهة بالفعل:}}",
   "budget_goalsCountSubtitle": "{budgets} ميزانيات · {goals} أهداف",
   "budget_savingsGoalsCaps": "أهداف الادخار",
   "budget_percentSaved": "تم ادخار {percent}%",
@@ -1261,7 +1261,7 @@
         "type": "String"
       },
       "days": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1272,7 +1272,7 @@
   "@outlook_inDays": {
     "placeholders": {
       "days": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1331,7 +1331,7 @@
         "type": "String"
       },
       "months": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1339,7 +1339,7 @@
   "@outlook_horizonMonths": {
     "placeholders": {
       "months": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1392,7 +1392,7 @@
   "@gam3ya_turnValue": {
     "placeholders": {
       "month": {
-        "type": "int"
+        "type": "String"
       },
       "date": {
         "type": "String"
@@ -1448,10 +1448,10 @@
   "@gam3ya_ofPaid": {
     "placeholders": {
       "paid": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1523,10 +1523,10 @@
   "@card_instalmentLeft": {
     "placeholders": {
       "remaining": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1553,7 +1553,7 @@
   "@card_instalmentStatementCycleSub": {
     "placeholders": {
       "day": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -1583,9 +1583,9 @@
   "add_transaction_feeOtherAccount": "حساب آخر",
   "cat_sys_transfer_fee": "رسوم تحويل",
   "add_transaction_repeatThis": "تكرار هذه المعاملة",
-  "add_transaction_repeatCount": "{count, plural, =0{لا مدفوعات} =1{دفعة واحدة إجمالاً} =2{دفعتان إجمالاً} few{{count} دفعات إجمالاً} many{{count} دفعة إجمالاً} other{{count} دفعة إجمالاً}}",
+  "add_transaction_repeatCount": "{count, plural, =0{لا مدفوعات} =1{دفعة واحدة إجمالاً} =2{دفعتان إجمالاً} few{{countText} دفعات إجمالاً} many{{countText} دفعة إجمالاً} other{{countText} دفعة إجمالاً}}",
   "transactions_changeDate": "تغيير التاريخ",
-  "transactions_dateChangedCount": "{count, plural, =0{لم يتم نقل عناصر} =1{تم نقل عنصر واحد للتاريخ الجديد} =2{تم نقل عنصرين للتاريخ الجديد} few{تم نقل {count} عناصر للتاريخ الجديد} many{تم نقل {count} عنصراً للتاريخ الجديد} other{تم نقل {count} عنصر للتاريخ الجديد}}",
+  "transactions_dateChangedCount": "{count, plural, =0{لم يتم نقل عناصر} =1{تم نقل عنصر واحد للتاريخ الجديد} =2{تم نقل عنصرين للتاريخ الجديد} few{تم نقل {countText} عناصر للتاريخ الجديد} many{تم نقل {countText} عنصراً للتاريخ الجديد} other{تم نقل {countText} عنصر للتاريخ الجديد}}",
   "add_transaction_selectCategory": "اختر الفئة",
   "add_transaction_selectSubcategory": "اختر الفئة الفرعية",
   "add_transaction_subDefault": "عادي",
@@ -1601,28 +1601,37 @@
   "add_transaction_accountSplitNeedTwo": "اختر حسابين على الأقل",
   "add_transaction_accountSplitUnique": "لا يمكن استخدام الحساب نفسه مرتين",
   "more_sectionMoney": "الأموال",
-  "more_accountsSub": "{count, plural, =1{حساب واحد} other{{count} حسابات}}",
+  "more_accountsSub": "{count, plural, =1{حساب واحد} other{{countText} حسابات}}",
   "@more_accountsSub": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
   "more_cards": "البطاقات",
-  "more_cardsSub": "{count, plural, =1{بطاقة واحدة} other{{count} بطاقات}}",
+  "more_cardsSub": "{count, plural, =1{بطاقة واحدة} other{{countText} بطاقات}}",
   "@more_cardsSub": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "more_recurringSub": "{count, plural, =1{دفعة واحدة} other{{count} دفعات}}",
+  "more_recurringSub": "{count, plural, =1{دفعة واحدة} other{{countText} دفعات}}",
   "@more_recurringSub": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -1636,22 +1645,28 @@
   "period_to": "إلى",
   "period_clear": "مسح",
   "period_apply": "تطبيق",
-  "period_pastNDays": "{count, plural, =1{آخر يوم} other{آخر {count} أيام}}",
+  "period_pastNDays": "{count, plural, =1{آخر يوم} other{آخر {countText} أيام}}",
   "@period_pastNDays": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
   "period_today": "اليوم",
   "period_every": "كل",
   "home_netWorth": "صافي الثروة",
-  "home_transactionsCount": "{count, plural, =1{معاملة واحدة} =2{معاملتان} few{{count} معاملات} other{{count} معاملة}}",
+  "home_transactionsCount": "{count, plural, =1{معاملة واحدة} =2{معاملتان} few{{countText} معاملات} other{{countText} معاملة}}",
   "@home_transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -1659,27 +1674,36 @@
   "card_noEndDate": "بدون تاريخ انتهاء",
   "home_owedToYou": "ناس عليهم لك",
   "home_youOwe": "إنت عليك لناس",
-  "home_activeCount": "{count, plural, =1{واحدة نشطة} other{{count} نشطة}}",
+  "home_activeCount": "{count, plural, =1{واحدة نشطة} other{{countText} نشطة}}",
   "@home_activeCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "home_circlesCount": "{count, plural, =1{جمعية واحدة} other{{count} جمعيات}}",
+  "home_circlesCount": "{count, plural, =1{جمعية واحدة} other{{countText} جمعيات}}",
   "@home_circlesCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
-  "home_cardsCount": "{count, plural, =1{بطاقة واحدة} other{{count} بطاقات}}",
+  "home_cardsCount": "{count, plural, =1{بطاقة واحدة} other{{countText} بطاقات}}",
   "@home_cardsCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -1697,18 +1721,21 @@
   "@bulkEdit_appliesTo": {
     "placeholders": {
       "applied": {
-        "type": "int"
+        "type": "String"
       },
       "total": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
-  "bulkEdit_updatedCount": "{count, plural, =1{تم تحديث معاملة واحدة} =2{تم تحديث معاملتين} few{تم تحديث {count} معاملات} other{تم تحديث {count} معاملة}}",
+  "bulkEdit_updatedCount": "{count, plural, =1{تم تحديث معاملة واحدة} =2{تم تحديث معاملتين} few{تم تحديث {countText} معاملات} other{تم تحديث {countText} معاملة}}",
   "@bulkEdit_updatedCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "countText": {
+        "type": "String"
       }
     }
   },
@@ -1720,7 +1747,7 @@
   "bulkEdit_keepTime": "الاحتفاظ بوقت كل معاملة",
   "bulkEdit_timeHint": "لو تركت الوقت فارغًا، كل معاملة تحتفظ بوقتها.",
   "bulkEdit_nOfM": "{applied} من {total}",
-  "bulkEdit_changesCount": "{count, plural, =1{تغيير واحد} =2{تغييران} few{{count} تغييرات} other{{count} تغيير}}",
+  "bulkEdit_changesCount": "{count, plural, =1{تغيير واحد} =2{تغييران} few{{countText} تغييرات} other{{countText} تغيير}}",
   "bulkEdit_nothingSelected": "شغّل حقلًا لتغييره",
   "bulkEdit_mixed": "مختلف",
   "bulkEdit_none": "لا شيء",
@@ -1803,15 +1830,15 @@
   "card_instalmentNewShort": "خطة جديدة",
   "accounts_headerSub": "{accounts} · {cards}",
   "accounts_totalBalanceSub": "الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي",
-  "accounts_countLabel": "{count, plural, =1{حساب واحد} other{{count} حسابات}}",
-  "accounts_cardCountLabel": "{count, plural, =1{كارت واحد} other{{count} كروت}}",
+  "accounts_countLabel": "{count, plural, =1{حساب واحد} other{{countText} حسابات}}",
+  "accounts_cardCountLabel": "{count, plural, =1{كارت واحد} other{{countText} كروت}}",
   "accounts_cardsOwed": "أرصدة الكروت",
   "accounts_cardsOwedSub": "اللي عليك في الكروت، بدون الكروت اللي استبعدتها من الإجمالي",
   "accounts_owedLabel": "المستحق",
   "calendar_noSpendPill": "بدون صرف",
   "settings_trash": "المهملات",
   "settings_trashEmptySub": "العناصر المحذوفة بتستنى هنا",
-  "settings_trashCount": "{count, plural, =1{عنصر واحد} other{{count} عناصر}}",
+  "settings_trashCount": "{count, plural, =1{عنصر واحد} other{{countText} عناصر}}",
   "settings_whatsNew": "الجديد",
   "settings_whatsNewSub": "اللي اتغير في النسخة دي",
   "settings_changelog": "سجل التغييرات",
@@ -1825,8 +1852,8 @@
   "recurring_paySelected": "دفع {count}",
   "recurring_skipSelected": "تخطي {count}",
   "recurring_pausedNotice": "السلسلة المتوقفة مؤقتًا مش بتتحسب في المستحق لحد ما تستأنفها",
-  "more_budgetsSub": "{count, plural, =1{ميزانية واحدة} other{{count} ميزانيات}}",
-  "more_goalsSub": "{count, plural, =1{هدف واحد} other{{count} أهداف}}",
+  "more_budgetsSub": "{count, plural, =1{ميزانية واحدة} other{{countText} ميزانيات}}",
+  "more_goalsSub": "{count, plural, =1{هدف واحد} other{{countText} أهداف}}",
   "home_netChanged": "{amount} في الفترة دي",
   "home_netChangedToday": "{amount} النهارده",
   "home_netChangedSince": "{amount} من {date}",

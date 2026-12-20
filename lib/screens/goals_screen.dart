@@ -38,7 +38,7 @@ class GoalsScreen extends StatelessWidget {
         children: [
           FintechHeader(
             title: l10n.budget_goalsTab,
-            subtitle: l10n.more_goalsSub(goals.length),
+            subtitle: l10n.more_goalsSub(goals.length, Numerals.count(goals.length)),
           ),
           FintechHeroCard(
             accentColor: tabRose,

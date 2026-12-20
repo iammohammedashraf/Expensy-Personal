@@ -269,7 +269,7 @@ class _LoanCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(
                             l10n.loans_dueDayTime(
-                              loan.reminderDay,
+                              Numerals.count(loan.reminderDay),
                               loan.reminderTime,
                             ),
                             style: TextStyle(

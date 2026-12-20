@@ -193,7 +193,7 @@ class PdfReportService {
                 style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
               ),
               pw.Text(
-                l10n.export_pdfPageOf(context.pageNumber, context.pagesCount),
+                l10n.export_pdfPageOf(Numerals.count(context.pageNumber), Numerals.count(context.pagesCount)),
                 style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
               ),
             ],

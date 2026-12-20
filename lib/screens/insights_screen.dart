@@ -699,7 +699,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                       color: forecastColor)),
                               TextSpan(
                                   text: l10n.insights_forecastSuffixPeriod(
-                                    remainingDays,
+                                    Numerals.count(remainingDays),
                                   )),
                             ],
                           ),
@@ -738,7 +738,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      l10n.insights_forecastAccuracy(daysElapsed),
+                      l10n.insights_forecastAccuracy(Numerals.count(daysElapsed)),
                       style: TextStyle(
                           fontSize: 12,
                           color: cs.onSurface.withValues(alpha: 0.6)),

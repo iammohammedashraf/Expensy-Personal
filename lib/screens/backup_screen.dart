@@ -249,7 +249,7 @@ class _BackupScreenState extends State<BackupScreen> {
       final success = await app.restoreExternalBackup(source);
       if (mounted && success) {
         if (source == 'trackwallet') {
-          _setMsg(l10n.backup_importedTransactions(app.lastExternalImportCount));
+          _setMsg(l10n.backup_importedTransactions(Numerals.count(app.lastExternalImportCount)));
         } else {
           _setMsg(l10n.backup_dataRestoredSuccessfully(''));
         }
@@ -1251,7 +1251,7 @@ class _SelectiveBackupSheetState extends State<_SelectiveBackupSheet> {
           icon: _exporting
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.file_upload_outlined),
-          label: Text(l10n.backup_exportSelected(_selected.length)),
+          label: Text(l10n.backup_exportSelected(Numerals.count(_selected.length))),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(50),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1447,7 +1447,7 @@ class _SelectiveRestoreSheetState extends State<_SelectiveRestoreSheet> {
                         child: Text(
                           item.$1 == 'settings'
                               ? l10n.backup_included
-                              : l10n.backup_countInBackup(count),
+                              : l10n.backup_countInBackup(Numerals.count(count)),
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cs.onSurface.withValues(alpha: 0.7)),
                         ),
                       ),
@@ -1487,7 +1487,7 @@ class _SelectiveRestoreSheetState extends State<_SelectiveRestoreSheet> {
           icon: _restoring
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.restore_page_outlined),
-          label: Text(l10n.backup_restoreSelected(_selected.length)),
+          label: Text(l10n.backup_restoreSelected(Numerals.count(_selected.length))),
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(50),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

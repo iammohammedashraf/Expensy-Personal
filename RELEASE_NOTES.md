@@ -1,3 +1,21 @@
+## Expensy Personal 1.12.0 "Numerals"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+Every figure the app shows now goes through one layer that writes it the way the app's language does. In Arabic that means ١٢٣٤ and ١٢٣٤٫٥٦ everywhere a number appears; every other language keeps Latin digits and a dot.
+
+**New**
+- **Arabic-Indic numerals throughout.** Amounts, counts, percentages, dates and the big figure on the entry card all read in the app's numeral set, with the Arabic decimal and thousands marks.
+- **Dates as one Arabic phrase.** The month is spelled in Arabic, the day is marked ص or م, and the year is written in full, so a mirrored layout cannot reorder the pieces.
+
+**Changed**
+- **A record saved without a time** shows the day alone in the ledger instead of 12:00.
+- **A minus stays in front of its number** in Arabic instead of drifting to the end of the line.
+- **Numbers inside translated sentences** are formatted before they reach the sentence, so an Arabic line never carries Latin digits.
+
+**Unchanged by design**
+- An account or card number, and anything you type into a field, stays in Latin digits in every language, because those are read back and re-typed rather than counted.
+
 ## Expensy Personal 1.11.0 "Ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

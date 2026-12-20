@@ -494,7 +494,7 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        l10n.recurring_remainingCount(upcoming.length),
+                        l10n.recurring_remainingCount(Numerals.count(upcoming.length)),
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
@@ -657,7 +657,7 @@ class _UpcomingRow extends StatelessWidget {
     final installmentNum = recurring.paidPayments + index + 1;
     final total = recurring.totalPayments;
     final installmentLabel = total != null && total > 0
-        ? l10n.recurring_installmentOf(installmentNum, total)
+        ? l10n.recurring_installmentOf(Numerals.count(installmentNum), Numerals.count(total))
         : '#$installmentNum';
 
     final days = dueDate.difference(DateTime.now()).inDays;

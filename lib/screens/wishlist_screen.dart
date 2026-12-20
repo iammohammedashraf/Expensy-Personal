@@ -16,6 +16,7 @@ import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../widgets/savings_goal_sheet.dart';
 import 'savings_goal_detail_screen.dart';
+import '../utils/numerals.dart';
 
 // ── class WishlistScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for WishlistScreen.
@@ -328,7 +329,7 @@ class _WishCard extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Text(
                                   l10n.wishlist_funded(
-                                    percent,
+                                    Numerals.count(percent),
                                     formatAmount(goal.currentAmount, goal.currency),
                                     formatAmount(goal.targetAmount, goal.currency),
                                   ),

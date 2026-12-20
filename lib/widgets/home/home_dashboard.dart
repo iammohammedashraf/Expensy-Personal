@@ -27,6 +27,7 @@ import 'net_worth_card.dart';
 import 'safe_to_spend_card.dart';
 import '../motion.dart';
 import 'home_dashboard_text.dart';
+import '../../utils/numerals.dart';
 
 enum HomeSize { s, m, l }
 
@@ -316,7 +317,7 @@ List<_Spec> _buildSpecs() {
         final total = plans.fold<double>(0, (s, r) => s + _monthlyOf(r));
         return _TileData(
           fmt(total),
-          '${l10n.home_perMonth} · ${l10n.home_activeCount(plans.length)}',
+          '${l10n.home_perMonth} · ${l10n.home_activeCount(plans.length, Numerals.count(plans.length))}',
           lines: [
             for (final r in plans.take(3))
               '${r.name} · ${fmt(r.amount)} · ${_dateLabel(c, r.nextDate)}'
@@ -339,7 +340,7 @@ List<_Spec> _buildSpecs() {
         final total = active.fold<double>(0, (s, g) => s + g.monthlyAmount);
         return _TileData(
           fmt(total),
-          '${l10n.home_perMonth} · ${l10n.home_activeCount(active.length)}',
+          '${l10n.home_perMonth} · ${l10n.home_activeCount(active.length, Numerals.count(active.length))}',
           lines: [
             for (final g in active.take(3)) '${g.name} · ${fmt(g.monthlyAmount)}'
           ],
@@ -358,7 +359,7 @@ List<_Spec> _buildSpecs() {
         final total = subs.fold<double>(0, (s, r) => s + _monthlyOf(r));
         return _TileData(
           fmt(total),
-          '${l10n.home_perMonth} · ${l10n.home_activeCount(subs.length)}',
+          '${l10n.home_perMonth} · ${l10n.home_activeCount(subs.length, Numerals.count(subs.length))}',
           lines: [
             for (final r in subs.take(3))
               '${r.name} · ${fmt(r.amount)} · ${_dateLabel(c, r.nextDate)}'

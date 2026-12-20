@@ -99,8 +99,8 @@ class _AccountsScreenState extends State<AccountsScreen> {
           FintechHeader(
             title: l10n.accounts_accounts,
             subtitle: l10n.accounts_headerSub(
-                l10n.accounts_countLabel(regularAccounts.length),
-                l10n.accounts_cardCountLabel(cardAccounts.length)),
+                l10n.accounts_countLabel(regularAccounts.length, Numerals.count(regularAccounts.length)),
+                l10n.accounts_cardCountLabel(cardAccounts.length, Numerals.count(cardAccounts.length))),
             actions: [
               if (hasMultiCurrency)
                 FintechCircleButton(
@@ -496,7 +496,7 @@ class _AccountCard extends StatelessWidget {
                                 ? (diff == 0
                                     ? l10n.recurring_dueToday
                                     : l10n.recurring_dueInDays(diff))
-                                : l10n.accounts_dueOnDay(acc.dueDay!),
+                                : l10n.accounts_dueOnDay(Numerals.count(acc.dueDay!)),
                             style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
@@ -3008,7 +3008,7 @@ class _RealWorldCard extends StatelessWidget {
                             if (statement.statementDate != null)
                               Text(
                                 l10n.accounts_nextCycleCloses(
-                                    acc.statementDay ?? 1),
+                                    Numerals.count(acc.statementDay ?? 1)),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: cs.onSurfaceVariant,
@@ -3099,7 +3099,7 @@ class _GoldPreviewCard extends StatelessWidget {
           const SizedBox(height: 6),
           Divider(color: goldColor.withValues(alpha: 0.2), height: 12),
           _InfoRow(
-            label: l10n.accounts_spotPriceLabel(karat),
+            label: l10n.accounts_spotPriceLabel(Numerals.count(karat)),
             value: _amt(app, pricePerGramKarat, currency),
             color: goldColor,
           ),

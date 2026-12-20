@@ -25,6 +25,7 @@ import 'categories_screen.dart';
 import 'export_screen.dart';
 import 'backup_screen.dart';
 import 'settings_screen.dart';
+import '../utils/numerals.dart';
 
 // ── class MoreScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for MoreScreen.
@@ -54,7 +55,7 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.account_balance_wallet_outlined,
             label: l10n.main_accounts,
-            sub: l10n.more_accountsSub(app.accounts.length),
+            sub: l10n.more_accountsSub(app.accounts.length, Numerals.count(app.accounts.length)),
             color: const Color(0xFFF57C00),
             screen: const AccountsScreen(),
             beforeOpen: (ctx) =>
@@ -64,7 +65,9 @@ class MoreScreen extends StatelessWidget {
             icon: Icons.credit_card_outlined,
             label: l10n.more_cards,
             sub: l10n.more_cardsSub(
-                app.accounts.where((a) => a.isCard).length),
+                app.accounts.where((a) => a.isCard).length,
+                Numerals.count(
+                    app.accounts.where((a) => a.isCard).length)),
             color: const Color(0xFF00838F),
             screen: const AccountsScreen(),
             beforeOpen: (ctx) =>
@@ -73,7 +76,7 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.repeat_rounded,
             label: l10n.main_recurring,
-            sub: l10n.more_recurringSub(app.recurring.length),
+            sub: l10n.more_recurringSub(app.recurring.length, Numerals.count(app.recurring.length)),
             color: const Color(0xFF8E24AA),
             screen: const RecurringScreen(),
           ),
@@ -100,7 +103,7 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.handshake_outlined,
             label: l10n.home_debtsLoans,
-            sub: l10n.more_activeCount(lendedLen + loansLen),
+            sub: l10n.more_activeCount(Numerals.count(lendedLen + loansLen)),
             color: const Color(0xFFE65140),
             screen: const DebtsLoansScreen(),
           ),
@@ -123,14 +126,14 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.pie_chart_outline_rounded,
             label: l10n.budget_budgets,
-            sub: l10n.more_budgetsSub(budgetsLen),
+            sub: l10n.more_budgetsSub(budgetsLen, Numerals.count(budgetsLen)),
             color: const Color(0xFFC2185B),
             screen: const BudgetScreen(),
           ),
           _Item(
             icon: Icons.savings_outlined,
             label: l10n.budget_goalsTab,
-            sub: l10n.more_goalsSub(goalsLen),
+            sub: l10n.more_goalsSub(goalsLen, Numerals.count(goalsLen)),
             color: const Color(0xFF2E7D32),
             screen: const GoalsScreen(),
           ),
@@ -207,7 +210,7 @@ class MoreScreen extends StatelessWidget {
           children: [
             FintechHeader(
               title: l10n.more_more,
-              subtitle: l10n.more_toolsSubtitle(totalTools),
+              subtitle: l10n.more_toolsSubtitle(Numerals.count(totalTools)),
               padding: const EdgeInsets.only(
                 top: 8,
                 left: 20,

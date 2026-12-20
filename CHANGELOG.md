@@ -89,10 +89,49 @@ original author and keep their own numbers.
 | 1.10.27 | Ember entry | +80 | 2026-12-20 | The entry flow redrawn in Ember: three type pills, one amount card with the currency beside the figure, the form as rows that open their own picker or sheet, splits as cards, an ember keypad and one gradient Save; the debt payment sheet rebuilt as a receipt with a line that says whether it settles the record |
 | 1.10.28 | Solid ember | +81 | 2026-12-20 | The Save button is a deep solid of the direction's hue rather than a gradient, a transfer is indigo from the pill to the button, the Arabic entry screen writes the date and time as one phrase, and a row with no value gives its width to its label |
 | **1.11.0** | **Ember** | **+82** | **2026-12-20** | **One build for everything done on 19 and 20 December: the entry flow redrawn in Ember with its corrections, the Accounts section on Home as one owned total with set-aside and a single column of figures, categories with an optional Arabic name, editing several things at once, and the fixes those brought** |
+| **1.12.0** | **Numerals** | **+83** | **2026-12-20** | **Every figure the app shows now goes through one layer that writes it the way the app's language does: Arabic-Indic digits with the Arabic decimal and thousands marks in Arabic, Latin digits everywhere else. Dates are spelled in Arabic as one phrase, and identifiers stay Latin** |
 
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.12.0] Numerals
+
+Every number the app writes now goes through one layer, and the numeral set is
+chosen once by the language the app is drawing in.
+
+**New**
+- **One place decides how a number is written.** `lib/utils/numerals.dart` owns
+  the numeral set: Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩) with the Arabic decimal and
+  thousands marks (٫ and ٬) in Arabic, Latin digits with a dot and a comma in
+  every other language. Amounts, counts, decimals, percentages and signed
+  figures all come from it.
+- **Dates are written the way the language writes them.** `AppDate` is a
+  `DateFormat` whose output spells the month in Arabic and marks the day ص or م
+  when the app is in Arabic, with the year in full, so an Arabic date is one
+  phrase rather than a mixed-direction string.
+- **A signed figure is one run.** A minus is composed with its digits inside a
+  left-to-right isolate, so it stays in front of the number instead of drifting
+  to the far end of an Arabic line.
+
+**Changed**
+- **`formatAmount`** keeps its signature and now formats through the layer, so
+  every screen that prints money followed in one change.
+- **Noto Sans Arabic**, already bundled, is registered as a family and added to
+  the font fallback chain: Tajawal carries the Arabic-Indic digits but not the
+  Arabic separators, so without it a figure loses its decimal mark.
+- **A record saved without a time** no longer prints 12:00 in the ledger row; it
+  shows the day alone, which is what the rest of the app already did.
+- **Numbers inside translated strings** now carry a pre-formatted string, so a
+  message can no longer print Latin digits in an Arabic sentence.
+
+**Unchanged by design**
+- An account or card number, and anything typed into a field, stays Latin in
+  every language: those are read back and re-typed, not counted. The date keys
+  the ledger groups by stay Latin too.
+
+Fixtures that hold it: `test/numerals_render_test.dart`,
+`test/entry_flow_render_test.dart`, `test/accounts_overview_render_test.dart`.
 
 ## [1.11.0] Ember
 

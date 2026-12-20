@@ -300,7 +300,7 @@ class CardDetailScreen extends StatelessWidget {
                                     'Stored balance: ${fmt(rp.current)}\n'
                                     'From ${rp.txCount} transaction(s): ${fmt(rp.computed)}\n'
                                     'Change: ${(rp.computed - rp.current) >= 0 ? '+' : ''}${fmt(rp.computed - rp.current)}\n'
-                                    '${l10n.card_reconcileRecorded(fmt(app.recordedManualEditsTotal(acc.id)), app.recordedManualEditsCount(acc.id))}\n\n'
+                                    '${l10n.card_reconcileRecorded(fmt(app.recordedManualEditsTotal(acc.id)), Numerals.count(app.recordedManualEditsCount(acc.id)))}\n\n'
                                     'Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.'),
                                 actions: [
                                   TextButton(

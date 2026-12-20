@@ -16,6 +16,7 @@ import '../fintech_components.dart';
 import '../shared_widgets.dart';
 import 'bulk_edit_sheet.dart';
 import '../../utils/numerals.dart';
+import '../../utils/record_time.dart';
 
 /// Everything the shared row draws, worked out once from a transaction so every
 /// screen gets the same title, time, amount and chips.
@@ -94,7 +95,11 @@ TransactionRowData transactionRowData(
     title: t.description.isNotEmpty
         ? t.description
         : (cat?.name ?? t.type),
-    timeText: AppDate('d MMM · h:mm a').format(t.date),
+    // A record saved without a time carries midnight; the app never shows
+    // that as 12:00, so the row prints the day alone when no time was picked.
+    timeText: hasRecordedTime(t.date)
+        ? AppDate('d MMM · h:mm a').format(t.date)
+        : AppDate('d MMM').format(t.date),
     amountText: hideAmount
         ? '• • •'
         : Numerals.signedRun(isIncome ? '+' : '-',
@@ -273,7 +278,7 @@ class TransactionSelectionBar extends StatelessWidget {
     final n = count;
     return FintechHeader(
       title: l10n.transactions_selectedCount(n),
-      subtitle: l10n.transactions_selectedItemsCount(n),
+      subtitle: l10n.transactions_selectedItemsCount(n, Numerals.count(n)),
       leading: FintechCircleButton(
         icon: Icons.close_rounded,
         tooltip: l10n.transactions_clearSelection,
@@ -325,7 +330,7 @@ Future<bool> deleteSelectedTransactions(
   }
   if (undo.isEmpty) return false;
   if (context.mounted) {
-    showAppSnackbar(context, l10n.transactions_deletedCount(undo.length),
+    showAppSnackbar(context, l10n.transactions_deletedCount(undo.length, Numerals.count(undo.length)),
         onUndo: () {
       for (final u in undo.reversed) {
         u();

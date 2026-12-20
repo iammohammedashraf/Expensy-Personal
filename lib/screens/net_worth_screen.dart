@@ -714,7 +714,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                             child: Text(
                               _showAllHistory
                                   ? l10n.netWorth_showLess
-                                  : l10n.netWorth_showAll(snapshots.length),
+                                  : l10n.netWorth_showAll(Numerals.count(snapshots.length)),
                               style: const TextStyle(fontSize: 12),
                             ),
                           ),

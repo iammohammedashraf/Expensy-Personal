@@ -52,7 +52,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
 
     // The header carries the horizon the whole screen is about, so the cards
     // below do not have to explain it again.
-    final horizon = l10n.outlook_horizonMonths(plan.horizonMonths);
+    final horizon = l10n.outlook_horizonMonths(Numerals.count(plan.horizonMonths));
 
     return Scaffold(
       body: SafeArea(
@@ -176,7 +176,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
           const SizedBox(height: 8),
           Text(
             l10n.outlook_dueInHorizon(
-                fmt(plan.horizonCommitted), plan.horizonMonths),
+                fmt(plan.horizonCommitted), Numerals.count(plan.horizonMonths)),
             style: TextStyle(
               fontSize: 11.5,
               color: cs.onSurface.withValues(alpha: 0.6),
@@ -473,7 +473,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                   ),
                 ),
                 Text(
-                  l10n.outlook_inDays(p.daysFrom(plan.today)),
+                  l10n.outlook_inDays(Numerals.count(p.daysFrom(plan.today))),
                   style: TextStyle(
                     fontSize: 11,
                     color: cs.onSurface.withValues(alpha: 0.6),

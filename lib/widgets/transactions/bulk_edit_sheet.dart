@@ -368,7 +368,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
                               if (enabled && rows.length < total) ...[
                                 const SizedBox(width: 6),
                                 Text(
-                                  l10n.bulkEdit_nOfM(rows.length, total),
+                                  l10n.bulkEdit_nOfM(Numerals.count(rows.length), Numerals.count(total)),
                                   style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
@@ -713,7 +713,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
                   Text(
                     _on.isEmpty
                         ? l10n.bulkEdit_nothingSelected
-                        : l10n.bulkEdit_changesCount(_on.length),
+                        : l10n.bulkEdit_changesCount(_on.length, Numerals.count(_on.length)),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -724,7 +724,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
                   ),
                   if (_on.isNotEmpty)
                     Text(
-                      l10n.bulkEdit_appliesTo(touched, total),
+                      l10n.bulkEdit_appliesTo(Numerals.count(touched), Numerals.count(total)),
                       style: TextStyle(
                         fontSize: 11.5,
                         color: touched == 0

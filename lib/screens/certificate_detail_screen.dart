@@ -245,7 +245,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                                 'yearly' => l10n.freq_yearly,
                                 _ => l10n.recurring_monthly,
                               },
-                              _cert.collectionDay,
+                              Numerals.count(_cert.collectionDay),
                             ),
                           ),
                         ),

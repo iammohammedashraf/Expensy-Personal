@@ -526,7 +526,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.add_transaction_similarExists(dupes.length)),
+              Text(l10n.add_transaction_similarExists(dupes.length, Numerals.count(dupes.length))),
               const SizedBox(height: 8),
               ...dupes.take(3).map((d) => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1492,7 +1492,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              l10n.add_transaction_repeatCount(_repEstimate!),
+              l10n.add_transaction_repeatCount(_repEstimate!, Numerals.count(_repEstimate!)),
               style: const TextStyle(
                   fontSize: 12,
                   color: Ember.muted,

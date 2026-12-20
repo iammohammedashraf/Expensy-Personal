@@ -61,7 +61,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.gam3ya_ofPaid(paid, g.durationMonths),
+                  l10n.gam3ya_ofPaid(Numerals.count(paid), Numerals.count(g.durationMonths)),
                   style: TextStyle(
                     fontSize: 12,
                     color: cs.onSurface.withValues(alpha: 0.6),

@@ -359,7 +359,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               FintechHeader(
                 title: l10n.transactions_selectedCount(_selectedIds.length),
                 subtitle:
-                    l10n.transactions_selectedItemsCount(_selectedIds.length),
+                    l10n.transactions_selectedItemsCount(_selectedIds.length, Numerals.count(_selectedIds.length)),
                 leading: FintechCircleButton(
                   icon: Icons.close_rounded,
                   tooltip: l10n.transactions_clearSelection,
@@ -389,7 +389,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             else
               FintechHeader(
                 title: l10n.transactions_transactions,
-                subtitle: l10n.transactions_entriesCount(allItems.length),
+                subtitle: l10n.transactions_entriesCount(allItems.length, Numerals.count(allItems.length)),
                 actions: [
                   Badge(
                     isLabelVisible: _activeFilterCount > 0,
@@ -909,7 +909,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     if (updated != null) {
       _clearSelection();
       if (context.mounted) {
-        showAppSnackbar(context, l10n.bulkEdit_updatedCount(updated));
+        showAppSnackbar(context, l10n.bulkEdit_updatedCount(updated, Numerals.count(updated)));
       }
     }
   }
@@ -936,7 +936,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       final l10n = AppLocalizations.of(context)!;
       showAppSnackbar(
         context,
-        l10n.transactions_deletedCount(idsToDelete.length),
+        l10n.transactions_deletedCount(idsToDelete.length, Numerals.count(idsToDelete.length)),
         onUndo: () {
           for (final undo in undoActions.reversed) {
             undo();

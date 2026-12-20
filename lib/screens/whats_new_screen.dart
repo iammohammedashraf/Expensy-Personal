@@ -38,6 +38,25 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.12.0', 'Numerals', Color(0xFF7B8CF7), [
+    ChangeItem(Icons.pin_rounded, 'Every figure in Arabic numerals',
+        'In Arabic the app now writes ١٢٣٤ and ١٢٣٤٫٥٦ everywhere it writes a number, and keeps Latin digits in every other language.',
+        kind: ChangeKind.feature,
+        titleAr: 'كل رقم بالأرقام العربية',
+        detailAr:
+            'في العربي التطبيق بقى بيكتب ١٢٣٤ و١٢٣٤٫٥٦ في كل مكان فيه رقم، وبيسيب الأرقام اللاتينية في أي لغة تانية.'),
+    ChangeItem(Icons.tag_rounded, 'Numbers that stay Latin',
+        'An account or card number, and anything you type into a field, stays in Latin digits in every language, because those are read back and re-typed rather than counted.',
+        titleAr: 'أرقام بتفضل لاتينية',
+        detailAr:
+            'رقم الحساب أو الكارت، وأي حاجة بتكتبها في خانة، بتفضل أرقام لاتينية في أي لغة، لأنها بتتقرأ وتتكتب تاني مش بتتحسب.'),
+    ChangeItem(Icons.event_rounded, 'Dates spelled in Arabic',
+        'An Arabic date is one phrase: the month in Arabic, the day marked ص or م, and the year in full, so a mirrored layout cannot reorder it.',
+        kind: ChangeKind.change,
+        titleAr: 'التواريخ بالعربي',
+        detailAr:
+            'التاريخ بالعربي جملة واحدة: الشهر بالعربي، واليوم بـ ص أو م، والسنة كاملة، فمفيش قلب للترتيب.'),
+  ]),
   ReleaseNotes('1.11.0', 'Ember', Color(0xFFE9543F), [
     ChangeItem(Icons.layers_rounded, 'One build, one number',
         'Everything from 19 and 20 December in one place. From here the middle number moves when a large batch ships and the last number only for fixes.',

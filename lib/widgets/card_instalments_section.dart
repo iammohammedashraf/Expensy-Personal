@@ -221,8 +221,8 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                             plan.endDate == null
                                 ? l10n.card_noEndDate
                                 : l10n.card_instalmentLeft(
-                                    plan.remainingPayments ?? 0,
-                                    plan.totalPayments ?? 0,
+                                    Numerals.count(plan.remainingPayments ?? 0),
+                                    Numerals.count(plan.totalPayments ?? 0),
                                   ),
                             style: TextStyle(
                               fontSize: 11.5,
@@ -562,7 +562,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                 ),
                 subtitle: Text(
                   l10n.card_instalmentStatementCycleSub(
-                      widget.card.statementDay!),
+                      Numerals.count(widget.card.statementDay!)),
                   style: const TextStyle(fontSize: 12),
                 ),
                 value: _alignToStatement,

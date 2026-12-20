@@ -15,6 +15,7 @@ import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../utils/nav_metrics.dart';
+import '../utils/numerals.dart';
 
 // ── class BudgetScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for BudgetScreen.
@@ -116,7 +117,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
           // ── Transparent Edge-to-Edge Header ────────────────────────
           FintechHeader(
             title: l10n.budget_budgets,
-            subtitle: l10n.more_budgetsSub(app.budgets.length),
+            subtitle: l10n.more_budgetsSub(app.budgets.length, Numerals.count(app.budgets.length)),
           ),
 
           // ── Elevated Budget & Pacing Hero Card ──────────────────────

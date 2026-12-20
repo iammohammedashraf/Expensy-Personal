@@ -16,6 +16,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'whats_new_screen.dart';
 import 'changelog_screen.dart';
 import 'trash_screen.dart';
+import '../utils/numerals.dart';
 
 // ── class SettingsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for SettingsScreen.
@@ -553,7 +554,7 @@ class SettingsScreen extends StatelessWidget {
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text(app.trash.isEmpty
                           ? l10n.settings_trashEmptySub
-                          : l10n.settings_trashCount(app.trash.length)),
+                          : l10n.settings_trashCount(app.trash.length, Numerals.count(app.trash.length))),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => const TrashScreen())),

@@ -1366,44 +1366,44 @@ class AppProvider extends ChangeNotifier {
         .where((r) => r.accountId == id || r.toAccountId == id)
         .length;
     if (activeRecurring > 0) {
-      return l10n?.accounts_blockDeleteRecurring(activeRecurring) ??
+      return l10n?.accounts_blockDeleteRecurring(Numerals.count(activeRecurring)) ??
           'Account has $activeRecurring active recurring payments. Please reassign or delete them first.';
     }
     final activeLoans = loans
         .where((l) => l.accountId == id || l.transferAccountId == id)
         .length;
     if (activeLoans > 0) {
-      return l10n?.accounts_blockDeleteLoans(activeLoans) ??
+      return l10n?.accounts_blockDeleteLoans(Numerals.count(activeLoans)) ??
           'Account has $activeLoans active loans. Please reassign or delete them first.';
     }
     final activeCerts =
         certificates.where((c) => c.accountId == id && !c.isSettled).length;
     if (activeCerts > 0) {
-      return l10n?.accounts_blockDeleteCertificates(activeCerts) ??
+      return l10n?.accounts_blockDeleteCertificates(Numerals.count(activeCerts)) ??
           'Account has $activeCerts active certificates. Please redeem or delete them first.';
     }
     final activeLended =
         lended.where((l) => l.accountId == id && !l.isSettled).length;
     if (activeLended > 0) {
-      return l10n?.accounts_blockDeleteLended(activeLended) ??
+      return l10n?.accounts_blockDeleteLended(Numerals.count(activeLended)) ??
           'Account has $activeLended unsettled lend/borrow records. Please settle them first.';
     }
     final usedContribs =
         savingsContributions.where((s) => s.accountId == id).length;
     if (usedContribs > 0) {
-      return l10n?.accounts_blockDeleteSavings(usedContribs) ??
+      return l10n?.accounts_blockDeleteSavings(Numerals.count(usedContribs)) ??
           'Account is referenced by $usedContribs savings contributions. Please reassign or delete them first.';
     }
     final usedPresets = presets
         .where((p) => p.accountId == id || p.toAccountId == id)
         .length;
     if (usedPresets > 0) {
-      return l10n?.accounts_blockDeletePresets(usedPresets) ??
+      return l10n?.accounts_blockDeletePresets(Numerals.count(usedPresets)) ??
           'Account is used by $usedPresets transaction presets. Please reassign or delete them first.';
     }
     final linkedCards = accounts.where((a) => a.linkedAccountId == id).length;
     if (linkedCards > 0) {
-      return l10n?.accounts_blockDeleteCards(linkedCards) ??
+      return l10n?.accounts_blockDeleteCards(Numerals.count(linkedCards)) ??
           'Account is linked to $linkedCards cards. Please unlink or delete them first.';
     }
     return null;

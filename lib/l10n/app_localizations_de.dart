@@ -262,7 +262,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountsOverview_owned => 'Owned';
 
   @override
-  String accountsOverview_counted(int counted, int total) {
+  String accountsOverview_counted(String counted, String total) {
     return '$counted of $total counted';
   }
 
@@ -284,7 +284,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String accountsOverview_leftOutMore(String name, int count, String amount) {
+  String accountsOverview_leftOutMore(
+      String name, String count, String amount) {
     return '$name +$count more left out · $amount';
   }
 
@@ -1319,7 +1320,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get wishlist_fundThisItem => 'Artikel ansparen';
 
   @override
-  String wishlist_funded(int percent, String saved, String target) {
+  String wishlist_funded(String percent, String saved, String target) {
     return '$percent% gespart ($saved / $target)';
   }
 
@@ -2810,11 +2811,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get presets_presetDeleted => 'Vorlage gelöscht';
 
   @override
-  String transactions_deletedCount(int count) {
+  String transactions_deletedCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Elemente gelöscht',
+      other: '$countText Elemente gelöscht',
       one: '1 Element gelöscht',
     );
     return '$_temp0';
@@ -2874,7 +2875,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get presets_quickLog => 'Schnell erfassen';
 
   @override
-  String accounts_dueOnDay(int day) {
+  String accounts_dueOnDay(String day) {
     return 'Fällig am $day.';
   }
 
@@ -3019,7 +3020,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get categories_loadDefaults => 'Standard-Unterkategorien laden';
 
   @override
-  String categories_defaultsLoaded(int count) {
+  String categories_defaultsLoaded(String count) {
     return '$count Standard-Unterkategorien geladen';
   }
 
@@ -3038,7 +3039,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aus TrackWallet importieren (.csv)';
 
   @override
-  String backup_importedTransactions(int count) {
+  String backup_importedTransactions(String count) {
     return '$count Transaktionen erfolgreich importiert!';
   }
 
@@ -3106,7 +3107,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine wiederkehrenden Umbuchungen';
 
   @override
-  String recurring_subtitleCount(int count) {
+  String recurring_subtitleCount(String count) {
     return '$count Abos & Wiederkehrendes';
   }
 
@@ -3205,7 +3206,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recurring_upcomingPayments => 'Anstehende Zahlungen';
 
   @override
-  String recurring_remainingCount(int count) {
+  String recurring_remainingCount(String count) {
     return '$count verbleibend';
   }
 
@@ -3213,7 +3214,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recurring_allInstallmentsCompleted => 'Alle Raten abgeschlossen';
 
   @override
-  String recurring_installmentOf(int num, int total) {
+  String recurring_installmentOf(String num, String total) {
     return '#$num von $total';
   }
 
@@ -3239,22 +3240,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transactions_transfers => 'Umbuchungen';
 
   @override
-  String transactions_selectedItemsCount(int count) {
+  String transactions_selectedItemsCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Elemente ausgewählt',
+      other: '$countText Elemente ausgewählt',
       one: '1 Element ausgewählt',
     );
     return '$_temp0';
   }
 
   @override
-  String transactions_entriesCount(int count) {
+  String transactions_entriesCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Einträge',
+      other: '$countText Einträge',
       one: '1 Eintrag',
     );
     return '$_temp0';
@@ -3308,11 +3309,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get calendar_transfersDue => 'Fällige Umbuchungen';
 
   @override
-  String accounts_subtitleCount(int count) {
+  String accounts_subtitleCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Konten',
+      other: '$countText Konten',
       one: '1 Konto',
     );
     return '$_temp0';
@@ -3374,12 +3375,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aktuellen Schuldenstand dieser Karte eingeben (wird als Schuld gespeichert)';
 
   @override
-  String accounts_nextCycleCloses(int day) {
+  String accounts_nextCycleCloses(String day) {
     return 'Nächste Abrechnung schließt um Tag $day';
   }
 
   @override
-  String accounts_spotPriceLabel(int karat) {
+  String accounts_spotPriceLabel(String karat) {
     return 'Spotpreis (${karat}k Gold/g)';
   }
 
@@ -3387,37 +3388,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accounts_weightTimesPurity => 'Gewicht × Feingehalt';
 
   @override
-  String accounts_blockDeleteRecurring(int count) {
+  String accounts_blockDeleteRecurring(String count) {
     return 'Konto hat $count aktive Daueraufträge. Bitte zuerst umbuchen oder löschen.';
   }
 
   @override
-  String accounts_blockDeleteLoans(int count) {
+  String accounts_blockDeleteLoans(String count) {
     return 'Konto hat $count aktive Kredite. Bitte zuerst umbuchen oder löschen.';
   }
 
   @override
-  String accounts_blockDeleteCertificates(int count) {
+  String accounts_blockDeleteCertificates(String count) {
     return 'Konto hat $count aktive Sparbriefe. Bitte zuerst einlösen oder löschen.';
   }
 
   @override
-  String accounts_blockDeleteLended(int count) {
+  String accounts_blockDeleteLended(String count) {
     return 'Konto hat $count offene Leih-/Schuldeinträge. Bitte zuerst begleichen.';
   }
 
   @override
-  String accounts_blockDeleteSavings(int count) {
+  String accounts_blockDeleteSavings(String count) {
     return 'Konto wird von $count Sparbeiträgen verwendet. Bitte zuerst ändern oder löschen.';
   }
 
   @override
-  String accounts_blockDeletePresets(int count) {
+  String accounts_blockDeletePresets(String count) {
     return 'Konto wird in $count Vorlagen verwendet. Bitte zuerst ändern oder löschen.';
   }
 
   @override
-  String accounts_blockDeleteCards(int count) {
+  String accounts_blockDeleteCards(String count) {
     return 'Konto ist mit $count Karten verknüpft. Bitte Verknüpfung aufheben oder Karten löschen.';
   }
 
@@ -3429,18 +3430,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get add_transaction_balanced => 'Ausgeglichen';
 
   @override
-  String add_transaction_similarExists(int count) {
+  String add_transaction_similarExists(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ähnliche Transaktionen existieren bereits:',
+      other: '$countText ähnliche Transaktionen existieren bereits:',
       one: 'Eine ähnliche Transaktion existiert bereits:',
     );
     return '$_temp0';
   }
 
   @override
-  String budget_goalsCountSubtitle(int budgets, int goals) {
+  String budget_goalsCountSubtitle(String budgets, String goals) {
     return '$budgets Budgets · $goals Ziele';
   }
 
@@ -3542,7 +3543,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_forecastPrefix => 'Bei diesem Tempo gibst du ';
 
   @override
-  String insights_forecastSuffix(String month, int days) {
+  String insights_forecastSuffix(String month, String days) {
     return ' bis Ende $month aus — noch $days Tage.';
   }
 
@@ -3552,7 +3553,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String insights_forecastSuffixPeriod(int days) {
+  String insights_forecastSuffixPeriod(String days) {
     return ' by the end of this period — $days days left.';
   }
 
@@ -3561,7 +3562,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schätzung anhand bisheriger Ausgaben ohne künftige Daueraufträge.';
 
   @override
-  String insights_forecastAccuracy(int days) {
+  String insights_forecastAccuracy(String days) {
     return 'Basierend auf den ersten $days Tagen — Genauigkeit steigt im Monatsverlauf.';
   }
 
@@ -3597,17 +3598,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loans_payFrom => 'Raten zahlen von';
 
   @override
-  String loans_dueDayTime(int day, String time) {
+  String loans_dueDayTime(String day, String time) {
     return 'Fällig: Tag $day um $time';
   }
 
   @override
-  String more_activeCount(int count) {
+  String more_activeCount(String count) {
     return '$count aktiv';
   }
 
   @override
-  String more_toolsSubtitle(int count) {
+  String more_toolsSubtitle(String count) {
     return '$count Finanztools & Einstellungen';
   }
 
@@ -3635,7 +3636,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get netWorth_showLess => 'Weniger anzeigen';
 
   @override
-  String netWorth_showAll(int count) {
+  String netWorth_showAll(String count) {
     return 'Alle anzeigen ($count)';
   }
 
@@ -3681,7 +3682,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboarding_cardColor => 'Kartenfarbe';
 
   @override
-  String wrapped_zeroSpendOfDays(int total) {
+  String wrapped_zeroSpendOfDays(String total) {
     return 'von $total Tagen ohne Ausgaben';
   }
 
@@ -3722,7 +3723,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String export_pdfPageOf(int page, int total) {
+  String export_pdfPageOf(String page, String total) {
     return 'Seite $page von $total';
   }
 
@@ -3888,12 +3889,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String backup_exportSelected(int count) {
+  String backup_exportSelected(String count) {
     return '$count Kategorien exportieren';
   }
 
   @override
-  String backup_restoreSelected(int count) {
+  String backup_restoreSelected(String count) {
     return '$count Kategorien wiederherstellen';
   }
 
@@ -3902,7 +3903,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur ausgewählte Bereiche werden wiederhergestellt. Übrige Konten und Daten bleiben erhalten.';
 
   @override
-  String backup_countInBackup(int count) {
+  String backup_countInBackup(String count) {
     return '$count im Backup';
   }
 
@@ -3929,7 +3930,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get common_perDay => '/ Tag';
 
   @override
-  String common_daysShort(int count) {
+  String common_daysShort(String count) {
     return '$count T';
   }
 
@@ -3970,7 +3971,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String certificates_collectionDayLabel(String frequency, int day) {
+  String certificates_collectionDayLabel(String frequency, String day) {
     return '$frequency (Tag $day)';
   }
 
@@ -4323,7 +4324,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String outlook_untilPayday(String date, int days) {
+  String outlook_untilPayday(String date, String days) {
     return 'Until payday on $date, $days days away';
   }
 
@@ -4338,7 +4339,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Add a recurring income so the plan can count to your payday';
 
   @override
-  String outlook_inDays(int days) {
+  String outlook_inDays(String days) {
     return 'in $days days';
   }
 
@@ -4414,12 +4415,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String outlook_dueInHorizon(String amount, int months) {
+  String outlook_dueInHorizon(String amount, String months) {
     return '$amount due over the next $months months';
   }
 
   @override
-  String outlook_horizonMonths(int months) {
+  String outlook_horizonMonths(String months) {
     return 'Next $months months';
   }
 
@@ -4456,7 +4457,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gam3ya_turnNotSet => 'Not set yet';
 
   @override
-  String gam3ya_turnValue(int month, String date) {
+  String gam3ya_turnValue(String month, String date) {
     return 'Month $month · $date';
   }
 
@@ -4532,7 +4533,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gam3ya_markReceived => 'Mark received';
 
   @override
-  String gam3ya_ofPaid(int paid, int total) {
+  String gam3ya_ofPaid(String paid, String total) {
     return '$paid of $total months paid';
   }
 
@@ -4668,7 +4669,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get card_instalmentNew => 'New instalment purchase';
 
   @override
-  String card_instalmentLeft(int remaining, int total) {
+  String card_instalmentLeft(String remaining, String total) {
     return '$remaining of $total payments left';
   }
 
@@ -4692,7 +4693,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get card_instalmentStatementCycle => 'Bill on statement day';
 
   @override
-  String card_instalmentStatementCycleSub(int day) {
+  String card_instalmentStatementCycleSub(String day) {
     return 'Each instalment posts on day $day of the month, this card\'s statement day.';
   }
 
@@ -4760,11 +4761,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get add_transaction_repeatThis => 'Repeat this payment';
 
   @override
-  String add_transaction_repeatCount(int count) {
+  String add_transaction_repeatCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count payments in total',
+      other: '$countText payments in total',
       one: '1 payment in total',
     );
     return '$_temp0';
@@ -4774,11 +4775,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transactions_changeDate => 'Change date';
 
   @override
-  String transactions_dateChangedCount(int count) {
+  String transactions_dateChangedCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Moved $count items to the new date',
+      other: 'Moved $countText items to the new date',
       one: 'Moved 1 item to the new date',
     );
     return '$_temp0';
@@ -4833,11 +4834,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get more_sectionMoney => 'Money';
 
   @override
-  String more_accountsSub(int count) {
+  String more_accountsSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count accounts',
+      other: '$countText accounts',
       one: '1 account',
     );
     return '$_temp0';
@@ -4847,22 +4848,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get more_cards => 'Cards';
 
   @override
-  String more_cardsSub(int count) {
+  String more_cardsSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count cards',
+      other: '$countText cards',
       one: '1 card',
     );
     return '$_temp0';
   }
 
   @override
-  String more_recurringSub(int count) {
+  String more_recurringSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count payments',
+      other: '$countText payments',
       one: '1 payment',
     );
     return '$_temp0';
@@ -4899,11 +4900,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get period_apply => 'Apply';
 
   @override
-  String period_pastNDays(int count) {
+  String period_pastNDays(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count days',
+      other: '$countText days',
       one: '1 day',
     );
     return 'Past $_temp0';
@@ -4919,11 +4920,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get home_netWorth => 'Net Worth';
 
   @override
-  String home_transactionsCount(int count) {
+  String home_transactionsCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count transactions',
+      other: '$countText transactions',
       one: '1 transaction',
     );
     return '$_temp0';
@@ -4942,33 +4943,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get home_youOwe => 'You owe people';
 
   @override
-  String home_activeCount(int count) {
+  String home_activeCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count active',
+      other: '$countText active',
       one: '1 active',
     );
     return '$_temp0';
   }
 
   @override
-  String home_circlesCount(int count) {
+  String home_circlesCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count circles',
+      other: '$countText circles',
       one: '1 circle',
     );
     return '$_temp0';
   }
 
   @override
-  String home_cardsCount(int count) {
+  String home_cardsCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count cards',
+      other: '$countText cards',
       one: '1 card',
     );
     return '$_temp0';
@@ -5005,16 +5006,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bulkEdit_note => 'Note';
 
   @override
-  String bulkEdit_appliesTo(int applied, int total) {
+  String bulkEdit_appliesTo(String applied, String total) {
     return 'Applies to $applied of $total selected';
   }
 
   @override
-  String bulkEdit_updatedCount(int count) {
+  String bulkEdit_updatedCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Updated $count transactions',
+      other: 'Updated $countText transactions',
       one: 'Updated 1 transaction',
     );
     return '$_temp0';
@@ -5045,16 +5046,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Leave the time alone and every transaction keeps its own.';
 
   @override
-  String bulkEdit_nOfM(int applied, int total) {
+  String bulkEdit_nOfM(String applied, String total) {
     return '$applied of $total';
   }
 
   @override
-  String bulkEdit_changesCount(int count) {
+  String bulkEdit_changesCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count changes',
+      other: '$countText changes',
       one: '1 change',
     );
     return '$_temp0';
@@ -5333,22 +5334,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Cash and bank minus card balances, excluding the accounts you left out of totals';
 
   @override
-  String accounts_countLabel(int count) {
+  String accounts_countLabel(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count accounts',
+      other: '$countText accounts',
       one: '1 account',
     );
     return '$_temp0';
   }
 
   @override
-  String accounts_cardCountLabel(int count) {
+  String accounts_cardCountLabel(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count cards',
+      other: '$countText cards',
       one: '1 card',
     );
     return '$_temp0';
@@ -5374,11 +5375,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_trashEmptySub => 'Deleted items wait here';
 
   @override
-  String settings_trashCount(int count) {
+  String settings_trashCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
+      other: '$countText items',
       one: '1 item',
     );
     return '$_temp0';
@@ -5433,22 +5434,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'A paused series stays out of what is due until you resume it';
 
   @override
-  String more_budgetsSub(int count) {
+  String more_budgetsSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count budgets',
+      other: '$countText budgets',
       one: '1 budget',
     );
     return '$_temp0';
   }
 
   @override
-  String more_goalsSub(int count) {
+  String more_goalsSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count goals',
+      other: '$countText goals',
       one: '1 goal',
     );
     return '$_temp0';
@@ -5514,7 +5515,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String card_reconcileRecorded(String amount, int count) {
+  String card_reconcileRecorded(String amount, String count) {
     return 'Recorded manual changes: $amount ($count)';
   }
 

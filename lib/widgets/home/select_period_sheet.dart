@@ -28,7 +28,7 @@ String periodLabel(BuildContext context, AppProvider app) {
   final st = app.settings;
   switch (st.periodType) {
     case 'pastDays':
-      return l10n.period_pastNDays(st.periodPastDays);
+      return l10n.period_pastNDays(st.periodPastDays, Numerals.count(st.periodPastDays));
     case 'range':
       final r = app.periodRange;
       final fmt = AppDate('d MMM');

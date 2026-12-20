@@ -14,6 +14,7 @@ import 'recurring_detail_screen.dart';
 import 'lended_person_screen.dart';
 import '../widgets/split_transaction_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
+import '../utils/numerals.dart';
 
 class FinancialCalendarScreen extends StatefulWidget {
   final DateTime? initialDate;
@@ -195,7 +196,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                     // The pill's own value is the count, so the label carries
                     // only the name; the day count is not printed twice.
                     label: l10n.calendar_noSpendPill,
-                    amount: l10n.common_daysShort(zeroSpendDays),
+                    amount: l10n.common_daysShort(Numerals.count(zeroSpendDays)),
                     color: kCertificateColor,
                     icon: Icons.star_rounded,
                   ),

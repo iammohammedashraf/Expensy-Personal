@@ -572,7 +572,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{counted} of {total} counted'**
-  String accountsOverview_counted(int counted, int total);
+  String accountsOverview_counted(String counted, String total);
 
   /// No description provided for @accountsOverview_spendableNow.
   ///
@@ -608,7 +608,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} +{count} more left out · {amount}'**
-  String accountsOverview_leftOutMore(String name, int count, String amount);
+  String accountsOverview_leftOutMore(String name, String count, String amount);
 
   /// No description provided for @accountsOverview_include.
   ///
@@ -2354,7 +2354,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{percent}% funded ({saved} / {target})'**
-  String wishlist_funded(int percent, String saved, String target);
+  String wishlist_funded(String percent, String saved, String target);
 
   /// No description provided for @wishlist_goalAchieved.
   ///
@@ -5071,8 +5071,8 @@ abstract class AppLocalizations {
   /// No description provided for @transactions_deletedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Deleted 1 item} other{Deleted {count} items}}'**
-  String transactions_deletedCount(int count);
+  /// **'{count, plural, =1{Deleted 1 item} other{Deleted {countText} items}}'**
+  String transactions_deletedCount(int count, String countText);
 
   /// No description provided for @split_atLeastTwoCategories.
   ///
@@ -5174,7 +5174,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Due on {day}'**
-  String accounts_dueOnDay(int day);
+  String accounts_dueOnDay(String day);
 
   /// No description provided for @accounts_cannotDeleteAccount.
   ///
@@ -5438,7 +5438,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Loaded {count} default subcategories'**
-  String categories_defaultsLoaded(int count);
+  String categories_defaultsLoaded(String count);
 
   /// No description provided for @categories_defaultsAlreadyLoaded.
   ///
@@ -5468,7 +5468,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Imported {count} transactions successfully!'**
-  String backup_importedTransactions(int count);
+  String backup_importedTransactions(String count);
 
   /// No description provided for @onboarding_restoreTrackWallet.
   ///
@@ -5582,7 +5582,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} subscriptions & recurring'**
-  String recurring_subtitleCount(int count);
+  String recurring_subtitleCount(String count);
 
   /// No description provided for @recurring_perWeek.
   ///
@@ -5756,7 +5756,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} remaining'**
-  String recurring_remainingCount(int count);
+  String recurring_remainingCount(String count);
 
   /// No description provided for @recurring_allInstallmentsCompleted.
   ///
@@ -5768,7 +5768,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'#{num} of {total}'**
-  String recurring_installmentOf(int num, int total);
+  String recurring_installmentOf(String num, String total);
 
   /// No description provided for @recurring_paymentPaid.
   ///
@@ -5809,14 +5809,14 @@ abstract class AppLocalizations {
   /// No description provided for @transactions_selectedItemsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item selected} other{{count} items selected}}'**
-  String transactions_selectedItemsCount(int count);
+  /// **'{count, plural, =1{1 item selected} other{{countText} items selected}}'**
+  String transactions_selectedItemsCount(int count, String countText);
 
   /// No description provided for @transactions_entriesCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
-  String transactions_entriesCount(int count);
+  /// **'{count, plural, =1{1 entry} other{{countText} entries}}'**
+  String transactions_entriesCount(int count, String countText);
 
   /// No description provided for @transactions_clearSelection.
   ///
@@ -5911,8 +5911,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_subtitleCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
-  String accounts_subtitleCount(int count);
+  /// **'{count, plural, =1{1 account} other{{countText} accounts}}'**
+  String accounts_subtitleCount(int count, String countText);
 
   /// No description provided for @accounts_tabAccounts.
   ///
@@ -6020,13 +6020,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Next cycle closes around day {day}'**
-  String accounts_nextCycleCloses(int day);
+  String accounts_nextCycleCloses(String day);
 
   /// No description provided for @accounts_spotPriceLabel.
   ///
   /// In en, this message translates to:
   /// **'Spot price ({karat}k gold/g)'**
-  String accounts_spotPriceLabel(int karat);
+  String accounts_spotPriceLabel(String karat);
 
   /// No description provided for @accounts_weightTimesPurity.
   ///
@@ -6038,43 +6038,43 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Account has {count} active recurring payments. Please reassign or delete them first.'**
-  String accounts_blockDeleteRecurring(int count);
+  String accounts_blockDeleteRecurring(String count);
 
   /// No description provided for @accounts_blockDeleteLoans.
   ///
   /// In en, this message translates to:
   /// **'Account has {count} active loans. Please reassign or delete them first.'**
-  String accounts_blockDeleteLoans(int count);
+  String accounts_blockDeleteLoans(String count);
 
   /// No description provided for @accounts_blockDeleteCertificates.
   ///
   /// In en, this message translates to:
   /// **'Account has {count} active certificates. Please redeem or delete them first.'**
-  String accounts_blockDeleteCertificates(int count);
+  String accounts_blockDeleteCertificates(String count);
 
   /// No description provided for @accounts_blockDeleteLended.
   ///
   /// In en, this message translates to:
   /// **'Account has {count} unsettled lend/borrow records. Please settle them first.'**
-  String accounts_blockDeleteLended(int count);
+  String accounts_blockDeleteLended(String count);
 
   /// No description provided for @accounts_blockDeleteSavings.
   ///
   /// In en, this message translates to:
   /// **'Account is referenced by {count} savings contributions. Please reassign or delete them first.'**
-  String accounts_blockDeleteSavings(int count);
+  String accounts_blockDeleteSavings(String count);
 
   /// No description provided for @accounts_blockDeletePresets.
   ///
   /// In en, this message translates to:
   /// **'Account is used by {count} transaction presets. Please reassign or delete them first.'**
-  String accounts_blockDeletePresets(int count);
+  String accounts_blockDeletePresets(String count);
 
   /// No description provided for @accounts_blockDeleteCards.
   ///
   /// In en, this message translates to:
   /// **'Account is linked to {count} cards. Please unlink or delete them first.'**
-  String accounts_blockDeleteCards(int count);
+  String accounts_blockDeleteCards(String count);
 
   /// No description provided for @add_transaction_selectAccountOrCard.
   ///
@@ -6091,14 +6091,14 @@ abstract class AppLocalizations {
   /// No description provided for @add_transaction_similarExists.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{A similar transaction already exists:} other{{count} similar transactions already exist:}}'**
-  String add_transaction_similarExists(int count);
+  /// **'{count, plural, =1{A similar transaction already exists:} other{{countText} similar transactions already exist:}}'**
+  String add_transaction_similarExists(int count, String countText);
 
   /// No description provided for @budget_goalsCountSubtitle.
   ///
   /// In en, this message translates to:
   /// **'{budgets} budgets · {goals} goals'**
-  String budget_goalsCountSubtitle(int budgets, int goals);
+  String budget_goalsCountSubtitle(String budgets, String goals);
 
   /// No description provided for @budget_savingsGoalsCaps.
   ///
@@ -6266,7 +6266,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **' by the end of {month} — {days} days left.'**
-  String insights_forecastSuffix(String month, int days);
+  String insights_forecastSuffix(String month, String days);
 
   /// No description provided for @insights_periodVsPrevious.
   ///
@@ -6278,7 +6278,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **' by the end of this period — {days} days left.'**
-  String insights_forecastSuffixPeriod(int days);
+  String insights_forecastSuffixPeriod(String days);
 
   /// No description provided for @insights_forecastDisclaimer.
   ///
@@ -6290,7 +6290,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Based on the first {days} days — accuracy improves as the period goes on.'**
-  String insights_forecastAccuracy(int days);
+  String insights_forecastAccuracy(String days);
 
   /// No description provided for @insights_projAmount.
   ///
@@ -6350,19 +6350,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Due: Day {day} @ {time}'**
-  String loans_dueDayTime(int day, String time);
+  String loans_dueDayTime(String day, String time);
 
   /// No description provided for @more_activeCount.
   ///
   /// In en, this message translates to:
   /// **'{count} active'**
-  String more_activeCount(int count);
+  String more_activeCount(String count);
 
   /// No description provided for @more_toolsSubtitle.
   ///
   /// In en, this message translates to:
   /// **'{count} financial tools & preferences'**
-  String more_toolsSubtitle(int count);
+  String more_toolsSubtitle(String count);
 
   /// No description provided for @more_totalWealthCaps.
   ///
@@ -6404,7 +6404,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Show All ({count})'**
-  String netWorth_showAll(int count);
+  String netWorth_showAll(String count);
 
   /// No description provided for @netWorth_zeroLiabilities.
   ///
@@ -6482,7 +6482,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'of {total} days with zero spend'**
-  String wrapped_zeroSpendOfDays(int total);
+  String wrapped_zeroSpendOfDays(String total);
 
   /// No description provided for @wrapped_savingsRateLabel.
   ///
@@ -6548,7 +6548,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Page {page} of {total}'**
-  String export_pdfPageOf(int page, int total);
+  String export_pdfPageOf(String page, String total);
 
   /// No description provided for @export_pdfTotalAssets.
   ///
@@ -6830,13 +6830,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Export Selected ({count}) Entities'**
-  String backup_exportSelected(int count);
+  String backup_exportSelected(String count);
 
   /// No description provided for @backup_restoreSelected.
   ///
   /// In en, this message translates to:
   /// **'Restore Selected ({count}) Entities'**
-  String backup_restoreSelected(int count);
+  String backup_restoreSelected(String count);
 
   /// No description provided for @backup_selectiveRestoreNote.
   ///
@@ -6848,7 +6848,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} in backup'**
-  String backup_countInBackup(int count);
+  String backup_countInBackup(String count);
 
   /// No description provided for @backup_entityTxSplitsPresets.
   ///
@@ -6896,7 +6896,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} d'**
-  String common_daysShort(int count);
+  String common_daysShort(String count);
 
   /// No description provided for @common_splitCaps.
   ///
@@ -6962,7 +6962,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{frequency} (Day {day})'**
-  String certificates_collectionDayLabel(String frequency, int day);
+  String certificates_collectionDayLabel(String frequency, String day);
 
   /// No description provided for @add_transaction_duplicateItem.
   ///
@@ -7574,7 +7574,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Until payday on {date}, {days} days away'**
-  String outlook_untilPayday(String date, int days);
+  String outlook_untilPayday(String date, String days);
 
   /// No description provided for @outlook_untilMonthEnd.
   ///
@@ -7598,7 +7598,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'in {days} days'**
-  String outlook_inDays(int days);
+  String outlook_inDays(String days);
 
   /// No description provided for @outlook_whatIf.
   ///
@@ -7724,13 +7724,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{amount} due over the next {months} months'**
-  String outlook_dueInHorizon(String amount, int months);
+  String outlook_dueInHorizon(String amount, String months);
 
   /// No description provided for @outlook_horizonMonths.
   ///
   /// In en, this message translates to:
   /// **'Next {months} months'**
-  String outlook_horizonMonths(int months);
+  String outlook_horizonMonths(String months);
 
   /// No description provided for @outlook_shortBy.
   ///
@@ -7784,7 +7784,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Month {month} · {date}'**
-  String gam3ya_turnValue(int month, String date);
+  String gam3ya_turnValue(String month, String date);
 
   /// No description provided for @gam3ya_turnDerived.
   ///
@@ -7916,7 +7916,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{paid} of {total} months paid'**
-  String gam3ya_ofPaid(int paid, int total);
+  String gam3ya_ofPaid(String paid, String total);
 
   /// No description provided for @gam3ya_delete.
   ///
@@ -8162,7 +8162,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{remaining} of {total} payments left'**
-  String card_instalmentLeft(int remaining, int total);
+  String card_instalmentLeft(String remaining, String total);
 
   /// No description provided for @card_instalmentMonthly.
   ///
@@ -8198,7 +8198,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Each instalment posts on day {day} of the month, this card\'s statement day.'**
-  String card_instalmentStatementCycleSub(int day);
+  String card_instalmentStatementCycleSub(String day);
 
   /// No description provided for @card_instalmentCategory.
   ///
@@ -8317,8 +8317,8 @@ abstract class AppLocalizations {
   /// No description provided for @add_transaction_repeatCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 payment in total} other{{count} payments in total}}'**
-  String add_transaction_repeatCount(int count);
+  /// **'{count, plural, =1{1 payment in total} other{{countText} payments in total}}'**
+  String add_transaction_repeatCount(int count, String countText);
 
   /// No description provided for @transactions_changeDate.
   ///
@@ -8329,8 +8329,8 @@ abstract class AppLocalizations {
   /// No description provided for @transactions_dateChangedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Moved 1 item to the new date} other{Moved {count} items to the new date}}'**
-  String transactions_dateChangedCount(int count);
+  /// **'{count, plural, =1{Moved 1 item to the new date} other{Moved {countText} items to the new date}}'**
+  String transactions_dateChangedCount(int count, String countText);
 
   /// No description provided for @add_transaction_selectCategory.
   ///
@@ -8425,8 +8425,8 @@ abstract class AppLocalizations {
   /// No description provided for @more_accountsSub.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
-  String more_accountsSub(int count);
+  /// **'{count, plural, =1{1 account} other{{countText} accounts}}'**
+  String more_accountsSub(int count, String countText);
 
   /// No description provided for @more_cards.
   ///
@@ -8437,14 +8437,14 @@ abstract class AppLocalizations {
   /// No description provided for @more_cardsSub.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
-  String more_cardsSub(int count);
+  /// **'{count, plural, =1{1 card} other{{countText} cards}}'**
+  String more_cardsSub(int count, String countText);
 
   /// No description provided for @more_recurringSub.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 payment} other{{count} payments}}'**
-  String more_recurringSub(int count);
+  /// **'{count, plural, =1{1 payment} other{{countText} payments}}'**
+  String more_recurringSub(int count, String countText);
 
   /// No description provided for @period_selectPeriod.
   ///
@@ -8509,8 +8509,8 @@ abstract class AppLocalizations {
   /// No description provided for @period_pastNDays.
   ///
   /// In en, this message translates to:
-  /// **'Past {count, plural, =1{1 day} other{{count} days}}'**
-  String period_pastNDays(int count);
+  /// **'Past {count, plural, =1{1 day} other{{countText} days}}'**
+  String period_pastNDays(int count, String countText);
 
   /// No description provided for @period_today.
   ///
@@ -8533,8 +8533,8 @@ abstract class AppLocalizations {
   /// No description provided for @home_transactionsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 transaction} other{{count} transactions}}'**
-  String home_transactionsCount(int count);
+  /// **'{count, plural, =1{1 transaction} other{{countText} transactions}}'**
+  String home_transactionsCount(int count, String countText);
 
   /// No description provided for @home_debtsLoans.
   ///
@@ -8563,20 +8563,20 @@ abstract class AppLocalizations {
   /// No description provided for @home_activeCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 active} other{{count} active}}'**
-  String home_activeCount(int count);
+  /// **'{count, plural, =1{1 active} other{{countText} active}}'**
+  String home_activeCount(int count, String countText);
 
   /// No description provided for @home_circlesCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 circle} other{{count} circles}}'**
-  String home_circlesCount(int count);
+  /// **'{count, plural, =1{1 circle} other{{countText} circles}}'**
+  String home_circlesCount(int count, String countText);
 
   /// No description provided for @home_cardsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
-  String home_cardsCount(int count);
+  /// **'{count, plural, =1{1 card} other{{countText} cards}}'**
+  String home_cardsCount(int count, String countText);
 
   /// No description provided for @home_perMonth.
   ///
@@ -8642,13 +8642,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Applies to {applied} of {total} selected'**
-  String bulkEdit_appliesTo(int applied, int total);
+  String bulkEdit_appliesTo(String applied, String total);
 
   /// No description provided for @bulkEdit_updatedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Updated 1 transaction} other{Updated {count} transactions}}'**
-  String bulkEdit_updatedCount(int count);
+  /// **'{count, plural, =1{Updated 1 transaction} other{Updated {countText} transactions}}'**
+  String bulkEdit_updatedCount(int count, String countText);
 
   /// No description provided for @bulkEdit_noEligible.
   ///
@@ -8696,13 +8696,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{applied} of {total}'**
-  String bulkEdit_nOfM(int applied, int total);
+  String bulkEdit_nOfM(String applied, String total);
 
   /// No description provided for @bulkEdit_changesCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
-  String bulkEdit_changesCount(int count);
+  /// **'{count, plural, =1{1 change} other{{countText} changes}}'**
+  String bulkEdit_changesCount(int count, String countText);
 
   /// No description provided for @bulkEdit_nothingSelected.
   ///
@@ -9199,14 +9199,14 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_countLabel.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
-  String accounts_countLabel(int count);
+  /// **'{count, plural, =1{1 account} other{{countText} accounts}}'**
+  String accounts_countLabel(int count, String countText);
 
   /// No description provided for @accounts_cardCountLabel.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
-  String accounts_cardCountLabel(int count);
+  /// **'{count, plural, =1{1 card} other{{countText} cards}}'**
+  String accounts_cardCountLabel(int count, String countText);
 
   /// Cards tab hero
   ///
@@ -9247,8 +9247,8 @@ abstract class AppLocalizations {
   /// No description provided for @settings_trashCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item} other{{count} items}}'**
-  String settings_trashCount(int count);
+  /// **'{count, plural, =1{1 item} other{{countText} items}}'**
+  String settings_trashCount(int count, String countText);
 
   /// Settings row
   ///
@@ -9331,14 +9331,14 @@ abstract class AppLocalizations {
   /// No description provided for @more_budgetsSub.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 budget} other{{count} budgets}}'**
-  String more_budgetsSub(int count);
+  /// **'{count, plural, =1{1 budget} other{{countText} budgets}}'**
+  String more_budgetsSub(int count, String countText);
 
   /// No description provided for @more_goalsSub.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 goal} other{{count} goals}}'**
-  String more_goalsSub(int count);
+  /// **'{count, plural, =1{1 goal} other{{countText} goals}}'**
+  String more_goalsSub(int count, String countText);
 
   /// No description provided for @home_netChanged.
   ///
@@ -9434,7 +9434,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Recorded manual changes: {amount} ({count})'**
-  String card_reconcileRecorded(String amount, int count);
+  String card_reconcileRecorded(String amount, String count);
 
   /// No description provided for @backup_balanceChanges.
   ///
