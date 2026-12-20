@@ -39,6 +39,35 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.0.3.97', 'Ember', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.repeat_rounded,
+        'A recurring payment says so with a chip',
+        'The app used to write "(recurring)" into the payment name itself. The plan is kept on the record now and the row draws a coral chip, so the name is the name again.',
+        kind: ChangeKind.fix,
+        titleAr: 'الدفعة المتكررة بقى ليها شيب',
+        detailAr:
+            'التطبيق كان بيكتب "(recurring)" جوّه اسم الدفعة نفسها. الخطة بقت محفوظة على السجل والسطر بيرسم شيب كورال، فالاسم رجع اسم.',
+    ),
+    ChangeItem(
+        Icons.apps_rounded,
+        'A new launcher icon',
+        'A stack of coins in the app coral on the near-black ground: Qirsh is the piaster, so the mark is money itself rather than a letter.',
+        kind: ChangeKind.feature,
+        titleAr: 'أيقونة جديدة',
+        detailAr:
+            'كوّم عملات بلون التطبيق الكورال على أرضية سودا: قرش هو القرش، فالعلامة فلوس مش حرف.',
+    ),
+    ChangeItem(
+        Icons.straighten_rounded,
+        'The last four digits read as one number',
+        'The field under the card preview spaced its digits apart while the preview above it drew them together. Both draw one run now.',
+        kind: ChangeKind.improved,
+        titleAr: 'آخر أربع أرقام بقوا رقم واحد',
+        detailAr:
+            'الخانة اللي تحت معاينة البطاقة كانت بتفرّق الأرقام، والمعاينة فوقها بترسمهم ورا بعض. الاتنين بقوا زي بعض.',
+    ),
+  ]),
   ReleaseNotes('1.19.0.2.96', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.translate_rounded,

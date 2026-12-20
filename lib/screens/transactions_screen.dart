@@ -161,12 +161,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         if (_minAmount != null && t.amount < _minAmount!) continue;
         if (_maxAmount != null && t.amount > _maxAmount!) continue;
         if (_advCategoryFilter == '__instalment') {
-          // Instalment payments are written as "<plan name> (recurring)".
-          final names = {
+          // Instalment payments carry the plan they came from.
+          final planIds = {
             for (final r in app.recurring)
-              if (r.recurringType == 'installment') '${r.name} (recurring)'
+              if (r.recurringType == 'installment') r.id
           };
-          if (!names.contains(t.description)) continue;
+          if (t.recurringId == null || !planIds.contains(t.recurringId)) {
+            continue;
+          }
         } else if (_advCategoryFilter != null) {
           final family = app.categoryFamilyIds(_advCategoryFilter!);
           final matchesTx = family.contains(t.categoryId) ||

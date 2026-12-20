@@ -363,6 +363,11 @@ class AppTransaction {
   /// in statistics while still being deleted together with their transfer.
   final String? feeGroupId;
 
+  /// The recurring plan this payment came from, when the app wrote it for one.
+  /// The row draws its chip from this, so the description stays the plan's own
+  /// name.
+  final String? recurringId;
+
   bool get isTransfer =>
       (transferGroupId != null && transferGroupId!.isNotEmpty) ||
       categoryId == 'sys_transfer' ||
@@ -400,6 +405,7 @@ class AppTransaction {
     this.paidViaAccountId,
     this.certificateId,
     this.feeGroupId,
+    this.recurringId,
   });
 
   Map<String, dynamic> toMap() => {
@@ -416,6 +422,7 @@ class AppTransaction {
         'paid_via_account_id': paidViaAccountId,
         'certificate_id': certificateId,
         'fee_group_id': feeGroupId,
+        'recurring_id': recurringId,
       };
 
   static AppTransaction fromMap(Map<String, dynamic> m) => AppTransaction(
@@ -434,6 +441,7 @@ class AppTransaction {
         paidViaAccountId: m['paid_via_account_id'] as String?,
         certificateId: m['certificate_id'] as String?,
         feeGroupId: m['fee_group_id'] as String?,
+        recurringId: m['recurring_id'] as String?,
       );
 
   AppTransaction copyWith({
@@ -452,6 +460,7 @@ class AppTransaction {
     String? certificateId,
     bool clearCertificateId = false,
     String? feeGroupId,
+    String? recurringId,
   }) =>
       AppTransaction(
         id: id ?? this.id,
@@ -467,6 +476,7 @@ class AppTransaction {
         // The link that makes a fee belong to the payment that carried it.
         // Dropping it here turned a fee into a row of its own.
         feeGroupId: feeGroupId ?? this.feeGroupId,
+        recurringId: recurringId ?? this.recurringId,
         paidViaAccountId: clearPaidViaAccountId
             ? null
             : (paidViaAccountId ?? this.paidViaAccountId),

@@ -66,7 +66,11 @@ void main() {
     for (final tx in txs) {
       expect(tx.amount, equals(20.0));
       expect(tx.accountId, equals('acc_checking'));
-      expect(tx.description, contains('(recurring)'));
+      // The plan's own name, and the plan itself on the record: the row
+      // draws its chip from recurringId, so the description stays clean.
+      expect(tx.description, rec.name);
+      expect(tx.description, isNot(contains('(recurring)')));
+      expect(tx.recurringId, rec.id);
       // Occurrence dates should be in the past, matching elapsed cycles
       expect(tx.date.isBefore(now), isTrue);
     }

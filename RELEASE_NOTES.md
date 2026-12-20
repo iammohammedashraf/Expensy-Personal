@@ -1,3 +1,19 @@
+## Expensy Personal 1.19.0.3.97 "Ember"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+A new icon, a chip for what repeats, and the card field reading straight.
+
+**New**
+- **A launcher icon of the app's own.** A stack of coins in the app coral on the near-black ground. Qirsh is the piaster, so the mark is money itself rather than a letter, and it holds at 48px.
+
+**Fixed**
+- **" (recurring)" is out of the stored payment name.** The app wrote the word into the description of every payment it made for a plan. The plan now lives on the record and the row draws a coral chip with a repeat mark, so the name is the plan's name. Existing payments are cleaned on the first launch after this build.
+- **The Last 4 field reads as one run**, the same shape the card preview above it draws, instead of spacing the digits apart.
+
+**Improved**
+- **The recurring filter in Transactions** matches the plan on the record rather than a string built from the plan name, so renaming a plan no longer hides its past payments.
+
 ## Expensy Personal 1.19.0.2.96 "Ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

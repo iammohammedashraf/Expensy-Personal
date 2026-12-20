@@ -1703,6 +1703,49 @@ class TintedPill extends StatelessWidget {
   }
 }
 
+/// The chip a payment carries when the app wrote it for a recurring plan.
+///
+/// The plan is on the record (`AppTransaction.recurringId`), so the row can
+/// say so without the stored description carrying "(recurring)" after the
+/// plan's own name. Ember coral, the colour the app gives to what repeats.
+class RecurringTab extends StatelessWidget {
+  const RecurringTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    const ember = Color(0xFFFF6F5E);
+    final fg = dark ? Color.lerp(ember, Colors.white, 0.35)! : ember;
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 130),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: ember.withValues(alpha: dark ? 0.2 : 0.14),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.repeat_rounded, size: 10, color: fg),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              AppLocalizations.of(context)!.main_recurring,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: fg,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// One account a payment was drawn from, with the colour that names it.
 class BlendedAccount {
   final String name;

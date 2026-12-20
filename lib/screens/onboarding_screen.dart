@@ -1625,11 +1625,13 @@ class _PageDebitCardState extends State<_PageDebitCard> {
             maxLength: 4,
             keyboardType: TextInputType.number,
             onChanged: (_) => setState(() {}),
+            // One run of digits, the same shape the preview draws above it.
+            // Spacing them apart made the field read 1 2 3 4 against a preview
+            // that shows 1234.
             style: const TextStyle(
                 color: Ember.text,
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 3),
+                fontWeight: FontWeight.w600),
             cursorColor: Ember.accent,
             decoration: const InputDecoration(
               counterText: '',

@@ -76,6 +76,31 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.0.3.97] Ember
+
+The icon, the recurring chip, and the field that spaced its digits.
+
+**New**
+- **Launcher icon.** A stack of coins in Ember coral on the near-black ground,
+  drawn at 4x and downsampled, inside the adaptive icon's safe zone. The
+  adaptive background colour moves from white to `#0B0B0D`, the legacy and
+  round icons are the same art, and the themed-icon silhouette is the stack.
+
+**Fixed**
+- **`" (recurring)"` leaves the stored description.** Three paths wrote it -
+  `app_provider.dart` for a processed plan and for a history entry marked paid,
+  `recurring_payment_processor.dart` for an auto-pay occurrence - and
+  `_findRecurringTx` matched on that string. Schema 43 adds
+  `transactions.recurring_id`; the writes set the plan and store the plan's own
+  name, the lookup matches the column, and the Transactions instalment filter
+  matches the plan id instead of rebuilding the string. A row with a plan draws
+  a coral `RecurringTab`; `test/upgrade_v43_test.dart` proves a schema-42 file
+  upgrades: the suffix goes, a deleted plan's payment keeps its text minus the
+  suffix and gets no plan, and a description that merely mentions the words is
+  untouched.
+- **The Last 4 digits field** no longer letter-spaces its digits, so it reads
+  as one number like the preview above it.
+
 ## [1.19.0.2.96] Ember
 
 The three the renders still showed after 1.19.0.1.95.

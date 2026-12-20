@@ -85,6 +85,7 @@ TransactionRowData transactionRowData(
       FeeTab(
           label:
               'Fee ${formatAmount(feeTotal(fees), fees.first.currency.isEmpty ? displayCurrency : fees.first.currency)}'),
+    if (t.recurringId != null) const RecurringTab(),
     if (mainCat != null)
       TintedPill(
           label: app.categoryDisplayName(mainCat.id, fallback: mainCat.name),

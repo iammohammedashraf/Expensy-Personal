@@ -69,6 +69,12 @@ class Transactions extends Table {
   TextColumn get certificateId => text().named('certificate_id').nullable()();
   TextColumn get feeGroupId => text().named('fee_group_id').nullable()();
 
+  /// The recurring plan a payment came from. A payment the app writes for a
+  /// plan used to say "<plan name> (recurring)" in [description]; the suffix
+  /// is gone from the stored text and the link lives here instead, so the row
+  /// can draw a chip from the record rather than parse a string.
+  TextColumn get recurringId => text().named('recurring_id').nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

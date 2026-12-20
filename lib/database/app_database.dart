@@ -74,7 +74,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 42;
+  static const int currentSchemaVersion = 43;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -219,6 +219,17 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 43) {
+            // The plan a payment came from, so the row can carry a chip
+            // without the description carrying "(recurring)".
+            final cols =
+                await customSelect('PRAGMA table_info(transactions)').get();
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'recurring_id')) {
+              await m.addColumn(transactions, transactions.recurringId);
+            }
+            await _migrateRecurringSuffixOutOfDescriptions();
           }
           if (from < 42) {
             final cols =
@@ -1429,6 +1440,51 @@ class AppDatabase extends _$AppDatabase {
 
   /// Syncs each recurring payment's [paid_payments] counter from its recorded
   /// 'paid' and 'skipped' entries in [recurring_history].
+  /// Moves the "(recurring)" suffix out of stored descriptions and into the
+  /// [Transactions.recurringId] column.
+  ///
+  /// Every payment the app wrote for a plan carried the suffix as its only
+  /// link back to the plan. The row now draws a chip from the column, so the
+  /// description goes back to the plan's own name and the column carries the
+  /// link. Rows whose plan no longer exists keep their text minus the suffix:
+  /// the suffix was never part of what he typed.
+  Future<void> _migrateRecurringSuffixOutOfDescriptions() async {
+    const suffix = ' (recurring)';
+    // A fixture that builds a partial database can hold neither table; there
+    // is nothing to move and no plan to move it to.
+    final tables = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type='table' "
+      "AND name IN ('transactions', 'recurring_payments')",
+    ).get();
+    final names = {for (final t in tables) t.data['name'] as String};
+    if (!names.contains('transactions')) return;
+    final plans = names.contains('recurring_payments')
+        ? await customSelect('SELECT id, name FROM recurring_payments').get()
+        : <QueryRow>[];
+    for (final plan in plans) {
+      final id = plan.data['id'] as String?;
+      final name = plan.data['name'] as String?;
+      if (id == null || name == null) continue;
+      await customUpdate(
+        'UPDATE transactions SET recurring_id = ?, description = ? '
+        'WHERE description = ?',
+        variables: [
+          Variable<String>(id),
+          Variable<String>(name),
+          Variable<String>('$name$suffix'),
+        ],
+        updateKind: UpdateKind.update,
+      );
+    }
+    // Anything left with the suffix belonged to a plan that is gone.
+    await customUpdate(
+      'UPDATE transactions SET description = substr(description, 1, '
+      'length(description) - ${suffix.length}) '
+      "WHERE description LIKE '%$suffix' AND recurring_id IS NULL",
+      updateKind: UpdateKind.update,
+    );
+  }
+
   Future<void> _syncRecurringProgressFromHistory() async {
     await customUpdate('''
       UPDATE recurring_payments
@@ -1655,6 +1711,7 @@ class AppDatabase extends _$AppDatabase {
       _ensureDefault(row, 'currency', '');
       row.putIfAbsent('transfer_group_id', () => null);
       row.putIfAbsent('fee_group_id', () => null);
+      row.putIfAbsent('recurring_id', () => null);
       row.putIfAbsent('paid_via_account_id', () => null);
       row.putIfAbsent('certificate_id', () => null);
     }

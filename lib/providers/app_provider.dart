@@ -3067,7 +3067,8 @@ class AppProvider extends ChangeNotifier {
           id: newId(),
           type: r.paymentType,
           amount: r.amount,
-          description: '${r.name} (recurring)',
+          description: r.name,
+          recurringId: r.id,
           accountId: accountId ?? r.accountId,
           categoryId: categories.any((c) => c.id == r.categoryId)
               ? r.categoryId
@@ -3217,7 +3218,7 @@ class AppProvider extends ChangeNotifier {
     AppTransaction? best;
     Duration? bestGap;
     for (final t in transactions) {
-      if (t.description != '${r.name} (recurring)') continue;
+      if (t.recurringId != r.id) continue;
       if (t.accountId != r.accountId || t.type != r.paymentType) continue;
       if ((t.amount - e.amount).abs() > 0.005) continue;
       final gap = t.date.difference(e.date).abs();
@@ -3247,7 +3248,8 @@ class AppProvider extends ChangeNotifier {
           id: newId(),
           type: r.paymentType,
           amount: e.amount,
-          description: '${r.name} (recurring)',
+          description: r.name,
+          recurringId: r.id,
           accountId: r.accountId,
           categoryId: categories.any((c) => c.id == r.categoryId)
               ? r.categoryId
