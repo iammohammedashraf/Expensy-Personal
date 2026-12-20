@@ -20,6 +20,27 @@ import '../utils/nav_metrics.dart';
 import '../utils/numerals.dart';
 
 /// Formats [v] for display, honoring the hide-balance privacy switch.
+  /// The account's kind as the app writes it, not the stored type token: a
+  /// Latin BANK or CASH inside an Arabic card is a Latin token like any other.
+  String _kindLabel(AppLocalizations l10n, Account acc) {
+    if (acc.isGold) return l10n.accounts_goldCaps;
+    switch (acc.type) {
+      case 'bank':
+        return l10n.accounts_bank;
+      case 'cash':
+        return l10n.accounts_cash;
+      case 'savings':
+        return l10n.accounts_savings;
+      case 'wallet':
+        return l10n.accounts_eWallet;
+      case 'paylater':
+        return l10n.accounts_paylater;
+      case 'credit':
+        return l10n.accounts_creditCard;
+    }
+    return acc.type;
+  }
+
 String _amt(AppProvider app, double v, String currency) =>
     app.settings.hideBalance ? '• • •' : formatAmount(v, currency);
 
@@ -429,9 +450,7 @@ class _AccountCard extends StatelessWidget {
                   // Type label row with optional gold badge
                   Row(children: [
                     Text(
-                        acc.isGold
-                            ? l10n.accounts_goldCaps
-                            : acc.type.toUpperCase(),
+                        _kindLabel(l10n, acc).toUpperCase(),
                         style: TextStyle(
                             fontSize: 10,
                             letterSpacing: 1,
@@ -2622,7 +2641,7 @@ class _RealWorldCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            acc.type.toUpperCase(),
+                            _kindLabel(l10n, acc).toUpperCase(),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,

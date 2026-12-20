@@ -76,6 +76,18 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.17.3.1.88] Mother Tongue
+
+The last Latin tokens inside Arabic: the bare EGP above the accounts total, the
+account kind labels, and the Outlook subtitle.
+
+**Fixed**
+- **The accounts card in Arabic.** A bare EGP sat above the total and the kind
+  under each account name read BANK or CASH. Both are app-owned words, both are
+  Arabic now.
+- **The Outlook subtitle** reads آخر ١٢ شهر الجايين; the tatweel in الـ closed
+  the gap however much whitespace the string carried, so the wording changed.
+
 ## [1.17.3.0.87] Mother Tongue
 
 Arabic reads as Arabic: no Latin token inside an Arabic sentence, the figures on

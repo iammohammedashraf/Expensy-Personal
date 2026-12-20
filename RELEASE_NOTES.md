@@ -1,3 +1,16 @@
+## Expensy Personal 1.17.3.1.88 "Mother Tongue"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The last Latin tokens inside Arabic are gone.
+
+**Fixed**
+- **The accounts card in Arabic.** The card printed a bare EGP above the total and the account kind under each name read BANK or CASH in Latin; both are the app's own words and are Arabic now.
+- **The Outlook subtitle.** It read الـ١٢ with the digits jammed into the article; it reads آخر ١٢ شهر الجايين.
+
+**Also in this build**
+- The render check now draws the accounts card in both languages, since that screen slipped twice.
+
 ## Expensy Personal 1.17.3.0.87 "Mother Tongue"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

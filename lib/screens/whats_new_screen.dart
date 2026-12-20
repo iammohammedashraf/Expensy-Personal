@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.17.3.1.88', 'Mother Tongue', Color(0xFF7B8CF7), [
+    ChangeItem(
+        Icons.abc_rounded,
+        'The last Latin tokens in Arabic are gone',
+        'The accounts card printed a bare EGP above the total, and the kind under an account name read BANK or CASH in Latin. Both are the app\'s own words, so both are Arabic now, and the Outlook subtitle reads آخر ١٢ شهر الجايين instead of jamming the digits into الـ.',
+        kind: ChangeKind.fix,
+        titleAr: 'آخر كلام لاتيني في العربي راح',
+        detailAr:
+            'كارت الحسابات كان بيطبع EGP لوحده فوق الإجمالي، ونوع الحساب تحت الاسم كان BANK أو CASH باللاتيني. الاتنين كلام التطبيق، فبقوا عربي، وسطر التوقعات بقى آخر ١٢ شهر الجايين بدل ما الأرقام تلزق في الـ.',
+    ),
+  ]),
   ReleaseNotes('1.17.3.0.87', 'Mother Tongue', Color(0xFF7B8CF7), [
     ChangeItem(
         Icons.translate_rounded,
@@ -675,6 +686,7 @@ const Map<String, String> kShipDates = {
   '1.16.1.0': '2026-12-20',
   '1.16.2.0': '2026-12-20',
   '1.17.0.0': '2026-12-20',
+  '1.17.3.1': '2026-12-20',
   '1.17.3.0': '2026-12-20',
   '1.17.2.0': '2026-12-20',
   '1.17.1.1': '2026-12-20',
@@ -707,6 +719,7 @@ const Map<String, String> kWindowNames = {
   '1.12.0.0': 'Qalam',
   '1.14.0.0': 'Chorus',
   '1.17.0.0': 'Mother Tongue',
+  '1.17.3.1': 'Mother Tongue',
   '1.17.3.0': 'Mother Tongue',
   '1.17.2.0': 'Mother Tongue',
   '1.17.1.1': 'Mother Tongue',
@@ -722,6 +735,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.12.0.0': 'القلم',
   '1.14.0.0': 'الجوقة',
   '1.17.0.0': 'اللغة الأم',
+  '1.17.3.1': 'اللغة الأم',
   '1.17.3.0': 'اللغة الأم',
   '1.17.2.0': 'اللغة الأم',
   '1.17.1.1': 'اللغة الأم',

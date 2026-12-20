@@ -74,6 +74,16 @@ Future<AppProvider> _seed() async {
       currency: 'EGP',
       colorValue: 0xFF1E88E5));
   await app.addAccount(Account(
+      id: 'acc_card',
+      name: 'CIB Credit',
+      type: 'credit',
+      balance: -7420.5,
+      currency: 'EGP',
+      colorValue: 0xFF8E24AA,
+      creditLimit: 60000,
+      statementDay: 25,
+      dueDay: 10));
+  await app.addAccount(Account(
       id: 'acc_cash',
       name: 'Cash',
       type: 'cash',

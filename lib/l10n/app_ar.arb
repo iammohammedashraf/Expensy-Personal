@@ -1337,7 +1337,7 @@
       }
     }
   },
-  "outlook_horizonMonths": "الـ {months} شهر الجايين",
+  "outlook_horizonMonths": "آخر {months} شهر الجايين",
   "@outlook_horizonMonths": {
     "placeholders": {
       "months": {

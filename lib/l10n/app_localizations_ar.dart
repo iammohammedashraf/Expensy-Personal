@@ -4388,7 +4388,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String outlook_horizonMonths(String months) {
-    return 'الـ $months شهر الجايين';
+    return 'آخر $months شهر الجايين';
   }
 
   @override
