@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/app_version.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -152,5 +153,41 @@ void main() {
       expect(RegExp(r'\b\d+\.\d+\.\d+').hasMatch(it.detail), isFalse,
           reason: 'a version number in the body: ${it.detail}');
     }
+  });
+
+  testWidgets('a section closes on a tap, reopens on the next, and starts open',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'whats_new_installed': true});
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+        theme: ThemeData.dark(), home: const WhatsNewScreen()));
+    await tester.pumpAndSettle();
+
+    final card = kReleaseNotes.firstWhere((n) => n.version == kAppVersion);
+    final firstKind = ChangeKind.values
+        .firstWhere((k) => card.items.any((it) => it.kind == k));
+    final firstItem = card.items.firstWhere((it) => it.kind == firstKind);
+
+    expect(find.text(firstItem.title), findsOneWidget,
+        reason: 'every section starts open');
+    final header = find.byKey(Key('whatsNewSection_${firstKind.name}'));
+    expect(header, findsOneWidget);
+    // The header carries a count in the app's own numerals, so a closed
+    // section still says how much it holds.
+    expect(find.descendant(of: header, matching: find.byType(Text)).evaluate().length,
+        greaterThan(1),
+        reason: 'the header carries its label and a count');
+
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(find.text(firstItem.title), findsNothing,
+        reason: 'a closed section hides its entries');
+
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(find.text(firstItem.title), findsOneWidget);
   });
 }

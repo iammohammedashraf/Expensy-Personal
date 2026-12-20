@@ -4,6 +4,7 @@
 // no extra packages. Content is the list below.
 import 'package:flutter/material.dart';
 import '../utils/app_version.dart';
+import '../utils/numerals.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/app_provider.dart';
@@ -832,6 +833,11 @@ class ReleaseCard extends StatefulWidget {
 class _ReleaseCardState extends State<ReleaseCard> {
   int? _open;
 
+  /// Sections he closed with a tap. Deliberately not persisted and not a
+  /// preference: every time the card opens, all four are open again. A card
+  /// that reopens with its own content shut is a card that hides itself.
+  final Set<ChangeKind> _closed = <ChangeKind>{};
+
   static const Map<ChangeKind, String> _kindEn = {
     ChangeKind.feature: 'New',
     ChangeKind.change: 'Changed',
@@ -883,21 +889,76 @@ class _ReleaseCardState extends State<ReleaseCard> {
         // the ladder.
         for (final kind in ChangeKind.values)
           if (n.items.any((it) => it.kind == kind)) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
-              child: Text(
-                kindLabel[kind]!,
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                    color: n.color.withValues(alpha: 0.95)),
-              ),
+            // The whole header row is the tap target, and it carries the count
+            // so a closed section still says how much it holds.
+            _sectionHeader(n, kind, kindLabel[kind]!, isAr: isAr),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              child: _closed.contains(kind)
+                  ? const SizedBox(width: double.infinity)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < n.items.length; i++)
+                          if (n.items[i].kind == kind)
+                            _item(n, i, isAr: isAr),
+                      ],
+                    ),
             ),
-            for (var i = 0; i < n.items.length; i++)
-              if (n.items[i].kind == kind) _item(n, i, isAr: isAr),
           ],
       ]),
+    );
+  }
+
+  Widget _sectionHeader(
+    ReleaseNotes n,
+    ChangeKind kind,
+    String label, {
+    required bool isAr,
+  }) {
+    final count = n.items.where((it) => it.kind == kind).length;
+    final open = !_closed.contains(kind);
+    return InkWell(
+      key: Key('whatsNewSection_${kind.name}'),
+      borderRadius: BorderRadius.circular(10),
+      onTap: () => setState(() {
+        if (!_closed.remove(kind)) _closed.add(kind);
+      }),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 6, 4, 8),
+        child: Row(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                  color: n.color.withValues(alpha: 0.95)),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              Numerals.count(count),
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: n.color.withValues(alpha: 0.6)),
+            ),
+            const Spacer(),
+            // The chevron sits on the reading edge: the row follows the
+            // direction of the text, so it lands on the right in English and on
+            // the left in Arabic without a special case.
+            AnimatedRotation(
+              turns: open ? 0 : -0.25,
+              duration: const Duration(milliseconds: 160),
+              child: Icon(Icons.expand_more_rounded,
+                  size: 18, color: n.color.withValues(alpha: 0.7)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
