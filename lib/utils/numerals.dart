@@ -178,17 +178,35 @@ class AppDate extends DateFormat {
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
   ];
 
+  /// Weekdays by [DateTime.weekday]: Monday is 1.
+  static const List<String> _weekdays = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+
   @override
   String format(DateTime date) {
     var out = super.format(date);
+    final arabic = (Intl.defaultLocale ?? '').startsWith('ar');
+    if (arabic) {
+      // The weekday and the month are the app's words, not the user's data:
+      // on an Arabic screen they are Arabic whatever the digits setting is.
+      for (var d = 0; d < 7; d++) {
+        final day = DateTime(2026, 6, 1 + d);
+        final name = _weekdays[day.weekday - 1];
+        final full = DateFormat.EEEE('en_US').format(day);
+        final short = DateFormat.E('en_US').format(day);
+        if (out.contains(full)) out = out.replaceAll(full, name);
+        if (out.contains(short)) out = out.replaceAll(short, name);
+      }
+      for (var m = 0; m < 12; m++) {
+        final full = DateFormat.MMMM('en_US').format(DateTime(2026, m + 1, 1));
+        final short = DateFormat.MMM('en_US').format(DateTime(2026, m + 1, 1));
+        if (out.contains(full)) out = out.replaceAll(full, _months[m]);
+        if (out.contains(short)) out = out.replaceAll(short, _months[m]);
+      }
+    }
     if (!Numerals.arabicIndic) return out;
     out = out.replaceAll('AM', 'ص').replaceAll('PM', 'م');
-    for (var m = 0; m < 12; m++) {
-      final full = DateFormat.MMMM('en_US').format(DateTime(2026, m + 1, 1));
-      final short = DateFormat.MMM('en_US').format(DateTime(2026, m + 1, 1));
-      if (out.contains(full)) out = out.replaceAll(full, _months[m]);
-      if (out.contains(short)) out = out.replaceAll(short, _months[m]);
-    }
     return Numerals.digits(out);
   }
 }

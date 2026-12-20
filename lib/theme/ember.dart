@@ -75,6 +75,44 @@ class Ember {
 
 /// The page: warm ground with a soft ember haze at the top, no matter what
 /// the app-wide theme is set to.
+
+/// The colour scheme an Ember page hands to every widget inside it.
+///
+/// Ember pages paint their own black ground, but the widgets they place on it
+/// read the theme: chips, fields, buttons and the ledger's shared rows. On a
+/// light app theme those widgets draw dark ink on a black page and the words
+/// disappear. Wrapping the page in this scheme means a widget never has to know
+/// which page it is on.
+ColorScheme get emberScheme => const ColorScheme.dark(
+      primary: Ember.accent,
+      onPrimary: Color(0xFF1A0705),
+      primaryContainer: Ember.surfaceAlt,
+      onPrimaryContainer: Ember.accentSoft,
+      secondary: Ember.transfer,
+      onSecondary: Color(0xFF0A0A1A),
+      secondaryContainer: Ember.surfaceAlt,
+      onSecondaryContainer: Ember.transferSoft,
+      tertiary: Ember.income,
+      onTertiary: Color(0xFF04211C),
+      error: Ember.accent,
+      onError: Color(0xFF1A0705),
+      surface: Ember.surface,
+      onSurface: Ember.text,
+      onSurfaceVariant: Ember.muted,
+      surfaceContainerLowest: Ember.bg,
+      surfaceContainerLow: Ember.surface,
+      surfaceContainer: Ember.surfaceAlt,
+      surfaceContainerHigh: Ember.surfaceAlt,
+      surfaceContainerHighest: Color(0xFF221A1D),
+      outline: Color(0x33FF9A82),
+      outlineVariant: Ember.line,
+      shadow: Color(0xFF000000),
+      scrim: Color(0xCC000000),
+      inverseSurface: Ember.text,
+      onInverseSurface: Ember.bg,
+      inversePrimary: Color(0xFF8A2B22),
+    );
+
 class EmberPage extends StatelessWidget {
   final Widget child;
   final Color glowColor;
@@ -82,7 +120,62 @@ class EmberPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
+    final base = Theme.of(context);
+    final scheme = base.brightness == Brightness.dark
+        ? base.colorScheme
+        : emberScheme;
+    return Theme(
+      data: base.copyWith(
+        brightness: Brightness.dark,
+        colorScheme: scheme,
+        scaffoldBackgroundColor: Ember.bg,
+        canvasColor: Ember.bg,
+        dividerColor: Ember.line,
+        hintColor: Ember.faint,
+        cardColor: Ember.surface,
+        textTheme: base.textTheme.apply(
+          bodyColor: Ember.text,
+          displayColor: Ember.text,
+        ),
+        iconTheme: const IconThemeData(color: Ember.muted),
+        inputDecorationTheme: const InputDecorationTheme(
+          filled: true,
+          fillColor: Ember.surface,
+          hintStyle: TextStyle(color: Ember.faint, fontSize: 13),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+            borderSide: BorderSide(color: Ember.line),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+            borderSide: BorderSide(color: Ember.line),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+            borderSide: BorderSide(color: Ember.accent),
+          ),
+        ),
+        chipTheme: ChipThemeData(
+          backgroundColor: Ember.surface,
+          selectedColor: Ember.accent,
+          side: const BorderSide(color: Ember.line),
+          // Carries the app's font family: a chip label style set here
+          // replaces the theme's, so a bare TextStyle loses the family.
+          labelStyle: base.textTheme.labelLarge?.copyWith(
+              color: Ember.text, fontSize: 12.5, fontWeight: FontWeight.w600),
+          secondaryLabelStyle: base.textTheme.labelLarge?.copyWith(
+              color: const Color(0xFF1A0705),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10)),
+        ),
+      ),
+      // A fresh Material under the new theme, so text inside picks up the
+      // light-on-black default instead of the app theme's dark ink.
+      child: Material(
+        type: MaterialType.transparency,
+        child: DecoratedBox(
       decoration: const BoxDecoration(color: Ember.bg),
       child: Stack(
         children: [
@@ -117,6 +210,8 @@ class EmberPage extends StatelessWidget {
           ),
           child,
         ],
+      ),
+        ),
       ),
     );
   }
