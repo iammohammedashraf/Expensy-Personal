@@ -62,7 +62,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         Icons.straighten_rounded,
         'Sheets hold their place',
         'Add and edit sheets keep their save bar pinned, and the content only fades under it once you have scrolled, so the form never looks cut off at rest.',
-        kind: ChangeKind.improvement,
+        kind: ChangeKind.improved,
         titleAr: 'الشيتات ثابتة',
         detailAr:
             'شيتات الإضافة والتعديل بقى فيها شريط حفظ ثابت، والمحتوى بيخف تحته بس لما تنزل، فالفورم مش بيبان مقطوع وهو ثابت.',
