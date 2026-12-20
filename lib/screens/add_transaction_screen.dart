@@ -1024,17 +1024,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         onTap: isLocked || _isSplit || _isNeutral ? null : pickCategory,
       ));
       rows.add(EmberRow(
-        icon: Icons.currency_exchange_rounded,
-        label: l10n.settings_currency,
-        value: emberCurrencyLabel(displayCurrency, localeName),
-        accent: accent,
-        onTap: () async {
-          final picked = await showCurrencyPicker(context,
-              current: _currency.isNotEmpty ? _currency : accCurrency);
-          if (picked != null && mounted) setState(() => _currency = picked);
-        },
-      ));
-      rows.add(EmberRow(
         icon: Icons.request_quote_outlined,
         label: l10n.entry_row_extraFee,
         value: _feeCtrl.text.isEmpty ? null : _feeCtrl.text,
@@ -1155,6 +1144,16 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                   size: 48,
                                   errorText: amountError,
                                   helperText: amountHelper,
+                                  onCurrencyTap: () async {
+                                    final picked = await showCurrencyPicker(
+                                        context,
+                                        current: _currency.isNotEmpty
+                                            ? _currency
+                                            : accCurrency);
+                                    if (picked != null && mounted) {
+                                      setState(() => _currency = picked);
+                                    }
+                                  },
                                 ),
                               ),
                             ),

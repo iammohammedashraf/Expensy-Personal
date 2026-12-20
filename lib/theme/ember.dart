@@ -42,6 +42,7 @@ class Ember {
   static const Color saveTransfer = Color(0xFF5C6BE0);
   static const Color saveText = Color(0xFF1B1210);
 
+
   // The warm haze behind the top of the page: broad and strong enough to read
   // through the card, so the black sits over red rather than over nothing.
   static const Color glow = Color(0x59FF5A45);
@@ -285,9 +286,8 @@ class EmberHero extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (onEyebrowTap != null)
-                  const Icon(Icons.expand_more_rounded,
-                      size: 18, color: Ember.faint),
+                // No chevron here: the eyebrow is a tappable label, and the
+                // arrow only repeated what the three tabs above already say.
               ],
             ),
           ),
@@ -297,31 +297,34 @@ class EmberHero extends StatelessWidget {
             const SizedBox(height: 6),
             underAmount!,
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 2),
           GestureDetector(
             key: const Key('entryDateTap'),
             behavior: HitTestBehavior.opaque,
             onTap: onMetaTap,
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    meta,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Ember.muted,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Ember.muted,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                ),
-                if (onMetaTap != null) ...[
-                  const SizedBox(width: 6),
-                  const Icon(Icons.edit_calendar_outlined,
-                      size: 14, color: Ember.faint),
+                  if (onMetaTap != null) ...[
+                    const SizedBox(width: 6),
+                    const Icon(Icons.edit_calendar_outlined,
+                        size: 14, color: Ember.faint),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ],
@@ -891,6 +894,9 @@ class EmberAmountDisplay extends StatelessWidget {
   final String? errorText;
   final String? helperText;
 
+  /// Opens the currency picker when the unit itself is tapped.
+  final VoidCallback? onCurrencyTap;
+
   const EmberAmountDisplay({
     super.key,
     required this.text,
@@ -900,6 +906,7 @@ class EmberAmountDisplay extends StatelessWidget {
     this.size = 46,
     this.errorText,
     this.helperText,
+    this.onCurrencyTap,
   });
 
   @override
@@ -925,6 +932,7 @@ class EmberAmountDisplay extends StatelessWidget {
         fraction = '.$frac';
       }
     }
+    final isRtl = Directionality.of(context) == ui.TextDirection.rtl;
     final empty = whole.isEmpty || whole == '0' && fraction == '.00';
     final wholeStyle = TextStyle(
       color: empty ? Ember.faint : wholeColor,
@@ -942,48 +950,63 @@ class EmberAmountDisplay extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
+    final wholeText = Flexible(
+      child: Directionality(
+        textDirection: ui.TextDirection.ltr,
+        child: Text(
+          whole.isEmpty ? '0' : whole,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: wholeStyle,
+        ),
+      ),
+    );
+    final fractionText = Directionality(
+      textDirection: ui.TextDirection.ltr,
+      child: Text(fraction, style: fractionStyle),
+    );
+
+    // The whole number and its dimmed zeros share a baseline, so the run
+    // reads as one figure whatever the page direction is.
+    final figureRun = Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        wholeText,
+        if (fraction.isNotEmpty) fractionText,
+      ],
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // The figure keeps its own left-to-right order whatever the page is
-        // set to, so ".00" always sits after the whole number.
+        // The figure block reads the way the page does. In Arabic the unit
+        // sits at the far left and the figure is one glued run that ends at
+        // the card's right edge: 800, then the dimmed zeros. English keeps
+        // 800 .00 EGP with the unit at the right. Both keep the digits in
+        // their own left-to-right order, so ".00" never jumps to the wrong
+        // side of the zeros.
+        //
+        // The unit sits on the same baseline as the dimmed decimals in both
+        // languages: it belongs to the figure's line, not to the middle of it.
         Directionality(
           textDirection: ui.TextDirection.ltr,
           child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            // The figure keeps its own left-to-right order inside a mirrored
-            // layout: without this the decimal point jumps to the wrong side
-            // of the zeros in Arabic.
-            Flexible(
-              child: Directionality(
-                textDirection: ui.TextDirection.ltr,
-                child: Text(
-                  whole.isEmpty ? '0' : whole,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: wholeStyle,
-                ),
-              ),
-            ),
-            if (fraction.isNotEmpty)
-              Directionality(
-                textDirection: ui.TextDirection.ltr,
-                child: Text(fraction, style: fractionStyle),
-              ),
-            const SizedBox(width: 6),
-            Text(
-              currency,
-              style: TextStyle(
-                color: accent,
-                fontSize: size * 0.32,
-                fontWeight: FontWeight.w800,
-                height: 1.0,
-              ),
-            ),
-          ],
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: isRtl
+                ? [
+                    _currencyTarget(currency, accent, size, onCurrencyTap),
+                    const SizedBox(width: 6),
+                    figureRun,
+                  ]
+                : [
+                    figureRun,
+                    const SizedBox(width: 6),
+                    _currencyTarget(currency, accent, size, onCurrencyTap),
+                  ],
           ),
         ),
         if (errorText != null) ...[
@@ -1004,6 +1027,30 @@ class EmberAmountDisplay extends StatelessWidget {
   }
 }
 
+
+/// The unit itself is the target: tapping the word opens the currency
+/// picker. It carries no arrow, and the padding gives it a hit area tall
+/// enough to land on without moving it on the card.
+Widget _currencyTarget(
+    String currency, Color accent, double size, VoidCallback? onTap) {
+  return GestureDetector(
+    key: const Key('entryCurrencyTap'),
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Text(
+        currency,
+        style: TextStyle(
+          color: accent,
+          fontSize: size * 0.32,
+          fontWeight: FontWeight.w800,
+          height: 1.0,
+        ),
+      ),
+    ),
+  );
+}
 
 /// The unit as a person reads it: Arabic spells the Egyptian pound out, the
 /// rest stay the code the app shows everywhere else.

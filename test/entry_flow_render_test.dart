@@ -228,6 +228,35 @@ void main() {
     await _capture(tester, 'entry-8-arabic-full');
   });
 
+  testWidgets('Entry flow: Arabic prints the zeros, and the unit is the target',
+      (tester) async {
+    // No font loading here: this test only reads the tree, and the render
+    // tests that do load fonts are the ones that keep the pictures.
+    await open(tester, arabic: true);
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.pumpAndSettle();
+    // Variant 1: an Arabic card shows the whole amount with the dimmed
+    // decimals beside it, the same as English.
+    expect(find.text('.00'), findsOneWidget,
+        reason: 'the zeros print in Arabic too');
+    // The unit carries no arrow of its own: it is a plain tappable word, so
+    // the only chevron on the card belongs to the category line.
+    expect(
+        find.descendant(
+            of: find.byKey(const Key('entryCurrencyTap')),
+            matching: find.byIcon(Icons.expand_more_rounded)),
+        findsNothing,
+        reason: 'the currency unit has no dropdown affordance');
+    await tester.tap(find.byKey(const Key('entryCurrencyTap')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget,
+        reason: 'tapping the unit opens the currency picker');
+    // Close it, so the dialog's animation is not left running.
+    await tester.tap(find.descendant(
+        of: find.byType(AlertDialog), matching: find.byType(TextButton)));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Entry flow: split categories', (tester) async {
     await _loadFonts();
     await open(tester);
