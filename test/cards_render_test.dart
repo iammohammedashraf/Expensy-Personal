@@ -163,6 +163,15 @@ void main() {
       await tester.tap(find.text(l10n.accounts_tabCards));
       await _settle(tester);
       await _capture(
+          tester, lang == 'en' ? 'cards-1-deck-top' : 'cards-1-deck-top-$lang');
+      final pay = find.widgetWithText(FilledButton, l10n.creditCard_payBill);
+      await Scrollable.ensureVisible(tester.element(pay), alignment: 1);
+      await _settle(tester);
+      final list = find.byKey(const ValueKey('cards_list'));
+      expect(tester.getRect(pay).bottom,
+          lessThanOrEqualTo(tester.getRect(list).bottom + 0.01));
+      expect(pay.hitTestable(), findsOneWidget);
+      await _capture(
           tester, lang == 'en' ? 'cards-1-deck' : 'cards-1-deck-$lang');
     });
   }

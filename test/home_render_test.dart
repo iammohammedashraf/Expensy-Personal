@@ -214,6 +214,14 @@ void main() {
             Size((entry[0] as int).toDouble(), (entry[1] as int).toDouble());
         await tester.pumpWidget(_app(app, const HomeScreen(), lang));
         await _settle(tester);
+        expect(app.totalWealthAssets - app.totalSaved, 50410);
+        expect(app.totalSaved, 3200);
+        expect(app.totalWealthLiabilities, 7420.50);
+        expect(app.liveNetWorth, 46189.50);
+        final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)))!;
+        expect(find.text(l10n.home_netComposition(
+            formatAmount(50410, 'EGP'), formatAmount(3200, 'EGP'),
+            formatAmount(7420.50, 'EGP'))), findsOneWidget);
         final name = entry[2] as String;
         await _capture(tester, lang == 'en' ? name : '$name-$lang');
       }

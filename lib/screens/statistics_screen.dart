@@ -369,7 +369,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                           style: const TextStyle(fontSize: 11)),
                                     ),
                                     Text(
-                                      '${fmt(e.value.value)} · ${pct.toStringAsFixed(0)}%',
+                                      '${fmt(e.value.value)} · ${Numerals.percent(pct)}',
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w600,

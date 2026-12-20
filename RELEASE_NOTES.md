@@ -3,6 +3,8 @@
 **Home and accounts**
 - Home, the accounts list, account details, the cards tab and card details now use Ember. Income, spending and transfers each keep their own colour.
 - Save stays visible while the account, card, certificate and gam3ya forms scroll, even with the keyboard open.
+- Net Worth shows how assets, money in savings goals and debts add up. The card bill button and history filters stay clear of other controls.
+- Arabic percentages keep the sign after the number. Dates with a named month no longer pad single-digit days.
 
 **Certificates and gam3ya**
 - Certificate and circle lists and details use the same near-black background. You can edit or delete a circle from its detail screen.

@@ -129,8 +129,11 @@ class Numerals {
       _arabicIndic ? '\u2066$sign$text\u2069' : '$sign$text';
 
   /// A percent, such as "42%" or "٤٢٪".
-  static String percent(num value, {int decimals = 0}) =>
-      '${number(value, decimals: decimals)}${_arabicIndic ? '٪' : '%'}';
+  static String percent(num value, {int decimals = 0, bool showPlus = false}) {
+    final text = '${showPlus && value >= 0 ? '+' : ''}${number(value, decimals: decimals)}';
+    // Keep the percent glyph in the number's LTR run even inside Arabic copy.
+    return _arabicIndic ? '\u2066$text٪\u2069' : '$text%';
+  }
 
   /// The currency as the sentence around it writes it. A three-letter code is
   /// a Latin token dropped into an Arabic sentence, and the reader has to
@@ -171,7 +174,15 @@ class Numerals {
 /// string, and the reader gets its pieces out of order. Parsing is untouched,
 /// because a date read back as a key must stay Latin.
 class AppDate extends DateFormat {
-  AppDate([String? newPattern, String? locale]) : super(newPattern, locale);
+  AppDate([String? newPattern, String? locale])
+      : super(_displayPattern(newPattern), locale);
+
+  static String? _displayPattern(String? pattern) {
+    if (pattern == null || !pattern.contains('MMM')) return pattern;
+    // Named months are read in prose, without a padded day. Preserve numeric
+    // dates and file/record keys, whose width is intentional.
+    return pattern.replaceAll(RegExp(r'\bdd\b'), 'd');
+  }
 
   static const List<String> _months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',

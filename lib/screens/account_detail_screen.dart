@@ -356,7 +356,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   minimumSize: const Size.fromHeight(44),
                 ),
                 icon: const Icon(Icons.south_west_rounded, size: 18),
-                label: Text(l10n.accounts_income,
+                label: Text(l10n.accountDetail_addIncome,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
@@ -376,7 +376,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   minimumSize: const Size.fromHeight(44),
                 ),
                 icon: const Icon(Icons.north_east_rounded, size: 18),
-                label: Text(l10n.accounts_expense,
+                label: Text(l10n.accountDetail_addExpense,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
@@ -424,7 +424,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             Expanded(
               child: _StatTile(
                 label: l10n.accounts_txs,
-                value: '$periodCount',
+                value: Numerals.count(periodCount),
                 color: cs.primary,
               ),
             ),
@@ -550,63 +550,40 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           // ── History ─────────────────────────────────────────────────
           const SizedBox(height: 18),
           _SectionLabel(text: l10n.accountDetail_transactions),
-          // The row scrolls: the last chip fades out at the page edge rather
-          // than being cut in half mid-word.
-          LayoutBuilder(builder: (context, constraints) {
-            final rtl = Directionality.of(context) == TextDirection.rtl;
-            return ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (rect) => LinearGradient(
-                begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
-                end: rtl ? Alignment.centerLeft : Alignment.centerRight,
-                colors: const [
-                  Color(0xFFFFFFFF),
-                  Color(0xFFFFFFFF),
-                  Color(0x00FFFFFF),
-                ],
-                stops: const [0.0, 0.90, 1.0],
-              ).createShader(rect),
-              child: SizedBox(
-            height: 38,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final f in const ['all', 'income', 'expense', 'dw'])
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      key: ValueKey('accFilter_$f'),
-                      showCheckmark: false,
-                      backgroundColor: Ember.surface,
-                      selectedColor: Ember.accent.withValues(alpha: 0.18),
-                      side: BorderSide(
-                          color: _filter == f
-                              ? Ember.accent.withValues(alpha: 0.55)
-                              : Ember.line),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                      labelStyle:
-                          Theme.of(context).textTheme.labelLarge?.copyWith(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: _filter == f ? Ember.accent : Ember.muted,
-                      ),
-                      label: Text(f == 'all'
-                          ? l10n.accountDetail_filterAll
-                          : f == 'income'
-                              ? l10n.accounts_income
-                              : f == 'expense'
-                                  ? l10n.accounts_expense
-                                  : l10n.accountDetail_filterDw),
-                      selected: _filter == f,
-                      onSelected: (_) => setState(() => _filter = f),
-                    ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            children: [
+              for (final f in const ['all', 'income', 'expense', 'dw'])
+                ChoiceChip(
+                  key: ValueKey('accFilter_$f'),
+                  showCheckmark: false,
+                  backgroundColor: Ember.surface,
+                  selectedColor: Ember.accent.withValues(alpha: 0.18),
+                  side: BorderSide(
+                      color: _filter == f
+                          ? Ember.accent.withValues(alpha: 0.55)
+                          : Ember.line),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                  labelStyle:
+                      Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: _filter == f ? Ember.accent : Ember.muted,
                   ),
-              ],
-            ),
-              ),
-            );
-          }),
+                  label: Text(f == 'all'
+                      ? l10n.accountDetail_filterAll
+                      : f == 'income'
+                          ? l10n.accounts_income
+                          : f == 'expense'
+                              ? l10n.accounts_expense
+                              : l10n.accountDetail_filterDw),
+                  selected: _filter == f,
+                  onSelected: (_) => setState(() => _filter = f),
+                ),
+            ],
+          ),
           const SizedBox(height: 8),
           TextField(
             key: const ValueKey('accSearch'),

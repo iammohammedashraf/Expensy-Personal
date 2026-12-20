@@ -52,6 +52,17 @@ class NetWorthCard extends StatelessWidget {
     final hideBalance = app.settings.hideBalance;
     String fmt(double v) => formatAmount(v, currency);
 
+    final debts = app.totalWealthLiabilities;
+    final saved = app.totalSaved;
+    final baseAssets = app.totalWealthAssets - saved;
+    final composition = saved > 0.005
+        ? debts > 0.005
+            ? l10n.home_netComposition(fmt(baseAssets), fmt(saved), fmt(debts))
+            : l10n.home_netWithGoals(fmt(baseAssets), fmt(saved))
+        : debts > 0.005
+            ? l10n.home_netAfterDebts(fmt(baseAssets), fmt(debts))
+            : null;
+
     final range = app.periodRange;
     final from = range.from;
     final to = range.to;
@@ -149,15 +160,14 @@ class NetWorthCard extends StatelessWidget {
                     letterSpacing: -0.6,
                   ),
                 ),
-          if (!hideBalance && app.totalWealthLiabilities > 0.005)
+          if (!hideBalance && composition != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               // The account bubbles on the same screen show balances only, so
               // the card says what it has already taken off. Tapping opens the
               // breakdown in Net Worth.
               child: Text(
-                l10n.home_netAfterDebts(
-                    formatAmount(app.totalWealthLiabilities, currency)),
+                composition,
                 style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,

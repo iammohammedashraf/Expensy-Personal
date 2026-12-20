@@ -1,5 +1,11 @@
 {
   "bn": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -418,6 +424,12 @@
   ],
 
   "de": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -836,6 +848,12 @@
   ],
 
   "es": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -1254,6 +1272,12 @@
   ],
 
   "fr": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -1672,6 +1696,12 @@
   ],
 
   "hi": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -2090,6 +2120,12 @@
   ],
 
   "it": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -2508,6 +2544,12 @@
   ],
 
   "ja": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -2926,6 +2968,12 @@
   ],
 
   "pt": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -3344,6 +3392,12 @@
   ],
 
   "ru": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
@@ -3762,6 +3816,12 @@
   ],
 
   "zh": [
+    "creditCard_dayCount",
+    "creditCard_overdueDays",
+    "accountDetail_addExpense",
+    "accountDetail_addIncome",
+    "home_netWithGoals",
+    "home_netComposition",
     "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",

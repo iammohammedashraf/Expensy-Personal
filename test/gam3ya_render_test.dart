@@ -250,10 +250,14 @@ void main() {
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
       await _settle(tester);
       await _capture(tester, 'gam3ya-list-${entry.key}');
-      // The FAB floats over the list. At the end of the scroll the last card's
-      // turn row has to clear it, or the control under it cannot be reached.
+      // The final card and its unset turn must stay inside the FAB-free viewport.
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
       await _settle(tester);
+      final l10n = AppLocalizations.of(tester.element(find.byType(Gam3yaScreen)))!;
+      final unset = find.text(l10n.gam3ya_turnNotSet);
+      expect(unset.hitTestable(), findsOneWidget);
+      expect(tester.getRect(unset).bottom,
+          lessThan(tester.getRect(find.byType(FloatingActionButton)).top));
       await _capture(tester, 'gam3ya-list-end-${entry.key}');
     });
 
@@ -320,6 +324,14 @@ void main() {
       expect(start.hitTestable(), findsOneWidget);
       expect(endValue.hitTestable(), findsOneWidget);
       await _capture(tester, 'gam3ya-sheet-scrolled-${entry.key}');
+      FocusManager.instance.primaryFocus?.unfocus();
+      tester.view.resetViewInsets();
+      await _settle(tester);
+      final autoPay = find.text(lenses.gam3ya_autoPay);
+      await Scrollable.ensureVisible(tester.element(autoPay), alignment: 0.9);
+      await _settle(tester);
+      expect(autoPay.hitTestable(), findsOneWidget);
+      await _capture(tester, 'gam3ya-sheet-new-fields-${entry.key}');
     });
 
     testWidgets('Gam3ya populated sheet without keyboard (${entry.key})',

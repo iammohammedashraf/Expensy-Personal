@@ -9,6 +9,40 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String creditCard_dayCount(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String creditCard_overdueDays(String days) {
+    return 'متأخر ($days)';
+  }
+
+  @override
+  String get accountDetail_addExpense => 'أضف مصروف';
+
+  @override
+  String get accountDetail_addIncome => 'أضف دخل';
+
+  @override
+  String home_netWithGoals(String assets, String saved) {
+    return 'أصول $assets زائد $saved في أهداف الادخار';
+  }
+
+  @override
+  String home_netComposition(String assets, String saved, String debts) {
+    return 'أصول $assets زائد $saved في أهداف الادخار، ناقص $debts ديون';
+  }
+
+  @override
   String get appTitle => 'قرش';
 
   @override
@@ -348,7 +382,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String accounts_pure(Object percentage) {
-    return 'نقي بنسبة $percentage%';
+    return 'نقي بنسبة $percentage';
   }
 
   @override
@@ -784,7 +818,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String budget_percentUsed(Object percent) {
-    return 'تم استخدام $percent%';
+    return 'تم استخدام $percent';
   }
 
   @override
@@ -965,7 +999,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String wrapped_savingsRate(Object rate) {
-    return 'معدل الادخار: $rate%';
+    return 'معدل الادخار: $rate';
   }
 
   @override
@@ -978,7 +1012,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String wrapped_topCategoryShare(Object percent) {
-    return '$percent% من إجمالي إنفاقك';
+    return '$percent من إجمالي إنفاقك';
   }
 
   @override
@@ -1051,7 +1085,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_percentSaved(Object percent) {
-    return 'تم توفير $percent% هذا الشهر';
+    return 'تم توفير $percent هذا الشهر';
   }
 
   @override
@@ -1059,7 +1093,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_percentOfTotal(Object percent) {
-    return '$percent% من الإجمالي';
+    return '$percent من الإجمالي';
   }
 
   @override
@@ -1129,7 +1163,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String statistics_percentOfBudget(Object percent) {
-    return '$percent% من الميزانية';
+    return '$percent من الميزانية';
   }
 
   @override
@@ -1311,7 +1345,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String wishlist_funded(String percent, String saved, String target) {
-    return 'تم تمويل $percent% ($saved / $target)';
+    return 'تم تمويل $percent ($saved / $target)';
   }
 
   @override
@@ -3428,7 +3462,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String budget_percentSaved(String percent) {
-    return 'تم ادخار $percent%';
+    return 'تم ادخار $percent';
   }
 
   @override
@@ -3549,7 +3583,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_projOfBudget(String percent) {
-    return ' ($percent% من الميزانية)';
+    return ' ($percent من الميزانية)';
   }
 
   @override
@@ -4432,7 +4466,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String gam3ya_payoutNoTurn(String amount) {
-    return 'المبلغ $amount، الدور مش متسجل';
+    return 'مبلغ القبض $amount، الدور مش متسجل';
   }
 
   @override
@@ -4456,7 +4490,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String gam3ya_payoutAmount(Object amount) {
-    return 'المبلغ $amount';
+    return 'مبلغ القبض $amount';
   }
 
   @override
@@ -5320,7 +5354,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_percentKept(String percent) {
-    return '$percent% من الدخل تم توفيره';
+    return '$percent من الدخل تم توفيره';
   }
 
   @override
@@ -5561,8 +5595,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
 
   @override
-  String home_netAfterDebts(String amount) {
-    return 'بعد خصم $amount كروت وقروض وأقساط';
+  String home_netAfterDebts(String assets, String amount) {
+    return 'أصول $assets ناقص $amount ديون';
   }
 
   @override

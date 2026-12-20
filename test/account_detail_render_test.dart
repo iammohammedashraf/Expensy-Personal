@@ -189,6 +189,14 @@ void main() {
           _app(app, const AccountDetailScreen(accountId: 'acc_cib'), entry.value));
       await _settle(tester);
       await _capture(tester, 'account-detail-${entry.key}');
+      final deposits = find.byKey(const ValueKey('accFilter_dw'));
+      await Scrollable.ensureVisible(tester.element(deposits), alignment: 0.65);
+      await _settle(tester);
+      final chipRect = tester.getRect(deposits);
+      expect(chipRect.left, greaterThanOrEqualTo(0));
+      expect(chipRect.right, lessThanOrEqualTo(390));
+      expect(deposits.hitTestable(), findsOneWidget);
+      await _capture(tester, 'account-detail-filters-${entry.key}');
     });
   }
 }

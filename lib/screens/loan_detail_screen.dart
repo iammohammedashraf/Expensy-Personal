@@ -247,8 +247,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                           child: DetailStatCell(
                             l10n.loans_interestRate,
                             _loan.interestRate != null && _loan.interestRate! > 0
-                                ? '${_loan.interestRate}%'
-                                : '0%',
+                                ? Numerals.percent(_loan.interestRate!, decimals: 2)
+                                : Numerals.percent(0),
                           ),
                         ),
                       ],

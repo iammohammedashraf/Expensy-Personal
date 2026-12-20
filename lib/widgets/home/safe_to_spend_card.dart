@@ -1,6 +1,7 @@
 // lib/widgets/home/safe_to_spend_card.dart
 // Compact daily safe-to-spend row: budget pacing when a budget exists, or the
 // daily average pace as a prompt to set one. Tap opens Budgets.
+import '../../utils/numerals.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -153,7 +154,7 @@ class _PacingRow extends StatelessWidget {
                   fontSize: 13, fontWeight: FontWeight.w800, color: color),
             ),
             Text(
-              l10n.pacing_daysLeft(pacing.daysRemaining.toString()),
+              l10n.pacing_daysLeft(Numerals.count(pacing.daysRemaining)),
               style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: FontWeight.w500,

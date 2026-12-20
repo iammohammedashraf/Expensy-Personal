@@ -9,6 +9,38 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String creditCard_dayCount(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String creditCard_overdueDays(String days) {
+    return 'Overdue ($days)';
+  }
+
+  @override
+  String get accountDetail_addExpense => 'Add expense';
+
+  @override
+  String get accountDetail_addIncome => 'Add income';
+
+  @override
+  String home_netWithGoals(String assets, String saved) {
+    return 'Assets $assets + goals $saved';
+  }
+
+  @override
+  String home_netComposition(String assets, String saved, String debts) {
+    return 'Assets $assets + goals $saved − debts $debts';
+  }
+
+  @override
   String get appTitle => 'Caro';
 
   @override
@@ -355,7 +387,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String accounts_pure(Object percentage) {
-    return '$percentage% puro';
+    return '$percentage puro';
   }
 
   @override
@@ -793,7 +825,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String budget_percentUsed(Object percent) {
-    return '$percent% utilizzato';
+    return '$percent utilizzato';
   }
 
   @override
@@ -976,7 +1008,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String wrapped_savingsRate(Object rate) {
-    return 'Tasso di risparmio: $rate%';
+    return 'Tasso di risparmio: $rate';
   }
 
   @override
@@ -989,7 +1021,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String wrapped_topCategoryShare(Object percent) {
-    return '$percent% della tua spesa totale';
+    return '$percent della tua spesa totale';
   }
 
   @override
@@ -1064,7 +1096,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String insights_percentSaved(Object percent) {
-    return '$percent% risparmiato questo mese';
+    return '$percent risparmiato questo mese';
   }
 
   @override
@@ -1072,7 +1104,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String insights_percentOfTotal(Object percent) {
-    return '$percent% del totale';
+    return '$percent del totale';
   }
 
   @override
@@ -1144,7 +1176,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String statistics_percentOfBudget(Object percent) {
-    return '$percent% del budget';
+    return '$percent del budget';
   }
 
   @override
@@ -1328,7 +1360,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String wishlist_funded(String percent, String saved, String target) {
-    return '$percent% finanziato ($saved / $target)';
+    return '$percent finanziato ($saved / $target)';
   }
 
   @override
@@ -3451,7 +3483,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String budget_percentSaved(String percent) {
-    return '$percent% risparmiato';
+    return '$percent risparmiato';
   }
 
   @override
@@ -3574,7 +3606,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String insights_projOfBudget(String percent) {
-    return ' ($percent% del budget)';
+    return ' ($percent del budget)';
   }
 
   @override
@@ -4513,7 +4545,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gam3ya_empty =>
-      'No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.';
+      'No circles yet. Add the gam3ya you are part of and its instalments will show up in your plan.';
 
   @override
   String get gam3ya_add => 'New circle';
@@ -5284,7 +5316,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get accountDetail_filterAll => 'All';
 
   @override
-  String get accountDetail_filterDw => 'Deposits & Withdrawals';
+  String get accountDetail_filterDw => 'Deposits / withdrawals';
 
   @override
   String get accountDetail_search => 'Search transactions';
@@ -5337,7 +5369,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String insights_percentKept(String percent) {
-    return '$percent% of income kept';
+    return '$percent of income kept';
   }
 
   @override
@@ -5572,8 +5604,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get home_netUnchangedAllTime => 'No change since you started';
 
   @override
-  String home_netAfterDebts(String amount) {
-    return 'After $amount of cards, loans and instalments';
+  String home_netAfterDebts(String assets, String amount) {
+    return 'Assets $assets − debts $amount';
   }
 
   @override

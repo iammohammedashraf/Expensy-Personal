@@ -422,7 +422,7 @@ class _BigPictureSlide extends StatelessWidget {
                 Icon(Icons.stars_rounded, color: cs.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  l10n.wrapped_savingsRate(Numerals.decimal(data.savingsRate, decimals: 1)),
+                  l10n.wrapped_savingsRate(Numerals.percent(data.savingsRate, decimals: 1)),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: cs.primary,
@@ -601,7 +601,7 @@ class _TopCategorySlide extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
-                    l10n.wrapped_topCategoryShare(Numerals.decimal(
+                    l10n.wrapped_topCategoryShare(Numerals.percent(
                         data.topCategoryPercent, decimals: 1)),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,

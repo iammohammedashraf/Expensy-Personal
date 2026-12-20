@@ -4,7 +4,6 @@ import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
@@ -293,11 +292,18 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           message: l10n.accounts_noCardsYet,
                           subMessage: l10n.accounts_tapToAddCard,
                         )
-                      : ListView(
-                          key: const ValueKey('cards_list'),
-                          padding: EdgeInsets.fromLTRB(14, 4, 14,
-                              NavMetrics.scrollBottomPadding(context)),
-                          children: [_CardDeck(cards: cardAccounts)],
+                      : Padding(
+                          padding: EdgeInsets.only(
+                            bottom: NavMetrics.fabViewportInset(
+                              NavMetrics.fabBottomOffset(context),
+                              NavMetrics.fabHeight,
+                            ),
+                          ),
+                          child: ListView(
+                            key: const ValueKey('cards_list'),
+                            padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+                            children: [_CardDeck(cards: cardAccounts)],
+                          ),
                         )),
             ),
           ),
@@ -687,7 +693,7 @@ class _AccountCard extends StatelessWidget {
       _Stat(
         label: l10n.accounts_karat,
         value: '${karat}k',
-        subValue: l10n.accounts_pure((karat / 24 * 100).toStringAsFixed(1)),
+        subValue: l10n.accounts_pure(Numerals.percent(karat / 24 * 100, decimals: 1)),
         color: kGoldColor,
       ),
       _Divider(),
@@ -2981,7 +2987,9 @@ class _RealWorldCard extends StatelessWidget {
                             children: [
                               Text(
                                 statement.isOverdue
-                                    ? '${l10n.recurring_overdue} (${-statement.daysUntilDue!}d)'
+                                    ? l10n.creditCard_overdueDays(l10n.creditCard_dayCount(
+                                        -statement.daysUntilDue!,
+                                        Numerals.count(-statement.daysUntilDue!)))
                                     : statement.daysUntilDue == 0
                                         ? l10n.recurring_dueToday
                                         : l10n.recurring_dueInDays(
@@ -2996,7 +3004,7 @@ class _RealWorldCard extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                DateFormat.MMMd().format(statement.dueDate!),
+                                AppDate('d MMM', l10n.localeName).format(statement.dueDate!),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
@@ -3169,7 +3177,7 @@ class _GoldPreviewCard extends StatelessWidget {
             _InfoRow(
               label: l10n.accounts_weightTimesPurity,
               value:
-                  '${grams!.toStringAsFixed(2)} g × ${(karat / 24 * 100).toStringAsFixed(1)}%',
+                  '${grams!.toStringAsFixed(2)} g × ${Numerals.percent(karat / 24 * 100, decimals: 1)}',
               color: Ember.muted,
             ),
           ],

@@ -81,6 +81,7 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 - Rebuilt Home, accounts, cards, certificates and gam3ya in Ember, with pinned save bars on their add and edit forms.
 - Added the Owed filter and overdue counts on circle cards; added edit and delete actions to the circle detail header.
 - The circle form computes the read-only total from contribution and cycle count, and displays dates in the app's language.
+- Exposed the net-worth calculation on Home and fixed Arabic percent direction in the shared formatter. Kept the Add button clear of the card payment button and circle controls.
 
 ## [1.19.0.4.98] Ember
 

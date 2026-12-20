@@ -118,6 +118,42 @@ abstract class AppLocalizations {
     Locale('zh')
   ];
 
+  /// No description provided for @creditCard_dayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{days} day} other{{days} days}}'**
+  String creditCard_dayCount(int count, String days);
+
+  /// No description provided for @creditCard_overdueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue ({days})'**
+  String creditCard_overdueDays(String days);
+
+  /// No description provided for @accountDetail_addExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get accountDetail_addExpense;
+
+  /// No description provided for @accountDetail_addIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get accountDetail_addIncome;
+
+  /// No description provided for @home_netWithGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets {assets} + goals {saved}'**
+  String home_netWithGoals(String assets, String saved);
+
+  /// No description provided for @home_netComposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets {assets} + goals {saved} − debts {debts}'**
+  String home_netComposition(String assets, String saved, String debts);
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -727,7 +763,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_pure.
   ///
   /// In en, this message translates to:
-  /// **'{percentage}% pure'**
+  /// **'{percentage} pure'**
   String accounts_pure(Object percentage);
 
   /// No description provided for @accounts_weightLabel.
@@ -1489,7 +1525,7 @@ abstract class AppLocalizations {
   /// No description provided for @budget_percentUsed.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% used'**
+  /// **'{percent} used'**
   String budget_percentUsed(Object percent);
 
   /// No description provided for @budget_editBudget.
@@ -1777,7 +1813,7 @@ abstract class AppLocalizations {
   /// No description provided for @wrapped_savingsRate.
   ///
   /// In en, this message translates to:
-  /// **'Savings Rate: {rate}%'**
+  /// **'Savings Rate: {rate}'**
   String wrapped_savingsRate(Object rate);
 
   /// No description provided for @wrapped_topCategoryTitle.
@@ -1795,7 +1831,7 @@ abstract class AppLocalizations {
   /// No description provided for @wrapped_topCategoryShare.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of your total spending'**
+  /// **'{percent} of your total spending'**
   String wrapped_topCategoryShare(Object percent);
 
   /// No description provided for @wrapped_biggestSplurgeTitle.
@@ -1915,7 +1951,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_percentSaved.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% saved this month'**
+  /// **'{percent} saved this month'**
   String insights_percentSaved(Object percent);
 
   /// No description provided for @insights_topSpendingCategories.
@@ -1927,7 +1963,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_percentOfTotal.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of total'**
+  /// **'{percent} of total'**
   String insights_percentOfTotal(Object percent);
 
   /// No description provided for @insights_biggestExpenseThisMonth.
@@ -2059,7 +2095,7 @@ abstract class AppLocalizations {
   /// No description provided for @statistics_percentOfBudget.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of budget'**
+  /// **'{percent} of budget'**
   String statistics_percentOfBudget(Object percent);
 
   /// No description provided for @add_transaction_editTransaction.
@@ -2359,7 +2395,7 @@ abstract class AppLocalizations {
   /// No description provided for @wishlist_funded.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% funded ({saved} / {target})'**
+  /// **'{percent} funded ({saved} / {target})'**
   String wishlist_funded(String percent, String saved, String target);
 
   /// No description provided for @wishlist_goalAchieved.
@@ -6133,7 +6169,7 @@ abstract class AppLocalizations {
   /// No description provided for @budget_percentSaved.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% saved'**
+  /// **'{percent} saved'**
   String budget_percentSaved(String percent);
 
   /// No description provided for @budget_ofTarget.
@@ -6325,7 +6361,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_projOfBudget.
   ///
   /// In en, this message translates to:
-  /// **' ({percent}% of budget)'**
+  /// **' ({percent} of budget)'**
   String insights_projOfBudget(String percent);
 
   /// No description provided for @insights_outstanding.
@@ -7874,7 +7910,7 @@ abstract class AppLocalizations {
   /// No description provided for @gam3ya_empty.
   ///
   /// In en, this message translates to:
-  /// **'No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.'**
+  /// **'No circles yet. Add the gam3ya you are part of and its instalments will show up in your plan.'**
   String get gam3ya_empty;
 
   /// No description provided for @gam3ya_add.
@@ -9122,7 +9158,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDetail_filterDw.
   ///
   /// In en, this message translates to:
-  /// **'Deposits & Withdrawals'**
+  /// **'Deposits / withdrawals'**
   String get accountDetail_filterDw;
 
   /// No description provided for @accountDetail_search.
@@ -9218,7 +9254,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_percentKept.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of income kept'**
+  /// **'{percent} of income kept'**
   String insights_percentKept(String percent);
 
   /// No description provided for @gam3ya_headerSub.
@@ -9506,8 +9542,8 @@ abstract class AppLocalizations {
   /// No description provided for @home_netAfterDebts.
   ///
   /// In en, this message translates to:
-  /// **'After {amount} of cards, loans and instalments'**
-  String home_netAfterDebts(String amount);
+  /// **'Assets {assets} − debts {amount}'**
+  String home_netAfterDebts(String assets, String amount);
 
   /// No description provided for @balanceChanges_title.
   ///

@@ -15,6 +15,7 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../utils/haptics.dart';
+import '../utils/nav_metrics.dart';
 import 'gam3ya_detail_screen.dart';
 import '../utils/numerals.dart';
 
@@ -37,6 +38,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
     final circles = app.gam3yas;
+    final fabBottom = NavMetrics.barBottomOffset(context);
     final today = DateTime.now();
 
     final owedCount =
@@ -117,20 +119,27 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                           icon: Icons.filter_alt_off_outlined,
                           message: l10n.gam3ya_noneInView,
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 132),
-                          itemCount: visible.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (_, i) => FadeSlideIn(
-                            index: i,
-                            child: _card(context, l10n, app, visible[i], today),
+                      : Padding(
+                          padding: EdgeInsets.only(
+                            bottom: NavMetrics.fabViewportInset(
+                                fabBottom, NavMetrics.standaloneFabHeight),
+                          ),
+                          child: ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                            itemCount: visible.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (_, i) => FadeSlideIn(
+                              index: i,
+                              child: _card(context, l10n, app, visible[i], today),
+                            ),
                           ),
                         ),
             ),
           ],
         ),
       ),
+      floatingActionButtonLocation: NavAwareFabLocation(bottomOffset: fabBottom),
       floatingActionButton: circles.isEmpty
           ? null
           : FloatingActionButton(

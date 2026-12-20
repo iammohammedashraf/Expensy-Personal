@@ -242,7 +242,7 @@ class _DataTile extends StatelessWidget {
     return (text: 'No spending last month to compare', pct: null);
   }
   final pct = ((thisMonth - lastSame) / lastSame * 100).round();
-  return (text: '${pct >= 0 ? '+' : ''}$pct% vs same days last month', pct: pct);
+  return (text: '${Numerals.percent(pct, showPlus: true)} vs same days last month', pct: pct);
 }
 
 String _dateLabel(BuildContext context, DateTime d) =>
@@ -463,7 +463,7 @@ List<_Spec> _buildSpecs() {
         }
         final over = rows.where((r) => r.value >= 1).length;
         return _TileData(
-          '${(rows.first.value * 100).round()}%',
+          '${Numerals.percent(rows.first.value * 100)}',
           over > 0
               ? '$over over budget · highest ${rows.first.key}'
               : 'Highest: ${rows.first.key}',
@@ -472,7 +472,7 @@ List<_Spec> _buildSpecs() {
               : (rows.first.value >= 0.8 ? Colors.orange : kSuccessColor),
           lines: [
             for (final r in rows.take(4))
-              '${r.key} · ${(r.value * 100).round()}%'
+              '${r.key} · ${Numerals.percent(r.value * 100)}'
           ],
         );
       }, const BudgetScreen());
@@ -506,7 +506,7 @@ List<_Spec> _buildSpecs() {
               : 'of ${fmt(target)} · ${goals.length} goal${goals.length == 1 ? '' : 's'}',
           lines: [
             for (final g in goals.take(3))
-              '${g.name} · ${g.targetAmount > 0 ? (g.currentAmount / g.targetAmount * 100).round() : 0}%'
+              '${g.name} · ${Numerals.percent(g.targetAmount > 0 ? g.currentAmount / g.targetAmount * 100 : 0)}'
           ],
         );
       }, const WishlistScreen());

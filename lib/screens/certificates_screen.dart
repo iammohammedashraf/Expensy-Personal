@@ -189,13 +189,22 @@ class _Count extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          Numerals.count(value),
-          style: const TextStyle(
-            color: Ember.text,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            fontFeatures: [FontFeature.tabularFigures()],
+        Container(
+          alignment: Alignment.center,
+          constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            color: Ember.surfaceAlt,
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Text(
+            Numerals.count(value),
+            style: TextStyle(
+              color: Ember.text,
+              fontSize: Numerals.optical(16),
+              fontWeight: FontWeight.w800,
+              height: 1,
+            ),
           ),
         ),
         const SizedBox(width: 6),
