@@ -52,6 +52,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(kReleaseNotes.first.items.first.detail), findsOneWidget);
     expect(find.byKey(const Key('whatsNewSignature')), findsOneWidget);
+    // One entry for the day, with the builds folded into it named inside.
+    expect(find.byKey(const Key('whatsNewAlsoIn')), findsOneWidget);
+    final alsoIn = tester.widget<Text>(find.byKey(const Key('whatsNewAlsoIn')));
+    expect(alsoIn.data, contains('1.11.0'));
+    expect(alsoIn.data, contains('1.10.28'));
     await tester.tap(find.byKey(const Key('whatsNewTour')));
     await tester.pumpAndSettle();
     expect(find.text('Step 1 of 5'), findsOneWidget);

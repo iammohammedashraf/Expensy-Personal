@@ -32,8 +32,13 @@ class ReleaseNotes {
   final String? headlineAr;
   final Color color;
   final List<ChangeItem> items;
+
+  /// The other builds that shipped in the same window and are folded into this
+  /// one entry, by name. Empty when the entry stands for a single build.
+  final List<String> alsoIn;
+
   const ReleaseNotes(this.version, this.headline, this.color, this.items,
-      {this.headlineAr});
+      {this.headlineAr, this.alsoIn = const []});
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
@@ -476,13 +481,72 @@ const List<ReleaseNotes> kReleaseNotes = [
 ];
 
 
-/// The entry for the version the app is running. A build with no entry of its
-/// own falls back to the newest one.
+/// Which day each build shipped, where the repository records it. Everything
+/// that shipped on the same day is one entry, carrying that day's last
+/// version number, with the builds that made it up named inside.
+const Map<String, String> kShipDates = {
+  '1.0.1': '2026-05-05',
+  '1.1': '2026-10-03',
+  '1.1.1': '2026-10-03',
+  '1.2': '2026-10-03',
+  '1.2.1': '2026-10-03',
+  '1.10': '2026-12-01',
+  '1.10.2': '2026-12-01',
+  '1.10.3': '2026-12-01',
+  '1.10.4': '2026-12-02',
+  '1.10.5': '2026-12-18',
+  '1.10.7': '2026-12-18',
+  '1.10.22': '2026-12-18',
+  '1.10.23': '2026-12-19',
+  '1.10.24': '2026-12-19',
+  '1.10.25': '2026-12-20',
+  '1.10.26': '2026-12-20',
+  '1.10.27': '2026-12-20',
+  '1.10.28': '2026-12-20',
+  '1.11.0': '2026-12-20',
+  '1.12.0': '2026-12-20',
+  '1.13.0': '2026-12-20',
+};
+
+/// The entry for the version the app is running, folded with the other builds
+/// that shipped the same day. A build with no entry of its own falls back to
+/// the newest one.
 ReleaseNotes currentReleaseNotes() {
+  ReleaseNotes? own;
   for (final notes in kReleaseNotes) {
-    if (notes.version == kAppVersion) return notes;
+    if (notes.version == kAppVersion) {
+      own = notes;
+      break;
+    }
   }
-  return kReleaseNotes.first;
+  own ??= kReleaseNotes.first;
+  return groupedReleaseNotes(own);
+}
+
+/// Every build that shipped the same day as [entry], folded into one entry
+/// that carries the day's last version number. A build with no recorded date
+/// stands on its own, because inventing a day would be worse than a lone card.
+ReleaseNotes groupedReleaseNotes(ReleaseNotes entry) {
+  final day = kShipDates[entry.version];
+  if (day == null) return entry;
+  final sameDay =
+      kReleaseNotes.where((n) => kShipDates[n.version] == day).toList();
+  if (sameDay.length <= 1) return entry;
+  final heading = sameDay.first; // the list is newest first
+  final items = <ChangeItem>[];
+  for (final n in sameDay) {
+    items.addAll(n.items);
+  }
+  return ReleaseNotes(
+    heading.version,
+    heading.headline,
+    heading.color,
+    items,
+    headlineAr: heading.headlineAr,
+    alsoIn: [
+      for (final n in sameDay.skip(1)) '${n.version} ${n.headline}',
+    ],
+  );
 }
 
 const String kSignature = 'Built by Mohamed Ashraf';
@@ -685,6 +749,19 @@ class _ReleaseCardState extends State<ReleaseCard> {
         const SizedBox(height: 12),
         Text(headline,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        // The builds folded into this entry, so nothing looks missing.
+        if (n.alsoIn.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            '${isAr ? 'كمان في نفس البيلد' : 'Also in this build'}: '
+            '${n.alsoIn.join(' · ')}',
+            key: const Key('whatsNewAlsoIn'),
+            style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.white60),
+          ),
+        ],
         const SizedBox(height: 10),
         // Grouped by kind, so what was added, what changed and what was fixed
         // read apart at a glance. A kind with nothing in it prints no heading.
