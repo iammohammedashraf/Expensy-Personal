@@ -5897,6 +5897,72 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 entry} other{{countText} entries}}'**
   String transactions_entriesCount(int count, String countText);
 
+  /// No description provided for @transactions_dayEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{countText} entries}}'**
+  String transactions_dayEntries(int count, String countText);
+
+  /// No description provided for @transactions_splitBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get transactions_splitBadge;
+
+  /// No description provided for @transactions_splitParts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part} other{{countText} parts}}'**
+  String transactions_splitParts(int count, String countText);
+
+  /// No description provided for @transactions_repeatsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get transactions_repeatsBadge;
+
+  /// No description provided for @transactions_feeTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee {amount}'**
+  String transactions_feeTag(String amount);
+
+  /// No description provided for @transactions_transferRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String transactions_transferRoute(String from, String to);
+
+  /// No description provided for @transactions_loanReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan received'**
+  String get transactions_loanReceived;
+
+  /// No description provided for @transactions_certificateTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get transactions_certificateTag;
+
+  /// No description provided for @transactions_debtsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts & lending'**
+  String get transactions_debtsSection;
+
+  /// No description provided for @transactions_moreFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'More filters'**
+  String get transactions_moreFilters;
+
+  /// No description provided for @transactions_instalmentsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments'**
+  String get transactions_instalmentsFilter;
+
   /// No description provided for @transactions_clearSelection.
   ///
   /// In en, this message translates to:

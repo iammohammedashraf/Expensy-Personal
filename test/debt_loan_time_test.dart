@@ -140,8 +140,10 @@ void main() {
       await tester.pumpWidget(host(const TransactionsScreen()));
       await tester.pump();
       await tester.pump();
-      expect(find.text('3 Nov · 6:20 PM'), findsOneWidget);
-      expect(find.text('2 Nov'), findsOneWidget);
+      // The date is the day card's, the time is the row's.
+      expect(find.text('6:20 PM'), findsOneWidget);
+      expect(find.text('Monday'), findsOneWidget);
+      expect(find.text('Tuesday'), findsOneWidget);
       expect(find.textContaining('12:00 AM'), findsNothing);
     });
 
@@ -157,10 +159,8 @@ void main() {
       await tester.pumpWidget(host(const TransactionsScreen()));
       await tester.pump();
       await tester.pump();
-      // The loan-received tile is an existing ListTile inside a coloured box;
-      // Flutter's debug-only ink warning for it is not what this test checks.
-      tester.takeException();
-      expect(find.text('1 Dec · 2:30 PM'), findsOneWidget);
+      expect(find.text('2:30 PM'), findsOneWidget);
+      expect(find.text('Tuesday'), findsOneWidget);
     });
   });
 }

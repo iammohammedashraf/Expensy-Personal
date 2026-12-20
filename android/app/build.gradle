@@ -35,7 +35,7 @@ android {
         // The five-part number is the display version: generation, capability,
         // behaviour, fix, build. pubspec can only carry three parts, so the
         // full number is written here, in step with lib/utils/app_version.dart.
-        versionName = "1.19.1.0.99"
+        versionName = "1.19.2.0.100"
     }
 
     signingConfigs {

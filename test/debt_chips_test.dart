@@ -1,14 +1,14 @@
-// The ledger rows for debts and loans use coloured chips like every other row
-// (1.10.3): account, lent/borrowed, settled/due/unsettled. They were plain grey
-// text before.
+// The ledger rows for debts and loans still say, in the row itself, which
+// account it came out of, which way the money went, and where the debt
+// stands. In the Ember row those are the row's own line and a tag rather than
+// coloured chips, so this checks the same three facts in their new shape.
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
-import 'package:expensy/widgets/shared_widgets.dart';
+import 'package:expensy/widgets/transactions/ember_ledger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -46,11 +46,11 @@ void main() {
         ),
       );
 
-  TintedPill pill(WidgetTester t, String label) => t
-      .widgetList<TintedPill>(find.byType(TintedPill))
+  EmberTag tag(WidgetTester t, String label) => t
+      .widgetList<EmberTag>(find.byType(EmberTag))
       .firstWhere((p) => p.label == label);
 
-  testWidgets('lent row shows account, Lent and Unsettled as coloured chips',
+  testWidgets('lent row names the account, the direction and the state',
       (tester) async {
     await tester.runAsync(() async {
       await app.addLended(LendedMoney(
@@ -60,15 +60,14 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     await tester.pump();
-    expect(pill(tester, 'CIB').color, const Color(0xFF1565C0));
-    expect(pill(tester, 'Lent').color, kAssetsColor);
-    expect(pill(tester, 'Unsettled').color, kWarningColor);
-    // No leftover plain "CIB · Lent · Unsettled" line.
-    expect(find.text('CIB  ·  Lent  ·  Unsettled'), findsNothing);
+    // The account and the direction share the row's second line.
+    expect(find.text('Lent · CIB'), findsOneWidget);
+    // The state is a tag of its own, so it cannot be read as part of the line.
+    expect(tag(tester, 'Unsettled').label, 'Unsettled');
+    expect(find.text('Lent to Mom'), findsOneWidget);
   });
 
-  testWidgets('lent row shows "date · time" above the amount like other rows',
-      (tester) async {
+  testWidgets('lent row carries its time under the amount', (tester) async {
     await tester.runAsync(() async {
       await app.addLended(LendedMoney(
           id: 'l3', personId: 'p1', amount: 3000, type: 'lent',
@@ -77,15 +76,16 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     await tester.pump();
-    final dateF = find.text('1 Dec · 10:00 PM');
-    expect(dateF, findsOneWidget);
+    // The day card owns the date; the row owns the time, and the time sits
+    // under the figure rather than above it.
+    final timeF = find.text('10:00 PM');
+    expect(timeF, findsOneWidget);
     final amountF = find.text('-3,000.00 EGP').last;
-    
-    expect(tester.getTopLeft(dateF).dy < tester.getTopLeft(amountF).dy, isTrue);
-    expect(find.text('10:00 PM'), findsNothing);
+    expect(tester.getTopLeft(timeF).dy > tester.getTopLeft(amountF).dy, isTrue);
+    expect(find.text('Tuesday'), findsOneWidget);
   });
 
-  testWidgets('a borrowed, settled row is coloured too', (tester) async {
+  testWidgets('a borrowed, settled row says both', (tester) async {
     await tester.runAsync(() async {
       await app.addLended(LendedMoney(
           id: 'l2', personId: 'p1', amount: 100, type: 'borrowed',
@@ -94,7 +94,10 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     await tester.pump();
-    expect(pill(tester, 'Borrowed').color, const Color(0xFFE65140));
-    expect(pill(tester, 'Settled').color, kSuccessColor);
+    expect(find.text('Borrowed · CIB'), findsOneWidget);
+    expect(tag(tester, 'Settled').label, 'Settled');
+    // A settled row's figure is struck through, not just recoloured.
+    final amount = tester.widget<Text>(find.text('+100.00 EGP').last);
+    expect(amount.style?.decoration, TextDecoration.lineThrough);
   });
 }

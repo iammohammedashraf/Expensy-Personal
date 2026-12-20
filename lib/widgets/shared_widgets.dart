@@ -5,6 +5,7 @@ import '../utils/category_icon_catalog.dart'
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../screens/certificate_detail_screen.dart';
@@ -109,7 +110,13 @@ class SectionHeader extends StatelessWidget {
 class CategoryDot extends StatelessWidget {
   final AppCategory? category;
   final double size;
-  const CategoryDot({super.key, required this.category, this.size = 44});
+
+  /// Draws the Ember edge: a deeper tint and a hairline of the category's own
+  /// colour, so a column of wells reads as one set of tiles on the near-black
+  /// ground rather than as flat dots.
+  final bool ember;
+  const CategoryDot(
+      {super.key, required this.category, this.size = 44, this.ember = false});
 
   @override
   Widget build(BuildContext context) {
@@ -142,8 +149,11 @@ class CategoryDot extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(size / 4),
+        color: color.withValues(alpha: ember ? 0.16 : 0.15),
+        borderRadius: BorderRadius.circular(ember ? size * 0.3 : size / 4),
+        border: ember
+            ? Border.all(color: color.withValues(alpha: 0.3))
+            : null,
       ),
       child: Icon(icon, color: color, size: size * 0.48),
     );
@@ -1597,35 +1607,103 @@ Future<void> showTransferTransactionDialog(
   AppTransaction t,
 ) async {
   final l10n = AppLocalizations.of(context)!;
-  final cs = Theme.of(context).colorScheme;
   final app = context.read<AppProvider>();
 
   await showDialog(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.transactions_transferTitle),
-      content: Text(l10n.transactions_transferBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(l10n.shared_widgets_cancel),
+    builder: (ctx) => EmberTheme(
+      child: Dialog(
+        backgroundColor: Ember.surface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Ember.lineStrong),
         ),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: cs.error),
-          onPressed: () async {
-            Navigator.pop(ctx);
-            final undo = await app.deleteTransactionWithUndo(t.id);
-            if (context.mounted) {
-              showAppSnackbar(
-                context,
-                l10n.transactions_transferDeleted,
-                onUndo: undo,
-              );
-            }
-          },
-          child: Text(l10n.transactions_deleteTransfer),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const EmberIconWell(
+                      icon: Icons.swap_horiz_rounded, color: Ember.transfer),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.transactions_transferTitle,
+                      style: const TextStyle(
+                        color: Ember.text,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.transactions_transferBody,
+                style: const TextStyle(
+                  color: Ember.muted,
+                  fontSize: 13,
+                  height: 1.45,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.pop(ctx),
+                      child: Container(
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Ember.surfaceAlt,
+                          borderRadius: BorderRadius.circular(26),
+                          border: Border.all(color: Ember.lineStrong),
+                        ),
+                        child: Text(
+                          l10n.shared_widgets_cancel,
+                          style: const TextStyle(
+                            color: Ember.muted,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: EmberSaveButton(
+                      label: l10n.transactions_deleteTransfer,
+                      color: Ember.danger,
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        final undo =
+                            await app.deleteTransactionWithUndo(t.id);
+                        if (context.mounted) {
+                          showAppSnackbar(
+                            context,
+                            l10n.transactions_transferDeleted,
+                            onUndo: undo,
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     ),
   );
 }
@@ -1642,33 +1720,100 @@ Future<void> showCertificateTransactionDialog(
 
   await showDialog(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l10n.transactions_certTitle),
-      content: Text(l10n.transactions_certBody),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(l10n.common_close),
+    builder: (ctx) => EmberTheme(
+      child: Dialog(
+        backgroundColor: Ember.surface,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Ember.lineStrong),
         ),
-        FilledButton(
-          onPressed: () {
-            Navigator.pop(ctx);
-            Navigator.push(
-              context,
-              ExpensyRoute(
-                builder: (_) => cert != null
-                    ? CertificateDetailScreen(certificate: cert)
-                    : const CertificatesScreen(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const EmberIconWell(
+                      icon: Icons.savings_outlined, color: Ember.income),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.transactions_certTitle,
+                      style: const TextStyle(
+                        color: Ember.text,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            );
-          },
-          child: Text(
-            cert != null
-                ? l10n.transactions_viewCertificate
-                : l10n.transactions_openCertificates,
+              const SizedBox(height: 14),
+              Text(
+                l10n.transactions_certBody,
+                style: const TextStyle(
+                  color: Ember.muted,
+                  fontSize: 13,
+                  height: 1.45,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.pop(ctx),
+                      child: Container(
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: Ember.surfaceAlt,
+                          borderRadius: BorderRadius.circular(26),
+                          border: Border.all(color: Ember.lineStrong),
+                        ),
+                        child: Text(
+                          l10n.common_close,
+                          style: const TextStyle(
+                            color: Ember.muted,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: EmberSaveButton(
+                      label: cert != null
+                          ? l10n.transactions_viewCertificate
+                          : l10n.transactions_openCertificates,
+                      color: Ember.saveIncome,
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        Navigator.push(
+                          context,
+                          ExpensyRoute(
+                            builder: (_) => cert != null
+                                ? CertificateDetailScreen(certificate: cert)
+                                : const CertificatesScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
-      ],
+      ),
     ),
   );
 }

@@ -11,9 +11,9 @@ import '../providers/app_provider.dart';
 import '../providers/aggregations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/transactions/bulk_edit_sheet.dart';
-import '../widgets/fintech_components.dart';
 import 'add_transaction_screen.dart';
 import 'lended_person_screen.dart';
 import 'savings_goal_detail_screen.dart';
@@ -24,8 +24,8 @@ import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/record_time.dart';
-import '../widgets/transfer_pair_tile.dart';
 import '../widgets/transactions/transaction_row.dart';
+import '../widgets/transactions/ember_ledger.dart';
 import '../utils/numerals.dart';
 
 // ── class TransactionsScreen ──────────────────────────────────────────────────────────
@@ -324,26 +324,30 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
   }
 
+  // The search field's text, so the clear button empties the field it sits in.
+  final TextEditingController _searchCtrl = TextEditingController();
+
   @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
+    final localeName = Localizations.localeOf(context).languageCode;
+    final now = DateTime.now();
 
-    // ── Memoized filtered item list ─────────────────────────────────────
+    // ── The ledger, newest day first ───────────────────────────────────
     final allItems = _getFilteredItems(app);
-
-    // Group by date
     final groups = <String, List<_TxItem>>{};
     for (final item in allItems) {
       final key = DateFormat('yyyy-MM-dd', 'en_US').format(item.date);
       (groups[key] ??= []).add(item);
     }
     final keys = groups.keys.toList()..sort((a, b) => b.compareTo(a));
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tabGreen = kSuccessColor;
 
     return PopScope(
       canPop: _selectedIds.isEmpty,
@@ -353,282 +357,321 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         }
       },
       child: Scaffold(
-        appBar: null,
-        body: Column(
+        backgroundColor: Ember.bg,
+        body: EmberPage(
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                _ledgerHeader(context, l10n, app, allItems.length),
+                _searchRow(l10n),
+                _typeRow(l10n),
+                Expanded(
+                  child: allItems.isEmpty
+                      ? EmberLedgerEmpty(
+                          title: l10n.transactions_noTransactions,
+                          hint: l10n.transactions_tapPlusToAddOne,
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(14, 4, 14, 140),
+                          itemCount: keys.length,
+                          itemBuilder: (_, i) => _dayCard(
+                            context,
+                            app,
+                            l10n,
+                            localeName,
+                            now,
+                            keys[i],
+                            groups[keys[i]]!,
+                            i,
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The top of the screen: what the ledger is and how many entries are in it,
+  /// or, while rows are selected, what can be done to them.
+  Widget _ledgerHeader(
+    BuildContext context,
+    AppLocalizations l10n,
+    AppProvider app,
+    int count,
+  ) {
+    if (_selectedIds.isNotEmpty) {
+      final n = _selectedIds.length;
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 12, 6),
+        child: Row(
           children: [
-            // ── Edge-to-Edge Header (Normal or Selection Mode) ──────────
-            if (_selectedIds.isNotEmpty)
-              FintechHeader(
-                title: l10n.transactions_selectedCount(_selectedIds.length),
-                subtitle:
-                    l10n.transactions_selectedItemsCount(_selectedIds.length, Numerals.count(_selectedIds.length)),
-                leading: FintechCircleButton(
-                  icon: Icons.close_rounded,
-                  tooltip: l10n.transactions_clearSelection,
-                  onTap: _clearSelection,
-                ),
-                actions: [
-                  if (_selectedIds.every(
-                      (id) => app.transactions.any((t) => t.id == id))) ...[
-                    FintechCircleButton(
-                      icon: Icons.edit_outlined,
-                      tooltip: l10n.transactions_bulkEdit,
-                      color: tabGreen.withValues(alpha: isDark ? 0.25 : 0.15),
-                      iconColor: tabGreen,
-                      onTap: () => _bulkEdit(context, app),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  FintechCircleButton(
-                    icon: Icons.delete_outline_rounded,
-                    tooltip: l10n.transactions_deleteSelected,
-                    color: cs.error.withValues(alpha: isDark ? 0.25 : 0.15),
-                    iconColor: cs.error,
-                    onTap: () => _bulkDelete(context, app),
-                  ),
-                ],
-              )
-            else
-              FintechHeader(
-                title: l10n.transactions_transactions,
-                subtitle: l10n.transactions_entriesCount(allItems.length, Numerals.count(allItems.length)),
-                actions: [
-                  Badge(
-                    isLabelVisible: _activeFilterCount > 0,
-                    label: Text('$_activeFilterCount'),
-                    child: FintechCircleButton(
-                      icon: Icons.filter_alt_outlined,
-                      tooltip: l10n.transactions_advancedFilters,
-                      color: (_activeFilterCount > 0)
-                          ? tabGreen.withValues(alpha: isDark ? 0.25 : 0.15)
-                          : null,
-                      iconColor: (_activeFilterCount > 0) ? tabGreen : null,
-                      onPressed: () => _openAdvancedFilter(context, app),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FintechCircleButton(
-                    icon: Icons.add_rounded,
-                    tooltip: l10n.home_add,
-                    color: tabGreen,
-                    iconColor: Colors.white,
-                    onPressed: () => _showAddActionSheet(context),
-                  ),
-                ],
-              ),
-
-            // ── Modern Search Bar ───────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
-              child: Container(
-                height: 44,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? cs.surfaceContainerHighest.withValues(alpha: 0.35)
-                      : cs.surfaceContainerHighest.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : Colors.black.withValues(alpha: 0.05),
-                  ),
-                ),
-                child: TextField(
-                  decoration: InputDecoration(
-                    hintText: l10n.transactions_searchTransactions,
-                    hintStyle: TextStyle(
-                      fontSize: 13.5,
-                      color: cs.onSurface.withValues(alpha: 0.5),
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      size: 20,
-                      color: cs.onSurface.withValues(alpha: 0.55),
-                    ),
-                    suffixIcon: _search.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.close_rounded, size: 18),
-                            onPressed: () => setState(() => _search = ''),
-                          )
-                        : null,
-                    isDense: true,
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  onChanged: (v) => setState(() => _search = v),
-                ),
-              ),
+            _CircleAction(
+              icon: Icons.close_rounded,
+              tooltip: l10n.transactions_clearSelection,
+              onTap: _clearSelection,
             ),
-
-            // ── Modern Filter Pills ─────────────────────────────────────
-            SizedBox(
-              height: 42,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                children: [
-                  for (final f in [
-                    ('all', l10n.transactions_all, kSuccessColorValue),
-                    ('income', l10n.transactions_income, kSuccessColorValue),
-                    ('expense', l10n.transactions_expenses, kDangerColorValue),
-                    (
-                      'transfer',
-                      l10n.transactions_transfers,
-                      cs.primary.toARGB32()
-                    ),
-                  ])
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: _FilterPill(
-                        label: f.$2,
-                        color: Color(f.$3),
-                        selected: _filter == f.$1,
-                        onTap: () => setState(() => _filter = f.$1),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-
-            // ── Contained Day Ledgers ───────────────────────────────────
+            const SizedBox(width: 10),
             Expanded(
-              child: allItems.isEmpty
-                  ? EmptyState(
-                      icon: Icons.receipt_long_outlined,
-                      message: l10n.transactions_noTransactions,
-                      subMessage: l10n.transactions_tapPlusToAddOne,
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(0, 6, 0, 140),
-                      itemCount: keys.length,
-                      itemBuilder: (_, i) {
-                        final key = keys[i];
-                        final items = groups[key]!;
-                        final date = DateFormat('yyyy-MM-dd', 'en_US').parse(key);
-                        final now = DateTime.now();
-                        String label;
-                        if (DateFormat('yyyy-MM-dd', 'en_US').format(now) == key) {
-                          label = l10n.transactions_today;
-                        } else if (DateFormat('yyyy-MM-dd', 'en_US').format(
-                                now.subtract(const Duration(days: 1))) ==
-                            key) {
-                          label = l10n.transactions_yesterday;
-                        } else {
-                          label = AppDate('d MMMM yyyy').format(date);
-                        }
-
-                        double dayTotal = 0.0;
-                        for (final item in items) {
-                          if (item.isTx) {
-                            if (item.pair?.fee != null) {
-                              // A transfer fee is a real expense.
-                              dayTotal -= app.convertToMain(
-                                item.pair!.feeAmount,
-                                app.txCurrency(item.pair!.fee!),
-                              );
-                            }
-                            // An extra fee folded into this payment is still a
-                            // real expense, even though its row is not drawn.
-                            for (final f in item.fees) {
-                              dayTotal -= app.convertToMain(
-                                  f.amount, app.txCurrency(f));
-                            }
-                            if (FinancialAggregations.isExcludedFromTotals(
-                                item.tx!)) continue;
-                            final amt = app.convertToMain(
-                              item.tx!.amount,
-                              app.txCurrency(item.tx!),
-                            );
-                            dayTotal += item.tx!.type == 'income' ? amt : -amt;
-                          } else if (item.isLended) {
-                            final amt = app.convertToMain(
-                              item.lended!.amount,
-                              app.lendedCurrency(item.lended!),
-                            );
-                            dayTotal +=
-                                item.lended!.type == 'borrowed' ? amt : -amt;
-                          } else if (item.isContribution) {
-                            final goal = app.savingsGoals
-                                .where((g) => g.id == item.contribution!.goalId)
-                                .firstOrNull;
-                            final cCur =
-                                goal?.currency ?? app.settings.currency;
-                            final amt = app.convertToMain(
-                                item.contribution!.amount, cCur);
-                            dayTotal += item.contribution!.type == 'withdrawal'
-                                ? amt
-                                : -amt;
-                          } else if (item.isLoanPayment) {
-                            final loan = app.loans
-                                .where((l) => l.id == item.loanPayment!.loanId)
-                                .firstOrNull;
-                            final lCur =
-                                loan?.currency ?? app.settings.currency;
-                            final amt = app.convertToMain(
-                                item.loanPayment!.amount, lCur);
-                            dayTotal -= amt;
-                          } else if (item.isLoanTaken) {
-                            dayTotal += app.convertToMain(
-                                item.loanTaken!.principal,
-                                item.loanTaken!.currency);
-                          }
-                        }
-
-                        return FadeSlideIn(
-                            index: i,
-                            child: FintechContainedLedger(
-                              margin: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 6),
-                              dividerIndent: 66,
-                              header: Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 12, 16, 6),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      label,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.2,
-                                        color: tabGreen,
-                                      ),
-                                    ),
-                                    Text(
-                                      signedAmount(
-                                          dayTotal.abs(),
-                                          app.settings.currency,
-                                          dayTotal >= 0 ? '+' : '-'),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: dayTotal > 0
-                                            ? kSuccessColor
-                                            : (dayTotal < 0
-                                                ? kDangerColor
-                                                : cs.onSurface
-                                                    .withValues(alpha: 0.5)),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              children: [
-                                for (int idx = 0; idx < items.length; idx++)
-                                  _buildItemTile(context, items[idx], app),
-                              ],
-                            ));
-                      },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.transactions_selectedCount(n),
+                    style: const TextStyle(
+                      color: Ember.text,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
                     ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.transactions_selectedItemsCount(
+                        n, Numerals.count(n)),
+                    style: const TextStyle(
+                      color: Ember.muted,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_selectedIds.every(
+                (id) => app.transactions.any((t) => t.id == id)))
+              _CircleAction(
+                icon: Icons.edit_outlined,
+                tooltip: l10n.transactions_bulkEdit,
+                onTap: () => _bulkEdit(context, app),
+              ),
+            const SizedBox(width: 8),
+            _CircleAction(
+              icon: Icons.delete_outline_rounded,
+              tooltip: l10n.transactions_deleteSelected,
+              color: Ember.danger,
+              onTap: () => _bulkDelete(context, app),
             ),
           ],
         ),
+      );
+    }
+    return EmberHeader(
+      title: l10n.transactions_transactions,
+      subtitle:
+          l10n.transactions_entriesCount(count, Numerals.count(count)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _CircleAction(
+            icon: Icons.filter_alt_outlined,
+            tooltip: l10n.transactions_advancedFilters,
+            active: _activeFilterCount > 0,
+            badge: _activeFilterCount > 0
+                ? Numerals.count(_activeFilterCount)
+                : null,
+            onTap: () => _openAdvancedFilter(context, app),
+          ),
+          const SizedBox(width: 8),
+          _CircleAction(
+            icon: Icons.add_rounded,
+            tooltip: l10n.home_add,
+            filled: true,
+            onTap: () => _showAddActionSheet(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The search field: one line on the ground, the same shape as the fields on
+  /// the entry screen.
+  Widget _searchRow(AppLocalizations l10n) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+      child: Container(
+        height: 44,
+        decoration: BoxDecoration(
+          color: Ember.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Ember.lineStrong),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(width: 12),
+            const Icon(Icons.search_rounded, size: 19, color: Ember.faint),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                controller: _searchCtrl,
+                cursorColor: Ember.accent,
+                style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500),
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  hintText: l10n.transactions_searchTransactions,
+                  hintStyle:
+                      const TextStyle(color: Ember.faint, fontSize: 13.5),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                onChanged: (v) => setState(() => _search = v),
+              ),
+            ),
+            if (_search.isNotEmpty)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 6),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    _searchCtrl.clear();
+                    setState(() => _search = '');
+                  },
+                  child: const Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Icon(Icons.close_rounded,
+                        size: 17, color: Ember.muted),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// All / income / expenses / transfers, each in its own colour so the row of
+  /// pills says which side of the ledger it shows before it is read.
+  Widget _typeRow(AppLocalizations l10n) {
+    final options = <(String, String, Color)>[
+      ('all', l10n.transactions_all, Ember.text),
+      ('income', l10n.transactions_income, Ember.income),
+      ('expense', l10n.transactions_expenses, Ember.accent),
+      ('transfer', l10n.transactions_transfers, Ember.transfer),
+    ];
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        children: [
+          for (final o in options)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: Center(
+                child: EmberPill(
+                  label: o.$2,
+                  accent: o.$3,
+                  selected: _filter == o.$1,
+                  onTap: () {
+                    AppHaptics.tap(context, HapticStrength.light);
+                    setState(() => _filter = o.$1);
+                  },
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// One day of the ledger: the date badge, the day's word, the count, the
+  /// day's net, and the rows that make it up.
+  Widget _dayCard(
+    BuildContext context,
+    AppProvider app,
+    AppLocalizations l10n,
+    String localeName,
+    DateTime now,
+    String key,
+    List<_TxItem> items,
+    int index,
+  ) {
+    final date = DateFormat('yyyy-MM-dd', 'en_US').parse(key);
+
+    double dayTotal = 0.0;
+    for (final item in items) {
+      if (item.isTx) {
+        if (item.pair?.fee != null) {
+          // A transfer fee is a real expense.
+          dayTotal -= app.convertToMain(
+            item.pair!.feeAmount,
+            app.txCurrency(item.pair!.fee!),
+          );
+        }
+        // An extra fee folded into this payment is still a real expense, even
+        // though its row is not drawn.
+        for (final f in item.fees) {
+          dayTotal -= app.convertToMain(f.amount, app.txCurrency(f));
+        }
+        if (FinancialAggregations.isExcludedFromTotals(item.tx!)) continue;
+        final amt = app.convertToMain(
+          item.tx!.amount,
+          app.txCurrency(item.tx!),
+        );
+        dayTotal += item.tx!.type == 'income' ? amt : -amt;
+      } else if (item.isLended) {
+        final amt = app.convertToMain(
+          item.lended!.amount,
+          app.lendedCurrency(item.lended!),
+        );
+        dayTotal += item.lended!.type == 'borrowed' ? amt : -amt;
+      } else if (item.isContribution) {
+        final goal = app.savingsGoals
+            .where((g) => g.id == item.contribution!.goalId)
+            .firstOrNull;
+        final cCur = goal?.currency ?? app.settings.currency;
+        final amt =
+            app.convertToMain(item.contribution!.amount, cCur);
+        dayTotal += item.contribution!.type == 'withdrawal' ? amt : -amt;
+      } else if (item.isLoanPayment) {
+        final loan =
+            app.loans.where((l) => l.id == item.loanPayment!.loanId).firstOrNull;
+        final lCur = loan?.currency ?? app.settings.currency;
+        final amt = app.convertToMain(item.loanPayment!.amount, lCur);
+        dayTotal -= amt;
+      } else if (item.isLoanTaken) {
+        dayTotal += app.convertToMain(
+            item.loanTaken!.principal, item.loanTaken!.currency);
+      }
+    }
+
+    final count = items.length;
+    final countText =
+        l10n.transactions_dayEntries(count, Numerals.count(count));
+    final rows = <Widget>[];
+    for (var i = 0; i < items.length; i++) {
+      rows.add(_buildItemRow(context, items[i], app, l10n, localeName));
+    }
+
+    return FadeSlideIn(
+      index: index,
+      child: EmberDayCard(
+        dayNumber: Numerals.count(date.day),
+        month: emberMonthBadge(date),
+        label: emberDayWord(
+          date,
+          now,
+          today: l10n.transactions_today,
+          yesterday: l10n.transactions_yesterday,
+        ),
+        detail: date.year == now.year
+            ? countText
+            : '$countText · ${Numerals.count(date.year)}',
+        net: signedAmount(dayTotal.abs(), app.settings.currency,
+            dayTotal >= 0 ? '+' : '-'),
+        netColor:
+            dayTotal > 0 ? Ember.income : (dayTotal < 0 ? Ember.accent : Ember.muted),
+        children: rows,
       ),
     );
   }
@@ -740,29 +783,50 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   // Helper method `_buildItemTile`: handles user action or computes derived UI state.
-  Widget _buildItemTile(BuildContext context, _TxItem item, AppProvider app) {
+  /// One row of the ledger. Every kind of entry the ledger holds is drawn the
+  /// same way: what it was, where it came from, when, and the figure. What
+  /// changes between them is the mark, the colour and the tags.
+  Widget _buildItemRow(
+    BuildContext context,
+    _TxItem item,
+    AppProvider app,
+    AppLocalizations l10n,
+    String localeName,
+  ) {
+    final selectionMode = _selectedIds.isNotEmpty;
+
     if (item.pair != null) {
       final pr = item.pair!;
       final outCur = app.txCurrency(pr.out);
       final inCur = app.txCurrency(pr.inn);
       final same = outCur == inCur && pr.out.amount == pr.inn.amount;
-      String acc(AppTransaction t) =>
+      String accName(AppTransaction t) =>
           app.accountById(t.paidViaAccountId ?? t.accountId)?.name ?? '';
-      return TransferPairTile(
-        fromName: acc(pr.out),
-        toName: acc(pr.inn),
-        title: transferUserTitle(pr.out),
-        timeText: AppDate('d MMM · h:mm a').format(pr.out.date),
-        outText: formatAmount(pr.out.amount, outCur),
-        inText: same ? null : formatAmount(pr.inn.amount, inCur),
-        feeText: pr.fees.isEmpty
-            ? null
-            : formatAmount(pr.feeAmount, app.txCurrency(pr.fee!)),
+      final title = transferUserTitle(pr.out);
+      return EmberLedgerRow(
+        leading: const EmberIconWell(
+            icon: Icons.swap_horiz_rounded, color: Ember.transfer),
+        title: title.isNotEmpty ? title : l10n.transfer_transfer,
+        subtitle: l10n.transactions_transferRoute(accName(pr.out), accName(pr.inn)),
+        meta: recordedTimeLabel(pr.out.date),
+        amount: formatAmount(pr.out.amount, outCur),
+        amountColor: Ember.transferSoft,
+        badges: [
+          if (!same)
+            EmberTag(
+                label: formatAmount(pr.inn.amount, inCur),
+                color: Ember.transfer),
+          if (pr.fees.isNotEmpty)
+            EmberTag(
+                label: l10n.transactions_feeTag(
+                    formatAmount(pr.feeAmount, app.txCurrency(pr.fee!))),
+                color: Ember.accentSoft),
+        ],
         hasNote: pr.out.note.isNotEmpty,
-        isSelected: _selectedIds.contains(pr.out.id),
-        selectionMode: _selectedIds.isNotEmpty,
+        selected: _selectedIds.contains(pr.out.id),
+        selectionMode: selectionMode,
         onTap: () {
-          if (_selectedIds.isNotEmpty) {
+          if (selectionMode) {
             _toggleSelection(pr.out.id);
           } else {
             showTransferTransactionDialog(context, pr.out);
@@ -771,134 +835,256 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         onLongPress: () => _toggleSelection(pr.out.id),
       );
     }
+
     if (item.isTx) {
-      final isSelected = _selectedIds.contains(item.tx!.id);
-      return _TxTile(
-        t: item.tx!,
-        app: app,
-        fees: item.fees,
-        isSelected: isSelected,
-        selectionMode: _selectedIds.isNotEmpty,
+      final t = item.tx!;
+      final data = transactionRowData(app, t, fees: item.fees);
+      final cat = data.category;
+      final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
+      final catName = cat == null
+          ? ''
+          : app.categoryDisplayName(cat.id, fallback: cat.name);
+      // A payment drawn from several accounts names them all, joined: the row
+      // must not claim it came from one of them alone.
+      // A certificate's principal is stored with an English description; the
+      // row names the certificate itself instead, in the app's language.
+      final cert = t.certificateId == null
+          ? null
+          : app.certificates
+              .where((c) => c.id == t.certificateId)
+              .firstOrNull;
+      final accountLabel = app.isAccountSplit(t.id)
+          ? app
+              .getAccountSplits(t.id)
+              .map((sp) => app.accountById(sp.accountId)?.name ?? '')
+              .where((n) => n.isNotEmpty)
+              .join(' + ')
+          : (acc?.name ?? '');
+      return EmberLedgerRow(
+        leading: CategoryDot(category: cat, size: 38, ember: true),
+        title: cert?.name ?? data.title,
+        subtitle: [catName, accountLabel]
+            .where((s) => s.isNotEmpty)
+            .join(' · '),
+        meta: recordedTimeLabel(t.date),
+        // A deposit into a certificate moves money out of the account and into
+        // an asset; the app's own totals leave it out of income and spending
+        // (FinancialAggregations.isExcludedFromTotals) and net worth does not
+        // move, so the row reads as a movement, not as spending: no sign and
+        // the transfer's indigo, the same as a transfer's figure.
+        amount: cert != null
+            ? formatAmount(
+                t.amount,
+                t.currency.isNotEmpty
+                    ? t.currency
+                    : (acc?.currency ?? app.settings.currency))
+            : data.amountText,
+        amountColor: cert != null
+            ? Ember.transferSoft
+            : (data.isIncome ? Ember.income : Ember.accent),
+        badges: [
+          if (cert != null)
+            EmberTag(
+                label: l10n.transactions_certificateTag,
+                color: Ember.transferSoft,
+                icon: Icons.savings_outlined),
+          if (data.isSplit)
+            EmberTag(
+                label: l10n.transactions_splitBadge,
+                color: Ember.transferSoft,
+                icon: Icons.call_split_rounded),
+          if (t.recurringId != null)
+            EmberTag(
+                label: l10n.transactions_repeatsBadge,
+                color: Ember.transferSoft,
+                icon: Icons.repeat_rounded),
+          if (item.fees.isNotEmpty)
+            EmberTag(
+                label: l10n.transactions_feeTag(formatAmount(
+                    feeTotal(item.fees),
+                    item.fees.first.currency.isEmpty
+                        ? app.settings.currency
+                        : item.fees.first.currency)),
+                color: Ember.accentSoft),
+        ],
+        hasNote: data.hasNote,
+        selected: _selectedIds.contains(t.id),
+        selectionMode: selectionMode,
         onTap: () {
-          if (_selectedIds.isNotEmpty) {
-            _toggleSelection(item.tx!.id);
-          } else if (app.isTransactionSplit(item.tx!.id)) {
+          if (selectionMode) {
+            _toggleSelection(t.id);
+          } else if (app.isTransactionSplit(t.id)) {
             SplitTransactionSheet.show(
               context,
-              transaction: item.tx!,
-              splits: app.getSplits(item.tx!.id),
+              transaction: t,
+              splits: app.getSplits(t.id),
               app: app,
             );
-          } else if (item.tx!.isTransfer) {
-            showTransferTransactionDialog(context, item.tx!);
-          } else if (item.tx!.isInvestment) {
-            showCertificateTransactionDialog(context, item.tx!);
+          } else if (t.isTransfer) {
+            showTransferTransactionDialog(context, t);
+          } else if (t.isInvestment) {
+            showCertificateTransactionDialog(context, t);
           } else {
             Navigator.push(
               context,
               ExpensySlideUpRoute(
-                builder: (_) => AddTransactionScreen(existing: item.tx!),
+                builder: (_) => AddTransactionScreen(existing: t),
               ),
             );
           }
         },
-        onLongPress: () {
-          _toggleSelection(item.tx!.id);
-        },
+        onLongPress: () => _toggleSelection(t.id),
       );
-    } else if (item.isLended) {
-      final isSelected = _selectedIds.contains(item.lended!.id);
-      return _LendedTile(
-        l: item.lended!,
-        app: app,
-        isSelected: isSelected,
-        selectionMode: _selectedIds.isNotEmpty,
+    }
+
+    if (item.isLended) {
+      final l = item.lended!;
+      final person = app.personById(l.personId);
+      final isLent = l.type == 'lent';
+      final displayCurrency = app.lendedCurrency(l);
+      final personName = person?.name ?? l10n.transactions_unknown;
+      final acc = l.accountId != null ? app.accountById(l.accountId!) : null;
+      final color = isLent ? Ember.transferSoft : Ember.accent;
+      return EmberLedgerRow(
+        leading: EmberIconWell(
+            icon: isLent
+                ? Icons.arrow_upward_rounded
+                : Icons.arrow_downward_rounded,
+            color: color),
+        title: l.notes.isNotEmpty
+            ? l.notes
+            : (isLent
+                ? l10n.transactions_lentTo(personName)
+                : l10n.transactions_borrowedFrom(personName)),
+        subtitle: [
+          isLent ? l10n.transactions_lent : l10n.transactions_borrowed,
+          acc?.name ?? '',
+        ].where((s) => s.isNotEmpty).join(' · '),
+        meta: recordedTimeLabel(l.date),
+        amount: signedAmount(l.amount, displayCurrency, isLent ? '-' : '+'),
+        amountColor: l.isSettled ? Ember.faint : color,
+        amountSettled: l.isSettled,
+        // The row always says where the debt stands: settled, due on a date,
+        // or unsettled. A row that said nothing left the reader to guess.
+        badges: [
+          if (l.isSettled)
+            EmberTag(label: l10n.transactions_settled, color: Ember.muted)
+          else if (l.dueDate != null)
+            EmberTag(
+                label: l10n.transactions_due(
+                    AppDate('d MMM').format(l.dueDate!)),
+                color: Ember.accentSoft,
+                icon: Icons.event_outlined)
+          else
+            EmberTag(
+                label: l10n.transactions_unsettled, color: Ember.accentSoft),
+        ],
+        selected: _selectedIds.contains(l.id),
+        selectionMode: selectionMode,
         onTap: () {
-          if (_selectedIds.isNotEmpty) {
-            _toggleSelection(item.lended!.id);
-          } else {
-            final person = app.personById(item.lended!.personId);
-            if (person != null) {
-              Navigator.push(
-                context,
-                ExpensyRoute(
-                    builder: (_) => LendedPersonScreen(person: person)),
-              );
-            }
-          }
-        },
-        onLongPress: () {
-          _toggleSelection(item.lended!.id);
-        },
-      );
-    } else if (item.isContribution) {
-      final isSelected = _selectedIds.contains(item.contribution!.id);
-      return _ContributionTile(
-        c: item.contribution!,
-        app: app,
-        isSelected: isSelected,
-        selectionMode: _selectedIds.isNotEmpty,
-        onTap: () {
-          if (_selectedIds.isNotEmpty) {
-            _toggleSelection(item.contribution!.id);
-          } else {
-            final goal = app.savingsGoals
-                .where((g) => g.id == item.contribution!.goalId)
-                .firstOrNull;
-            if (goal != null) {
-              Navigator.push(
-                context,
-                ExpensyRoute(
-                    builder: (_) => SavingsGoalDetailScreen(goal: goal)),
-              );
-            }
-          }
-        },
-        onLongPress: () {
-          _toggleSelection(item.contribution!.id);
-        },
-      );
-    } else if (item.isLoanPayment) {
-      final isSelected = _selectedIds.contains(item.loanPayment!.id);
-      return _LoanPaymentTile(
-        p: item.loanPayment!,
-        app: app,
-        isSelected: isSelected,
-        selectionMode: _selectedIds.isNotEmpty,
-        onTap: () {
-          if (_selectedIds.isNotEmpty) {
-            _toggleSelection(item.loanPayment!.id);
-          } else {
-            final loan = app.loans
-                .where((l) => l.id == item.loanPayment!.loanId)
-                .firstOrNull;
-            if (loan != null) {
-              Navigator.push(
-                context,
-                ExpensyRoute(builder: (_) => LoanDetailScreen(loan: loan)),
-              );
-            }
-          }
-        },
-        onLongPress: () {
-          _toggleSelection(item.loanPayment!.id);
-        },
-      );
-    } else if (item.isLoanTaken) {
-      final l = item.loanTaken!;
-      return _LoanTakenTile(
-        loan: l,
-        app: app,
-        onTap: () {
-          if (_selectedIds.isEmpty) {
+          if (selectionMode) {
+            _toggleSelection(l.id);
+          } else if (person != null) {
             Navigator.push(
               context,
-              ExpensyRoute(builder: (_) => LoanDetailScreen(loan: l)),
+              ExpensyRoute(builder: (_) => LendedPersonScreen(person: person)),
             );
           }
         },
+        onLongPress: () => _toggleSelection(l.id),
       );
     }
+
+    if (item.isContribution) {
+      final c = item.contribution!;
+      final isContrib = c.type == 'contribution';
+      final goal =
+          app.savingsGoals.where((g) => g.id == c.goalId).firstOrNull;
+      final acc = app.accountById(c.accountId);
+      final color = goal != null ? Color(goal.colorValue) : Ember.income;
+      return EmberLedgerRow(
+        leading: EmberIconWell(icon: Icons.savings_outlined, color: color),
+        title: isContrib
+            ? l10n.transactions_goalContribution
+            : l10n.transactions_goalWithdrawal,
+        subtitle: [goal?.name ?? '', acc?.name ?? '', c.note]
+            .where((s) => s.isNotEmpty)
+            .join(' · '),
+        meta: recordedTimeLabel(c.date),
+        amount: signedAmount(c.amount,
+            goal?.currency ?? app.settings.currency, isContrib ? '-' : '+'),
+        amountColor: isContrib ? Ember.accent : Ember.income,
+        selected: _selectedIds.contains(c.id),
+        selectionMode: selectionMode,
+        onTap: () {
+          if (selectionMode) {
+            _toggleSelection(c.id);
+          } else if (goal != null) {
+            Navigator.push(
+              context,
+              ExpensyRoute(
+                  builder: (_) => SavingsGoalDetailScreen(goal: goal)),
+            );
+          }
+        },
+        onLongPress: () => _toggleSelection(c.id),
+      );
+    }
+
+    if (item.isLoanPayment) {
+      final p = item.loanPayment!;
+      final loan = app.loans.where((l) => l.id == p.loanId).firstOrNull;
+      final acc = p.accountId != null ? app.accountById(p.accountId!) : null;
+      final displayCurrency = acc?.currency ?? p.currency;
+      return EmberLedgerRow(
+        leading: const EmberIconWell(
+            icon: Icons.account_balance_outlined, color: Ember.transferSoft),
+        title: loan?.name ?? l10n.transactions_loanFallback,
+        subtitle: [acc?.name ?? '', l10n.transactions_loanPayment]
+            .where((s) => s.isNotEmpty)
+            .join(' · '),
+        meta: recordedTimeLabel(p.date),
+        amount: signedAmount(p.amount, displayCurrency, '-'),
+        amountColor: Ember.accent,
+        selected: _selectedIds.contains(p.id),
+        selectionMode: selectionMode,
+        onTap: () {
+          if (selectionMode) {
+            _toggleSelection(p.id);
+          } else if (loan != null) {
+            Navigator.push(
+              context,
+              ExpensyRoute(builder: (_) => LoanDetailScreen(loan: loan)),
+            );
+          }
+        },
+        onLongPress: () => _toggleSelection(p.id),
+      );
+    }
+
+    if (item.isLoanTaken) {
+      final l = item.loanTaken!;
+      final acc = app.accountById(l.transferAccountId!);
+      return EmberLedgerRow(
+        leading: const EmberIconWell(
+            icon: Icons.account_balance_outlined, color: Ember.income),
+        title: l.name,
+        subtitle: [acc?.name ?? '', l10n.transactions_loanReceived]
+            .where((s) => s.isNotEmpty)
+            .join(' · '),
+        meta: recordedTimeLabel(l.startDate),
+        amount:
+            signedAmount(l.principal, acc?.currency ?? l.currency, '+'),
+        amountColor: Ember.income,
+        onTap: () {
+          Navigator.push(
+            context,
+            ExpensyRoute(builder: (_) => LoanDetailScreen(loan: l)),
+          );
+        },
+      );
+    }
+
     return const SizedBox.shrink();
   }
 
@@ -987,249 +1173,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 }
 
-// ── Transaction tile ────────────────────────────────────────────────────────
-class _TxTile extends StatelessWidget {
-  final AppTransaction t;
-  final AppProvider app;
-  final List<AppTransaction> fees;
-  final bool isSelected;
-  final bool selectionMode;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  const _TxTile({
-    required this.t,
-    required this.app,
-    required this.isSelected,
-    required this.selectionMode,
-    required this.onTap,
-    required this.onLongPress,
-    this.fees = const [],
-  });
-
-  @override
-  Widget build(BuildContext context) => TransactionRow(
-        data: transactionRowData(app, t, fees: fees),
-        isSelected: isSelected,
-        selectionMode: selectionMode,
-        onTap: onTap,
-        onLongPress: onLongPress,
-      );
-}
-
-// ── Colored filter pill ───────────────────────────────────────────────────────
-class _FilterPill extends StatelessWidget {
-  final String label;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FilterPill({
-    required this.label,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: () {
-        AppHaptics.tap(context, HapticStrength.light);
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected
-              ? (isDark ? color.withValues(alpha: 0.3) : color)
-              : (isDark
-                  ? color.withValues(alpha: 0.08)
-                  : color.withValues(alpha: 0.08)),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected
-                ? (isDark ? color.withValues(alpha: 0.5) : Colors.transparent)
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : color.withValues(alpha: 0.18)),
-            width: 1,
-          ),
-          boxShadow: selected && !isDark
-              ? [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.25),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected
-                  ? (isDark ? color : Colors.white)
-                  : (isDark ? Colors.white.withValues(alpha: 0.8) : color),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Lent / Borrowed tile ────────────────────────────────────────────────────
-class _LendedTile extends StatelessWidget {
-  final LendedMoney l;
-  final AppProvider app;
-  final bool isSelected;
-  final bool selectionMode;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  const _LendedTile({
-    required this.l,
-    required this.app,
-    required this.isSelected,
-    required this.selectionMode,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final person = app.personById(l.personId);
-    final isLent = l.type == 'lent';
-    final acc = l.accountId != null ? app.accountById(l.accountId!) : null;
-    // The entry's own currency wins when set (it can differ from both the
-    // account and the main currency).
-    final displayCurrency = app.lendedCurrency(l);
-
-    final personColor =
-        Color(person?.colorValue ?? (isLent ? kAssetsColorValue : 0xFFE65140));
-    final amountColor = isLent ? kAssetsColor : const Color(0xFFE65140);
-
-    return Material(
-      color: isSelected
-          ? cs.primaryContainer.withValues(alpha: 0.28)
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        leading: selectionMode
-            ? Checkbox(value: isSelected, onChanged: (_) => onTap())
-            : Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: personColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  isLent
-                      ? Icons.arrow_upward_rounded
-                      : Icons.arrow_downward_rounded,
-                  color: personColor,
-                  size: 20,
-                ),
-              ),
-        title: Text(
-          l.notes.isNotEmpty
-              ? l.notes
-              : (isLent
-                  ? l10n.transactions_lentTo(
-                      person?.name ?? l10n.transactions_unknown)
-                  : l10n.transactions_borrowedFrom(
-                      person?.name ?? l10n.transactions_unknown)),
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-        ),
-        // Coloured chips like the other rows: person (when a note is the
-        // title), account, lent/borrowed, and settled / due / unsettled.
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: Wrap(spacing: 6, runSpacing: 3, children: [
-            if (l.notes.isNotEmpty)
-              TintedPill(
-                  label: isLent
-                      ? l10n.transactions_lentTo(
-                          person?.name ?? l10n.transactions_unknown)
-                      : l10n.transactions_borrowedFrom(
-                          person?.name ?? l10n.transactions_unknown),
-                  color: personColor),
-            if (acc != null)
-              TintedPill(label: acc.name, color: Color(acc.colorValue)),
-            TintedPill(
-                label: isLent
-                    ? l10n.transactions_lent
-                    : l10n.transactions_borrowed,
-                color: amountColor),
-            TintedPill(
-                label: l.isSettled
-                    ? l10n.transactions_settled
-                    : (l.dueDate != null
-                        ? l10n.transactions_due(
-                            AppDate('d MMM yyyy').format(l.dueDate!))
-                        : l10n.transactions_unsettled),
-                color: l.isSettled ? kSuccessColor : kWarningColor),
-          ]),
-        ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              ledgerDateLabel(l.date),
-              style: TextStyle(
-                  fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              signedAmount(l.amount, displayCurrency,
-                  isLent ? '-' : '+'),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: l.isSettled
-                    ? cs.onSurface.withValues(alpha: 0.4)
-                    : amountColor,
-              ),
-            ),
-            if (l.isSettled)
-              Text(
-                l10n.transactions_settled,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface.withValues(alpha: 0.4),
-                ),
-              )
-            else if (l.notes.isNotEmpty)
-              Icon(
-                Icons.sticky_note_2_outlined,
-                size: 12,
-                color: cs.onSurface.withValues(alpha: 0.4),
-              ),
-          ],
-        ),
-        onTap: onTap,
-        onLongPress: onLongPress,
-      ),
-    );
-  }
-}
-
 // ── Unified display item wrapper ────────────────────────────────────────────
 class _TxItem {
   /// Set for a merged transfer row; [tx] is then the money-out leg.
@@ -1295,234 +1238,6 @@ class _TxItem {
   bool get isLoanTaken => loanTaken != null;
 }
 
-// ── class _LoanPaymentTile ──────────────────────────────────────────────────────────
-// Encapsulates UI state and rendering logic for _LoanPaymentTile.
-class _LoanPaymentTile extends StatelessWidget {
-  final LoanPayment p;
-  final AppProvider app;
-  final bool isSelected;
-  final bool selectionMode;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  const _LoanPaymentTile({
-    required this.p,
-    required this.app,
-    required this.isSelected,
-    required this.selectionMode,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
-  Widget build(BuildContext context) {
-    final loan = app.loans.where((l) => l.id == p.loanId).firstOrNull;
-    final acc = p.accountId != null ? app.accountById(p.accountId!) : null;
-    final displayCurrency = acc?.currency ?? p.currency;
-    const loanColor = Color(0xFF4A148C);
-
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
-
-    return Material(
-      color: isSelected
-          ? cs.primaryContainer.withValues(alpha: 0.28)
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        leading: selectionMode
-            ? Checkbox(value: isSelected, onChanged: (_) => onTap())
-            : Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                    color: loanColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.account_balance_outlined,
-                    color: loanColor, size: 20),
-              ),
-        title: Text(loan?.name ?? l10n.transactions_loanFallback,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: Wrap(spacing: 6, runSpacing: 3, children: [
-            if (acc != null)
-              TintedPill(label: acc.name, color: Color(acc.colorValue)),
-            TintedPill(label: l10n.transactions_loanPayment, color: loanColor),
-          ]),
-        ),
-        trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                ledgerDateLabel(p.date),
-                style: TextStyle(
-                    fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
-              ),
-              const SizedBox(height: 2),
-              Text(signedAmount(p.amount, displayCurrency, '-'),
-                  style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: loanColor)),
-            ]),
-        onTap: onTap,
-        onLongPress: onLongPress,
-      ),
-    );
-  }
-}
-
-// ── Loan taken tile: principal received into an account (not income) ─────────
-class _LoanTakenTile extends StatelessWidget {
-  final Loan loan;
-  final AppProvider app;
-  final VoidCallback onTap;
-  const _LoanTakenTile(
-      {required this.loan, required this.app, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final acc = app.accountById(loan.transferAccountId!);
-    const loanColor = Color(0xFF4A148C);
-    return ListTile(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-            color: loanColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(14)),
-        child: const Icon(Icons.account_balance_outlined,
-            color: loanColor, size: 20),
-      ),
-      title: Text(loan.name,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 3),
-        child: Wrap(spacing: 6, runSpacing: 3, children: [
-          if (acc != null)
-            TintedPill(label: acc.name, color: Color(acc.colorValue)),
-          const TintedPill(label: 'Loan received', color: loanColor),
-        ]),
-      ),
-      trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              ledgerDateLabel(loan.startDate),
-              style: TextStyle(
-                  fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
-            ),
-            const SizedBox(height: 2),
-            Text(
-                signedAmount(loan.principal, acc?.currency ?? loan.currency, '+'),
-                style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: loanColor)),
-          ]),
-      onTap: onTap,
-    );
-  }
-}
-
-// ── Contribution Tile ─────────────────────────────────────────────────────────
-class _ContributionTile extends StatelessWidget {
-  final SavingsContribution c;
-  final AppProvider app;
-  final bool isSelected;
-  final bool selectionMode;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  const _ContributionTile({
-    required this.c,
-    required this.app,
-    required this.isSelected,
-    required this.selectionMode,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final isContrib = c.type == 'contribution';
-    final goal = app.savingsGoals.where((g) => g.id == c.goalId).firstOrNull;
-    final acc = app.accountById(c.accountId);
-
-    final color = goal != null ? Color(goal.colorValue) : cs.primary;
-    final amountColor =
-        isContrib ? cs.error : kSuccessColor; // Contrib is money OUT of account
-
-    return Material(
-      color: isSelected
-          ? cs.primaryContainer.withValues(alpha: 0.28)
-          : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-        leading: selectionMode
-            ? Checkbox(value: isSelected, onChanged: (_) => onTap())
-            : Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  Icons.savings_outlined,
-                  color: color,
-                  size: 20,
-                ),
-              ),
-        title: Text(
-          isContrib
-              ? l10n.transactions_goalContribution
-              : l10n.transactions_goalWithdrawal,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-        ),
-        subtitle: Text(
-          [
-            if (goal != null) goal.name,
-            if (acc != null) acc.name,
-            if (c.note.isNotEmpty) c.note,
-          ].join('  ·  '),
-          style: TextStyle(
-            fontSize: 11,
-            color: cs.onSurface.withValues(alpha: 0.5),
-          ),
-        ),
-        trailing: Text(
-          signedAmount(c.amount, goal?.currency ?? app.settings.currency,
-              isContrib ? '-' : '+'),
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: amountColor,
-          ),
-        ),
-        onTap: onTap,
-        onLongPress: onLongPress,
-      ),
-    );
-  }
-}
-
 // ── Advanced Filter Sheet ───────────────────────────────────────────────────
 class _AdvancedFilterSheet extends StatefulWidget {
   final double? initialMinAmount;
@@ -1548,8 +1263,6 @@ class _AdvancedFilterSheet extends StatefulWidget {
   State<_AdvancedFilterSheet> createState() => _AdvancedFilterSheetState();
 }
 
-// ── class _AdvancedFilterSheetState ──────────────────────────────────────────────────────────
-// Encapsulates UI state and rendering logic for _AdvancedFilterSheetState.
 class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   final _minCtrl = TextEditingController();
   final _maxCtrl = TextEditingController();
@@ -1571,259 +1284,380 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
       .toList();
 
   @override
-  // Initializes controllers and local state from widget parameters.
   void initState() {
     super.initState();
-    if (widget.initialMinAmount != null)
+    if (widget.initialMinAmount != null) {
       _minCtrl.text = widget.initialMinAmount.toString();
-    if (widget.initialMaxAmount != null)
+    }
+    if (widget.initialMaxAmount != null) {
       _maxCtrl.text = widget.initialMaxAmount.toString();
+    }
     _catId = widget.initialCategory;
     _debt = widget.initialDebt;
     _accId = widget.initialAccountId;
   }
 
   @override
-  // Disposes controllers and listeners to prevent memory leaks.
   void dispose() {
     _minCtrl.dispose();
     _maxCtrl.dispose();
     super.dispose();
   }
 
+  void _apply() {
+    AppHaptics.tap(context, HapticStrength.light);
+    widget.onApply(
+      ExpressionEvaluator.evaluate(_minCtrl.text),
+      ExpressionEvaluator.evaluate(_maxCtrl.text),
+      _catId,
+      _debt,
+      _accId,
+    );
+    Navigator.pop(context);
+  }
+
+  Widget _sectionLabel(String text) => Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: 8, top: 16, start: 2),
+        child: Text(
+          text,
+          style: const TextStyle(
+            color: Ember.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.3,
+          ),
+        ),
+      );
+
+  /// One bound of the amount range. The field is read-only and opens the
+  /// keypad, so a range can hold an expression the way every amount field in
+  /// the app can.
+  Widget _amountField(TextEditingController ctrl, String label) {
+    final active = _activeNumericCtrl == ctrl;
+    return EmberField(
+      label: label,
+      child: TextField(
+        controller: ctrl,
+        readOnly: true,
+        showCursor: true,
+        onTap: () {
+          FocusScope.of(context).unfocus();
+          setState(() {
+            _activeNumericCtrl = ctrl;
+            _showKeypad = true;
+          });
+        },
+        style: const TextStyle(
+            color: Ember.text, fontSize: 15, fontWeight: FontWeight.w700),
+        decoration: const InputDecoration(
+          isDense: true,
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          hintText: '0',
+          hintStyle: TextStyle(color: Ember.faint, fontSize: 15),
+          contentPadding: EdgeInsets.zero,
+        ),
+      ),
+      trailing: IconButton(
+        icon: Icon(
+          _showKeypad && active
+              ? Icons.keyboard_hide_outlined
+              : Icons.dialpad_outlined,
+          size: 19,
+          color: Ember.accent,
+        ),
+        onPressed: () {
+          AppHaptics.tap(context, HapticStrength.light);
+          FocusScope.of(context).unfocus();
+          setState(() {
+            if (_showKeypad && _activeNumericCtrl == ctrl) {
+              _showKeypad = false;
+            } else {
+              _activeNumericCtrl = ctrl;
+              _showKeypad = true;
+            }
+          });
+        },
+      ),
+    );
+  }
+
   @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final kbOpen = MediaQuery.of(context).viewInsets.bottom > 100;
     final showPad = _showKeypad && !kbOpen;
-
-    // Render SheetShell layout container.
-    return SheetShell(
-      showHandle: true,
-      maxHeightFactor: 0.85,
-      pinnedBottom: Padding(
-        padding: const EdgeInsets.only(top: 10, bottom: 4),
-        child: SizedBox(
-          width: double.infinity,
-          height: 50,
-          child: FilledButton(
-            onPressed: () {
-              AppHaptics.tap(context, HapticStrength.light);
-              final minAmt = ExpressionEvaluator.evaluate(_minCtrl.text);
-              final maxAmt = ExpressionEvaluator.evaluate(_maxCtrl.text);
-              widget.onApply(minAmt, maxAmt, _catId, _debt, _accId);
-              Navigator.pop(context);
-            },
-            child: Text(l10n.transactions_applyFilters),
-          ),
+    final currency = Numerals.currency(_cur);
+    // The three category filters the ledger can be opened at, named the way
+    // the rest of the app names them rather than in English on an Arabic
+    // screen.
+    final balanceName =
+        widget.app.categoryDisplayName('cw_balance', fallback: '');
+    final gam3yaName =
+        widget.app.categoryDisplayName('cw_fin_gam3ya', fallback: '');
+    return EmberPage(
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        decoration: const BoxDecoration(
+          color: Ember.surfaceSunken,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Ember.lineStrong,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 12, 2),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.transactions_advancedFilters,
+                      style: const TextStyle(
+                        color: Ember.text,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      widget.onApply(null, null, null, null, null);
+                      Navigator.pop(context);
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Text(
+                        l10n.transactions_clearAll,
+                        style: const TextStyle(
+                          color: Ember.accent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+                children: [
+                  _sectionLabel(l10n.transactions_amountRange),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _amountField(
+                            _minCtrl,
+                            '${l10n.transactions_minAmount} ($currency)'),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _amountField(
+                            _maxCtrl,
+                            '${l10n.transactions_maxAmount} ($currency)'),
+                      ),
+                    ],
+                  ),
+                  _sectionLabel(l10n.home_accounts),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final a in _filterAccounts)
+                        EmberPill(
+                          label: a.name,
+                          accent: Color(a.colorValue),
+                          selected: _accSel.contains(a.id),
+                          onTap: () => setState(() {
+                            final set = {..._accSel};
+                            set.contains(a.id)
+                                ? set.remove(a.id)
+                                : set.add(a.id);
+                            _accId = set.isEmpty ? null : set.join(',');
+                          }),
+                        ),
+                    ],
+                  ),
+                  _sectionLabel(l10n.transactions_debtsSection),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      EmberPill(
+                        label: l10n.transactions_lent,
+                        accent: Ember.transferSoft,
+                        selected: _debt == 'lent',
+                        onTap: () => setState(
+                            () => _debt = _debt == 'lent' ? null : 'lent'),
+                      ),
+                      EmberPill(
+                        label: l10n.transactions_borrowed,
+                        accent: Ember.accentSoft,
+                        selected: _debt == 'borrowed',
+                        onTap: () => setState(() =>
+                            _debt = _debt == 'borrowed' ? null : 'borrowed'),
+                      ),
+                    ],
+                  ),
+                  _sectionLabel(l10n.recurring_category),
+                  CategoryChipPicker(
+                    categories: widget.app.userCategories
+                        .where((c) => c.id != 'cw_balance')
+                        .toList(),
+                    selectedId: _catId,
+                    onSelected: (id) => setState(() => _catId = id),
+                  ),
+                  _sectionLabel(l10n.transactions_moreFilters),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (balanceName.isNotEmpty)
+                        EmberPill(
+                          label: balanceName,
+                          accent: Ember.muted,
+                          selected: _catId == 'cw_balance',
+                          onTap: () => setState(() => _catId =
+                              _catId == 'cw_balance' ? null : 'cw_balance'),
+                        ),
+                      EmberPill(
+                        label: gam3yaName.isNotEmpty
+                            ? gam3yaName
+                            : l10n.gam3ya_title,
+                        accent: Ember.income,
+                        selected: _catId == 'cw_fin_gam3ya',
+                        onTap: () => setState(() => _catId =
+                            _catId == 'cw_fin_gam3ya' ? null : 'cw_fin_gam3ya'),
+                      ),
+                      EmberPill(
+                        label: l10n.transactions_instalmentsFilter,
+                        accent: Ember.transfer,
+                        selected: _catId == '__instalment',
+                        onTap: () => setState(() => _catId =
+                            _catId == '__instalment' ? null : '__instalment'),
+                      ),
+                    ],
+                  ),
+                  if (showPad && _activeNumericCtrl != null) ...[
+                    const SizedBox(height: 14),
+                    AppNumericKeypad(
+                      controller: _activeNumericCtrl!,
+                      compact: true,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 12),
+                child: EmberSaveButton(
+                  label: l10n.transactions_applyFilters,
+                  color: Ember.saveExpense,
+                  onPressed: _apply,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(l10n.transactions_advancedFilters,
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            TextButton(
-              onPressed: () {
-                widget.onApply(null, null, null, null, null);
-                Navigator.pop(context);
-              },
-              child: Text(l10n.transactions_clearAll),
-            ),
-          ],
+    );
+  }
+}
+
+/// A round action on the ledger's top edge: filter, add, or one of the
+/// selection actions. One shape for all of them, so the header reads as one
+/// row of controls in both languages.
+class _CircleAction extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final Color? color;
+  final bool filled;
+  final bool active;
+  final String? badge;
+
+  const _CircleAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+    this.color,
+    this.filled = false,
+    this.active = false,
+    this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = filled ? Ember.accent : (color ?? (active ? Ember.accent : Ember.muted));
+    final button = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: filled ? Ember.tint(Ember.accent, 0.18) : Ember.surface,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(
+            color: filled || active
+                ? Ember.tint(Ember.accent, 0.45)
+                : Ember.lineStrong,
+          ),
         ),
-        const SizedBox(height: 16),
-        Text(l10n.transactions_amountRange,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _minCtrl,
-                readOnly: true,
-                showCursor: true,
-                onTap: () {
-                  FocusScope.of(context).unfocus();
-                  setState(() {
-                    _activeNumericCtrl = _minCtrl;
-                    _showKeypad = true;
-                  });
-                },
-                decoration: InputDecoration(
-                  labelText: 'Min $_cur',
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      showPad && _activeNumericCtrl == _minCtrl
-                          ? Icons.keyboard_hide_outlined
-                          : Icons.dialpad_outlined,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.primary,
+        child: Icon(icon, size: 19, color: ink),
+      ),
+    );
+    return Tooltip(
+      message: tooltip,
+      child: badge == null
+          ? button
+          : Stack(
+              clipBehavior: Clip.none,
+              children: [
+                button,
+                PositionedDirectional(
+                  top: -4,
+                  end: -4,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: Ember.accent,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Ember.bg, width: 1.5),
                     ),
-                    onPressed: () {
-                      AppHaptics.tap(context, HapticStrength.light);
-                      FocusScope.of(context).unfocus();
-                      setState(() {
-                        if (_showKeypad && _activeNumericCtrl == _minCtrl) {
-                          _showKeypad = false;
-                        } else {
-                          _activeNumericCtrl = _minCtrl;
-                          _showKeypad = true;
-                        }
-                      });
-                    },
+                    child: Text(
+                      badge!,
+                      style: const TextStyle(
+                        color: Color(0xFF1A0705),
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: TextField(
-                controller: _maxCtrl,
-                readOnly: true,
-                showCursor: true,
-                onTap: () {
-                  FocusScope.of(context).unfocus();
-                  setState(() {
-                    _activeNumericCtrl = _maxCtrl;
-                    _showKeypad = true;
-                  });
-                },
-                decoration: InputDecoration(
-                  labelText: 'Max $_cur',
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      showPad && _activeNumericCtrl == _maxCtrl
-                          ? Icons.keyboard_hide_outlined
-                          : Icons.dialpad_outlined,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    onPressed: () {
-                      AppHaptics.tap(context, HapticStrength.light);
-                      FocusScope.of(context).unfocus();
-                      setState(() {
-                        if (_showKeypad && _activeNumericCtrl == _maxCtrl) {
-                          _showKeypad = false;
-                        } else {
-                          _activeNumericCtrl = _maxCtrl;
-                          _showKeypad = true;
-                        }
-                      });
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(l10n.home_accounts,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final a in _filterAccounts)
-            ChoiceChip(
-              avatar:
-                  CircleAvatar(radius: 5, backgroundColor: Color(a.colorValue)),
-              label: Text(a.name),
-              selected: _accSel.contains(a.id),
-              showCheckmark: false,
-              selectedColor: Color(a.colorValue).withValues(alpha: 0.25),
-              side: BorderSide(
-                  color: Color(a.colorValue)
-                      .withValues(alpha: _accSel.contains(a.id) ? 0.9 : 0.35)),
-              onSelected: (v) => setState(() {
-                final set = {..._accSel};
-                v ? set.add(a.id) : set.remove(a.id);
-                _accId = set.isEmpty ? null : set.join(',');
-              }),
-            ),
-        ]),
-        const SizedBox(height: 16),
-        const Text('Debts & Lending',
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
-          ChoiceChip(
-            avatar: const CircleAvatar(
-                radius: 5, backgroundColor: Color(0xFF2E9E6B)),
-            label: Text(l10n.transactions_lent),
-            selected: _debt == 'lent',
-            selectedColor: const Color(0xFF2E9E6B).withValues(alpha: 0.25),
-            showCheckmark: false,
-            side: BorderSide(
-                color: const Color(0xFF2E9E6B)
-                    .withValues(alpha: _debt == 'lent' ? 0.9 : 0.35)),
-            onSelected: (v) => setState(() => _debt = v ? 'lent' : null),
-          ),
-          ChoiceChip(
-            avatar: const CircleAvatar(
-                radius: 5, backgroundColor: Color(0xFFE08A3C)),
-            label: Text(l10n.transactions_borrowed),
-            selected: _debt == 'borrowed',
-            selectedColor: const Color(0xFFE08A3C).withValues(alpha: 0.25),
-            showCheckmark: false,
-            side: BorderSide(
-                color: const Color(0xFFE08A3C)
-                    .withValues(alpha: _debt == 'borrowed' ? 0.9 : 0.35)),
-            onSelected: (v) => setState(() => _debt = v ? 'borrowed' : null),
-          ),
-        ]),
-        const SizedBox(height: 16),
-        Text(l10n.recurring_category,
-            style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        CategoryChipPicker(
-          categories: widget.app.userCategories
-              .where((c) => c.id != 'cw_balance')
-              .toList(),
-          selectedId: _catId,
-          onSelected: (id) => setState(() => _catId = id),
-        ),
-        const SizedBox(height: 16),
-        const Text('Adjustments & Gam3ya',
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, children: [
-          ChoiceChip(
-            avatar: const CircleAvatar(
-                radius: 5, backgroundColor: Color(0xFF8A8A8A)),
-            label: const Text('Balance Correction'),
-            selected: _catId == 'cw_balance',
-            onSelected: (v) => setState(() => _catId = v ? 'cw_balance' : null),
-          ),
-          ChoiceChip(
-            avatar: const CircleAvatar(
-                radius: 5, backgroundColor: Color(0xFF26A69A)),
-            label: const Text('Gam3ya'),
-            selected: _catId == 'cw_fin_gam3ya',
-            showCheckmark: false,
-            onSelected: (v) =>
-                setState(() => _catId = v ? 'cw_fin_gam3ya' : null),
-          ),
-          ChoiceChip(
-            avatar: const CircleAvatar(
-                radius: 5, backgroundColor: Color(0xFF7E57C2)),
-            label: const Text('Instalments'),
-            selected: _catId == '__instalment',
-            showCheckmark: false,
-            onSelected: (v) =>
-                setState(() => _catId = v ? '__instalment' : null),
-          ),
-        ]),
-        if (showPad && _activeNumericCtrl != null) ...[
-          const SizedBox(height: 12),
-          AppNumericKeypad(
-            controller: _activeNumericCtrl!,
-            compact: true,
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
-      ],
     );
   }
 }

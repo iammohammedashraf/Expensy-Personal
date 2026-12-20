@@ -39,6 +39,35 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.2.0.100', 'Ember', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.receipt_long_rounded,
+        'The ledger, rebuilt',
+        'Transactions is one card per day: the date on its badge, how many entries the day holds and what it came to, and under it every row says what it was, the category and account, the time and the figure. Search, the type pills and multi-select follow the same language.',
+        kind: ChangeKind.feature,
+        titleAr: 'سجل المعاملات اتبنى من جديد',
+        detailAr:
+            'المعاملات بقت كارت لكل يوم: التاريخ على الشارة، وعدد سجلات اليوم وصافي حركته، وتحته كل سجل بيقول إيه هو، والفئة والحساب، والساعة، والمبلغ. البحث وفلتر النوع والتحديد المتعدد كلهم بنفس اللغة.',
+    ),
+    ChangeItem(
+        Icons.call_split_rounded,
+        'What the row opens follows',
+        'The split breakdown, the transfer and certificate dialogs and the advanced filters are drawn the same way, so a tap from the ledger never lands on a white sheet with old styling.',
+        kind: ChangeKind.feature,
+        titleAr: 'الشاشات اللي بتفتح من السجل كمان',
+        detailAr:
+            'تفاصيل التقسيم، ونوافذ التحويل والشهادة، والتصفية المتقدمة، كلهم اترسموا بنفس الطريقة، فمفيش نقرة من السجل بتوصل لشيت أبيض بشكل قديم.',
+    ),
+    ChangeItem(
+        Icons.translate_rounded,
+        'Arabic reads as one piece',
+        'Day counts use the Arabic plural forms, the long English date is one shape everywhere, and the filter sheet no longer drops English section titles into an Arabic screen.',
+        kind: ChangeKind.fix,
+        titleAr: 'العربي بقى قطعة واحدة',
+        detailAr:
+            'عدد السجلات بقى بياخد صيغة الجمع العربي، والتاريخ الإنجليزي الطويل بقى شكل واحد في كل مكان، وشيت التصفية مبقاش يحط عناوين إنجليزي في شاشة عربي.',
+    ),
+  ]),
   ReleaseNotes('1.19.1.0.99', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.dark_mode_rounded,

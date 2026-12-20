@@ -1,3 +1,23 @@
+## Expensy Personal 1.19.2.0.100 "Ember"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The ledger**
+
+- Transactions is one card per day. The date sits on a badge, the day says whether it is today, yesterday or a weekday, how many entries it holds, and what the day came to. Every row underneath names the category and the account, the time it was recorded and the figure, with a tag for what needs saying: split, repeats, a fee, a due date, settled.
+- The transfer row is still one row for both legs, with its fee inside it, and a payment drawn from two accounts names both.
+- Search, the all/income/expenses/transfers pills, multi-select with bulk edit and delete, and the empty state are rebuilt in the same language.
+
+**What the row opens**
+
+- The split breakdown, the transfer dialog, the certificate dialog and the advanced filters are Ember too, so nothing opens a white sheet with the old styling. The filter sheet's section titles were English on an Arabic screen; they are named the way the rest of the app names them now.
+
+**Arabic and dates**
+
+- Day counts use the Arabic plural forms: سجل واحد, سجلين, ٣ سجلات, ١١ سجلاً.
+- One long English date form everywhere: Saturday, 19 December 2026.
+- The ledger's empty state and its filter labels read Egyptian Arabic.
+
 ## Expensy Personal 1.19.1.0.99 "Ember"
 
 **Home and accounts**

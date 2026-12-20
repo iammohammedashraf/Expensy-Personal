@@ -3308,6 +3308,59 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String transactions_dayEntries(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transactions_splitBadge => 'Split';
+
+  @override
+  String transactions_splitParts(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transactions_repeatsBadge => 'Repeats';
+
+  @override
+  String transactions_feeTag(String amount) {
+    return 'Fee $amount';
+  }
+
+  @override
+  String transactions_transferRoute(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get transactions_loanReceived => 'Loan received';
+
+  @override
+  String get transactions_certificateTag => 'Certificate';
+
+  @override
+  String get transactions_debtsSection => 'Debts & lending';
+
+  @override
+  String get transactions_moreFilters => 'More filters';
+
+  @override
+  String get transactions_instalmentsFilter => 'Instalments';
+
+  @override
   String get transactions_clearSelection => 'Limpiar selección';
 
   @override

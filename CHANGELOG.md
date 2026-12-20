@@ -76,6 +76,19 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.2.0.100] Ember
+
+- Rebuilt the transactions ledger in Ember: one card per day carrying the date
+  on a badge, the day's count and its net, and rows that name the category, the
+  account, the time and the figure. Search, the type pills, the selection bar
+  and the empty state follow the same language.
+- Rebuilt the surfaces the ledger opens: the split breakdown, the transfer and
+  certificate dialogs, and the advanced filters, whose section titles were
+  English on an Arabic screen.
+- One long English date form throughout (`Saturday, 19 December 2026`); Arabic
+  day counts use the Arabic plural forms; a settled debt's figure is struck
+  through, and its row always says settled, due or unsettled.
+
 ## [1.19.1.0.99] Ember
 
 - Rebuilt Home, accounts, cards, certificates and gam3ya in Ember, with pinned save bars on their add and edit forms.

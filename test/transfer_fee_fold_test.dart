@@ -9,6 +9,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/widgets/transactions/ember_ledger.dart';
 import 'package:expensy/utils/transfer_pairs.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:flutter/material.dart';
@@ -156,12 +157,12 @@ void main() {
       await tester.pump();
 
       expect(find.text('Fast food'), findsOneWidget);
-      // One blended tab naming both accounts, with no per-account amounts.
-      expect(find.text('Cash + CIB'), findsOneWidget);
-      expect(find.byType(AccountBlendPill), findsOneWidget);
-      // The fee is a tab on that row, not a row of its own.
+      // Both accounts are named on the row's own line, with no amounts split
+      // between them.
+      expect(find.textContaining('Cash + CIB'), findsOneWidget);
+      // The fee is a tag on that row, not a row of its own.
       expect(find.text('Transfer fee'), findsNothing);
-      expect(find.byType(FeeTab), findsOneWidget);
+      expect(find.byType(EmberLedgerRow), findsOneWidget);
       expect(find.textContaining('Fee 1.00'), findsOneWidget);
     });
 
@@ -175,9 +176,9 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('CIB → Cash'), findsOneWidget);
+      expect(find.text('CIB to Cash'), findsOneWidget);
       expect(find.text('Transfer fee'), findsNothing);
-      expect(find.byType(FeeTab), findsOneWidget);
+      expect(find.byType(EmberLedgerRow), findsOneWidget);
       expect(find.textContaining('Fee 5.50'), findsOneWidget);
     });
   });

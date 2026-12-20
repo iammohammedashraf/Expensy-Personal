@@ -9,8 +9,8 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/aggregations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/widgets/transactions/ember_ledger.dart';
 import 'package:expensy/utils/transfer_pairs.dart';
-import 'package:expensy/widgets/transfer_pair_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -139,14 +139,14 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.byType(TransferPairTile), findsOneWidget);
-      expect(find.text('Savings → Cash'), findsOneWidget);
+      expect(find.byType(EmberLedgerRow), findsOneWidget);
+      expect(find.text('Savings to Cash'), findsOneWidget);
       expect(find.text('Cash top up'), findsOneWidget);
       expect(find.textContaining('Fee '), findsOneWidget);
       expect(find.textContaining('Transfer out'), findsNothing);
       expect(find.textContaining('Transfer in'), findsNothing);
-      // The 10.00 fee is inside the card, not a second row.
-      expect(find.byType(ListTile), findsOneWidget);
+      // The 10.00 fee is a tag inside the row, not a second row.
+      expect(find.byType(EmberTag), findsOneWidget);
     });
 
     testWidgets('different amounts out and in show both figures',
@@ -161,10 +161,16 @@ void main() {
       await tester.pumpWidget(host(const TransactionsScreen()));
       await tester.pump();
       await tester.pump();
-      expect(find.byType(TransferPairTile), findsOneWidget);
-      expect(find.textContaining('→ '), findsWidgets);
-      final tile = tester.widget<TransferPairTile>(find.byType(TransferPairTile));
-      expect(tile.inText, isNotNull);
+      expect(find.byType(EmberLedgerRow), findsOneWidget);
+      // The money out is the row's figure; the money in is a tag beside it, so
+      // neither amount is lost when the two differ.
+      final row = tester.widget<EmberLedgerRow>(find.byType(EmberLedgerRow));
+      expect(row.amount, contains('5,000.00'));
+      expect(
+          row.badges
+              .whereType<EmberTag>()
+              .any((t) => t.label.contains('100.00')),
+          isTrue);
     });
 
     testWidgets('equal amounts show a single figure', (tester) async {
@@ -174,9 +180,10 @@ void main() {
       await tester.pumpWidget(host(const TransactionsScreen()));
       await tester.pump();
       await tester.pump();
-      final tile = tester.widget<TransferPairTile>(find.byType(TransferPairTile));
-      expect(tile.inText, isNull);
-      expect(tile.feeText, isNull);
+      final row = tester.widget<EmberLedgerRow>(find.byType(EmberLedgerRow));
+      // Equal amounts and no fee: the row carries one figure and no tags.
+      expect(row.amount, contains('5,000.00'));
+      expect(row.badges.whereType<EmberTag>(), isEmpty);
     });
 
     testWidgets('long-press selects the merged transfer row',
@@ -188,9 +195,10 @@ void main() {
       await tester.pumpWidget(host(const TransactionsScreen()));
       await tester.pump();
       await tester.pump();
-      await tester.longPress(find.byType(TransferPairTile));
+      await tester.longPress(find.byType(EmberLedgerRow));
       await tester.pump();
-      expect(tester.widget<TransferPairTile>(find.byType(TransferPairTile)).isSelected,
+      expect(
+          tester.widget<EmberLedgerRow>(find.byType(EmberLedgerRow)).selected,
           isTrue);
     });
   });

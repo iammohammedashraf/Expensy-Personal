@@ -1456,6 +1456,54 @@
       }
     }
   },
+  "transactions_dayEntries": "{count, plural, =1{1 entry} other{{countText} entries}}",
+  "@transactions_dayEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_splitBadge": "Split",
+  "transactions_splitParts": "{count, plural, =1{1 part} other{{countText} parts}}",
+  "@transactions_splitParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_repeatsBadge": "Repeats",
+  "transactions_feeTag": "Fee {amount}",
+  "@transactions_feeTag": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_transferRoute": "{from} to {to}",
+  "@transactions_transferRoute": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transactions_loanReceived": "Loan received",
+  "transactions_certificateTag": "Certificate",
+  "transactions_debtsSection": "Debts & lending",
+  "transactions_moreFilters": "More filters",
+  "transactions_instalmentsFilter": "Instalments",
   "transactions_clearSelection": "Clear selection",
   "transactions_transferTitle": "Transfer Transaction",
   "transactions_transferBody": "This transaction is part of an account transfer. Individual legs cannot be modified directly to preserve balance integrity. Would you like to delete this transfer?",

@@ -249,6 +249,34 @@ class EmberPage extends StatelessWidget {
   }
 }
 
+/// The square well a ledger row leads with: the colour of what the row is
+/// about as a tint, the icon in the colour itself.
+class EmberIconWell extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+  const EmberIconWell({
+    super.key,
+    required this.icon,
+    required this.color,
+    this.size = 38,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Ember.tint(color, 0.16),
+        borderRadius: BorderRadius.circular(size * 0.3),
+        border: Border.all(color: Ember.tint(color, 0.3)),
+      ),
+      child: Icon(icon, color: color, size: size * 0.48),
+    );
+  }
+}
+
 /// A card on the ground: near-black, a thin warm edge, and a warm haze behind
 /// it when it is the hero of the page. The one surface every Ember screen
 /// draws, so a card looks the same on Home as it does on an account.
@@ -1302,9 +1330,11 @@ String emberDateTime(
         ? '$weekday، $day · ${Numerals.digits(time)}'
         : '$day · ${Numerals.digits(time)}';
   }
+  // The same long form the rest of the app writes: the weekday spelled out,
+  // the month named, the day unpadded. "Sat, 19 Dec 2026" was a third shape.
   final day = withWeekday
-      ? AppDate('EEE, d MMM yyyy').format(when)
-      : AppDate('d MMM yyyy').format(when);
+      ? AppDate('EEEE, d MMMM yyyy').format(when)
+      : AppDate('d MMMM yyyy').format(when);
   return '$day · $time';
 }
 

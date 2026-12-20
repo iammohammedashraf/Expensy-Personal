@@ -618,10 +618,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactions_borrowed => 'اقترضت';
 
   @override
-  String get transactions_noTransactions => 'لا توجد معاملات';
+  String get transactions_noTransactions => 'مفيش معاملات';
 
   @override
-  String get transactions_tapPlusToAddOne => 'انقر على + لإضافة واحدة';
+  String get transactions_tapPlusToAddOne => 'دوس على + تضيف واحدة';
 
   @override
   String get transactions_today => 'اليوم';
@@ -3284,6 +3284,66 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String transactions_dayEntries(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText سجل',
+      many: '$countText سجلاً',
+      few: '$countText سجلات',
+      two: 'سجلين',
+      one: 'سجل واحد',
+      zero: 'مفيش سجلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transactions_splitBadge => 'مقسّم';
+
+  @override
+  String transactions_splitParts(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText جزء',
+      many: '$countText جزءاً',
+      few: '$countText أجزاء',
+      two: 'جزءين',
+      one: 'جزء واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transactions_repeatsBadge => 'متكرر';
+
+  @override
+  String transactions_feeTag(String amount) {
+    return 'رسوم $amount';
+  }
+
+  @override
+  String transactions_transferRoute(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String get transactions_loanReceived => 'قرض استلمته';
+
+  @override
+  String get transactions_certificateTag => 'شهادة';
+
+  @override
+  String get transactions_debtsSection => 'ديون وسلف';
+
+  @override
+  String get transactions_moreFilters => 'فلاتر تانية';
+
+  @override
+  String get transactions_instalmentsFilter => 'الأقساط';
 
   @override
   String get transactions_clearSelection => 'مسح التحديد';
