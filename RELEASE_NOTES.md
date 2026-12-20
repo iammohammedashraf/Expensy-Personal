@@ -1,3 +1,17 @@
+## Expensy Personal 1.18.0.0.91 "Index"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+Both pickers are one sheet now, and the recurring form reads straight.
+
+**New**
+- **One sheet for both pickers.** Choosing an account or a category opens the same sheet: handle, title, and the list. Each account row carries the account's colour, its name and its balance under it; each category row carries its colour and icon. The chosen one is marked with the accent border and a check.
+- **Search once the list is long.** From eight rows up a search field appears at the top of the sheet and filters as you type. It looks inside subcategories too.
+- **Subcategories behind their parent.** A category with children opens in place, the children indented underneath it in the parent's colour, instead of a separate screen or a name that repeats the parent.
+
+**Improved**
+- **The recurring form.** Add moved from the bottom to the top bar, the amount is written once instead of twice, the subscription name no longer carries a transfer icon, and each card shows the next due date instead of the first one, which has usually passed.
+
 ## Expensy Personal 1.17.3.3.90 "Mother Tongue"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

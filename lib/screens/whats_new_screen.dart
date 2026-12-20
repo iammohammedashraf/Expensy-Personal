@@ -39,6 +39,44 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.18.0.0.91', 'Index', Color(0xFF35D6BE), [
+    ChangeItem(
+        Icons.splitscreen_rounded,
+        'One sheet for both pickers',
+        'Choosing an account or a category now opens the same sheet, so the thing you look at every time you add something behaves the same way twice. Every row carries its own colour, the account rows show the balance under the name, and the one already chosen is marked with a check.',
+        kind: ChangeKind.feature,
+        titleAr: 'شيت واحد للاتنين',
+        detailAr:
+            'اختيار الحساب أو الفئة بقى بيفتح نفس الشيت، فالحاجة اللي بتشوفها كل مرة بتتضاف بيها بقى ليها نفس الشكل مرتين. كل سطر معاه لونه، وسطور الحسابات بتحت اسمه الرصيد، والمختار معلم عليه صح.',
+    ),
+    ChangeItem(
+        Icons.search_rounded,
+        'Search once the list gets long',
+        'From eight rows up, a search field appears at the top of the sheet and filters as you type.',
+        kind: ChangeKind.feature,
+        titleAr: 'بحث لما القايمة تطول',
+        detailAr:
+            'من تمانية سطور وطالع، بيظهر خانة بحث فوق الشيت وبتفلتر وانت بتكتب.',
+    ),
+    ChangeItem(
+        Icons.account_tree_rounded,
+        'Subcategories behind their parent',
+        'A category that has subcategories shows them indented underneath it when you open it, in the parent\'s colour, instead of a separate screen or a name that repeats the parent. The search looks inside them too.',
+        kind: ChangeKind.feature,
+        titleAr: 'الفئات الفرعية تحت أبوها',
+        detailAr:
+            'الفئة اللي ليها فئات فرعية بتوريها متزحلقة تحتها لما تفتحها، بلون الأب، بدل شاشة تانية أو اسم بيكرر الأب. والبحث بيدور فيها كمان.',
+    ),
+    ChangeItem(
+        Icons.event_repeat_rounded,
+        'The recurring form reads straight',
+        'Add sits in the top bar instead of the bottom, the amount is written once instead of twice, the subscription name no longer wears a transfer icon, and the card shows the next due date rather than the first one that has already passed.',
+        kind: ChangeKind.improved,
+        titleAr: 'فورم المتكرر بقى أوضح',
+        detailAr:
+            'زرار الإضافة بقى فوق مش تحت، والمبلغ مكتوب مرة واحدة مش مرتين، واسم الاشتراك مابقاش عليه أيقونة تحويل، والكارت بيوري الميعاد الجاي بدل أول ميعاد فات.',
+    ),
+  ]),
   ReleaseNotes('1.17.3.3.90', 'Mother Tongue', Color(0xFF7B8CF7), [
     ChangeItem(
         Icons.event_repeat_rounded,

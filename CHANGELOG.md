@@ -76,6 +76,29 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.18.0.0.91] Index
+
+Both pickers are one sheet, and the recurring form reads straight.
+
+**New**
+- **One shared picker sheet.** `EmberPickerFrame` holds the handle, the title,
+  the search field and the body; `showEmberAccountSheet` and
+  `showCategoryGridSheet` are both built on it, so account and category
+  selection behave and look the same. Account rows: colour dot, name, balance.
+  Category rows: colour and icon. The selected row gets the accent border and
+  a check.
+- **Search from eight rows up.** The frame shows a search field once the list
+  reaches eight items and passes the query to the body. The category picker
+  filters parents and their children by it.
+- **Subcategories nested behind their parent.** A parent with children expands
+  in place and the children sit indented underneath in the parent's colour,
+  with their bare names - the indentation says whose they are.
+
+**Improved**
+- **Recurring form.** Add moved to the top bar, the duplicated amount label is
+  one line, the transfer icon is off the subscription name field, and the card
+  shows the next due date rather than the first.
+
 ## [1.17.3.3.90] Mother Tongue
 
 A recurring payment dated with a time of day no longer slips a month.

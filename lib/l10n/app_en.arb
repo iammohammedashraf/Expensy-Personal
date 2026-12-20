@@ -721,6 +721,7 @@
   "export_exporting": "Exporting...",
   "export_exportAsExcel": "Export as Excel",
   "shared_widgets_deleteConfirm": "Delete \"{name}\"? This cannot be undone.",
+  "picker_search": "Search",
   "shared_widgets_searchByCode": "Search by code or name...",
   "accounts_accounts": "Accounts",
   "accounts_totalBalance": "Total Balance",

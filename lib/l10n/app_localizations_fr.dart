@@ -1540,6 +1540,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get picker_search => 'Search';
+
+  @override
   String get shared_widgets_searchByCode => 'Rechercher par code ou nom...';
 
   @override

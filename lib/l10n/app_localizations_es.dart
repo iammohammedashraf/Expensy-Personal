@@ -1535,6 +1535,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get picker_search => 'Search';
+
+  @override
   String get shared_widgets_searchByCode => 'Buscar por código o nombre...';
 
   @override

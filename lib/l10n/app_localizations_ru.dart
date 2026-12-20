@@ -1534,6 +1534,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get picker_search => 'Search';
+
+  @override
   String get shared_widgets_searchByCode => 'Поиск по коду или названию...';
 
   @override

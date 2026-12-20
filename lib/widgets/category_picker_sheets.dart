@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../screens/categories_screen.dart';
+import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import 'shared_widgets.dart';
 
@@ -70,87 +71,220 @@ class _GridTile extends StatelessWidget {
   }
 }
 
-/// Select Category: grid of the user's top-level categories for [type].
-/// Returns the picked category id, or null when dismissed.
+/// Select Category: the same sheet design as the account picker - a title, a
+/// search once the list is long, a row per category in its own colour, and a
+/// parent's children folded behind it. Returns the picked id, or null.
 Future<String?> showCategoryGridSheet(
   BuildContext context, {
   required String type,
   String? selectedId,
 }) {
   return showModalBottomSheet<String>(
- sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
-    builder: (sheetCtx) {
-      final l10n = AppLocalizations.of(sheetCtx)!;
-      final cs = Theme.of(sheetCtx).colorScheme;
-      return StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          final app = ctx.watch<AppProvider>();
-          final cats = app.userCategories
-              .where((c) => c.type == type && !c.isSubcategory)
-              .toList();
-          return SheetShell(
-            showHandle: true,
-            title: l10n.add_transaction_selectCategory,
-            children: [
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                // A fixed height rather than a ratio: a ratio gives the cell
-                // whatever height the width implies, and a two-line Arabic
-                // label needs more than that. This fits the icon, the gap and
-                // two lines at phone width in either language.
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  mainAxisSpacing: 4,
-                  crossAxisSpacing: 4,
-                  mainAxisExtent: 104,
-                ),
-                itemCount: cats.length + 1,
-                itemBuilder: (ctx, i) {
-                  if (i == cats.length) {
-                    return _GridTile(
-                      icon: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: cs.surfaceContainerHighest
-                              .withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Icon(Icons.add_rounded,
-                            color: cs.primary, size: 24),
-                      ),
-                      label: l10n.categories_addCategory,
-                      selected: false,
-                      onTap: () {
-                        AppHaptics.tap(ctx, HapticStrength.light);
-                        showCategoryEditorSheet(ctx, initialType: type);
-                      },
-                    );
-                  }
-                  final cat = cats[i];
-                  return _GridTile(
-                    icon: CategoryDot(category: cat, size: 44),
-                    label: app.categoryDisplayName(cat.id),
-                    selected: cat.id == selectedId,
-                    onTap: () {
-                      AppHaptics.tap(ctx, HapticStrength.selection);
-                      Navigator.pop(sheetCtx, cat.id);
-                    },
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-            ],
-          );
-        },
-      );
-    },
+    backgroundColor: Colors.transparent,
+    builder: (sheetCtx) => _EmberCategoryPicker(
+      type: type,
+      selectedId: selectedId,
+    ),
   );
+}
+
+class _EmberCategoryPicker extends StatefulWidget {
+  final String type;
+  final String? selectedId;
+  const _EmberCategoryPicker({required this.type, this.selectedId});
+
+  @override
+  State<_EmberCategoryPicker> createState() => _EmberCategoryPickerState();
+}
+
+class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
+  String? _openParent;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open the branch the current selection lives in, so the sheet arrives
+    // showing where he already is.
+    final app = context.read<AppProvider>();
+    final sel = widget.selectedId == null
+        ? null
+        : app.categoryById(widget.selectedId!);
+    _openParent = sel == null ? null : (sel.isSubcategory ? sel.parentId : sel.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final all = app.userCategories.where((c) => c.type == widget.type).toList();
+    final parents = all.where((c) => !c.isSubcategory).toList();
+    // The bare name: the nesting already says whose child it is, so a
+    // "Home > Rent" label would say it twice.
+    String nameOf(AppCategory c) => AppProvider.localizeCategoryName(c, l10n);
+
+    return EmberPickerFrame(
+      title: l10n.add_transaction_selectCategory,
+      searchHint: l10n.picker_search,
+      itemCount: all.length,
+      body: (context, query) {
+        final q = query.toLowerCase();
+        final matches = (AppCategory c) => nameOf(c).toLowerCase().contains(q);
+        final rows = <Widget>[];
+        for (final parent in parents) {
+          final kids = all.where((c) => c.parentId == parent.id).toList();
+          final parentHit = q.isEmpty || matches(parent);
+          final kidHits = kids.where(matches).toList();
+          if (!parentHit && kidHits.isEmpty) continue;
+          final open = q.isNotEmpty ? kidHits.isNotEmpty : _openParent == parent.id;
+          final selected = parent.id == widget.selectedId;
+          rows.add(_CategoryRow(
+            category: parent,
+            label: nameOf(parent),
+            selected: selected,
+            childCount: kids.length,
+            open: open,
+            onTap: () {
+              AppHaptics.tap(context, HapticStrength.selection);
+              if (kids.isEmpty) {
+                Navigator.of(context).pop(parent.id);
+              } else {
+                setState(() => _openParent = open ? null : parent.id);
+              }
+            },
+          ));
+          if (open) {
+            for (final kid in (q.isEmpty ? kids : kidHits)) {
+              rows.add(Padding(
+                padding: const EdgeInsetsDirectional.only(start: 26),
+                child: _CategoryRow(
+                  category: kid,
+                  label: nameOf(kid),
+                  selected: kid.id == widget.selectedId,
+                  onTap: () {
+                    AppHaptics.tap(context, HapticStrength.selection);
+                    Navigator.of(context).pop(kid.id);
+                  },
+                ),
+              ));
+            }
+          }
+        }
+        rows.add(Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: _CategoryRow(
+            addTile: true,
+            label: l10n.categories_addCategory,
+            selected: false,
+            onTap: () {
+              AppHaptics.tap(context, HapticStrength.light);
+              showCategoryEditorSheet(context, initialType: widget.type);
+            },
+          ),
+        ));
+        return ListView.separated(
+          shrinkWrap: true,
+          itemCount: rows.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 6),
+          itemBuilder: (_, i) => rows[i],
+        );
+      },
+    );
+  }
+}
+
+/// The category's own icon, from the same 1-based table the rest of the app
+/// uses; the fallback is a plain tag rather than a guess.
+IconData _iconOf(AppCategory? c) {
+  final stored = c?.iconCodePoint ?? 0;
+  if (stored > 0 && stored <= kCategoryIconOptions.length) {
+    return kCategoryIconOptions[stored - 1].icon;
+  }
+  return Icons.sell_outlined;
+}
+
+class _CategoryRow extends StatelessWidget {
+  final AppCategory? category;
+  final String label;
+  final bool selected;
+  final bool open;
+  final int childCount;
+  final bool addTile;
+  final VoidCallback onTap;
+
+  const _CategoryRow({
+    this.category,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.open = false,
+    this.childCount = 0,
+    this.addTile = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color =
+        category == null ? Ember.accent : Color(category!.colorValue);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? Ember.tint(Ember.accent, 0.12) : Ember.surface,
+          borderRadius: BorderRadius.circular(16),
+          border:
+              Border.all(color: selected ? Ember.accent : Ember.line),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(
+                addTile ? Icons.add_rounded : _iconOf(category),
+                size: 17,
+                color: color,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Ember.text,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            if (childCount > 0)
+              Icon(
+                open
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                size: 20,
+                color: Ember.muted,
+              ),
+            if (selected)
+              const Padding(
+                padding: EdgeInsetsDirectional.only(start: 6),
+                child:
+                    Icon(Icons.check_rounded, size: 20, color: Ember.accent),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Select Subcategory: 'None' (no subcategory), the children of [parent],

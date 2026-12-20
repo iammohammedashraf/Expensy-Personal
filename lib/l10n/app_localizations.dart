@@ -2686,6 +2686,12 @@ abstract class AppLocalizations {
   /// **'Delete \"{name}\"? This cannot be undone.'**
   String shared_widgets_deleteConfirm(Object name);
 
+  /// No description provided for @picker_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get picker_search;
+
   /// No description provided for @shared_widgets_searchByCode.
   ///
   /// In en, this message translates to:

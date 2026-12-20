@@ -1516,6 +1516,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get picker_search => 'دوّر';
+
+  @override
   String get shared_widgets_searchByCode => 'البحث بالرمز أو الاسم...';
 
   @override

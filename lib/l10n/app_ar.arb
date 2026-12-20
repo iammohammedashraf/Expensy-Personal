@@ -424,6 +424,7 @@
   "export_exporting": "جاري التصدير...",
   "export_exportAsExcel": "تصدير كـ Excel",
   "shared_widgets_deleteConfirm": "هل تريد حذف \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+  "picker_search": "دوّر",
   "shared_widgets_searchByCode": "البحث بالرمز أو الاسم...",
   "main_home": "الرئيسية",
   "main_transactions": "المعاملات",

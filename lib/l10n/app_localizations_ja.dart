@@ -1500,6 +1500,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get picker_search => 'Search';
+
+  @override
   String get shared_widgets_searchByCode => 'コードまたは名前で検索します...';
 
   @override

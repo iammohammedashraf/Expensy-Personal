@@ -1492,6 +1492,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get picker_search => 'Search';
+
+  @override
   String get shared_widgets_searchByCode => '按代码或名称搜索...';
 
   @override

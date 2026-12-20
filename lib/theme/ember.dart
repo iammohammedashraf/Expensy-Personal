@@ -9,6 +9,7 @@
 // screen that has not been rebuilt keeps its old look until its own stage.
 import 'dart:ui' as ui;
 
+import '../l10n/app_localizations.dart';
 import '../utils/numerals.dart';
 import 'package:flutter/material.dart';
 
@@ -685,6 +686,132 @@ Future<String?> showEmberTextSheet(
   );
 }
 
+
+/// The frame both pickers share: the sheet's handle, its title, a search field
+/// once the list is long enough to need one, and the body underneath. One
+/// design, so the account sheet and the category sheet cannot drift apart.
+class EmberPickerFrame extends StatefulWidget {
+  final String title;
+  final String searchHint;
+  final int itemCount;
+  final Widget Function(BuildContext context, String query) body;
+  final int searchFrom;
+
+  const EmberPickerFrame({
+    super.key,
+    required this.title,
+    required this.searchHint,
+    required this.itemCount,
+    required this.body,
+    this.searchFrom = 8,
+  });
+
+  @override
+  State<EmberPickerFrame> createState() => _EmberPickerFrameState();
+}
+
+class _EmberPickerFrameState extends State<EmberPickerFrame> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.of(context).size.height * 0.75;
+    final showSearch = widget.itemCount >= widget.searchFrom;
+    return EmberPage(
+      glowColor: Ember.glow,
+      child: Container(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        decoration: const BoxDecoration(
+          color: Ember.surfaceSunken,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: Ember.lineStrong,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 6, bottom: 10),
+              child: Text(
+                widget.title,
+                style: const TextStyle(
+                  color: Ember.text,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            if (showSearch) ...[
+              // One surface: the magnifier and the placeholder sit inside the
+              // same rounded field, so there is no box inside a box.
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Ember.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Ember.line),
+                ),
+                padding: const EdgeInsetsDirectional.only(start: 12, end: 12),
+                child: Row(
+                  children: [
+                    const Icon(Icons.search_rounded,
+                        size: 19, color: Ember.muted),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _ctrl,
+                        onChanged: (_) => setState(() {}),
+                        style: const TextStyle(
+                            color: Ember.text,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600),
+                        cursorColor: Ember.accent,
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          filled: false,
+                          isDense: true,
+                          hintText: widget.searchHint,
+                          hintStyle: const TextStyle(color: Ember.faint),
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 13),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            Flexible(child: widget.body(context, _ctrl.text.trim())),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The account picker in the Ember language: one row per account, balance on
 /// the right, the chosen one marked in the accent.
 Future<String?> showEmberAccountSheet(
@@ -693,115 +820,88 @@ Future<String?> showEmberAccountSheet(
   required String? selectedId,
   required String title,
   String Function(dynamic account)? subtitle,
+  String? searchHint,
 }) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) {
-      final maxHeight = MediaQuery.of(ctx).size.height * 0.7;
-      return EmberPage(
-        glowColor: Ember.glow,
-        child: Container(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          decoration: const BoxDecoration(
-            color: Ember.surfaceSunken,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          ),
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
+      final l10n = AppLocalizations.of(ctx)!;
+      final q = (String s) => s.toLowerCase();
+      return EmberPickerFrame(
+        title: title,
+        searchHint: searchHint ?? l10n.picker_search,
+        itemCount: accounts.length,
+        body: (context, query) {
+          final shown = query.isEmpty
+              ? accounts
+              : accounts
+                  .where((a) => q(a.name as String).contains(q(query)))
+                  .toList();
+          return ListView.separated(
+            shrinkWrap: true,
+            itemCount: shown.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 6),
+            itemBuilder: (_, i) {
+              final a = shown[i];
+              final id = a.id as String;
+              final selected = id == selectedId;
+              final color = Color(a.colorValue as int);
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(ctx).pop(id),
                 child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   decoration: BoxDecoration(
-                    color: Ember.lineStrong,
-                    borderRadius: BorderRadius.circular(2),
+                    color: selected
+                        ? Ember.tint(Ember.accent, 0.12)
+                        : Ember.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                        color: selected ? Ember.accent : Ember.line),
                   ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 6, bottom: 10),
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: accounts.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 6),
-                  itemBuilder: (_, i) {
-                    final a = accounts[i];
-                    final id = a.id as String;
-                    final selected = id == selectedId;
-                    final color = Color(a.colorValue as int);
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.of(ctx).pop(id),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 13),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
                         decoration: BoxDecoration(
-                          color: selected
-                              ? Ember.tint(Ember.accent, 0.12)
-                              : Ember.surface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                              color: selected ? Ember.accent : Ember.line),
-                        ),
-                        child: Row(
+                            color: color, shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
-                              width: 10,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                  color: color, shape: BoxShape.circle),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    a.name as String,
-                                    style: const TextStyle(
-                                      color: Ember.text,
-                                      fontSize: 15.5,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  if (subtitle != null)
-                                    Text(
-                                      subtitle(a),
-                                      style: const TextStyle(
-                                          color: Ember.muted, fontSize: 12),
-                                    ),
-                                ],
+                            Text(
+                              a.name as String,
+                              style: const TextStyle(
+                                color: Ember.text,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            if (selected)
-                              const Icon(Icons.check_rounded,
-                                  size: 20, color: Ember.accent),
+                            if (subtitle != null)
+                              Text(
+                                subtitle(a),
+                                style: const TextStyle(
+                                    color: Ember.muted, fontSize: 12),
+                              ),
                           ],
                         ),
                       ),
-                    );
-                  },
+                      if (selected)
+                        const Icon(Icons.check_rounded,
+                            size: 20, color: Ember.accent),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
+              );
+            },
+          );
+        },
       );
     },
   );
