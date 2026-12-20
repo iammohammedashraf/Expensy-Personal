@@ -9,6 +9,7 @@ import '../../providers/aggregations.dart';
 import '../../providers/app_provider.dart';
 import '../../screens/budget_screen.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/ember.dart';
 import '../../utils/haptics.dart';
 
 class SafeToSpendCard extends StatelessWidget {
@@ -36,7 +37,7 @@ class SafeToSpendCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       child: Material(
-        color: cs.surfaceContainerLow,
+        color: Ember.surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: () {
@@ -56,11 +57,11 @@ class SafeToSpendCard extends StatelessWidget {
               border: Border.all(
                 color: pacing != null
                     ? (pacing.isOnTrack
-                        ? kSuccessColor.withValues(alpha: 0.35)
+                        ? Ember.income.withValues(alpha: 0.35)
                         : (pacing.isCaution
                             ? kWarningColor.withValues(alpha: 0.4)
                             : cs.error.withValues(alpha: 0.4)))
-                    : cs.outlineVariant.withValues(alpha: 0.35),
+                    : Ember.lineStrong,
               ),
             ),
             child: pacing != null
@@ -82,7 +83,7 @@ class _PacingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+
 
     final IconData icon;
     final Color color;
@@ -90,7 +91,7 @@ class _PacingRow extends StatelessWidget {
     switch (pacing.status) {
       case BudgetPacingStatus.onTrack:
         icon = Icons.speed_rounded;
-        color = kSuccessColor;
+        color = Ember.income;
         badge = l10n.pacing_onTrack;
         break;
       case BudgetPacingStatus.caution:
@@ -100,7 +101,7 @@ class _PacingRow extends StatelessWidget {
         break;
       case BudgetPacingStatus.overPaced:
         icon = Icons.warning_amber_rounded;
-        color = kDangerColor;
+        color = Ember.accent;
         badge = l10n.pacing_alert;
         break;
       case BudgetPacingStatus.exceeded:
@@ -122,7 +123,7 @@ class _PacingRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: cs.onSurface.withValues(alpha: 0.7),
+                color: Ember.muted,
               ),
             ),
             const SizedBox(width: 6),
@@ -130,7 +131,7 @@ class _PacingRow extends StatelessWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: isDark ? 0.25 : 0.12),
+                color: color.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -156,7 +157,7 @@ class _PacingRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: FontWeight.w500,
-                color: cs.onSurface.withValues(alpha: 0.5),
+                color: Ember.text.withValues(alpha: 0.5),
               ),
             ),
           ],
@@ -192,7 +193,7 @@ class _DailyAvgRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: cs.onSurface.withValues(alpha: 0.7),
+                    color: Ember.muted,
                   ),
                 ),
                 Text(

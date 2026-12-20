@@ -110,6 +110,120 @@ class EmberPage extends StatelessWidget {
   }
 }
 
+/// A card on the ground: near-black, a thin warm edge, and a warm haze behind
+/// it when it is the hero of the page. The one surface every Ember screen
+/// draws, so a card looks the same on Home as it does on an account.
+class EmberCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
+  final double radius;
+  final VoidCallback? onTap;
+
+  /// The hero carries the stronger haze: the top of the card sits over red
+  /// rather than over black.
+  final bool hero;
+
+  /// A tint for the haze, for a card whose subject has its own colour.
+  final Color? tint;
+
+  const EmberCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.margin,
+    this.radius = 22,
+    this.onTap,
+    this.hero = false,
+    this.tint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final glow = tint ?? Ember.glow;
+    Widget body = Padding(padding: padding, child: child);
+    if (onTap != null) {
+      body = Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(radius),
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
+      );
+    }
+    return Container(
+      margin: margin,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: Ember.lineStrong),
+      ),
+      child: Stack(
+        children: [
+          if (hero)
+            Positioned(
+              top: -140,
+              left: -40,
+              right: -40,
+              height: 260,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.2),
+                      radius: 1.0,
+                      colors: [
+                        glow.withValues(alpha: 0.30),
+                        const Color(0x00000000),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          body,
+        ],
+      ),
+    );
+  }
+}
+
+/// A section heading on the ground: the title and, when the section needs one,
+/// the line under it that says what the section counts.
+class EmberSectionTitle extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final EdgeInsetsGeometry padding;
+  const EmberSectionTitle(this.title,
+      {super.key, this.subtitle, this.padding = const EdgeInsets.fromLTRB(20, 18, 20, 8)});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: const TextStyle(
+                  color: Ember.text,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 3),
+            Text(subtitle!,
+                style: const TextStyle(
+                    color: Ember.muted, fontSize: 12, fontWeight: FontWeight.w500)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// Back arrow + title, sitting on the ground rather than in a bar.
 class EmberHeader extends StatelessWidget {
   final String title;

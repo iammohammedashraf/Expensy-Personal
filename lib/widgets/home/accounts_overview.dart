@@ -13,6 +13,7 @@ import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../screens/account_detail_screen.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/ember.dart';
 import '../../utils/haptics.dart';
 import '../../utils/numerals.dart';
 
@@ -51,7 +52,6 @@ class AccountsOverview extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final accounts = accountsFor(app);
     if (accounts.isEmpty) return const SizedBox.shrink();
 
@@ -82,14 +82,15 @@ class AccountsOverview extends StatelessWidget {
       children: [
         Text(
           l10n.accountsOverview_title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          style: const TextStyle(
+              color: Ember.text, fontSize: 18, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 2),
         Text(
           l10n.accountsOverview_subtitle,
           style: TextStyle(
             fontSize: 12.5,
-            color: cs.onSurface.withValues(alpha: 0.55),
+            color: Ember.muted,
           ),
         ),
         const SizedBox(height: 12),
@@ -150,16 +151,14 @@ class _OwnedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final muted = cs.onSurface.withValues(alpha: 0.55);
     final currency = app.settings.currency;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
+        color: Ember.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+        border: Border.all(color: Ember.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,7 +171,7 @@ class _OwnedCard extends StatelessWidget {
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.1,
-                  color: muted,
+                  color: Ember.muted,
                 ),
               ),
               const Spacer(),
@@ -180,17 +179,17 @@ class _OwnedCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: cs.surface,
+                  color: Ember.bg,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                      color: cs.outlineVariant.withValues(alpha: 0.6)),
+                      color: Ember.line),
                 ),
                 child: Text(
                   l10n.accountsOverview_counted(Numerals.count(counted), Numerals.count(totalAccounts)),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: muted,
+                    color: Ember.muted,
                   ),
                 ),
               ),
@@ -207,6 +206,7 @@ class _OwnedCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
+                    color: Ember.text,
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.8,
@@ -219,13 +219,13 @@ class _OwnedCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: muted,
+                  color: Ember.muted,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          Divider(color: cs.outlineVariant.withValues(alpha: 0.4), height: 1),
+          Divider(color: Ember.line, height: 1),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -239,7 +239,7 @@ class _OwnedCard extends StatelessWidget {
               Container(
                 width: 1,
                 height: 34,
-                color: cs.outlineVariant.withValues(alpha: 0.4),
+                color: Ember.line,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -255,7 +255,7 @@ class _OwnedCard extends StatelessWidget {
             const SizedBox(height: 10),
             Row(
               children: [
-                Icon(Icons.visibility_off_outlined, size: 15, color: muted),
+                Icon(Icons.visibility_off_outlined, size: 15, color: Ember.muted),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -265,7 +265,7 @@ class _OwnedCard extends StatelessWidget {
                         : l10n.accountsOverview_leftOutMore(leftOut.first.name,
                             Numerals.count(leftOut.length - 1), formatAmount(leftOutValue, currency)),
                     maxLines: 2,
-                    style: TextStyle(fontSize: 12, color: muted),
+                    style: TextStyle(fontSize: 12, color: Ember.muted),
                   ),
                 ),
               ],
@@ -290,7 +290,6 @@ class _SplitValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -300,7 +299,7 @@ class _SplitValue extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 11.5,
-            color: cs.onSurface.withValues(alpha: 0.55),
+            color: Ember.muted,
           ),
         ),
         const SizedBox(height: 3),
@@ -314,7 +313,9 @@ class _SplitValue extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontSize: 17, fontWeight: FontWeight.w800),
+                    color: Ember.text,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800),
               ),
             ),
             const SizedBox(width: 4),
@@ -323,7 +324,7 @@ class _SplitValue extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
-                color: cs.onSurface.withValues(alpha: 0.45),
+                color: Ember.muted,
               ),
             ),
           ],
@@ -358,13 +359,12 @@ class _TierCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     return Container(
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.22),
+        color: Ember.surfaceSunken,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
+        border: Border.all(color: Ember.line),
       ),
       child: Column(
         children: [
@@ -379,7 +379,7 @@ class _TierCard extends StatelessWidget {
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.1,
-                    color: cs.onSurface.withValues(alpha: 0.4),
+                    color: Ember.muted,
                   ),
                 ),
               ),
@@ -397,13 +397,13 @@ class _TierCard extends StatelessWidget {
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.1,
-                      color: cs.onSurface.withValues(alpha: 0.4),
+                      color: Ember.muted,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Divider(
-                        color: cs.outlineVariant.withValues(alpha: 0.4),
+                        color: Ember.line,
                         height: 1),
                   ),
                   const SizedBox(width: 8),
@@ -415,7 +415,7 @@ class _TierCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: cs.onSurface.withValues(alpha: 0.4),
+                      color: Ember.muted,
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -426,7 +426,7 @@ class _TierCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w600,
-                        color: cs.onSurface.withValues(alpha: 0.3),
+                        color: Ember.muted,
                       ),
                     ),
                   ),
@@ -453,8 +453,6 @@ class _AccountRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final muted = cs.onSurface.withValues(alpha: leftOut ? 0.4 : 0.6);
     final color = Color(account.colorValue);
 
     return InkWell(
@@ -493,7 +491,7 @@ class _AccountRow extends StatelessWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color:
-                            cs.onSurface.withValues(alpha: leftOut ? 0.5 : 1),
+                            Ember.text,
                       ),
                     ),
                   ),
@@ -503,7 +501,7 @@ class _AccountRow extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 7, vertical: 2.5),
                       decoration: BoxDecoration(
-                        color: cs.surfaceContainerHighest,
+                        color: Ember.surfaceAlt,
                         borderRadius: BorderRadius.circular(7),
                       ),
                       child: Text(
@@ -512,7 +510,7 @@ class _AccountRow extends StatelessWidget {
                           fontSize: 8.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.6,
-                          color: cs.onSurface.withValues(alpha: 0.5),
+                          color: Ember.muted,
                         ),
                       ),
                     ),
@@ -525,7 +523,7 @@ class _AccountRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
-                color: cs.onSurface.withValues(alpha: leftOut ? 0.45 : 1),
+                color: Ember.text,
               ),
             ),
             const SizedBox(width: 4),
@@ -536,7 +534,7 @@ class _AccountRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w600,
-                  color: muted,
+                  color: Ember.muted,
                 ),
               ),
             ),
@@ -557,8 +555,8 @@ class _AccountRow extends StatelessWidget {
                         : Icons.visibility_outlined,
                     size: 18,
                     color: account.excludeFromTotal
-                        ? cs.onSurface.withValues(alpha: 0.7)
-                        : muted,
+                        ? Ember.muted
+                        : Ember.muted,
                   ),
                   onPressed: () {
                     AppHaptics.tap(context, HapticStrength.light);
