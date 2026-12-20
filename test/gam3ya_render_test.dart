@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
+import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,6 +148,89 @@ void main() {
   tearDown(() async {
     await db.close();
     AppDatabase.setInstanceForTesting(null);
+  });
+
+  testWidgets('An early August payment leaves June open in all three controls',
+      (tester) async {
+    await initializeDateFormatting('en');
+    final app = AppProvider();
+    await app.load();
+    final year = DateTime.now().year - 1;
+    final circle = Gam3ya(
+      id: 'gap',
+      name: 'Family circle',
+      monthlyAmount: 2000,
+      durationMonths: 10,
+      startDate: DateTime(year, 3, 1),
+      monthsPaid: 3,
+    );
+    await app.addGam3ya(circle);
+    final earlyPayment = Gam3yaPaymentRecord(
+      id: 'august',
+      gam3yaId: circle.id,
+      monthIndex: 5,
+      date: DateTime(year, 5, 28),
+      amount: 2000,
+    );
+    await db.insertGam3yaPayment(earlyPayment);
+    await app.load();
+    ServiceLocalizations.setLanguageCode('en');
+    await tester
+        .pumpWidget(_app(app, const Gam3yaScreen(), const Locale('en')));
+    await _settle(tester);
+    final l10n =
+        AppLocalizations.of(tester.element(find.byType(Gam3yaScreen)))!;
+    final firstOpen = DateTime(year, 6, 1);
+    final date = AppDate('d MMM yyyy').format(firstOpen);
+    expect(app.gam3yaNextDueDate(circle), firstOpen);
+    await tester.tap(find.text('${l10n.gam3ya_filterDue} · 1'));
+    await _settle(tester);
+    expect(find.text(l10n.gam3ya_overdueLine(6, '6', date)), findsOneWidget);
+    expect(find.text(l10n.gam3ya_nextDueLine(date, formatAmount(2000, 'EGP'))),
+        findsOneWidget);
+    final markPaid = find.byKey(const Key('gam3yaCardPaygap'));
+    await tester.ensureVisible(markPaid);
+    await _settle(tester);
+    await tester.tap(markPaid);
+    await _settle(tester);
+    final preset =
+        tester.widget<DateTimeFields>(find.byType(DateTimeFields)).value;
+    expect(DateUtils.dateOnly(preset), firstOpen);
+    // Do not submit the shortcut. The recorded payment is still August.
+    expect((await db.getGam3yaPayments()).single.monthIndex, 5);
+  });
+
+  test('Future paid periods do not reduce an already open period', () {
+    final app = AppProvider();
+    addTearDown(app.dispose);
+    final circle = Gam3ya(
+      id: 'future',
+      name: 'Circle',
+      monthlyAmount: 2000,
+      durationMonths: 10,
+      startDate: DateTime(2026, 3, 1),
+      monthsPaid: 3,
+    );
+    app.gam3yaPayments = [
+      Gam3yaPaymentRecord(
+        id: 'august',
+        gam3yaId: circle.id,
+        monthIndex: 5,
+        date: DateTime(2026, 5, 28),
+        amount: 2000,
+      )
+    ];
+    final overdue = gam3yaOverdue(circle, app, DateTime(2026, 6, 20));
+    expect(overdue, (count: 1, oldest: DateTime(2026, 6, 1)));
+    app.gam3yaPayments.add(Gam3yaPaymentRecord(
+      id: 'skip-july',
+      gam3yaId: circle.id,
+      monthIndex: 4,
+      date: DateTime(2026, 7, 1),
+      amount: 0,
+    ));
+    expect(gam3yaOverdue(circle, app, DateTime(2026, 9, 20)),
+        (count: 2, oldest: DateTime(2026, 6, 1)));
   });
 
   for (final entry

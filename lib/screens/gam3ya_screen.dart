@@ -26,29 +26,11 @@ class Gam3yaScreen extends StatefulWidget {
 }
 
 class _Gam3yaScreenState extends State<Gam3yaScreen> {
-  /// The one question this screen answers is "where does each circle stand, and
-  /// what is still due". The filter is how a figure becomes an action: the
-  /// count of circles due this month narrows the list to exactly those.
   String _filter = 'all'; // all | due | done
 
-  /// The month this circle is waiting on, or null when it is paid up.
-  int? _dueIndex(Gam3ya g, AppProvider app, DateTime today) {
-    final tracked = app.gam3yaTrackedPaid(g.id);
-    final paid = g.paidMonths(today, tracked: tracked);
-    if (paid >= g.durationMonths) return null;
-    return paid;
-  }
-
   bool _isPaidUp(Gam3ya g, AppProvider app, DateTime today) =>
-      _dueIndex(g, app, today) == null;
-
-  /// What "due" has to mean to be honest. `_isDueThisMonth` only answers "is a
-  /// payment expected in this calendar month", so a circle six months behind
-  /// reads as nothing at all. A period whose date has passed and that has not
-  /// been paid is owed, whatever month it fell in.
-  ({int count, DateTime? oldest}) _overdue(
-          Gam3ya g, AppProvider app, DateTime today) =>
-      gam3yaOverdue(g, app, today);
+      g.paidMonths(today, tracked: app.gam3yaTrackedPaid(g.id)) >=
+      g.durationMonths;
 
   @override
   Widget build(BuildContext context) {
@@ -58,10 +40,11 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     final today = DateTime.now();
 
     final owedCount =
-        circles.where((g) => _overdue(g, app, today).count > 0).length;
+        circles.where((g) => gam3yaOverdue(g, app, today).count > 0).length;
     final doneCount = circles.where((g) => _isPaidUp(g, app, today)).length;
     final visible = switch (_filter) {
-      'due' => circles.where((g) => _overdue(g, app, today).count > 0).toList(),
+      'due' =>
+        circles.where((g) => gam3yaOverdue(g, app, today).count > 0).toList(),
       'done' => circles.where((g) => _isPaidUp(g, app, today)).toList(),
       _ => circles,
     };
@@ -172,7 +155,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     final tracked = app.gam3yaTrackedPaid(g.id);
     final paid = g.paidMonths(today, tracked: tracked);
     final remaining = g.remainingMonths(today, tracked: tracked);
-    final next = app.gam3yaNextDueDate(g);
+    final nextIndex = app.gam3yaNextDueIndex(g);
     final overdue = gam3yaOverdue(g, app, today);
     final progress =
         g.durationMonths <= 0 ? 0.0 : (paid / g.durationMonths).clamp(0.0, 1.0);
@@ -420,7 +403,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
           // Only when nothing is waiting on a payment: an unpaid period
           // already shows its date and its button below, and the same date
           // printed twice is the same fact reported twice.
-          if (next == null) ...[
+          if (nextIndex == null) ...[
             Row(
               children: [
                 const Icon(Icons.event_outlined, size: 15, color: Ember.faint),
@@ -498,14 +481,14 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
             ),
           ],
           // The month this circle is waiting on, with the way to record it.
-          if (_dueIndex(g, app, today) != null) ...[
+          if (nextIndex != null) ...[
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
                 child: Text(
                   l10n.gam3ya_nextDueLine(
                       AppDate('d MMM yyyy')
-                          .format(g.dueDateForMonth(_dueIndex(g, app, today)!)),
+                          .format(g.dueDateForMonth(nextIndex)),
                       fmt(g.monthlyAmount)),
                   style: const TextStyle(
                     color: Ember.faint,
@@ -518,9 +501,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                 onPressed: () {
                   AppHaptics.tap(context, HapticStrength.light);
                   showGam3yaLogSheet(context,
-                      circle: g,
-                      mode: Gam3yaSheetMode.pay,
-                      index: _dueIndex(g, app, today));
+                      circle: g, mode: Gam3yaSheetMode.pay, index: nextIndex);
                 },
                 child: Text(l10n.gam3ya_markPaid),
               ),
@@ -645,15 +626,10 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
 /// Owed periods: dates that have passed with no payment recorded against them.
 ({int count, DateTime? oldest}) gam3yaOverdue(
     Gam3ya g, AppProvider app, DateTime today) {
-  final paid = g.paidMonths(today, tracked: app.gam3yaTrackedPaid(g.id));
   final day = DateTime(today.year, today.month, today.day);
-  // Walk forward from the first unpaid period, which is the one the card's
-  // next-due row names. Starting anywhere else (the circle's first period, or
-  // elapsed-minus-paid) can print a date earlier than the row directly below
-  // it, and this is the one number where a month of drift reads as owing less.
   var count = 0;
   DateTime? oldest;
-  for (var i = paid; i < g.durationMonths; i++) {
+  for (final i in app.gam3yaUndecidedIndices(g)) {
     final due = g.dueDateForMonth(i);
     if (due.isAfter(day)) break;
     oldest ??= due;

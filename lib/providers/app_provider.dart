@@ -4391,18 +4391,20 @@ class AppProvider extends ChangeNotifier {
     return rows;
   }
 
-  /// The next undecided contribution period: the first index at or after
-  /// the pre-tracking baseline with no payment row at all. Skipped months
-  /// count as decided, and gaps from out-of-order payments are respected,
-  /// unlike Gam3ya.nextDueDate which assumes contiguous indices.
-  DateTime? gam3yaNextDueDate(Gam3ya g) {
-    final decided = {
-      for (final p in gam3yaPaymentsFor(g.id)) p.monthIndex,
-    };
+  /// Open contributions in due order. Pre-tracking payments and any recorded
+  /// decision (including an explicit skip) are excluded by period index.
+  Iterable<int> gam3yaUndecidedIndices(Gam3ya g) sync* {
+    final decided = {for (final p in gam3yaPaymentsFor(g.id)) p.monthIndex};
     for (var i = g.monthsPaid; i < g.durationMonths; i++) {
-      if (!decided.contains(i)) return g.dueDateForMonth(i);
+      if (!decided.contains(i)) yield i;
     }
-    return null;
+  }
+
+  int? gam3yaNextDueIndex(Gam3ya g) => gam3yaUndecidedIndices(g).firstOrNull;
+
+  DateTime? gam3yaNextDueDate(Gam3ya g) {
+    final index = gam3yaNextDueIndex(g);
+    return index == null ? null : g.dueDateForMonth(index);
   }
 
   /// Count of app-tracked paid contributions (excludes the manually
