@@ -202,6 +202,9 @@ void main() {
       await tester.pumpWidget(
           _app(app, CertificateDetailScreen(certificate: cert), entry.value));
       await _settle(tester);
+      expect(find.text(entry.key == 'ar'
+          ? 'شهرياً (يوم ١٢ من الشهر)'
+          : 'Monthly (Day 12)'), findsOneWidget);
       await _capture(tester, 'certs-detail-${entry.key}');
     });
   }

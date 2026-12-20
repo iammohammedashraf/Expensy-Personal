@@ -3980,7 +3980,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String certificates_collectionDayLabel(String frequency, String day) {
-    return '$frequency (يوم $day)';
+    return '$frequency (يوم $day من الشهر)';
   }
 
   @override
@@ -4486,7 +4486,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get gam3ya_turnUnsetHint => 'لا يُحسب في التوقّع';
+  String get gam3ya_turnUnsetHint => 'مش محسوب في التوقعات';
 
   @override
   String gam3ya_payoutAmount(Object amount) {

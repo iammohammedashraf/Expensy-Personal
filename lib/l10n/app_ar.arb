@@ -1152,7 +1152,7 @@
       }
     }
   },
-  "certificates_collectionDayLabel": "{frequency} (يوم {day})",
+  "certificates_collectionDayLabel": "{frequency} (يوم {day} من الشهر)",
   "add_transaction_duplicateItem": "• {amount} في {date}{desc}",
   "creditCard_billPaymentDesc": "سداد فاتورة البطاقة الائتمانية — {name}",
   "onboarding_defaultBankName": "البنك الرئيسي",
@@ -1413,7 +1413,7 @@
     }
   },
   "gam3ya_turnDerived": "من الاستلام يوم {date}",
-  "gam3ya_turnUnsetHint": "لا يُحسب في التوقّع",
+  "gam3ya_turnUnsetHint": "مش محسوب في التوقعات",
   "gam3ya_payoutAmount": "مبلغ القبض {amount}",
   "gam3ya_overdueLine": "{count, plural, one{{countText} متأخر · أقدمها {date}} two{{countText} متأخران · أقدمها {date}} few{{countText} متأخرة · أقدمها {date}} many{{countText} متأخرًا · أقدمها {date}} other{{countText} متأخر · أقدمها {date}}}",
   "@gam3ya_overdueLine": {
