@@ -63,20 +63,20 @@ carry the detail of each build.
 
 | Version | Name | Build | Date | What changed |
 |---|---|---|---|---|
-| **1.1.0.0** | **Keel** | **+30** | **2026-05-05** | Data layer for splits, fees and periods |
-| **1.2.0.0** | **Molting** | **+31** | **2026-10-03** | Draggable Home bubbles, instalment fee field, Transactions filter strip Inside the same build: 1.1 Rebuild, 1.1.1 Balance Box, 1.2 Cashew. |
-| **1.10.4.0** | **Current** | **+48** | **2026-12-01** | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips Inside the same build: 1.10 Dashboard, 1.10.2 Glide. Inside the same build: 1.10 Dashboard, 1.10.1 Parent Link, 1.10.1.0.1 Dip, 1.10.2 Glide, 1.10.2.0.1 Settle, 1.10.2.1 Ledger Check, 1.10.3 Tidy Transfers, 1.10.3.1 Tidy Rows. |
-| **1.10.4.1** | **Detox** | **+49** | **2026-12-02** | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
-| **1.12.0.0** | **Qalam** | **+75** | **2026-12-18** | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 Inside the same build: 1.10.5 Linked, 1.10.7 Tajawal. |
-| **1.14.0.0** | **Chorus** | **+77** | **2026-12-19** | The Accounts section on Home as one owned total split into spendable now and set aside, a per-account set-aside flag with savings on by default, and an eye that leaves an account out of every figure and keeps it one tap from coming back Inside the same build: 1.10.23 Edit together. |
-| **1.17.0.0** | **Mother Tongue** | **+83** | **2026-12-20** | Every figure the app shows now goes through one layer that writes it the way the app's language does: Arabic-Indic digits with the Arabic decimal and thousands marks in Arabic, Latin digits everywhere else. Dates are spelled in Arabic as one phrase, and identifiers stay Latin Inside the same build: 1.10.25 Two names, 1.10.26 One column, 1.10.27 Ember entry, 1.10.28 Solid ember, 1.11.0 Ember. |
+| **1.1.1.0.0** | **Keel** | **+30** | **2026-05-05** | Data layer for splits, fees and periods |
+| **1.2.1.0.0** | **Molting** | **+31** | **2026-10-03** | Draggable Home bubbles, instalment fee field, Transactions filter strip Inside the same build: 1.1 Rebuild, 1.1.1 Balance Box, 1.2 Cashew. |
+| **1.4.2.4.0** | **Current** | **+48** | **2026-12-01** | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips Inside the same build: 1.10 Dashboard, 1.10.2 Glide. Inside the same build: 1.10 Dashboard, 1.10.1 Parent Link, 1.10.1.0.1 Dip, 1.10.2 Glide, 1.10.2.0.1 Settle, 1.10.2.1 Ledger Check, 1.10.3 Tidy Transfers, 1.10.3.1 Tidy Rows. |
+| **1.5.0.0.1** | **Detox** | **+49** | **2026-12-02** | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
+| **1.6.2.0.0** | **Qalam** | **+75** | **2026-12-18** | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 Inside the same build: 1.10.5 Linked, 1.10.7 Tajawal. |
+| **1.7.2.0.0** | **Chorus** | **+77** | **2026-12-19** | The Accounts section on Home as one owned total split into spendable now and set aside, a per-account set-aside flag with savings on by default, and an eye that leaves an account out of every figure and keeps it one tap from coming back Inside the same build: 1.10.23 Edit together. |
+| **1.8.4.0.0** | **Mother Tongue** | **+83** | **2026-12-20** | Every figure the app shows now goes through one layer that writes it the way the app's language does: Arabic-Indic digits with the Arabic decimal and thousands marks in Arabic, Latin digits everywhere else. Dates are spelled in Arabic as one phrase, and identifiers stay Latin Inside the same build: 1.10.25 Two names, 1.10.26 One column, 1.10.27 Ember entry, 1.10.28 Solid ember, 1.11.0 Ember. |
 | Trellis | not dated | +32 to +39 | between 3 October and 1 December | The builds between Molting and Current. The repository has no record of the day each shipped, so they are listed together by build number: 1.3 New Look (+32), 1.4 Money in Motion (+33), 1.5 Folders (+34), 1.6 Commitments (+35), 1.7 Trash (+36), 1.8 Icons (+37), 1.8.1 Filters (+38), 1.9 Interest (+39). |
 
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
 
-## [1.17.1.0] Mother Tongue
+## [1.8.4.1.0] Mother Tongue
 
 The keyboard and the fee follow the app: the keys read in the app's numerals,
 and a fee stranded by an older build finds its way back to its transfer.
@@ -104,7 +104,7 @@ and a fee stranded by an older build finds its way back to its transfer.
 Fixtures that hold it: `test/transfer_fee_moves_test.dart`,
 `test/bulk_edit_fee_test.dart`, `test/numerals_render_test.dart`.
 
-## [1.17.0.0] Numerals
+## [1.8.4.0.0] Numerals
 
 Every number the app writes now goes through one layer, and the numeral set is
 chosen once by the language the app is drawing in.
@@ -142,7 +142,7 @@ chosen once by the language the app is drawing in.
 Fixtures that hold it: `test/numerals_render_test.dart`,
 `test/entry_flow_render_test.dart`, `test/accounts_overview_render_test.dart`.
 
-## [1.16.2.0] Ember
+## [1.8.3.0.0] Ember
 
 One build for everything done on 19 and 20 December. The work below shipped as
 1.10.23 through 1.10.28 while it was being made; this is the same code in one
@@ -177,7 +177,7 @@ place under the numbering that now says how big a change is.
 Fixtures that hold it: `test/entry_flow_render_test.dart`,
 `test/accounts_overview_render_test.dart`, `test/category_editor_render_test.dart`.
 
-## [1.16.1.0] Solid ember
+## [1.8.2.1.0] Solid ember
 
 Four corrections to the entry flow, all visible in its first minute.
 
@@ -189,7 +189,7 @@ Four corrections to the entry flow, all visible in its first minute.
 
 Fixtures that hold it: `test/entry_flow_render_test.dart`.
 
-## [1.16.0.0] Ember entry
+## [1.8.2.0.0] Ember entry
 
 The entry flow is the first screen to be drawn in Ember rather than repainted: the amount leads, the rest of the form is a handful of rows, and the keypad and the Save button belong to the same hand.
 
@@ -205,7 +205,7 @@ The entry flow is the first screen to be drawn in Ember rather than repainted: t
 
 Fixtures that hold it: `test/entry_flow_render_test.dart` (expense, income, transfer, split, debt payment, Arabic).
 
-## [1.15.1.0] One column
+## [1.8.1.1.0] One column
 
 The accounts section reads as a ledger now: one column of figures with the currency in the same place on every row and the eye outside it, and no second header repeating what the summary block above already says.
 
@@ -216,7 +216,7 @@ The accounts section reads as a ledger now: one column of figures with the curre
 
 Fixtures that hold it: `test/accounts_overview_test.dart`, `test/accounts_overview_render_test.dart`.
 
-## [1.15.0.0] Two names
+## [1.8.1.0.0] Two names
 
 A category now carries its English name and, if he wants one, an Arabic name. English is the primary; the Arabic field is optional and may be empty. The app shows the name for the language it is in and falls back to the other when that field is empty, so a category never shows blank.
 
@@ -228,7 +228,7 @@ A category now carries its English name and, if he wants one, an Arabic name. En
 
 Fixtures that hold it: `test/category_names_test.dart`, `test/accounts_overview_test.dart`.
 
-## [1.14.0.0] Owned
+## [1.7.2.0.0] Owned
 
 The Accounts section on Home answers one question first: what do you own. One figure, split into the money he can spend now and the money he set aside, then every account as a full-width row with its own figure. An account can be left out of the total with the eye on its row, and it stays visible in a LEFT OUT group inside its tier, one tap from coming back.
 
@@ -241,7 +241,7 @@ The Accounts section on Home answers one question first: what do you own. One fi
 
 Fixtures that hold it: `test/accounts_overview_test.dart`, `test/accounts_overview_render_test.dart`, `test/handoff_passes_test.dart`.
 
-## [1.13.0.0] Edit together
+## [1.7.1.0.0] Edit together
 
 Editing a selection is one sheet that can change several things at once. Every field is a card with a switch: turn on the date and the category and the title, set each, and Apply writes them in a single pass. A field a row cannot take is closed with the reason on it instead of disappearing, so a split payment still takes a new date while it keeps its own category, and a transfer takes a new date, title and note on both of its legs instead of being refused outright.
 
@@ -259,7 +259,7 @@ Editing a selection is one sheet that can change several things at once. Every f
 
 Fixtures that hold it: `test/bulk_edit_test.dart`, `test/account_splits_and_fees_test.dart`, `test/transfer_fees_and_bulk_test.dart`.
 
-## [1.12.0.0] One day, one version
+## [1.6.2.0.0] One day, one version
 
 A balance moved by hand is now written down: editing an account or card balance records the old balance, the new one, the difference, the date and why (a hand edit, a reconcile, a gold repricing) in the same transaction as the move, on the account page and the card page, carried in every backup, and never as a transaction, so spending, budgets and Analysis do not move.
 
@@ -289,7 +289,7 @@ Fixtures that hold it: `test/net_worth_card_fixture_test.dart`, `test/net_worth_
 
 ---
 
-## [1.11.0.0] Tajawal
+## [1.6.1.0.0] Tajawal
 
 One build that carries tonight's whole set: the update screen now shows only the version you are running, a fee never stands as a row of its own, one transaction row is used everywhere, a debt opens as a page, Arabic has its own bundled typeface, and recording a payment says plainly whether an account moved or only the debt did.
 
@@ -310,7 +310,7 @@ Tests: `test/whats_new_test.dart`, `test/changelog_test.dart`, `test/arabic_font
 ---
 
 
-## [1.10.4.2] Linked
+## [1.6.0.0.1] Linked
 
 Six screens that showed the wrong picture. Each was checked against the source first; the display and the totals now agree with what is stored.
 
@@ -323,7 +323,7 @@ Six screens that showed the wrong picture. Each was checked against the source f
 
 ---
 
-## [1.10.4.1] Deep Clean
+## [1.5.0.0.1] Deep Clean
 
 A full code audit of the money rules, the totals and the backup path (35 findings, all fixed or answered). What you will notice:
 
@@ -342,13 +342,13 @@ Tests: `test/audit_money_rules_test.dart`, `test/audit_gam3ya_neutral_test.dart`
 
 ---
 
-## [1.10.4.0] Tidy Rows
+## [1.4.2.4.0] Tidy Rows
 
 Display tweak only. On the Lent / Borrowed, loan payment and loan received rows, the time used to sit alone under the amount with no date. It now shows as "5 Nov · 8:00 PM" above the amount, the same place and format as every other row. Records with no recorded time (saved at 00:00) show just the date. Nothing in storage or totals changed. Test: `test/debt_chips_test.dart`.
 
 ---
 
-## [1.10.3.2] Tidy Transfers
+## [1.4.2.3.2] Tidy Transfers
 
 From the UI/UX report. Display changes only: nothing about how balances, transfers, fees or totals are stored or calculated changed.
 
@@ -360,7 +360,7 @@ From the UI/UX report. Display changes only: nothing about how balances, transfe
 
 Tests: `test/transfer_pair_row_test.dart` (9), `test/expression_amount_field_test.dart` (3), `test/debt_loan_time_test.dart` (8), `test/debt_chips_test.dart` (2).
 
-## [1.10.4.0] Ledger Check
+## [1.4.2.4.0] Ledger Check
 
 A fix round after an independent code audit. No new features and no visual changes. Each finding was checked against the source first; the audit's verdicts and what was done are below.
 
@@ -379,7 +379,7 @@ A fix round after an independent code audit. No new features and no visual chang
 
 Regression tests: `test/integrity_round_test.dart` (15 tests). Full suite: 341 tests passing.
 
-## [1.10.3.0] Settle
+## [1.4.2.3.0] Settle
 
 Finishing touches on motion.
 
@@ -388,7 +388,7 @@ Finishing touches on motion.
 - Empty lists show a soft badge that pops in.
 - Version display moved to the 1.A.B.C.D scheme.
 
-## [1.10.2.0] Glide
+## [1.4.2.2.0] Glide
 
 A motion pass across the app. Everything respects the system reduced-motion setting.
 
@@ -410,13 +410,13 @@ flowchart LR
     RM -. skips .-> Count
 ```
 
-## [1.10.1.0] Dip
+## [1.4.2.1.0] Dip
 
 - Home tiles and the add button dip when pressed.
 - Instalment and loan progress bars fill in smoothly.
 - The new Home widgets and the edit screen read in Arabic.
 
-## [1.10.0.0] Parent Link
+## [1.4.2.0.0] Parent Link
 
 - A paylater account (for example Fawry+) linked to an account in Edit stays grouped under it on Home, Accounts and pickers. With no saved link, the old same-name grouping still applies. No schema change: it uses the existing linked-account field.
 - Insights sections ease in as the page opens.
@@ -430,7 +430,7 @@ flowchart TD
     D -- no --> F[Show as its own card]
 ```
 
-## [1.9.0.0] Dashboard
+## [1.4.1.0.0] Dashboard
 
 A Home you arrange yourself.
 
@@ -452,7 +452,7 @@ flowchart LR
     S --> B[(Backup / restore)]
 ```
 
-## [1.8.0.0] Interest
+## [1.3.6.0.0] Interest
 
 - **Loan interest is a real expense in reports.** Only the interest part of each loan payment counts (principal stays out).
 - **Loan received row** in Transactions on the loan's start date (principal into the receiving account), shown under All only.
@@ -470,60 +470,60 @@ flowchart TD
     Agg --> Rep[Expense under Loans in reports]
 ```
 
-## [1.7.1.0] Filters
+## [1.3.5.1.0] Filters
 
 - Apply stays pinned at the bottom of the filter sheet while you scroll.
 - Filter by several accounts at once.
 - One-tap Gam3ya chip shows only Gam3ya contributions.
 
-## [1.7.0.0] Icons
+## [1.3.5.0.0] Icons
 
 - Icon browser: search 190+ icons in groups, tinted in the category colour. Existing categories keep their icons.
 - Smarter Auto icon: scores the name (English and Arabic keywords), then the parent category, then the type. Works offline.
 - Every repayment can pick an account, or update only the debt, loan or plan with no transaction.
 
-## [1.6.0.0] Trash
+## [1.3.4.0.0] Trash
 
 - Deleted transactions, instalments, Gam3ya, debts, loans and accounts wait in Settings > Trash. Restore them or delete for good.
 - Auto-delete after 7, 14, 30, 60 or 90 days, or never.
 - A What's new screen after each update, reopenable from Settings > About.
 - Database: schema 37 adds a `trash_items` table. Older backups restore unchanged.
 
-## [1.5.0.0] Commitments
+## [1.3.3.0.0] Commitments
 
 - Reconcile card balance: one tap shows what would change, then fixes a stale balance without touching transactions.
 - Instalments on the card: what is still to be billed, the credit left after instalments, and any month's dues.
 - Compact account picker with no balances shown.
 - Deleting an instalment plan can also remove the payments it already posted.
 
-## [1.4.0.0] Folders
+## [1.3.2.0.0] Folders
 
 - Debt folders group people (a Family folder with a few people). Saved in backups. Backup compatible.
 - Next statement and due dates when a card owes nothing.
 - Skip uses the payment's own due date, with no date or time to fill in.
 - Settings > About credits the maintainer, with the original project acknowledged.
 
-## [1.3.1.0] Money in Motion
+## [1.3.1.1.0] Money in Motion
 
 - Debts & Lending hub: All, Owed to me, I owe and Loans, kept out of real income and spending.
 - Variable bills: mark a recurring item as "amount varies" and enter the amount when you pay.
 - Amounts group as you type: 12,345.50.
 - Typing deposit or withdraw suggests a Transfer.
 
-## [1.3.0.0] New Look
+## [1.3.1.0.0] New Look
 
 - Shared grouped account picker with nested child accounts.
 - Paylater cards (Valu, Fawry+) show owed, available limit and due day instead of bank-card fields.
 - Categories are tappable and open the transactions filtered to them, including from Insights.
 - Gam3ya payout can be marked received without a transaction.
 
-## [1.2.0.0] Bubbles
+## [1.2.1.0.0] Bubbles
 
 - Home bubbles are shaded, fit their text and can be dragged with push and spring.
 - Instalment sheet: percent or a fixed fee (added once), proper category picker.
 - Transactions top strip reduced to All, Income, Expense and Transfers; debt and account filters moved inside Advanced Filters with a count badge.
 
-## [1.2.0.0] Cashew
+## [1.2.1.0.0] Cashew
 
 - A category tree (main and sub-categories, with colours) and a clean start with no category on new transactions. Sub-categories follow their parent's colour unless overridden.
 - Wallet card deck with fan-out and swipe.
@@ -532,15 +532,15 @@ flowchart TD
 - Account detail: period strip, filters, search and linked items.
 - Money reads like 1,234.56 EGP.
 
-## [1.2.0.0] Balance Box
+## [1.2.1.0.0] Balance Box
 
 - Balance amount box layout, Fawry+ shown under Fawry when expanded, currency chip and converter removed.
 
-## [1.2.0.0] Rebuild
+## [1.2.1.0.0] Rebuild
 
 New navigation, rebuilt Home, deeper editing. The full notes are in the original 1.8.0 entry below.
 
-## [1.1.0.0] Groundwork
+## [1.1.1.0.0] Groundwork
 
 Data layer for split transactions, transfer fees and the shared period. Original entry: 1.7.2 below.
 
@@ -992,7 +992,7 @@ The entries below were written before the renumbering. Original 1.7.2 is now **1
   - Fixed 32-bit integer notification ID overflow in `CreditReminderService`.
   - Removed dead `showAddTransactionTypeSheet` and obsolete packages (`archive`, `cupertino_icons`).
 
-## [1.2.0.0] - 2026-10-03
+## [1.2.1.0.0] - 2026-10-03
 
 ### Performance, Battery & Code Cleanups
 - **Dead Code & Legacy Database Boilerplate Removal**:
@@ -1672,7 +1672,7 @@ The entries below were written before the renumbering. Original 1.7.2 is now **1
 
 ---
 
-## [1.1.0.0] — 2026-05-05
+## [1.1.1.0.0] — 2026-05-05
 
 ### Added
 - **Account currency** — each account has its own independent currency setting
