@@ -1,5 +1,6 @@
 {
   "bn": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -408,6 +409,7 @@
   ],
 
   "de": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -816,6 +818,7 @@
   ],
 
   "es": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -1224,6 +1227,7 @@
   ],
 
   "fr": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -1632,6 +1636,7 @@
   ],
 
   "hi": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -2040,6 +2045,7 @@
   ],
 
   "it": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -2448,6 +2454,7 @@
   ],
 
   "ja": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -2856,6 +2863,7 @@
   ],
 
   "pt": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -3264,6 +3272,7 @@
   ],
 
   "ru": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",
@@ -3672,6 +3681,7 @@
   ],
 
   "zh": [
+    "recurring_nextDue",
     "accountsOverview_title",
     "accountsOverview_subtitle",
     "accountsOverview_owned",

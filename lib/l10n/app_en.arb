@@ -75,6 +75,7 @@
   "recurring_addExpense": "Add Expense",
   "recurring_addIncome": "Add Income",
   "recurring_tapPlusToAddOne": "Tap + to add one",
+  "recurring_nextDue": "Next due {date}",
   "recurring_fromOngoing": "From {date} · Ongoing",
   "@recurring_fromOngoing": {
     "placeholders": {

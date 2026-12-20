@@ -163,6 +163,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recurring_tapPlusToAddOne => '点击 + 添加一个';
 
   @override
+  String recurring_nextDue(Object date) {
+    return 'Next due $date';
+  }
+
+  @override
   String recurring_fromOngoing(Object date) {
     return '自 $date 起 · 持续中';
   }

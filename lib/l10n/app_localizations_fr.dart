@@ -169,6 +169,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recurring_tapPlusToAddOne => 'Appuyez sur + pour en ajouter';
 
   @override
+  String recurring_nextDue(Object date) {
+    return 'Next due $date';
+  }
+
+  @override
   String recurring_fromOngoing(Object date) {
     return 'Depuis le $date · En cours';
   }

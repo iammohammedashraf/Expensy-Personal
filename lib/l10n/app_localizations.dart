@@ -418,6 +418,12 @@ abstract class AppLocalizations {
   /// **'Tap + to add one'**
   String get recurring_tapPlusToAddOne;
 
+  /// No description provided for @recurring_nextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next due {date}'**
+  String recurring_nextDue(Object date);
+
   /// No description provided for @recurring_fromOngoing.
   ///
   /// In en, this message translates to:

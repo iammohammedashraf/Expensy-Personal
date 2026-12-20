@@ -165,6 +165,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurring_tapPlusToAddOne => 'انقر على + لإضافة واحد';
 
   @override
+  String recurring_nextDue(Object date) {
+    return 'الجاي $date';
+  }
+
+  @override
   String recurring_fromOngoing(Object date) {
     return 'من $date · مستمر';
   }

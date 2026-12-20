@@ -167,6 +167,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get recurring_tapPlusToAddOne => 'जोड़ने के लिए + टैप करें';
 
   @override
+  String recurring_nextDue(Object date) {
+    return 'Next due $date';
+  }
+
+  @override
   String recurring_fromOngoing(Object date) {
     return '$date से · जारी';
   }

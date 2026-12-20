@@ -167,6 +167,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get recurring_tapPlusToAddOne => 'যোগ করতে + চাপুন';
 
   @override
+  String recurring_nextDue(Object date) {
+    return 'Next due $date';
+  }
+
+  @override
   String recurring_fromOngoing(Object date) {
     return '$date থেকে · চলমান';
   }

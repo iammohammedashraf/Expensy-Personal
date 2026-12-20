@@ -171,6 +171,13 @@ class _RecurringScreenState extends State<RecurringScreen> {
                   _expenseCount + _incomes.length + _transfers.length),
             ),
             actions: [
+              // The same add the floating button does, in the top bar. The
+              // floating button stays where it is and nothing is padded for it.
+              IconButton(
+                tooltip: l10n.recurring_addRecurringBtn,
+                icon: const Icon(Icons.add_rounded),
+                onPressed: () => openRecurringSheet(context),
+              ),
               IconButton(
                 tooltip: l10n.recurring_selectBtn,
                 icon: Icon(
@@ -680,10 +687,10 @@ class _RecurringCardState extends State<_RecurringCard> {
                           ),
                         ),
                       Text(
-                          r.endDate != null
-                              ? '${AppDate('d MMM yy').format(r.startDate)} → ${AppDate('d MMM yy').format(r.endDate!)}'
-                              : l10n.recurring_fromOngoing(
-                                  AppDate('d MMM yy').format(r.startDate)),
+                          // The date that matters is the one coming, not the
+                          // first one, which has usually already passed.
+                          l10n.recurring_nextDue(
+                              AppDate('d MMM yy').format(r.nextDate)),
                           style: TextStyle(
                               fontSize: 11,
                               color: cs.onSurface.withValues(alpha: 0.45))),
@@ -1324,7 +1331,6 @@ class _RecurringSheetState extends State<_RecurringSheet> {
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
             labelText: l10n.recurring_name,
-            prefixIcon: const Icon(Icons.repeat_rounded),
             errorText: _submitted && _nameCtrl.text.trim().isEmpty
                 ? l10n.error_required
                 : null,

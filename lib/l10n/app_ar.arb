@@ -46,6 +46,7 @@
   "recurring_addExpense": "إضافة مصروف",
   "recurring_addIncome": "إضافة دخل",
   "recurring_tapPlusToAddOne": "انقر على + لإضافة واحد",
+  "recurring_nextDue": "الجاي {date}",
   "recurring_fromOngoing": "من {date} · مستمر",
   "recurring_paidPayments": "تَمَّ سداد {paid}/{total}",
   "recurring_totalAmount": "الإجمالي: {amount}",
