@@ -216,15 +216,25 @@ void main() {
     await _capture(tester, 'numerals-4-transactions-ar');
   });
 
+  Future<void> typeAmount(WidgetTester tester) async {
+    for (final k in '800'.split('')) {
+      await tester.tap(find.text(k).last);
+      await tester.pump(const Duration(milliseconds: 40));
+    }
+    await _settle(tester);
+  }
+
   testWidgets('Numerals: entry card in English', (tester) async {
     await _loadFonts();
     await open(tester, const AddTransactionScreen(), arabic: false);
+    await typeAmount(tester);
     await _capture(tester, 'numerals-5-entry-en');
   });
 
   testWidgets('Numerals: entry card in Arabic', (tester) async {
     await _loadFonts();
     await open(tester, const AddTransactionScreen(), arabic: true);
+    await typeAmount(tester);
     await _capture(tester, 'numerals-6-entry-ar');
   });
 

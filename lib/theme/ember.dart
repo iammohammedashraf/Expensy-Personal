@@ -936,10 +936,15 @@ class EmberAmountDisplay extends StatelessWidget {
       }
     }
     final isRtl = Directionality.of(context) == ui.TextDirection.rtl;
+    // Arabic-Indic digits are drawn from the Arabic family, whose figures sit
+    // smaller in the same point size: measured at 80px tall against the Latin
+    // figure's 106 at the same 48pt. Scaling them up keeps the number the size
+    // he settled on instead of quietly shrinking it.
+    final figureSize = Numerals.arabicIndic ? size * 1.33 : size;
     final empty = whole.isEmpty || whole == '0' && fraction == '.00';
     final wholeStyle = TextStyle(
       color: empty ? Ember.faint : wholeColor,
-      fontSize: size,
+      fontSize: figureSize,
       fontWeight: FontWeight.w800,
       letterSpacing: -1.5,
       height: 1.0,
@@ -947,7 +952,7 @@ class EmberAmountDisplay extends StatelessWidget {
     );
     final fractionStyle = TextStyle(
       color: empty ? Ember.faint : Ember.faint.withValues(alpha: 0.75),
-      fontSize: size * 0.52,
+      fontSize: figureSize * 0.52,
       fontWeight: FontWeight.w800,
       height: 1.0,
       fontFeatures: const [FontFeature.tabularFigures()],

@@ -45,15 +45,23 @@ class _GridTile extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           icon,
           const SizedBox(height: 6),
-          Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? cs.primary : cs.onSurface,
+          // Flexible, so a long label takes the room that is left instead of
+          // pushing the tile past its cell.
+          Flexible(
+            // Scale down rather than break: a long single word in a narrow
+            // cell was splitting mid-word.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? cs.primary : cs.onSurface,
+                ),
+              ),
             ),
           ),
         ]),
@@ -90,12 +98,16 @@ Future<String?> showCategoryGridSheet(
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
+                // A fixed height rather than a ratio: a ratio gives the cell
+                // whatever height the width implies, and a two-line Arabic
+                // label needs more than that. This fits the icon, the gap and
+                // two lines at phone width in either language.
                 gridDelegate:
                     const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 4,
                   mainAxisSpacing: 4,
                   crossAxisSpacing: 4,
-                  childAspectRatio: 0.82,
+                  mainAxisExtent: 104,
                 ),
                 itemCount: cats.length + 1,
                 itemBuilder: (ctx, i) {
