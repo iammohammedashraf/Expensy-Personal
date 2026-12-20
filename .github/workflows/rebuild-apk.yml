@@ -70,6 +70,11 @@ jobs:
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "card_name=$CARD_NAME" >> "$GITHUB_OUTPUT"
           echo "asset=expensy-personal-${VERSION}-b${BUILD}-rebuilt.apk" >> "$GITHUB_OUTPUT"
+          if [ "$CARD_NAME" = "Qirsh" ]; then
+            echo "title_line=Qirsh $VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "title_line=Qirsh $VERSION - $CARD_NAME" >> "$GITHUB_OUTPUT"
+          fi
 
       # The card's release already holding the original file for this build
       # means there is nothing to rebuild.
@@ -155,7 +160,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: card-${{ inputs.card }}
-          name: Qirsh ${{ steps.build.outputs.version }} - ${{ steps.build.outputs.card_name }}
+          name: ${{ steps.build.outputs.title_line }}
           body_path: ${{ runner.temp }}/notes.md
           append_body: true
           files: ${{ runner.temp }}/assets/${{ steps.build.outputs.asset }}

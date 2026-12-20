@@ -56,6 +56,13 @@ jobs:
           echo "card=$CARD" >> "$GITHUB_OUTPUT"
           echo "card_name=$CARD_NAME" >> "$GITHUB_OUTPUT"
           echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
+          # A card whose window is called Qirsh does not repeat it: the title is
+          # the app name and the version, nothing after it.
+          if [ "$CARD_NAME" = "Qirsh" ]; then
+            echo "title_line=Qirsh $VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "title_line=Qirsh $VERSION - $CARD_NAME" >> "$GITHUB_OUTPUT"
+          fi
           if [ "$CARD" = "$NEWEST" ]; then
             echo "latest=true" >> "$GITHUB_OUTPUT"
           else
@@ -187,7 +194,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: card-${{ steps.release.outputs.card }}
-          name: Qirsh ${{ steps.release.outputs.version }} - ${{ steps.release.outputs.card_name }}
+          name: ${{ steps.release.outputs.title_line }}
           body_path: ${{ runner.temp }}/notes.md
           append_body: true
           files: |
