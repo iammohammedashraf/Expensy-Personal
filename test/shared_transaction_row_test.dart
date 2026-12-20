@@ -11,6 +11,7 @@ import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/transfer_pairs.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transactions/transaction_row.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,8 +55,9 @@ void main() {
     expect(find.text('Cash + CIB'), findsOneWidget);
     expect(find.text('Fee 1.00 EGP'), findsOneWidget);
     final amount = tester.widget<Text>(find.text('-40.00 EGP'));
-    // Dark theme uses the lighter red for expenses.
-    expect(amount.style?.color, const Color(0xFFE57373));
+    // Spending is the Ember accent red, the same red the rest of the app uses
+    // for money leaving.
+    expect(amount.style?.color, Ember.accent);
   });
 
   testWidgets('selection mode shows a checkbox instead of the category dot',

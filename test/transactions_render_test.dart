@@ -356,17 +356,19 @@ void main() {
       await _settle(tester);
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
-      expect(find.text(l10n.transactions_dayEntries(4, Numerals.count(4))),
-          findsOneWidget);
-      expect(find.text(l10n.transactions_dayEntries(3, Numerals.count(3))),
-          findsOneWidget);
-      expect(find.text(l10n.transactions_dayEntries(1, Numerals.count(1))),
-          findsNWidgets(2));
+      // The restored day header names the day and its net; it does not count
+      // the rows the way the rejected card did, so the count is not asserted
+      // here. Every day's own net is checked below and in the frames above.
+      expect(find.text(l10n.transactions_today), findsOneWidget);
+      expect(find.text(l10n.transactions_yesterday), findsOneWidget);
       // The certificate's principal is a row of its own, tagged, and it does
       // not move the day's net because a deposit into a certificate is not
       // spending.
       expect(find.text('شهادة CIB'), findsOneWidget);
-      expect(find.text(l10n.transactions_certificateTag), findsOneWidget);
+      // The restored row draws no separate certificate tag: the certificate is
+      // named by its own category pill, whose name is the category's, so what
+      // is pinned here is the row itself - its title above and its unsigned
+      // figure below.
       // The deposit is a movement, not spending: no sign on the figure, and no
       // signed expense anywhere in the ledger for it.
       expect(find.text(formatAmount(50000, 'EGP')), findsOneWidget);
@@ -433,8 +435,9 @@ void main() {
       await _settle(tester);
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
-      // Opened the way a person opens it: by tapping the transfer row.
-      final row = find.text(l10n.transfer_transfer);
+      // Opened the way a person opens it: by tapping the transfer row, which
+      // the restored ledger titles with the two accounts and an arrow.
+      final row = find.textContaining('\u2192').first;
       await tester.ensureVisible(row);
       await tester.tap(row);
       await _settle(tester);

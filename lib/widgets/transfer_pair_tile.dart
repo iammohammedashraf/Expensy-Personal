@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../theme/ember.dart';
 
 import 'shared_widgets.dart';
@@ -73,7 +74,12 @@ class TransferPairTile extends StatelessWidget {
           child: Wrap(spacing: 6, runSpacing: 3, children: [
             if (title.isNotEmpty)
               Text(title, style: TextStyle(fontSize: 11.5, color: muted)),
-            if (feeText != null) FeeTab(label: 'Fee $feeText'),
+            // The fee is named the way the screen names it: رسوم in Arabic,
+            // never the English word on an Arabic page.
+            if (feeText != null)
+              FeeTab(
+                  label: AppLocalizations.of(context)!
+                      .transactions_feeTag(feeText!)),
           ]),
         ),
         trailing: Column(

@@ -1059,6 +1059,8 @@ const Map<String, String> kWindowNames = {
   '1.17.3.0': 'Mother Tongue',
   '1.17.2.0': 'Mother Tongue',
   '1.17.1.1': 'Mother Tongue',
+  '1.19.2.0.100': 'Ember',
+  '1.19.3.0.101': 'Glass',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1077,6 +1079,8 @@ const Map<String, String> kWindowNamesAr = {
   '1.17.3.0': 'اللغة الأم',
   '1.17.2.0': 'اللغة الأم',
   '1.17.1.1': 'اللغة الأم',
+  '1.19.2.0.100': 'إمبر',
+  '1.19.3.0.101': 'زجاج',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry
