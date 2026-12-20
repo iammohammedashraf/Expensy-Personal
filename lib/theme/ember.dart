@@ -579,7 +579,11 @@ class EmberPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (compact)
+            // A compact pill carries its own icon when it has one; the plus is
+            // only for a pill that is an add action with nothing to draw.
+            if (icon != null)
+              Icon(icon, size: compact ? 14 : 15, color: fg)
+            else if (compact)
               Text(
                 '+',
                 style: TextStyle(
@@ -588,9 +592,7 @@ class EmberPill extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   height: 1,
                 ),
-              )
-            else if (icon != null)
-              Icon(icon, size: 15, color: fg),
+              ),
             if (compact || icon != null) const SizedBox(width: 5),
             Text(
               label,

@@ -76,6 +76,28 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.0.2.96] Ember
+
+The three the renders still showed after 1.19.0.1.95.
+
+**Fixed**
+- **Hindi and Bengali rows** carried `Devanagari`/`Bengali` script names, which
+  the bundled fonts cannot draw, so both printed as empty boxes. Every row now
+  uses a name the shipped fonts carry.
+- **The first account page** overflowed under the fixed Continue bar - English
+  hid the second line of Exclude from Total Balance and Arabic pushed the colour
+  row below it. The title, gaps and pill padding are tighter, the pills are
+  compact, and the whole form plus Skip for now clears the button in both
+  languages.
+- **`EmberPill` ignored its icon in compact mode** and always drew a plus, so the
+  account type pills read `+ Bank`. A compact pill keeps the icon it is given;
+  the plus is only for an add pill with no icon.
+
+**Improved**
+- **The colour row** moved to the bottom of the form on the account page (after
+  Exclude from Total Balance) and below the fields on the card page, and the
+  debit card promise sits directly under the account type pills.
+
 ## [1.19.0.1.95] Ember
 
 The entry flow, after the first look at its renders.

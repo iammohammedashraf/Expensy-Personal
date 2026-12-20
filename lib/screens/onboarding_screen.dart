@@ -630,9 +630,10 @@ class _PageLanguage extends StatelessWidget {
   const _PageLanguage({required this.onNext});
 
   // Each language in its own script where the bundled fonts draw that script,
-  // and in Latin where they do not: the fonts carry Latin, Arabic, Devanagari,
-  // Bengali and Cyrillic, so Chinese and Japanese are named in Latin rather
-  // than printed as a row of empty boxes on the first screen of a new install.
+  // and in Latin where they do not. The fonts carry Latin, Arabic and Cyrillic
+  // and nothing else, so Hindi, Bengali, Chinese and Japanese are named in
+  // Latin rather than printed as a row of empty boxes on the first screen of a
+  // new install. Checked by rendering the whole list, not by reading the names.
   static const List<List<String>> _languages = [
     ['system', ''],
     ['en', 'English'],
@@ -640,8 +641,8 @@ class _PageLanguage extends StatelessWidget {
     ['fr', 'Français'],
     ['de', 'Deutsch'],
     ['es', 'Español'],
-    ['hi', 'हिन्दी'],
-    ['bn', 'বাংলা'],
+    ['hi', 'Hindi'],
+    ['bn', 'Bengali'],
     ['pt', 'Português'],
     ['zh', 'Chinese'],
     ['ja', 'Japanese'],
@@ -1000,10 +1001,10 @@ class _PageCurrency extends StatelessWidget {
             color: Ember.faint,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Wrap(
           spacing: 8,
-          runSpacing: 8,
+          runSpacing: 6,
           children: _popularCurrencies.map((cur) {
             return EmberPill(
               label: cur,
@@ -1077,18 +1078,18 @@ class _PageAccountState extends State<_PageAccount> {
           l10n.onboarding_yourFirstAccount,
           style: const TextStyle(
             color: Ember.text,
-            fontSize: 27,
+            fontSize: 24,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.6,
+            letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Text(
           l10n.onboarding_setUpYourMainAccount,
           style: const TextStyle(
-              color: Ember.muted, fontSize: 14, height: 1.35),
+              color: Ember.muted, fontSize: 13.5, height: 1.3),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 12),
 
         EmberField(
           label: l10n.onboarding_accountName,
@@ -1110,7 +1111,7 @@ class _PageAccountState extends State<_PageAccount> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
 
         Text(
           l10n.onboarding_accountType,
@@ -1136,6 +1137,7 @@ class _PageAccountState extends State<_PageAccount> {
               EmberPill(
                 label: opt.$2,
                 icon: opt.$3,
+                compact: true,
                 selected: widget.type == opt.$1,
                 onTap: () {
                   AppHaptics.tap(context, HapticStrength.selection);
@@ -1143,59 +1145,6 @@ class _PageAccountState extends State<_PageAccount> {
                 },
               ),
           ],
-        ),
-
-        const SizedBox(height: 18),
-        Text(
-          l10n.onboarding_color,
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
-            color: Ember.faint,
-          ),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 40,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _kColors
-                  .map((col) => GestureDetector(
-                        onTap: () {
-                          AppHaptics.tap(context, HapticStrength.selection);
-                          widget.onColor(col);
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 120),
-                          width: 34,
-                          height: 34,
-                          margin: const EdgeInsetsDirectional.only(end: 10),
-                          decoration: BoxDecoration(
-                            color: Color(col),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: widget.color == col
-                                  ? Ember.text
-                                  : Colors.transparent,
-                              width: 2.5,
-                            ),
-                            boxShadow: widget.color == col
-                                ? [
-                                    BoxShadow(
-                                      color: Color(col).withValues(alpha: 0.55),
-                                      blurRadius: 10,
-                                      spreadRadius: 1,
-                                    )
-                                  ]
-                                : null,
-                          ),
-                        ),
-                      ))
-                  .toList(),
-            ),
-          ),
         ),
 
         // Only a bank goes on to a debit card, so the promise is made here,
@@ -1228,7 +1177,7 @@ class _PageAccountState extends State<_PageAccount> {
           ),
         ],
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         Text(
           l10n.onboarding_currency,
           style: const TextStyle(
@@ -1253,7 +1202,7 @@ class _PageAccountState extends State<_PageAccount> {
           ),
         ]),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         EmberField(
           label: l10n.onboarding_startingBalance,
           child: Row(children: [
@@ -1310,10 +1259,10 @@ class _PageAccountState extends State<_PageAccount> {
           ]),
         ),
 
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
         EmberGroup(children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 12, 6),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 2, 12, 2),
             child: Row(children: [
               Expanded(
                 child: Column(
@@ -1357,7 +1306,58 @@ class _PageAccountState extends State<_PageAccount> {
             compact: true,
           ),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
+        Text(
+          l10n.onboarding_color,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.1,
+            color: Ember.faint,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 34,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _kColors
+                  .map((col) => GestureDetector(
+                        onTap: () {
+                          AppHaptics.tap(context, HapticStrength.selection);
+                          widget.onColor(col);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 120),
+                          width: 32,
+                          height: 32,
+                          margin: const EdgeInsetsDirectional.only(end: 10),
+                          decoration: BoxDecoration(
+                            color: Color(col),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: widget.color == col
+                                  ? Ember.text
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
+                            boxShadow: widget.color == col
+                                ? [
+                                    BoxShadow(
+                                      color: Color(col).withValues(alpha: 0.55),
+                                      blurRadius: 10,
+                                      spreadRadius: 1,
+                                    )
+                                  ]
+                                : null,
+                          ),
+                        ),
+                      ))
+                  .toList(),
+            ),
+          ),
+        ),
       ]),
     );
   }
@@ -1578,59 +1578,6 @@ class _PageDebitCardState extends State<_PageDebitCard> {
             ]),
           ),
         ),
-        const SizedBox(height: 18),
-        Text(
-          l10n.onboarding_cardColor,
-          style: const TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
-            color: Ember.faint,
-          ),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 40,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _kColors
-                  .map((col) => GestureDetector(
-                        onTap: () {
-                          AppHaptics.tap(context, HapticStrength.selection);
-                          widget.onColor(col);
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 120),
-                          width: 34,
-                          height: 34,
-                          margin: const EdgeInsetsDirectional.only(end: 10),
-                          decoration: BoxDecoration(
-                            color: Color(col),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: widget.color == col
-                                  ? Ember.text
-                                  : Colors.transparent,
-                              width: 2.5,
-                            ),
-                            boxShadow: widget.color == col
-                                ? [
-                                    BoxShadow(
-                                      color: Color(col).withValues(alpha: 0.55),
-                                      blurRadius: 10,
-                                      spreadRadius: 1,
-                                    )
-                                  ]
-                                : null,
-                          ),
-                        ),
-                      ))
-                  .toList(),
-            ),
-          ),
-        ),
-
         const SizedBox(height: 20),
         EmberField(
           label: l10n.onboarding_cardName,
@@ -1692,6 +1639,59 @@ class _PageDebitCardState extends State<_PageDebitCard> {
               focusedBorder: InputBorder.none,
               isDense: true,
               contentPadding: EdgeInsets.zero,
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 18),
+        Text(
+          l10n.onboarding_cardColor,
+          style: const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.1,
+            color: Ember.faint,
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 40,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _kColors
+                  .map((col) => GestureDetector(
+                        onTap: () {
+                          AppHaptics.tap(context, HapticStrength.selection);
+                          widget.onColor(col);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 120),
+                          width: 34,
+                          height: 34,
+                          margin: const EdgeInsetsDirectional.only(end: 10),
+                          decoration: BoxDecoration(
+                            color: Color(col),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: widget.color == col
+                                  ? Ember.text
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
+                            boxShadow: widget.color == col
+                                ? [
+                                    BoxShadow(
+                                      color: Color(col).withValues(alpha: 0.55),
+                                      blurRadius: 10,
+                                      spreadRadius: 1,
+                                    )
+                                  ]
+                                : null,
+                          ),
+                        ),
+                      ))
+                  .toList(),
             ),
           ),
         ),

@@ -39,6 +39,35 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.0.2.96', 'Ember', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.translate_rounded,
+        'Every language row draws its name',
+        'Hindi and Bengali sat between Spanish and Portuguese as empty boxes, because the bundled fonts have no glyphs for those two scripts. All twelve rows are named now, and the check is the picture, not the code.',
+        kind: ChangeKind.fix,
+        titleAr: 'كل لغة بقت بتترسم باسمها',
+        detailAr:
+            'الهندي والبنغالي كانوا بين الإسباني والبرتغالي على شكل مربعات فاضية، لأن الخطوط اللي مع التطبيق مافيهاش حروف الكتابتين. الاتناشر سطر بقوا مكتوبين بأسمائهم، والمراجعة بقت بالصورة مش بالكود.',
+    ),
+    ChangeItem(
+        Icons.straighten_rounded,
+        'The first account page fits above Continue',
+        'Nothing runs under the button any more, in either language: the four account types keep their own icons in one row, the debit card promise sits right under them, and the colour row sits at the bottom of the form.',
+        kind: ChangeKind.fix,
+        titleAr: 'صفحة أول حساب بقت تظبط فوق متابعة',
+        detailAr:
+            'مابقاش فيه حاجة بتدخل تحت الزرار في أي لغة: أنواع الحساب الأربعة بقوا في سطر واحد بأيقوناتهم، ووعد بطاقة الخصم بقى تحتهم على طول، وسطر الألوان بقى في آخر الفورم.',
+    ),
+    ChangeItem(
+        Icons.palette_outlined,
+        'The colour row is at the end of the form',
+        'On the account page and the card page the colours sit after the last field, not in the middle of the fields, so choosing one does not move the form under your finger.',
+        kind: ChangeKind.fix,
+        titleAr: 'سطر الألوان في آخر الفورم',
+        detailAr:
+            'في صفحة الحساب وصفحة البطاقة الألوان بقت بعد آخر خانة، مش في نص الخانات، فاختيار لون مابيحركش الفورم تحت إيدك.',
+    ),
+  ]),
   ReleaseNotes('1.19.0.1.95', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.text_snippet_outlined,

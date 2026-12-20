@@ -1,3 +1,17 @@
+## Expensy Personal 1.19.0.2.96 "Ember"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The first account page fits above the button, and every language row is named.
+
+**Fixed**
+- **Two language rows were empty boxes.** Hindi and Bengali sat between Spanish and Portuguese as blank squares; both are named in Latin now, so all twelve rows read.
+- **The first account page ran under Continue.** English lost half of Exclude from Total Balance and Arabic was pushed below the button. The page is tighter and every field, the colour row and Skip for now are above the fold in both languages.
+- **The account types lost their icons.** In the narrow pill the Bank, Cash, Savings and Wallet pills printed a plus sign; each keeps its own icon.
+
+**Improved**
+- **The colour row sits at the end of the form** on the account page and the card page, after the last field rather than in the middle of the fields, and the debit card promise stays directly under the account type pills.
+
 ## Expensy Personal 1.19.0.1.95 "Ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
