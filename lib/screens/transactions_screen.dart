@@ -1838,13 +1838,6 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
     final kbOpen = MediaQuery.of(context).viewInsets.bottom > 100;
     final showPad = _showKeypad && !kbOpen;
     final currency = Numerals.currency(_cur);
-    // The three category filters the ledger can be opened at, named the way
-    // the rest of the app names them rather than in English on an Arabic
-    // screen.
-    final balanceName =
-        widget.app.categoryDisplayName('cw_balance', fallback: '');
-    final gam3yaName =
-        widget.app.categoryDisplayName('cw_fin_gam3ya', fallback: '');
     final active = _activeFilters(l10n);
 
     return EmberPage(
@@ -2137,60 +2130,6 @@ class _ActiveChip extends StatelessWidget {
 /// A category as one chip in the row that decides what the entry was. The
 /// colour is the category's own, so the row reads like the categories screen
 /// rather than like a list of toggles.
-class _CategoryChip extends StatelessWidget {
-  final String label;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-  const _CategoryChip({
-    required this.label,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: selected ? Ember.tint(color, 0.22) : Ember.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: selected ? color : Ember.lineStrong,
-              width: selected ? 1.4 : 1,
-            ),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 7),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: selected ? Ember.text : Ember.muted,
-                fontSize: 12.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                height: 1.15,
-              ),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-}
 
 /// A filter group that names one value instead of listing every option: the
 /// value that is on, and a chevron for the picker behind it.

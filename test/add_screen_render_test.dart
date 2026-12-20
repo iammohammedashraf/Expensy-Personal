@@ -311,6 +311,13 @@ void main() {
       await tester.pumpWidget(
           _wrap(app, lang, const AddTransactionScreen(initialType: 'expense')));
       await _settle(tester);
+      // Keypad down, so the space where the subcategory strip used to be is
+      // the thing the frame shows.
+      final hide = find.byIcon(Icons.keyboard_hide_outlined);
+      if (hide.evaluate().isNotEmpty) {
+        await tester.tap(hide.first);
+        await _settle(tester);
+      }
       await _capture(tester, 'add-screen-$lang');
     });
   }
