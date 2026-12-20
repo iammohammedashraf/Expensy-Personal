@@ -1407,6 +1407,7 @@
     }
   },
   "gam3ya_turnDerived": "من الاستلام يوم {date}",
+  "gam3ya_turnUnsetHint": "لا يُحسب في التوقّع",
   "@gam3ya_turnDerived": {
     "placeholders": {
       "date": {

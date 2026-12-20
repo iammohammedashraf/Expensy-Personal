@@ -1,5 +1,6 @@
-// Draws the Gam3ya screen and one circle's page at phone size with real data
-// written through AppProvider, and keeps the pixels in build/screenshots.
+// Draws the Gam3ya list and one circle's detail in both languages, with one
+// circle whose turn month is set and one whose turn month is not: the unset
+// case has to read as a circle that does not know yet, not as month zero.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -9,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,9 +18,10 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/screens/gam3ya_detail_screen.dart';
 import 'package:expensy/screens/gam3ya_screen.dart';
+import 'package:expensy/screens/gam3ya_detail_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/service_localizations.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -55,85 +58,63 @@ Future<AppProvider> _seed() async {
   await app.load();
   app.settings.currency = 'EGP';
   app.settings.appFont = 'inter';
-
   await app.addAccount(Account(
       id: 'acc_cib',
       name: 'CIB',
       type: 'bank',
-      balance: 24000,
+      balance: 26400,
       currency: 'EGP',
       colorValue: 0xFF1E88E5));
-
-  final now = DateTime.now();
-  // One circle that is waiting on this month, one mid-way, one finished.
+  // A circle with a turn he chose.
   await app.addGam3ya(Gam3ya(
-    id: 'g1',
-    name: 'جمعية الشغل',
+    id: 'gam_set',
+    name: 'Family circle',
     monthlyAmount: 2000,
     durationMonths: 10,
-    startDate: DateTime(now.year, now.month, 1),
-    monthsPaid: 0,
-    turnMonth: 4,
+    startDate: DateTime(2026, 3, 1),
+    monthsPaid: 3,
+    turnMonth: 5,
     turnMonthSet: true,
     accountId: 'acc_cib',
     currency: 'EGP',
     memberCount: 10,
-    adminFee: 100.0,
   ));
-  // No turn set: the card says so instead of the forecast inventing one.
+  // A circle whose turn was never set: turnMonth carries the old default 1
+  // with the flag off, and the card must not read that as month one.
   await app.addGam3ya(Gam3ya(
-    id: 'g2',
-    name: 'Family circle',
+    id: 'gam_unset',
+    name: 'Work circle',
     monthlyAmount: 1500,
     durationMonths: 12,
-    startDate: DateTime(now.year, now.month - 5, 1),
-    monthsPaid: 5,
-    turnMonth: 0,
+    startDate: DateTime(2026, 6, 1),
+    monthsPaid: 2,
     accountId: 'acc_cib',
     currency: 'EGP',
-    memberCount: 12,
   ));
-  // Finished, with the pot recorded: the turn is derived from the day it came.
-  await app.addGam3ya(Gam3ya(
-    id: 'g3',
-    name: 'Old circle',
-    monthlyAmount: 1000,
-    durationMonths: 6,
-    startDate: DateTime(now.year - 1, now.month, 1),
-    monthsPaid: 6,
-    turnMonth: 0,
-    accountId: 'acc_cib',
-    currency: 'EGP',
-    memberCount: 6,
-  ));
-  await app.receiveGam3yaPayout(
-    app.gam3yas.firstWhere((g) => g.id == 'g3'),
-    accountId: 'acc_cib',
-    date: DateTime(now.year - 1, now.month + 5, 1),
-    amount: 6000,
-  );
-
   await app.load();
   app.settings.currency = 'EGP';
   app.settings.appFont = 'inter';
   return app;
 }
 
-Widget _app(AppProvider app, Widget child) =>
-    ChangeNotifierProvider<AppProvider>.value(
-      value: app,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
-        home: RepaintBoundary(key: _shotKey, child: child),
+Widget _app(AppProvider app, Widget child, Locale locale) =>
+    RepaintBoundary(
+      key: _shotKey,
+      child: ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale,
+          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          home: child,
+        ),
       ),
     );
 
 Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
+  for (var i = 0; i < 12; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -166,21 +147,39 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  testWidgets('Gam3ya list and one circle at phone size', (tester) async {
-    await _loadFonts();
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  for (final entry in {'en': const Locale('en'), 'ar': const Locale('ar')}
+      .entries) {
+    testWidgets('Gam3ya list, one turn set and one not (${entry.key})',
+        (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(entry.key);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final app = await _seed();
-    await tester.pumpWidget(_app(app, const Gam3yaScreen()));
-    await _settle(tester);
-    await _capture(tester, 'gam3ya-1-circles');
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(entry.key);
+      await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
+      await _settle(tester);
+      await _capture(tester, 'gam3ya-list-${entry.key}');
+    });
 
-    await tester.pumpWidget(
-        _app(app, const Gam3yaDetailScreen(gam3yaId: 'g2')));
-    await _settle(tester);
-    await _capture(tester, 'gam3ya-2-circle-page');
-  });
+    testWidgets('Gam3ya detail of the unset circle (${entry.key})',
+        (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(entry.key);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(entry.key);
+      await tester.pumpWidget(_app(
+          app, const Gam3yaDetailScreen(gam3yaId: 'gam_unset'), entry.value));
+      await _settle(tester);
+      await _capture(tester, 'gam3ya-detail-${entry.key}');
+    });
+  }
 }

@@ -7,7 +7,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
-import '../widgets/fintech_components.dart';
 import '../widgets/gam3ya_sheets.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import 'gam3ya_detail_screen.dart';
 import '../utils/numerals.dart';
@@ -53,7 +53,6 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
     final circles = app.gam3yas;
     final today = DateTime.now();
@@ -65,38 +64,67 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
       'done' => circles.where((g) => _isPaidUp(g, app, today)).toList(),
       _ => circles,
     };
+    final index = switch (_filter) { 'due' => 1, 'done' => 2, _ => 0 };
 
     return Scaffold(
-      floatingActionButton: FintechFab(
-        tooltip: l10n.gam3ya_add,
-        onPressed: () => _openSheet(context, l10n, app, null),
-      ),
-      body: SafeArea(
-        bottom: false,
+      backgroundColor: Ember.bg,
+      body: EmberPage(
+        glowColor: const Color(0x00000000),
         child: Column(
           children: [
-            FintechHeader(
+            EmberHeader(
               title: l10n.gam3ya_title,
-              subtitle: l10n.gam3ya_headerSub('${circles.length}', '$dueCount'),
-              padding:
-                  const EdgeInsetsDirectional.only(top: 8, start: 20, end: 16, bottom: 4),
+              subtitle: l10n.gam3ya_headerSub(
+                  Numerals.count(circles.length), Numerals.count(dueCount)),
+              onBack: () => Navigator.maybePop(context),
             ),
             if (circles.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Row(children: [
-                  _filterPill(cs, l10n.gam3ya_filterAll, 'all', circles.length),
-                  const SizedBox(width: 8),
-                  _filterPill(cs, l10n.gam3ya_filterDue, 'due', dueCount),
-                  const SizedBox(width: 8),
-                  _filterPill(cs, l10n.gam3ya_filterPaid, 'done', doneCount),
-                ]),
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                child: EmberSegmented(
+                  segments: [
+                    EmberSegment(
+                        '${l10n.gam3ya_filterAll} · ${Numerals.count(circles.length)}',
+                        Ember.accent),
+                    EmberSegment(
+                        '${l10n.gam3ya_filterDue} · ${Numerals.count(dueCount)}',
+                        Ember.accent),
+                    EmberSegment(
+                        '${l10n.gam3ya_filterPaid} · ${Numerals.count(doneCount)}',
+                        Ember.accent),
+                  ],
+                  index: index,
+                  onChanged: (i) {
+                    AppHaptics.tap(context, HapticStrength.selection);
+                    setState(
+                        () => _filter = switch (i) { 1 => 'due', 2 => 'done', _ => 'all' });
+                  },
+                ),
               ),
             Expanded(
               child: circles.isEmpty
                   ? EmptyState(
                       icon: Icons.groups_2_outlined,
                       message: l10n.gam3ya_empty,
+                      action: Padding(
+                        padding: const EdgeInsets.only(top: 18),
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Ember.saveExpense,
+                            foregroundColor: Ember.saveText,
+                            minimumSize: const Size(0, 46),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                          ),
+                          onPressed: () => _openSheet(context, l10n, app, null),
+                          icon: const Icon(Icons.add_rounded, size: 20),
+                          label: Text(l10n.gam3ya_add,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w800)),
+                        ),
+                      ),
                     )
                   : visible.isEmpty
                       ? EmptyState(
@@ -106,61 +134,33 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
                           itemCount: visible.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
                           itemBuilder: (_, i) => FadeSlideIn(
                             index: i,
                             child: _card(
-                                context, l10n, cs, app, visible[i], today),
+                                context, l10n, app, visible[i], today),
                           ),
                         ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _filterPill(ColorScheme cs, String label, String value, int count) {
-    final selected = _filter == value;
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
-          AppHaptics.tap(context, HapticStrength.selection);
-          setState(() => _filter = value);
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected
-                ? cs.primary.withValues(alpha: 0.14)
-                : cs.surfaceContainer.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-                color: selected
-                    ? cs.primary.withValues(alpha: 0.5)
-                    : hairlineBorderColor(cs)),
-          ),
-          child: Text(
-            '$label · $count',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              color: selected ? cs.primary : cs.onSurface.withValues(alpha: 0.7),
+      floatingActionButton: circles.isEmpty
+          ? null
+          : FloatingActionButton(
+              onPressed: () => _openSheet(context, l10n, app, null),
+              backgroundColor: Ember.saveExpense,
+              foregroundColor: Ember.saveText,
+              tooltip: l10n.gam3ya_add,
+              child: const Icon(Icons.add_rounded),
             ),
-          ),
-        ),
-      ),
     );
   }
 
   Widget _card(
     BuildContext context,
     AppLocalizations l10n,
-    ColorScheme cs,
     AppProvider app,
     Gam3ya g,
     DateTime today,
@@ -175,26 +175,17 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
         ? 0.0
         : (paid / g.durationMonths).clamp(0.0, 1.0);
     final payoutDue = g.payoutDue(today);
+    final derivedTurn = app.derivedGam3yaTurn(g);
+    final turnKnown = g.hasTurn || derivedTurn != null;
 
-    return Material(
-      color: cs.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () {
-          AppHaptics.tap(context, HapticStrength.light);
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => Gam3yaDetailScreen(gam3yaId: g.id),
-            ),
-          );
-        },
-        child: Container(
+    return EmberCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: hairlineBorderColor(cs)),
-      ),
+      onTap: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => Gam3yaDetailScreen(gam3yaId: g.id)),
+        );
+      },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -206,29 +197,33 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w600,
+                    color: Ember.text,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.edit_outlined, size: 18),
+                color: Ember.faint,
                 onPressed: () => _openSheet(context, l10n, app, g),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.delete_outline, size: 18),
+                color: Ember.faint,
                 onPressed: () => _confirmDelete(context, l10n, app, g),
               ),
             ],
           ),
-          const SizedBox(height: 2),
           Text(
-            l10n.gam3ya_ofPaid(Numerals.count(paid), Numerals.count(g.durationMonths)),
-            style: TextStyle(
+            l10n.gam3ya_ofPaid(
+                Numerals.count(paid), Numerals.count(g.durationMonths)),
+            style: const TextStyle(
+              color: Ember.muted,
               fontSize: 12,
-              color: cs.onSurface.withValues(alpha: 0.6),
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 10),
@@ -237,39 +232,31 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
-              backgroundColor: cs.onSurface.withValues(alpha: 0.08),
+              backgroundColor: Ember.surfaceAlt,
+              valueColor: const AlwaysStoppedAnimation<Color>(Ember.accent),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
-                child: _stat(
-                  cs,
-                  l10n.gam3ya_monthly,
-                  fmt(g.monthlyAmount),
-                ),
+                child: _stat(l10n.gam3ya_monthly, fmt(g.monthlyAmount)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _stat(
-                  cs,
                   l10n.gam3ya_remaining,
                   remaining == 0
                       ? l10n.gam3ya_fullyPaid
-                      : l10n.gam3ya_monthsLeft('$remaining'),
+                      : l10n.gam3ya_monthsLeft(Numerals.count(remaining)),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
             children: [
-              Icon(
-                Icons.savings_outlined,
-                size: 15,
-                color: cs.primary.withValues(alpha: 0.8),
-              ),
+              const Icon(Icons.savings_outlined, size: 15, color: Ember.income),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -279,52 +266,64 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                           fmt(g.payoutAmount),
                           AppDate('d MMM yyyy').format(g.payoutDate!),
                         ),
-                  style: TextStyle(
+                  style: const TextStyle(
+                    color: Ember.income,
                     fontSize: 12,
-                    color: cs.onSurface.withValues(alpha: 0.75),
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          // The turn and the pot, on the card: the forecast reads both from
-          // here, so neither is a question asked in chat. A turn the data
-          // already points at is shown as derived and left for him to correct.
-          const SizedBox(height: 6),
+          const SizedBox(height: 10),
+          // The turn, on the card: the forecast reads it from here, so it is
+          // never a question asked in chat. A circle with no turn says so in
+          // words and says what that costs it, rather than showing a zero that
+          // reads as a real month.
           InkWell(
             key: const Key('gam3yaTurnRow'),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             onTap: () => _openSheet(context, l10n, app, g),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: Ember.surfaceAlt,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                    color: turnKnown
+                        ? Ember.lineStrong
+                        : const Color(0x33FF9A82)),
+              ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.event_repeat_rounded,
-                    size: 15,
-                    color: cs.onSurface.withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(width: 6),
+                  Icon(Icons.event_repeat_rounded,
+                      size: 16,
+                      color: turnKnown ? Ember.muted : Ember.faint),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           l10n.gam3ya_turnRow,
-                          style: TextStyle(
+                          style: const TextStyle(
+                            color: Ember.muted,
                             fontSize: 12,
-                            color: cs.onSurface.withValues(alpha: 0.7),
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (!g.hasTurn && app.derivedGam3yaTurn(g) != null)
+                        if (!g.hasTurn && derivedTurn != null)
                           Text(
                             l10n.gam3ya_turnDerived(AppDate('d MMM yyyy')
-                                .format(g.dueDateForMonth(
-                                    app.derivedGam3yaTurn(g)! - 1))),
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: cs.onSurface.withValues(alpha: 0.5),
-                            ),
+                                .format(g.dueDateForMonth(derivedTurn - 1))),
+                            style: const TextStyle(
+                                color: Ember.faint, fontSize: 10.5),
+                          )
+                        else if (!turnKnown)
+                          Text(
+                            l10n.gam3ya_turnUnsetHint,
+                            style: const TextStyle(
+                                color: Ember.faint, fontSize: 10.5),
                           ),
                       ],
                     ),
@@ -336,56 +335,51 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                             Numerals.count(g.turnMonth),
                             AppDate('d MMM yyyy').format(g.payoutDate!),
                           )
-                        : (app.derivedGam3yaTurn(g) == null
+                        : (derivedTurn == null
                             ? l10n.gam3ya_turnNotSet
                             : l10n.gam3ya_turnValue(
-                                Numerals.count(app.derivedGam3yaTurn(g)!),
+                                Numerals.count(derivedTurn),
                                 AppDate('d MMM yyyy').format(
-                                    g.dueDateForMonth(
-                                        app.derivedGam3yaTurn(g)! - 1)),
+                                    g.dueDateForMonth(derivedTurn - 1)),
                               )),
                     style: TextStyle(
                       fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       // A turn already behind us with the pot not received is
                       // the case the forecast has to assume away: say it here
                       // in the same colour as that assumption.
                       color: (!g.payoutReceived &&
                               g.payoutDate != null &&
                               g.payoutDate!.isBefore(today))
-                          ? kWarningColor
-                          : cs.onSurface,
+                          ? Ember.danger
+                          : (turnKnown ? Ember.text : Ember.muted),
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: cs.onSurface.withValues(alpha: 0.4),
-                  ),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right_rounded,
+                      size: 16, color: Ember.faint),
                 ],
               ),
             ),
           ),
           Row(
             children: [
-              Icon(
-                Icons.savings_outlined,
-                size: 15,
-                color: cs.onSurface.withValues(alpha: 0.5),
-              ),
+              const Icon(Icons.savings_outlined, size: 15, color: Ember.faint),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   l10n.gam3ya_potReceived,
-                  style: TextStyle(
+                  style: const TextStyle(
+                    color: Ember.muted,
                     fontSize: 12,
-                    color: cs.onSurface.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               Switch.adaptive(
                 key: const Key('gam3yaPotReceived'),
                 value: g.payoutReceived,
+                activeTrackColor: Ember.income,
                 onChanged: (v) {
                   AppHaptics.tap(context, HapticStrength.light);
                   if (v) {
@@ -401,29 +395,22 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
           // already shows its date and its button below, and the same date
           // printed twice is the same fact reported twice.
           if (next == null) ...[
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Icon(
-                Icons.event_outlined,
-                size: 15,
-                color: cs.onSurface.withValues(alpha: 0.5),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  next == null
-                      ? l10n.gam3ya_finished
-                      : l10n.gam3ya_dueSoon(
-                          AppDate('d MMM yyyy').format(next)),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: cs.onSurface.withValues(alpha: 0.7),
+            Row(
+              children: [
+                const Icon(Icons.event_outlined, size: 15, color: Ember.faint),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.gam3ya_finished,
+                    style: const TextStyle(
+                      color: Ember.muted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           ],
           if (payoutDue || g.payoutReceived) ...[
             const SizedBox(height: 10),
@@ -434,57 +421,59 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                   ? () => _payoutMenu(context, l10n, app, g)
                   : null,
               child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: (g.payoutReceived ? cs.primary : kSuccessColor)
-                    .withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    g.payoutReceived
-                        ? Icons.check_circle_outline
-                        : Icons.savings_outlined,
-                    size: 16,
-                    color: g.payoutReceived ? cs.primary : kSuccessColor,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Ember.income.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                      color: Ember.income.withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
                       g.payoutReceived
-                          ? l10n.gam3ya_payoutReceived
-                          : l10n.gam3ya_payoutReady(
-                              fmt(g.payoutAmount),
-                              AppDate('d MMM yyyy').format(g.payoutDate!),
-                            ),
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.35,
-                        color: cs.onSurface.withValues(alpha: 0.8),
+                          ? Icons.check_circle_outline
+                          : Icons.savings_outlined,
+                      size: 16,
+                      color: Ember.income,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        g.payoutReceived
+                            ? l10n.gam3ya_payoutReceived
+                            : l10n.gam3ya_payoutReady(
+                                fmt(g.payoutAmount),
+                                AppDate('d MMM yyyy').format(g.payoutDate!),
+                              ),
+                        style: const TextStyle(
+                          color: Ember.text,
+                          fontSize: 12,
+                          height: 1.35,
+                        ),
                       ),
                     ),
-                  ),
-                  if (!g.payoutReceived)
-                    TextButton(
-                      onPressed: () {
-                        AppHaptics.tap(context, HapticStrength.light);
-                        showGam3yaLogSheet(context,
-                            circle: g, mode: Gam3yaSheetMode.payout);
-                      },
-                      child: Text(l10n.gam3ya_markReceived),
-                    )
-                  else
-                    Icon(Icons.more_horiz_rounded,
-                        size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
-                ],
+                    if (!g.payoutReceived)
+                      TextButton(
+                        onPressed: () {
+                          AppHaptics.tap(context, HapticStrength.light);
+                          showGam3yaLogSheet(context,
+                              circle: g, mode: Gam3yaSheetMode.payout);
+                        },
+                        child: Text(l10n.gam3ya_markReceived),
+                      )
+                    else
+                      const Icon(Icons.more_horiz_rounded,
+                          size: 18, color: Ember.faint),
+                  ],
+                ),
               ),
-            ),
             ),
           ],
           // The month this circle is waiting on, with the way to record it.
           if (_dueIndex(g, app, today) != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Row(children: [
               Expanded(
                 child: Text(
@@ -492,9 +481,9 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                       AppDate('d MMM yyyy')
                           .format(g.dueDateForMonth(_dueIndex(g, app, today)!)),
                       fmt(g.monthlyAmount)),
-                  style: TextStyle(
+                  style: const TextStyle(
+                    color: Ember.faint,
                     fontSize: 11.5,
-                    color: cs.onSurface.withValues(alpha: 0.65),
                   ),
                 ),
               ),
@@ -513,62 +502,64 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
           ],
         ],
       ),
-        ),
-      ),
     );
   }
 
   void _payoutMenu(BuildContext context, AppLocalizations l10n,
       AppProvider app, Gam3ya g) {
     showModalBottomSheet<void>(
- sheetAnimationStyle: kSheetMotion,
+      sheetAnimationStyle: kSheetMotion,
       context: context,
       showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-            key: const Key('payoutEdit'),
-            leading: const Icon(Icons.edit_outlined),
-            title: Text(l10n.gam3ya_editPayoutTitle),
-            onTap: () {
-              Navigator.pop(ctx);
-              final rec = app.gam3yaPayoutRecord(g.id);
-              showGam3yaLogSheet(context,
-                  circle: g,
-                  mode: rec == null
-                      ? Gam3yaSheetMode.payout
-                      : Gam3yaSheetMode.editPayout,
-                  record: rec);
-            },
-          ),
-          ListTile(
-            key: const Key('payoutUndo'),
-            leading: Icon(Icons.undo_rounded, color: kDangerColor),
-            title: Text(l10n.gam3ya_markUnreceived),
-            onTap: () async {
-              Navigator.pop(ctx);
-              await app.undoGam3yaPayout(g);
-            },
-          ),
-        ]),
+      backgroundColor: Ember.surface,
+      barrierColor: const Color(0xCC000000),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        side: BorderSide(color: Ember.lineStrong),
+      ),
+      builder: (ctx) => EmberTheme(
+        child: SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(
+              key: const Key('payoutEdit'),
+              leading: const Icon(Icons.edit_outlined, color: Ember.muted),
+              title: Text(l10n.gam3ya_editPayoutTitle),
+              onTap: () {
+                Navigator.pop(ctx);
+                final rec = app.gam3yaPayoutRecord(g.id);
+                showGam3yaLogSheet(context,
+                    circle: g,
+                    mode: rec == null
+                        ? Gam3yaSheetMode.payout
+                        : Gam3yaSheetMode.editPayout,
+                    record: rec);
+              },
+            ),
+            ListTile(
+              key: const Key('payoutUndo'),
+              leading: const Icon(Icons.undo_rounded, color: Ember.danger),
+              title: Text(l10n.gam3ya_markUnreceived),
+              onTap: () async {
+                Navigator.pop(ctx);
+                await app.undoGam3yaPayout(g);
+              },
+            ),
+          ]),
+        ),
       ),
     );
   }
 
-  Widget _stat(
-    ColorScheme cs,
-    String label,
-    String value, {
-    bool accent = false,
-  }) {
+  Widget _stat(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: TextStyle(
+          style: const TextStyle(
+            color: Ember.faint,
             fontSize: 11,
-            color: cs.onSurface.withValues(alpha: 0.6),
+            fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: 3),
@@ -578,10 +569,11 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
           child: Text(
             value,
             maxLines: 1,
-            style: TextStyle(
+            style: const TextStyle(
+              color: Ember.text,
               fontSize: 14.5,
-              fontWeight: FontWeight.w600,
-              color: accent ? cs.primary : cs.onSurface,
+              fontWeight: FontWeight.w700,
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
         ),
@@ -622,11 +614,17 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     Gam3ya? existing,
   ) async {
     await showModalBottomSheet<void>(
- sheetAnimationStyle: kSheetMotion,
+      sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _Gam3yaSheet(existing: existing),
+      backgroundColor: Ember.surface,
+      barrierColor: const Color(0xCC000000),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        side: BorderSide(color: Ember.lineStrong),
+      ),
+      builder: (_) => EmberTheme(child: _Gam3yaSheet(existing: existing)),
     );
   }
 }

@@ -4452,6 +4452,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get gam3ya_turnUnsetHint => 'لا يُحسب في التوقّع';
+
+  @override
   String get gam3ya_potReceived => 'استلمت المبلغ';
 
   @override

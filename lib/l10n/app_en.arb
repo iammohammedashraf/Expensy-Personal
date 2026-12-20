@@ -2444,6 +2444,7 @@
     }
   },
   "gam3ya_turnDerived": "From the payout on {date}",
+  "gam3ya_turnUnsetHint": "Not counted in the forecast",
   "@gam3ya_turnDerived": {
     "placeholders": {
       "date": {

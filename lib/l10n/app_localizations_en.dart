@@ -4460,6 +4460,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gam3ya_turnUnsetHint => 'Not counted in the forecast';
+
+  @override
   String get gam3ya_potReceived => 'Pot received';
 
   @override

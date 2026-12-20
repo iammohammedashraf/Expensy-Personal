@@ -117,7 +117,10 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
 
     return Scaffold(
       backgroundColor: Ember.bg,
+      // No page haze here: the mint hero carries its own tint, and two
+      // unrelated tints on one screen is a cast, not a design.
       body: EmberPage(
+        glowColor: const Color(0x00000000),
         child: Column(
           children: [
             EmberHeader(

@@ -7835,6 +7835,12 @@ abstract class AppLocalizations {
   /// **'From the payout on {date}'**
   String gam3ya_turnDerived(String date);
 
+  /// No description provided for @gam3ya_turnUnsetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted in the forecast'**
+  String get gam3ya_turnUnsetHint;
+
   /// No description provided for @gam3ya_potReceived.
   ///
   /// In en, this message translates to:
