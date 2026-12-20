@@ -69,8 +69,8 @@ void main() {
     expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
   });
 
-  test('the 1.10.22 card covers the day in three kinds, in both languages', () {
-    final card = kReleaseNotes.firstWhere((n) => n.version == '1.10.22');
+  test('the Qalam card covers the day in three kinds, in both languages', () {
+    final card = kReleaseNotes.firstWhere((n) => n.version == '1.12.0.0');
     expect(card.items.length, greaterThanOrEqualTo(8));
     for (final kind in ChangeKind.values) {
       expect(card.items.where((i) => i.kind == kind), isNotEmpty,
@@ -106,5 +106,30 @@ void main() {
     // Only the explicit control silences it, and it records this version.
     await silenceWhatsNewForThisVersion();
     expect(prefs.getString('whats_new_silenced_version'), kAppVersion);
+  });
+
+  test('a three-part and a four-part version resolve to the same window', () {
+    expect(windowKeyOf('1.17.0.0'), '1.17.0.0');
+    expect(windowKeyOf('1.17.1.0'), '1.17.1.0');
+    // A later fix in the same window keeps the window's key.
+    expect(windowKeyOf('1.17.1.3'), '1.17.1.0');
+    expect(kVersionAliases['1.12.0'], '1.17.0.0',
+        reason: 'the string a device stored still resolves');
+    expect(kVersionAliases['1.13.0'], '1.17.1.0');
+    expect(groupedReleaseNotes(kReleaseNotes.firstWhere((n) => n.version == '1.17.0.0')).items,
+        isNotEmpty);
+    expect(groupedReleaseNotes(kReleaseNotes.firstWhere((n) => n.version == '1.17.1.0')).items,
+        isNotEmpty);
+  });
+
+  test('a version with no window shows its own lines and no borrowed name', () {
+    final orphan = groupedReleaseNotes(
+        ReleaseNotes('9.9.9.0', 'A Card Of Its Own', const Color(0xFF000000), [
+      ChangeItem(Icons.star_rounded, 'Only its own line', 'x',
+          kind: ChangeKind.feature, titleAr: 'سطر وحده', detailAr: 'س'),
+    ]));
+    expect(orphan.version, '9.9.9.0');
+    expect(orphan.headline, 'A Card Of Its Own');
+    expect(orphan.items.length, 1);
   });
 }
