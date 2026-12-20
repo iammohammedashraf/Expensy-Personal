@@ -1,3 +1,12 @@
+## Expensy Personal 1.17.3.3.90 "Mother Tongue"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+A recurring payment whose stored date carries a time of day no longer slips a month.
+
+**Fixed**
+- **The schedule compares days, not timestamps.** A payment stored as 22 Dec 12:19 had its first due date read as coming after 22 Dec, so it disappeared from the month it belonged to and reappeared a month late. A bill that starts next month now appears from its first due date and not before, and is not treated as already paid.
+
 ## Expensy Personal 1.17.3.2.89 "Mother Tongue"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

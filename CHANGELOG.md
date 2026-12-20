@@ -76,6 +76,17 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.17.3.3.90] Mother Tongue
+
+A recurring payment dated with a time of day no longer slips a month.
+
+**Fixed**
+- **Day-precision comparison in the schedule.** The occurrence walk compared a
+  day-precision cursor against a stored timestamp, so a start of 22 Dec 12:19
+  read as after 22 Dec: the payment vanished from its own month and returned a
+  period late. Start and end dates are compared as days now, and a bill that
+  starts next month appears from its first due date and not before.
+
 ## [1.17.3.2.89] Mother Tongue
 
 The Outlook bar measures the money in hand against the bills before payday.

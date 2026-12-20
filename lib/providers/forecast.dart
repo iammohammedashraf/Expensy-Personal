@@ -175,6 +175,14 @@ List<DateTime> recurringOccurrences(
 ) {
   final out = <DateTime>[];
   var cursor = DateTime(r.nextDate.year, r.nextDate.month, r.nextDate.day);
+  // A stored date can carry a time of day. Compared against the day-precision
+  // cursor, a start of 22 Dec 12:19 reads as "after 22 Dec", which silently
+  // pushed the first occurrence a whole period later. The schedule is a
+  // calendar, so every date is compared as a day.
+  final startDay =
+      DateTime(r.startDate.year, r.startDate.month, r.startDate.day);
+  final end = r.endDate;
+  final endDay = end == null ? null : DateTime(end.year, end.month, end.day);
 
   var guard = 0;
   while (cursor.isBefore(from) && guard++ < 600) {
@@ -188,8 +196,8 @@ List<DateTime> recurringOccurrences(
   guard = 0;
   while (cursor.isBefore(to) && guard++ < 600) {
     if (!cursor.isBefore(from)) {
-      if (r.endDate == null || !cursor.isAfter(r.endDate!)) {
-        if (!r.startDate.isAfter(cursor)) out.add(cursor);
+      if (endDay == null || !cursor.isAfter(endDay)) {
+        if (!startDay.isAfter(cursor)) out.add(cursor);
       }
     }
     cursor = _advance(cursor, r);
