@@ -2571,25 +2571,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_cardHolderOptional => 'Card Holder Name (Optional)';
 
   @override
-  String get accounts_last4Digits => 'Last 4 Digits';
+  String get accounts_last4Digits => 'Last 4';
 
   @override
   String get accounts_expiryDate => 'Expiry Date (MM/YY)';
 
   @override
-  String get accounts_creditLimitOptional => 'Credit Limit (Optional)';
+  String get accounts_creditLimitOptional => 'Credit Limit';
 
   @override
-  String get accounts_minPaymentOptional => 'Min. Payment (Optional)';
+  String get accounts_minPaymentOptional => 'Min. Payment';
 
   @override
-  String get accounts_statementDayOptional => 'Statement Day (Optional)';
+  String get accounts_statementDayOptional => 'Statement Day';
 
   @override
   String get accounts_statementDayExample => 'e.g. 20';
 
   @override
-  String get accounts_dueDayOptional => 'Due Day (Optional)';
+  String get accounts_dueDayOptional => 'Due Day';
 
   @override
   String get accounts_dueDayExample => 'e.g. 10';

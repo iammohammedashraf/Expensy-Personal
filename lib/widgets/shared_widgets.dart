@@ -1265,7 +1265,8 @@ class SheetShell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          Flexible(child: SingleChildScrollView(
+          Flexible(child: Stack(children: [
+          SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1304,7 +1305,29 @@ class SheetShell extends StatelessWidget {
               ...children,
             ],
           ),
-          )),
+          ),
+          // Content fades out under the pinned bar instead of being sliced by
+          // its edge mid-row.
+          if (pinnedBottom != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 40,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [cs.surface.withValues(alpha: 0), cs.surface],
+                      stops: const [0.0, 0.5],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ])),
           if (pinnedBottom != null) pinnedBottom!,
           ],
         ),

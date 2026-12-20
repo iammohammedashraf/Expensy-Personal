@@ -51,12 +51,21 @@ class AccountsScreen extends StatefulWidget {
   static void openSheet(BuildContext context,
       {Account? existing, bool isCard = false}) {
     showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
+      sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
-      builder: (_) => isCard
-          ? _CardSheet(existing: existing, isCard: true)
-          : _AccountSheet(existing: existing),
+      backgroundColor: Ember.surface,
+      barrierColor: const Color(0xCC000000),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        side: BorderSide(color: Ember.lineStrong),
+      ),
+      // The form wears the page's scheme, or it comes up white on a black app.
+      builder: (_) => EmberTheme(
+        child: isCard
+            ? _CardSheet(existing: existing, isCard: true)
+            : _AccountSheet(existing: existing),
+      ),
     );
   }
 
@@ -1597,29 +1606,44 @@ class _AccountSheetState extends State<_AccountSheet> {
             ),
           ),
         ),
-        const SizedBox(height: 24),
-
-        const SizedBox(height: 16),
-
-        // ── Actions ─────────────────────────────────────────────────
-        Row(children: [
+      ],
+      // Pinned, not scrolled: with the keyboard up the form scrolls under this
+      // bar, and the last field can never end up behind the Save button.
+      pinnedBottom: Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Row(children: [
           Expanded(
               child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Ember.muted,
+              side: const BorderSide(color: Ember.lineStrong),
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.shared_widgets_cancel),
           )),
           const SizedBox(width: 12),
           Expanded(
               child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Ember.saveExpense,
+              foregroundColor: Ember.saveText,
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () {
               AppHaptics.tap(context, HapticStrength.light);
               _submit();
             },
             child: Text(
-                isEdit ? l10n.accounts_saveChanges : l10n.accounts_addAccount),
+                isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
+                style: const TextStyle(fontWeight: FontWeight.w800)),
           )),
         ]),
-      ],
+      ),
     );
   }
 }
@@ -2004,6 +2028,7 @@ class _CardSheetState extends State<_CardSheet> {
                         ? l10n.accounts_balance
                         : l10n.accounts_initialBalance),
                 helperText: isCredit ? l10n.accounts_cardDebtHint : null,
+                helperMaxLines: 2,
                 prefixText: '${currencyInfo(_currency).symbol} '),
           ),
         ],
@@ -2011,19 +2036,17 @@ class _CardSheetState extends State<_CardSheet> {
 
         if (isCard) ...[
           const SizedBox(height: 12),
+          TextField(
+            textInputAction: TextInputAction.next,
+            controller: _cardHolderNameCtrl,
+            decoration: InputDecoration(
+              labelText: l10n.accounts_cardHolderOptional,
+              prefixIcon: const Icon(Icons.person_outline),
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  controller: _cardHolderNameCtrl,
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_cardHolderOptional,
-                    prefixIcon: const Icon(Icons.person_outline),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                   textInputAction: TextInputAction.next,
@@ -2032,29 +2055,31 @@ class _CardSheetState extends State<_CardSheet> {
                   maxLength: 4,
                   decoration: InputDecoration(
                     labelText: l10n.accounts_last4Digits,
-                    prefixIcon: const Icon(Icons.numbers),
+                    counterText: '',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  textInputAction:
+                      isCredit ? TextInputAction.next : TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (!isCredit) _submit();
+                  },
+                  controller: _cardExpiryCtrl,
+                  keyboardType: TextInputType.datetime,
+                  maxLength: 5,
+                  inputFormatters: [CardExpiryInputFormatter()],
+                  decoration: InputDecoration(
+                    labelText: l10n.accounts_expiryDate,
+                    prefixIcon: const Icon(Icons.calendar_month),
                     counterText: '',
                   ),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            textInputAction:
-                isCredit ? TextInputAction.next : TextInputAction.done,
-            onSubmitted: (_) {
-              if (!isCredit) _submit();
-            },
-            controller: _cardExpiryCtrl,
-            keyboardType: TextInputType.datetime,
-            maxLength: 5,
-            inputFormatters: [CardExpiryInputFormatter()],
-            decoration: InputDecoration(
-              labelText: l10n.accounts_expiryDate,
-              prefixIcon: const Icon(Icons.calendar_month),
-              counterText: '',
-            ),
           ),
           const SizedBox(height: 16),
         ],
@@ -2269,30 +2294,44 @@ class _CardSheetState extends State<_CardSheet> {
             ),
           ),
         ),
-        const SizedBox(height: 24),
-
-        const SizedBox(height: 16),
-
-        // ── Actions ─────────────────────────────────────────────────
-        Row(children: [
+        const SizedBox(height: 8),
+      ],
+      // Pinned like the account sheet: the form scrolls under this bar, so the
+      // last field can never sit behind the Save button.
+      pinnedBottom: Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Row(children: [
           Expanded(
               child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Ember.muted,
+              side: const BorderSide(color: Ember.lineStrong),
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.shared_widgets_cancel),
           )),
           const SizedBox(width: 12),
           Expanded(
               child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Ember.saveExpense,
+              foregroundColor: Ember.saveText,
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () {
               AppHaptics.tap(context, HapticStrength.light);
               _submit();
             },
-            child: Text(isEdit
-                ? l10n.accounts_saveChanges
-                : l10n.accounts_addNewCardBtn),
+            child: Text(isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
+                style: const TextStyle(fontWeight: FontWeight.w800)),
           )),
         ]),
-      ],
+      ),
     );
   }
 }

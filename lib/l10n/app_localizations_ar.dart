@@ -2564,25 +2564,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_cardHolderOptional => 'اسم حامل البطاقة (اختياري)';
 
   @override
-  String get accounts_last4Digits => 'آخر ٤ أرقام';
+  String get accounts_last4Digits => 'آخر ٤';
 
   @override
   String get accounts_expiryDate => 'تاريخ الانتهاء (شهر/سنة)';
 
   @override
-  String get accounts_creditLimitOptional => 'الحد الائتماني (اختياري)';
+  String get accounts_creditLimitOptional => 'الحد الائتماني';
 
   @override
-  String get accounts_minPaymentOptional => 'الحد الأدنى للدفع (اختياري)';
+  String get accounts_minPaymentOptional => 'الحد الأدنى للدفع';
 
   @override
-  String get accounts_statementDayOptional => 'يوم كشف الحساب (اختياري)';
+  String get accounts_statementDayOptional => 'يوم كشف الحساب';
 
   @override
   String get accounts_statementDayExample => 'مثال: ٢٠';
 
   @override
-  String get accounts_dueDayOptional => 'يوم الاستحقاق (اختياري)';
+  String get accounts_dueDayOptional => 'يوم الاستحقاق';
 
   @override
   String get accounts_dueDayExample => 'مثال: ١٠';
@@ -3310,7 +3310,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_editCard => 'تعديل البطاقة';
 
   @override
-  String get accounts_cardNameHint => 'اسم البطاقة (مثال: Visa Platinum)';
+  String get accounts_cardNameHint => 'اسم البطاقة (مثال: فيزا بلاتينيوم)';
 
   @override
   String get accounts_debitCard => 'بطاقة خصم مباشر';

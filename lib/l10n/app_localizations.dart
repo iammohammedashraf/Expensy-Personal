@@ -4675,7 +4675,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_last4Digits.
   ///
   /// In en, this message translates to:
-  /// **'Last 4 Digits'**
+  /// **'Last 4'**
   String get accounts_last4Digits;
 
   /// No description provided for @accounts_expiryDate.
@@ -4687,19 +4687,19 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_creditLimitOptional.
   ///
   /// In en, this message translates to:
-  /// **'Credit Limit (Optional)'**
+  /// **'Credit Limit'**
   String get accounts_creditLimitOptional;
 
   /// No description provided for @accounts_minPaymentOptional.
   ///
   /// In en, this message translates to:
-  /// **'Min. Payment (Optional)'**
+  /// **'Min. Payment'**
   String get accounts_minPaymentOptional;
 
   /// No description provided for @accounts_statementDayOptional.
   ///
   /// In en, this message translates to:
-  /// **'Statement Day (Optional)'**
+  /// **'Statement Day'**
   String get accounts_statementDayOptional;
 
   /// No description provided for @accounts_statementDayExample.
@@ -4711,7 +4711,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_dueDayOptional.
   ///
   /// In en, this message translates to:
-  /// **'Due Day (Optional)'**
+  /// **'Due Day'**
   String get accounts_dueDayOptional;
 
   /// No description provided for @accounts_dueDayExample.
