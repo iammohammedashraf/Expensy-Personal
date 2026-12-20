@@ -132,12 +132,15 @@ jobs:
           cp "$APK" "$RUNNER_TEMP/assets/${{ steps.build.outputs.asset }}"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
 
-## Expensy Personal ${{ steps.build.outputs.version }} "Rebuilt"
+          ## Expensy Personal ${{ steps.build.outputs.version }} "Rebuilt"
 
-**Rebuilt, not the original.** This file was built again from commit ${{ inputs.commit }} on $(date -u +%Y-%m-%d) with the same signing key. The APK that shipped on the day is gone; this is not it, and it is not byte-for-byte the same.
+          **Rebuilt, not the original.** This file was built again from commit ${{ inputs.commit }} on $(date -u +%Y-%m-%d) with the same signing key. The APK that shipped on the day is gone; this is not it, and it is not byte-for-byte the same.
 
-Going back to it means uninstalling first if a newer build is installed, because Android refuses a lower build number over a higher one. Uninstalling takes the app's data with it: take a backup before you go back, not after.
-EOF
+          Going back to it means uninstalling first if a newer build is installed, because Android refuses a lower build number over a higher one. Uninstalling takes the app's data with it: take a backup before you go back, not after.
+          EOF
+          # The block is indented to sit inside the workflow file; the release
+          # body itself must start at the left margin.
+          sed -i 's/^ \{10\}//' "$RUNNER_TEMP/notes.md"
 
       - name: Publish the rebuilt APK to its card
         uses: softprops/action-gh-release@v2
