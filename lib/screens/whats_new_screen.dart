@@ -38,6 +38,29 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.11.0', 'Ember', Color(0xFFE9543F), [
+    ChangeItem(Icons.layers_rounded, 'One build, one number',
+        'Everything from 19 and 20 December in one place. From here the middle number moves when a large batch ships and the last number only for fixes.',
+        kind: ChangeKind.feature,
+        titleAr: 'بيلد واحدة برقم واحد',
+        detailAr:
+            'كل اللي اتعمل يوم 19 ويوم 20 في مكان واحد. ومن هنا الرقم الوسطاني بيتغيّر لما ينزل شغل كبير، والرقم الأخير للتصليحات بس.'),
+    ChangeItem(Icons.add_circle_outline_rounded, 'The entry flow in Ember',
+        'Three pills for Expense, Income and Transfer, one card holding the category, the amount and the day, and the form as rows that open their own picker or sheet.',
+        titleAr: 'شاشة الإدخال بإمبر',
+        detailAr:
+            'ثلاث أزرار: مصروف ودخل وتحويل، وكارت واحد فيه الفئة والمبلغ والتاريخ، والباقي سطور كل واحد بيفتح منتقي أو شيت.'),
+    ChangeItem(Icons.account_balance_wallet_outlined, 'Accounts as one owned total',
+        'Spendable now and set aside, every account a full-width row, an eye that leaves one out of every figure, and one column of figures with the currency in the same place.',
+        titleAr: 'الحسابات كإجمالي واحد',
+        detailAr:
+            'المتاح دلوقتي والمُدّخر، وكل حساب سطر كامل، وعين بتستبعد الحساب من كل رقم، وعمود أرقام واحد والعملة في نفس المكان.'),
+    ChangeItem(Icons.translate_rounded, 'A category with two names',
+        'English stays the primary name and the Arabic one is optional, shown by the language the app is in with a fallback so nothing shows blank.',
+        titleAr: 'فئة باسمين',
+        detailAr:
+            'الإنجليزي هو الأساسي والعربي اختياري، والتطبيق بيعرض لغة الواجهة ويرجع للتاني لو الخانة فاضية.'),
+  ]),
   ReleaseNotes('1.10.28', 'Solid ember', Color(0xFFE9543F), [
     ChangeItem(Icons.smart_button_rounded, 'One deep solid Save',
         'The entry flow saves with a flat deep colour of the direction instead of a gradient: ember for money out, mint for money in, indigo for a transfer.',

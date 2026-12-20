@@ -1,6 +1,5 @@
 // lib/screens/add_transaction_screen.dart
 import 'package:flutter/material.dart';
-import '../widgets/expression_amount_field.dart';
 import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -1135,45 +1134,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                               isLocked || _isSplit || _isNeutral || _isTransferMode
                                   ? null
                                   : pickCategory,
-                          amount: ExpressionAmountField(
-                            controller: _amtCtrl,
-                            focusNode: _amtFocusNode,
-                            height: 60,
-                            textAlign: TextAlign.end,
-                            textStyle: Ember.amountStyle(
-                              size: expressionFontSize(_amtCtrl.text) * 1.9,
-                            ),
+                          amount: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
                             onTap: () => openKeypad(_amtCtrl),
-                            decoration: InputDecoration(
-                              isCollapsed: true,
-                              filled: false,
-                              fillColor: Colors.transparent,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              hintText: '0',
-                              hintStyle: Ember.amountStyle(size: 44)
-                                  .copyWith(color: Ember.faint),
-                              suffixIcon: Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                    start: 6, top: 18),
-                                child: Text(
-                                  displayCurrency,
-                                  style: TextStyle(
-                                    color: accent,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: EmberAmountDisplay(
+                                text: _amtCtrl.text,
+                                currency: displayCurrency,
+                                accent: accent,
+                                size: 48,
+                                errorText: amountError,
+                                helperText: amountHelper,
                               ),
-                              suffixIconConstraints:
-                                  const BoxConstraints(minWidth: 0),
-                              errorText: amountError,
-                              errorStyle: const TextStyle(
-                                  color: Ember.danger, fontSize: 12),
-                              helperText: amountHelper,
-                              helperStyle: const TextStyle(
-                                  color: Ember.muted, fontSize: 12),
                             ),
                           ),
                         ),

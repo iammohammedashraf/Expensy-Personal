@@ -194,6 +194,15 @@ void main() {
     await _capture(tester, 'entry-3-transfer');
   });
 
+  testWidgets('Entry flow: the whole form card', (tester) async {
+    await _loadFonts();
+    await open(tester);
+    // Keypad away, so the card and the pills under it are in the picture.
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.pumpAndSettle();
+    await _capture(tester, 'entry-7-expense-full');
+  });
+
   testWidgets('Entry flow: split categories', (tester) async {
     await _loadFonts();
     await open(tester);

@@ -1,3 +1,20 @@
+## Expensy Personal 1.11.0 "Ember"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+One build for everything done on 19 and 20 December. The same work shipped as 1.10.23 through 1.10.28 while it was being made; this is all of it in one place, and from here the middle number moves when a large batch ships and the last number only for fixes.
+
+**New**
+- **The entry flow in Ember.** Three pills for Expense, Income and Transfer, one card holding the category, the amount at full size with the currency beside it and the day underneath, and the rest of the form as rows that open their own picker or sheet. Splits are pills and split cards, the keypad sits on a frosted tray, and Save is one deep solid button in the direction's colour.
+- **A debt payment that reads like a receipt.** Amount, who it is for, a line that says whether it settles the record, then Into, Date, Time and Note, and one mint Save.
+- **The Accounts section on Home as one owned total**, split into spendable now and set aside, with every account a full-width row, an eye that leaves an account out of every figure, a LEFT OUT group that states what it removed, and one column of figures.
+- **A category can carry an Arabic name** beside its English one, shown by interface language with a fallback so nothing shows blank.
+- **Editing several things at once** from one sheet, with a time to go with a new date.
+
+**Changed**
+- **The Arabic entry screen writes the date and time as one phrase**, so a mirrored layout cannot reorder them.
+- **The palette carries the meaning:** ember for money out, mint for money in, indigo for a transfer, and every Save a deep solid rather than a gradient.
+
 ## Expensy Personal 1.10.28 "Solid ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

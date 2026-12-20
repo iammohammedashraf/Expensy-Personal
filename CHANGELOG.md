@@ -2,6 +2,12 @@
 
 Release numbers use the scheme **1.A.B.C.D**: **A** is a new feature or a finished round, **B** an improvement to an existing feature, **C** a fix, **D** a tiny tweak (colour, wording, spacing, a small animation). Every release also has a short name. The app shows the full number in Settings > About and on the What's new screen. The Android build metadata can only hold three parts, so it carries the first three (for example `1.10.2`), and the build number after the `+` always goes up so each APK installs over the last one and keeps your data.
 
+**Numbering from 1.11.0.** The middle number moves when a large batch of work
+ships and the last number only for fixes, so the number says how big the change
+was. 1.11.0 collects the whole Ember batch; 1.10.23 through 1.10.28 were the
+same work under the older numbering, where every small step took its own
+number, and they stay in the history below so nothing disappears.
+
 Diagrams below render on GitHub. The system diagrams are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Release map
@@ -36,45 +42,92 @@ timeline
         1.10.22 One day, one version : analysis, accounts, cards, calendar, settings, recurring, budgets, goals, home, the engine sweep, and the four fixes from 20:14
 ```
 
-## Version index
+## Version history
 
-| Version | Name | Build | What changed |
-|---|---|---|---|
-| **1.10.28** | **Solid ember** | +81 | The Save button is a deep solid of the direction's hue rather than a gradient, a transfer is indigo from the pill to the button, the Arabic entry screen writes the date and time as one phrase, and a row with no value gives its width to its label |
-| **1.10.27** | **Ember entry** | +80 | The entry flow redrawn in Ember: three type pills, one amount card with the currency beside the figure, the form as rows that open their own picker or sheet, splits as cards, an ember keypad and one gradient Save; the debt payment sheet rebuilt as a receipt with a line that says whether it settles the record |
-| **1.10.26** | **One column** | +79 | The accounts section on Home in one true column: every amount on the same right edge, currency in a fixed suffix slot, the eye outside it; the repeated tier header removed and the set-aside group given a quiet label instead |
-| **1.10.25** | **Two names** | +78 | Categories carry an optional Arabic name beside the English one, shown by interface language with a fallback so nothing shows blank; the accounts section clears the + button, lines its totals up with its rows, and states what a LEFT OUT group removed |
-| **1.10.24** | **Owned** | +77 | The Accounts section on Home as one owned total split into spendable now and set aside, a per-account set-aside flag with savings on by default, and an eye that leaves an account out of every figure and keeps it one tap from coming back |
-| **1.10.23** | **Edit together** | +76 | Editing several things at once from one sheet, a time to go with a new date, a sheet that says what the selection holds and what each change reaches, and a transfer that takes a new date, title and note instead of refusing every change |
-| **1.10.22** | **One day, one version** | +75 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
-| **1.10.7** | **Tajawal** | +52 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
-| **1.10.5** | **Linked** | +50 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
-| **1.10.4** | **Deep Clean** | +49 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
-| 1.10.3.1 | Tidy Rows | +48 | Debt and loan rows show "date · time" above the amount, the same place and format as other rows (the time had sat alone under the amount) |
-| 1.10.3 | Tidy Transfers | +47 | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips |
-| 1.10.2.1 | Ledger Check | +46 | Audit fixes: complete partial backups, trash restores split payments, loan overpayment blocked, blocking code checks, signing guard |
-| 1.10.2.0.1 | Settle | +45 | Softer bottom sheets, detail screens ease in, animated empty states |
-| 1.10.2 | Glide | +43 | Shared-axis screen transitions, list entrances, press feedback, counting totals |
-| 1.10.1.0.1 | Dip | +42 | Press feedback on Home tiles and the add button, gliding progress bars, Arabic dashboard labels |
-| 1.10.1 | Parent Link | +41 | Saved parent link for paylater accounts, Insights entrance |
-| 1.10 | Dashboard | +40 | Customisable Home, instalments filter, count-up net worth |
-| 1.9 | Interest | +39 | Loan interest counted as expense, loan-received row, skipped counts as paid, one add button |
-| 1.8.1 | Filters | +38 | Pinned Apply, multi-account filter, Gam3ya chip |
-| 1.8 | Icons | +37 | Icon browser, smarter Auto icon, repayments without a transaction |
-| 1.7 | Trash | +36 | Persistent trash with restore and auto-delete (schema 37), What's new screen |
-| 1.6 | Commitments | +35 | Reconcile card balance, instalment commitments, compact account picker |
-| 1.5 | Folders | +34 | Debt folders |
-| 1.4 | Money in Motion | +33 | Plain confirmations, transfer hint, debts hub |
-| 1.3 | New Look | +32 | Shared account picker, BNPL card face, tappable categories |
-| 1.2.1 | Bubbles | +31 | Draggable Home bubbles, instalment fee field, Transactions filter strip |
-| 1.2 | Cashew | +31 | Category tree, wallet card deck, bundled fonts, payout log and undo |
-| 1.1.1 | Balance Box | +31 | Balance box layout, Fawry+ tucked under Fawry |
-| 1.1 | Rebuild | +31 | New navigation, rebuilt Home, Add Transaction overhaul, period picker |
-| 1.0.1 | Groundwork | +30 | Data layer for splits, fees and periods |
+Oldest first, the way the app grew. The build number after the `+` is the
+strictly increasing number Android uses to install one build over another, so
+it is the true order even where a calendar date is missing.
+
+**Dates.** Builds 72-81 are dated from their own commits and from the
+releases this repo published. For builds 30-71 this repo carries no tags and
+no dated release notes, so the calendar date is not recoverable from it and
+the table says so rather than guessing; their order is by build number, which
+is exact. Versions before 1.0.1 are the upstream Expensy releases by the
+original author and keep their own numbers.
+
+| Version | Name | Build | Date | What changed |
+|---|---|---|---|---|
+| 1.0.1 | Groundwork | +30 | 2026-05-05 | Data layer for splits, fees and periods |
+| 1.1 | Rebuild | +31 | not recorded | New navigation, rebuilt Home, Add Transaction overhaul, period picker |
+| 1.1.1 | Balance Box | +31 | not recorded | Balance box layout, Fawry+ tucked under Fawry |
+| 1.2 | Cashew | +31 | not recorded | Category tree, wallet card deck, bundled fonts, payout log and undo |
+| 1.2.1 | Bubbles | +31 | 2026-10-03 | Draggable Home bubbles, instalment fee field, Transactions filter strip |
+| 1.3 | New Look | +32 | not recorded | Shared account picker, BNPL card face, tappable categories |
+| 1.4 | Money in Motion | +33 | not recorded | Plain confirmations, transfer hint, debts hub |
+| 1.5 | Folders | +34 | not recorded | Debt folders |
+| 1.6 | Commitments | +35 | not recorded | Reconcile card balance, instalment commitments, compact account picker |
+| 1.7 | Trash | +36 | not recorded | Persistent trash with restore and auto-delete (schema 37), What's new screen |
+| 1.8 | Icons | +37 | not recorded | Icon browser, smarter Auto icon, repayments without a transaction |
+| 1.8.1 | Filters | +38 | not recorded | Pinned Apply, multi-account filter, Gam3ya chip |
+| 1.9 | Interest | +39 | not recorded | Loan interest counted as expense, loan-received row, skipped counts as paid, one add button |
+| 1.10 | Dashboard | +40 | 2026-12-01 | Customisable Home, instalments filter, count-up net worth |
+| 1.10.1 | Parent Link | +41 | not recorded | Saved parent link for paylater accounts, Insights entrance |
+| 1.10.1.0.1 | Dip | +42 | not recorded | Press feedback on Home tiles and the add button, gliding progress bars, Arabic dashboard labels |
+| 1.10.2 | Glide | +43 | 2026-12-01 | Shared-axis screen transitions, list entrances, press feedback, counting totals |
+| 1.10.2.0.1 | Settle | +45 | not recorded | Softer bottom sheets, detail screens ease in, animated empty states |
+| 1.10.2.1 | Ledger Check | +46 | not recorded | Audit fixes: complete partial backups, trash restores split payments, loan overpayment blocked, blocking code checks, signing guard |
+| 1.10.3 | Tidy Transfers | +47 | 2026-12-01 | A transfer shows as one row (source to destination, fee badge), long calculator expressions stay on one line and scroll, debts and loans keep a time, debt rows use coloured chips |
+| 1.10.3.1 | Tidy Rows | +48 | not recorded | Debt and loan rows show "date · time" above the amount, the same place and format as other rows (the time had sat alone under the amount) |
+| 1.10.4 | Deep Clean | +49 | 2026-12-02 | Full audit pass (35 findings): goals count in net worth, goal moves use live rates, Gam3ya flows out of income and expense, lent-money deletes reverse exactly (schema 38), reconcile preview covers loans, savings and lending, budget header in monthly equivalents, rates fetched only when needed, transfers and fees save atomically, older backups fill missing columns safely |
+| 1.10.5 | Linked | +50 | 2026-12-18 | Six screens that showed the wrong picture: account income, expense and count include loans, savings and lending, transfer fees and split payments sit on the row, the Lent card opens, net worth counts unbilled instalments, the card deck and card activity are fixed, the forecast states its dates |
+| 1.10.7 | Tajawal | +52 | 2026-12-18 | The whole set in one build: bundled Arabic typeface for every Arabic string and input, record-payment split into two labelled paths, What's new on the running version only, Settings > Changelog, release name from the version, one shared transaction row, fees folded into their parent, one blended tab for a split, a debt as a full screen, fewer Financial Tools |
+| 1.10.22 | One day, one version | +75 | 2026-12-18 | The whole of 18 December in one build: Analysis as one screen, budgets and goals and circles and plans with their own pages, recurring and the calendar actionable, Arabic throughout, the net worth card and every other figure naming its window and its scope, exclusions honoured everywhere, count-ups starting from the value they had, and the four fixes he reported at 20:14 |
+| 1.10.23 | Edit together | +76 | 2026-12-19 | Editing several things at once from one sheet, a time to go with a new date, a sheet that says what the selection holds and what each change reaches, and a transfer that takes a new date, title and note instead of refusing every change |
+| 1.10.24 | Owned | +77 | 2026-12-19 | The Accounts section on Home as one owned total split into spendable now and set aside, a per-account set-aside flag with savings on by default, and an eye that leaves an account out of every figure and keeps it one tap from coming back |
+| 1.10.25 | Two names | +78 | 2026-12-20 | Categories carry an optional Arabic name beside the English one, shown by interface language with a fallback so nothing shows blank; the accounts section clears the + button, lines its totals up with its rows, and states what a LEFT OUT group removed |
+| 1.10.26 | One column | +79 | 2026-12-20 | The accounts section on Home in one true column: every amount on the same right edge, currency in a fixed suffix slot, the eye outside it; the repeated tier header removed and the set-aside group given a quiet label instead |
+| 1.10.27 | Ember entry | +80 | 2026-12-20 | The entry flow redrawn in Ember: three type pills, one amount card with the currency beside the figure, the form as rows that open their own picker or sheet, splits as cards, an ember keypad and one gradient Save; the debt payment sheet rebuilt as a receipt with a line that says whether it settles the record |
+| 1.10.28 | Solid ember | +81 | 2026-12-20 | The Save button is a deep solid of the direction's hue rather than a gradient, a transfer is indigo from the pill to the button, the Arabic entry screen writes the date and time as one phrase, and a row with no value gives its width to its label |
+| **1.11.0** | **Ember** | **+82** | **2026-12-20** | **One build for everything done on 19 and 20 December: the entry flow redrawn in Ember with its corrections, the Accounts section on Home as one owned total with set-aside and a single column of figures, categories with an optional Arabic name, editing several things at once, and the fixes those brought** |
 
 Releases before 1.0.1 are the original Expensy releases by the upstream author and keep their own numbers (see the history at the bottom).
 
 ---
+
+## [1.11.0] Ember
+
+One build for everything done on 19 and 20 December. The work below shipped as
+1.10.23 through 1.10.28 while it was being made; this is the same code in one
+place under the numbering that now says how big a change is.
+
+**New**
+- **The entry flow in Ember.** Three type pills, one amount card that holds the
+  category, the figure and the day, and the rest of the form as rows that open
+  their own picker or sheet. Splits are pills and split cards, the keypad sits
+  on a frosted tray, and Save is one deep solid button in the direction's
+  colour: ember for money out, mint for money in, indigo for a transfer.
+- **A debt payment that reads like a receipt.** Amount at full size, who it is
+  for, a line that says whether it settles the record, then Into, Date, Time and
+  Note, and one mint Save.
+- **The Accounts section on Home as one owned total.** Spendable now and set
+  aside, every account as a full-width row with an eye that leaves it out of
+  every figure, a LEFT OUT group that states what it removed, and one true
+  column of figures with the currency in a fixed suffix slot.
+- **A category can carry an Arabic name** beside its English one, shown by
+  interface language with a fallback so nothing ever shows blank.
+- **Editing several things at once** from one sheet, with a time to go with a
+  new date, and a sheet that says what the selection holds and what each change
+  reaches.
+
+**Changed**
+- **The Arabic entry screen writes the date and time as one phrase**, so a
+  mirrored layout cannot reorder them.
+- **The palette carries the meaning:** ember for money out, mint for money in,
+  indigo for a transfer, and every Save button a deep solid rather than a
+  gradient.
+
+Fixtures that hold it: `test/entry_flow_render_test.dart`,
+`test/accounts_overview_render_test.dart`, `test/category_editor_render_test.dart`.
 
 ## [1.10.28] Solid ember
 

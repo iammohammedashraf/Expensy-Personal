@@ -7,7 +7,7 @@
 // This file is the only place the Ember palette lives. Screens opt in by
 // using these widgets; nothing here changes the app-wide theme yet, so a
 // screen that has not been rebuilt keeps its old look until its own stage.
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -767,7 +767,7 @@ class EmberTray extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           decoration: const BoxDecoration(
             color: Color(0xF00E0B0C),
@@ -829,4 +829,124 @@ String emberDateTimeShort(DateTime when, String localeName) {
     return '${when.day}/${when.month} · $time';
   }
   return '${DateFormat('d MMM').format(when)} · $time';
+}
+
+/// The amount as the mockup writes it: the whole figure at full size, the
+/// decimals beside it smaller and dimmer, the unit after them in the
+/// direction's colour. Starting at the leading edge, so it opens from the
+/// left in English and from the right in Arabic.
+class EmberAmountDisplay extends StatelessWidget {
+  final String text;
+  final String currency;
+  final Color accent;
+  final Color wholeColor;
+  final double size;
+  final String? errorText;
+  final String? helperText;
+
+  const EmberAmountDisplay({
+    super.key,
+    required this.text,
+    required this.currency,
+    required this.accent,
+    this.wholeColor = Ember.text,
+    this.size = 46,
+    this.errorText,
+    this.helperText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final raw = text.trim();
+    // An expression ("800 + 50") is shown as typed; only a plain figure gets
+    // the quiet decimals, because splitting an expression would misread it.
+    final isExpression = RegExp(r'[+\-×÷%]').hasMatch(raw);
+    String whole = raw;
+    String fraction = '';
+    if (!isExpression) {
+      final digits = raw.replaceAll(',', '');
+      final dot = digits.indexOf('.');
+      if (dot < 0) {
+        whole = raw;
+        fraction = '.00';
+      } else {
+        final wholePart = raw.substring(0, raw.indexOf('.'));
+        var frac = raw.substring(raw.indexOf('.') + 1);
+        if (frac.isEmpty) frac = '00';
+        if (frac.length == 1) frac = '${frac}0';
+        whole = wholePart;
+        fraction = '.$frac';
+      }
+    }
+    final empty = whole.isEmpty || whole == '0' && fraction == '.00';
+    final wholeStyle = TextStyle(
+      color: empty ? Ember.faint : wholeColor,
+      fontSize: size,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -1.5,
+      height: 1.0,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final fractionStyle = TextStyle(
+      color: empty ? Ember.faint : Ember.faint.withValues(alpha: 0.75),
+      fontSize: size * 0.52,
+      fontWeight: FontWeight.w800,
+      height: 1.0,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            // The figure keeps its own left-to-right order inside a mirrored
+            // layout: without this the decimal point jumps to the wrong side
+            // of the zeros in Arabic.
+            Flexible(
+              child: Directionality(
+                textDirection: ui.TextDirection.ltr,
+                child: Text(
+                  whole.isEmpty ? '0' : whole,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: wholeStyle,
+                ),
+              ),
+            ),
+            if (fraction.isNotEmpty)
+              Directionality(
+                textDirection: ui.TextDirection.ltr,
+                child: Text(fraction, style: fractionStyle),
+              ),
+            const SizedBox(width: 6),
+            Text(
+              currency,
+              style: TextStyle(
+                color: accent,
+                fontSize: size * 0.32,
+                fontWeight: FontWeight.w800,
+                height: 1.0,
+              ),
+            ),
+          ],
+        ),
+        if (errorText != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            errorText!,
+            style: const TextStyle(color: Ember.danger, fontSize: 12),
+          ),
+        ] else if (helperText != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            helperText!,
+            style: const TextStyle(color: Ember.muted, fontSize: 12),
+          ),
+        ],
+      ],
+    );
+  }
 }
