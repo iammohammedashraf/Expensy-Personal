@@ -17,12 +17,14 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Changelog'), findsOneWidget);
     // The newest release is the first card, with its version chip and name.
     expect(find.text('v${kReleaseNotes.first.version}'), findsOneWidget);
-    // The card's own title (the app bar carries the same word).
+    // The card's own title (the app bar carries the same word). A window name
+    // may be reused by a later window, so the newest card carrying it is what
+    // matters, not that the words appear once on the screen.
     expect(
         find.descendant(
             of: find.byType(ReleaseCard),
             matching: find.text(kReleaseNotes.first.headline)),
-        findsOneWidget);
+        findsWidgets);
     // An older release is reachable further down the list.
     final older = kReleaseNotes[2];
     await tester.scrollUntilVisible(find.text('v${older.version}'), 400,

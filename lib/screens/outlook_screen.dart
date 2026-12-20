@@ -103,6 +103,15 @@ class _OutlookScreenState extends State<OutlookScreen> {
     );
   }
 
+  /// True when every circle that carries a pot was left out, so the card can
+  /// say no circle is counted instead of naming circles as though some were.
+  bool _everyCircleOut(AppProvider app, CashFlowPlan plan) {
+    final withPot = app.gam3yas
+        .where((g) => !g.payoutReceived && g.payoutAmount > 0)
+        .length;
+    return withPot > 0 && withPot == plan.leftOutNoTurn.length;
+  }
+
   BoxDecoration _cardDeco(ColorScheme cs) => BoxDecoration(
         color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
@@ -281,6 +290,30 @@ class _OutlookScreenState extends State<OutlookScreen> {
                 color: cs.onSurface.withValues(alpha: 0.6),
               ),
             ),
+          if (plan.leftOutNoTurn.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline_rounded,
+                    size: 15, color: kWarningColor),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _everyCircleOut(app, plan)
+                        ? l10n.outlook_leftOutAll
+                        : l10n.outlook_leftOutNoTurn(
+                            plan.leftOutNoTurn.join(', ')),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      height: 1.35,
+                      color: kWarningColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (plan.assumedNoPayout.isNotEmpty) ...[
             const SizedBox(height: 10),
             InkWell(

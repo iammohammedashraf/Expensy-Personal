@@ -76,6 +76,24 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.17.2.0.86] Mother Tongue
+
+The app carries its own name now, and a circle with no turn month stops being
+counted as a payout of zero.
+
+**New**
+- **The app is called Qirsh.** Qirsh in English and قرش in Arabic, as the
+  launcher label and as the name inside the app. The package, the signing key
+  and the existing APKs are unchanged.
+
+**Fixed**
+- **An unset circle is left out of the forecast.** A circle with no turn month
+  had its payout counted as zero while its instalments still counted as
+  spending, so the shortfall carried the whole pot as if it never came back.
+  The circle now contributes nothing, and the Outlook card names the circles it
+  left out and says why, in one line, without asking him to configure anything.
+  When every circle is left out, the card says no circle is counted.
+
 ## [1.17.1.1.85] Mother Tongue
 
 The keyboard and the fee follow the app: the keys read in the app's numerals,

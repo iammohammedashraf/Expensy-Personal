@@ -19,6 +19,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/outlook_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/numerals.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -166,14 +167,14 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget child) =>
+Widget _app(AppProvider app, Widget child, {String locale = 'en'}) =>
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
+        locale: Locale(locale),
         theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
@@ -213,7 +214,8 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  testWidgets('Outlook says he is short, not 1,209.91', (tester) async {
+  testWidgets('An unset circle is left out, and the card says so',
+      (tester) async {
     await _loadFonts();
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
@@ -222,12 +224,32 @@ void main() {
 
     final app = await _seed();
     final plan = app.buildCashFlowPlanView();
-    expect(plan.safeToSpend, 0);
-    expect(plan.hasShortfall, isTrue);
-    expect(plan.assumedNoPayout, ['50K Gam3ya', '60K Gam3ya']);
+    // Neither circle has a turn month set, so neither may be counted: the
+    // shortfall this fixture used to show was the two pots counted as zero.
+    expect(plan.leftOutNoTurn, ['50K Gam3ya', '60K Gam3ya']);
+    expect(plan.assumedNoPayout, isEmpty);
+    expect(plan.safeToSpend, greaterThan(0));
+    expect(plan.hasShortfall, isFalse);
 
     await tester.pumpWidget(_app(app, const OutlookScreen()));
     await _settle(tester);
     await _capture(tester, 'outlook-2-shortfall');
+  });
+
+  testWidgets('the left-out line reads in Arabic too', (tester) async {
+    await _loadFonts();
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await _seed();
+    // The real app sets this when the language changes; the harness has to do
+    // it too, or the render is English numerals in Arabic words.
+    Numerals.setArabicIndic(true);
+    addTearDown(() => Numerals.setArabicIndic(false));
+    await tester.pumpWidget(_app(app, const OutlookScreen(), locale: 'ar'));
+    await _settle(tester);
+    await _capture(tester, 'outlook-3-leftout-ar');
   });
 }

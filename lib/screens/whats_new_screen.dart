@@ -39,6 +39,24 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.17.2.0.86', 'Mother Tongue', Color(0xFF7B8CF7), [
+    ChangeItem(
+        Icons.badge_outlined,
+        'The app is called Qirsh',
+        'Qirsh in English, قرش in Arabic: the name on the launcher and the name inside the app. The package stays the same, so this installs over the last build and keeps your data.',
+        kind: ChangeKind.feature,
+        titleAr: 'التطبيق اسمه قرش',
+        detailAr:
+            'Qirsh بالإنجليزي وقرش بالعربي: الاسم على الشاشة والاسم جوّه التطبيق. الباكدج زي ما هو، فالتحديث يركب فوق اللي قبله وبياناتك تفضل.'),
+    ChangeItem(
+        Icons.savings_outlined,
+        'A circle with no turn month is left out',
+        'The Outlook card no longer counts an unset circle as a payout of zero, which overstated the shortfall by the whole pot. It is left out of the forecast and the card says which ones, in one line.',
+        kind: ChangeKind.fix,
+        titleAr: 'الجمعية اللي من غير شهر دور مش داخلة',
+        detailAr:
+            'كارت التوقعات مبقاش يحسب جمعية من غير شهر دور كأن مفيش مبلغ جاي، وده كان بيزوّد العجز بقيمة الجمعية كلها. بقت مش داخلة في الخطة، والكارت بيقول أنهاي في سطر واحد.'),
+  ]),
   ReleaseNotes('1.17.1.1.85', 'Mother Tongue', Color(0xFF7B8CF7), [
     ChangeItem(Icons.trending_up_rounded, 'The year is what is really due',
         'The yearly figure walks each plan\'s own dates instead of multiplying a monthly average by twelve. An instalment counts only the payments it has left.',
@@ -639,6 +657,7 @@ const Map<String, String> kShipDates = {
   '1.16.1.0': '2026-12-20',
   '1.16.2.0': '2026-12-20',
   '1.17.0.0': '2026-12-20',
+  '1.17.2.0': '2026-12-20',
   '1.17.1.1': '2026-12-20',
 };
 
@@ -669,6 +688,7 @@ const Map<String, String> kWindowNames = {
   '1.12.0.0': 'Qalam',
   '1.14.0.0': 'Chorus',
   '1.17.0.0': 'Mother Tongue',
+  '1.17.2.0': 'Mother Tongue',
   '1.17.1.1': 'Mother Tongue',
 };
 
@@ -682,6 +702,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.12.0.0': 'القلم',
   '1.14.0.0': 'الجوقة',
   '1.17.0.0': 'اللغة الأم',
+  '1.17.2.0': 'اللغة الأم',
   '1.17.1.1': 'اللغة الأم',
 };
 

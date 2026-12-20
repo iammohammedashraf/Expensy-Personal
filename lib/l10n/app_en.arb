@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Expensy",
+  "appTitle": "Qirsh",
   "settings_title": "Settings",
   "settings_appearance": "Appearance",
   "settings_theme": "Theme",
@@ -2353,7 +2353,9 @@
   "outlook_kindLoan": "Loan",
   "outlook_kindCard": "Card",
   "outlook_kindSavings": "Savings",
-  "outlook_assumesNoPayout": "Assumes no payout from {names}. Set the turn month on the circle page.",
+  "outlook_assumesNoPayout": "Assumes no payout from {names}: the turn date has passed and no payout is recorded.",
+  "outlook_leftOutNoTurn": "Left out of this forecast: {names}. No turn month is set on the circle yet.",
+  "outlook_leftOutAll": "No circle is counted in this forecast: no turn month is set on any of them.",
   "@outlook_assumesNoPayout": {
     "placeholders": {
       "names": {

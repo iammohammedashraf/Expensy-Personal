@@ -97,6 +97,10 @@ class ForecastInputs {
   /// means two different things with and without it.
   final List<String> assumedNoPayout;
 
+  /// Circles left out of the forecast because their turn month is not set:
+  /// counting their instalments without their pot would invent a deficit.
+  final List<String> leftOutNoTurn;
+
   const ForecastInputs({
     required this.today,
     this.months = 3,
@@ -113,6 +117,7 @@ class ForecastInputs {
     this.extraItems = const [],
     this.salaryLabels = const [],
     this.assumedNoPayout = const [],
+    this.leftOutNoTurn = const [],
   });
 }
 
@@ -457,6 +462,10 @@ class HorizonPlan {
   /// arrives.
   final List<String> assumedNoPayout;
 
+  /// Circles left out of the forecast because their turn month is not set:
+  /// counting their instalments without their pot would invent a deficit.
+  final List<String> leftOutNoTurn;
+
   const HorizonPlan({
     required this.today,
     required this.end,
@@ -470,6 +479,7 @@ class HorizonPlan {
     required this.firstBreachBalance,
     required this.breachItems,
     this.assumedNoPayout = const [],
+    this.leftOutNoTurn = const [],
   });
 
   /// What is genuinely free to spend today: the lowest point of the plan minus
@@ -597,6 +607,7 @@ HorizonPlan buildHorizonPlan(ForecastInputs inputs) {
     firstBreachBalance: breachBalance,
     breachItems: breachItems,
     assumedNoPayout: inputs.assumedNoPayout,
+    leftOutNoTurn: inputs.leftOutNoTurn,
   );
 }
 
@@ -665,6 +676,10 @@ class CashFlowPlan {
   /// assumption that they never pay out, so the card has to name them.
   final List<String> assumedNoPayout;
 
+  /// Circles left out of the forecast because their turn month is not set:
+  /// counting their instalments without their pot would invent a deficit.
+  final List<String> leftOutNoTurn;
+
   final List<ForecastItem> obligations;
   final List<ForecastItem> upcoming;
   final List<ForecastItem> inflows;
@@ -687,6 +702,7 @@ class CashFlowPlan {
     required this.firstBreachBalance,
     required this.breachItems,
     this.assumedNoPayout = const [],
+    this.leftOutNoTurn = const [],
     required this.obligations,
     required this.upcoming,
     required this.inflows,
@@ -736,6 +752,7 @@ ForecastInputs _withExtras(
     extraItems: [...inputs.extraItems, ...extra],
     salaryLabels: inputs.salaryLabels,
     assumedNoPayout: inputs.assumedNoPayout,
+    leftOutNoTurn: inputs.leftOutNoTurn,
   );
 }
 
@@ -807,6 +824,7 @@ CashFlowPlan buildCashFlowPlan(
     firstBreachBalance: horizon.firstBreachBalance,
     breachItems: horizon.breachItems,
     assumedNoPayout: horizon.assumedNoPayout,
+    leftOutNoTurn: horizon.leftOutNoTurn,
     obligations: obligations,
     upcoming: all.where((i) => !i.isIncome).toList(),
     inflows: incomes,

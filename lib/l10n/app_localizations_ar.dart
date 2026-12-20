@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'نفقة';
+  String get appTitle => 'قرش';
 
   @override
   String get settings_title => 'الإعدادات';
@@ -4369,8 +4369,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String outlook_assumesNoPayout(String names) {
-    return 'الخطة مفترضة إن مفيش مبلغ جاي من $names. ظبط شهر الدور من صفحة الجمعية.';
+    return 'الخطة مفترضة إن مفيش مبلغ جاي من $names: فات ميعاد الدور ومفيش مبلغ متسجل.';
   }
+
+  @override
+  String outlook_leftOutNoTurn(Object names) {
+    return 'مش داخلين في الخطة: $names. مفيش شهر دور متسجل للجمعية لسه.';
+  }
+
+  @override
+  String get outlook_leftOutAll =>
+      'مفيش جمعية داخلة في الخطة: مفيش شهر دور متسجل لأي واحدة منهم.';
 
   @override
   String outlook_dueInHorizon(String amount, String months) {

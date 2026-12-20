@@ -121,7 +121,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Expensy'**
+  /// **'Qirsh'**
   String get appTitle;
 
   /// No description provided for @settings_title.
@@ -7717,8 +7717,20 @@ abstract class AppLocalizations {
   /// No description provided for @outlook_assumesNoPayout.
   ///
   /// In en, this message translates to:
-  /// **'Assumes no payout from {names}. Set the turn month on the circle page.'**
+  /// **'Assumes no payout from {names}: the turn date has passed and no payout is recorded.'**
   String outlook_assumesNoPayout(String names);
+
+  /// No description provided for @outlook_leftOutNoTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out of this forecast: {names}. No turn month is set on the circle yet.'**
+  String outlook_leftOutNoTurn(Object names);
+
+  /// No description provided for @outlook_leftOutAll.
+  ///
+  /// In en, this message translates to:
+  /// **'No circle is counted in this forecast: no turn month is set on any of them.'**
+  String get outlook_leftOutAll;
 
   /// No description provided for @outlook_dueInHorizon.
   ///

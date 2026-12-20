@@ -1,5 +1,5 @@
 {
-  "appTitle": "نفقة",
+  "appTitle": "قرش",
   "settings_title": "الإعدادات",
   "settings_appearance": "المظهر",
   "settings_theme": "السمة",
@@ -1316,7 +1316,9 @@
   "outlook_kindLoan": "سلفة",
   "outlook_kindCard": "بطاقة",
   "outlook_kindSavings": "توفير",
-  "outlook_assumesNoPayout": "الخطة مفترضة إن مفيش مبلغ جاي من {names}. ظبط شهر الدور من صفحة الجمعية.",
+  "outlook_assumesNoPayout": "الخطة مفترضة إن مفيش مبلغ جاي من {names}: فات ميعاد الدور ومفيش مبلغ متسجل.",
+  "outlook_leftOutNoTurn": "مش داخلين في الخطة: {names}. مفيش شهر دور متسجل للجمعية لسه.",
+  "outlook_leftOutAll": "مفيش جمعية داخلة في الخطة: مفيش شهر دور متسجل لأي واحدة منهم.",
   "@outlook_assumesNoPayout": {
     "placeholders": {
       "names": {

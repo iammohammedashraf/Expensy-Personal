@@ -4723,6 +4723,10 @@ class AppProvider extends ChangeNotifier {
     final out = <ForecastItem>[];
     for (final g in gam3yas) {
       final currency = g.currency.isNotEmpty ? g.currency : settings.currency;
+      // No turn month means the pot has no date, so the instalments have no
+      // counterpart. Counting them alone invents a deficit; counting the pot as
+      // zero is the wrong number. The circle is left out and the card says so.
+      if (!g.payoutReceived && g.payoutDate == null) continue;
       if (g.monthlyAmount > 0) {
         final amount = convertToMain(g.monthlyAmount, currency);
         for (var i = 0; i < g.durationMonths; i++) {
@@ -4791,10 +4795,18 @@ class AppProvider extends ChangeNotifier {
     for (final g in gam3yas) {
       if (g.payoutReceived || g.payoutAmount <= 0) continue;
       final due = g.payoutDate;
-      if (due == null || due.isBefore(day)) out.add(g.name);
+      if (due != null && due.isBefore(day)) out.add(g.name);
     }
     return out;
   }
+
+  /// The circles kept out of the forecast because no turn month is set on
+  /// them, so the card can name them without asking him to go and set one.
+  List<String> leftOutNoTurn({DateTime? today}) => [
+        for (final g in gam3yas)
+          if (!g.payoutReceived && g.payoutDate == null && g.payoutAmount > 0)
+            g.name,
+      ];
 
   /// One set of inputs for every forecast on the Outlook screen, so the
   /// headline, the monthly cards and the what-if can never be built from
@@ -4849,6 +4861,7 @@ class AppProvider extends ChangeNotifier {
       },
       extraItems: plannedExtras(today: now),
       assumedNoPayout: payoutGaps(today: now),
+      leftOutNoTurn: leftOutNoTurn(today: now),
       salaryLabels: [
         for (final r in recurring)
           if (r.paymentType == 'income' && r.freqUnit == 'months') r.name,

@@ -62,10 +62,20 @@ void main() {
     test('keeps the forecast from assuming a pot', () async {
       final app = AppProvider();
       app.gam3yas = [_circle()];
-      expect(app.payoutGaps(today: DateTime(2026, 12, 19)), ['50K Gam3ya']);
+      // No turn month: the circle is left out of the forecast altogether, and
+      // named as left out rather than counted as a payout of zero.
+      expect(app.leftOutNoTurn(today: DateTime(2026, 12, 19)), ['50K Gam3ya']);
+      expect(app.payoutGaps(today: DateTime(2026, 12, 19)), isEmpty);
       final plan = app.buildCashFlowPlanView(today: DateTime(2026, 12, 19));
-      expect(plan.assumedNoPayout, ['50K Gam3ya']);
+      expect(plan.leftOutNoTurn, ['50K Gam3ya']);
+      expect(plan.assumedNoPayout, isEmpty);
       expect(plan.upcoming.where((i) => i.isIncome), isEmpty);
+      expect(
+        app.plannedExtras(today: DateTime(2026, 12, 19)).where(
+            (e) => e.label == '50K Gam3ya'),
+        isEmpty,
+        reason: 'its instalments are left out too',
+      );
     });
 
     test('a set turn puts the pot back in the plan', () async {
@@ -167,9 +177,9 @@ void main() {
 
       final app = AppProvider();
       app.gam3yas = [g];
-      expect(app.payoutGaps(today: DateTime(2026, 12, 19)), ['Old circle']);
+      expect(app.leftOutNoTurn(today: DateTime(2026, 12, 19)), ['Old circle']);
       expect(
-        app.buildCashFlowPlanView(today: DateTime(2026, 12, 19)).assumedNoPayout,
+        app.buildCashFlowPlanView(today: DateTime(2026, 12, 19)).leftOutNoTurn,
         ['Old circle'],
       );
     });

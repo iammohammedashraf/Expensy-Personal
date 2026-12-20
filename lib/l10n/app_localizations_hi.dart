@@ -4384,8 +4384,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String outlook_assumesNoPayout(String names) {
-    return 'Assumes no payout from $names. Set the turn month on the circle page.';
+    return 'Assumes no payout from $names: the turn date has passed and no payout is recorded.';
   }
+
+  @override
+  String outlook_leftOutNoTurn(Object names) {
+    return 'Left out of this forecast: $names. No turn month is set on the circle yet.';
+  }
+
+  @override
+  String get outlook_leftOutAll =>
+      'No circle is counted in this forecast: no turn month is set on any of them.';
 
   @override
   String outlook_dueInHorizon(String amount, String months) {

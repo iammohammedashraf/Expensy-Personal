@@ -1,3 +1,15 @@
+## Expensy Personal 1.17.2.0.86 "Mother Tongue"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The app is called Qirsh now, and the Outlook card stops counting a circle with no turn month as a payout of zero.
+
+**New**
+- **The app is called Qirsh.** Qirsh in English, قرش in Arabic, on the launcher and inside the app. The package stays com.ma.expensy, the signing key is the same, and this installs over the last build and keeps your data.
+
+**Fixed**
+- **A circle with no turn month is left out of the forecast.** The Outlook card used to count such a circle's payout as zero while still counting its instalments as spending, which overstated the shortfall by the whole pot. The circle now contributes nothing to the forecast, and one line on the card names the circles that were left out and says why. When every circle is left out, the line says that no circle is counted instead. The shortfall figure itself is unchanged in meaning: it is still true for everything else in the forecast.
+
 ## Expensy Personal 1.17.1.1.85 "Mother Tongue"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
