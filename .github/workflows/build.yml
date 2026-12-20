@@ -184,7 +184,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: card-${{ steps.release.outputs.card }}
-          name: ${{ steps.release.outputs.card_name }}
+          name: Qirsh ${{ steps.release.outputs.version }} - ${{ steps.release.outputs.card_name }}
           body_path: ${{ runner.temp }}/notes.md
           append_body: true
           files: ${{ runner.temp }}/assets/${{ steps.release.outputs.asset }}
