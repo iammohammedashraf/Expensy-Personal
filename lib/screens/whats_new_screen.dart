@@ -842,7 +842,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
     ChangeKind.feature: 'جديد',
     ChangeKind.change: 'اتغير',
     ChangeKind.fix: 'اتصلح',
-    ChangeKind.improved: 'أحسن',
+    ChangeKind.improved: 'اتحسن',
   };
 
   @override
