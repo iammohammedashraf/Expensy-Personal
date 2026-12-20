@@ -142,7 +142,7 @@ chosen once by the language the app is drawing in.
 Fixtures that hold it: `test/numerals_render_test.dart`,
 `test/entry_flow_render_test.dart`, `test/accounts_overview_render_test.dart`.
 
-## [1.16.0.0] Ember
+## [1.16.2.0] Ember
 
 One build for everything done on 19 and 20 December. The work below shipped as
 1.10.23 through 1.10.28 while it was being made; this is the same code in one
@@ -177,7 +177,7 @@ place under the numbering that now says how big a change is.
 Fixtures that hold it: `test/entry_flow_render_test.dart`,
 `test/accounts_overview_render_test.dart`, `test/category_editor_render_test.dart`.
 
-## [1.15.3.0] Solid ember
+## [1.16.1.0] Solid ember
 
 Four corrections to the entry flow, all visible in its first minute.
 
@@ -189,7 +189,7 @@ Four corrections to the entry flow, all visible in its first minute.
 
 Fixtures that hold it: `test/entry_flow_render_test.dart`.
 
-## [1.15.2.0] Ember entry
+## [1.16.0.0] Ember entry
 
 The entry flow is the first screen to be drawn in Ember rather than repainted: the amount leads, the rest of the form is a handful of rows, and the keypad and the Save button belong to the same hand.
 

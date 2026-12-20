@@ -78,7 +78,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'التاريخ بالعربي جملة واحدة: الشهر بالعربي، واليوم بـ ص أو م، والسنة كاملة، فمفيش قلب للترتيب.'),
   ]),
-  ReleaseNotes('1.16.0.0', 'Ember', Color(0xFFE9543F), [
+  ReleaseNotes('1.16.2.0', 'Ember', Color(0xFFE9543F), [
     ChangeItem(Icons.layers_rounded, 'One build, one number',
         'Everything from 19 and 20 December in one place. From here the middle number moves when a large batch ships and the last number only for fixes.',
         kind: ChangeKind.feature,
@@ -101,7 +101,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'الإنجليزي هو الأساسي والعربي اختياري، والتطبيق بيعرض لغة الواجهة ويرجع للتاني لو الخانة فاضية.'),
   ]),
-  ReleaseNotes('1.15.3.0', 'Solid ember', Color(0xFFE9543F), [
+  ReleaseNotes('1.16.1.0', 'Solid ember', Color(0xFFE9543F), [
     ChangeItem(Icons.smart_button_rounded, 'One deep solid Save',
         'The entry flow saves with a flat deep colour of the direction instead of a gradient: ember for money out, mint for money in, indigo for a transfer.',
         kind: ChangeKind.change,
@@ -119,7 +119,7 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'في العربي اليوم والشهر والوقت بقوا مكتوبين جملة واحدة بدل تلات أجزاء الترتيب المعكوس كان بيلخبطهم.'),
   ]),
-  ReleaseNotes('1.15.2.0', 'Ember entry', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.16.0.0', 'Ember entry', Color(0xFFFF6F5E), [
     ChangeItem(Icons.add_circle_outline_rounded,
         'The entry flow is drawn in Ember',
         'Enter Transaction opens with three pills for Expense, Income and Transfer and one card holding the amount at full size, the currency beside it and the day underneath.',
@@ -532,9 +532,9 @@ const Map<String, String> kVersionAliases = {
   '1.10.24': '1.14.0.0',
   '1.10.25': '1.15.0.0',
   '1.10.26': '1.15.1.0',
-  '1.10.27': '1.15.2.0',
-  '1.10.28': '1.15.3.0',
-  '1.11.0': '1.16.0.0',
+  '1.10.27': '1.16.0.0',
+  '1.10.28': '1.16.1.0',
+  '1.11.0': '1.16.2.0',
   '1.12.0': '1.17.0.0',
   '1.13.0': '1.17.1.0',
 };
@@ -577,9 +577,9 @@ const Map<String, String> kShipDates = {
   '1.14.0.0': '2026-12-19',
   '1.15.0.0': '2026-12-20',
   '1.15.1.0': '2026-12-20',
-  '1.15.2.0': '2026-12-20',
-  '1.15.3.0': '2026-12-20',
   '1.16.0.0': '2026-12-20',
+  '1.16.1.0': '2026-12-20',
+  '1.16.2.0': '2026-12-20',
   '1.17.0.0': '2026-12-20',
   '1.17.1.0': '2026-12-20',
 };

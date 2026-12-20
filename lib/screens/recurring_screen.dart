@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
+import '../utils/recurring_schedule.dart';
 import '../theme/app_theme.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
@@ -47,32 +48,10 @@ class _RecurringScreenState extends State<RecurringScreen> {
   List<RecurringPayment> _filteredExpenses = [];
   List<RecurringPayment> _shown = [];
   double _m = 0;
+  double _y = 0;
+  DateTime _monthShown = DateTime.now();
 
   // Helper method `_monthly`: handles user action or computes derived UI state.
-  double _monthly(List<RecurringPayment> list, AppProvider app) {
-    double t = 0;
-    for (final r in list) {
-      if (r.isInstallment && r.isInstallmentEnded) continue;
-      final accCur = app.accountById(r.accountId)?.currency ?? app.settings.currency;
-      final amt = app.convertToMain(r.amount, accCur);
-      switch (r.freqUnit) {
-        case 'days':
-          t += amt * (30.44 / r.freqVal);
-          break;
-        case 'weeks':
-          t += amt * (4.33 / r.freqVal);
-          break;
-        case 'months':
-          t += amt / r.freqVal;
-          break;
-        case 'years':
-          t += amt / (12 * r.freqVal);
-          break;
-      }
-    }
-    return t;
-  }
-
   void _toggleSelected(String id) {
     setState(() {
       if (!_selected.remove(id)) _selected.add(id);
@@ -142,8 +121,17 @@ class _RecurringScreenState extends State<RecurringScreen> {
         : (_tabIndex == 1 ? _incomes : _transfers);
     // A paused series is not a commitment right now, so it stays out of the
     // monthly figure; it keeps its row and its date for the day it resumes.
-    _m = _monthly(
-        _shown.where((r) => !app.isRecurringPaused(r.id)).toList(), app);
+    final now = DateTime.now();
+    final month = monthBounds(now);
+    final year = yearBounds(now);
+    _monthShown = now;
+    double amountOf(RecurringPayment r) => app.convertToMain(
+        r.amount, app.accountById(r.accountId)?.currency ?? app.settings.currency);
+    bool paused(RecurringPayment r) => app.isRecurringPaused(r.id);
+    _m = scheduledTotal(_shown, month.from, month.to,
+        amountOf: amountOf, skip: paused);
+    _y = scheduledTotal(_shown, year.from, year.to,
+        amountOf: amountOf, skip: paused);
   }
 
   @override
@@ -228,7 +216,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                     // monthly figure; a per-week number meant dividing by
                     // 4.33 and calling an estimate a fact.
                     Text(
-                      l10n.recurring_perYear(fmt(_m * 12)),
+                      l10n.recurring_perYear(fmt(_y)),
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
@@ -256,6 +244,17 @@ class _RecurringScreenState extends State<RecurringScreen> {
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: cs.onSurface.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    // The month names itself, so a month where a quarterly
+                    // plan takes nothing reads as a quiet month, not a bug.
+                    Text(
+                      AppDate('MMMM yyyy').format(_monthShown),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurface.withValues(alpha: 0.45),
                       ),
                     ),
                   ],
