@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
-import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/app_version.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
