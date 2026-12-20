@@ -39,6 +39,24 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.17.3.0.87', 'Mother Tongue', Color(0xFF7B8CF7), [
+    ChangeItem(
+        Icons.translate_rounded,
+        'Arabic reads as Arabic',
+        'Arabic stops borrowing English: the currency is ج.م instead of EGP, the digits are Arabic-Indic everywhere a number sits inside an Arabic sentence, a minus stays in front of its figure, and the strings that still said Expensy say قرش.',
+        kind: ChangeKind.improved,
+        titleAr: 'العربي بقى عربي',
+        detailAr:
+            'العربي بطل يستلف من الإنجليزي: العملة بقت ج.م بدل EGP، والأرقام عربية في أي رقم جوّه جملة عربية، والسالب بيفضل قدام رقمه، والكلام اللي كان بيقول Expensy بقى يقول قرش.'),
+    ChangeItem(
+        Icons.straighten_rounded,
+        'The figures sit on the reading edge',
+        'In Arabic a figure and the line that belongs to it end at the right margin, matching the label above them, and the clock icon points the way the line reads.',
+        kind: ChangeKind.improved,
+        titleAr: 'الأرقام على حرف القراية',
+        detailAr:
+            'في العربي الرقم والسطر اللي تحته بينتهوا عند الهامش اليمين، زي اللابل اللي فوقهم، وأيقونة الساعة بتشاور في اتجاه القراية.'),
+  ]),
   ReleaseNotes('1.17.2.0.86', 'Mother Tongue', Color(0xFF7B8CF7), [
     ChangeItem(
         Icons.badge_outlined,
@@ -657,6 +675,7 @@ const Map<String, String> kShipDates = {
   '1.16.1.0': '2026-12-20',
   '1.16.2.0': '2026-12-20',
   '1.17.0.0': '2026-12-20',
+  '1.17.3.0': '2026-12-20',
   '1.17.2.0': '2026-12-20',
   '1.17.1.1': '2026-12-20',
 };
@@ -688,6 +707,7 @@ const Map<String, String> kWindowNames = {
   '1.12.0.0': 'Qalam',
   '1.14.0.0': 'Chorus',
   '1.17.0.0': 'Mother Tongue',
+  '1.17.3.0': 'Mother Tongue',
   '1.17.2.0': 'Mother Tongue',
   '1.17.1.1': 'Mother Tongue',
 };
@@ -702,6 +722,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.12.0.0': 'القلم',
   '1.14.0.0': 'الجوقة',
   '1.17.0.0': 'اللغة الأم',
+  '1.17.3.0': 'اللغة الأم',
   '1.17.2.0': 'اللغة الأم',
   '1.17.1.1': 'اللغة الأم',
 };

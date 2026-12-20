@@ -690,7 +690,11 @@ class _OutlookScreenState extends State<OutlookScreen> {
                     ),
                     if (!it.date.isAfter(plan.horizonEnd))
                       Padding(
-                        padding: const EdgeInsets.only(right: 6),
+                        // The gap belongs between the clock and the figure it
+                        // marks, which is the icon's end side in either
+                        // language; a physical right inset put it on the far
+                        // side in Arabic and left the icon on the last digit.
+                        padding: const EdgeInsetsDirectional.only(end: 6),
                         child: Icon(
                           Icons.lock_clock,
                           size: 13,

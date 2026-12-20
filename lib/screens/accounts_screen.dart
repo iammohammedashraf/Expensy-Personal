@@ -179,7 +179,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       ),
                     ),
                     Text(
-                      app.settings.currency,
+                      Numerals.currency(app.settings.currency),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -233,13 +233,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   value: 0,
                   label: l10n.accounts_tabAccounts,
                   icon: Icons.account_balance_wallet_outlined,
-                  badge: '${regularAccounts.length}',
+                  badge: Numerals.digits('${regularAccounts.length}'),
                 ),
                 FintechSegmentItem<int>(
                   value: 1,
                   label: l10n.accounts_tabCards,
                   icon: Icons.credit_card_outlined,
-                  badge: '${cardAccounts.length}',
+                  badge: Numerals.digits('${cardAccounts.length}'),
                 ),
               ],
             ),

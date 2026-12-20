@@ -533,16 +533,20 @@ const List<CurrencyInfo> kCurrencies = [
 CurrencyInfo currencyInfo(String code) => kCurrencies
     .firstWhere((c) => c.code == code, orElse: () => kCurrencies.first);
 
-/// "1,234.56 EGP" / "-1,234.56 EGP": number first, currency code after a
-/// space, always two decimals, minus before the number. The digits and the
-/// marks come from [Numerals], so the same call writes ١٬٢٣٤٫٥٦ in Arabic.
+/// "1,234.56 EGP" / "-1,234.56 EGP": number first, the currency after a
+/// space, always two decimals, minus before the number. The digits, the marks
+/// and the currency's own name come from [Numerals], so the same call writes
+/// ١,٢٣٤.٥٦ ج.م in Arabic. A minus and the figure it belongs to are one
+/// left-to-right run, so the sign stays in front of the digits instead of
+/// drifting to the far end of an Arabic line.
 String formatAmount(double amount, String code) {
   var v = amount;
   if (v.isNaN || v.isInfinite) v = 0;
   final rounded = (v.abs() * 100).round() / 100;
   final neg = v < 0 && rounded > 0;
   final body = Numerals.amount(rounded);
-  return '${neg ? '-' : ''}$body $code';
+  final figure = neg ? Numerals.signedRun('-', body) : body;
+  return '$figure ${Numerals.currency(code)}';
 }
 
 /// A signed amount where the sign only appears when there is something to
@@ -550,7 +554,8 @@ String formatAmount(double amount, String code) {
 String signedAmount(double amount, String code, String sign) {
   if (amount.isNaN || amount.isInfinite) return formatAmount(0, code);
   if ((amount.abs() * 100).round() == 0) return formatAmount(0, code);
-  return '$sign${formatAmount(amount.abs(), code)}';
+  final body = Numerals.amount((amount.abs() * 100).round() / 100);
+  return '${Numerals.signedRun(sign, body)} ${Numerals.currency(code)}';
 }
 
 /// Parses what the user typed in an amount field: thousands commas and

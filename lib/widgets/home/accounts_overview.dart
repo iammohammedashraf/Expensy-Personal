@@ -20,7 +20,7 @@ import '../../utils/numerals.dart';
 /// prints the code once, in smaller type, so the number is not repeated.
 String _amountOnly(double value, String code) {
   final text = formatAmount(value, code);
-  final suffix = ' $code';
+  final suffix = ' ${Numerals.currency(code)}';
   return text.endsWith(suffix)
       ? text.substring(0, text.length - suffix.length)
       : text;
@@ -215,7 +215,7 @@ class _OwnedCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                currency,
+                Numerals.currency(currency),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -319,7 +319,7 @@ class _SplitValue extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              currency,
+              Numerals.currency(currency),
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
@@ -422,7 +422,7 @@ class _TierCard extends StatelessWidget {
                   SizedBox(
                     width: _kCurrencySlot,
                     child: Text(
-                      currency,
+                      Numerals.currency(currency),
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w600,
@@ -532,7 +532,7 @@ class _AccountRow extends StatelessWidget {
             SizedBox(
               width: _kCurrencySlot,
               child: Text(
-                account.currency,
+                Numerals.currency(account.currency),
                 style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w600,

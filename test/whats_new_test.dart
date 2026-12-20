@@ -182,11 +182,17 @@ void main() {
         greaterThan(1),
         reason: 'the header carries its label and a count');
 
+    // The header sits inside the sheet's scroll view; bring it into the
+    // viewport before tapping, or the tap lands on whatever covers it.
+    await tester.ensureVisible(header);
+    await tester.pumpAndSettle();
     await tester.tap(header);
     await tester.pumpAndSettle();
     expect(find.text(firstItem.title), findsNothing,
         reason: 'a closed section hides its entries');
 
+    await tester.ensureVisible(header);
+    await tester.pumpAndSettle();
     await tester.tap(header);
     await tester.pumpAndSettle();
     expect(find.text(firstItem.title), findsOneWidget);

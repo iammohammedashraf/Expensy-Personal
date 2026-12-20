@@ -131,6 +131,34 @@ class Numerals {
   /// A percent, such as "42%" or "٤٢٪".
   static String percent(num value, {int decimals = 0}) =>
       '${number(value, decimals: decimals)}${_arabicIndic ? '٪' : '%'}';
+
+  /// The currency as the sentence around it writes it. A three-letter code is
+  /// a Latin token dropped into an Arabic sentence, and the reader has to
+  /// switch direction mid-line for it; Arabic says ج.م instead. A code with no
+  /// Arabic name of its own keeps its letters, because inventing one is worse
+  /// than the code.
+  static String currency(String code) {
+    if (!_arabicIndic) return code;
+    switch (code.toUpperCase()) {
+      case 'EGP':
+        return 'ج.م';
+      case 'SAR':
+        return 'ر.س';
+      case 'AED':
+        return 'د.إ';
+      case 'KWD':
+        return 'د.ك';
+      case 'QAR':
+        return 'ر.ق';
+      case 'USD':
+        return r'$';
+      case 'EUR':
+        return '€';
+      case 'GBP':
+        return '£';
+    }
+    return code;
+  }
 }
 
 /// A [DateFormat] that writes a date the way the app's language writes it.

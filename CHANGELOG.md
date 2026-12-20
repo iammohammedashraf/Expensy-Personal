@@ -76,6 +76,26 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.17.3.0.87] Mother Tongue
+
+Arabic reads as Arabic: no Latin token inside an Arabic sentence, the figures on
+the reading edge, and the app calling itself by its own name.
+
+**Improved**
+- **The currency in the language.** ج.م replaces EGP everywhere Arabic printed
+  the code, including the four places on the accounts card that wrote it
+  directly. A currency with no Arabic name keeps its letters.
+- **Arabic-Indic digits inside Arabic sentences**, for the sixteen Latin numbers
+  that were left in Arabic strings, and a minus that stays with its figure.
+- **قرش, not Expensy**, in the strings that still carried the old name,
+  including the settings path that pointed at an app name that no longer exists.
+- **Figures on the reading edge**, with directional insets for the clock icon,
+  and the الـ spacing fixed where a number ran into the article.
+
+**Also in this build**
+- A render test draws twelve screens in both languages as the gate's repeatable
+  visual check.
+
 ## [1.17.2.0.86] Mother Tongue
 
 The app carries its own name now, and a circle with no turn month stops being

@@ -100,7 +100,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_privacySubtitle =>
-      'يتم تخزين جميع البيانات محليًا — 100% بدون إنترنت';
+      'يتم تخزين جميع البيانات محليًا — ١٠٠٪ بدون إنترنت';
 
   @override
   String get settings_github => 'جيثب';
@@ -217,7 +217,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recurring_notificationPermissionDenied =>
-      'تم رفض إذن الإشعارات. قم بتمكينه في الإعدادات → التطبيقات → Expensy → الإشعارات.';
+      'تم رفض إذن الإشعارات. قم بتمكينه في الإعدادات → التطبيقات → قرش → الإشعارات.';
 
   @override
   String get recurring_remindMeAt => 'ذكرني في';
@@ -473,7 +473,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lended_person_notificationPermissionDenied =>
-      'تم رفض إذن الإشعارات. قم بتمكينه في الإعدادات → التطبيقات → Expensy → الإشعارات.';
+      'تم رفض إذن الإشعارات. قم بتمكينه في الإعدادات → التطبيقات → قرش → الإشعارات.';
 
   @override
   String get lended_person_remindMeAtPrompt => 'ذكرني في';
@@ -603,7 +603,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboarding_restoreFailed =>
-      'فشلت الاستعادة: قد يكون الملف تالفًا أو ليس نسخة احتياطية من Expensy.';
+      'فشلت الاستعادة: قد يكون الملف تالفًا أو ليس نسخة احتياطية من قرش.';
 
   @override
   String get onboarding_continue => 'متابعة';
@@ -613,7 +613,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboarding_yourPersonalTracker =>
-      'متتبع أموالك الشخصي وبدون إنترنت بنسبة 100%.\nهل لديك بالفعل نسخة احتياطية من جهاز آخر أو تثبيت سابق؟';
+      'متتبع أموالك الشخصي وبدون إنترنت بنسبة ١٠٠٪.\nهل لديك بالفعل نسخة احتياطية من جهاز آخر أو تثبيت سابق؟';
 
   @override
   String get onboarding_restoring => 'جاري الاستعادة...';
@@ -738,7 +738,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backup_restoreFailedCorrupted =>
-      'فشلت الاستعادة: قد يكون الملف تالفًا أو ليس نسخة احتياطية من Expensy.';
+      'فشلت الاستعادة: قد يكون الملف تالفًا أو ليس نسخة احتياطية من قرش.';
 
   @override
   String get budget_noBudgetsYet => 'لا توجد ميزانيات بعد';
@@ -1064,7 +1064,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_categoryTrends => 'اتجاهات الفئات (مقابل الشهر الماضي)';
 
   @override
-  String get insights_12MonthTrend => 'اتجاه الـ 12 شهرًا';
+  String get insights_12MonthTrend => 'اتجاه الـ ١٢ شهرًا';
 
   @override
   String get insights_incomeLabel => 'الدخل';
@@ -1116,11 +1116,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String statistics_6MonthOverviewAccount(Object accountName) {
-    return 'نظرة عامة على 6 أشهر · $accountName';
+    return 'نظرة عامة على ٦ أشهر · $accountName';
   }
 
   @override
-  String get statistics_6MonthOverview => 'نظرة عامة على 6 أشهر';
+  String get statistics_6MonthOverview => 'نظرة عامة على ٦ أشهر';
 
   @override
   String statistics_percentOfBudget(Object percent) {
@@ -1845,14 +1845,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_back => 'رجوع';
 
   @override
-  String get onboarding_welcomeToExpensy => 'مرحبًا بك في Expensy!';
+  String get onboarding_welcomeToExpensy => 'مرحبًا بك في قرش!';
 
   @override
   String get onboarding_restoreABackup => 'استعادة نسخة احتياطية';
 
   @override
   String get onboarding_loadAPreviouslySaved =>
-      'تحميل ملف JSON محفوظ مسبقًا لـ Expensy';
+      'تحميل ملف JSON محفوظ مسبقًا لـ قرش';
 
   @override
   String get onboarding_or => 'أو';
@@ -1896,7 +1896,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurring_income => 'دخل';
 
   @override
-  String get recurring_2D => '−2ي';
+  String get recurring_2D => '−٢ي';
 
   @override
   String get recurring_skipNextPayment => 'تخطي الدفعة القادمة؟';
@@ -2556,7 +2556,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_cardHolderOptional => 'اسم حامل البطاقة (اختياري)';
 
   @override
-  String get accounts_last4Digits => 'آخر 4 أرقام';
+  String get accounts_last4Digits => 'آخر ٤ أرقام';
 
   @override
   String get accounts_expiryDate => 'تاريخ الانتهاء (شهر/سنة)';
@@ -2571,13 +2571,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_statementDayOptional => 'يوم كشف الحساب (اختياري)';
 
   @override
-  String get accounts_statementDayExample => 'مثال: 20';
+  String get accounts_statementDayExample => 'مثال: ٢٠';
 
   @override
   String get accounts_dueDayOptional => 'يوم الاستحقاق (اختياري)';
 
   @override
-  String get accounts_dueDayExample => 'مثال: 10';
+  String get accounts_dueDayExample => 'مثال: ١٠';
 
   @override
   String get accounts_linkedAccountOptional =>
@@ -2616,7 +2616,7 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'تم تحديد $count',
-      one: 'تم تحديد 1',
+      one: 'تم تحديد ١',
     );
     return '$_temp0';
   }
@@ -2800,7 +2800,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get split_categoryAndAmountRequired =>
-      'يجب أن يحتوي كل بند مقسم على فئة ومبلغ أكبر من 0.';
+      'يجب أن يحتوي كل بند مقسم على فئة ومبلغ أكبر من ٠.';
 
   @override
   String get presets_addQuickPresets => 'إضافة نماذج سريعة بضغطة واحدة';
@@ -2961,7 +2961,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboarding_featureBudgetDesc =>
-      'تلقَّ تنبيهات عند الوصول إلى 80% أو 100% من حد الإنفاق للفئة.';
+      'تلقَّ تنبيهات عند الوصول إلى ٨٠٪ أو ١٠٠٪ من حد الإنفاق للفئة.';
 
   @override
   String get onboarding_featureRecurringTitle => 'الاشتراكات المتكررة';
@@ -3317,7 +3317,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_unpinFromWidget => 'إلغاء التثبيت';
 
   @override
-  String get accounts_maxPinnedWarning => 'لا يمكنك تثبيت أكثر من 3 حسابات';
+  String get accounts_maxPinnedWarning => 'لا يمكنك تثبيت أكثر من ٣ حسابات';
 
   @override
   String get accounts_selectLinkedBank =>
@@ -3476,7 +3476,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certificates_payoutOverride => 'العائد (تعديل يدوي)';
 
   @override
-  String get certificates_dayRange => 'اليوم (1-31)';
+  String get certificates_dayRange => 'اليوم (١-٣١)';
 
   @override
   String get certificates_noBankAccounts =>
@@ -3605,7 +3605,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get netWorth_zeroLiabilities =>
-      'لا توجد التزامات مسجلة! إجمالي الديون 0.00.';
+      'لا توجد التزامات مسجلة! إجمالي الديون ٠.٠٠.';
 
   @override
   String get netWorth_lentDebts => 'الديون';
@@ -3639,7 +3639,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_cardholderName => 'اسم حامل البطاقة';
 
   @override
-  String get onboarding_last4Digits => 'آخر 4 أرقام';
+  String get onboarding_last4Digits => 'آخر ٤ أرقام';
 
   @override
   String get onboarding_cardColor => 'لون البطاقة';
@@ -3806,7 +3806,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backup_nightlySchedule =>
-      'ليلياً حوالي 2:00 صباحاً إلى المجلد المختار';
+      'ليلياً حوالي ٢:٠٠ صباحاً إلى المجلد المختار';
 
   @override
   String get backup_noFolderSelected => 'لم يتم اختيار مجلد';
@@ -3835,7 +3835,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backup_androidIdleNote =>
-      'يعمل حوالي 2:00 صباحاً. قد يؤخره النظام أثناء خمول الهاتف.';
+      'يعمل حوالي ٢:٠٠ صباحاً. قد يؤخره النظام أثناء خمول الهاتف.';
 
   @override
   String get backup_selectAll => 'تحديد الكل';
@@ -3952,7 +3952,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_defaultBankName => 'البنك الرئيسي';
 
   @override
-  String get onboarding_defaultCardholder => 'عضو EXPENSY';
+  String get onboarding_defaultCardholder => 'عضو قرش';
 
   @override
   String get onboarding_defaultUser => 'المستخدم';
@@ -4163,7 +4163,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notif_autoBackupFailedBody(String error) {
-    return 'تعذر على Expensy إنشاء النسخة الاحتياطية المجدولة: $error';
+    return 'تعذر على قرش إنشاء النسخة الاحتياطية المجدولة: $error';
   }
 
   @override
@@ -4383,12 +4383,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String outlook_dueInHorizon(String amount, String months) {
-    return '$amount مستحق على الـ$months شهر الجايين';
+    return '$amount مستحق على الـ $months شهر الجايين';
   }
 
   @override
   String outlook_horizonMonths(String months) {
-    return 'الـ$months شهر الجايين';
+    return 'الـ $months شهر الجايين';
   }
 
   @override

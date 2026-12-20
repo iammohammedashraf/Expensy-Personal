@@ -1,3 +1,19 @@
+## Expensy Personal 1.17.3.0.87 "Mother Tongue"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+Arabic now reads as Arabic instead of English with Arabic labels.
+
+**Improved**
+- **The currency is written in the language.** ج.م in Arabic wherever the app printed EGP, including the four places on the accounts card that printed the code directly. Currencies with no Arabic name of their own keep their code, because inventing one is worse than the letters.
+- **The digits inside an Arabic sentence are Arabic.** The Latin numbers left inside Arabic strings are Arabic-Indic now, and a minus stays in front of the figure it belongs to instead of drifting to the far end of the line.
+- **The app calls itself قرش.** The strings that still said Expensy say قرش, including the settings path that pointed at an app name that no longer exists.
+- **The figures sit on the reading edge.** A figure and the line under it end at the right margin in Arabic, matching the label above them, and the clock icon points the way the line reads.
+- **The الـ spacing is fixed** where a number ran straight into the article.
+
+**Also in this build**
+- A render test draws twelve screens in both languages, so this gate has a repeatable check rather than a one-off reading.
+
 ## Expensy Personal 1.17.2.0.86 "Mother Tongue"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

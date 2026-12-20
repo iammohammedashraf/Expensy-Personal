@@ -599,10 +599,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       ),
                                     ),
                                     Text(
-                                      Numerals.signedRun(
-                                          dayTotal >= 0 ? '+' : '-',
-                                          formatAmount(dayTotal.abs(),
-                                              app.settings.currency)),
+                                      signedAmount(
+                                          dayTotal.abs(),
+                                          app.settings.currency,
+                                          dayTotal >= 0 ? '+' : '-'),
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
@@ -1194,8 +1194,8 @@ class _LendedTile extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              Numerals.signedRun(isLent ? '-' : '+',
-                  formatAmount(l.amount, displayCurrency)),
+              signedAmount(l.amount, displayCurrency,
+                  isLent ? '-' : '+'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -1506,8 +1506,8 @@ class _ContributionTile extends StatelessWidget {
           ),
         ),
         trailing: Text(
-          Numerals.signedRun(isContrib ? '-' : '+',
-              formatAmount(c.amount, goal?.currency ?? app.settings.currency)),
+          signedAmount(c.amount, goal?.currency ?? app.settings.currency,
+              isContrib ? '-' : '+'),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,

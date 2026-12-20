@@ -102,8 +102,7 @@ TransactionRowData transactionRowData(
         : AppDate('d MMM').format(t.date),
     amountText: hideAmount
         ? '• • •'
-        : Numerals.signedRun(isIncome ? '+' : '-',
-            formatAmount(t.amount, displayCurrency)),
+        : signedAmount(t.amount, displayCurrency, isIncome ? '+' : '-'),
     isIncome: isIncome,
     isExpense: t.type == 'expense',
     isSplit: isSplit,
