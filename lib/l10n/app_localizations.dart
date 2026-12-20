@@ -8078,7 +8078,7 @@ abstract class AppLocalizations {
   /// No description provided for @gam3ya_adminFee.
   ///
   /// In en, this message translates to:
-  /// **'Admin fee (total, optional)'**
+  /// **'Total admin fee'**
   String get gam3ya_adminFee;
 
   /// No description provided for @gam3ya_frequency.

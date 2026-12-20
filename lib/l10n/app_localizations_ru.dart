@@ -4625,7 +4625,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gam3ya_adminFeeShort => 'Admin fee';
 
   @override
-  String get gam3ya_adminFee => 'Admin fee (total, optional)';
+  String get gam3ya_adminFee => 'Total admin fee';
 
   @override
   String get gam3ya_frequency => 'Contribution frequency';

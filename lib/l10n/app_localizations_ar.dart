@@ -4600,7 +4600,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gam3ya_adminFeeShort => 'رسوم إدارية';
 
   @override
-  String get gam3ya_adminFee => 'رسوم إدارية (إجمالي، اختياري)';
+  String get gam3ya_adminFee => 'إجمالي الرسوم';
 
   @override
   String get gam3ya_frequency => 'تكرار المساهمة';

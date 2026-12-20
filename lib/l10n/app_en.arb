@@ -2538,7 +2538,7 @@
   "gam3ya_chooseAccount": "Pay from account",
   "gam3ya_members": "Members",
   "gam3ya_adminFeeShort": "Admin fee",
-  "gam3ya_adminFee": "Admin fee (total, optional)",
+  "gam3ya_adminFee": "Total admin fee",
   "gam3ya_frequency": "Contribution frequency",
   "gam3ya_freqMonthly": "Monthly",
   "gam3ya_freqBiweekly": "Every 2 weeks",

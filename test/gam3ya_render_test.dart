@@ -215,8 +215,12 @@ void main() {
       await tester.enterText(monthly, '2000');
       await tester.enterText(months, '11');
       await _settle(tester);
-      expect(tester.widget<TextField>(total).readOnly, isTrue);
-      expect(tester.widget<TextField>(total).controller!.text, '22000');
+      expect(find.descendant(of: total, matching: find.byType(TextField)),
+          findsNothing);
+      expect(
+          find.descendant(
+              of: total, matching: find.text(formatAmount(22000, 'EGP'))),
+          findsOneWidget);
       expect(tester.widget<TextField>(months).controller!.text, '11');
       expect(find.descendant(of: end, matching: find.byType(TextField)),
           findsNothing);
@@ -232,6 +236,63 @@ void main() {
       expect(start.hitTestable(), findsOneWidget);
       expect(endValue.hitTestable(), findsOneWidget);
       await _capture(tester, 'gam3ya-sheet-scrolled-${entry.key}');
+    });
+
+    testWidgets('Gam3ya populated sheet without keyboard (${entry.key})',
+        (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(entry.key);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.padding = const FakeViewPadding(top: 72, bottom: 48);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(entry.key);
+      Numerals.setLanguageCode(entry.key);
+      await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
+      await _settle(tester);
+      final existing = Gam3ya(
+        id: 'render_form',
+        name: 'Family circle',
+        monthlyAmount: 2000,
+        durationMonths: 11,
+        startDate: DateTime(2026, 12, 20),
+      );
+      openGam3yaSheet(tester.element(find.byType(Gam3yaScreen)), existing);
+      await _settle(tester);
+      final months = find.byKey(const Key('gam3yaMonths'));
+      final end = find.byKey(const Key('gam3yaEnd'));
+      expect(tester.widget<TextField>(months).controller!.text, '11');
+      expect(
+          find.descendant(
+              of: end,
+              matching: find
+                  .text(AppDate('d MMM yyyy').format(DateTime(2027, 10, 20)))),
+          findsOneWidget);
+      final shell = find.byType(SheetShell);
+      final scroll =
+          find.descendant(of: shell, matching: find.byType(Scrollable)).first;
+      final position = tester.state<ScrollableState>(scroll).position;
+      expect(position.maxScrollExtent, 0,
+          reason: 'normal phone, keyboard down');
+      await _capture(tester, 'gam3ya-sheet-filled-${entry.key}');
+      addTearDown(tester.view.resetViewInsets);
+      tester.view.padding = const FakeViewPadding(top: 72);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
+      await _settle(tester);
+      await tester.tap(find.byType(TextField).first);
+      await _settle(tester);
+      expect(position.pixels, 0);
+      expect(tester.widget<TextField>(months).controller!.text, '11');
+      expect(find.byKey(const Key('sheetBottomFade')), findsOneWidget);
+      await _capture(tester, 'gam3ya-sheet-filled-keyboard-${entry.key}');
+      await Scrollable.ensureVisible(
+          tester.element(find.byKey(const Key('gam3yaStart'))),
+          alignment: 0.3);
+      await _settle(tester);
+      await _capture(tester, 'gam3ya-sheet-filled-dates-${entry.key}');
     });
 
     testWidgets('Gam3ya empty state (${entry.key})', (tester) async {
