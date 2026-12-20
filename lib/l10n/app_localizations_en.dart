@@ -2595,7 +2595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_dueDayExample => 'e.g. 10';
 
   @override
-  String get accounts_linkedAccountOptional => 'Linked Bank Account (Optional)';
+  String get accounts_linkedAccountOptional => 'Linked Bank Account';
 
   @override
   String get accounts_excludeCardBalance =>
@@ -3348,8 +3348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_initialAmountOwed => 'Initial Amount Owed';
 
   @override
-  String get accounts_cardDebtHint =>
-      'Enter amount currently owed on this card (saved as debt)';
+  String get accounts_cardDebtHint => 'Saved as debt on this card';
 
   @override
   String accounts_nextCycleCloses(String day) {

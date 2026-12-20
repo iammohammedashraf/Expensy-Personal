@@ -1114,7 +1114,7 @@
   "accounts_statementDayExample": "e.g. 20",
   "accounts_dueDayOptional": "Due Day",
   "accounts_dueDayExample": "e.g. 10",
-  "accounts_linkedAccountOptional": "Linked Bank Account (Optional)",
+  "accounts_linkedAccountOptional": "Linked Bank Account",
   "accounts_excludeCardBalance": "Exclude card balance from account balance",
   "accounts_excludeCardBalanceDesc": "This card's balance will not be added to its linked bank account.",
   "accounts_cardHolderHeader": "CARD HOLDER",
@@ -1483,7 +1483,7 @@
   "accounts_linkedBankRequired": "Linked Bank Account (Required)",
   "accounts_amountCurrentlyOwed": "Amount Currently Owed",
   "accounts_initialAmountOwed": "Initial Amount Owed",
-  "accounts_cardDebtHint": "Enter amount currently owed on this card (saved as debt)",
+  "accounts_cardDebtHint": "Saved as debt on this card",
   "accounts_nextCycleCloses": "Next cycle closes around day {day}",
   "@accounts_nextCycleCloses": {
     "placeholders": {

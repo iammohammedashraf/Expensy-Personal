@@ -4723,7 +4723,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_linkedAccountOptional.
   ///
   /// In en, this message translates to:
-  /// **'Linked Bank Account (Optional)'**
+  /// **'Linked Bank Account'**
   String get accounts_linkedAccountOptional;
 
   /// No description provided for @accounts_excludeCardBalance.
@@ -6025,7 +6025,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_cardDebtHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter amount currently owed on this card (saved as debt)'**
+  /// **'Saved as debt on this card'**
   String get accounts_cardDebtHint;
 
   /// No description provided for @accounts_nextCycleCloses.

@@ -2588,8 +2588,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_dueDayExample => 'مثال: ١٠';
 
   @override
-  String get accounts_linkedAccountOptional =>
-      'الحساب البنكي المرتبط (اختياري)';
+  String get accounts_linkedAccountOptional => 'الحساب البنكي المرتبط';
 
   @override
   String get accounts_excludeCardBalance =>
@@ -3345,8 +3344,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_initialAmountOwed => 'المبلغ المستحق المبدئي';
 
   @override
-  String get accounts_cardDebtHint =>
-      'أدخل المبلغ المستحق حالياً على هذه البطاقة (يُحفظ كدين)';
+  String get accounts_cardDebtHint => 'يُحفظ كدين على هذه البطاقة';
 
   @override
   String accounts_nextCycleCloses(String day) {

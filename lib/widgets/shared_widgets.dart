@@ -1226,7 +1226,7 @@ class AppDropdown<T> extends StatelessWidget {
 // ── Reusable Modal Sheet Shell (D5.1) ─────────────────────────────────────────
 /// Standardized bottom-sheet wrapper with keyboard-inset padding, optional drag
 /// handle, and optional title header.
-class SheetShell extends StatelessWidget {
+class SheetShell extends StatefulWidget {
   final String? title;
   final String? subtitle;
   final bool showHandle;
@@ -1247,8 +1247,30 @@ class SheetShell extends StatelessWidget {
   });
 
   @override
+  State<SheetShell> createState() => _SheetShellState();
+}
+
+class _SheetShellState extends State<SheetShell> {
+  /// Whether the form has been scrolled away from its rest position. The fade
+  /// under the pinned bar only earns its place once it has: at rest a form that
+  /// dissolves into the bar reads as clipped, not as a page that continues.
+  bool _scrolled = false;
+
+  bool _onScroll(ScrollNotification n) {
+    final scrolled = n.metrics.pixels > 4;
+    if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+    return false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final title = widget.title;
+    final subtitle = widget.subtitle;
+    final showHandle = widget.showHandle;
+    final maxHeightFactor = widget.maxHeightFactor;
+    final children = widget.children;
+    final pinnedBottom = widget.pinnedBottom;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsetsDirectional.only(
@@ -1266,7 +1288,9 @@ class SheetShell extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
           Flexible(child: Stack(children: [
-          SingleChildScrollView(
+          NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1286,7 +1310,7 @@ class SheetShell extends StatelessWidget {
               ],
               if (title != null)
                 Text(
-                  title!,
+                  title,
                   style: Theme.of(context)
                       .textTheme
                       .titleLarge
@@ -1294,7 +1318,7 @@ class SheetShell extends StatelessWidget {
                 ),
               if (subtitle != null)
                 Text(
-                  subtitle!,
+                  subtitle,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -1306,9 +1330,10 @@ class SheetShell extends StatelessWidget {
             ],
           ),
           ),
+          ),
           // Content fades out under the pinned bar instead of being sliced by
-          // its edge mid-row.
-          if (pinnedBottom != null)
+          // its edge mid-row - only once there is something under it.
+          if (pinnedBottom != null && _scrolled)
             Positioned(
               left: 0,
               right: 0,
@@ -1328,7 +1353,17 @@ class SheetShell extends StatelessWidget {
               ),
             ),
           ])),
-          if (pinnedBottom != null) pinnedBottom!,
+          if (pinnedBottom != null)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                      color: _scrolled ? const Color(0x00000000) : cs.outlineVariant
+                          .withValues(alpha: 0.35)),
+                ),
+              ),
+              child: pinnedBottom,
+            ),
           ],
         ),
       ),
