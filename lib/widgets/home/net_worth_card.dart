@@ -11,8 +11,8 @@ import '../../providers/aggregations.dart';
 import '../../providers/app_provider.dart';
 import '../../screens/net_worth_screen.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/ember.dart';
 import '../../utils/haptics.dart';
-import '../fintech_components.dart';
 import 'select_period_sheet.dart';
 import '../../utils/numerals.dart';
 
@@ -48,10 +48,26 @@ class NetWorthCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
     final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final currency = app.settings.currency;
     final hideBalance = app.settings.hideBalance;
     String fmt(double v) => formatAmount(v, currency);
+
+    final debts = app.totalWealthLiabilities;
+    // Only name cards when they explain the entire deduction. Overdraft,
+    // loans and still-to-be-billed amounts can also be liabilities.
+    final debtLabel = (debts - app.totalCardsOwed).abs() < 0.005
+        ? l10n.home_cardBalancesCaption
+        : l10n.home_liabilitiesCaption;
+    final saved = app.totalSaved;
+    final baseAssets = app.totalWealthAssets - saved;
+    final composition = saved > 0.005
+        ? debts > 0.005
+            ? l10n.home_netComposition(
+                fmt(baseAssets), fmt(saved), debtLabel, fmt(debts))
+            : l10n.home_netWithGoals(fmt(baseAssets), fmt(saved))
+        : debts > 0.005
+            ? l10n.home_netAfterDebts(fmt(baseAssets), debtLabel, fmt(debts))
+            : null;
 
     final range = app.periodRange;
     final from = range.from;
@@ -66,9 +82,10 @@ class NetWorthCard extends StatelessWidget {
       convert: app.convertToMain,
     );
 
-    return FintechHeroCard(
+    return EmberCard(
+      hero: true,
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       onTap: () {
         AppHaptics.tap(context, HapticStrength.light);
         Navigator.push(
@@ -81,14 +98,14 @@ class NetWorthCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_graph_rounded,
-                  size: 14, color: cs.onSurface.withValues(alpha: 0.7)),
+              const Icon(Icons.auto_graph_rounded,
+                  size: 14, color: Ember.muted),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   l10n.home_netWorth,
-                  style: TextStyle(
-                    color: cs.onSurface.withValues(alpha: 0.7),
+                  style: const TextStyle(
+                    color: Ember.muted,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.3,
@@ -104,22 +121,22 @@ class NetWorthCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest
-                        .withValues(alpha: isDark ? 0.4 : 0.6),
+                    color: Ember.surfaceAlt,
                     borderRadius: BorderRadius.circular(9),
+                    border: Border.all(color: Ember.line),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.filter_alt_outlined,
-                          size: 13, color: cs.primary),
+                      const Icon(Icons.filter_alt_outlined,
+                          size: 13, color: Ember.accent),
                       const SizedBox(width: 5),
                       Text(
                         periodLabel(context, app),
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
+                          color: Ember.text,
                         ),
                       ),
                     ],
@@ -142,26 +159,25 @@ class NetWorthCard extends StatelessWidget {
               : CountUpText(
                   value: app.liveNetWorth,
                   format: fmt,
-                  style: TextStyle(
-                    color: cs.onSurface,
+                  style: const TextStyle(
+                    color: Ember.text,
                     fontSize: 34,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.6,
                   ),
                 ),
-          if (!hideBalance && app.totalWealthLiabilities > 0.005)
+          if (!hideBalance && composition != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               // The account bubbles on the same screen show balances only, so
               // the card says what it has already taken off. Tapping opens the
               // breakdown in Net Worth.
               child: Text(
-                l10n.home_netAfterDebts(
-                    formatAmount(app.totalWealthLiabilities, currency)),
-                style: TextStyle(
+                composition,
+                style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: cs.onSurface.withValues(alpha: 0.55),
+                  color: Ember.faint,
                 ),
               ),
             ),
@@ -174,8 +190,8 @@ class NetWorthCard extends StatelessWidget {
             final flat = moved.abs() < 0.005;
             final up = moved > 0;
             final color = flat
-                ? cs.onSurface.withValues(alpha: 0.5)
-                : (up ? kSuccessColor : kDangerColor);
+                ? Ember.faint
+                : (up ? Ember.income : Ember.accent);
             return Row(
               children: [
                 if (!flat)

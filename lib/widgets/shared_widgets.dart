@@ -378,6 +378,7 @@ class AccountCardPicker extends StatelessWidget {
   final String? selectedId;
   final String? disabledId;
   final bool allowNone;
+  final bool inlineNone;
   final bool excludePaylater;
   final void Function(String?) onSelected;
 
@@ -387,6 +388,7 @@ class AccountCardPicker extends StatelessWidget {
     required this.selectedId,
     this.disabledId,
     this.allowNone = false,
+    this.inlineNone = false,
     this.excludePaylater = false,
     required this.onSelected,
   });
@@ -479,7 +481,8 @@ class AccountCardPicker extends StatelessWidget {
     }
 
     final blocks = <Widget>[];
-    if (allowNone) {
+    final noneInGroup = allowNone && inlineNone && order.length == 1;
+    if (allowNone && !noneInGroup) {
       blocks.add(Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Wrap(children: [chip(null, child: false)]),
@@ -498,6 +501,7 @@ class AccountCardPicker extends StatelessWidget {
         ));
       }
       blocks.add(Wrap(spacing: 8, runSpacing: 8, children: [
+        if (noneInGroup) chip(null, child: false),
         for (final a in groups[g]!) ...[
           chip(a, child: false),
           for (final k in children[a.id] ?? const <Account>[])
@@ -1226,7 +1230,7 @@ class AppDropdown<T> extends StatelessWidget {
 // ── Reusable Modal Sheet Shell (D5.1) ─────────────────────────────────────────
 /// Standardized bottom-sheet wrapper with keyboard-inset padding, optional drag
 /// handle, and optional title header.
-class SheetShell extends StatelessWidget {
+class SheetShell extends StatefulWidget {
   final String? title;
   final String? subtitle;
   final bool showHandle;
@@ -1236,9 +1240,13 @@ class SheetShell extends StatelessWidget {
   /// Stays visible below the scrolling content (e.g. an Apply button).
   final Widget? pinnedBottom;
 
+  /// Long forms can hint at more content before the first scroll.
+  final bool fadeAtRest;
+
   const SheetShell({
     super.key,
     this.pinnedBottom,
+    this.fadeAtRest = false,
     this.title,
     this.subtitle,
     this.showHandle = false,
@@ -1247,8 +1255,27 @@ class SheetShell extends StatelessWidget {
   });
 
   @override
+  State<SheetShell> createState() => _SheetShellState();
+}
+
+class _SheetShellState extends State<SheetShell> {
+  bool _showFade = false;
+
+  void _updateFade(ScrollMetrics metrics) {
+    final show =
+        metrics.extentAfter > 4 && (widget.fadeAtRest || metrics.pixels > 4);
+    if (show != _showFade) setState(() => _showFade = show);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final title = widget.title;
+    final subtitle = widget.subtitle;
+    final showHandle = widget.showHandle;
+    final maxHeightFactor = widget.maxHeightFactor;
+    final children = widget.children;
+    final pinnedBottom = widget.pinnedBottom;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsetsDirectional.only(
@@ -1265,47 +1292,102 @@ class SheetShell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          Flexible(child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (showHandle) ...[
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: cs.outlineVariant,
-                      borderRadius: BorderRadius.circular(2),
+            Flexible(
+                child: Stack(children: [
+              NotificationListener<ScrollMetricsNotification>(
+                onNotification: (n) {
+                  if (n.depth == 0) _updateFade(n.metrics);
+                  return false;
+                },
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.depth == 0) _updateFade(n.metrics);
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (showHandle) ...[
+                          Center(
+                            child: Container(
+                              width: 40,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: cs.outlineVariant,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        if (title != null)
+                          Text(
+                            title,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurface.withValues(alpha: 0.55),
+                            ),
+                          ),
+                        if (title != null || subtitle != null)
+                          const SizedBox(height: 12),
+                        ...children,
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-              ],
-              if (title != null)
-                Text(
-                  title!,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              if (subtitle != null)
-                Text(
-                  subtitle!,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurface.withValues(alpha: 0.55),
+              ),
+              // Fade only while there is more body below the viewport.
+              if (pinnedBottom != null && _showFade)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: widget.fadeAtRest ? 56 : 40,
+                  child: IgnorePointer(
+                    key: const Key('sheetBottomFade'),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          // Ramp all the way to the bar: reaching full opacity
+                          // half way leaves a wall the content disappears behind
+                          // instead of a fade.
+                          colors: [
+                            cs.surface.withValues(alpha: 0),
+                            cs.surface.withValues(alpha: 0.75),
+                            cs.surface,
+                          ],
+                          stops: const [0.0, 0.7, 1.0],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              if (title != null || subtitle != null) const SizedBox(height: 12),
-              ...children,
-            ],
-          ),
-          )),
-          if (pinnedBottom != null) pinnedBottom!,
+            ])),
+            if (pinnedBottom != null)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                        color: _showFade
+                            ? const Color(0x00000000)
+                            : cs.outlineVariant.withValues(alpha: 0.35)),
+                  ),
+                ),
+                child: pinnedBottom,
+              ),
           ],
         ),
       ),

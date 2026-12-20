@@ -180,7 +180,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                       child: Text(
                         totalLiabilities == 0
                             ? l10n.netWorth_debtFree
-                            : '${l10n.netWorth_debtRatio}: ${debtRatio.toStringAsFixed(0)}%',
+                            : '${l10n.netWorth_debtRatio}: ${Numerals.percent(debtRatio)}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,

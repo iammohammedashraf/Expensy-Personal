@@ -1,4 +1,17 @@
 {
+  "home_cardBalancesCaption": "card balances",
+  "home_liabilitiesCaption": "liabilities",
+  "home_personalDebtsLoans": "Personal debts & loans",
+  "creditCard_dayCount": "{count, plural, one{{days} day} other{{days} days}}",
+  "@creditCard_dayCount": {"placeholders": {"count": {"type": "int"}, "days": {"type": "String"}}},
+  "creditCard_overdueDays": "Overdue ({days})",
+  "@creditCard_overdueDays": {"placeholders": {"days": {"type": "String"}}},
+  "accountDetail_addExpense": "Add expense",
+  "accountDetail_addIncome": "Add income",
+  "home_netWithGoals": "Assets {assets} + goals {saved}",
+  "@home_netWithGoals": {"placeholders": {"assets": {"type": "String"}, "saved": {"type": "String"}}},
+  "home_netComposition": "Assets {assets} + goals {saved} − {debtLabel} {debts}",
+  "@home_netComposition": {"placeholders": {"assets": {"type": "String"}, "saved": {"type": "String"}, "debtLabel": {"type": "String"}, "debts": {"type": "String"}}},
   "@@locale": "en",
   "appTitle": "Qirsh",
   "settings_title": "Settings",
@@ -205,7 +218,7 @@
   "accounts_txs": "Txs",
   "accounts_value": "Value",
   "accounts_karat": "Karat",
-  "accounts_pure": "{percentage}% pure",
+  "accounts_pure": "{percentage} pure",
   "@accounts_pure": {
     "placeholders": {
       "percentage": {}
@@ -407,7 +420,7 @@
   "budget_monthlyLabel": "Monthly",
   "budget_overAmount": "{amount} over",
   "budget_leftAmount": "{amount} left",
-  "budget_percentUsed": "{percent}% used",
+  "budget_percentUsed": "{percent} used",
   "budget_editBudget": "Edit Budget",
   "budget_setBudget": "Add New Budget",
   "budget_budgetAmount": "Budget amount",
@@ -517,7 +530,7 @@
   "wrapped_totalInflow": "Total Inflow",
   "wrapped_totalOutflow": "Total Outflow",
   "wrapped_netSavings": "Net Saved",
-  "wrapped_savingsRate": "Savings Rate: {rate}%",
+  "wrapped_savingsRate": "Savings Rate: {rate}",
   "@wrapped_savingsRate": {
     "placeholders": {
       "rate": {}
@@ -530,7 +543,7 @@
       "category": {}
     }
   },
-  "wrapped_topCategoryShare": "{percent}% of your total spending",
+  "wrapped_topCategoryShare": "{percent} of your total spending",
   "@wrapped_topCategoryShare": {
     "placeholders": {
       "percent": {}
@@ -565,9 +578,9 @@
   "insights_incomeVsExpenses": "Income vs Expenses",
   "insights_incomeAmount": "Income {amount}",
   "insights_expensesAmount": "Expenses {amount}",
-  "insights_percentSaved": "{percent}% saved this month",
+  "insights_percentSaved": "{percent} saved this month",
   "insights_topSpendingCategories": "Top Spending Categories",
-  "insights_percentOfTotal": "{percent}% of total",
+  "insights_percentOfTotal": "{percent} of total",
   "insights_biggestExpenseThisMonth": "Biggest Expense in Period",
   "insights_categoryTrends": "Category Trends (vs Last Month)",
   "insights_12MonthTrend": "12-Month Trend",
@@ -589,7 +602,7 @@
   "statistics_net": "Net",
   "statistics_6MonthOverviewAccount": "6-Month Overview · {accountName}",
   "statistics_6MonthOverview": "6-Month Overview",
-  "statistics_percentOfBudget": "{percent}% of budget",
+  "statistics_percentOfBudget": "{percent} of budget",
   "add_transaction_editTransaction": "Edit Transaction",
   "add_transaction_addTransaction": "Enter Transaction",
   "add_transaction_amount": "Amount",
@@ -639,7 +652,7 @@
   "wishlist_saveChanges": "Save Changes",
   "wishlist_addItem": "Add Item",
   "wishlist_fundThisItem": "Fund Item",
-  "wishlist_funded": "{percent}% funded ({saved} / {target})",
+  "wishlist_funded": "{percent} funded ({saved} / {target})",
   "@wishlist_funded": {
     "placeholders": {
       "percent": {
@@ -1106,15 +1119,15 @@
   "onboarding_creditLimit": "Credit Limit",
   "onboarding_amountUsed": "Amount Used",
   "accounts_cardHolderOptional": "Card Holder Name (Optional)",
-  "accounts_last4Digits": "Last 4 Digits",
+  "accounts_last4Digits": "Last 4",
   "accounts_expiryDate": "Expiry Date (MM/YY)",
-  "accounts_creditLimitOptional": "Credit Limit (Optional)",
-  "accounts_minPaymentOptional": "Min. Payment (Optional)",
-  "accounts_statementDayOptional": "Statement Day (Optional)",
+  "accounts_creditLimitOptional": "Credit Limit",
+  "accounts_minPaymentOptional": "Min. Payment",
+  "accounts_statementDayOptional": "Statement Day",
   "accounts_statementDayExample": "e.g. 20",
-  "accounts_dueDayOptional": "Due Day (Optional)",
+  "accounts_dueDayOptional": "Due Day",
   "accounts_dueDayExample": "e.g. 10",
-  "accounts_linkedAccountOptional": "Linked Bank Account (Optional)",
+  "accounts_linkedAccountOptional": "Linked Bank Account",
   "accounts_excludeCardBalance": "Exclude card balance from account balance",
   "accounts_excludeCardBalanceDesc": "This card's balance will not be added to its linked bank account.",
   "accounts_cardHolderHeader": "CARD HOLDER",
@@ -1240,6 +1253,8 @@
   "certificates_editCertificate": "Edit Certificate",
   "certificates_noCertificates": "No Certificates Yet",
   "certificates_noCertificatesDesc": "Track your high-yield certificates, deposits, and auto-collected interest returns.",
+  "certificates_details": "Details",
+  "certificates_perAnnum": "p.a.",
   "certificates_active": "Active",
   "certificates_matured": "Matured",
   "certificates_amount": "Principal Amount",
@@ -1483,7 +1498,7 @@
   "accounts_linkedBankRequired": "Linked Bank Account (Required)",
   "accounts_amountCurrentlyOwed": "Amount Currently Owed",
   "accounts_initialAmountOwed": "Initial Amount Owed",
-  "accounts_cardDebtHint": "Enter amount currently owed on this card (saved as debt)",
+  "accounts_cardDebtHint": "Saved as debt on this card",
   "accounts_nextCycleCloses": "Next cycle closes around day {day}",
   "@accounts_nextCycleCloses": {
     "placeholders": {
@@ -1582,7 +1597,7 @@
     }
   },
   "budget_savingsGoalsCaps": "SAVINGS GOALS",
-  "budget_percentSaved": "{percent}% saved",
+  "budget_percentSaved": "{percent} saved",
   "@budget_percentSaved": {
     "placeholders": {
       "percent": {
@@ -1700,7 +1715,7 @@
       }
     }
   },
-  "insights_projOfBudget": " ({percent}% of budget)",
+  "insights_projOfBudget": " ({percent} of budget)",
   "@insights_projOfBudget": {
     "placeholders": {
       "percent": {
@@ -2442,6 +2457,22 @@
     }
   },
   "gam3ya_turnDerived": "From the payout on {date}",
+  "gam3ya_turnUnsetHint": "Not counted in the forecast",
+  "gam3ya_payoutAmount": "Payout {amount}",
+  "gam3ya_overdueLine": "{count, plural, one{{countText} overdue · oldest {date}} other{{countText} overdue · oldest {date}}}",
+  "@gam3ya_overdueLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "@gam3ya_turnDerived": {
     "placeholders": {
       "date": {
@@ -2452,7 +2483,7 @@
   "gam3ya_potReceived": "Pot received",
   "gam3ya_title": "Gam3ya",
   "gam3ya_subtitle": "Rotating savings circles",
-  "gam3ya_empty": "No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.",
+  "gam3ya_empty": "No circles yet. Add the gam3ya you are part of and its instalments will show up in your plan.",
   "gam3ya_add": "New circle",
   "gam3ya_edit": "Edit circle",
   "gam3ya_name": "Name",
@@ -2473,6 +2504,7 @@
     }
   },
   "gam3ya_finished": "All instalments paid",
+  "gam3ya_payoutReadyToLog": "Payout due",
   "gam3ya_payoutReady": "Your payout of {amount} is due since {date}.",
   "@gam3ya_payoutReady": {
     "placeholders": {
@@ -2520,12 +2552,13 @@
   "gam3ya_chooseAccount": "Pay from account",
   "gam3ya_members": "Members",
   "gam3ya_adminFeeShort": "Admin fee",
-  "gam3ya_adminFee": "Admin fee (total, optional)",
+  "gam3ya_adminFee": "Total admin fee",
   "gam3ya_frequency": "Contribution frequency",
   "gam3ya_freqMonthly": "Monthly",
   "gam3ya_freqBiweekly": "Every 2 weeks",
   "gam3ya_freqWeekly": "Weekly",
   "gam3ya_autoPay": "Auto-pay from linked account",
+  "gam3ya_autoPayNeedsAccount": "Link an account to enable auto-pay.",
   "gam3ya_reminder": "Payment reminder",
   "gam3ya_linkedAccount": "Linked account",
   "gam3ya_noAccount": "No account linked",
@@ -2910,7 +2943,7 @@
   "accountDetail_transfers": "Transfers",
   "accountDetail_linkedItems": "Linked gam3ya, loans & recurring",
   "accountDetail_filterAll": "All",
-  "accountDetail_filterDw": "Deposits & Withdrawals",
+  "accountDetail_filterDw": "Deposits / withdrawals",
   "accountDetail_search": "Search transactions",
   "lended_payment_repay": "Repay debt",
   "lended_payment_receive": "Receive debt payment",
@@ -2926,7 +2959,7 @@
   "analysis_savingsRate": "Savings rate",
   "analysis_empty": "Nothing to analyse yet",
   "analysis_emptySub": "Record one transaction and this screen fills in on its own",
-  "insights_percentKept": "{percent}% of income kept",
+  "insights_percentKept": "{percent} of income kept",
   "@insights_percentKept": {
     "placeholders": {
       "percent": {
@@ -2934,19 +2967,19 @@
       }
     }
   },
-  "gam3ya_headerSub": "{circles} circles · {due} due this month",
+  "gam3ya_headerSub": "{circles, plural, =0{No circles} one{1 circle} other{{circlesText} circles}}",
   "@gam3ya_headerSub": {
     "placeholders": {
       "circles": {
-        "type": "String"
+        "type": "int"
       },
-      "due": {
+      "circlesText": {
         "type": "String"
       }
     }
   },
   "gam3ya_filterAll": "All",
-  "gam3ya_filterDue": "Due",
+  "gam3ya_filterDue": "Owed",
   "gam3ya_filterPaid": "Paid up",
   "gam3ya_noneInView": "Nothing in this view",
   "gam3ya_nextDueLine": "Next due {date} · {amount}",
@@ -2980,6 +3013,17 @@
     }
   },
   "gam3ya_monthsLeft": "{count} months left",
+  "gam3ya_monthsCount": "{count, plural, one{{countText} month} other{{countText} months}}",
+  "@gam3ya_monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "@gam3ya_monthsLeft": {
     "placeholders": {
       "count": {
@@ -3190,13 +3234,15 @@
       }
     }
   },
-  "home_netUnchangedAllTime": "No change in net worth all time",
+  "home_netUnchangedAllTime": "No change since you started",
   "@home_netUnchanged": {
     "description": "Net worth card"
   },
-  "home_netAfterDebts": "After {amount} of cards, loans and instalments",
+  "home_netAfterDebts": "Assets {assets} − {debtLabel} {amount}",
   "@home_netAfterDebts": {
     "placeholders": {
+      "assets": {"type": "String"},
+      "debtLabel": {"type": "String"},
       "amount": {
         "type": "String"
       }

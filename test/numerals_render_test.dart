@@ -177,6 +177,41 @@ Future<void> _capture(WidgetTester tester, String name) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('Arabic percent stays after the digits in an RTL sentence',
+      (tester) async {
+    await _loadFonts();
+    ServiceLocalizations.setLanguageCode('ar');
+    addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+    final percent = Numerals.percent(21.5, decimals: 1);
+    final text = '$percent سنويًا';
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: const TextStyle(
+        fontFamily: kArabicFontFamily,
+      )),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    addTearDown(painter.dispose);
+    Rect bounds(String glyph) {
+      final start = text.indexOf(glyph);
+      return painter.getBoxesForSelection(
+          TextSelection(baseOffset: start, extentOffset: start + glyph.length))
+          .single.toRect();
+    }
+    expect(bounds('٥').right, lessThanOrEqualTo(bounds('٪').left));
+    expect(bounds('٪').left - bounds('٥').right, lessThan(1));
+    expect(bounds('س').right, lessThanOrEqualTo(bounds('٢').left));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+  });
+
+  test('Named-month date patterns leave day unpadded, unlike numeric keys', () {
+    final date = DateTime(2026, 9, 1);
+    expect(AppDate('dd MMM yyyy', 'en_US').format(date), '1 Sep 2026');
+    expect(AppDate('MMM dd, yyyy', 'en_US').format(date), 'Sep 1, 2026');
+    expect(AppDate('yyyy-MM-dd', 'en_US').format(date), '2026-09-01');
+  });
+
   Future<void> open(WidgetTester tester, Widget child,
       {required bool arabic}) async {
     final app = await _seed();

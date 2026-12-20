@@ -1,4 +1,13 @@
 {
+  "home_cardBalancesCaption": "أرصدة الكروت",
+  "home_liabilitiesCaption": "الالتزامات",
+  "home_personalDebtsLoans": "ديون شخصية وقروض",
+  "creditCard_dayCount": "{count, plural, one{يوم واحد} two{يومين} few{{days} أيام} other{{days} يوم}}",
+  "creditCard_overdueDays": "متأخر ({days})",
+  "accountDetail_addExpense": "أضف مصروف",
+  "accountDetail_addIncome": "أضف دخل",
+  "home_netWithGoals": "أصول {assets} زائد {saved} في أهداف الادخار",
+  "home_netComposition": "أصول {assets} زائد {saved} في أهداف الادخار، ناقص {debts} {debtLabel}",
   "appTitle": "قرش",
   "settings_title": "الإعدادات",
   "settings_appearance": "المظهر",
@@ -97,7 +106,7 @@
   "accounts_txs": "المعاملات",
   "accounts_value": "القيمة",
   "accounts_karat": "عيار",
-  "accounts_pure": "نقي بنسبة {percentage}%",
+  "accounts_pure": "نقي بنسبة {percentage}",
   "accounts_weightLabel": "الوزن",
   "accounts_perGram": "لكل جرام",
   "accounts_bank": "بنك",
@@ -224,7 +233,7 @@
   "budget_monthlyLabel": "شهرياً",
   "budget_overAmount": "تجاوز بـ {amount}",
   "budget_leftAmount": "متبقي {amount}",
-  "budget_percentUsed": "تم استخدام {percent}%",
+  "budget_percentUsed": "تم استخدام {percent}",
   "budget_editBudget": "تعديل الميزانية",
   "budget_setBudget": "إضافة ميزانية جديدة",
   "budget_budgetAmount": "مبلغ الميزانية",
@@ -272,10 +281,10 @@
   "wrapped_totalInflow": "إجمالي الدخل",
   "wrapped_totalOutflow": "إجمالي المصروفات",
   "wrapped_netSavings": "صافي المدخرات",
-  "wrapped_savingsRate": "معدل الادخار: {rate}%",
+  "wrapped_savingsRate": "معدل الادخار: {rate}",
   "wrapped_topCategoryTitle": "أين ذهبت أموالك؟",
   "wrapped_topCategorySub": "أكبر فئة إنفاق كانت {category}",
-  "wrapped_topCategoryShare": "{percent}% من إجمالي إنفاقك",
+  "wrapped_topCategoryShare": "{percent} من إجمالي إنفاقك",
   "wrapped_biggestSplurgeTitle": "أكبر عملية شراء",
   "wrapped_biggestSplurgeSub": "أكبر مصروف فردي قمت به هذا الشهر",
   "wrapped_noSplurge": "لا يوجد إنفاق! لم تسجل أي مصروفات هذا الشهر.",
@@ -295,9 +304,9 @@
   "insights_incomeVsExpenses": "الدخل مقابل المصروفات",
   "insights_incomeAmount": "الدخل {amount}",
   "insights_expensesAmount": "المصروفات {amount}",
-  "insights_percentSaved": "تم توفير {percent}% هذا الشهر",
+  "insights_percentSaved": "تم توفير {percent} هذا الشهر",
   "insights_topSpendingCategories": "أعلى فئات الإنفاق",
-  "insights_percentOfTotal": "{percent}% من الإجمالي",
+  "insights_percentOfTotal": "{percent} من الإجمالي",
   "insights_biggestExpenseThisMonth": "أكبر مصروف في الفترة",
   "insights_categoryTrends": "اتجاهات الفئات (مقابل الشهر الماضي)",
   "insights_12MonthTrend": "اتجاه الـ ١٢ شهرًا",
@@ -319,7 +328,7 @@
   "statistics_net": "الصافي",
   "statistics_6MonthOverviewAccount": "نظرة عامة على ٦ أشهر · {accountName}",
   "statistics_6MonthOverview": "نظرة عامة على ٦ أشهر",
-  "statistics_percentOfBudget": "{percent}% من الميزانية",
+  "statistics_percentOfBudget": "{percent} من الميزانية",
   "add_transaction_editTransaction": "تعديل المعاملة",
   "add_transaction_addTransaction": "إدخال معاملة",
   "add_transaction_amount": "المبلغ",
@@ -369,7 +378,7 @@
   "wishlist_saveChanges": "حفظ التغييرات",
   "wishlist_addItem": "إضافة عنصر",
   "wishlist_fundThisItem": "تمويل العنصر",
-  "wishlist_funded": "تم تمويل {percent}% ({saved} / {target})",
+  "wishlist_funded": "تم تمويل {percent} ({saved} / {target})",
   "wishlist_goalAchieved": "تم تحقيق الهدف — جاهز للشراء!",
   "wishlist_buyNow": "شراء الآن",
   "wishlist_purchaseTitle": "شراء عنصر من قائمة الرغبات",
@@ -744,15 +753,15 @@
   "onboarding_creditLimit": "الحد الائتماني",
   "onboarding_amountUsed": "المبلغ المستخدم",
   "accounts_cardHolderOptional": "اسم حامل البطاقة (اختياري)",
-  "accounts_last4Digits": "آخر ٤ أرقام",
+  "accounts_last4Digits": "آخر ٤",
   "accounts_expiryDate": "تاريخ الانتهاء (شهر/سنة)",
-  "accounts_creditLimitOptional": "الحد الائتماني (اختياري)",
-  "accounts_minPaymentOptional": "الحد الأدنى للدفع (اختياري)",
-  "accounts_statementDayOptional": "يوم كشف الحساب (اختياري)",
+  "accounts_creditLimitOptional": "الحد الائتماني",
+  "accounts_minPaymentOptional": "الحد الأدنى للدفع",
+  "accounts_statementDayOptional": "يوم كشف الحساب",
   "accounts_statementDayExample": "مثال: ٢٠",
-  "accounts_dueDayOptional": "يوم الاستحقاق (اختياري)",
+  "accounts_dueDayOptional": "يوم الاستحقاق",
   "accounts_dueDayExample": "مثال: ١٠",
-  "accounts_linkedAccountOptional": "الحساب البنكي المرتبط (اختياري)",
+  "accounts_linkedAccountOptional": "الحساب البنكي المرتبط",
   "accounts_excludeCardBalance": "استبعاد رصيد البطاقة من رصيد الحساب",
   "accounts_excludeCardBalanceDesc": "لن تتم إضافة رصيد هذه البطاقة إلى حسابها البنكي المرتبط.",
   "accounts_cardHolderHeader": "حامل البطاقة",
@@ -837,6 +846,8 @@
   "certificates_editCertificate": "تعديل الشهادة",
   "certificates_noCertificates": "لا توجد شهادات حتى الآن",
   "certificates_noCertificatesDesc": "تتبع الشهادات والودائع ذات العائد المرتفع والأرباح التلقائية.",
+  "certificates_details": "التفاصيل",
+  "certificates_perAnnum": "سنوياً",
   "certificates_active": "نشطة",
   "certificates_matured": "مستحقة",
   "certificates_amount": "المبلغ الأصلي",
@@ -958,7 +969,7 @@
   "accounts_addCardBtn": "إضافة بطاقة",
   "accounts_addNewCardBtn": "إضافة بطاقة جديدة",
   "accounts_editCard": "تعديل البطاقة",
-  "accounts_cardNameHint": "اسم البطاقة (مثال: Visa Platinum)",
+  "accounts_cardNameHint": "اسم البطاقة (مثال: فيزا بلاتينيوم)",
   "accounts_debitCard": "بطاقة خصم مباشر",
   "accounts_prepaidCard": "بطاقة مسبقة الدفع",
   "accounts_pinToWidget": "تثبيت في الأداة",
@@ -969,7 +980,7 @@
   "accounts_linkedBankRequired": "الحساب البنكي المرتبط (مطلوب)",
   "accounts_amountCurrentlyOwed": "المبلغ المستحق حالياً",
   "accounts_initialAmountOwed": "المبلغ المستحق المبدئي",
-  "accounts_cardDebtHint": "أدخل المبلغ المستحق حالياً على هذه البطاقة (يُحفظ كدين)",
+  "accounts_cardDebtHint": "يُحفظ كدين على هذه البطاقة",
   "accounts_nextCycleCloses": "تغلق الدورة القادمة حول يوم {day}",
   "accounts_spotPriceLabel": "السعر الفوري ({karat} عيار/جم)",
   "accounts_weightTimesPurity": "الوزن × العيار",
@@ -985,7 +996,7 @@
   "add_transaction_similarExists": "{count, plural, =1{توجد معاملة مشابهة بالفعل:} other{توجد {countText} معاملات مشابهة بالفعل:}}",
   "budget_goalsCountSubtitle": "{budgets} ميزانيات · {goals} أهداف",
   "budget_savingsGoalsCaps": "أهداف الادخار",
-  "budget_percentSaved": "تم ادخار {percent}%",
+  "budget_percentSaved": "تم ادخار {percent}",
   "budget_ofTarget": "من هدف {amount}",
   "budget_goalsTab": "الأهداف",
   "budget_completed": "مكتمل",
@@ -1017,7 +1028,7 @@
   "insights_forecastDisclaimer": "التوقع مبني على الإنفاق الحالي، ولا يشمل الفواتير المتكررة القادمة.",
   "insights_forecastAccuracy": "بناءً على أول {days} أيام — تتحسن الدقة مع تقدم الفترة.",
   "insights_projAmount": "المتوقع: {amount}",
-  "insights_projOfBudget": " ({percent}% من الميزانية)",
+  "insights_projOfBudget": " ({percent} من الميزانية)",
   "insights_outstanding": "المتبقي",
   "insights_monthlyObligation": "الالتزام الشهري",
   "loans_principal": "أصل القرض",
@@ -1144,7 +1155,7 @@
       }
     }
   },
-  "certificates_collectionDayLabel": "{frequency} (يوم {day})",
+  "certificates_collectionDayLabel": "{frequency} (يوم {day} من الشهر)",
   "add_transaction_duplicateItem": "• {amount} في {date}{desc}",
   "creditCard_billPaymentDesc": "سداد فاتورة البطاقة الائتمانية — {name}",
   "onboarding_defaultBankName": "البنك الرئيسي",
@@ -1321,7 +1332,7 @@
   "outlook_committedBeforePayday": "{amount} من {available} اللي في إيدك محجوزين قبل يوم القبض {date}.",
   "outlook_assumesNoPayout": "الخطة مفترضة إن مفيش مبلغ جاي من {names}: فات ميعاد الدور ومفيش مبلغ متسجل.",
   "outlook_leftOutNoTurn": "مش داخلين في الخطة: {names}. مفيش شهر دور متسجل للجمعية لسه.",
-  "outlook_leftOutAll": "مفيش جمعية داخلة في الخطة: مفيش شهر دور متسجل لأي واحدة منهم.",
+  "outlook_leftOutAll": "مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.",
   "@outlook_assumesNoPayout": {
     "placeholders": {
       "names": {
@@ -1340,7 +1351,7 @@
       }
     }
   },
-  "outlook_horizonMonths": "آخر {months} شهر الجايين",
+  "outlook_horizonMonths": "الـ{months} شهر الجايين",
   "@outlook_horizonMonths": {
     "placeholders": {
       "months": {
@@ -1383,7 +1394,7 @@
     }
   },
   "outlook_total": "الإجمالي",
-  "gam3ya_payoutNoTurn": "المبلغ {amount}، الدور مش متسجل",
+  "gam3ya_payoutNoTurn": "مبلغ القبض {amount}، الدور مش متسجل",
   "@gam3ya_payoutNoTurn": {
     "placeholders": {
       "amount": {
@@ -1405,6 +1416,19 @@
     }
   },
   "gam3ya_turnDerived": "من الاستلام يوم {date}",
+  "gam3ya_turnUnsetHint": "مش محسوب في التوقعات",
+  "gam3ya_payoutAmount": "مبلغ القبض {amount}",
+  "gam3ya_overdueLine": "{count, plural, one{{countText} متأخر · أقدمها {date}} two{{countText} متأخران · أقدمها {date}} few{{countText} متأخرة · أقدمها {date}} many{{countText} متأخرًا · أقدمها {date}} other{{countText} متأخر · أقدمها {date}}}",
+  "@gam3ya_overdueLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "@gam3ya_turnDerived": {
     "placeholders": {
       "date": {
@@ -1436,6 +1460,7 @@
     }
   },
   "gam3ya_finished": "تم دفع كل الأقساط",
+  "gam3ya_payoutReadyToLog": "المبلغ مستحق",
   "gam3ya_payoutReady": "مبلغك {amount} مستحق منذ {date}.",
   "@gam3ya_payoutReady": {
     "placeholders": {
@@ -1490,12 +1515,13 @@
   "gam3ya_chooseAccount": "الدفع من حساب",
   "gam3ya_members": "الأعضاء",
   "gam3ya_adminFeeShort": "رسوم إدارية",
-  "gam3ya_adminFee": "رسوم إدارية (إجمالي، اختياري)",
+  "gam3ya_adminFee": "إجمالي الرسوم",
   "gam3ya_frequency": "تكرار المساهمة",
   "gam3ya_freqMonthly": "شهري",
   "gam3ya_freqBiweekly": "كل أسبوعين",
   "gam3ya_freqWeekly": "أسبوعي",
   "gam3ya_autoPay": "دفع تلقائي من الحساب المرتبط",
+  "gam3ya_autoPayNeedsAccount": "اربط حسابًا لتفعيل الدفع التلقائي.",
   "gam3ya_reminder": "تذكير بالدفع",
   "gam3ya_linkedAccount": "الحساب المرتبط",
   "gam3ya_noAccount": "لا يوجد حساب مرتبط",
@@ -1826,16 +1852,27 @@
   "analysis_savingsRate": "نسبة التوفير",
   "analysis_empty": "لا يوجد ما نحلله بعد",
   "analysis_emptySub": "سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً",
-  "insights_percentKept": "{percent}% من الدخل تم توفيره",
-  "gam3ya_headerSub": "{circles} جمعية · {due} مستحق هذا الشهر",
+  "insights_percentKept": "{percent} من الدخل تم توفيره",
+  "gam3ya_headerSub": "{circles, plural, =0{لا جمعيات} one{جمعية واحدة} two{جمعيتان} few{{circlesText} جمعيات} many{{circlesText} جمعية} other{{circlesText} جمعية}}",
   "gam3ya_filterAll": "الكل",
-  "gam3ya_filterDue": "مستحق",
+  "gam3ya_filterDue": "عليّ",
   "gam3ya_filterPaid": "مكتمل",
   "gam3ya_noneInView": "لا يوجد شيء في هذا العرض",
   "gam3ya_nextDueLine": "القسط القادم {date} · {amount}",
   "gam3ya_payoutOn": "تُقبض في {date}",
   "card_instalmentsHeaderSub": "{plans} خطة · {amount} هذا الشهر",
-  "gam3ya_monthsLeft": "باقي {count} شهور",
+  "gam3ya_monthsLeft": "متبقي {count} شهر",
+  "gam3ya_monthsCount": "{count, plural, one{شهر واحد} two{شهران} few{{countText} أشهر} many{{countText} شهرًا} other{{countText} شهر}}",
+  "@gam3ya_monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "gam3ya_fullyPaid": "مدفوعة بالكامل",
   "card_instalmentNewShort": "خطة جديدة",
   "accounts_headerSub": "{accounts} · {cards}",
@@ -1873,7 +1910,7 @@
   "home_netUnchangedToday": "مفيش تغيير في صافي الثروة النهارده",
   "home_netUnchangedSince": "مفيش تغيير في صافي الثروة من {date}",
   "home_netUnchangedAllTime": "مفيش تغيير في صافي الثروة من الأول",
-  "home_netAfterDebts": "بعد خصم {amount} كروت وقروض وأقساط",
+  "home_netAfterDebts": "أصول {assets} ناقص {amount} {debtLabel}",
   "balanceChanges_title": "تغييرات الرصيد",
   "balanceChanges_notSpending": "مش مصروف",
   "balanceChanges_sourceEdit": "تعديل يدوي",

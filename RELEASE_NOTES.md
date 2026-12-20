@@ -1,3 +1,16 @@
+## Expensy Personal 1.19.1.0.99 "Ember"
+
+**Home and accounts**
+- Home, the accounts list, account details, the cards tab and card details now use Ember. Income, spending and transfers each keep their own colour.
+- Save stays visible while the account, card, certificate and gam3ya forms scroll, even with the keyboard open.
+- Net Worth shows how assets, money in savings goals and debts add up. The card bill button and history filters stay clear of other controls.
+- Arabic percentages keep the sign after the number. Dates with a named month no longer pad single-digit days.
+
+**Certificates and gam3ya**
+- Certificate and circle lists and details use the same near-black background. You can edit or delete a circle from its detail screen.
+- Owed filters for circles with unpaid instalments whose dates have arrived. Each matching card shows how many and the oldest date. A circle with no confirmed payout turn says so instead of counting an assumed date in the forecast.
+- The circle form shows a read-only total based on the contribution and number of cycles. First and last dates follow the app's language.
+
 ## Expensy Personal 1.19.0.4.98 "Ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

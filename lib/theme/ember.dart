@@ -75,6 +75,127 @@ class Ember {
 
 /// The page: warm ground with a soft ember haze at the top, no matter what
 /// the app-wide theme is set to.
+
+/// The colour scheme an Ember page hands to every widget inside it.
+///
+/// Ember pages paint their own black ground, but the widgets they place on it
+/// read the theme: chips, fields, buttons and the ledger's shared rows. On a
+/// light app theme those widgets draw dark ink on a black page and the words
+/// disappear. Wrapping the page in this scheme means a widget never has to know
+/// which page it is on.
+ColorScheme get emberScheme => const ColorScheme.dark(
+      primary: Ember.accent,
+      onPrimary: Color(0xFF1A0705),
+      primaryContainer: Ember.surfaceAlt,
+      onPrimaryContainer: Ember.accentSoft,
+      secondary: Ember.transfer,
+      onSecondary: Color(0xFF0A0A1A),
+      secondaryContainer: Ember.surfaceAlt,
+      onSecondaryContainer: Ember.transferSoft,
+      tertiary: Ember.income,
+      onTertiary: Color(0xFF04211C),
+      error: Ember.accent,
+      onError: Color(0xFF1A0705),
+      surface: Ember.surface,
+      onSurface: Ember.text,
+      onSurfaceVariant: Ember.muted,
+      surfaceContainerLowest: Ember.bg,
+      surfaceContainerLow: Ember.surface,
+      surfaceContainer: Ember.surfaceAlt,
+      surfaceContainerHigh: Ember.surfaceAlt,
+      surfaceContainerHighest: Color(0xFF221A1D),
+      outline: Color(0x33FF9A82),
+      outlineVariant: Ember.line,
+      shadow: Color(0xFF000000),
+      scrim: Color(0xCC000000),
+      inverseSurface: Ember.text,
+      onInverseSurface: Ember.bg,
+      inversePrimary: Color(0xFF8A2B22),
+    );
+
+/// The Ember theme for anything that is not a whole page. A modal sheet opened
+/// from an Ember page has to wear the same scheme, or the form inside it comes
+/// up white with dark ink.
+ThemeData emberThemeOf(BuildContext context) {
+  final base = Theme.of(context);
+  if (base.brightness == Brightness.dark &&
+      base.colorScheme.primary == Ember.accent) {
+    return base;
+  }
+  return base.copyWith(
+    brightness: Brightness.dark,
+    colorScheme: emberScheme,
+    scaffoldBackgroundColor: Ember.bg,
+    canvasColor: Ember.bg,
+    dividerColor: Ember.line,
+    hintColor: Ember.faint,
+    cardColor: Ember.surface,
+    textTheme: base.textTheme.apply(
+      bodyColor: Ember.text,
+      displayColor: Ember.text,
+    ),
+    iconTheme: const IconThemeData(color: Ember.muted),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? Ember.accent : Ember.muted),
+      trackColor: WidgetStateProperty.resolveWith((states) => states
+          .contains(WidgetState.selected)
+          ? Ember.accent.withValues(alpha: 0.28)
+          : Ember.surfaceAlt),
+      trackOutlineColor:
+          const WidgetStatePropertyAll<Color>(Ember.lineStrong),
+    ),
+    inputDecorationTheme: const InputDecorationTheme(
+      filled: true,
+      fillColor: Ember.surface,
+      labelStyle: TextStyle(color: Ember.muted, fontSize: 13),
+      hintStyle: TextStyle(color: Ember.faint, fontSize: 13),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+        borderSide: BorderSide(color: Ember.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+        borderSide: BorderSide(color: Ember.line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+        borderSide: BorderSide(color: Ember.accent),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: Ember.surface,
+      selectedColor: Ember.accent,
+      side: const BorderSide(color: Ember.line),
+      // Carries the app's font family: a chip label style set here replaces
+      // the theme's, so a bare TextStyle loses the family.
+      labelStyle: base.textTheme.labelLarge?.copyWith(
+          color: Ember.text, fontSize: 12.5, fontWeight: FontWeight.w600),
+      secondaryLabelStyle: base.textTheme.labelLarge?.copyWith(
+          color: const Color(0xFF1A0705),
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+  );
+}
+
+/// The Ember theme as a wrapper, for a sheet or any other surface that is not
+/// a whole page.
+class EmberTheme extends StatelessWidget {
+  final Widget child;
+  const EmberTheme({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Theme(
+        data: emberThemeOf(context),
+        // A Material under the theme, so text that inherits its style from the
+        // surface above (a sheet's own Material) picks up the light ink rather
+        // than the app theme's dark one.
+        child: Material(type: MaterialType.transparency, child: child),
+      );
+}
+
 class EmberPage extends StatelessWidget {
   final Widget child;
   final Color glowColor;
@@ -82,28 +203,160 @@ class EmberPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(color: Ember.bg),
+    return Theme(
+      data: emberThemeOf(context),
+      // A fresh Material under the new theme, so text inside picks up the
+      // light-on-black default instead of the app theme's dark ink.
+      child: Material(
+        type: MaterialType.transparency,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(color: Ember.bg),
+          child: Stack(
+            children: [
+              Positioned(
+                // Taller than the haze needs to be, so the gradient reaches
+                // zero well inside the box: a box edge that lands mid-page
+                // draws a straight line across the ground.
+                top: -260,
+                left: -80,
+                right: -80,
+                height: 1000,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      // Three stops rather than two: a two-stop radial ends on
+                      // a hard edge where the haze meets the ground.
+                      gradient: RadialGradient(
+                        center: const Alignment(0, -0.15),
+                        radius: 1.25,
+                        colors: [
+                          glowColor,
+                          glowColor.withValues(alpha: 0.35),
+                          const Color(0x00000000),
+                        ],
+                        stops: const [0.0, 0.45, 0.82],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              child,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A card on the ground: near-black, a thin warm edge, and a warm haze behind
+/// it when it is the hero of the page. The one surface every Ember screen
+/// draws, so a card looks the same on Home as it does on an account.
+class EmberCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
+  final double radius;
+  final VoidCallback? onTap;
+
+  /// The hero carries the stronger haze: the top of the card sits over red
+  /// rather than over black.
+  final bool hero;
+
+  /// A tint for the haze, for a card whose subject has its own colour.
+  final Color? tint;
+
+  const EmberCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.margin,
+    this.radius = 22,
+    this.onTap,
+    this.hero = false,
+    this.tint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final glow = tint ?? Ember.glow;
+    Widget body = Padding(padding: padding, child: child);
+    if (onTap != null) {
+      body = Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(radius),
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
+      );
+    }
+    return Container(
+      margin: margin,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: Ember.lineStrong),
+      ),
       child: Stack(
         children: [
-          Positioned(
-            top: -240,
-            left: -80,
-            right: -80,
-            height: 620,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.1),
-                    radius: 1.15,
-                    colors: [glowColor, const Color(0x00000000)],
+          if (hero)
+            Positioned(
+              top: -140,
+              left: -40,
+              right: -40,
+              height: 260,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.2),
+                      radius: 1.0,
+                      colors: [
+                        glow.withValues(alpha: 0.30),
+                        const Color(0x00000000),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          child,
+          body,
+        ],
+      ),
+    );
+  }
+}
+
+/// A section heading on the ground: the title and, when the section needs one,
+/// the line under it that says what the section counts.
+class EmberSectionTitle extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final EdgeInsetsGeometry padding;
+  const EmberSectionTitle(this.title,
+      {super.key, this.subtitle, this.padding = const EdgeInsets.fromLTRB(20, 18, 20, 8)});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style: const TextStyle(
+                  color: Ember.text,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 3),
+            Text(subtitle!,
+                style: const TextStyle(
+                    color: Ember.muted, fontSize: 12, fontWeight: FontWeight.w500)),
+          ],
         ],
       ),
     );
@@ -113,11 +366,15 @@ class EmberPage extends StatelessWidget {
 /// Back arrow + title, sitting on the ground rather than in a bar.
 class EmberHeader extends StatelessWidget {
   final String title;
+
+  /// The line under the title: what the screen is counting, not what it is.
+  final String? subtitle;
   final VoidCallback? onBack;
   final Widget? trailing;
   const EmberHeader({
     super.key,
     required this.title,
+    this.subtitle,
     this.onBack,
     this.trailing,
   });
@@ -138,14 +395,28 @@ class EmberHeader extends StatelessWidget {
           else
             const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: Ember.text,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle!,
+                      style: const TextStyle(
+                          color: Ember.muted,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500)),
+                ],
+              ],
             ),
           ),
           if (trailing != null) trailing!,

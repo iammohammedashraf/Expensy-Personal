@@ -118,6 +118,61 @@ abstract class AppLocalizations {
     Locale('zh')
   ];
 
+  /// No description provided for @home_cardBalancesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'card balances'**
+  String get home_cardBalancesCaption;
+
+  /// No description provided for @home_liabilitiesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'liabilities'**
+  String get home_liabilitiesCaption;
+
+  /// No description provided for @home_personalDebtsLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal debts & loans'**
+  String get home_personalDebtsLoans;
+
+  /// No description provided for @creditCard_dayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{days} day} other{{days} days}}'**
+  String creditCard_dayCount(int count, String days);
+
+  /// No description provided for @creditCard_overdueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue ({days})'**
+  String creditCard_overdueDays(String days);
+
+  /// No description provided for @accountDetail_addExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get accountDetail_addExpense;
+
+  /// No description provided for @accountDetail_addIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get accountDetail_addIncome;
+
+  /// No description provided for @home_netWithGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets {assets} + goals {saved}'**
+  String home_netWithGoals(String assets, String saved);
+
+  /// No description provided for @home_netComposition.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets {assets} + goals {saved} − {debtLabel} {debts}'**
+  String home_netComposition(
+      String assets, String saved, String debtLabel, String debts);
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
@@ -727,7 +782,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_pure.
   ///
   /// In en, this message translates to:
-  /// **'{percentage}% pure'**
+  /// **'{percentage} pure'**
   String accounts_pure(Object percentage);
 
   /// No description provided for @accounts_weightLabel.
@@ -1489,7 +1544,7 @@ abstract class AppLocalizations {
   /// No description provided for @budget_percentUsed.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% used'**
+  /// **'{percent} used'**
   String budget_percentUsed(Object percent);
 
   /// No description provided for @budget_editBudget.
@@ -1777,7 +1832,7 @@ abstract class AppLocalizations {
   /// No description provided for @wrapped_savingsRate.
   ///
   /// In en, this message translates to:
-  /// **'Savings Rate: {rate}%'**
+  /// **'Savings Rate: {rate}'**
   String wrapped_savingsRate(Object rate);
 
   /// No description provided for @wrapped_topCategoryTitle.
@@ -1795,7 +1850,7 @@ abstract class AppLocalizations {
   /// No description provided for @wrapped_topCategoryShare.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of your total spending'**
+  /// **'{percent} of your total spending'**
   String wrapped_topCategoryShare(Object percent);
 
   /// No description provided for @wrapped_biggestSplurgeTitle.
@@ -1915,7 +1970,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_percentSaved.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% saved this month'**
+  /// **'{percent} saved this month'**
   String insights_percentSaved(Object percent);
 
   /// No description provided for @insights_topSpendingCategories.
@@ -1927,7 +1982,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_percentOfTotal.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of total'**
+  /// **'{percent} of total'**
   String insights_percentOfTotal(Object percent);
 
   /// No description provided for @insights_biggestExpenseThisMonth.
@@ -2059,7 +2114,7 @@ abstract class AppLocalizations {
   /// No description provided for @statistics_percentOfBudget.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of budget'**
+  /// **'{percent} of budget'**
   String statistics_percentOfBudget(Object percent);
 
   /// No description provided for @add_transaction_editTransaction.
@@ -2359,7 +2414,7 @@ abstract class AppLocalizations {
   /// No description provided for @wishlist_funded.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% funded ({saved} / {target})'**
+  /// **'{percent} funded ({saved} / {target})'**
   String wishlist_funded(String percent, String saved, String target);
 
   /// No description provided for @wishlist_goalAchieved.
@@ -4675,7 +4730,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_last4Digits.
   ///
   /// In en, this message translates to:
-  /// **'Last 4 Digits'**
+  /// **'Last 4'**
   String get accounts_last4Digits;
 
   /// No description provided for @accounts_expiryDate.
@@ -4687,19 +4742,19 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_creditLimitOptional.
   ///
   /// In en, this message translates to:
-  /// **'Credit Limit (Optional)'**
+  /// **'Credit Limit'**
   String get accounts_creditLimitOptional;
 
   /// No description provided for @accounts_minPaymentOptional.
   ///
   /// In en, this message translates to:
-  /// **'Min. Payment (Optional)'**
+  /// **'Min. Payment'**
   String get accounts_minPaymentOptional;
 
   /// No description provided for @accounts_statementDayOptional.
   ///
   /// In en, this message translates to:
-  /// **'Statement Day (Optional)'**
+  /// **'Statement Day'**
   String get accounts_statementDayOptional;
 
   /// No description provided for @accounts_statementDayExample.
@@ -4711,7 +4766,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_dueDayOptional.
   ///
   /// In en, this message translates to:
-  /// **'Due Day (Optional)'**
+  /// **'Due Day'**
   String get accounts_dueDayOptional;
 
   /// No description provided for @accounts_dueDayExample.
@@ -4723,7 +4778,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_linkedAccountOptional.
   ///
   /// In en, this message translates to:
-  /// **'Linked Bank Account (Optional)'**
+  /// **'Linked Bank Account'**
   String get accounts_linkedAccountOptional;
 
   /// No description provided for @accounts_excludeCardBalance.
@@ -5229,6 +5284,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Track your high-yield certificates, deposits, and auto-collected interest returns.'**
   String get certificates_noCertificatesDesc;
+
+  /// No description provided for @certificates_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get certificates_details;
+
+  /// No description provided for @certificates_perAnnum.
+  ///
+  /// In en, this message translates to:
+  /// **'p.a.'**
+  String get certificates_perAnnum;
 
   /// No description provided for @certificates_active.
   ///
@@ -6025,7 +6092,7 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_cardDebtHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter amount currently owed on this card (saved as debt)'**
+  /// **'Saved as debt on this card'**
   String get accounts_cardDebtHint;
 
   /// No description provided for @accounts_nextCycleCloses.
@@ -6121,7 +6188,7 @@ abstract class AppLocalizations {
   /// No description provided for @budget_percentSaved.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% saved'**
+  /// **'{percent} saved'**
   String budget_percentSaved(String percent);
 
   /// No description provided for @budget_ofTarget.
@@ -6313,7 +6380,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_projOfBudget.
   ///
   /// In en, this message translates to:
-  /// **' ({percent}% of budget)'**
+  /// **' ({percent} of budget)'**
   String insights_projOfBudget(String percent);
 
   /// No description provided for @insights_outstanding.
@@ -7823,6 +7890,24 @@ abstract class AppLocalizations {
   /// **'From the payout on {date}'**
   String gam3ya_turnDerived(String date);
 
+  /// No description provided for @gam3ya_turnUnsetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted in the forecast'**
+  String get gam3ya_turnUnsetHint;
+
+  /// No description provided for @gam3ya_payoutAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout {amount}'**
+  String gam3ya_payoutAmount(Object amount);
+
+  /// No description provided for @gam3ya_overdueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} overdue · oldest {date}} other{{countText} overdue · oldest {date}}}'**
+  String gam3ya_overdueLine(int count, String countText, String date);
+
   /// No description provided for @gam3ya_potReceived.
   ///
   /// In en, this message translates to:
@@ -7844,7 +7929,7 @@ abstract class AppLocalizations {
   /// No description provided for @gam3ya_empty.
   ///
   /// In en, this message translates to:
-  /// **'No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.'**
+  /// **'No circles yet. Add the gam3ya you are part of and its instalments will show up in your plan.'**
   String get gam3ya_empty;
 
   /// No description provided for @gam3ya_add.
@@ -7924,6 +8009,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All instalments paid'**
   String get gam3ya_finished;
+
+  /// No description provided for @gam3ya_payoutReadyToLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout due'**
+  String get gam3ya_payoutReadyToLog;
 
   /// No description provided for @gam3ya_payoutReady.
   ///
@@ -8048,7 +8139,7 @@ abstract class AppLocalizations {
   /// No description provided for @gam3ya_adminFee.
   ///
   /// In en, this message translates to:
-  /// **'Admin fee (total, optional)'**
+  /// **'Total admin fee'**
   String get gam3ya_adminFee;
 
   /// No description provided for @gam3ya_frequency.
@@ -8080,6 +8171,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auto-pay from linked account'**
   String get gam3ya_autoPay;
+
+  /// No description provided for @gam3ya_autoPayNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Link an account to enable auto-pay.'**
+  String get gam3ya_autoPayNeedsAccount;
 
   /// No description provided for @gam3ya_reminder.
   ///
@@ -9080,7 +9177,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDetail_filterDw.
   ///
   /// In en, this message translates to:
-  /// **'Deposits & Withdrawals'**
+  /// **'Deposits / withdrawals'**
   String get accountDetail_filterDw;
 
   /// No description provided for @accountDetail_search.
@@ -9176,14 +9273,14 @@ abstract class AppLocalizations {
   /// No description provided for @insights_percentKept.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of income kept'**
+  /// **'{percent} of income kept'**
   String insights_percentKept(String percent);
 
   /// No description provided for @gam3ya_headerSub.
   ///
   /// In en, this message translates to:
-  /// **'{circles} circles · {due} due this month'**
-  String gam3ya_headerSub(String circles, String due);
+  /// **'{circles, plural, =0{No circles} one{1 circle} other{{circlesText} circles}}'**
+  String gam3ya_headerSub(int circles, String circlesText);
 
   /// No description provided for @gam3ya_filterAll.
   ///
@@ -9194,7 +9291,7 @@ abstract class AppLocalizations {
   /// No description provided for @gam3ya_filterDue.
   ///
   /// In en, this message translates to:
-  /// **'Due'**
+  /// **'Owed'**
   String get gam3ya_filterDue;
 
   /// No description provided for @gam3ya_filterPaid.
@@ -9232,6 +9329,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} months left'**
   String gam3ya_monthsLeft(String count);
+
+  /// No description provided for @gam3ya_monthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} month} other{{countText} months}}'**
+  String gam3ya_monthsCount(int count, String countText);
 
   /// No description provided for @gam3ya_fullyPaid.
   ///
@@ -9452,14 +9555,14 @@ abstract class AppLocalizations {
   /// No description provided for @home_netUnchangedAllTime.
   ///
   /// In en, this message translates to:
-  /// **'No change in net worth all time'**
+  /// **'No change since you started'**
   String get home_netUnchangedAllTime;
 
   /// No description provided for @home_netAfterDebts.
   ///
   /// In en, this message translates to:
-  /// **'After {amount} of cards, loans and instalments'**
-  String home_netAfterDebts(String amount);
+  /// **'Assets {assets} − {debtLabel} {amount}'**
+  String home_netAfterDebts(String assets, String debtLabel, String amount);
 
   /// No description provided for @balanceChanges_title.
   ///

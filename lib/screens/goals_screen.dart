@@ -79,7 +79,7 @@ class GoalsScreen extends StatelessWidget {
                     ),
                     Text(
                       l10n.budget_percentSaved(
-                          (goalsProgress * 100).toStringAsFixed(0)),
+                          Numerals.percent(goalsProgress * 100)),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,

@@ -4,10 +4,10 @@ import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import 'net_worth_screen.dart';
 import 'account_detail_screen.dart';
 import '../widgets/shared_widgets.dart';
@@ -50,12 +50,21 @@ class AccountsScreen extends StatefulWidget {
   static void openSheet(BuildContext context,
       {Account? existing, bool isCard = false}) {
     showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
+      sheetAnimationStyle: kSheetMotion,
       context: context,
       isScrollControlled: true,
-      builder: (_) => isCard
-          ? _CardSheet(existing: existing, isCard: true)
-          : _AccountSheet(existing: existing),
+      backgroundColor: Ember.surface,
+      barrierColor: const Color(0xCC000000),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        side: BorderSide(color: Ember.lineStrong),
+      ),
+      // The form wears the page's scheme, or it comes up white on a black app.
+      builder: (_) => EmberTheme(
+        child: isCard
+            ? _CardSheet(existing: existing, isCard: true)
+            : _AccountSheet(existing: existing),
+      ),
     );
   }
 
@@ -99,10 +108,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tabOrange =
-        isDark ? const Color(0xFFFFB74D) : const Color(0xFFF57C00);
+    const tabOrange = Ember.accent;
 
     final hasMultiCurrency =
         app.accounts.any((a) => a.currency != app.settings.currency);
@@ -114,20 +120,22 @@ class _AccountsScreenState extends State<AccountsScreen> {
         app.accounts.where((a) => a.isCard || a.isPaylater).toList();
 
     return Scaffold(
-      body: Column(
+      backgroundColor: Ember.bg,
+      body: EmberPage(
+        child: Column(
         children: [
           // ── Transparent Edge-to-Edge Header ────────────────────────
-          FintechHeader(
+          EmberHeader(
             title: l10n.accounts_accounts,
             subtitle: l10n.accounts_headerSub(
                 l10n.accounts_countLabel(regularAccounts.length, Numerals.count(regularAccounts.length)),
                 l10n.accounts_cardCountLabel(cardAccounts.length, Numerals.count(cardAccounts.length))),
-            actions: [
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
               if (hasMultiCurrency)
                 FintechCircleButton(
                   icon: app.ratesFetching ? null : Icons.sync_rounded,
                   tooltip: l10n.accounts_refreshExchangeRates,
-                  color: tabOrange.withValues(alpha: isDark ? 0.2 : 0.12),
+                  color: tabOrange.withValues(alpha: 0.16),
                   iconColor: tabOrange,
                   onPressed: app.ratesFetching
                       ? null
@@ -143,12 +151,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
                         )
                       : null,
                 ),
-            ],
+            ]),
           ),
 
           // ── Elevated Net Liquidity Hero Card ────────────────────────
-          FintechHeroCard(
-            accentColor: tabOrange,
+          EmberCard(
+            hero: true,
+            tint: Ember.accent,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             onTap: () {
@@ -167,11 +176,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color:
-                            tabOrange.withValues(alpha: isDark ? 0.25 : 0.12),
+                            tabOrange.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color:
-                              tabOrange.withValues(alpha: isDark ? 0.4 : 0.25),
+                              tabOrange.withValues(alpha: 0.32),
                         ),
                       ),
                       child: Row(
@@ -204,7 +213,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: cs.onSurface.withValues(alpha: 0.6),
+                        color: Ember.muted,
                       ),
                     ),
                   ],
@@ -219,10 +228,12 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           ? app.totalBalance
                           : app.totalCardsOwed,
                       app.settings.currency),
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                      ),
+                  style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.8,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -231,7 +242,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       : l10n.accounts_cardsOwedSub,
                   style: TextStyle(
                     fontSize: 11.5,
-                    color: cs.onSurface.withValues(alpha: 0.6),
+                    color: Ember.muted,
                   ),
                 ),
                 if (hasMultiCurrency) ...[
@@ -245,23 +256,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
           // ── Pill Segmented Control (Accounts / Cards) ───────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
-            child: FintechSegmentedControl<int>(
-              activeColor: tabOrange,
-              selectedValue: _tabIndex,
-              onValueChanged: (val) => setState(() => _tabIndex = val),
-              items: [
-                FintechSegmentItem<int>(
-                  value: 0,
-                  label: l10n.accounts_tabAccounts,
-                  icon: Icons.account_balance_wallet_outlined,
-                  badge: Numerals.digits('${regularAccounts.length}'),
-                ),
-                FintechSegmentItem<int>(
-                  value: 1,
-                  label: l10n.accounts_tabCards,
-                  icon: Icons.credit_card_outlined,
-                  badge: Numerals.digits('${cardAccounts.length}'),
-                ),
+            child: EmberSegmented(
+              index: _tabIndex,
+              onChanged: (val) => setState(() => _tabIndex = val),
+              // The counts live in the header line, so the tabs are words.
+              segments: [
+                EmberSegment(l10n.accounts_tabAccounts, Ember.accent),
+                EmberSegment(l10n.accounts_tabCards, Ember.accent),
               ],
             ),
           ),
@@ -291,15 +292,23 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           message: l10n.accounts_noCardsYet,
                           subMessage: l10n.accounts_tapToAddCard,
                         )
-                      : ListView(
-                          key: const ValueKey('cards_list'),
-                          padding: EdgeInsets.fromLTRB(14, 4, 14,
-                              NavMetrics.scrollBottomPadding(context)),
-                          children: [_CardDeck(cards: cardAccounts)],
+                      : Padding(
+                          padding: EdgeInsets.only(
+                            bottom: NavMetrics.fabViewportInset(
+                              NavMetrics.fabBottomOffset(context),
+                              NavMetrics.fabHeight,
+                            ),
+                          ),
+                          child: ListView(
+                            key: const ValueKey('cards_list'),
+                            padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+                            children: [_CardDeck(cards: cardAccounts)],
+                          ),
                         )),
             ),
           ),
         ],
+        ),
       ),
       floatingActionButtonLocation: NavAwareFabLocation(
         bottomOffset: NavMetrics.fabBottomOffset(context),
@@ -344,7 +353,7 @@ class _RatesBanner extends StatelessWidget {
     if (app.ratesFetching && !app.ratesLoaded) {
       label = l10n.accounts_fetchingExchangeRates;
       bgColor = cs.surfaceContainerHigh;
-      fgColor = cs.onSurface.withValues(alpha: 0.6);
+      fgColor = Ember.muted;
       icon = Icons.sync_rounded;
     } else if (app.exchangeRates.isEmpty) {
       label = l10n.accounts_exchangeRatesUnavailable;
@@ -396,9 +405,14 @@ class _AccountCard extends StatelessWidget {
     final color = Color(acc.colorValue);
     final showConverted = app.canShowConverted(acc);
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Ember.lineStrong),
+      ),
       child: InkWell(
         key: ValueKey('accountCard_${acc.id}'),
         onTap: () => Navigator.push(
@@ -409,10 +423,8 @@ class _AccountCard extends StatelessWidget {
           // Header
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(16)),
+            decoration: const BoxDecoration(
+              border: Border(bottom: BorderSide(color: Ember.line)),
             ),
             child: Row(children: [
               AccountTypeIcon(type: acc.type, size: 28, color: color),
@@ -681,7 +693,7 @@ class _AccountCard extends StatelessWidget {
       _Stat(
         label: l10n.accounts_karat,
         value: '${karat}k',
-        subValue: l10n.accounts_pure((karat / 24 * 100).toStringAsFixed(1)),
+        subValue: l10n.accounts_pure(Numerals.percent(karat / 24 * 100, decimals: 1)),
         color: kGoldColor,
       ),
       _Divider(),
@@ -715,12 +727,13 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
           child: Column(children: [
         Text(label,
-            style: TextStyle(
-                fontSize: 10,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.5))),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Ember.muted,
+                letterSpacing: 0.1)),
         const SizedBox(height: 2),
         Text(value,
             maxLines: 1,
@@ -731,13 +744,10 @@ class _Stat extends StatelessWidget {
           Text(subValue!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w500,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.45),
+                color: Ember.faint,
               )),
       ]));
 }
@@ -747,7 +757,7 @@ class _Divider extends StatelessWidget {
   Widget build(BuildContext context) => Container(
       height: 28,
       width: 1,
-      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1));
+      color: Ember.line);
 }
 
 // ── Account Sheet ─────────────────────────────────────────────────────────────
@@ -1602,29 +1612,44 @@ class _AccountSheetState extends State<_AccountSheet> {
             ),
           ),
         ),
-        const SizedBox(height: 24),
-
-        const SizedBox(height: 16),
-
-        // ── Actions ─────────────────────────────────────────────────
-        Row(children: [
+      ],
+      // Pinned, not scrolled: with the keyboard up the form scrolls under this
+      // bar, and the last field can never end up behind the Save button.
+      pinnedBottom: Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Row(children: [
           Expanded(
               child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Ember.muted,
+              side: const BorderSide(color: Ember.lineStrong),
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.shared_widgets_cancel),
           )),
           const SizedBox(width: 12),
           Expanded(
               child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Ember.saveExpense,
+              foregroundColor: Ember.saveText,
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () {
               AppHaptics.tap(context, HapticStrength.light);
               _submit();
             },
             child: Text(
-                isEdit ? l10n.accounts_saveChanges : l10n.accounts_addAccount),
+                isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
+                style: const TextStyle(fontWeight: FontWeight.w800)),
           )),
         ]),
-      ],
+      ),
     );
   }
 }
@@ -2009,6 +2034,7 @@ class _CardSheetState extends State<_CardSheet> {
                         ? l10n.accounts_balance
                         : l10n.accounts_initialBalance),
                 helperText: isCredit ? l10n.accounts_cardDebtHint : null,
+                helperMaxLines: 2,
                 prefixText: '${currencyInfo(_currency).symbol} '),
           ),
         ],
@@ -2016,19 +2042,17 @@ class _CardSheetState extends State<_CardSheet> {
 
         if (isCard) ...[
           const SizedBox(height: 12),
+          TextField(
+            textInputAction: TextInputAction.next,
+            controller: _cardHolderNameCtrl,
+            decoration: InputDecoration(
+              labelText: l10n.accounts_cardHolderOptional,
+              prefixIcon: const Icon(Icons.person_outline),
+            ),
+          ),
+          const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  controller: _cardHolderNameCtrl,
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_cardHolderOptional,
-                    prefixIcon: const Icon(Icons.person_outline),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                   textInputAction: TextInputAction.next,
@@ -2037,29 +2061,31 @@ class _CardSheetState extends State<_CardSheet> {
                   maxLength: 4,
                   decoration: InputDecoration(
                     labelText: l10n.accounts_last4Digits,
-                    prefixIcon: const Icon(Icons.numbers),
+                    counterText: '',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  textInputAction:
+                      isCredit ? TextInputAction.next : TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (!isCredit) _submit();
+                  },
+                  controller: _cardExpiryCtrl,
+                  keyboardType: TextInputType.datetime,
+                  maxLength: 5,
+                  inputFormatters: [CardExpiryInputFormatter()],
+                  decoration: InputDecoration(
+                    labelText: l10n.accounts_expiryDate,
+                    prefixIcon: const Icon(Icons.calendar_month),
                     counterText: '',
                   ),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            textInputAction:
-                isCredit ? TextInputAction.next : TextInputAction.done,
-            onSubmitted: (_) {
-              if (!isCredit) _submit();
-            },
-            controller: _cardExpiryCtrl,
-            keyboardType: TextInputType.datetime,
-            maxLength: 5,
-            inputFormatters: [CardExpiryInputFormatter()],
-            decoration: InputDecoration(
-              labelText: l10n.accounts_expiryDate,
-              prefixIcon: const Icon(Icons.calendar_month),
-              counterText: '',
-            ),
           ),
           const SizedBox(height: 16),
         ],
@@ -2274,30 +2300,44 @@ class _CardSheetState extends State<_CardSheet> {
             ),
           ),
         ),
-        const SizedBox(height: 24),
-
-        const SizedBox(height: 16),
-
-        // ── Actions ─────────────────────────────────────────────────
-        Row(children: [
+        const SizedBox(height: 8),
+      ],
+      // Pinned like the account sheet: the form scrolls under this bar, so the
+      // last field can never sit behind the Save button.
+      pinnedBottom: Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Row(children: [
           Expanded(
               child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Ember.muted,
+              side: const BorderSide(color: Ember.lineStrong),
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.shared_widgets_cancel),
           )),
           const SizedBox(width: 12),
           Expanded(
               child: FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Ember.saveExpense,
+              foregroundColor: Ember.saveText,
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
             onPressed: () {
               AppHaptics.tap(context, HapticStrength.light);
               _submit();
             },
-            child: Text(isEdit
-                ? l10n.accounts_saveChanges
-                : l10n.accounts_addNewCardBtn),
+            child: Text(isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
+                style: const TextStyle(fontWeight: FontWeight.w800)),
           )),
         ]),
-      ],
+      ),
     );
   }
 }
@@ -2503,20 +2543,22 @@ class _RealWorldCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
+          color: Ember.surface,
+          border: Border.all(color: Ember.lineStrong),
           gradient: LinearGradient(
             // A light sweep, not a reading direction: physical in both languages.
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              color.withValues(alpha: 0.9),
-              color.withValues(alpha: 0.6),
+              color.withValues(alpha: 0.34),
+              Ember.surface,
             ],
           ),
           boxShadow: [
             BoxShadow(
-              color: color.withValues(alpha: 0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
+              color: color.withValues(alpha: 0.16),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -2531,7 +2573,7 @@ class _RealWorldCard extends StatelessWidget {
                 height: 100,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: color.withValues(alpha: 0.16),
                 ),
               ),
             ),
@@ -2543,7 +2585,7 @@ class _RealWorldCard extends StatelessWidget {
                 height: 150,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: color.withValues(alpha: 0.08),
                 ),
               ),
             ),
@@ -2553,7 +2595,7 @@ class _RealWorldCard extends StatelessWidget {
               child: IconButton(
                 key: ValueKey('cardTrash_${acc.id}'),
                 icon: const Icon(Icons.delete_outline,
-                    color: Colors.white70, size: 17),
+                    color: Ember.muted, size: 17),
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.black.withValues(alpha: 0.22),
                   minimumSize: const Size(28, 28),
@@ -2627,7 +2669,7 @@ class _RealWorldCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: Ember.text,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                             ),
@@ -2638,13 +2680,14 @@ class _RealWorldCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
+                            color: Ember.bg.withValues(alpha: 0.55),
                             borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Ember.lineStrong),
                           ),
                           child: Text(
                             _kindLabel(l10n, acc).toUpperCase(),
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: Ember.text,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1,
@@ -2663,7 +2706,7 @@ class _RealWorldCard extends StatelessWidget {
                     children: [
                       const Text('**** **** **** ',
                           style: TextStyle(
-                              color: Colors.white70,
+                              color: Ember.muted,
                               fontSize: 18,
                               letterSpacing: 2)),
                       Text(
@@ -2671,7 +2714,7 @@ class _RealWorldCard extends StatelessWidget {
                               ? acc.cardNumberLast4!
                               : '0000',
                           style: const TextStyle(
-                              color: Colors.white,
+                              color: Ember.text,
                               fontSize: 18,
                               letterSpacing: 2,
                               fontWeight: FontWeight.w600)),
@@ -2687,8 +2730,9 @@ class _RealWorldCard extends StatelessWidget {
                         children: [
                           Text(l10n.accounts_cardHolderHeader,
                               style: const TextStyle(
-                                  color: Colors.white54,
+                                  color: Ember.muted,
                                   fontSize: 9,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
                           Text(
@@ -2697,7 +2741,7 @@ class _RealWorldCard extends StatelessWidget {
                                       : l10n.settings_yourName)
                                   .toUpperCase(),
                               style: const TextStyle(
-                                  color: Colors.white,
+                                  color: Ember.text,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
@@ -2709,13 +2753,14 @@ class _RealWorldCard extends StatelessWidget {
                           children: [
                             Text(l10n.accounts_expHeader,
                                 style: const TextStyle(
-                                    color: Colors.white54,
+                                    color: Ember.muted,
                                     fontSize: 9,
+                                    fontWeight: FontWeight.w600,
                                     letterSpacing: 1)),
                             const SizedBox(height: 2),
                             Text(acc.cardExpiry!,
                                 style: const TextStyle(
-                                    color: Colors.white,
+                                    color: Ember.text,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: 1)),
@@ -2733,8 +2778,9 @@ class _RealWorldCard extends StatelessWidget {
                                       : l10n.accounts_balance)
                                   .toUpperCase(),
                               style: const TextStyle(
-                                  color: Colors.white54,
+                                  color: Ember.muted,
                                   fontSize: 9,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
                           Text(
@@ -2747,7 +2793,7 @@ class _RealWorldCard extends StatelessWidget {
                                       : app.getEffectiveBalance(acc),
                                   acc.currency),
                               style: const TextStyle(
-                                  color: Colors.white,
+                                  color: Ember.text,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800)),
                         ],
@@ -2929,8 +2975,10 @@ class _RealWorldCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
+                            // The Ember scheme's error container can fall back
+                            // to its error foreground. Keep the status ink legible.
                             color: (statement.isOverdue || statement.isDueSoon)
-                                ? cs.errorContainer
+                                ? cs.error.withValues(alpha: 0.12)
                                 : cs.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -2939,7 +2987,9 @@ class _RealWorldCard extends StatelessWidget {
                             children: [
                               Text(
                                 statement.isOverdue
-                                    ? '${l10n.recurring_overdue} (${-statement.daysUntilDue!}d)'
+                                    ? l10n.creditCard_overdueDays(l10n.creditCard_dayCount(
+                                        -statement.daysUntilDue!,
+                                        Numerals.count(-statement.daysUntilDue!)))
                                     : statement.daysUntilDue == 0
                                         ? l10n.recurring_dueToday
                                         : l10n.recurring_dueInDays(
@@ -2954,7 +3004,7 @@ class _RealWorldCard extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                DateFormat.MMMd().format(statement.dueDate!),
+                                AppDate('d MMM', l10n.localeName).format(statement.dueDate!),
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
@@ -3127,8 +3177,8 @@ class _GoldPreviewCard extends StatelessWidget {
             _InfoRow(
               label: l10n.accounts_weightTimesPurity,
               value:
-                  '${grams!.toStringAsFixed(2)} g × ${(karat / 24 * 100).toStringAsFixed(1)}%',
-              color: cs.onSurface.withValues(alpha: 0.6),
+                  '${grams!.toStringAsFixed(2)} g × ${Numerals.percent(karat / 24 * 100, decimals: 1)}',
+              color: Ember.muted,
             ),
           ],
         ],
@@ -3284,7 +3334,7 @@ class _CreditReminderSection extends StatelessWidget {
                           Text(l10n.recurring_remindMeAt,
                               style: TextStyle(
                                   fontSize: 11,
-                                  color: cs.onSurface.withValues(alpha: 0.55))),
+                                  color: Ember.muted)),
                           Text(time.format(context),
                               style: TextStyle(
                                   fontSize: 16,

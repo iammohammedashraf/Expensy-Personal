@@ -129,8 +129,11 @@ class Numerals {
       _arabicIndic ? '\u2066$sign$text\u2069' : '$sign$text';
 
   /// A percent, such as "42%" or "٤٢٪".
-  static String percent(num value, {int decimals = 0}) =>
-      '${number(value, decimals: decimals)}${_arabicIndic ? '٪' : '%'}';
+  static String percent(num value, {int decimals = 0, bool showPlus = false}) {
+    final text = '${showPlus && value >= 0 ? '+' : ''}${number(value, decimals: decimals)}';
+    // Keep the percent glyph in the number's LTR run even inside Arabic copy.
+    return _arabicIndic ? '\u2066$text٪\u2069' : '$text%';
+  }
 
   /// The currency as the sentence around it writes it. A three-letter code is
   /// a Latin token dropped into an Arabic sentence, and the reader has to
@@ -171,24 +174,50 @@ class Numerals {
 /// string, and the reader gets its pieces out of order. Parsing is untouched,
 /// because a date read back as a key must stay Latin.
 class AppDate extends DateFormat {
-  AppDate([String? newPattern, String? locale]) : super(newPattern, locale);
+  AppDate([String? newPattern, String? locale])
+      : super(_displayPattern(newPattern), locale);
+
+  static String? _displayPattern(String? pattern) {
+    if (pattern == null || !pattern.contains('MMM')) return pattern;
+    // Named months are read in prose, without a padded day. Preserve numeric
+    // dates and file/record keys, whose width is intentional.
+    return pattern.replaceAll(RegExp(r'\bdd\b'), 'd');
+  }
 
   static const List<String> _months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
   ];
 
+  /// Weekdays by [DateTime.weekday]: Monday is 1.
+  static const List<String> _weekdays = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+
   @override
   String format(DateTime date) {
     var out = super.format(date);
+    final arabic = (Intl.defaultLocale ?? '').startsWith('ar');
+    if (arabic) {
+      // The weekday and the month are the app's words, not the user's data:
+      // on an Arabic screen they are Arabic whatever the digits setting is.
+      for (var d = 0; d < 7; d++) {
+        final day = DateTime(2026, 6, 1 + d);
+        final name = _weekdays[day.weekday - 1];
+        final full = DateFormat.EEEE('en_US').format(day);
+        final short = DateFormat.E('en_US').format(day);
+        if (out.contains(full)) out = out.replaceAll(full, name);
+        if (out.contains(short)) out = out.replaceAll(short, name);
+      }
+      for (var m = 0; m < 12; m++) {
+        final full = DateFormat.MMMM('en_US').format(DateTime(2026, m + 1, 1));
+        final short = DateFormat.MMM('en_US').format(DateTime(2026, m + 1, 1));
+        if (out.contains(full)) out = out.replaceAll(full, _months[m]);
+        if (out.contains(short)) out = out.replaceAll(short, _months[m]);
+      }
+    }
     if (!Numerals.arabicIndic) return out;
     out = out.replaceAll('AM', 'ص').replaceAll('PM', 'م');
-    for (var m = 0; m < 12; m++) {
-      final full = DateFormat.MMMM('en_US').format(DateTime(2026, m + 1, 1));
-      final short = DateFormat.MMM('en_US').format(DateTime(2026, m + 1, 1));
-      if (out.contains(full)) out = out.replaceAll(full, _months[m]);
-      if (out.contains(short)) out = out.replaceAll(short, _months[m]);
-    }
     return Numerals.digits(out);
   }
 }

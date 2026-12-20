@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
@@ -389,10 +390,10 @@ class _CertificateSheetState extends State<CertificateSheet> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: kCertificateColor.withValues(alpha: 0.1),
+                  color: Ember.income.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                      color: kCertificateColor.withValues(alpha: 0.3)),
+                      color: Ember.income.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   children: [
@@ -409,7 +410,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
-                            color: kCertificateColor,
+                            color: Ember.income,
                           ),
                         ),
                       ],
@@ -445,7 +446,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
               FintechReminderToggle(
                 value: _reminderEnabled,
                 title: l10n.certificates_paymentReminder,
-                activeColor: kCertificateColor,
+                activeColor: Ember.income,
                 onChanged: (v) async {
                   if (v) {
                     final granted =
@@ -486,7 +487,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
                               children: [
                                 Icon(Icons.access_time_rounded,
                                     size: 20,
-                                    color: kCertificateColor),
+                                    color: Ember.income),
                                 const SizedBox(width: 10),
                                 Text(
                                   l10n.certificates_reminderTime,
@@ -500,7 +501,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
-                                color: kCertificateColor
+                                color: Ember.income
                                     .withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -508,7 +509,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
                                 _reminderTime,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  color: kCertificateColor,
+                                  color: Ember.income,
                                   fontSize: 13,
                                 ),
                               ),
@@ -519,7 +520,11 @@ class _CertificateSheetState extends State<CertificateSheet> {
                     ),
                     const Divider(height: 16),
                     // 2 Days Before Switch
-                    SwitchListTile.adaptive(
+                    // A Material under the tile: it paints its ink on the
+                    // nearest one, and this block is a coloured box.
+                    Material(
+                      type: MaterialType.transparency,
+                      child: SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       dense: true,
                       title: Text(
@@ -528,9 +533,10 @@ class _CertificateSheetState extends State<CertificateSheet> {
                             fontSize: 13.5, fontWeight: FontWeight.w600),
                       ),
                       value: _reminderEarlyEnabled,
-                      activeTrackColor: kCertificateColor,
+                      activeTrackColor: Ember.income,
                       onChanged: (v) =>
                           setState(() => _reminderEarlyEnabled = v),
+                    ),
                     ),
                   ],
                 ),
@@ -547,79 +553,102 @@ class _CertificateSheetState extends State<CertificateSheet> {
                 maxLines: 2,
                 onSaved: (val) => _notes = val?.trim() ?? '',
               ),
-              const SizedBox(height: 20),
-
-              // Save Button
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                ),
-                onPressed: () async {
-                  if (!_formKey.currentState!.validate()) return;
-                  _formKey.currentState!.save();
-
-                  if (_accountId == null || _accountId!.isEmpty) {
-                    showAppSnackbar(
-                        context, l10n.certificates_selectLinkedBank);
-                    return;
-                  }
-
-                  if (widget.existing == null) {
-                    final cert = Certificate(
-                      id: app.newId(),
-                      name: _name,
-                      amount: _amount,
-                      currency: _currency,
-                      startDate: _startDate,
-                      endDate: _endDate,
-                      interestRate: _interestRate,
-                      collectionType: _collectionType,
-                      collectionDay: _collectionDay,
-                      customPayoutAmount: _customPayoutAmount,
-                      accountId: _accountId!,
-                      reminderEnabled: _reminderEnabled,
-                      reminderTime: _reminderTime,
-                      reminderEarlyEnabled: _reminderEarlyEnabled,
-                      notes: _notes,
-                      createdAt: DateTime.now(),
-                    );
-                    await app.addCertificate(cert);
-                  } else {
-                    final updated = widget.existing!.copyWith(
-                      name: _name,
-                      amount: _amount,
-                      currency: _currency,
-                      startDate: _startDate,
-                      endDate: _endDate,
-                      interestRate: _interestRate,
-                      collectionType: _collectionType,
-                      collectionDay: _collectionDay,
-                      customPayoutAmount: _customPayoutAmount,
-                      accountId: _accountId!,
-                      reminderEnabled: _reminderEnabled,
-                      reminderTime: _reminderTime,
-                      reminderEarlyEnabled: _reminderEarlyEnabled,
-                      notes: _notes,
-                    );
-                    await app.updateCertificate(updated);
-                  }
-
-                  if (context.mounted) Navigator.pop(context);
-                },
-                child: Text(
-                  widget.existing == null
-                      ? l10n.certificates_addCertificate
-                      : l10n.accounts_saveChanges,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 15),
-                ),
-              ),
+              const SizedBox(height: 8),
             ],
           ),
         ],
+        // Pinned like every other sheet: the form scrolls under this bar, so
+        // the last field can never sit behind Save.
+        pinnedBottom: Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Row(children: [
+            Expanded(
+                child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Ember.muted,
+                side: const BorderSide(color: Ember.lineStrong),
+                minimumSize: const Size.fromHeight(46),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.shared_widgets_cancel),
+            )),
+            const SizedBox(width: 12),
+            Expanded(
+                child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Ember.saveIncome,
+                foregroundColor: Ember.saveText,
+                minimumSize: const Size.fromHeight(46),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+              onPressed: _save,
+              child: Text(
+                widget.existing == null
+                    ? l10n.settings_save
+                    : l10n.accounts_saveChanges,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            )),
+          ]),
+        ),
       ),
     );
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
+    final app = context.read<AppProvider>();
+    if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
+
+    if (_accountId == null || _accountId!.isEmpty) {
+      showAppSnackbar(context, l10n.certificates_selectLinkedBank);
+      return;
+    }
+
+    if (widget.existing == null) {
+      final cert = Certificate(
+        id: app.newId(),
+        name: _name,
+        amount: _amount,
+        currency: _currency,
+        startDate: _startDate,
+        endDate: _endDate,
+        interestRate: _interestRate,
+        collectionType: _collectionType,
+        collectionDay: _collectionDay,
+        customPayoutAmount: _customPayoutAmount,
+        accountId: _accountId!,
+        reminderEnabled: _reminderEnabled,
+        reminderTime: _reminderTime,
+        reminderEarlyEnabled: _reminderEarlyEnabled,
+        notes: _notes,
+        createdAt: DateTime.now(),
+      );
+      await app.addCertificate(cert);
+    } else {
+      final updated = widget.existing!.copyWith(
+        name: _name,
+        amount: _amount,
+        currency: _currency,
+        startDate: _startDate,
+        endDate: _endDate,
+        interestRate: _interestRate,
+        collectionType: _collectionType,
+        collectionDay: _collectionDay,
+        customPayoutAmount: _customPayoutAmount,
+        accountId: _accountId!,
+        reminderEnabled: _reminderEnabled,
+        reminderTime: _reminderTime,
+        reminderEarlyEnabled: _reminderEarlyEnabled,
+        notes: _notes,
+      );
+      await app.updateCertificate(updated);
+    }
+
+    if (mounted) Navigator.pop(context);
   }
 }

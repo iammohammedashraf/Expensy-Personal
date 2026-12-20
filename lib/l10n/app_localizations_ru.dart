@@ -9,6 +9,48 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get home_cardBalancesCaption => 'card balances';
+
+  @override
+  String get home_liabilitiesCaption => 'liabilities';
+
+  @override
+  String get home_personalDebtsLoans => 'Personal debts & loans';
+
+  @override
+  String creditCard_dayCount(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String creditCard_overdueDays(String days) {
+    return 'Overdue ($days)';
+  }
+
+  @override
+  String get accountDetail_addExpense => 'Add expense';
+
+  @override
+  String get accountDetail_addIncome => 'Add income';
+
+  @override
+  String home_netWithGoals(String assets, String saved) {
+    return 'Assets $assets + goals $saved';
+  }
+
+  @override
+  String home_netComposition(
+      String assets, String saved, String debtLabel, String debts) {
+    return 'Assets $assets + goals $saved − $debtLabel $debts';
+  }
+
+  @override
   String get appTitle => 'Дорогой';
 
   @override
@@ -354,7 +396,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String accounts_pure(Object percentage) {
-    return 'Чистота $percentage%';
+    return 'Чистота $percentage';
   }
 
   @override
@@ -791,7 +833,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String budget_percentUsed(Object percent) {
-    return '$percent% использовано';
+    return '$percent использовано';
   }
 
   @override
@@ -973,7 +1015,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String wrapped_savingsRate(Object rate) {
-    return 'Норма сбережений: $rate%';
+    return 'Норма сбережений: $rate';
   }
 
   @override
@@ -986,7 +1028,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String wrapped_topCategoryShare(Object percent) {
-    return '$percent% от общих расходов';
+    return '$percent от общих расходов';
   }
 
   @override
@@ -1061,7 +1103,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String insights_percentSaved(Object percent) {
-    return '$percent% сэкономлено в этом месяце';
+    return '$percent сэкономлено в этом месяце';
   }
 
   @override
@@ -1142,7 +1184,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String statistics_percentOfBudget(Object percent) {
-    return '$percent% бюджета';
+    return '$percent бюджета';
   }
 
   @override
@@ -1327,7 +1369,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String wishlist_funded(String percent, String saved, String target) {
-    return '$percent% накоплено ($saved / $target)';
+    return '$percent накоплено ($saved / $target)';
   }
 
   @override
@@ -2902,6 +2944,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отслеживайте доходные вклады, сертификаты и выплаты процентов.';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'Активен';
 
   @override
@@ -3443,7 +3491,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String budget_percentSaved(String percent) {
-    return 'Накоплено $percent%';
+    return 'Накоплено $percent';
   }
 
   @override
@@ -3567,7 +3615,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String insights_projOfBudget(String percent) {
-    return ' ($percent% от бюджета)';
+    return ' ($percent от бюджета)';
   }
 
   @override
@@ -4474,6 +4522,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get gam3ya_turnUnsetHint => 'Not counted in the forecast';
+
+  @override
+  String gam3ya_payoutAmount(Object amount) {
+    return 'Payout $amount';
+  }
+
+  @override
+  String gam3ya_overdueLine(int count, String countText, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText overdue · oldest $date',
+      one: '$countText overdue · oldest $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get gam3ya_potReceived => 'Pot received';
 
   @override
@@ -4484,7 +4551,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gam3ya_empty =>
-      'No circles yet. Add the جمعية you are part of and its instalments will show up in your plan.';
+      'No circles yet. Add the gam3ya you are part of and its instalments will show up in your plan.';
 
   @override
   String get gam3ya_add => 'New circle';
@@ -4527,6 +4594,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gam3ya_finished => 'All instalments paid';
+
+  @override
+  String get gam3ya_payoutReadyToLog => 'Payout due';
 
   @override
   String gam3ya_payoutReady(String amount, String date) {
@@ -4600,7 +4670,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gam3ya_adminFeeShort => 'Admin fee';
 
   @override
-  String get gam3ya_adminFee => 'Admin fee (total, optional)';
+  String get gam3ya_adminFee => 'Total admin fee';
 
   @override
   String get gam3ya_frequency => 'Contribution frequency';
@@ -4616,6 +4686,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gam3ya_autoPay => 'Auto-pay from linked account';
+
+  @override
+  String get gam3ya_autoPayNeedsAccount =>
+      'Link an account to enable auto-pay.';
 
   @override
   String get gam3ya_reminder => 'Payment reminder';
@@ -5248,7 +5322,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountDetail_filterAll => 'All';
 
   @override
-  String get accountDetail_filterDw => 'Deposits & Withdrawals';
+  String get accountDetail_filterDw => 'Deposits / withdrawals';
 
   @override
   String get accountDetail_search => 'Search transactions';
@@ -5301,19 +5375,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String insights_percentKept(String percent) {
-    return '$percent% of income kept';
+    return '$percent of income kept';
   }
 
   @override
-  String gam3ya_headerSub(String circles, String due) {
-    return '$circles circles · $due due this month';
+  String gam3ya_headerSub(int circles, String circlesText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      circles,
+      locale: localeName,
+      other: '$circlesText circles',
+      one: '1 circle',
+      zero: 'No circles',
+    );
+    return '$_temp0';
   }
 
   @override
   String get gam3ya_filterAll => 'All';
 
   @override
-  String get gam3ya_filterDue => 'Due';
+  String get gam3ya_filterDue => 'Owed';
 
   @override
   String get gam3ya_filterPaid => 'Paid up';
@@ -5339,6 +5420,17 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String gam3ya_monthsLeft(String count) {
     return '$count months left';
+  }
+
+  @override
+  String gam3ya_monthsCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText months',
+      one: '$countText month',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5515,11 +5607,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get home_netUnchangedAllTime => 'No change in net worth all time';
+  String get home_netUnchangedAllTime => 'No change since you started';
 
   @override
-  String home_netAfterDebts(String amount) {
-    return 'After $amount of cards, loans and instalments';
+  String home_netAfterDebts(String assets, String debtLabel, String amount) {
+    return 'Assets $assets − $debtLabel $amount';
   }
 
   @override

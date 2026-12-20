@@ -161,7 +161,7 @@ void main() {
 
     // 1. no activity at all.
     await report(tester, 'no-activity', await seed(bank: 1000),
-        expectedChange: 'No change in net worth all time');
+        expectedChange: 'No change since you started');
 
     // 2. activity that nets to zero: 200 in, 200 out.
     await report(
@@ -171,7 +171,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 200.0, 'Groceries'],
         ]),
-        expectedChange: 'No change in net worth all time',
+        expectedChange: 'No change since you started',
         previous: 1000);
 
     // 3. real movement: 200 in, 50 out.

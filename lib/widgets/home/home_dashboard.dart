@@ -20,6 +20,7 @@ import '../../screens/net_worth_screen.dart';
 import '../../screens/recurring_screen.dart';
 import '../../screens/wishlist_screen.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/ember.dart';
 import '../../utils/haptics.dart';
 import '../presets_carousel.dart';
 import 'accounts_overview.dart';
@@ -115,8 +116,7 @@ class _DataTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final muted = cs.onSurface.withValues(alpha: 0.5);
+    final muted = Ember.muted;
     final title = dash(context, this.title);
     final data = _TileData(data0.value, dash(context, data0.subtitle),
         lines: [for (final l in data0.lines) dash(context, l)],
@@ -124,7 +124,7 @@ class _DataTile extends StatelessWidget {
         number: data0.number,
         formatter: data0.formatter);
     final titleRow = Row(children: [
-      Icon(icon, size: 15, color: cs.primary),
+      Icon(icon, size: 15, color: Ember.accent),
       const SizedBox(width: 6),
       Expanded(
         child: Text(title,
@@ -133,7 +133,7 @@ class _DataTile extends StatelessWidget {
             style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: cs.onSurface.withValues(alpha: 0.7))),
+                color: Ember.muted)),
       ),
     ]);
     Widget valueText(TextStyle st, {int? maxLines}) => data.number != null
@@ -159,7 +159,7 @@ class _DataTile extends StatelessWidget {
                 // wraps to a second line rather than cutting the second one
                 // off on a 360pt screen.
                 Text(data.subtitle,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontSize: 10.5,
@@ -188,7 +188,7 @@ class _DataTile extends StatelessWidget {
             if (size == HomeSize.l && data.lines.isNotEmpty) ...[
               const SizedBox(height: 10),
               Divider(
-                  height: 1, color: cs.outlineVariant.withValues(alpha: 0.4)),
+                  height: 1, color: Ember.line),
               const SizedBox(height: 8),
               for (final l in data.lines)
                 Padding(
@@ -199,14 +199,14 @@ class _DataTile extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: cs.onSurface.withValues(alpha: 0.8))),
+                          color: Ember.muted)),
                 ),
             ],
           ]);
     }
     return PressScale(
         child: Material(
-      color: cs.surfaceContainerLow,
+      color: Ember.surface,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -217,7 +217,7 @@ class _DataTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border:
-                Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+                Border.all(color: Ember.line),
           ),
           child: body,
         ),
@@ -242,7 +242,7 @@ class _DataTile extends StatelessWidget {
     return (text: 'No spending last month to compare', pct: null);
   }
   final pct = ((thisMonth - lastSame) / lastSame * 100).round();
-  return (text: '${pct >= 0 ? '+' : ''}$pct% vs same days last month', pct: pct);
+  return (text: '${Numerals.percent(pct, showPlus: true)} vs same days last month', pct: pct);
 }
 
 String _dateLabel(BuildContext context, DateTime d) =>
@@ -287,13 +287,26 @@ List<_Spec> _buildSpecs() {
     _Spec('debts', 'Debts & Loans', Icons.handshake_outlined, _allSizes,
         HomeSize.m, (c, size) {
       final l10n = AppLocalizations.of(c)!;
-      return tile(c, size, Icons.handshake_outlined, l10n.home_debtsLoans,
+      return tile(c, size, Icons.handshake_outlined, l10n.home_personalDebtsLoans,
           (app, fmt) {
         final owed = app.totalLentMoneyValue;
         final owe = app.totalBorrowedMoneyValue + app.totalOutstandingLoanDebt;
+        // One short fact, not a sentence: this tile is half a screen wide and
+        // two clauses wrapped it across the width with the total floating at
+        // the end. Nothing owed says nothing beyond the zero.
+        final String line;
+        if (owed < 0.005 && owe < 0.005) {
+          line = '';
+        } else if (owe < 0.005) {
+          line = '${l10n.home_owedToYou} ${fmt(owed)}';
+        } else if (owed < 0.005) {
+          line = '${l10n.home_youOwe} ${fmt(owe)}';
+        } else {
+          line = '${l10n.home_owedToYou} ${fmt(owed)} · ${l10n.home_youOwe} ${fmt(owe)}';
+        }
         return _TileData(
           fmt(owed - owe),
-          '${l10n.home_owedToYou} ${fmt(owed)} · ${l10n.home_youOwe} ${fmt(owe)}',
+          line,
           lines: [
             '${l10n.home_owedToYou}: ${fmt(owed)}',
             '${l10n.home_youOwe}: ${fmt(owe)}',
@@ -450,7 +463,7 @@ List<_Spec> _buildSpecs() {
         }
         final over = rows.where((r) => r.value >= 1).length;
         return _TileData(
-          '${(rows.first.value * 100).round()}%',
+          '${Numerals.percent(rows.first.value * 100)}',
           over > 0
               ? '$over over budget · highest ${rows.first.key}'
               : 'Highest: ${rows.first.key}',
@@ -459,7 +472,7 @@ List<_Spec> _buildSpecs() {
               : (rows.first.value >= 0.8 ? Colors.orange : kSuccessColor),
           lines: [
             for (final r in rows.take(4))
-              '${r.key} · ${(r.value * 100).round()}%'
+              '${r.key} · ${Numerals.percent(r.value * 100)}'
           ],
         );
       }, const BudgetScreen());
@@ -493,7 +506,7 @@ List<_Spec> _buildSpecs() {
               : 'of ${fmt(target)} · ${goals.length} goal${goals.length == 1 ? '' : 's'}',
           lines: [
             for (final g in goals.take(3))
-              '${g.name} · ${g.targetAmount > 0 ? (g.currentAmount / g.targetAmount * 100).round() : 0}%'
+              '${g.name} · ${Numerals.percent(g.targetAmount > 0 ? g.currentAmount / g.targetAmount * 100 : 0)}'
           ],
         );
       }, const WishlistScreen());
@@ -620,7 +633,6 @@ class _Editor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final used = layout.map((e) => e.id).toSet();
     final hidden = _specs.where((s) => !used.contains(s.id)).toList();
     return Padding(
@@ -631,7 +643,7 @@ class _Editor extends StatelessWidget {
           Text(
             dash(context, 'Drag to reorder. Pick a size, or remove a widget.'),
             style: TextStyle(
-                fontSize: 12.5, color: cs.onSurface.withValues(alpha: 0.6)),
+                fontSize: 12.5, color: Ember.muted),
           ),
           const SizedBox(height: 8),
           ReorderableListView(
@@ -738,17 +750,16 @@ class _EditRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
+        color: Ember.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+        border: Border.all(color: Ember.line),
       ),
       child: Row(children: [
-        Icon(spec.icon, size: 20, color: cs.primary),
+        Icon(spec.icon, size: 20, color: Ember.accent),
         const SizedBox(width: 10),
         Expanded(
           child: Column(

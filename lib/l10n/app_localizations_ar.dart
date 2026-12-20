@@ -9,6 +9,50 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get home_cardBalancesCaption => 'أرصدة الكروت';
+
+  @override
+  String get home_liabilitiesCaption => 'الالتزامات';
+
+  @override
+  String get home_personalDebtsLoans => 'ديون شخصية وقروض';
+
+  @override
+  String creditCard_dayCount(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String creditCard_overdueDays(String days) {
+    return 'متأخر ($days)';
+  }
+
+  @override
+  String get accountDetail_addExpense => 'أضف مصروف';
+
+  @override
+  String get accountDetail_addIncome => 'أضف دخل';
+
+  @override
+  String home_netWithGoals(String assets, String saved) {
+    return 'أصول $assets زائد $saved في أهداف الادخار';
+  }
+
+  @override
+  String home_netComposition(
+      String assets, String saved, String debtLabel, String debts) {
+    return 'أصول $assets زائد $saved في أهداف الادخار، ناقص $debts $debtLabel';
+  }
+
+  @override
   String get appTitle => 'قرش';
 
   @override
@@ -348,7 +392,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String accounts_pure(Object percentage) {
-    return 'نقي بنسبة $percentage%';
+    return 'نقي بنسبة $percentage';
   }
 
   @override
@@ -784,7 +828,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String budget_percentUsed(Object percent) {
-    return 'تم استخدام $percent%';
+    return 'تم استخدام $percent';
   }
 
   @override
@@ -965,7 +1009,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String wrapped_savingsRate(Object rate) {
-    return 'معدل الادخار: $rate%';
+    return 'معدل الادخار: $rate';
   }
 
   @override
@@ -978,7 +1022,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String wrapped_topCategoryShare(Object percent) {
-    return '$percent% من إجمالي إنفاقك';
+    return '$percent من إجمالي إنفاقك';
   }
 
   @override
@@ -1051,7 +1095,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_percentSaved(Object percent) {
-    return 'تم توفير $percent% هذا الشهر';
+    return 'تم توفير $percent هذا الشهر';
   }
 
   @override
@@ -1059,7 +1103,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_percentOfTotal(Object percent) {
-    return '$percent% من الإجمالي';
+    return '$percent من الإجمالي';
   }
 
   @override
@@ -1129,7 +1173,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String statistics_percentOfBudget(Object percent) {
-    return '$percent% من الميزانية';
+    return '$percent من الميزانية';
   }
 
   @override
@@ -1311,7 +1355,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String wishlist_funded(String percent, String saved, String target) {
-    return 'تم تمويل $percent% ($saved / $target)';
+    return 'تم تمويل $percent ($saved / $target)';
   }
 
   @override
@@ -2564,32 +2608,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_cardHolderOptional => 'اسم حامل البطاقة (اختياري)';
 
   @override
-  String get accounts_last4Digits => 'آخر ٤ أرقام';
+  String get accounts_last4Digits => 'آخر ٤';
 
   @override
   String get accounts_expiryDate => 'تاريخ الانتهاء (شهر/سنة)';
 
   @override
-  String get accounts_creditLimitOptional => 'الحد الائتماني (اختياري)';
+  String get accounts_creditLimitOptional => 'الحد الائتماني';
 
   @override
-  String get accounts_minPaymentOptional => 'الحد الأدنى للدفع (اختياري)';
+  String get accounts_minPaymentOptional => 'الحد الأدنى للدفع';
 
   @override
-  String get accounts_statementDayOptional => 'يوم كشف الحساب (اختياري)';
+  String get accounts_statementDayOptional => 'يوم كشف الحساب';
 
   @override
   String get accounts_statementDayExample => 'مثال: ٢٠';
 
   @override
-  String get accounts_dueDayOptional => 'يوم الاستحقاق (اختياري)';
+  String get accounts_dueDayOptional => 'يوم الاستحقاق';
 
   @override
   String get accounts_dueDayExample => 'مثال: ١٠';
 
   @override
-  String get accounts_linkedAccountOptional =>
-      'الحساب البنكي المرتبط (اختياري)';
+  String get accounts_linkedAccountOptional => 'الحساب البنكي المرتبط';
 
   @override
   String get accounts_excludeCardBalance =>
@@ -2881,6 +2924,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get certificates_noCertificatesDesc =>
       'تتبع الشهادات والودائع ذات العائد المرتفع والأرباح التلقائية.';
+
+  @override
+  String get certificates_details => 'التفاصيل';
+
+  @override
+  String get certificates_perAnnum => 'سنوياً';
 
   @override
   String get certificates_active => 'نشطة';
@@ -3310,7 +3359,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_editCard => 'تعديل البطاقة';
 
   @override
-  String get accounts_cardNameHint => 'اسم البطاقة (مثال: Visa Platinum)';
+  String get accounts_cardNameHint => 'اسم البطاقة (مثال: فيزا بلاتينيوم)';
 
   @override
   String get accounts_debitCard => 'بطاقة خصم مباشر';
@@ -3345,8 +3394,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_initialAmountOwed => 'المبلغ المستحق المبدئي';
 
   @override
-  String get accounts_cardDebtHint =>
-      'أدخل المبلغ المستحق حالياً على هذه البطاقة (يُحفظ كدين)';
+  String get accounts_cardDebtHint => 'يُحفظ كدين على هذه البطاقة';
 
   @override
   String accounts_nextCycleCloses(String day) {
@@ -3424,7 +3472,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String budget_percentSaved(String percent) {
-    return 'تم ادخار $percent%';
+    return 'تم ادخار $percent';
   }
 
   @override
@@ -3545,7 +3593,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_projOfBudget(String percent) {
-    return ' ($percent% من الميزانية)';
+    return ' ($percent من الميزانية)';
   }
 
   @override
@@ -3942,7 +3990,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String certificates_collectionDayLabel(String frequency, String day) {
-    return '$frequency (يوم $day)';
+    return '$frequency (يوم $day من الشهر)';
   }
 
   @override
@@ -4393,7 +4441,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get outlook_leftOutAll =>
-      'مفيش جمعية داخلة في الخطة: مفيش شهر دور متسجل لأي واحدة منهم.';
+      'مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.';
 
   @override
   String outlook_dueInHorizon(String amount, String months) {
@@ -4402,7 +4450,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String outlook_horizonMonths(String months) {
-    return 'آخر $months شهر الجايين';
+    return 'الـ$months شهر الجايين';
   }
 
   @override
@@ -4428,7 +4476,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String gam3ya_payoutNoTurn(String amount) {
-    return 'المبلغ $amount، الدور مش متسجل';
+    return 'مبلغ القبض $amount، الدور مش متسجل';
   }
 
   @override
@@ -4445,6 +4493,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String gam3ya_turnDerived(String date) {
     return 'من الاستلام يوم $date';
+  }
+
+  @override
+  String get gam3ya_turnUnsetHint => 'مش محسوب في التوقعات';
+
+  @override
+  String gam3ya_payoutAmount(Object amount) {
+    return 'مبلغ القبض $amount';
+  }
+
+  @override
+  String gam3ya_overdueLine(int count, String countText, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText متأخر · أقدمها $date',
+      many: '$countText متأخرًا · أقدمها $date',
+      few: '$countText متأخرة · أقدمها $date',
+      two: '$countText متأخران · أقدمها $date',
+      one: '$countText متأخر · أقدمها $date',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4501,6 +4571,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gam3ya_finished => 'تم دفع كل الأقساط';
+
+  @override
+  String get gam3ya_payoutReadyToLog => 'المبلغ مستحق';
 
   @override
   String gam3ya_payoutReady(String amount, String date) {
@@ -4574,7 +4647,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gam3ya_adminFeeShort => 'رسوم إدارية';
 
   @override
-  String get gam3ya_adminFee => 'رسوم إدارية (إجمالي، اختياري)';
+  String get gam3ya_adminFee => 'إجمالي الرسوم';
 
   @override
   String get gam3ya_frequency => 'تكرار المساهمة';
@@ -4590,6 +4663,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gam3ya_autoPay => 'دفع تلقائي من الحساب المرتبط';
+
+  @override
+  String get gam3ya_autoPayNeedsAccount => 'اربط حسابًا لتفعيل الدفع التلقائي.';
 
   @override
   String get gam3ya_reminder => 'تذكير بالدفع';
@@ -5288,19 +5364,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_percentKept(String percent) {
-    return '$percent% من الدخل تم توفيره';
+    return '$percent من الدخل تم توفيره';
   }
 
   @override
-  String gam3ya_headerSub(String circles, String due) {
-    return '$circles جمعية · $due مستحق هذا الشهر';
+  String gam3ya_headerSub(int circles, String circlesText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      circles,
+      locale: localeName,
+      other: '$circlesText جمعية',
+      many: '$circlesText جمعية',
+      few: '$circlesText جمعيات',
+      two: 'جمعيتان',
+      one: 'جمعية واحدة',
+      zero: 'لا جمعيات',
+    );
+    return '$_temp0';
   }
 
   @override
   String get gam3ya_filterAll => 'الكل';
 
   @override
-  String get gam3ya_filterDue => 'مستحق';
+  String get gam3ya_filterDue => 'عليّ';
 
   @override
   String get gam3ya_filterPaid => 'مكتمل';
@@ -5325,7 +5411,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String gam3ya_monthsLeft(String count) {
-    return 'باقي $count شهور';
+    return 'متبقي $count شهر';
+  }
+
+  @override
+  String gam3ya_monthsCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText شهر',
+      many: '$countText شهرًا',
+      few: '$countText أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5505,8 +5605,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
 
   @override
-  String home_netAfterDebts(String amount) {
-    return 'بعد خصم $amount كروت وقروض وأقساط';
+  String home_netAfterDebts(String assets, String debtLabel, String amount) {
+    return 'أصول $assets ناقص $amount $debtLabel';
   }
 
   @override

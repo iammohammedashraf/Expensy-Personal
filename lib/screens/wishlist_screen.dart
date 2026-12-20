@@ -329,7 +329,7 @@ class _WishCard extends StatelessWidget {
                                 const SizedBox(width: 5),
                                 Text(
                                   l10n.wishlist_funded(
-                                    Numerals.count(percent),
+                                    Numerals.percent(percent),
                                     formatAmount(goal.currentAmount, goal.currency),
                                     formatAmount(goal.targetAmount, goal.currency),
                                   ),

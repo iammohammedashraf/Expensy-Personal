@@ -9,6 +9,12 @@ class NavMetrics {
   static const double barSideMargin = 20.0;
   static const double fabGap = 12.0;
   static const double fabHeight = 48.0;
+  static const double standaloneFabHeight = 56.0;
+
+  /// For lists with actionable content across their whole width, reserve the
+  /// FAB lane outside the scroll viewport, so a row cannot slide underneath.
+  static double fabViewportInset(double bottomOffset, double buttonHeight) =>
+      bottomOffset + buttonHeight + scrollExtraGap;
   static const double fabSideMargin = 20.0;
   static const double scrollExtraGap = 16.0;
 

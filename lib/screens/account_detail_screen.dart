@@ -10,6 +10,7 @@ import '../models/models.dart';
 import '../providers/aggregations.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/haptics.dart';
 import '../widgets/balance_changes_section.dart';
@@ -41,7 +42,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
   Widget build(BuildContext context) {
     final accountId = widget.accountId;
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
     final acc = app.accountById(accountId);
     if (acc == null) {
@@ -180,12 +180,18 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         : app.accountById(acc.linkedAccountId!);
 
     final hideBalance = app.settings.hideBalance;
+    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: Ember.bg,
       appBar: AppBar(
+        backgroundColor: Ember.bg,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: Ember.text,
         title: Text(
           acc.name,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: const TextStyle(
+              color: Ember.text, fontWeight: FontWeight.w800),
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
@@ -197,34 +203,34 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           ),
         ],
       ),
-      body: ListView(
+      body: EmberPage(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
         children: staggerChildren([
           // ── Balance hero ────────────────────────────────────────────
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(20),
+              color: Ember.surface,
+              border: Border.all(color: Ember.lineStrong),
+              // The account's own colour stays, as a wash behind the figure
+              // rather than a slab the page has to fight.
               gradient: LinearGradient(
-                // A light sweep, not a reading direction: physical in both languages.
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [color.withValues(alpha: 0.85), color],
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: [
+                  color.withValues(alpha: 0.18),
+                  Ember.surface,
+                ],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.28),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    AccountTypeIcon(type: acc.type, size: 26, color: Colors.white),
+                    AccountTypeIcon(type: acc.type, size: 26, color: color),
                     const SizedBox(width: 8),
                     Text(
                       _typeLabel(acc, l10n).toUpperCase(),
@@ -232,7 +238,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                         fontSize: 10,
                         letterSpacing: 1.1,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: Ember.muted,
                       ),
                     ),
                     if (acc.excludeFromTotal) ...[
@@ -241,7 +247,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.25),
+                          color: Ember.surfaceAlt,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -249,7 +255,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                           style: const TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
-                              color: Colors.white),
+                              color: Ember.text),
                         ),
                       ),
                     ],
@@ -260,7 +266,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: Ember.muted,
                         ),
                       ),
                   ],
@@ -273,7 +279,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   style: const TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                    color: Ember.text,
                     letterSpacing: -0.6,
                   ),
                 ),
@@ -283,7 +289,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white.withValues(alpha: 0.75),
+                    color: Ember.muted,
                   ),
                 ),
                 if (acc.isCreditLike && acc.creditLimit != null) ...[
@@ -293,7 +299,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     '${formatAmount(acc.creditLimit!, acc.currency)}',
                     style: TextStyle(
                       fontSize: 11,
-                      color: Colors.white.withValues(alpha: 0.8),
+                      color: Ember.faint,
                     ),
                   ),
                 ],
@@ -304,7 +310,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
 
           // ── Period + in/out summary ─────────────────────────────────
           Material(
-            color: cs.surfaceContainer.withValues(alpha: 0.55),
+            color: Ember.surfaceAlt.withValues(alpha: 0.55),
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
@@ -325,7 +331,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     ),
                     const Spacer(),
                     Icon(Icons.expand_more_rounded,
-                        size: 18, color: cs.onSurface.withValues(alpha: 0.5)),
+                        size: 18, color: Ember.muted),
                   ],
                 ),
               ),
@@ -341,8 +347,17 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     MaterialPageRoute(
                         builder: (_) => AddTransactionScreen(
                             initialAccountId: acc.id, initialType: 'income'))),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Ember.income.withValues(alpha: 0.14),
+                  foregroundColor: Ember.income,
+                  side: BorderSide(color: Ember.income.withValues(alpha: 0.35)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  minimumSize: const Size.fromHeight(44),
+                ),
                 icon: const Icon(Icons.south_west_rounded, size: 18),
-                label: Text(l10n.accounts_income),
+                label: Text(l10n.accountDetail_addIncome,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
             const SizedBox(width: 10),
@@ -352,8 +367,17 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     context,
                     MaterialPageRoute(
                         builder: (_) => AddTransactionScreen(initialAccountId: acc.id))),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Ember.accent.withValues(alpha: 0.14),
+                  foregroundColor: Ember.accent,
+                  side: BorderSide(color: Ember.accent.withValues(alpha: 0.35)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                  minimumSize: const Size.fromHeight(44),
+                ),
                 icon: const Icon(Icons.north_east_rounded, size: 18),
-                label: Text(l10n.accounts_expense),
+                label: Text(l10n.accountDetail_addExpense,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
           ]),
@@ -400,7 +424,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             Expanded(
               child: _StatTile(
                 label: l10n.accounts_txs,
-                value: '$periodCount',
+                value: Numerals.count(periodCount),
                 color: cs.primary,
               ),
             ),
@@ -526,29 +550,39 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           // ── History ─────────────────────────────────────────────────
           const SizedBox(height: 18),
           _SectionLabel(text: l10n.accountDetail_transactions),
-          SizedBox(
-            height: 38,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final f in const ['all', 'income', 'expense', 'dw'])
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: ChoiceChip(
-                      key: ValueKey('accFilter_$f'),
-                      label: Text(f == 'all'
-                          ? l10n.accountDetail_filterAll
-                          : f == 'income'
-                              ? l10n.accounts_income
-                              : f == 'expense'
-                                  ? l10n.accounts_expense
-                                  : l10n.accountDetail_filterDw),
-                      selected: _filter == f,
-                      onSelected: (_) => setState(() => _filter = f),
-                    ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            children: [
+              for (final f in const ['all', 'income', 'expense', 'dw'])
+                ChoiceChip(
+                  key: ValueKey('accFilter_$f'),
+                  showCheckmark: false,
+                  backgroundColor: Ember.surface,
+                  selectedColor: Ember.accent.withValues(alpha: 0.18),
+                  side: BorderSide(
+                      color: _filter == f
+                          ? Ember.accent.withValues(alpha: 0.55)
+                          : Ember.line),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                  labelStyle:
+                      Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: _filter == f ? Ember.accent : Ember.muted,
                   ),
-              ],
-            ),
+                  label: Text(f == 'all'
+                      ? l10n.accountDetail_filterAll
+                      : f == 'income'
+                          ? l10n.accounts_income
+                          : f == 'expense'
+                              ? l10n.accounts_expense
+                              : l10n.accountDetail_filterDw),
+                  selected: _filter == f,
+                  onSelected: (_) => setState(() => _filter = f),
+                ),
+            ],
           ),
           const SizedBox(height: 8),
           TextField(
@@ -571,7 +605,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   l10n.accountDetail_empty,
                   style: TextStyle(
                     fontSize: 12.5,
-                    color: cs.onSurface.withValues(alpha: 0.5),
+                    color: Ember.muted,
                   ),
                 ),
               ),
@@ -580,6 +614,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             ..._buildHistory(context, app, l10n, shown, acc, hideBalance, pairs,
                 feesByTx, groupFeeTotal, groupFeeRow),
         ]),
+        ),
       ),
     );
   }
@@ -616,8 +651,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     Map<String, double> groupFeeTotal,
     Map<String, AppTransaction> groupFeeRow,
   ) {
-    final cs = Theme.of(context).colorScheme;
     final out = <Widget>[];
+    final cs = Theme.of(context).colorScheme;
     if (_selected.isNotEmpty) {
       out.add(TransactionSelectionBar(
         count: _selected.length,
@@ -648,7 +683,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.3,
-              color: cs.onSurface.withValues(alpha: 0.45),
+              color: Ember.muted,
             ),
           ),
         ));
@@ -709,13 +744,12 @@ class _StatTile extends StatelessWidget {
       {required this.label, required this.value, required this.color});
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: 0.55),
+        color: Ember.surfaceAlt.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
+        border: Border.all(color: Ember.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -727,16 +761,19 @@ class _StatTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: cs.onSurface.withValues(alpha: 0.5),
+              color: Ember.muted,
             ),
           ),
           const SizedBox(height: 3),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-                fontSize: 14, fontWeight: FontWeight.w900, color: color),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w900, color: color),
+            ),
           ),
         ],
       ),
@@ -759,11 +796,10 @@ class _LinkTile extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: cs.surfaceContainerLow,
+        color: Ember.surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -799,14 +835,14 @@ class _LinkTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
-                          color: cs.onSurface.withValues(alpha: 0.5),
+                          color: Ember.muted,
                         ),
                       ),
                     ],
                   ),
                 ),
                 Icon(Icons.chevron_right_rounded,
-                    size: 20, color: cs.onSurface.withValues(alpha: 0.35)),
+                    size: 20, color: Ember.muted),
               ],
             ),
           ),
@@ -884,7 +920,7 @@ class _MovementRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
-                    color: cs.onSurface.withValues(alpha: 0.45),
+                    color: Ember.muted,
                   ),
                 ),
               ],

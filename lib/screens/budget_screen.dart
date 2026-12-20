@@ -457,7 +457,7 @@ class _BudgetCard extends StatelessWidget {
               const SizedBox(height: 5),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Text(
-                  l10n.budget_percentUsed((progress * 100).toStringAsFixed(0)),
+                  l10n.budget_percentUsed(Numerals.percent(progress * 100)),
                   style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,

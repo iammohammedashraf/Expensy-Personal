@@ -241,7 +241,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(field, '1');
 
-      final save = find.widgetWithText(FilledButton, 'Save');
+      // The pinned bar follows the certificate sheet: an edit saves changes.
+      final save = find.widgetWithText(FilledButton, 'Save Changes');
       await tester.ensureVisible(save);
       await tester.pumpAndSettle();
       await tester.tap(save);
