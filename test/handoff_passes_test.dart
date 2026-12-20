@@ -230,7 +230,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Debts & Loans appears once (no separate Loans card).
-      expect(find.text(l10n.home_debtsLoans), findsOneWidget);
+      expect(find.text(l10n.home_personalDebtsLoans), findsOneWidget);
       expect(find.text(l10n.more_loans), findsNothing);
       expect(find.text(l10n.card_instalments), findsOneWidget);
       expect(find.text(l10n.gam3ya_title), findsOneWidget);

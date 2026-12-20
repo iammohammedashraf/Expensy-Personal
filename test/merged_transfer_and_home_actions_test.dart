@@ -211,7 +211,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Net Worth'), findsOneWidget);
-    expect(find.text('Debts & Loans'), findsOneWidget);
+    expect(find.text('Personal debts & loans'), findsOneWidget);
     expect(find.text('Instalment plans'), findsOneWidget);
     expect(find.text('Gam3ya'), findsWidgets);
     expect(find.text('Recurring'), findsWidgets);
