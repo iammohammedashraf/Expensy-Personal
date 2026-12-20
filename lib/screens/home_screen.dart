@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../utils/haptics.dart';
+import '../theme/ember.dart';
 import '../widgets/home/home_dashboard.dart';
 
 // ── class HomeScreen ──────────────────────────────────────────────────────────
@@ -40,13 +41,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
     final hideBalance = app.settings.hideBalance;
     final userName = app.settings.userName;
 
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
+      backgroundColor: Ember.bg,
+      body: EmberPage(
+        child: SafeArea(
+          child: ListView(
           // The last widget must clear the floating + button rather than run
           // under it: the accounts rows were the ones it covered.
           padding: const EdgeInsets.only(bottom: 96),
@@ -63,23 +65,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         Text(
                           _greetingText(userName, l10n),
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.4,
-                              ),
+                          style: const TextStyle(
+                            color: Ember.text,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6,
+                          ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           DateFormat.MMMMEEEEd(
                                   Localizations.localeOf(context).toString())
                               .format(DateTime.now()),
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: cs.onSurface.withValues(alpha: 0.55),
+                            color: Ember.muted,
                           ),
                         ),
                       ],
@@ -87,9 +88,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Material(
                     color: _editing
-                        ? cs.primary.withValues(alpha: 0.25)
-                        : cs.surfaceContainerHighest.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(14),
+                        ? Ember.tint(Ember.accent, 0.22)
+                        : Ember.surfaceAlt,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: const BorderSide(color: Ember.line),
+                    ),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
                       onTap: () {
@@ -101,15 +105,18 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Icon(
                           _editing ? Icons.check_rounded : Icons.dashboard_customize_outlined,
                           size: 20,
-                          color: cs.onSurface.withValues(alpha: 0.8),
+                          color: _editing ? Ember.accent : Ember.muted,
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Material(
-                    color: cs.surfaceContainerHighest.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(14),
+                    color: Ember.surfaceAlt,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: const BorderSide(color: Ember.line),
+                    ),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
                       onTap: () {
@@ -123,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
                           size: 20,
-                          color: cs.onSurface.withValues(alpha: 0.8),
+                          color: _editing ? Ember.accent : Ember.muted,
                         ),
                       ),
                     ),
@@ -135,6 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
             HomeDashboard(editing: _editing),
             const SizedBox(height: 150),
           ],
+          ),
         ),
       ),
     );
