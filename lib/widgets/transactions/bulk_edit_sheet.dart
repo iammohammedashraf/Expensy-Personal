@@ -6,7 +6,6 @@
 // with the reason, so nothing is dropped in silence, and a transfer is
 // editable for what its single row actually shows: date, title and note.
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -18,6 +17,7 @@ import '../../utils/transfer_pairs.dart';
 import '../category_picker_sheets.dart';
 import '../motion.dart';
 import '../shared_widgets.dart';
+import '../../utils/numerals.dart';
 
 /// Opens the Bulk Edit sheet. Returns the number of updated transactions, or
 /// null when dismissed without applying.
@@ -149,10 +149,10 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
         final days = rows.map((t) => DateUtils.dateOnly(t.date)).toSet();
         final times = rows.map((t) => '${t.date.hour}:${t.date.minute}').toSet();
         final day = days.length == 1
-            ? intl.DateFormat('d MMM yyyy').format(rows.first.date)
+            ? AppDate('d MMM yyyy').format(rows.first.date)
             : l10n.bulkEdit_mixed;
         final time = times.length == 1
-            ? intl.DateFormat('h:mm a').format(rows.first.date)
+            ? AppDate('h:mm a').format(rows.first.date)
             : l10n.bulkEdit_mixed;
         if (days.length != 1 && times.length != 1) return l10n.bulkEdit_mixed;
         if (times.length != 1) return day;
@@ -441,7 +441,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
       case BulkEditField.dateTime:
         final timeLabel = _hour == null
             ? l10n.bulkEdit_keepTime
-            : intl.DateFormat('h:mm a')
+            : AppDate('h:mm a')
                 .format(DateTime(2000, 1, 1, _hour!, _minute ?? 0));
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,7 +455,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
                     icon: Icons.event_rounded,
                     label: _date == null
                         ? l10n.bulkEdit_keepDate
-                        : intl.DateFormat('d MMM yyyy').format(_date!),
+                        : AppDate('d MMM yyyy').format(_date!),
                     onTap: () => _pickDate(rows),
                     onClear: _date == null
                         ? null

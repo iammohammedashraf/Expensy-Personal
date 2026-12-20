@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
@@ -12,6 +11,7 @@ import '../widgets/fintech_components.dart';
 import '../widgets/savings_goal_sheet.dart';
 import 'savings_goal_detail_screen.dart';
 import '../utils/nav_metrics.dart';
+import '../utils/numerals.dart';
 
 /// Goals: what the user is saving towards, in one place. Budgets own the
 /// limits on spending; goals own the money being put aside.
@@ -233,7 +233,7 @@ class GoalCard extends StatelessWidget {
                     if (goal.targetDate != null)
                       Text(
                         l10n.savings_targetDate(
-                          DateFormat('d MMM yyyy').format(goal.targetDate!),
+                          AppDate('d MMM yyyy').format(goal.targetDate!),
                         ),
                         style: TextStyle(
                             fontSize: 11,

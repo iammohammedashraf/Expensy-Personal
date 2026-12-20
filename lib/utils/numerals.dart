@@ -1,0 +1,140 @@
+import 'package:intl/intl.dart';
+
+/// The one place a number becomes text.
+///
+/// Every figure the app shows goes through here, and the numeral set is
+/// chosen once, by the app's language: Arabic writes Arabic-Indic digits
+/// (٠١٢٣٤٥٦٧٨٩) with the Arabic decimal and thousands marks, every other
+/// language writes Latin digits with a dot and a comma.
+///
+/// What never comes through here: an identifier. An account number, a card
+/// number, a reference, anything a person typed into a field and might read
+/// back character by character, stays Latin in every language, because those
+/// are read and re-typed rather than counted.
+class Numerals {
+  Numerals._();
+
+  static bool _arabicIndic = false;
+
+  /// Whether the app is writing Arabic-Indic numerals right now.
+  static bool get arabicIndic => _arabicIndic;
+
+  static const List<String> _eastern = [
+    '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩',
+  ];
+
+  /// U+066B ARABIC DECIMAL SEPARATOR and U+066C ARABIC THOUSANDS SEPARATOR.
+  static const String arabicDecimal = '٫';
+  static const String arabicGroup = '٬';
+
+  /// The numeral set follows the language the app is drawing in. Arabic gets
+  /// Arabic-Indic digits; anything else keeps Latin digits.
+  static void setLanguageCode(String? code) {
+    final c = (code ?? '').toLowerCase();
+    _arabicIndic = c == 'ar' || c.startsWith('ar-') || c.startsWith('ar_');
+  }
+
+  /// Latin digits only, for a test or a fixture that needs the other set.
+  static void setArabicIndic(bool value) => _arabicIndic = value;
+
+  /// The digits in an already-built string, in the app's numeral set. Every
+  /// other character, including letters and separators, is left alone.
+  static String digits(String s) {
+    if (!_arabicIndic || s.isEmpty) return s;
+    final out = StringBuffer();
+    for (final rune in s.runes) {
+      if (rune >= 0x30 && rune <= 0x39) {
+        out.write(_eastern[rune - 0x30]);
+      } else {
+        out.writeCharCode(rune);
+      }
+    }
+    return out.toString();
+  }
+
+  /// A figure as the app writes it: digits plus the decimal and thousands
+  /// marks. Use for a number that is already a string, such as what someone
+  /// typed into the amount field.
+  static String figure(String s) {
+    if (!_arabicIndic || s.isEmpty) return s;
+    return digits(s).replaceAll(',', arabicGroup).replaceAll('.', arabicDecimal);
+  }
+
+  /// A number as the app writes it: grouping on thousands, [decimals] places,
+  /// the language's digits and marks.
+  static String number(num value, {int decimals = 0, bool grouping = true}) {
+    var v = value;
+    if (v.isNaN || v.isInfinite) v = 0;
+    final pattern = StringBuffer(grouping ? '#,##0' : '0');
+    if (decimals > 0) {
+      pattern.write('.');
+      pattern.write('0' * decimals);
+    }
+    final text = NumberFormat(pattern.toString(), 'en_US').format(v);
+    if (!_arabicIndic) return text;
+    return digits(
+        text.replaceAll(',', arabicGroup).replaceAll('.', arabicDecimal));
+  }
+
+  /// Money: two decimals, grouped.
+  static String amount(num value) => number(value, decimals: 2);
+
+  /// A whole count: accounts, transactions, days, taps.
+  static String count(num value) => number(value, decimals: 0);
+
+  /// A measured value that is not money, such as a rate or a share.
+  static String decimal(num value, {int decimals = 1}) =>
+      number(value, decimals: decimals);
+
+  /// A signed figure where the sign only appears when there is something to
+  /// sign, in the app's numeral set.
+  static String signed(num value, {int decimals = 2, bool grouping = true}) {
+    final text = number(value.abs(), decimals: decimals, grouping: grouping);
+    if (value.isNaN || value.isInfinite) return text;
+    if ((value.abs() * 100).round() == 0 && decimals <= 2) return text;
+    return '${value < 0 ? '-' : '+'}$text';
+  }
+
+  /// A sign and a figure as one left-to-right run, so the sign stays in front
+  /// of the digits instead of drifting to the far end of an Arabic line. The
+  /// isolate is invisible; it only tells the text layout that these characters
+  /// belong together.
+  static String signedRun(String sign, String text) =>
+      _arabicIndic ? '\u2066$sign$text\u2069' : '$sign$text';
+
+  /// A percent, such as "42%" or "٤٢٪".
+  static String percent(num value, {int decimals = 0}) =>
+      '${number(value, decimals: decimals)}${_arabicIndic ? '٪' : '%'}';
+}
+
+/// A [DateFormat] that writes a date the way the app's language writes it.
+///
+/// It is a DateFormat, so every existing type annotation, parameter and
+/// `formatter ?? ...` default still fits. What changes is the output: in
+/// Arabic the month is spelled in Arabic and the day is marked ص or م, and
+/// the figures are Arabic-Indic. Spelling the month matters beyond taste: a
+/// date left as "18 December 2026" with Arabic digits is one mixed-direction
+/// string, and the reader gets its pieces out of order. Parsing is untouched,
+/// because a date read back as a key must stay Latin.
+class AppDate extends DateFormat {
+  AppDate([String? newPattern, String? locale]) : super(newPattern, locale);
+
+  static const List<String> _months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+
+  @override
+  String format(DateTime date) {
+    var out = super.format(date);
+    if (!Numerals.arabicIndic) return out;
+    out = out.replaceAll('AM', 'ص').replaceAll('PM', 'م');
+    for (var m = 0; m < 12; m++) {
+      final full = DateFormat.MMMM('en_US').format(DateTime(2026, m + 1, 1));
+      final short = DateFormat.MMM('en_US').format(DateTime(2026, m + 1, 1));
+      if (out.contains(full)) out = out.replaceAll(full, _months[m]);
+      if (out.contains(short)) out = out.replaceAll(short, _months[m]);
+    }
+    return Numerals.digits(out);
+  }
+}

@@ -5,7 +5,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
-import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +12,7 @@ import '../utils/snackbar.dart';
 import '../utils/haptics.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
+import '../utils/numerals.dart';
 
 // ── class BackupScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for BackupScreen.
@@ -1026,7 +1026,7 @@ class _AutoBackupSectionState extends State<_AutoBackupSection> {
                     const SizedBox(height: 8),
                     Text(
                       l10n.backup_lastSuccess(
-                        DateFormat('yyyy-MM-dd h:mm a').format(
+                        AppDate('yyyy-MM-dd h:mm a').format(
                           DateTime.fromMillisecondsSinceEpoch(auto.lastSuccessMs),
                         ),
                         (auto.lastSize / 1024).toStringAsFixed(1),

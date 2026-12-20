@@ -4,7 +4,6 @@
 // an edit sheet for history rows with a Paid/Skipped switch and Delete.
 import 'package:flutter/material.dart';
 import 'motion.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -13,6 +12,7 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/snackbar.dart';
 import 'shared_widgets.dart';
+import '../utils/numerals.dart';
 
 const _kSkipColor = Color(0xFF785900);
 
@@ -71,7 +71,7 @@ class DateTimeFields extends StatelessWidget {
         key: const Key('payDate'),
         icon: Icons.calendar_today_outlined,
         label: l10n.payConfirm_date,
-        text: DateFormat('d MMM yyyy').format(value),
+        text: AppDate('d MMM yyyy').format(value),
         onTap: () async {
           final d = await showDatePicker(
             context: context,
@@ -89,7 +89,7 @@ class DateTimeFields extends StatelessWidget {
         key: const Key('payTime'),
         icon: Icons.schedule_outlined,
         label: l10n.payConfirm_time,
-        text: DateFormat('h:mm a').format(value),
+        text: AppDate('h:mm a').format(value),
         onTap: () async {
           final t = await showTimePicker(
               context: context, initialTime: TimeOfDay.fromDateTime(value));

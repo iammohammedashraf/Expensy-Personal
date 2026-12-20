@@ -3,13 +3,13 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/wrapped_screen.dart
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 
 // ── class WrappedScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for WrappedScreen.
@@ -147,7 +147,7 @@ class _WrappedScreenState extends State<WrappedScreen>
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final wrappedData = app.getWrappedData(_selectedMonth);
-    final monthName = DateFormat('MMMM yyyy').format(_selectedMonth);
+    final monthName = AppDate('MMMM yyyy').format(_selectedMonth);
 
     // Render the story. Inside AnalysisScreen the tab supplies the surface and
     // the way out, so only the story itself is returned.
@@ -422,7 +422,7 @@ class _BigPictureSlide extends StatelessWidget {
                 Icon(Icons.stars_rounded, color: cs.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  l10n.wrapped_savingsRate(data.savingsRate.toStringAsFixed(1)),
+                  l10n.wrapped_savingsRate(Numerals.decimal(data.savingsRate, decimals: 1)),
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: cs.primary,
@@ -601,8 +601,8 @@ class _TopCategorySlide extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
-                    l10n.wrapped_topCategoryShare(
-                        data.topCategoryPercent.toStringAsFixed(1)),
+                    l10n.wrapped_topCategoryShare(Numerals.decimal(
+                        data.topCategoryPercent, decimals: 1)),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
                       color: catColor,
@@ -710,7 +710,7 @@ class _BiggestSplurgeSlide extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '${DateFormat('EEEE, MMM d').format(splurge.date)} • ${cat != null ? app.localizedCategoryName(cat, l10n) : l10n.insights_other}',
+                    '${AppDate('EEEE, MMM d').format(splurge.date)} • ${cat != null ? app.localizedCategoryName(cat, l10n) : l10n.insights_other}',
                     style: TextStyle(
                       fontSize: 13,
                       color: cs.onSurface.withValues(alpha: 0.6),
@@ -964,7 +964,7 @@ class _ReceiptSummarySlide extends StatelessWidget {
                 const SizedBox(height: 10),
                 _ReceiptRow(
                   label: l10n.wrapped_savingsRateLabel,
-                  value: '${data.savingsRate.toStringAsFixed(1)}%',
+                  value: Numerals.percent(data.savingsRate, decimals: 1),
                 ),
                 const SizedBox(height: 10),
                 _ReceiptRow(

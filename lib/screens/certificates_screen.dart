@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
@@ -14,6 +13,7 @@ import '../widgets/fintech_components.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/certificate_sheet.dart';
 import 'certificate_detail_screen.dart';
+import '../utils/numerals.dart';
 
 // ── class CertificatesScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for CertificatesScreen.
@@ -282,7 +282,7 @@ class _CertificateCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          '${cert.interestRate.toStringAsFixed(1)}% p.a.',
+                          '${Numerals.percent(cert.interestRate, decimals: 1)} p.a.',
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -332,7 +332,7 @@ class _CertificateCard extends StatelessWidget {
                   ),
                   Text(
                     l10n.certificates_maturesOn(
-                      DateFormat('dd MMM yyyy').format(cert.endDate),
+                      AppDate('dd MMM yyyy').format(cert.endDate),
                     ),
                     style: TextStyle(
                       fontSize: 11,

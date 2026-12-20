@@ -4,7 +4,6 @@
 // transactions, with edit access. Opened by tapping a card on the Cards tab.
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -19,6 +18,7 @@ import 'add_transaction_screen.dart';
 import 'transactions_screen.dart';
 import '../widgets/transactions/transaction_row.dart';
 import '../utils/transfer_pairs.dart';
+import '../utils/numerals.dart';
 
 class CardDetailScreen extends StatelessWidget {
   final Account account;
@@ -209,7 +209,7 @@ class CardDetailScreen extends StatelessWidget {
                             : l10n.cardDetail_statementDate,
                         style: const TextStyle(fontSize: 13)),
                     trailing: Text(
-                      DateFormat('d MMM yyyy')
+                      AppDate('d MMM yyyy')
                           .format(statement.statementDate!),
                       style: const TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w600),
@@ -229,7 +229,7 @@ class CardDetailScreen extends StatelessWidget {
                             : l10n.cardDetail_dueDate,
                         style: const TextStyle(fontSize: 13)),
                     trailing: Text(
-                      DateFormat('d MMM yyyy').format(statement.dueDate!),
+                      AppDate('d MMM yyyy').format(statement.dueDate!),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,

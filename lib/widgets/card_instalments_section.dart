@@ -5,7 +5,6 @@
 // one without leaving the card.
 import 'package:flutter/material.dart';
 import 'motion.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -13,6 +12,7 @@ import '../providers/app_provider.dart';
 import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
 import 'shared_widgets.dart' show CategoryChipPicker;
+import '../utils/numerals.dart';
 
 /// Instalment dates of [plan] that fall inside month [m] (first of month).
 List<DateTime> planDatesInMonth(RecurringPayment plan, DateTime m) {
@@ -80,7 +80,7 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
     ];
     final monthTotal = dueRows.fold<double>(
         0, (a, e) => a + e.key.amount * e.value.length);
-    final monthLabel = DateFormat('MMMM yyyy').format(month);
+    final monthLabel = AppDate('MMMM yyyy').format(month);
     final caption = month == curMonth
         ? 'This month, with pending instalments'
         : (month == DateTime(now.year, now.month + 1) && isAuto
@@ -245,7 +245,7 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          DateFormat('d MMM').format(entry.value.first),
+                          AppDate('d MMM').format(entry.value.first),
                           style: TextStyle(
                             fontSize: 11,
                             color: cs.onSurface.withValues(alpha: 0.6),
@@ -536,7 +536,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
               leading: const Icon(Icons.event_outlined),
               title: Text(
                 l10n.card_instalmentFirst(
-                  DateFormat('d MMM yyyy').format(_effectiveFirst),
+                  AppDate('d MMM yyyy').format(_effectiveFirst),
                 ),
                 style:
                     const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),

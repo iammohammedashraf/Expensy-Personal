@@ -3,8 +3,8 @@ import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import '../widgets/rounded_square_border.dart';
+import '../utils/numerals.dart';
 
 // ── Seed colors ─────────────────────────────────────────────────────────────
 const Map<String, Color> kSeedColors = {
@@ -151,9 +151,18 @@ String? _fontFamilyFor(String font) {
 /// Latin text keeps the family chosen in Settings.
 const String kArabicFontFamily = 'Tajawal';
 
+/// Bundled marks that Tajawal leaves out: the Arabic decimal and thousands
+/// separators (U+066B, U+066C). Without this a figure written in Arabic-Indic
+/// numerals loses its separator to a missing glyph.
+const String kArabicMarksFontFamily = 'Noto Sans Arabic';
+
 /// The fallback list every text style carries, so a font that has no Arabic
-/// glyphs (all the Latin families above) hands Arabic to Tajawal.
-const List<String> kFontFallback = [kArabicFontFamily];
+/// glyphs (all the Latin families above) hands Arabic to Tajawal, and the
+/// Arabic separators to the marks family.
+const List<String> kFontFallback = [
+  kArabicFontFamily,
+  kArabicMarksFontFamily,
+];
 
 TextTheme _applyFont(String font, TextTheme base) {
   final family = _fontFamilyFor(font);
@@ -524,16 +533,15 @@ const List<CurrencyInfo> kCurrencies = [
 CurrencyInfo currencyInfo(String code) => kCurrencies
     .firstWhere((c) => c.code == code, orElse: () => kCurrencies.first);
 
-final NumberFormat _amountFormat = NumberFormat('#,##0.00', 'en_US');
-
 /// "1,234.56 EGP" / "-1,234.56 EGP": number first, currency code after a
-/// space, comma thousands, always two decimals, minus before the number.
+/// space, always two decimals, minus before the number. The digits and the
+/// marks come from [Numerals], so the same call writes ١٬٢٣٤٫٥٦ in Arabic.
 String formatAmount(double amount, String code) {
   var v = amount;
   if (v.isNaN || v.isInfinite) v = 0;
   final rounded = (v.abs() * 100).round() / 100;
   final neg = v < 0 && rounded > 0;
-  final body = _amountFormat.format(rounded);
+  final body = Numerals.amount(rounded);
   return '${neg ? '-' : ''}$body $code';
 }
 

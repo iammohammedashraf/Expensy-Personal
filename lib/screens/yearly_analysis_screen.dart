@@ -1,6 +1,5 @@
 // lib/screens/yearly_analysis_screen.dart
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -8,6 +7,7 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import '../widgets/shared_widgets.dart';
+import '../utils/numerals.dart';
 
 class YearlyLineItem {
   final String name;
@@ -437,7 +437,7 @@ class _MonthCardState extends State<_MonthCard> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final isEmpty = widget.data.isEmpty;
-    final monthName = DateFormat('MMMM').format(widget.month);
+    final monthName = AppDate('MMMM').format(widget.month);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final netColor = widget.data.netFlow >= 0
         ? kSuccessColor

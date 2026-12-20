@@ -9,8 +9,8 @@
 // screen that has not been rebuilt keeps its old look until its own stage.
 import 'dart:ui' as ui;
 
+import '../utils/numerals.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class Ember {
   // Ground and surfaces, measured off the mockup: the page is black, the card
@@ -845,7 +845,7 @@ String emberDateTime(
   final minute = when.minute.toString().padLeft(2, '0');
   final time = isArabic
       ? '$hour12:$minute ${when.hour < 12 ? 'ص' : 'م'}'
-      : DateFormat('h:mm a').format(when);
+      : AppDate('h:mm a').format(when);
   if (isArabic) {
     const months = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
@@ -855,13 +855,16 @@ String emberDateTime(
       'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس',
       'الجمعة', 'السبت', 'الأحد',
     ];
-    final day = '${when.day} ${months[when.month - 1]} ${when.year}';
+    final day = Numerals.digits(
+        '${when.day} ${months[when.month - 1]} ${when.year}');
     final weekday = weekdays[when.weekday - 1];
-    return withWeekday ? '$weekday، $day · $time' : '$day · $time';
+    return withWeekday
+        ? '$weekday، $day · ${Numerals.digits(time)}'
+        : '$day · ${Numerals.digits(time)}';
   }
   final day = withWeekday
-      ? DateFormat('EEE, d MMM yyyy').format(when)
-      : DateFormat('d MMM yyyy').format(when);
+      ? AppDate('EEE, d MMM yyyy').format(when)
+      : AppDate('d MMM yyyy').format(when);
   return '$day · $time';
 }
 
@@ -872,13 +875,13 @@ String emberDateTimeShort(DateTime when, String localeName) {
   final minute = when.minute.toString().padLeft(2, '0');
   final time = isArabic
       ? '$hour12:$minute ${when.hour < 12 ? 'ص' : 'م'}'
-      : DateFormat('h:mm a').format(when);
+      : AppDate('h:mm a').format(when);
   if (isArabic) {
     // Day and month as figures: the spelled month makes the row too wide, and
     // a figure pair is what an Arabic date row usually shows anyway.
-    return '${when.day}/${when.month} · $time';
+    return Numerals.digits('${when.day}/${when.month} · $time');
   }
-  return '${DateFormat('d MMM').format(when)} · $time';
+  return '${AppDate('d MMM').format(when)} · $time';
 }
 
 /// The amount as the mockup writes it: the whole figure at full size, the
@@ -954,7 +957,7 @@ class EmberAmountDisplay extends StatelessWidget {
       child: Directionality(
         textDirection: ui.TextDirection.ltr,
         child: Text(
-          whole.isEmpty ? '0' : whole,
+          whole.isEmpty ? Numerals.digits('0') : Numerals.digits(whole),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: wholeStyle,
@@ -963,7 +966,7 @@ class EmberAmountDisplay extends StatelessWidget {
     );
     final fractionText = Directionality(
       textDirection: ui.TextDirection.ltr,
-      child: Text(fraction, style: fractionStyle),
+      child: Text(Numerals.figure(fraction), style: fractionStyle),
     );
 
     // The whole number and its dimmed zeros share a baseline, so the run

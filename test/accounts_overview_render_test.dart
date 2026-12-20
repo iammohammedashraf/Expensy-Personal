@@ -18,6 +18,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/widgets/home/accounts_overview.dart';
 
 const Key _shotKey = Key('shot');
@@ -38,6 +39,9 @@ Future<void> _loadFonts() async {
     tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
   }
   await tajawal.load();
+  final marks = FontLoader(kArabicMarksFontFamily)
+    ..addFont(_fontBytes('assets/fonts/NotoSansArabic.ttf'));
+  await marks.load();
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root != null) {
     final icons = File(
@@ -138,6 +142,8 @@ void main() {
 
   Future<void> open(WidgetTester tester, {bool arabic = false}) async {
     final app = await _seed();
+    Numerals.setLanguageCode(arabic ? 'ar' : 'en');
+    addTearDown(() => Numerals.setLanguageCode('en'));
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);

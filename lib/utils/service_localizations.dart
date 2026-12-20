@@ -1,6 +1,8 @@
 // lib/utils/service_localizations.dart
 import 'dart:ui';
 import 'package:intl/intl.dart';
+
+import 'numerals.dart';
 import '../l10n/app_localizations.dart';
 
 /// Provides synchronized [AppLocalizations] and [Intl.defaultLocale] for
@@ -29,6 +31,7 @@ class ServiceLocalizations {
   static void setLanguageCode(String code) {
     _languageCode = code.trim().isEmpty ? 'system' : code.trim();
     Intl.defaultLocale = effectiveLanguageCode;
+    Numerals.setLanguageCode(effectiveLanguageCode);
   }
 
   /// Resolves the effective two-letter ISO language code.

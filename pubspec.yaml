@@ -85,6 +85,18 @@ flutter:
           weight: 700
         - asset: assets/fonts/Tajawal-ExtraBold.ttf
           weight: 800
+    - family: Noto Sans Arabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansArabic.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansArabic.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansArabic.ttf
+          weight: 700
+        - asset: assets/fonts/NotoSansArabic.ttf
+          weight: 800
     - family: DM Sans
       fonts:
         - asset: assets/fonts/DMSans.ttf

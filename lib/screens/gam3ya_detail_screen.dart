@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../widgets/payment_sheets.dart';
 import '../widgets/gam3ya_sheets.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 
 class Gam3yaDetailScreen extends StatelessWidget {
   final String gam3yaId;
@@ -98,7 +98,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
                   g.payoutDate == null
                       ? '${l10n.gam3ya_turnRow}: ${l10n.gam3ya_turnNotSet}'
                       : l10n.gam3ya_payoutOn(
-                          DateFormat('d MMM yyyy').format(g.payoutDate!),
+                          AppDate('d MMM yyyy').format(g.payoutDate!),
                         ),
                   style: TextStyle(
                     fontSize: 12,
@@ -183,12 +183,12 @@ class Gam3yaDetailScreen extends StatelessWidget {
     if (payment != null && payment.isSkipped) {
       status = Text(
         l10n.gam3ya_periodSkipped(
-            DateFormat('d MMM yyyy').format(payment.date)),
+            AppDate('d MMM yyyy').format(payment.date)),
         style: const TextStyle(fontSize: 11.5, color: kWarningColor),
       );
     } else if (payment != null) {
       status = Text(
-        l10n.gam3ya_periodPaidOn(DateFormat('d MMM yyyy').format(payment.date)),
+        l10n.gam3ya_periodPaidOn(AppDate('d MMM yyyy').format(payment.date)),
         style: const TextStyle(fontSize: 11.5, color: kSuccessColor),
       );
     } else if (baselinePaid) {
@@ -198,7 +198,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
       );
     } else {
       status = Text(
-        DateFormat('d MMM yyyy').format(due),
+        AppDate('d MMM yyyy').format(due),
         style: TextStyle(
           fontSize: 11.5,
           color: cs.onSurface.withValues(alpha: 0.55),

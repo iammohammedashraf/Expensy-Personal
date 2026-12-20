@@ -1,9 +1,9 @@
 // lib/services/backup_builder.dart
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:intl/intl.dart';
 import '../database/db_helper.dart';
 import 'backup_encryption_service.dart';
+import '../utils/numerals.dart';
 
 class BackupArtifact {
   final Uint8List bytes;
@@ -25,7 +25,7 @@ class BackupBuilder {
     DateTime? now,
   }) async {
     final dt = now ?? DateTime.now();
-    final timestamp = DateFormat('yyyyMMdd_HHmmss', 'en_US').format(dt);
+    final timestamp = AppDate('yyyyMMdd_HHmmss', 'en_US').format(dt);
     final data = await DBHelper.exportAll();
     data['settings'] = settingsJson;
     data['exported_at'] = dt.toIso8601String();

@@ -4,6 +4,7 @@ import 'motion.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 
 /// Modern edge-to-edge transparent top header that respects system status bar padding.
 /// Matches the styling of the redesigned Home screen header.
@@ -739,7 +740,7 @@ class FintechDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fmt = formatter ?? DateFormat('MMM dd, yyyy');
+    final fmt = formatter ?? AppDate('MMM dd, yyyy');
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () async {

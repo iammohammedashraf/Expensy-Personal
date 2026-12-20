@@ -17,6 +17,7 @@ import 'card_detail_screen.dart';
 import '../utils/notification_permissions.dart';
 import '../utils/haptics.dart';
 import '../utils/nav_metrics.dart';
+import '../utils/numerals.dart';
 
 /// Formats [v] for display, honoring the hide-balance privacy switch.
 String _amt(AppProvider app, double v, String currency) =>
@@ -332,7 +333,7 @@ class _RatesBanner extends StatelessWidget {
     } else {
       final lastFetched = app.ratesLastFetched;
       final timeStr = lastFetched != null
-          ? DateFormat('d MMM, h:mm a').format(lastFetched)
+          ? AppDate('d MMM, h:mm a').format(lastFetched)
           : l10n.accounts_unknown;
       label = l10n.accounts_ratesUpdated(timeStr);
       bgColor = cs.surfaceContainerHigh;
@@ -1234,7 +1235,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                             fontWeight: FontWeight.w800,
                             fontSize: 14,
                             color: sel ? Colors.white : kGoldColor)),
-                    Text('${(k / 24 * 100).toStringAsFixed(0)}%',
+                    Text(Numerals.percent((k / 24 * 100), decimals: 0),
                         style: TextStyle(
                             fontSize: 9,
                             color: sel
@@ -1448,7 +1449,7 @@ class _AccountSheetState extends State<_AccountSheet> {
             title: Text(
               _lockUntil != null
                   ? l10n.accounts_savingsLockedUntil(
-                      DateFormat('d MMM yyyy').format(_lockUntil!))
+                      AppDate('d MMM yyyy').format(_lockUntil!))
                   : l10n.accounts_savingsLockUntilOptional,
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
@@ -2815,7 +2816,7 @@ class _RealWorldCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        '${statement.utilizationPercent.toStringAsFixed(1)}%',
+                        Numerals.percent(statement.utilizationPercent, decimals: 1),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,

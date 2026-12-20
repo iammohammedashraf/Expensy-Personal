@@ -5,7 +5,6 @@
 // shared multi-select actions (bulk edit and delete with undo), so those behave
 // the same everywhere too.
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
@@ -16,6 +15,7 @@ import '../../utils/transfer_pairs.dart';
 import '../fintech_components.dart';
 import '../shared_widgets.dart';
 import 'bulk_edit_sheet.dart';
+import '../../utils/numerals.dart';
 
 /// Everything the shared row draws, worked out once from a transaction so every
 /// screen gets the same title, time, amount and chips.
@@ -94,10 +94,11 @@ TransactionRowData transactionRowData(
     title: t.description.isNotEmpty
         ? t.description
         : (cat?.name ?? t.type),
-    timeText: DateFormat('d MMM · h:mm a').format(t.date),
+    timeText: AppDate('d MMM · h:mm a').format(t.date),
     amountText: hideAmount
         ? '• • •'
-        : '${isIncome ? '+' : '-'}${formatAmount(t.amount, displayCurrency)}',
+        : Numerals.signedRun(isIncome ? '+' : '-',
+            formatAmount(t.amount, displayCurrency)),
     isIncome: isIncome,
     isExpense: t.type == 'expense',
     isSplit: isSplit,

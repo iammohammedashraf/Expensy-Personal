@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import 'numerals.dart';
 
 /// Debts and loans used to keep only a date. Records now carry a time too.
 /// Older records were saved at exactly 00:00 when only the date was picked, so
@@ -8,12 +9,13 @@ bool hasRecordedTime(DateTime d) =>
     d.hour != 0 || d.minute != 0 || d.second != 0 || d.millisecond != 0;
 
 /// "9:41 PM" for a record with a time, null for one without.
-String? recordedTimeLabel(DateTime d) =>
-    hasRecordedTime(d) ? DateFormat('h:mm a').format(d) : null;
+String? recordedTimeLabel(DateTime d) => hasRecordedTime(d)
+    ? Numerals.digits(AppDate('h:mm a').format(d))
+    : null;
 
 /// "1 Dec 2026 · 9:41 PM", or just the date when there is no time.
 String dateWithOptionalTime(DateTime d, {String datePattern = 'd MMM yyyy'}) {
-  final date = DateFormat(datePattern).format(d);
+  final date = Numerals.digits(AppDate(datePattern).format(d));
   final t = recordedTimeLabel(d);
   return t == null ? date : '$date · $t';
 }
@@ -33,6 +35,6 @@ DateTime withPickedTime(DateTime previous, TimeOfDay t) =>
 
 /// Right-column date line of a ledger row: "5 Nov · 8:00 PM", or just
 /// "5 Nov" when no time was recorded. Same format as the other rows.
-String ledgerDateLabel(DateTime d) => hasRecordedTime(d)
-    ? DateFormat('d MMM · h:mm a').format(d)
-    : DateFormat('d MMM').format(d);
+String ledgerDateLabel(DateTime d) => Numerals.digits(hasRecordedTime(d)
+    ? AppDate('d MMM · h:mm a').format(d)
+    : AppDate('d MMM').format(d));

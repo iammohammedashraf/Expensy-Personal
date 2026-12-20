@@ -1,10 +1,10 @@
 // note: Trash. Deleted items wait here until restored, deleted for good, or auto-deleted.
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/snackbar.dart';
+import '../utils/numerals.dart';
 
 IconData trashKindIcon(String kind) {
   switch (kind) {
@@ -163,7 +163,7 @@ class _TrashTile extends StatelessWidget {
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(
-            '${trashKindName(entry.kind)} · deleted ${DateFormat('d MMM, HH:mm').format(entry.deletedAt)}${expires != null ? ' · $expires' : ''}',
+            '${trashKindName(entry.kind)} · deleted ${AppDate('d MMM, HH:mm').format(entry.deletedAt)}${expires != null ? ' · $expires' : ''}',
             style: const TextStyle(fontSize: 11.5)),
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           IconButton(

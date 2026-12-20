@@ -18,6 +18,7 @@ import 'accounts_screen.dart';
 import 'assets_screen.dart';
 import 'certificates_screen.dart';
 import 'debts_loans_screen.dart';
+import '../utils/numerals.dart';
 
 // ── class NetWorthScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for NetWorthScreen.
@@ -762,7 +763,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
       final snap = display[i];
       final parsedDate = DateTime.tryParse(snap.date);
       final dateText = parsedDate != null
-          ? DateFormat('EEE, d MMM yyyy').format(parsedDate)
+          ? AppDate('EEE, d MMM yyyy').format(parsedDate)
           : snap.date;
 
       double? delta;
@@ -1074,7 +1075,7 @@ class _SectionBreakdownCard extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              '${(it.percentage * 100).toStringAsFixed(0)}%',
+                              Numerals.percent((it.percentage * 100), decimals: 0),
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,

@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
@@ -18,6 +17,7 @@ import '../utils/haptics.dart';
 import 'recurring_detail_screen.dart';
 import '../widgets/payment_sheets.dart';
 import '../utils/nav_metrics.dart';
+import '../utils/numerals.dart';
 
 // ── class RecurringScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for RecurringScreen.
@@ -651,9 +651,9 @@ class _RecurringCardState extends State<_RecurringCard> {
                     ),
                   Text(
                       r.endDate != null
-                          ? '${DateFormat('d MMM yy').format(r.startDate)} → ${DateFormat('d MMM yy').format(r.endDate!)}'
+                          ? '${AppDate('d MMM yy').format(r.startDate)} → ${AppDate('d MMM yy').format(r.endDate!)}'
                           : l10n.recurring_fromOngoing(
-                              DateFormat('d MMM yy').format(r.startDate)),
+                              AppDate('d MMM yy').format(r.startDate)),
                       style: TextStyle(
                           fontSize: 11,
                           color: cs.onSurface.withValues(alpha: 0.45))),
@@ -739,7 +739,7 @@ class _RecurringCardState extends State<_RecurringCard> {
                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '${(progress * 100).toStringAsFixed(0)}%',
+                  Numerals.percent((progress * 100), decimals: 0),
                   style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
                 ),
               ],
@@ -1368,7 +1368,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
             leading: const Icon(Icons.play_circle_outline),
             title: Text(
                 l10n.recurring_firstDate(
-                    DateFormat('d MMM yyyy').format(_first)),
+                    AppDate('d MMM yyyy').format(_first)),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             onTap: () async {
               final p = await showDatePicker(
@@ -1398,7 +1398,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
               title: Text(
                   _last != null
                       ? l10n.recurring_lastDate(
-                          DateFormat('d MMM yyyy').format(_last!))
+                          AppDate('d MMM yyyy').format(_last!))
                       : (_submitted &&
                               _recurringType == 'installment' &&
                               _payType == 'expense'

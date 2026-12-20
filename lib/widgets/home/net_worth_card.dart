@@ -4,7 +4,6 @@
 // sheet. Income, expenses and transaction counts belong to the Analysis month
 // tab, which owns them. Tapping the card opens Insights.
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../motion.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
@@ -15,6 +14,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../fintech_components.dart';
 import 'select_period_sheet.dart';
+import '../../utils/numerals.dart';
 
 /// The line under the figure, naming the window it measured: a single day is
 /// "today", an open start is "since <date>", and all time says so. Without the
@@ -24,7 +24,7 @@ String _movedLine(AppLocalizations l10n, String amount,
     {required DateTime? from, required bool singleDay}) {
   if (singleDay) return l10n.home_netChangedToday(amount);
   if (from != null) {
-    return l10n.home_netChangedSince(amount, DateFormat('d MMM').format(from));
+    return l10n.home_netChangedSince(amount, AppDate('d MMM').format(from));
   }
   return l10n.home_netChangedAllTime(amount);
 }
@@ -35,7 +35,7 @@ String _quietLine(AppLocalizations l10n,
     {required DateTime? from, required bool singleDay}) {
   if (singleDay) return l10n.home_netUnchangedToday;
   if (from != null) {
-    return l10n.home_netUnchangedSince(DateFormat('d MMM').format(from));
+    return l10n.home_netUnchangedSince(AppDate('d MMM').format(from));
   }
   return l10n.home_netUnchangedAllTime;
 }

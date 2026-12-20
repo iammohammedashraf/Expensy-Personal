@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../providers/aggregations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'transactions_screen.dart';
+import '../utils/numerals.dart';
 
 class StatisticsScreen extends StatefulWidget {
   /// True when this is drawn as the first tab of AnalysisScreen: the screen
@@ -187,7 +187,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     AppHaptics.tap(context, HapticStrength.selection);
                     setState(() => _month = DateTime(_month.year, _month.month - 1));
                   }),
-              Text(DateFormat('MMMM yyyy').format(_month),
+              Text(AppDate('MMMM yyyy').format(_month),
                   style:
                       const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               IconButton(
@@ -314,7 +314,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                 value: e.value.value,
                                 color: color,
                                 radius: 60,
-                                title: '${pct.toStringAsFixed(0)}%',
+                                title: Numerals.percent(pct, decimals: 0),
                                 titleStyle: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
@@ -419,7 +419,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   /// income was recorded, because a rate against zero would be invented.
   String _savingsRateLabel() {
     if (_income <= 0) return '—';
-    return '${((_income - _expense) / _income * 100).toStringAsFixed(0)}%';
+    return Numerals.percent(((_income - _expense) / _income * 100), decimals: 0);
   }
 
   /// Opens the ledger on the transactions behind a figure.

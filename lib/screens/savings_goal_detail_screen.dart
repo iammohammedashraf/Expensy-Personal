@@ -14,7 +14,7 @@ import '../widgets/savings_goal_sheet.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
-import 'package:intl/intl.dart';
+import '../utils/numerals.dart';
 
 // ── class SavingsGoalDetailScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for SavingsGoalDetailScreen.
@@ -132,7 +132,7 @@ class SavingsGoalDetailScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('${(progress * 100).toStringAsFixed(1)}%',
+                      Text(Numerals.percent((progress * 100), decimals: 1),
                           style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -140,7 +140,7 @@ class SavingsGoalDetailScreen extends StatelessWidget {
                       if (currentGoal.targetDate != null)
                         Text(
                             l10n.savings_targetDate(
-                                DateFormat('MMM d, yyyy').format(currentGoal.targetDate!)),
+                                AppDate('MMM d, yyyy').format(currentGoal.targetDate!)),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -270,7 +270,7 @@ class SavingsGoalDetailScreen extends StatelessWidget {
                         title: Text(isContrib ? l10n.savings_contribution : l10n.savings_withdrawal,
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                         subtitle: Text(
-                            '${DateFormat('MMM d, yyyy').format(c.date)} • ${acc?.name ?? l10n.savings_unknownAccount}',
+                            '${AppDate('MMM d, yyyy').format(c.date)} • ${acc?.name ?? l10n.savings_unknownAccount}',
                             style: TextStyle(
                                 fontSize: 12,
                                 color: cs.onSurface.withValues(alpha: 0.55))),

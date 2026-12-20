@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'providers/app_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'utils/numerals.dart';
 import 'theme/app_theme.dart';
 import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
@@ -168,11 +169,17 @@ class _ExpensyAppState extends State<ExpensyApp> {
           title: 'Expensy',
           navigatorKey: rootNavigatorKey,
           debugShowCheckedModeBanner: false,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(alwaysUse24HourFormat: false),
-            child: child ?? const SizedBox.shrink(),
-          ),
+          builder: (context, child) {
+            // One place decides which numerals the whole app writes: the
+            // language it is drawing in.
+            Numerals.setLanguageCode(
+                Localizations.localeOf(context).languageCode);
+            return MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(alwaysUse24HourFormat: false),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: languageCode == 'system' ? null : Locale(languageCode),

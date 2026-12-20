@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
@@ -10,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import 'loans_screen.dart';
+import '../utils/numerals.dart';
 
 class LoanDetailScreen extends StatefulWidget {
   final Loan loan;
@@ -52,7 +52,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
     final progress = app.loanProgress(_loan);
     final cur = _loan.currency;
 
-    final df = DateFormat('MMM dd, yyyy');
+    final df = AppDate('MMM dd, yyyy');
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -209,7 +209,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                         ),
                         Text(
-                          '${(progress * 100).toStringAsFixed(0)}%',
+                          Numerals.percent((progress * 100), decimals: 0),
                           style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -690,13 +690,13 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.calendar_today_outlined),
                 title: Text(
-                  DateFormat('EEEE, d MMM yyyy').format(_date),
+                  AppDate('EEEE, d MMM yyyy').format(_date),
                   style: const TextStyle(
                       fontWeight: FontWeight.w600, fontSize: 13),
                 ),
                 trailing: TextButton.icon(
                   icon: const Icon(Icons.schedule_outlined, size: 18),
-                  label: Text(DateFormat('h:mm a').format(_date)),
+                  label: Text(AppDate('h:mm a').format(_date)),
                   onPressed: () async {
                     final t = await showTimePicker(
                       context: context,

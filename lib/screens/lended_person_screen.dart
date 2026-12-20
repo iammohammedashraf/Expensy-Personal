@@ -6,7 +6,6 @@ import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
@@ -17,6 +16,7 @@ import '../services/lended_notification_service.dart';
 import 'lended_screen.dart' show LendedPersonSheet;
 import '../utils/haptics.dart';
 import 'debt_detail_screen.dart';
+import '../utils/numerals.dart';
 
 /// Detail page for a single [LendedPerson] — shows their net balance and
 /// their full ledger of [LendedMoney] entries (add/edit/settle/delete),
@@ -299,7 +299,7 @@ class _EntryCard extends StatelessWidget {
                   isOverdue
                       ? l10n.lended_person_overdue
                       : l10n.lended_person_due(
-                          DateFormat('d MMM yy').format(l.dueDate!)),
+                          AppDate('d MMM yy').format(l.dueDate!)),
                   style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
@@ -665,7 +665,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             leading: const Icon(Icons.history_outlined),
             title: Text(
                 l10n.lended_person_dateColon(
-                    DateFormat('d MMM yyyy').format(_date)),
+                    AppDate('d MMM yyyy').format(_date)),
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             trailing: ActionChip(
               key: const Key('lendedTime'),
@@ -695,7 +695,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             title: Text(
                 _dueDate != null
                     ? l10n.lended_person_dueColon(
-                        DateFormat('d MMM yyyy').format(_dueDate!))
+                        AppDate('d MMM yyyy').format(_dueDate!))
                     : l10n.lended_person_noDueDate,
                 style: const TextStyle(fontWeight: FontWeight.w600)),
             trailing: _dueDate != null
@@ -786,7 +786,7 @@ class _EntrySheetState extends State<_EntrySheet> {
                 _reminderTimeAlreadyPassedToday
                     ? l10n.lended_person_thatTimePassed
                     : l10n.lended_person_notificationFiresOn(
-                        DateFormat('d MMM yyyy').format(_dueDate!),
+                        AppDate('d MMM yyyy').format(_dueDate!),
                         _reminderTime.format(context)),
                 style: TextStyle(
                     fontSize: 11, color: cs.onSurface.withValues(alpha: 0.4)),
@@ -1090,7 +1090,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                       valueWidget: Directionality(
                         textDirection: ui.TextDirection.ltr,
                         child: Text(
-                          DateFormat('d MMM yyyy').format(date),
+                          AppDate('d MMM yyyy').format(date),
                           style: const TextStyle(
                               color: Ember.text,
                               fontSize: 14.5,
@@ -1118,7 +1118,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                       valueWidget: Directionality(
                         textDirection: ui.TextDirection.ltr,
                         child: Text(
-                          DateFormat('h:mm a').format(date),
+                          AppDate('h:mm a').format(date),
                           style: const TextStyle(
                               color: Ember.text,
                               fontSize: 14.5,

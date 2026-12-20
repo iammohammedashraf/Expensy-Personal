@@ -2,13 +2,13 @@
 import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:file_picker/file_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../providers/aggregations.dart';
+import '../utils/numerals.dart';
 
 class PdfReportService {
   PdfReportService._();
@@ -114,8 +114,8 @@ class PdfReportService {
     final liveNetWorth = app.liveNetWorth;
 
     final dateRangeStr =
-        '${DateFormat('yyyy-MM-dd', 'en_US').format(from)} - ${DateFormat('yyyy-MM-dd', 'en_US').format(to)}';
-    final generatedOnStr = DateFormat('yyyy-MM-dd h:mm a', 'en_US').format(DateTime.now());
+        '${AppDate('yyyy-MM-dd', 'en_US').format(from)} - ${AppDate('yyyy-MM-dd', 'en_US').format(to)}';
+    final generatedOnStr = AppDate('yyyy-MM-dd h:mm a', 'en_US').format(DateTime.now());
 
     final primaryColor = PdfColor.fromHex('#1E88E5');
     final incomeColor = PdfColor.fromHex('#2E7D32');
@@ -237,7 +237,7 @@ class PdfReportService {
                     bold: true,
                   ),
                   _tableCell(
-                    '${savingsRate.toStringAsFixed(1)}%',
+                    Numerals.percent(savingsRate, decimals: 1),
                     bold: true,
                   ),
                   _tableCell('${filteredTxs.length}', bold: true),
@@ -322,7 +322,7 @@ class PdfReportService {
                       children: [
                         _tableCell(catName),
                         _tableCell(entry.value.toStringAsFixed(2)),
-                        _tableCell('${pct.toStringAsFixed(1)}%'),
+                        _tableCell(Numerals.percent(pct, decimals: 1)),
                       ],
                     ),
                     ...subEntries.map((sub) {
@@ -337,7 +337,7 @@ class PdfReportService {
                               fontSize: 8.5),
                           _tableCell(sub.value.toStringAsFixed(2),
                               fontSize: 8.5),
-                          _tableCell('${subPct.toStringAsFixed(1)}%',
+                          _tableCell(Numerals.percent(subPct, decimals: 1),
                               fontSize: 8.5),
                         ],
                       );
@@ -395,7 +395,7 @@ class PdfReportService {
                   return pw.TableRow(
                     children: [
                       _tableCell(
-                        DateFormat('yyyy-MM-dd', 'en_US').format(t.date),
+                        AppDate('yyyy-MM-dd', 'en_US').format(t.date),
                         fontSize: 8.5,
                       ),
                       _tableCell(
@@ -462,8 +462,8 @@ class PdfReportService {
       l10n: l10n,
     );
 
-    final fromStr = DateFormat('yyyy-MM-dd', 'en_US').format(from);
-    final toStr = DateFormat('yyyy-MM-dd', 'en_US').format(to);
+    final fromStr = AppDate('yyyy-MM-dd', 'en_US').format(from);
+    final toStr = AppDate('yyyy-MM-dd', 'en_US').format(to);
     final fileName = 'expensy_report_${fromStr}_to_$toStr.pdf';
 
     final saveUri = await FilePickerPlatform.instance.saveFile(
@@ -482,8 +482,8 @@ class PdfReportService {
     required DateTime to,
     required AppLocalizations l10n,
   }) async {
-    final fromStr = DateFormat('yyyy-MM-dd', 'en_US').format(from);
-    final toStr = DateFormat('yyyy-MM-dd', 'en_US').format(to);
+    final fromStr = AppDate('yyyy-MM-dd', 'en_US').format(from);
+    final toStr = AppDate('yyyy-MM-dd', 'en_US').format(to);
     final fileName = 'expensy_report_${fromStr}_to_$toStr.pdf';
 
     await Printing.layoutPdf(
@@ -510,8 +510,8 @@ class PdfReportService {
       to: to,
       l10n: l10n,
     );
-    final fromStr = DateFormat('yyyy-MM-dd', 'en_US').format(from);
-    final toStr = DateFormat('yyyy-MM-dd', 'en_US').format(to);
+    final fromStr = AppDate('yyyy-MM-dd', 'en_US').format(from);
+    final toStr = AppDate('yyyy-MM-dd', 'en_US').format(to);
     final fileName = 'expensy_report_${fromStr}_to_$toStr.pdf';
 
     await Printing.sharePdf(bytes: bytes, filename: fileName);

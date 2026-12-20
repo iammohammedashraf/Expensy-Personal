@@ -17,6 +17,7 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'gam3ya_detail_screen.dart';
+import '../utils/numerals.dart';
 
 class Gam3yaScreen extends StatefulWidget {
   const Gam3yaScreen({super.key});
@@ -276,7 +277,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                       ? l10n.gam3ya_payoutNoTurn(fmt(g.payoutAmount))
                       : l10n.gam3ya_payoutLine(
                           fmt(g.payoutAmount),
-                          DateFormat('d MMM yyyy').format(g.payoutDate!),
+                          AppDate('d MMM yyyy').format(g.payoutDate!),
                         ),
                   style: TextStyle(
                     fontSize: 12,
@@ -317,7 +318,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                         ),
                         if (!g.hasTurn && app.derivedGam3yaTurn(g) != null)
                           Text(
-                            l10n.gam3ya_turnDerived(DateFormat('d MMM yyyy')
+                            l10n.gam3ya_turnDerived(AppDate('d MMM yyyy')
                                 .format(g.dueDateForMonth(
                                     app.derivedGam3yaTurn(g)! - 1))),
                             style: TextStyle(
@@ -333,13 +334,13 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                     g.hasTurn
                         ? l10n.gam3ya_turnValue(
                             g.turnMonth,
-                            DateFormat('d MMM yyyy').format(g.payoutDate!),
+                            AppDate('d MMM yyyy').format(g.payoutDate!),
                           )
                         : (app.derivedGam3yaTurn(g) == null
                             ? l10n.gam3ya_turnNotSet
                             : l10n.gam3ya_turnValue(
                                 app.derivedGam3yaTurn(g)!,
-                                DateFormat('d MMM yyyy').format(
+                                AppDate('d MMM yyyy').format(
                                     g.dueDateForMonth(
                                         app.derivedGam3yaTurn(g)! - 1)),
                               )),
@@ -414,7 +415,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                   next == null
                       ? l10n.gam3ya_finished
                       : l10n.gam3ya_dueSoon(
-                          DateFormat('d MMM yyyy').format(next)),
+                          AppDate('d MMM yyyy').format(next)),
                   style: TextStyle(
                     fontSize: 12,
                     color: cs.onSurface.withValues(alpha: 0.7),
@@ -455,7 +456,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                           ? l10n.gam3ya_payoutReceived
                           : l10n.gam3ya_payoutReady(
                               fmt(g.payoutAmount),
-                              DateFormat('d MMM yyyy').format(g.payoutDate!),
+                              AppDate('d MMM yyyy').format(g.payoutDate!),
                             ),
                       style: TextStyle(
                         fontSize: 12,
@@ -488,7 +489,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
               Expanded(
                 child: Text(
                   l10n.gam3ya_nextDueLine(
-                      DateFormat('d MMM yyyy')
+                      AppDate('d MMM yyyy')
                           .format(g.dueDateForMonth(_dueIndex(g, app, today)!)),
                       fmt(g.monthlyAmount)),
                   style: TextStyle(
@@ -1029,7 +1030,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                 widget.existing != null &&
                 app.derivedGam3yaTurn(widget.existing!) != null) ...[
               Text(
-                l10n.gam3ya_turnDerived(DateFormat('d MMM yyyy').format(
+                l10n.gam3ya_turnDerived(AppDate('d MMM yyyy').format(
                     widget.existing!.dueDateForMonth(
                         app.derivedGam3yaTurn(widget.existing!)! - 1))),
                 style: const TextStyle(

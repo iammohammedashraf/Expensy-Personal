@@ -26,6 +26,7 @@ import '../utils/transfer_pairs.dart';
 import '../utils/record_time.dart';
 import '../widgets/transfer_pair_tile.dart';
 import '../widgets/transactions/transaction_row.dart';
+import '../utils/numerals.dart';
 
 // ── class TransactionsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for TransactionsScreen.
@@ -515,7 +516,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             key) {
                           label = l10n.transactions_yesterday;
                         } else {
-                          label = DateFormat('d MMMM yyyy').format(date);
+                          label = AppDate('d MMMM yyyy').format(date);
                         }
 
                         double dayTotal = 0.0;
@@ -598,7 +599,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       ),
                                     ),
                                     Text(
-                                      '${dayTotal >= 0 ? '+' : '-'}${formatAmount(dayTotal.abs(), app.settings.currency)}',
+                                      Numerals.signedRun(
+                                          dayTotal >= 0 ? '+' : '-',
+                                          formatAmount(dayTotal.abs(),
+                                              app.settings.currency)),
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
@@ -746,7 +750,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         fromName: acc(pr.out),
         toName: acc(pr.inn),
         title: transferUserTitle(pr.out),
-        timeText: DateFormat('d MMM · h:mm a').format(pr.out.date),
+        timeText: AppDate('d MMM · h:mm a').format(pr.out.date),
         outText: formatAmount(pr.out.amount, outCur),
         inText: same ? null : formatAmount(pr.inn.amount, inCur),
         feeText: pr.fees.isEmpty
@@ -1174,7 +1178,7 @@ class _LendedTile extends StatelessWidget {
                     ? l10n.transactions_settled
                     : (l.dueDate != null
                         ? l10n.transactions_due(
-                            DateFormat('d MMM yyyy').format(l.dueDate!))
+                            AppDate('d MMM yyyy').format(l.dueDate!))
                         : l10n.transactions_unsettled),
                 color: l.isSettled ? kSuccessColor : kWarningColor),
           ]),
@@ -1190,7 +1194,8 @@ class _LendedTile extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              '${isLent ? '-' : '+'}${formatAmount(l.amount, displayCurrency)}',
+              Numerals.signedRun(isLent ? '-' : '+',
+                  formatAmount(l.amount, displayCurrency)),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
@@ -1501,7 +1506,8 @@ class _ContributionTile extends StatelessWidget {
           ),
         ),
         trailing: Text(
-          '${isContrib ? '-' : '+'}${formatAmount(c.amount, goal?.currency ?? app.settings.currency)}',
+          Numerals.signedRun(isContrib ? '-' : '+',
+              formatAmount(c.amount, goal?.currency ?? app.settings.currency)),
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,

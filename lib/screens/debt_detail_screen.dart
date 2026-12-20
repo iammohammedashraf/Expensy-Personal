@@ -2,7 +2,6 @@
 // still open and its notes at the top, and underneath every payment recorded
 // against it, drawn with the app's one transaction row.
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -13,6 +12,7 @@ import '../utils/record_time.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/transactions/transaction_row.dart';
 import 'lended_person_screen.dart';
+import '../utils/numerals.dart';
 
 class DebtDetailScreen extends StatelessWidget {
   final LendedMoney entry;
@@ -104,7 +104,7 @@ class DebtDetailScreen extends StatelessWidget {
                     const SizedBox(width: 24),
                     _Figure(
                         label: 'Due',
-                        value: DateFormat('d MMM').format(live.dueDate!)),
+                        value: AppDate('d MMM').format(live.dueDate!)),
                   ],
                 ]),
               ],
@@ -161,7 +161,7 @@ class DebtDetailScreen extends StatelessWidget {
                   title: p.notes.isNotEmpty
                       ? p.notes
                       : (p.noTransaction ? 'Payment (no transaction)' : 'Payment'),
-                  timeText: DateFormat('d MMM · h:mm a').format(p.date),
+                  timeText: AppDate('d MMM · h:mm a').format(p.date),
                   amountText: fmt(p.amount),
                   isIncome: false,
                   isExpense: true,

@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
@@ -14,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import '../widgets/certificate_sheet.dart';
 import '../widgets/fintech_components.dart';
+import '../utils/numerals.dart';
 
 // ── class CertificateDetailScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for CertificateDetailScreen.
@@ -55,7 +55,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
     final bank =
         app.accounts.where((a) => a.id == _cert.accountId).firstOrNull;
     final cur = _cert.currency;
-    final df = DateFormat('MMM dd, yyyy');
+    final df = AppDate('MMM dd, yyyy');
     final progress = _cert.progress.clamp(0.0, 1.0);
     const tealAccent = kCertificateColor;
 
@@ -179,7 +179,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                               fontSize: 11, fontWeight: FontWeight.w600),
                         ),
                         Text(
-                          '${(progress * 100).toStringAsFixed(0)}%',
+                          Numerals.percent((progress * 100), decimals: 0),
                           style: const TextStyle(
                               fontSize: 11, fontWeight: FontWeight.bold),
                         ),
@@ -222,7 +222,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                         Expanded(
                           child: _CertStat(
                             l10n.certificates_annualRate,
-                            '${_cert.interestRate.toStringAsFixed(1)}%',
+                            Numerals.percent(_cert.interestRate, decimals: 1),
                           ),
                         ),
                         Expanded(

@@ -1,7 +1,6 @@
 // lib/widgets/split_transaction_sheet.dart
 import 'package:flutter/material.dart';
 import 'motion.dart';
-import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
@@ -9,6 +8,7 @@ import '../screens/add_transaction_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import 'shared_widgets.dart';
+import '../utils/numerals.dart';
 
 class SplitTransactionSheet extends StatelessWidget {
   final AppTransaction transaction;
@@ -116,7 +116,7 @@ class SplitTransactionSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${acc?.name ?? ''}  ·  ${DateFormat('EEEE, d MMM yyyy').format(transaction.date)}',
+                        '${acc?.name ?? ''}  ·  ${AppDate('EEEE, d MMM yyyy').format(transaction.date)}',
                         style: TextStyle(
                             fontSize: 12,
                             color: cs.onSurface.withValues(alpha: 0.6)),
@@ -200,7 +200,7 @@ class SplitTransactionSheet extends StatelessWidget {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              '${pct.toStringAsFixed(0)}%',
+                              Numerals.percent(pct, decimals: 0),
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,

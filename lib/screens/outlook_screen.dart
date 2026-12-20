@@ -14,6 +14,7 @@ import '../widgets/fintech_components.dart';
 import 'recurring_screen.dart';
 import 'gam3ya_screen.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 
 class OutlookScreen extends StatefulWidget {
   const OutlookScreen({super.key});
@@ -242,7 +243,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
           if (short) ...[
             Text(
               l10n.outlook_shortBody(
-                DateFormat('d MMM yyyy').format(breachDate),
+                AppDate('d MMM yyyy').format(breachDate),
                 fmt(plan.firstBreachBalance),
                 fmt(plan.minReserve),
               ),
@@ -259,7 +260,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               Text(
                 l10n.outlook_lowPoint(
                   fmt(plan.lowest),
-                  DateFormat('d MMM yyyy').format(plan.lowestDate),
+                  AppDate('d MMM yyyy').format(plan.lowestDate),
                 ),
                 style: const TextStyle(
                   fontSize: 12,
@@ -272,7 +273,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
             Text(
               l10n.outlook_lowPoint(
                 fmt(plan.lowest),
-                DateFormat('d MMM yyyy').format(plan.lowestDate),
+                AppDate('d MMM yyyy').format(plan.lowestDate),
               ),
               style: TextStyle(
                 fontSize: 12.5,
@@ -350,7 +351,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                 ),
               ),
               Text(
-                DateFormat('d MMM yyyy').format(date),
+                AppDate('d MMM yyyy').format(date),
                 style: TextStyle(
                   fontSize: 12,
                   color: cs.onSurface.withValues(alpha: 0.6),
@@ -449,7 +450,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                 Text(
                   p == null
                       ? l10n.outlook_noPayday
-                      : '${DateFormat('EEEE d MMM').format(p.date)}'
+                      : '${AppDate('EEEE d MMM').format(p.date)}'
                           '${p.label.isEmpty ? '' : ' · ${p.label}'}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -639,7 +640,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                     SizedBox(
                       width: 54,
                       child: Text(
-                        DateFormat('d MMM').format(it.date),
+                        AppDate('d MMM').format(it.date),
                         style: TextStyle(
                           fontSize: 11.5,
                           color: cs.onSurface.withValues(alpha: 0.6),
@@ -732,7 +733,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
                     child: Text(
                       l10n.outlook_lowPoint(
                         fmt(cash.lowest),
-                        DateFormat('d MMM yyyy').format(cash.lowestDate),
+                        AppDate('d MMM yyyy').format(cash.lowestDate),
                       ),
                       style: TextStyle(
                         fontSize: 12,

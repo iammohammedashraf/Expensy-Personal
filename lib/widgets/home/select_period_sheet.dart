@@ -4,11 +4,11 @@
 // stored in settings and applies to Home and Insights together.
 import 'package:flutter/material.dart';
 import '../motion.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/app_provider.dart';
 import '../shared_widgets.dart';
+import '../../utils/numerals.dart';
 
 /// Opens the Select Period sheet. Applies the choice straight to settings.
 Future<void> showSelectPeriodSheet(BuildContext context) {
@@ -31,7 +31,7 @@ String periodLabel(BuildContext context, AppProvider app) {
       return l10n.period_pastNDays(st.periodPastDays);
     case 'range':
       final r = app.periodRange;
-      final fmt = DateFormat('d MMM');
+      final fmt = AppDate('d MMM');
       if (r.from != null && r.to != null) {
         return '${fmt.format(r.from!)} - ${fmt.format(r.to!)}';
       }
@@ -42,8 +42,8 @@ String periodLabel(BuildContext context, AppProvider app) {
       final r = app.periodRange;
       if (r.from != null && r.to != null) {
         final sameYear = r.from!.year == r.to!.year;
-        final fFmt = DateFormat(sameYear ? 'd MMM' : 'd MMM yyyy');
-        final tFmt = DateFormat('d MMM');
+        final fFmt = AppDate(sameYear ? 'd MMM' : 'd MMM yyyy');
+        final tFmt = AppDate('d MMM');
         final today = DateTime.now();
         final isToday = r.to!.year == today.year &&
             r.to!.month == today.month &&
@@ -96,7 +96,7 @@ class _SelectPeriodSheetState extends State<_SelectPeriodSheet> {
   }
 
   String _fmt(DateTime? d) =>
-      d == null ? '—' : DateFormat('d MMM yyyy').format(d);
+      d == null ? '—' : AppDate('d MMM yyyy').format(d);
 
   Future<void> _pickDate({
     required DateTime? initial,
@@ -227,8 +227,8 @@ class _SelectPeriodSheetState extends State<_SelectPeriodSheet> {
                 r.to!.day == today.day;
             final sameYear = r.from!.year == r.to!.year;
             final text =
-                '${DateFormat(sameYear ? 'd MMM' : 'd MMM yyyy').format(r.from!)} - '
-                '${isToday ? l10n.period_today : DateFormat('d MMM').format(r.to!)}';
+                '${AppDate(sameYear ? 'd MMM' : 'd MMM yyyy').format(r.from!)} - '
+                '${isToday ? l10n.period_today : AppDate('d MMM').format(r.to!)}';
             return Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 8),
               child: Text(

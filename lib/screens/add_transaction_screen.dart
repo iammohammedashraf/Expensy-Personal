@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
@@ -13,6 +12,7 @@ import '../widgets/category_picker_sheets.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
+import '../utils/numerals.dart';
 
 class AddTransactionScreen extends StatefulWidget {
   final AppTransaction? existing;
@@ -533,7 +533,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       child: Text(
                         l10n.add_transaction_duplicateItem(
                           formatAmount(d.amount, context.read<AppProvider>().txCurrency(d)),
-                          DateFormat('d MMM').format(d.date),
+                          AppDate('d MMM').format(d.date),
                           d.description.isNotEmpty ? ' — ${d.description}' : '',
                         ),
                         style: const TextStyle(fontSize: 13),
@@ -1471,7 +1471,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         EmberRow(
           icon: Icons.stop_circle_outlined,
           label: _repEnd != null
-              ? l10n.recurring_lastDate(DateFormat('d MMM yyyy').format(_repEnd!))
+              ? l10n.recurring_lastDate(AppDate('d MMM yyyy').format(_repEnd!))
               : l10n.recurring_noLastPaymentOngoing,
           value: '',
           trailing: _repEnd != null

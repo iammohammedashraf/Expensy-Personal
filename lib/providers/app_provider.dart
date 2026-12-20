@@ -36,6 +36,7 @@ import 'package:expensy_saf/expensy_saf.dart';
 import '../theme/app_theme.dart';
 import '../utils/service_localizations.dart';
 import '../utils/transfer_pairs.dart';
+import '../utils/numerals.dart';
 
 // Thrown when a cross-currency transaction or transfer is attempted before
 // live or cached exchange rates have loaded.
@@ -6137,7 +6138,7 @@ class AppProvider extends ChangeNotifier {
       if (tList != null) tables.addAll(tList);
     }
     final dt = DateTime.now();
-    final timestamp = DateFormat('yyyyMMdd_HHmmss', 'en_US').format(dt);
+    final timestamp = AppDate('yyyyMMdd_HHmmss', 'en_US').format(dt);
     final data = await DBHelper.exportSelective(tables);
     if (selectedGroups.contains('settings')) {
       data['settings'] = settings.toJson();

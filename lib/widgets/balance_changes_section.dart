@@ -8,12 +8,13 @@
 import 'package:flutter/material.dart';
 // Only the formatters: intl also exports a TextDirection that would shadow
 // Flutter's, and these rows need Flutter's.
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/numerals.dart';
 
 class BalanceChangesSection extends StatelessWidget {
   final String accountId;
@@ -148,7 +149,7 @@ class _BalanceEditRow extends StatelessWidget {
                 // right-to-left they would reverse, and a row would say the
                 // balance went the other way.
                 Text(
-                  '$range · ${DateFormat('yyyy-MM-dd').format(edit.createdAt)}',
+                  '$range · ${AppDate('yyyy-MM-dd').format(edit.createdAt)}',
                   textDirection: TextDirection.ltr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

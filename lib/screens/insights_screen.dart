@@ -7,7 +7,6 @@ import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:intl/intl.dart';
 import '../providers/app_provider.dart';
 import '../widgets/home/select_period_sheet.dart';
 import '../models/models.dart';
@@ -17,6 +16,7 @@ import 'package:flutter/foundation.dart';
 import '../providers/aggregations.dart';
 import '../services/exchange_rate_service.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 
 // ── class InsightsPayload ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for InsightsPayload.
@@ -820,7 +820,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 14)),
                     Text(
-                      '${DateFormat('d MMMM').format(biggestTx.date)} · ${app.categoryDisplayName(biggestTx.categoryId)}',
+                      '${AppDate('d MMMM').format(biggestTx.date)} · ${app.categoryDisplayName(biggestTx.categoryId)}',
                       style: TextStyle(
                           fontSize: 11,
                           color: cs.onSurface.withValues(alpha: 0.5)),
@@ -934,10 +934,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           }
                           final b = periodBuckets[idx];
                           final label = periodBuckets.length <= 62
-                              ? DateFormat('d MMM').format(b)
+                              ? AppDate('d MMM').format(b)
                               : (periodBuckets.length <= 60
-                                  ? DateFormat('d MMM').format(b)
-                                  : DateFormat('MMM yy').format(b));
+                                  ? AppDate('d MMM').format(b)
+                                  : AppDate('MMM yy').format(b));
                           return Text(
                             label,
                             style: const TextStyle(fontSize: 9),
@@ -1146,7 +1146,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                               children: [
                                 Text(l.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                                 Text(
-                                  '${(progress * 100).toStringAsFixed(0)}%',
+                                  Numerals.percent((progress * 100), decimals: 0),
                                   style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 11,
@@ -1178,10 +1178,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
   /// the two ends fall in different years.
   String _rangeLabel(DateTime a, DateTime b) {
     if (a.year == b.year && a.month == b.month && a.day == b.day) {
-      return DateFormat('d MMM').format(a);
+      return AppDate('d MMM').format(a);
     }
-    final fromFmt = DateFormat(a.year == b.year ? 'd MMM' : 'd MMM yyyy');
-    return '${fromFmt.format(a)} – ${DateFormat('d MMM').format(b)}';
+    final fromFmt = AppDate(a.year == b.year ? 'd MMM' : 'd MMM yyyy');
+    return '${fromFmt.format(a)} – ${AppDate('d MMM').format(b)}';
   }
 
   List<Widget> _buildTrendRows(
@@ -1251,7 +1251,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
               Icon(trendIcon, size: 10, color: trendColor),
               const SizedBox(width: 2),
               Text(
-                '${pct.abs().toStringAsFixed(0)}%',
+                Numerals.percent(pct.abs(), decimals: 0),
                 style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -1347,7 +1347,7 @@ class _TrendBadge extends StatelessWidget {
           color: color,
         ),
         Text(
-          '${pct.abs().toStringAsFixed(0)}%',
+          Numerals.percent(pct.abs(), decimals: 0),
           style: TextStyle(
               fontSize: 11, fontWeight: FontWeight.w800, color: color),
         ),

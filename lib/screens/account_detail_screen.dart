@@ -4,7 +4,6 @@
 // bar so tapping an account anywhere in the app lands here first.
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -23,6 +22,7 @@ import '../widgets/transactions/transaction_row.dart';
 import 'gam3ya_detail_screen.dart';
 import 'loan_detail_screen.dart';
 import 'recurring_detail_screen.dart';
+import '../utils/numerals.dart';
 
 class AccountDetailScreen extends StatefulWidget {
   final String accountId;
@@ -636,7 +636,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     }
     String? lastDay;
     for (final t in txs) {
-      final day = DateFormat('EEEE, d MMMM').format(t.date);
+      final day = AppDate('EEEE, d MMMM').format(t.date);
       if (day != lastDay) {
         lastDay = day;
         out.add(Padding(
@@ -878,7 +878,7 @@ class _MovementRow extends StatelessWidget {
                       fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '$kindLabel · ${DateFormat('d MMM yyyy').format(movement.date)}',
+                  '$kindLabel · ${AppDate('d MMM yyyy').format(movement.date)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

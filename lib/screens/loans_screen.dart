@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../utils/record_time.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
@@ -13,6 +12,7 @@ import '../utils/snackbar.dart';
 import '../utils/notification_permissions.dart';
 import 'loan_detail_screen.dart';
 import '../widgets/payment_sheets.dart';
+import '../utils/numerals.dart';
 
 class LoansScreen extends StatefulWidget {
   final bool embedded;
@@ -166,7 +166,7 @@ class _LoanCard extends StatelessWidget {
     final progress = app.loanProgress(loan);
     final remaining = app.loanRemaining(loan);
 
-    final df = DateFormat('MMM dd, yyyy');
+    final df = AppDate('MMM dd, yyyy');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -585,7 +585,7 @@ class _LoanSheetState extends State<LoanSheet> {
                           labelText: l10n.loans_startDate,
                           prefixIcon: const Icon(Icons.calendar_today_outlined),
                         ),
-                        child: Text(DateFormat('MMM dd, yyyy').format(_startDate)),
+                        child: Text(AppDate('MMM dd, yyyy').format(_startDate)),
                       ),
                     ),
                   ),
@@ -608,7 +608,7 @@ class _LoanSheetState extends State<LoanSheet> {
                           labelText: l10n.loans_endDate,
                           prefixIcon: const Icon(Icons.event_outlined),
                         ),
-                        child: Text(DateFormat('MMM dd, yyyy').format(_endDate)),
+                        child: Text(AppDate('MMM dd, yyyy').format(_endDate)),
                       ),
                     ),
                   ),

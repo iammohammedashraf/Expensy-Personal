@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../widgets/payment_sheets.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
@@ -13,6 +12,7 @@ import '../l10n/app_localizations.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/snackbar.dart';
 import '../theme/app_theme.dart';
+import '../utils/numerals.dart';
 import 'recurring_screen.dart'; // To access openRecurringSheet
 
 // ── class RecurringDetailScreen ──────────────────────────────────────────────────────────
@@ -270,7 +270,7 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                           ),
                         ),
                         Text(
-                          '${(progress! * 100).toStringAsFixed(0)}%',
+                          Numerals.percent((progress! * 100), decimals: 0),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -385,13 +385,13 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                         Expanded(
                           child: DetailStatCell(
                             l10n.recurring_startDate,
-                            DateFormat('MMM dd, yyyy').format(r.startDate),
+                            AppDate('MMM dd, yyyy').format(r.startDate),
                           ),
                         ),
                         Expanded(
                           child: DetailStatCell(
                             l10n.recurring_nextDueDate,
-                            DateFormat('MMM dd, yyyy').format(r.nextDate),
+                            AppDate('MMM dd, yyyy').format(r.nextDate),
                           ),
                         ),
                       ],
@@ -424,7 +424,7 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                           Expanded(
                             child: DetailStatCell(
                               l10n.recurring_endDate,
-                              DateFormat('MMM dd, yyyy').format(r.endDate!),
+                              AppDate('MMM dd, yyyy').format(r.endDate!),
                             ),
                           ),
                           Expanded(
@@ -722,7 +722,7 @@ class _UpcomingRow extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            DateFormat('MMM dd, yyyy').format(dueDate),
+                            AppDate('MMM dd, yyyy').format(dueDate),
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
@@ -888,7 +888,7 @@ class _HistoryRow extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
         ),
         subtitle: Text(
-          DateFormat('MMM dd, yyyy · h:mm a').format(entry.date),
+          AppDate('MMM dd, yyyy · h:mm a').format(entry.date),
           style: TextStyle(
             fontSize: 11,
             color: cs.onSurface.withValues(alpha: 0.5),
