@@ -54,14 +54,15 @@ void main() {
     final tnt = plan(
       id: 'tnt',
       amount: 200.98,
-      next: DateTime(2026, 12, 1),
+      next: DateTime(2027, 1, 1),
       end: DateTime(2027, 1, 1),
       type: 'installment',
       paid: 2,
     );
-    expect(dueDatesIn(tnt, month.from, month.to).length, 1);
-    expect(dueDatesIn(tnt, year.from, year.to).length, 2,
-        reason: 'December and January, then the term ends');
+    expect(dueDatesIn(tnt, month.from, month.to), isEmpty,
+        reason: 'the payment it still owes falls in January');
+    expect(dueDatesIn(tnt, year.from, year.to).length, 1,
+        reason: 'one payment left, counted once');
   });
 
   test('a quarterly plan takes nothing in the months it is not due', () {
@@ -80,7 +81,7 @@ void main() {
       plan(
           id: 'tnt',
           amount: 200.98,
-          next: DateTime(2026, 12, 1),
+          next: DateTime(2027, 1, 1),
           end: DateTime(2027, 1, 1),
           type: 'installment',
           paid: 2),
@@ -103,8 +104,8 @@ void main() {
         scheduledTotal(plans, year.from, year.to, amountOf: amountOf);
     final monthTotal =
         scheduledTotal(plans, month.from, month.to, amountOf: amountOf);
-    expect(yearTotal, closeTo(6000 + 200.98 * 2 + 3600 + 5200, 0.01));
-    expect(monthTotal, closeTo(500 + 200.98 + 900 + 400, 0.01));
+    expect(yearTotal, closeTo(6000 + 200.98 + 3600 + 5200, 0.01));
+    expect(monthTotal, closeTo(500 + 900 + 400, 0.01));
   });
 
   test('an ended plan contributes nothing at all', () {
