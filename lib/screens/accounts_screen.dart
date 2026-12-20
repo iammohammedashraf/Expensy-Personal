@@ -2635,8 +2635,9 @@ class _RealWorldCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Ember.lineStrong,
+                            color: Ember.bg.withValues(alpha: 0.55),
                             borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Ember.lineStrong),
                           ),
                           child: Text(
                             _kindLabel(l10n, acc).toUpperCase(),
@@ -2684,8 +2685,9 @@ class _RealWorldCard extends StatelessWidget {
                         children: [
                           Text(l10n.accounts_cardHolderHeader,
                               style: const TextStyle(
-                                  color: Ember.faint,
+                                  color: Ember.muted,
                                   fontSize: 9,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
                           Text(
@@ -2706,8 +2708,9 @@ class _RealWorldCard extends StatelessWidget {
                           children: [
                             Text(l10n.accounts_expHeader,
                                 style: const TextStyle(
-                                    color: Ember.faint,
+                                    color: Ember.muted,
                                     fontSize: 9,
+                                    fontWeight: FontWeight.w600,
                                     letterSpacing: 1)),
                             const SizedBox(height: 2),
                             Text(acc.cardExpiry!,
@@ -2730,8 +2733,9 @@ class _RealWorldCard extends StatelessWidget {
                                       : l10n.accounts_balance)
                                   .toUpperCase(),
                               style: const TextStyle(
-                                  color: Ember.faint,
+                                  color: Ember.muted,
                                   fontSize: 9,
+                                  fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
                           Text(
