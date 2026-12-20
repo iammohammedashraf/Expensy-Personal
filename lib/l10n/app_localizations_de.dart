@@ -2910,6 +2910,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Verfolgen Sie Ihre Festgelder, Zinserträge und automatischen Auszahlungen.';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'Aktiv';
 
   @override

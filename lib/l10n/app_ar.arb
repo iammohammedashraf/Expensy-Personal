@@ -837,6 +837,8 @@
   "certificates_editCertificate": "تعديل الشهادة",
   "certificates_noCertificates": "لا توجد شهادات حتى الآن",
   "certificates_noCertificatesDesc": "تتبع الشهادات والودائع ذات العائد المرتفع والأرباح التلقائية.",
+  "certificates_details": "التفاصيل",
+  "certificates_perAnnum": "سنوياً",
   "certificates_active": "نشطة",
   "certificates_matured": "مستحقة",
   "certificates_amount": "المبلغ الأصلي",

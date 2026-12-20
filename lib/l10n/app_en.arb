@@ -1240,6 +1240,8 @@
   "certificates_editCertificate": "Edit Certificate",
   "certificates_noCertificates": "No Certificates Yet",
   "certificates_noCertificatesDesc": "Track your high-yield certificates, deposits, and auto-collected interest returns.",
+  "certificates_details": "Details",
+  "certificates_perAnnum": "p.a.",
   "certificates_active": "Active",
   "certificates_matured": "Matured",
   "certificates_amount": "Principal Amount",

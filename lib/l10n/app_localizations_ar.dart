@@ -2882,6 +2882,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'تتبع الشهادات والودائع ذات العائد المرتفع والأرباح التلقائية.';
 
   @override
+  String get certificates_details => 'التفاصيل';
+
+  @override
+  String get certificates_perAnnum => 'سنوياً';
+
+  @override
   String get certificates_active => 'نشطة';
 
   @override

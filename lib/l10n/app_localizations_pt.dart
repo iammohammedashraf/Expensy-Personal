@@ -2893,6 +2893,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Acompanhe seus investimentos em depósitos a prazo e rendimentos periódicos.';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'Ativo';
 
   @override

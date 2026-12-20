@@ -2801,6 +2801,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certificates_noCertificatesDesc => '跟踪您的高收益定期存单、利息收益及自动付息。';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => '进行中';
 
   @override

@@ -2899,6 +2899,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Realiza un seguimiento de tus depósitos a plazo, rendimientos y pagos de intereses.';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'Activo';
 
   @override

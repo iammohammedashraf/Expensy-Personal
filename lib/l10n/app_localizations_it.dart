@@ -2899,6 +2899,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Monitora i tuoi depositi ad alto rendimento, interessi maturati e scadenze.';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'Attivo';
 
   @override

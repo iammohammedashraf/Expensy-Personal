@@ -2888,6 +2888,12 @@ class AppLocalizationsBn extends AppLocalizations {
       'আপনার উচ্চ-মুনাফার সার্টিফিকেট, আমানত ও স্বয়ংক্রিয় সুদের আয় ট্র্যাক করুন।';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'সক্রিয়';
 
   @override

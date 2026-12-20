@@ -2902,6 +2902,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отслеживайте доходные вклады, сертификаты и выплаты процентов.';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'Активен';
 
   @override

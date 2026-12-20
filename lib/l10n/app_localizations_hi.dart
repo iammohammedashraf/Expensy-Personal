@@ -2898,6 +2898,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'अपने उच्च-उपज प्रमाणपत्रों, जमाओं और स्वचालित ब्याज रिटर्न को ट्रैक करें।';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'सक्रिय';
 
   @override

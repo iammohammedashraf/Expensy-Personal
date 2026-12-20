@@ -2812,6 +2812,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certificates_noCertificatesDesc => '高利回りの定期預金や証書、自動受取利息を記録します。';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => '有効';
 
   @override

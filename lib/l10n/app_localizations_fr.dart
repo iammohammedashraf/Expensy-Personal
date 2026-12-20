@@ -2919,6 +2919,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Suivez vos dépôts à terme, rendements et versements d\'intérêts automatiques.';
 
   @override
+  String get certificates_details => 'Details';
+
+  @override
+  String get certificates_perAnnum => 'p.a.';
+
+  @override
   String get certificates_active => 'Actif';
 
   @override

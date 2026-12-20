@@ -5230,6 +5230,18 @@ abstract class AppLocalizations {
   /// **'Track your high-yield certificates, deposits, and auto-collected interest returns.'**
   String get certificates_noCertificatesDesc;
 
+  /// No description provided for @certificates_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get certificates_details;
+
+  /// No description provided for @certificates_perAnnum.
+  ///
+  /// In en, this message translates to:
+  /// **'p.a.'**
+  String get certificates_perAnnum;
+
   /// No description provided for @certificates_active.
   ///
   /// In en, this message translates to:
