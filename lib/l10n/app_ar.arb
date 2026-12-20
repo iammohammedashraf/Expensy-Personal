@@ -1938,6 +1938,7 @@
   "entry_row_description": "الوصف",
   "entry_row_note": "ملاحظة",
   "transactions_whatKind": "نوع الحركة",
+  "transactions_anyCategory": "أي تصنيف",
   "transactions_where": "جاية من فين",
   "transactions_anyDebt": "الكل",
   "transactions_reset": "إعادة ضبط",

@@ -5722,6 +5722,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactions_whatKind => 'نوع الحركة';
 
   @override
+  String get transactions_anyCategory => 'أي تصنيف';
+
+  @override
   String get transactions_where => 'جاية من فين';
 
   @override

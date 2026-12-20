@@ -1602,6 +1602,113 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   /// What is on right now, in the order the sheet asks for it. One entry per
   /// filter that has a value, so the strip at the top can be read at a glance
   /// and each one can be taken off without scrolling to find it.
+  /// The category the filter is pinned to, named the way the ledger names
+  /// it. "Any category" when nothing is chosen.
+  String _categoryLabel(AppLocalizations l10n) {
+    if (_catId == null) return l10n.transactions_anyCategory;
+    final c = widget.app.userCategories.where((c) => c.id == _catId).firstOrNull;
+    if (c != null) return AppProvider.localizeCategoryName(c, l10n);
+    if (_catId == 'cw_balance') {
+      return widget.app.categoryDisplayName('cw_balance', fallback: 'Balance');
+    }
+    if (_catId == 'cw_fin_gam3ya') {
+      final n = widget.app.categoryDisplayName('cw_fin_gam3ya', fallback: '');
+      return n.isNotEmpty ? n : l10n.gam3ya_title;
+    }
+    return l10n.transactions_instalmentsFilter;
+  }
+
+  Color _categoryColor() {
+    if (_catId == null) return Ember.muted;
+    final c = widget.app.userCategories.where((c) => c.id == _catId).firstOrNull;
+    if (c != null) return Color(c.colorValue);
+    if (_catId == 'cw_fin_gam3ya') return Ember.income;
+    if (_catId == '__instalment') return Ember.transfer;
+    return Ember.muted;
+  }
+
+  /// The category picker, the same one the add screen opens: every option as a
+  /// chip in a sheet of its own, so the filter sheet stays short and the value
+  /// that is on is the one thing it names.
+  Future<void> _pickCategory() async {
+    final l10n = AppLocalizations.of(context)!;
+    final balanceName =
+        widget.app.categoryDisplayName('cw_balance', fallback: '');
+    final gam3yaName =
+        widget.app.categoryDisplayName('cw_fin_gam3ya', fallback: '');
+    final options = <_CatOption>[
+      _CatOption('', l10n.transactions_anyCategory, Ember.muted),
+      for (final c in widget.app.userCategories.where((c) => c.id != 'cw_balance'))
+        _CatOption(
+            c.id, AppProvider.localizeCategoryName(c, l10n), Color(c.colorValue)),
+      if (balanceName.isNotEmpty)
+        _CatOption('cw_balance', balanceName, Ember.muted),
+      _CatOption(
+          'cw_fin_gam3ya',
+          gam3yaName.isNotEmpty ? gam3yaName : l10n.gam3ya_title,
+          Ember.income),
+      _CatOption(
+          '__instalment', l10n.transactions_instalmentsFilter, Ember.transfer),
+    ];
+    final picked = await showGlassSheet<String>(
+      context,
+      builder: (ctx) => EmberPage(
+        ground: false,
+        glow: false,
+        child: Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.7,
+          ),
+          decoration: glassDecoration(base: Ember.surfaceSunken),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 10),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      l10n.transactions_whatKind,
+                      style: const TextStyle(
+                        color: Ember.text,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final o in options)
+                          EmberPill(
+                            label: o.label,
+                            accent: o.color,
+                            selected: o.id == (_catId ?? ''),
+                            onTap: () => Navigator.pop(ctx, o.id),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (picked != null) {
+      setState(() => _catId = picked.isEmpty ? null : picked);
+    }
+  }
+
   List<({String label, VoidCallback clear})> _activeFilters(
       AppLocalizations l10n) {
     final out = <({String label, VoidCallback clear})>[];
@@ -1838,54 +1945,10 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                   // What it was: the decision that narrows the list most, so
                   // it comes first and carries the most colour.
                   _sectionLabel(l10n.transactions_whatKind),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                        _CategoryChip(
-                          label: l10n.transactions_anyDebt,
-                          color: Ember.muted,
-                          selected: _catId == null,
-                          onTap: () => setState(() => _catId = null),
-                        ),
-                        for (final c in widget.app.userCategories
-                            .where((c) => c.id != 'cw_balance'))
-                          _CategoryChip(
-                            label: AppProvider.localizeCategoryName(c, l10n),
-                            color: Color(c.colorValue),
-                            selected: _catId == c.id,
-                            onTap: () => setState(() => _catId =
-                                _catId == c.id ? null : c.id),
-                          ),
-                        if (balanceName.isNotEmpty)
-                          _CategoryChip(
-                            label: balanceName,
-                            color: Ember.muted,
-                            selected: _catId == 'cw_balance',
-                            onTap: () => setState(() => _catId =
-                                _catId == 'cw_balance' ? null : 'cw_balance'),
-                          ),
-                        _CategoryChip(
-                          label: gam3yaName.isNotEmpty
-                              ? gam3yaName
-                              : l10n.gam3ya_title,
-                          color: Ember.income,
-                          selected: _catId == 'cw_fin_gam3ya',
-                          onTap: () => setState(() => _catId =
-                              _catId == 'cw_fin_gam3ya'
-                                  ? null
-                                  : 'cw_fin_gam3ya'),
-                        ),
-                        _CategoryChip(
-                          label: l10n.transactions_instalmentsFilter,
-                          color: Ember.transfer,
-                          selected: _catId == '__instalment',
-                          onTap: () => setState(() => _catId =
-                              _catId == '__instalment'
-                                  ? null
-                                  : '__instalment'),
-                        ),
-                    ],
+                  _FilterPickerRow(
+                    label: _categoryLabel(l10n),
+                    color: _categoryColor(),
+                    onTap: _pickCategory,
                   ),
 
                   // Where the money moved.
@@ -2127,4 +2190,64 @@ class _CategoryChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A filter group that names one value instead of listing every option: the
+/// value that is on, and a chevron for the picker behind it.
+class _FilterPickerRow extends StatelessWidget {
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+  const _FilterPickerRow({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        height: 46,
+        padding: const EdgeInsetsDirectional.only(start: 14, end: 12),
+        decoration: BoxDecoration(
+          color: Ember.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Ember.line),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Ember.text,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const Icon(Icons.keyboard_arrow_down_rounded,
+                color: Ember.muted, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CatOption {
+  final String id, label;
+  final Color color;
+  const _CatOption(this.id, this.label, this.color);
 }

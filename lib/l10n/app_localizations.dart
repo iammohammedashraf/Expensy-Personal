@@ -9726,6 +9726,12 @@ abstract class AppLocalizations {
   /// **'What kind of entry'**
   String get transactions_whatKind;
 
+  /// No description provided for @transactions_anyCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Any category'**
+  String get transactions_anyCategory;
+
   /// No description provided for @transactions_where.
   ///
   /// In en, this message translates to:

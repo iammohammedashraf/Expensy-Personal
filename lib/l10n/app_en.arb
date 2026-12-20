@@ -3334,6 +3334,7 @@
   "entry_row_description": "Description",
   "entry_row_note": "Note",
   "transactions_whatKind": "What kind of entry",
+  "transactions_anyCategory": "Any category",
   "transactions_where": "Where it came from",
   "transactions_anyDebt": "Any",
   "transactions_reset": "Reset",

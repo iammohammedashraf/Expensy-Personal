@@ -5592,6 +5592,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transactions_whatKind => 'What kind of entry';
 
   @override
+  String get transactions_anyCategory => 'Any category';
+
+  @override
   String get transactions_where => 'Where it came from';
 
   @override
