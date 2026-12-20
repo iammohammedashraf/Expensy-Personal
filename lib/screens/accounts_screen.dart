@@ -2969,8 +2969,10 @@ class _RealWorldCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
+                            // The Ember scheme's error container can fall back
+                            // to its error foreground. Keep the status ink legible.
                             color: (statement.isOverdue || statement.isDueSoon)
-                                ? cs.errorContainer
+                                ? cs.error.withValues(alpha: 0.12)
                                 : cs.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(10),
                           ),
