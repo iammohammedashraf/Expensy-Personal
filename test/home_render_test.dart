@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +19,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/home_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/service_localizations.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -30,7 +32,8 @@ Future<ByteData> _fontBytes(String path) async {
 }
 
 Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
+  final inter = FontLoader('Inter')
+    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
   await inter.load();
   final tajawal = FontLoader(kArabicFontFamily);
   for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
@@ -144,14 +147,14 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget child) =>
+Widget _app(AppProvider app, Widget child, String lang) =>
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
+        locale: Locale(lang),
         theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
@@ -191,23 +194,29 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  testWidgets('Home at 360, 390 and 400', (tester) async {
-    await _loadFonts();
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    tester.view.devicePixelRatio = 3.0;
+  for (final lang in ['en', 'ar']) {
+    testWidgets('Home at 360, 390 and 400 ($lang)', (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(lang);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
 
-    final app = await _seed();
-    for (final entry in const [
-      [1080, 2400, 'home-1-360'],
-      [1170, 2532, 'home-2-390'],
-      [1200, 2600, 'home-3-400'],
-    ]) {
-      tester.view.physicalSize =
-          Size((entry[0] as int).toDouble(), (entry[1] as int).toDouble());
-      await tester.pumpWidget(_app(app, const HomeScreen()));
-      await _settle(tester);
-      await _capture(tester, entry[2] as String);
-    }
-  });
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(lang);
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      for (final entry in const [
+        [1080, 2400, 'home-1-360'],
+        [1170, 2532, 'home-2-390'],
+        [1200, 2600, 'home-3-400'],
+      ]) {
+        tester.view.physicalSize =
+            Size((entry[0] as int).toDouble(), (entry[1] as int).toDouble());
+        await tester.pumpWidget(_app(app, const HomeScreen(), lang));
+        await _settle(tester);
+        final name = entry[2] as String;
+        await _capture(tester, lang == 'en' ? name : '$name-$lang');
+      }
+    });
+  }
 }

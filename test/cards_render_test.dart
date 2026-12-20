@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +19,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/service_localizations.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -30,7 +32,8 @@ Future<ByteData> _fontBytes(String path) async {
 }
 
 Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
+  final inter = FontLoader('Inter')
+    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
   await inter.load();
   final tajawal = FontLoader(kArabicFontFamily);
   for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
@@ -93,14 +96,14 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget child) =>
+Widget _app(AppProvider app, Widget child, String lang) =>
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
+        locale: Locale(lang),
         theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
@@ -140,19 +143,27 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  testWidgets('Cards at phone size', (tester) async {
-    await _loadFonts();
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  for (final lang in ['en', 'ar']) {
+    testWidgets('Cards at phone size ($lang)', (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(lang);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final app = await _seed();
-    await tester.pumpWidget(_app(app, const AccountsScreen()));
-    await _settle(tester);
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(lang);
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
+      await _settle(tester);
 
-    await tester.tap(find.text('Cards'));
-    await _settle(tester);
-    await _capture(tester, 'cards-1-deck');
-  });
+      final l10n =
+          AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
+      await tester.tap(find.text(l10n.accounts_tabCards));
+      await _settle(tester);
+      await _capture(
+          tester, lang == 'en' ? 'cards-1-deck' : 'cards-1-deck-$lang');
+    });
+  }
 }
