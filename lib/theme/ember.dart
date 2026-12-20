@@ -205,11 +205,17 @@ class EmberPage extends StatelessWidget {
   /// layer here would sit over the blurred page and kill the blend.
   final bool ground;
 
+  /// Whether the page paints its warm haze. A pop-up passes false: the haze is
+  /// a red wash that turns a black sheet brown, and the pop-up's colour should
+  /// come from the blurred page behind it, not from a glow painted on top.
+  final bool glow;
+
   const EmberPage({
     super.key,
     required this.child,
     this.glowColor = Ember.glow,
     this.ground = true,
+    this.glow = true,
   });
 
   @override
@@ -225,7 +231,7 @@ class EmberPage extends StatelessWidget {
               color: ground ? Ember.bg : Colors.transparent),
           child: Stack(
             children: [
-              Positioned(
+              if (glow) Positioned(
                 // Taller than the haze needs to be, so the gradient reaches
                 // zero well inside the box: a box edge that lands mid-page
                 // draws a straight line across the ground.

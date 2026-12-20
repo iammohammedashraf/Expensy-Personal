@@ -58,13 +58,15 @@ class SplitTransactionSheet extends StatelessWidget {
     final accent = isIncome ? Ember.income : Ember.accent;
 
     return EmberPage(
+      ground: false,
+      glow: false,
       child: Container(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.86,
         ),
-        decoration: const BoxDecoration(
-          color: Ember.surfaceSunken,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        decoration: glassDecoration(
+          base: Ember.surfaceSunken,
+          radius: BorderRadius.vertical(top: Radius.circular(26)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

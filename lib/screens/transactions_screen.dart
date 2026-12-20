@@ -1742,6 +1742,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
 
     return EmberPage(
       ground: false,
+      glow: false,
       child: Container(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.85,
@@ -1825,17 +1826,22 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
               ),
 
             Flexible(
-              child: ListView(
+              // A scroll view over a Column, not a ListView: a ListView takes
+              // every pixel it is offered, which left a dead band between the
+              // last group and the action bar. The Column hugs its content and
+              // the sheet ends where the groups end.
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(18, 2, 18, 8),
-                children: [
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                   // What it was: the decision that narrows the list most, so
                   // it comes first and carries the most colour.
                   _sectionLabel(l10n.transactions_whatKind),
-                  SizedBox(
-                    height: 36,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
                         _CategoryChip(
                           label: l10n.transactions_anyDebt,
                           color: Ember.muted,
@@ -1879,8 +1885,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                                   ? null
                                   : '__instalment'),
                         ),
-                      ],
-                    ),
+                    ],
                   ),
 
                   // Where the money moved.
@@ -1957,6 +1962,7 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                     ),
                   ],
                 ],
+                ),
               ),
             ),
 
