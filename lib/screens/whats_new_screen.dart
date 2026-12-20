@@ -572,11 +572,11 @@ const Map<String, String> kWindowNames = {
 
 /// The same names in Arabic, because the card speaks the interface language.
 const Map<String, String> kWindowNamesAr = {
-  '1.0.1': 'العارضة',
+  '1.0.1': 'القاعدة',
   '1.2.1': 'التجدد',
   '1.10.3.1': 'التيار',
   '1.9': 'التعريشة',
-  '1.10.4': 'الصفاء',
+  '1.10.4': 'التنقية',
   '1.10.22': 'القلم',
   '1.10.24': 'الجوقة',
   '1.12.0': 'اللغة الأم',
