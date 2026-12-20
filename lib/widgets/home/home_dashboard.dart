@@ -287,7 +287,7 @@ List<_Spec> _buildSpecs() {
     _Spec('debts', 'Debts & Loans', Icons.handshake_outlined, _allSizes,
         HomeSize.m, (c, size) {
       final l10n = AppLocalizations.of(c)!;
-      return tile(c, size, Icons.handshake_outlined, l10n.home_debtsLoans,
+      return tile(c, size, Icons.handshake_outlined, l10n.home_personalDebtsLoans,
           (app, fmt) {
         final owed = app.totalLentMoneyValue;
         final owe = app.totalBorrowedMoneyValue + app.totalOutstandingLoanDebt;

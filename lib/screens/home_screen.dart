@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 import '../theme/ember.dart';
 import '../widgets/home/home_dashboard.dart';
 
@@ -34,7 +35,10 @@ class _HomeScreenState extends State<HomeScreen> {
       greeting = l10n.home_goodEvening;
     }
     final trimmed = userName.trim();
-    return trimmed.isNotEmpty ? '$greeting, $trimmed' : greeting;
+    if (trimmed.isEmpty) return greeting;
+    final name = trimmed.replaceAll(RegExp(r'\s+'), '\u00A0');
+    final comma = l10n.localeName.startsWith('ar') ? '،' : ',';
+    return '$greeting$comma \u2068$name\u2069';
   }
 
   @override
@@ -74,9 +78,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          DateFormat.MMMMEEEEd(
-                                  Localizations.localeOf(context).toString())
-                              .format(DateTime.now()),
+                          l10n.localeName.startsWith('en')
+                              ? AppDate('EEEE, d MMMM', l10n.localeName)
+                                  .format(DateTime.now())
+                              : Numerals.digits(DateFormat.MMMMEEEEd(
+                                      l10n.localeName).format(DateTime.now())),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,

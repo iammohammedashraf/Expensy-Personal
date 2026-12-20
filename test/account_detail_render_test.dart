@@ -109,15 +109,7 @@ Future<AppProvider> _seed() async {
     categoryId: salaryCat,
     date: today.subtract(const Duration(days: 6)),
   ));
-  await app.addTransaction(AppTransaction(
-    id: 'tx_3',
-    type: 'expense',
-    amount: 320,
-    description: 'Fuel',
-    accountId: 'acc_cib',
-    categoryId: catId,
-    date: today.subtract(const Duration(days: 9)),
-  ));
+  // Match the Home review fixture: it has only the salary and groceries.
 
   await app.load();
   app.settings.currency = 'EGP';
@@ -183,6 +175,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
+      expect(app.accountById('acc_cib')!.balance, 45560);
       // After the load: the provider aligns the language from settings.
       ServiceLocalizations.setLanguageCode(entry.key);
       await tester.pumpWidget(

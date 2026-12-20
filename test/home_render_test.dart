@@ -203,6 +203,7 @@ void main() {
       tester.view.devicePixelRatio = 3.0;
 
       final app = await _seed();
+      expect(app.accountById('acc_cib')!.balance, 45560);
       ServiceLocalizations.setLanguageCode(lang);
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       for (final entry in const [
@@ -221,7 +222,7 @@ void main() {
         final l10n = AppLocalizations.of(tester.element(find.byType(HomeScreen)))!;
         expect(find.text(l10n.home_netComposition(
             formatAmount(50410, 'EGP'), formatAmount(3200, 'EGP'),
-            formatAmount(7420.50, 'EGP'))), findsOneWidget);
+            l10n.home_cardBalancesCaption, formatAmount(7420.50, 'EGP'))), findsOneWidget);
         final name = entry[2] as String;
         await _capture(tester, lang == 'en' ? name : '$name-$lang');
       }

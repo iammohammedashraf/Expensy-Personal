@@ -118,6 +118,24 @@ abstract class AppLocalizations {
     Locale('zh')
   ];
 
+  /// No description provided for @home_cardBalancesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'card balances'**
+  String get home_cardBalancesCaption;
+
+  /// No description provided for @home_liabilitiesCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'liabilities'**
+  String get home_liabilitiesCaption;
+
+  /// No description provided for @home_personalDebtsLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal debts & loans'**
+  String get home_personalDebtsLoans;
+
   /// No description provided for @creditCard_dayCount.
   ///
   /// In en, this message translates to:
@@ -151,8 +169,9 @@ abstract class AppLocalizations {
   /// No description provided for @home_netComposition.
   ///
   /// In en, this message translates to:
-  /// **'Assets {assets} + goals {saved} − debts {debts}'**
-  String home_netComposition(String assets, String saved, String debts);
+  /// **'Assets {assets} + goals {saved} − {debtLabel} {debts}'**
+  String home_netComposition(
+      String assets, String saved, String debtLabel, String debts);
 
   /// No description provided for @appTitle.
   ///
@@ -9542,8 +9561,8 @@ abstract class AppLocalizations {
   /// No description provided for @home_netAfterDebts.
   ///
   /// In en, this message translates to:
-  /// **'Assets {assets} − debts {amount}'**
-  String home_netAfterDebts(String assets, String amount);
+  /// **'Assets {assets} − {debtLabel} {amount}'**
+  String home_netAfterDebts(String assets, String debtLabel, String amount);
 
   /// No description provided for @balanceChanges_title.
   ///

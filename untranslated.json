@@ -1,5 +1,8 @@
 {
   "bn": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -424,6 +427,9 @@
   ],
 
   "de": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -848,6 +854,9 @@
   ],
 
   "es": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -1272,6 +1281,9 @@
   ],
 
   "fr": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -1696,6 +1708,9 @@
   ],
 
   "hi": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -2120,6 +2135,9 @@
   ],
 
   "it": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -2544,6 +2562,9 @@
   ],
 
   "ja": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -2968,6 +2989,9 @@
   ],
 
   "pt": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -3392,6 +3416,9 @@
   ],
 
   "ru": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",
@@ -3816,6 +3843,9 @@
   ],
 
   "zh": [
+    "home_cardBalancesCaption",
+    "home_liabilitiesCaption",
+    "home_personalDebtsLoans",
     "creditCard_dayCount",
     "creditCard_overdueDays",
     "accountDetail_addExpense",

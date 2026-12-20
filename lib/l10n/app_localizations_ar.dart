@@ -9,6 +9,15 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get home_cardBalancesCaption => 'أرصدة الكروت';
+
+  @override
+  String get home_liabilitiesCaption => 'الالتزامات';
+
+  @override
+  String get home_personalDebtsLoans => 'ديون شخصية وقروض';
+
+  @override
   String creditCard_dayCount(int count, String days) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -38,8 +47,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String home_netComposition(String assets, String saved, String debts) {
-    return 'أصول $assets زائد $saved في أهداف الادخار، ناقص $debts ديون';
+  String home_netComposition(
+      String assets, String saved, String debtLabel, String debts) {
+    return 'أصول $assets زائد $saved في أهداف الادخار، ناقص $debts $debtLabel';
   }
 
   @override
@@ -5595,8 +5605,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
 
   @override
-  String home_netAfterDebts(String assets, String amount) {
-    return 'أصول $assets ناقص $amount ديون';
+  String home_netAfterDebts(String assets, String debtLabel, String amount) {
+    return 'أصول $assets ناقص $amount $debtLabel';
   }
 
   @override

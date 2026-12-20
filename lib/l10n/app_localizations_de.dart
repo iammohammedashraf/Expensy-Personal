@@ -9,6 +9,15 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get home_cardBalancesCaption => 'card balances';
+
+  @override
+  String get home_liabilitiesCaption => 'liabilities';
+
+  @override
+  String get home_personalDebtsLoans => 'Personal debts & loans';
+
+  @override
   String creditCard_dayCount(int count, String days) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -36,8 +45,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String home_netComposition(String assets, String saved, String debts) {
-    return 'Assets $assets + goals $saved − debts $debts';
+  String home_netComposition(
+      String assets, String saved, String debtLabel, String debts) {
+    return 'Assets $assets + goals $saved − $debtLabel $debts';
   }
 
   @override
@@ -5616,8 +5626,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get home_netUnchangedAllTime => 'No change since you started';
 
   @override
-  String home_netAfterDebts(String assets, String amount) {
-    return 'Assets $assets − debts $amount';
+  String home_netAfterDebts(String assets, String debtLabel, String amount) {
+    return 'Assets $assets − $debtLabel $amount';
   }
 
   @override

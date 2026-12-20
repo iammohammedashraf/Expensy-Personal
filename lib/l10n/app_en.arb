@@ -1,4 +1,7 @@
 {
+  "home_cardBalancesCaption": "card balances",
+  "home_liabilitiesCaption": "liabilities",
+  "home_personalDebtsLoans": "Personal debts & loans",
   "creditCard_dayCount": "{count, plural, one{{days} day} other{{days} days}}",
   "@creditCard_dayCount": {"placeholders": {"count": {"type": "int"}, "days": {"type": "String"}}},
   "creditCard_overdueDays": "Overdue ({days})",
@@ -7,8 +10,8 @@
   "accountDetail_addIncome": "Add income",
   "home_netWithGoals": "Assets {assets} + goals {saved}",
   "@home_netWithGoals": {"placeholders": {"assets": {"type": "String"}, "saved": {"type": "String"}}},
-  "home_netComposition": "Assets {assets} + goals {saved} − debts {debts}",
-  "@home_netComposition": {"placeholders": {"assets": {"type": "String"}, "saved": {"type": "String"}, "debts": {"type": "String"}}},
+  "home_netComposition": "Assets {assets} + goals {saved} − {debtLabel} {debts}",
+  "@home_netComposition": {"placeholders": {"assets": {"type": "String"}, "saved": {"type": "String"}, "debtLabel": {"type": "String"}, "debts": {"type": "String"}}},
   "@@locale": "en",
   "appTitle": "Qirsh",
   "settings_title": "Settings",
@@ -3235,10 +3238,11 @@
   "@home_netUnchanged": {
     "description": "Net worth card"
   },
-  "home_netAfterDebts": "Assets {assets} − debts {amount}",
+  "home_netAfterDebts": "Assets {assets} − {debtLabel} {amount}",
   "@home_netAfterDebts": {
     "placeholders": {
       "assets": {"type": "String"},
+      "debtLabel": {"type": "String"},
       "amount": {
         "type": "String"
       }

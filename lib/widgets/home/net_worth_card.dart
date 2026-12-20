@@ -53,14 +53,20 @@ class NetWorthCard extends StatelessWidget {
     String fmt(double v) => formatAmount(v, currency);
 
     final debts = app.totalWealthLiabilities;
+    // Only name cards when they explain the entire deduction. Overdraft,
+    // loans and still-to-be-billed amounts can also be liabilities.
+    final debtLabel = (debts - app.totalCardsOwed).abs() < 0.005
+        ? l10n.home_cardBalancesCaption
+        : l10n.home_liabilitiesCaption;
     final saved = app.totalSaved;
     final baseAssets = app.totalWealthAssets - saved;
     final composition = saved > 0.005
         ? debts > 0.005
-            ? l10n.home_netComposition(fmt(baseAssets), fmt(saved), fmt(debts))
+            ? l10n.home_netComposition(
+                fmt(baseAssets), fmt(saved), debtLabel, fmt(debts))
             : l10n.home_netWithGoals(fmt(baseAssets), fmt(saved))
         : debts > 0.005
-            ? l10n.home_netAfterDebts(fmt(baseAssets), fmt(debts))
+            ? l10n.home_netAfterDebts(fmt(baseAssets), debtLabel, fmt(debts))
             : null;
 
     final range = app.periodRange;
