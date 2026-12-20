@@ -222,3 +222,58 @@ jobs:
               echo "Removed app-release.apk from $TAG"
             fi
           done
+
+      # The card's first line names the newest build on it. Publishing appends
+      # this build's notes to the body and nothing rewrites that line, so
+      # without this step the header keeps naming whichever build wrote it
+      # last while the title moves on. The header is worth less than the
+      # release: every failure path here leaves the body exactly as it was and
+      # reports a warning, and the step is marked continue-on-error so it can
+      # never turn a shipped build red.
+      - name: The card header names this build
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: card-${{ steps.release.outputs.card }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if python3 - <<'PY'
+          import json, os, sys, urllib.request
+
+          token = os.environ['GH_TOKEN']
+          repo = os.environ['REPO']
+          tag = os.environ['TAG']
+          version = os.environ['VERSION']
+          api = 'https://api.github.com/repos/%s/releases' % repo
+
+          def call(method, url, data=None):
+              req = urllib.request.Request(url, data=data, method=method)
+              req.add_header('Authorization', 'Bearer ' + token)
+              req.add_header('Accept', 'application/vnd.github+json')
+              req.add_header('X-GitHub-Api-Version', '2022-11-28')
+              if data is not None:
+                  req.add_header('Content-Type', 'application/json')
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read() or b'{}')
+
+          rel = call('GET', api + '/tags/' + tag)
+          body = rel.get('body') or ''
+          want = '**Qirsh %s** - the newest build on this card.' % version
+          first, sep, rest = body.partition('\n')
+          if first == want:
+              print('header already names ' + version)
+              sys.exit(0)
+          if not (first.startswith('**Qirsh ')
+                  and first.endswith('** - the newest build on this card.')):
+              print('::warning::' + tag + ' does not open with the build header; left alone')
+              sys.exit(0)
+          call('PATCH', api + '/' + str(rel['id']),
+               json.dumps({'body': want + sep + rest}).encode('utf-8'))
+          print('header now names ' + version)
+          PY
+          then
+            echo "The card header is right for $VERSION."
+          else
+            echo "::warning::the card header for $TAG was left as it was; the release is unaffected."
+          fi
