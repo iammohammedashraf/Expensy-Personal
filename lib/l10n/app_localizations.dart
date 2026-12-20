@@ -3391,7 +3391,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_thisWillBeUsedAcross.
   ///
   /// In en, this message translates to:
-  /// **'This will be used across the app.\\nYou can change it later in Settings.'**
+  /// **'This will be used across the app.\nYou can change it later in Settings.'**
   String get onboarding_thisWillBeUsedAcross;
 
   /// No description provided for @onboarding_searchAllCurrencies.

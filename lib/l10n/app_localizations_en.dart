@@ -1884,7 +1884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboarding_thisWillBeUsedAcross =>
-      'This will be used across the app.\\nYou can change it later in Settings.';
+      'This will be used across the app.\nYou can change it later in Settings.';
 
   @override
   String get onboarding_searchAllCurrencies => 'Search all currencies';

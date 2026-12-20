@@ -844,7 +844,7 @@
   "onboarding_startFresh": "Start Fresh",
   "onboarding_firstWhatShouldWeCal": "First, what should we call you?",
   "onboarding_defaultCurrency": "Default Currency",
-  "onboarding_thisWillBeUsedAcross": "This will be used across the app.\\nYou can change it later in Settings.",
+  "onboarding_thisWillBeUsedAcross": "This will be used across the app.\nYou can change it later in Settings.",
   "onboarding_searchAllCurrencies": "Search all currencies",
   "onboarding_yourFirstAccount": "Your First Account",
   "onboarding_setUpYourMainAccount": "Set up your main account to start tracking.",

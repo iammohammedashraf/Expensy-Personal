@@ -1,3 +1,20 @@
+## Expensy Personal 1.19.0.1.95 "Ember"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The entry flow is readable end to end.
+
+**Fixed**
+- **Grey blocks where words should be.** Skip for now and Maybe Later were drawn in a font the app does not ship, so they came out as solid blocks. They are plain text on the Ember ground now.
+- **Chinese and Japanese are named in Latin.** The bundled fonts have no glyphs for those scripts, so those two rows printed empty boxes. A row of boxes has no place on the first screen of a new install.
+- **The welcome description printed twice.** Once under the title and again under Start Fresh; the second one is gone.
+- **The currency subtitle printed backslash-n.** A literal escape in the English string; it breaks the line now, the way the Arabic always did.
+- **The fourth account type was cut off.** The pills wrap, so all four fit.
+- **The colour row was sliced by Continue.** It sits above the fold on both the account and the card page, fully visible.
+
+**Improved**
+- **The debit card preview** names the bank in its corner instead of repeating the card's own name, and the masked number reads as one number in both languages.
+
 ## Expensy Personal 1.19.0.0.94 "Ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

@@ -39,6 +39,35 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.0.1.95', 'Ember', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.text_snippet_outlined,
+        'No more blocks where words should be',
+        'The two quiet actions in the entry flow - Skip for now and Maybe Later - were drawing in a font the app does not ship, so they came out as grey blocks. They are plain text on the Ember ground now and read as words.',
+        kind: ChangeKind.fix,
+        titleAr: 'مابقاش فيه مربعات مكان الكلام',
+        detailAr:
+            'الزرارين الهاديين في البداية - تخطي الآن وربما لاحقًا - كانوا بيتكتبوا بخط التطبيق مابيشيلهوش، فكانوا بيطلعوا مربعات رمادية. بقوا نص عادي على أرضية إمبر وبيتقرأوا كلام.',
+    ),
+    ChangeItem(
+        Icons.translate_rounded,
+        'Language names that can be drawn',
+        'Chinese and Japanese are named in Latin letters rather than printed as empty boxes: the bundled fonts carry Latin, Arabic, Devanagari, Bengali and Cyrillic, and a row of boxes has no place on the first screen of a new install.',
+        kind: ChangeKind.fix,
+        titleAr: 'أسماء اللغات اللي بتترسم',
+        detailAr:
+            'الصيني والياباني بقوا مكتوبين بحروف لاتينية بدل مربعات فاضية: الخطوط اللي مع التطبيق فيها اللاتيني والعربي والهندي والبنغالي والسيريلي، وسطر مربعات مالوش مكان في أول شاشة.',
+    ),
+    ChangeItem(
+        Icons.space_dashboard_outlined,
+        'The entry pages fit',
+        'The account type pills wrap instead of cutting the fourth one off, the colour row sits above the fold instead of being sliced by Continue, the welcome page no longer prints its description twice, and the currency subtitle breaks its line instead of printing the characters backslash-n.',
+        kind: ChangeKind.fix,
+        titleAr: 'شاشات البداية بقت تظبط',
+        detailAr:
+            'أزرار نوع الحساب بقت بتلف بدل ما تقطع الرابع، وسطر الألوان بقى فوق مش مقصوص بزرار متابعة، وصفحة الترحيب مابقتش بتطبع الوصف مرتين، وسطر العملة بقى بينزل سطر بدل ما يطبع حروف باك سلاش إن.',
+    ),
+  ]),
   ReleaseNotes('1.19.0.0.94', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.door_front_door_outlined,

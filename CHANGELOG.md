@@ -76,6 +76,32 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.0.1.95] Ember
+
+The entry flow, after the first look at its renders.
+
+**Fixed**
+- **Quiet actions drew in the platform font.** `TextButton.styleFrom(textStyle:)`
+  replaces the ambient style, so Skip for now and Maybe Later landed on a family
+  the app does not ship and rendered as solid blocks. Both are plain `Text`
+  inside an `InkWell` on the Ember ground now.
+- **Chinese and Japanese named in Latin.** The bundled fonts carry Latin,
+  Arabic, Devanagari, Bengali and Cyrillic; `中文` and `日本語` were empty boxes.
+- **Welcome printed its description twice** - the second copy under Start Fresh
+  is removed.
+- **`onboarding_thisWillBeUsedAcross` in `app_en.arb` carried `\\n`**, a literal
+  escape, so English printed the characters. It is a real newline now.
+- **Account type pills** are a `Wrap`; the fourth was clipped at the edge.
+- **The colour row** moved above the currency and balance fields on the account
+  page and directly under the preview on the card page, so the fold never
+  slices it.
+
+**Improved**
+- **The debit card preview's corner pill** carries the bank name rather than the
+  card's own name, which already sits under it.
+- **The masked number** is one left-to-right string, so the last four are not
+  spaced apart into `12 34` in Arabic.
+
 ## [1.19.0.0.94] Ember
 
 Stage one of the Ember rebuild: the entry flow.
