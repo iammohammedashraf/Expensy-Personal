@@ -76,6 +76,30 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.0.4.98] Ember
+
+The seeded categories in Arabic, and the qaf for the launcher.
+
+**Fixed**
+- **Seeded category names fell through to English.** `localizeCategoryName`
+  matched the pre-Cashew ids (`bills`, `food_exp`, `shopping`...) while every
+  install holds the Cashew ids (`cw_bills`, `cw_food`, `cw_shopping`) with an
+  empty `name_ar`, so an Arabic screen showed English for all of them and for
+  the system rows (`sys_deposit`, `sys_withdraw`, `sys_loan_instalment`,
+  `sys_gam3ya_contribution`, ...). The seed now carries an Arabic name -
+  `kCashewCategories` (54) and a new shared `kSystemCategories` (9), which the
+  seeding also inserts from so the two cannot drift - and the lookup is keyed on
+  the id. A row whose stored name still equals the seed's English reads the
+  seed's Arabic; a row renamed by the user keeps the name he typed. No row is
+  written and there is no migration: `test/seeded_category_names_test.dart`
+  asserts every seed reads Arabic, that English is unchanged, and that a rename
+  survives.
+
+**New**
+- **Launcher icon: the qaf** in Tajawal Bold, coral on `#0B0B0D`. Legacy,
+  round, adaptive foreground and the themed silhouette all come from one glyph
+  layer, so the shapes cannot drift apart.
+
 ## [1.19.0.3.97] Ember
 
 The icon, the recurring chip, and the field that spaced its digits.

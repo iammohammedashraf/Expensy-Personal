@@ -13,6 +13,7 @@ import '../models/models.dart';
 import 'aggregations.dart';
 import 'forecast.dart';
 import '../database/app_database.dart';
+import '../database/cashew_categories.dart';
 import '../database/db_helper.dart';
 import '../services/exchange_rate_service.dart';
 import '../services/notification_service.dart';
@@ -1130,9 +1131,31 @@ class AppProvider extends ChangeNotifier {
     return ids;
   }
 
+  /// The seeded name of every category the app creates itself, by id: the
+  /// English the seed writes and the Arabic an Arabic screen shows. Built from
+  /// the same lists the seeding reads, so the two cannot drift.
+  static final Map<String, (String, String)> _seededNames = {
+    for (final c in kCashewCategories) c.id: (c.name, c.nameAr),
+    for (final c in kSystemCategories) c.id: (c.name, c.nameAr),
+  };
+
   /// Localizes a seeded default category or subcategory when its name still
   /// matches the original English default; preserves custom user-renamed names.
+  ///
+  /// Keyed on the id, not on a name string. The old version matched the
+  /// pre-Cashew ids ('bills', 'food_exp') while the app stores 'cw_bills',
+  /// 'cw_food', so every seeded name fell through to English on an Arabic
+  /// screen. A row whose stored name no longer equals the seed's English was
+  /// renamed by the user, and that name wins.
   static String localizeCategoryName(AppCategory cat, AppLocalizations loc) {
+    final seeded = _seededNames[cat.id];
+    if (seeded != null) {
+      final arabic = loc.localeName.toLowerCase().startsWith('ar');
+      if (cat.name.trim() == seeded.$1) {
+        return arabic ? seeded.$2 : seeded.$1;
+      }
+      return categoryNameForLocale(cat, loc.localeName);
+    }
     final lower = cat.name.trim();
     switch (cat.id) {
       case 'food_exp':

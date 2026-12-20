@@ -286,24 +286,16 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> _insertSystemCategories() async {
-    const sysCats = [
-      ('sys_deposit', 'Deposit', 'transfer', 0xFF26A69A),
-      ('sys_withdraw', 'Withdraw', 'transfer', 0xFFEF6C00),
-      ('sys_gam3ya_contribution', 'Gam3ya contribution', 'transfer', 0xFFB8860B),
-      ('sys_gam3ya_payout', 'Gam3ya payout', 'transfer', 0xFFB8860B),
-      ('sys_loan_instalment', 'Loan instalment', 'transfer', 0xFF6A1B9A),
-      ('sys_loan_disbursement', 'Loan disbursement', 'transfer', 0xFF6A1B9A),
-      ('sys_transfer', 'Transfer', 'transfer', 0xFF4CAF50),
-      ('sys_investment', 'Investment', 'investment', 0xFF2196F3),
-      ('sys_transfer_fee', 'Transfer fee', 'expense', 0xFF8E6E53),
-    ];
-    for (final c in sysCats) {
+    // One list, shared with the localization, so a system category can never
+    // be seeded with a name the Arabic screen has never heard of.
+    for (final c in kSystemCategories) {
       await into(categories).insert(
         CategoriesCompanion.insert(
-          id: c.$1,
-          name: c.$2,
-          type: c.$3,
-          colorValue: c.$4,
+          id: c.id,
+          name: c.name,
+          nameAr: Value(c.nameAr),
+          type: c.type,
+          colorValue: c.color,
         ),
         mode: InsertMode.insertOrIgnore,
       );
@@ -342,6 +334,7 @@ class AppDatabase extends _$AppDatabase {
         CategoriesCompanion.insert(
           id: c.id,
           name: c.name,
+          nameAr: Value(c.nameAr),
           type: c.type,
           colorValue: c.color,
           iconCodePoint: Value(_iconIndex(c.icon)),

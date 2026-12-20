@@ -1,3 +1,15 @@
+## Expensy Personal 1.19.0.4.98 "Ember"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The categories read Arabic, and the icon is the qaf.
+
+**Fixed**
+- **Every seeded category read English on an Arabic screen.** Bills & Utilities, Food & Drinks, Shopping, Healthcare, Deposit, Withdraw, Gam3ya contribution, Loan instalment and the rest. The app stored the Cashew ids (`cw_bills`) while the Arabic lookup matched the older ids (`bills`), so it fell through to English every time. The lookup is keyed on the id now and the Arabic lives with the seed, so nothing is written to a category row and a name you renamed keeps your name.
+
+**New**
+- **The launcher icon is the qaf.** The app's own Tajawal Bold, coral on the near-black ground, and the same mark serves the square icon, the round one and the themed silhouette.
+
 ## Expensy Personal 1.19.0.3.97 "Ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

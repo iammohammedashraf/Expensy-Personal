@@ -39,6 +39,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.0.4.98', 'Ember', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.translate_rounded,
+        'The categories speak Arabic',
+        'Every category the app seeds itself read its English name on an Arabic screen: Bills & Utilities, Food & Drinks, Deposit, Withdraw, Loan instalment. The Arabic lives with the seed now, and a name you changed yourself stays exactly as you wrote it.',
+        kind: ChangeKind.fix,
+        titleAr: 'الأقسام بقت بالعربي',
+        detailAr:
+            'كل قسم التطبيق بيعمله بنفسه كان بيظهر باسمه الإنجليزي على الشاشة العربية: الفواتير والخدمات، الطعام والمشروبات، إيداع، سحب، قسط قرض. العربي بقى مع الأصل، والاسم اللي غيّرته بنفسك بيفضل زي ما كتبته.',
+    ),
+    ChangeItem(
+        Icons.apps_rounded,
+        'A new launcher icon',
+        'The qaf, in the app coral on the near-black ground: Qirsh, spelled. The same mark serves the square, round and themed icons.',
+        kind: ChangeKind.feature,
+        titleAr: 'أيقونة جديدة',
+        detailAr:
+            'حرف القاف بلون التطبيق الكورال على أرضية سودا: قرش، مكتوبة. نفس العلامة للأيقونة المربعة والمدورة والمتغيرة مع الثيم.',
+    ),
+  ]),
   ReleaseNotes('1.19.0.3.97', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.repeat_rounded,
