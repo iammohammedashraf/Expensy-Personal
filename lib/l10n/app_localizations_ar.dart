@@ -5387,6 +5387,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String recurring_restOfMonth(Object month) {
+    return 'بقية $month';
+  }
+
+  @override
   String recurring_perYear(String amount) {
     return '$amount / سنة';
   }

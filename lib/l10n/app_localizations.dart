@@ -9304,6 +9304,12 @@ abstract class AppLocalizations {
   /// **'Every version, newest first ({count})'**
   String settings_changelogSub(Object count);
 
+  /// No description provided for @recurring_restOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest of {month}'**
+  String recurring_restOfMonth(Object month);
+
   /// No description provided for @recurring_perYear.
   ///
   /// In en, this message translates to:

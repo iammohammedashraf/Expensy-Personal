@@ -207,4 +207,14 @@ void main() {
     await open(tester, arabic: true);
     await _capture(tester, 'recurring-2-figures-ar');
   });
+
+  test('the Arabic figure carries a comma and a dot, not the Arabic marks', () {
+    Numerals.setLanguageCode('ar');
+    addTearDown(() => Numerals.setLanguageCode('en'));
+    final text = Numerals.amount(15100.98);
+    expect(text.contains('\u002C'), isTrue, reason: text);
+    expect(text.contains('\u002E'), isTrue, reason: text);
+    expect(text.contains('\u066C'), isFalse, reason: 'the Arabic thousands mark');
+    expect(text.contains('\u066B'), isFalse, reason: 'the Arabic decimal mark');
+  });
 }

@@ -3069,6 +3069,7 @@
   "@settings_changelogSub": {
     "description": "Settings row"
   },
+  "recurring_restOfMonth": "Rest of {month}",
   "recurring_perYear": "{amount} / year",
   "@recurring_perYear": {
     "placeholders": {

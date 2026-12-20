@@ -1848,6 +1848,7 @@
   "settings_whatsNewSub": "اللي اتغير في النسخة دي",
   "settings_changelog": "سجل التغييرات",
   "settings_changelogSub": "كل النسخ، الأحدث الأول ({count})",
+  "recurring_restOfMonth": "بقية {month}",
   "recurring_perYear": "{amount} / سنة",
   "recurring_pauseBtn": "إيقاف مؤقت",
   "recurring_resumeBtn": "استئناف",

@@ -5429,6 +5429,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String recurring_restOfMonth(Object month) {
+    return 'Rest of $month';
+  }
+
+  @override
   String recurring_perYear(String amount) {
     return '$amount / year';
   }
