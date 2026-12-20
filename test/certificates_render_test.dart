@@ -163,6 +163,31 @@ void main() {
       await _capture(tester, 'certs-list-${entry.key}');
     });
 
+    testWidgets('Certificate sheet with the keyboard up (${entry.key})',
+        (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(entry.key);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(entry.key);
+      await tester
+          .pumpWidget(_app(app, const CertificatesScreen(), entry.value));
+      await _settle(tester);
+      CertificatesScreen.openSheet(
+          tester.element(find.byType(CertificatesScreen)));
+      await _settle(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
+      await _settle(tester);
+      await tester.tap(find.byType(TextField).first);
+      await _settle(tester);
+      await _capture(tester, 'certs-sheet-${entry.key}');
+    });
+
     testWidgets('Certificate detail (${entry.key})', (tester) async {
       await _loadFonts();
       await initializeDateFormatting(entry.key);

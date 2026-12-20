@@ -1408,6 +1408,18 @@
   },
   "gam3ya_turnDerived": "من الاستلام يوم {date}",
   "gam3ya_turnUnsetHint": "لا يُحسب في التوقّع",
+  "gam3ya_payoutAmount": "المبلغ {amount}",
+  "gam3ya_overdueLine": "{count, plural, one{{countText} متأخر · أقدمها {date}} two{{countText} متأخران · أقدمها {date}} few{{countText} متأخرة · أقدمها {date}} many{{countText} متأخرًا · أقدمها {date}} other{{countText} متأخر · أقدمها {date}}}",
+  "@gam3ya_overdueLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "@gam3ya_turnDerived": {
     "placeholders": {
       "date": {
@@ -1830,9 +1842,9 @@
   "analysis_empty": "لا يوجد ما نحلله بعد",
   "analysis_emptySub": "سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً",
   "insights_percentKept": "{percent}% من الدخل تم توفيره",
-  "gam3ya_headerSub": "{circles} جمعية · {due} مستحق هذا الشهر",
+  "gam3ya_headerSub": "{circles, plural, =0{لا جمعيات} one{جمعية واحدة} two{جمعيتان} few{{circlesText} جمعيات} many{{circlesText} جمعية} other{{circlesText} جمعية}} · {due, plural, =0{لا شيء مستحق هذا الشهر} one{واحدة مستحقة هذا الشهر} two{اثنتان مستحقتان هذا الشهر} few{{dueText} مستحقة هذا الشهر} many{{dueText} مستحقة هذا الشهر} other{{dueText} مستحقة هذا الشهر}}",
   "gam3ya_filterAll": "الكل",
-  "gam3ya_filterDue": "مستحق",
+  "gam3ya_filterDue": "عليّ",
   "gam3ya_filterPaid": "مكتمل",
   "gam3ya_noneInView": "لا يوجد شيء في هذا العرض",
   "gam3ya_nextDueLine": "القسط القادم {date} · {amount}",

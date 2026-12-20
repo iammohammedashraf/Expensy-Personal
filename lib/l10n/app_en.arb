@@ -2445,6 +2445,21 @@
   },
   "gam3ya_turnDerived": "From the payout on {date}",
   "gam3ya_turnUnsetHint": "Not counted in the forecast",
+  "gam3ya_payoutAmount": "Payout {amount}",
+  "gam3ya_overdueLine": "{count, plural, one{{countText} overdue · oldest {date}} other{{countText} overdue · oldest {date}}}",
+  "@gam3ya_overdueLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "@gam3ya_turnDerived": {
     "placeholders": {
       "date": {
@@ -2937,19 +2952,25 @@
       }
     }
   },
-  "gam3ya_headerSub": "{circles} circles · {due} due this month",
+  "gam3ya_headerSub": "{circles, plural, =0{No circles} one{1 circle} other{{circlesText} circles}} · {due, plural, =0{nothing due this month} one{1 due this month} other{{dueText} due this month}}",
   "@gam3ya_headerSub": {
     "placeholders": {
       "circles": {
+        "type": "int"
+      },
+      "circlesText": {
         "type": "String"
       },
       "due": {
+        "type": "int"
+      },
+      "dueText": {
         "type": "String"
       }
     }
   },
   "gam3ya_filterAll": "All",
-  "gam3ya_filterDue": "Due",
+  "gam3ya_filterDue": "Owed",
   "gam3ya_filterPaid": "Paid up",
   "gam3ya_noneInView": "Nothing in this view",
   "gam3ya_nextDueLine": "Next due {date} · {amount}",

@@ -663,7 +663,11 @@ class FintechReminderToggle extends StatelessWidget {
                   : Colors.black.withValues(alpha: 0.04)),
         ),
       ),
-      child: Column(
+      // A Material under the tile: it paints its ink on the nearest one, and
+      // this block is a coloured box.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SwitchListTile.adaptive(
@@ -715,6 +719,7 @@ class FintechReminderToggle extends StatelessWidget {
             ),
           ],
         ],
+        ),
       ),
     );
   }

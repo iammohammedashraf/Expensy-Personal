@@ -7841,6 +7841,18 @@ abstract class AppLocalizations {
   /// **'Not counted in the forecast'**
   String get gam3ya_turnUnsetHint;
 
+  /// No description provided for @gam3ya_payoutAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Payout {amount}'**
+  String gam3ya_payoutAmount(Object amount);
+
+  /// No description provided for @gam3ya_overdueLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} overdue · oldest {date}} other{{countText} overdue · oldest {date}}}'**
+  String gam3ya_overdueLine(int count, String countText, String date);
+
   /// No description provided for @gam3ya_potReceived.
   ///
   /// In en, this message translates to:
@@ -9200,8 +9212,9 @@ abstract class AppLocalizations {
   /// No description provided for @gam3ya_headerSub.
   ///
   /// In en, this message translates to:
-  /// **'{circles} circles · {due} due this month'**
-  String gam3ya_headerSub(String circles, String due);
+  /// **'{circles, plural, =0{No circles} one{1 circle} other{{circlesText} circles}} · {due, plural, =0{nothing due this month} one{1 due this month} other{{dueText} due this month}}'**
+  String gam3ya_headerSub(
+      int circles, String circlesText, int due, String dueText);
 
   /// No description provided for @gam3ya_filterAll.
   ///
@@ -9212,7 +9225,7 @@ abstract class AppLocalizations {
   /// No description provided for @gam3ya_filterDue.
   ///
   /// In en, this message translates to:
-  /// **'Due'**
+  /// **'Owed'**
   String get gam3ya_filterDue;
 
   /// No description provided for @gam3ya_filterPaid.

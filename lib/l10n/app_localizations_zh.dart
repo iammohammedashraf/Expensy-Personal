@@ -4338,6 +4338,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gam3ya_turnUnsetHint => 'Not counted in the forecast';
 
   @override
+  String gam3ya_payoutAmount(Object amount) {
+    return 'Payout $amount';
+  }
+
+  @override
+  String gam3ya_overdueLine(int count, String countText, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText overdue · oldest $date',
+      one: '$countText overdue · oldest $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get gam3ya_potReceived => 'Pot received';
 
   @override
@@ -5169,15 +5185,30 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String gam3ya_headerSub(String circles, String due) {
-    return '$circles circles · $due due this month';
+  String gam3ya_headerSub(
+      int circles, String circlesText, int due, String dueText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      circles,
+      locale: localeName,
+      other: '$circlesText circles',
+      one: '1 circle',
+      zero: 'No circles',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      due,
+      locale: localeName,
+      other: '$dueText due this month',
+      one: '1 due this month',
+      zero: 'nothing due this month',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override
   String get gam3ya_filterAll => 'All';
 
   @override
-  String get gam3ya_filterDue => 'Due';
+  String get gam3ya_filterDue => 'Owed';
 
   @override
   String get gam3ya_filterPaid => 'Paid up';

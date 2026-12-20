@@ -50,6 +50,14 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
   bool _isPaidUp(Gam3ya g, AppProvider app, DateTime today) =>
       _dueIndex(g, app, today) == null;
 
+  /// What "due" has to mean to be honest. `_isDueThisMonth` only answers "is a
+  /// payment expected in this calendar month", so a circle six months behind
+  /// reads as nothing at all. A period whose date has passed and that has not
+  /// been paid is owed, whatever month it fell in.
+  ({int count, DateTime? oldest}) _overdue(
+          Gam3ya g, AppProvider app, DateTime today) =>
+      gam3yaOverdue(g, app, today);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -58,9 +66,11 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     final today = DateTime.now();
 
     final dueCount = circles.where((g) => _isDueThisMonth(g, app, today)).length;
+    final owedCount =
+        circles.where((g) => _overdue(g, app, today).count > 0).length;
     final doneCount = circles.where((g) => _isPaidUp(g, app, today)).length;
     final visible = switch (_filter) {
-      'due' => circles.where((g) => _isDueThisMonth(g, app, today)).toList(),
+      'due' => circles.where((g) => _overdue(g, app, today).count > 0).toList(),
       'done' => circles.where((g) => _isPaidUp(g, app, today)).toList(),
       _ => circles,
     };
@@ -74,8 +84,9 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
           children: [
             EmberHeader(
               title: l10n.gam3ya_title,
-              subtitle: l10n.gam3ya_headerSub(
-                  Numerals.count(circles.length), Numerals.count(dueCount)),
+              subtitle: l10n.gam3ya_headerSub(circles.length,
+                  Numerals.count(circles.length), dueCount,
+                  Numerals.count(dueCount)),
               onBack: () => Navigator.maybePop(context),
             ),
             if (circles.isNotEmpty)
@@ -87,7 +98,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                         '${l10n.gam3ya_filterAll} · ${Numerals.count(circles.length)}',
                         Ember.accent),
                     EmberSegment(
-                        '${l10n.gam3ya_filterDue} · ${Numerals.count(dueCount)}',
+                        '${l10n.gam3ya_filterDue} · ${Numerals.count(owedCount)}',
                         Ember.accent),
                     EmberSegment(
                         '${l10n.gam3ya_filterPaid} · ${Numerals.count(doneCount)}',
@@ -171,6 +182,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     final paid = g.paidMonths(today, tracked: tracked);
     final remaining = g.remainingMonths(today, tracked: tracked);
     final next = app.gam3yaNextDueDate(g);
+    final overdue = gam3yaOverdue(g, app, today);
     final progress = g.durationMonths <= 0
         ? 0.0
         : (paid / g.durationMonths).clamp(0.0, 1.0);
@@ -260,12 +272,11 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
+                  // The date lives on the turn row below; printing it here as
+                  // well was the same fact twice in two consecutive rows.
                   g.payoutDate == null
                       ? l10n.gam3ya_payoutNoTurn(fmt(g.payoutAmount))
-                      : l10n.gam3ya_payoutLine(
-                          fmt(g.payoutAmount),
-                          AppDate('d MMM yyyy').format(g.payoutDate!),
-                        ),
+                      : l10n.gam3ya_payoutAmount(fmt(g.payoutAmount)),
                   style: const TextStyle(
                     color: Ember.income,
                     fontSize: 12,
@@ -391,6 +402,30 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
               ),
             ],
           ),
+          if (overdue.count > 0) ...[
+            Row(
+              key: const Key('gam3yaOverdue'),
+              children: [
+                const Icon(Icons.error_outline_rounded,
+                    size: 15, color: Ember.danger),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.gam3ya_overdueLine(
+                        overdue.count,
+                        Numerals.count(overdue.count),
+                        AppDate('d MMM yyyy').format(overdue.oldest!)),
+                    style: const TextStyle(
+                      color: Ember.danger,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+          ],
           // Only when nothing is waiting on a payment: an unpaid period
           // already shows its date and its button below, and the same date
           // printed twice is the same fact reported twice.
@@ -612,7 +647,21 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     AppLocalizations l10n,
     AppProvider app,
     Gam3ya? existing,
-  ) async {
+  ) => openGam3yaSheet(context, existing);
+}
+
+/// Owed periods: dates that have passed with no payment recorded against them.
+({int count, DateTime? oldest}) gam3yaOverdue(
+    Gam3ya g, AppProvider app, DateTime today) {
+  final paid = g.paidMonths(today, tracked: app.gam3yaTrackedPaid(g.id));
+  final elapsed = g.elapsedMonths(today);
+  final count = elapsed - paid;
+  if (count <= 0) return (count: 0, oldest: null);
+  return (count: count, oldest: g.dueDateForMonth(paid));
+}
+
+Future<void> openGam3yaSheet(BuildContext context, Gam3ya? existing) async {
+  {
     await showModalBottomSheet<void>(
       sheetAnimationStyle: kSheetMotion,
       context: context,

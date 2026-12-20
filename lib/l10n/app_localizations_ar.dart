@@ -4455,6 +4455,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gam3ya_turnUnsetHint => 'لا يُحسب في التوقّع';
 
   @override
+  String gam3ya_payoutAmount(Object amount) {
+    return 'المبلغ $amount';
+  }
+
+  @override
+  String gam3ya_overdueLine(int count, String countText, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText متأخر · أقدمها $date',
+      many: '$countText متأخرًا · أقدمها $date',
+      few: '$countText متأخرة · أقدمها $date',
+      two: '$countText متأخران · أقدمها $date',
+      one: '$countText متأخر · أقدمها $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get gam3ya_potReceived => 'استلمت المبلغ';
 
   @override
@@ -5299,15 +5318,36 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String gam3ya_headerSub(String circles, String due) {
-    return '$circles جمعية · $due مستحق هذا الشهر';
+  String gam3ya_headerSub(
+      int circles, String circlesText, int due, String dueText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      circles,
+      locale: localeName,
+      other: '$circlesText جمعية',
+      many: '$circlesText جمعية',
+      few: '$circlesText جمعيات',
+      two: 'جمعيتان',
+      one: 'جمعية واحدة',
+      zero: 'لا جمعيات',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      due,
+      locale: localeName,
+      other: '$dueText مستحقة هذا الشهر',
+      many: '$dueText مستحقة هذا الشهر',
+      few: '$dueText مستحقة هذا الشهر',
+      two: 'اثنتان مستحقتان هذا الشهر',
+      one: 'واحدة مستحقة هذا الشهر',
+      zero: 'لا شيء مستحق هذا الشهر',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override
   String get gam3ya_filterAll => 'الكل';
 
   @override
-  String get gam3ya_filterDue => 'مستحق';
+  String get gam3ya_filterDue => 'عليّ';
 
   @override
   String get gam3ya_filterPaid => 'مكتمل';
