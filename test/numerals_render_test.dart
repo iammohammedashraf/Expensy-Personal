@@ -21,7 +21,6 @@ import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/home_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
-import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 const Key _shotKey = Key('shot');
