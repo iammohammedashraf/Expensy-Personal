@@ -163,6 +163,11 @@ void main() {
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
       await _settle(tester);
       await _capture(tester, 'gam3ya-list-${entry.key}');
+      // The FAB floats over the list. At the end of the scroll the last card's
+      // turn row has to clear it, or the control under it cannot be reached.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
+      await _settle(tester);
+      await _capture(tester, 'gam3ya-list-end-${entry.key}');
     });
 
     testWidgets('Gam3ya detail of the unset circle (${entry.key})',

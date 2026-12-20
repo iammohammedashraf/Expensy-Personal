@@ -5318,8 +5318,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String gam3ya_headerSub(
-      int circles, String circlesText, int due, String dueText) {
+  String gam3ya_headerSub(int circles, String circlesText) {
     String _temp0 = intl.Intl.pluralLogic(
       circles,
       locale: localeName,
@@ -5330,17 +5329,7 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'جمعية واحدة',
       zero: 'لا جمعيات',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      due,
-      locale: localeName,
-      other: '$dueText مستحقة هذا الشهر',
-      many: '$dueText مستحقة هذا الشهر',
-      few: '$dueText مستحقة هذا الشهر',
-      two: 'اثنتان مستحقتان هذا الشهر',
-      one: 'واحدة مستحقة هذا الشهر',
-      zero: 'لا شيء مستحق هذا الشهر',
-    );
-    return '$_temp0 · $_temp1';
+    return '$_temp0';
   }
 
   @override
@@ -5372,7 +5361,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String gam3ya_monthsLeft(String count) {
-    return 'باقي $count شهور';
+    return 'متبقي $count شهر';
+  }
+
+  @override
+  String gam3ya_monthsCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText شهر',
+      many: '$countText شهرًا',
+      few: '$countText أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+    );
+    return '$_temp0';
   }
 
   @override

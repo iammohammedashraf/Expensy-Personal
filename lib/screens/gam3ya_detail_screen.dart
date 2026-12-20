@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import 'gam3ya_screen.dart';
 import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
@@ -60,6 +61,47 @@ class Gam3yaDetailScreen extends StatelessWidget {
             EmberHeader(
               title: g.name.isEmpty ? l10n.gam3ya_title : g.name,
               onBack: () => Navigator.maybePop(context),
+              // The certificate detail carries both actions in this corner, and
+              // the two detail screens should not disagree about that.
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: () => openGam3yaSheet(context, g),
+                    icon: const Icon(Icons.edit_outlined, size: 20),
+                    color: Ember.muted,
+                    tooltip: l10n.gam3ya_edit,
+                  ),
+                  IconButton(
+                    onPressed: () async {
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: Text(l10n.gam3ya_delete),
+                          content: Text(l10n.gam3ya_deleteBody),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: Text(l10n.gam3ya_cancel),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: Text(l10n.gam3ya_delete),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok == true) {
+                        await app.deleteGam3yaWithUndo(g.id);
+                        if (context.mounted) Navigator.maybePop(context);
+                      }
+                    },
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    color: Ember.muted,
+                    tooltip: l10n.gam3ya_delete,
+                  ),
+                ],
+              ),
             ),
             Expanded(
               child: ListView(

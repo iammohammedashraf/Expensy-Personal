@@ -5310,8 +5310,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String gam3ya_headerSub(
-      int circles, String circlesText, int due, String dueText) {
+  String gam3ya_headerSub(int circles, String circlesText) {
     String _temp0 = intl.Intl.pluralLogic(
       circles,
       locale: localeName,
@@ -5319,14 +5318,7 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 circle',
       zero: 'No circles',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      due,
-      locale: localeName,
-      other: '$dueText due this month',
-      one: '1 due this month',
-      zero: 'nothing due this month',
-    );
-    return '$_temp0 · $_temp1';
+    return '$_temp0';
   }
 
   @override
@@ -5359,6 +5351,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String gam3ya_monthsLeft(String count) {
     return '$count months left';
+  }
+
+  @override
+  String gam3ya_monthsCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText months',
+      one: '$countText month',
+    );
+    return '$_temp0';
   }
 
   @override

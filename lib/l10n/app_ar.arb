@@ -1842,7 +1842,7 @@
   "analysis_empty": "لا يوجد ما نحلله بعد",
   "analysis_emptySub": "سجّل معاملة واحدة وستمتلئ هذه الشاشة تلقائياً",
   "insights_percentKept": "{percent}% من الدخل تم توفيره",
-  "gam3ya_headerSub": "{circles, plural, =0{لا جمعيات} one{جمعية واحدة} two{جمعيتان} few{{circlesText} جمعيات} many{{circlesText} جمعية} other{{circlesText} جمعية}} · {due, plural, =0{لا شيء مستحق هذا الشهر} one{واحدة مستحقة هذا الشهر} two{اثنتان مستحقتان هذا الشهر} few{{dueText} مستحقة هذا الشهر} many{{dueText} مستحقة هذا الشهر} other{{dueText} مستحقة هذا الشهر}}",
+  "gam3ya_headerSub": "{circles, plural, =0{لا جمعيات} one{جمعية واحدة} two{جمعيتان} few{{circlesText} جمعيات} many{{circlesText} جمعية} other{{circlesText} جمعية}}",
   "gam3ya_filterAll": "الكل",
   "gam3ya_filterDue": "عليّ",
   "gam3ya_filterPaid": "مكتمل",
@@ -1850,7 +1850,18 @@
   "gam3ya_nextDueLine": "القسط القادم {date} · {amount}",
   "gam3ya_payoutOn": "تُقبض في {date}",
   "card_instalmentsHeaderSub": "{plans} خطة · {amount} هذا الشهر",
-  "gam3ya_monthsLeft": "باقي {count} شهور",
+  "gam3ya_monthsLeft": "متبقي {count} شهر",
+  "gam3ya_monthsCount": "{count, plural, one{شهر واحد} two{شهران} few{{countText} أشهر} many{{countText} شهرًا} other{{countText} شهر}}",
+  "@gam3ya_monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "gam3ya_fullyPaid": "مدفوعة بالكامل",
   "card_instalmentNewShort": "خطة جديدة",
   "accounts_headerSub": "{accounts} · {cards}",

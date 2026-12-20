@@ -9212,9 +9212,8 @@ abstract class AppLocalizations {
   /// No description provided for @gam3ya_headerSub.
   ///
   /// In en, this message translates to:
-  /// **'{circles, plural, =0{No circles} one{1 circle} other{{circlesText} circles}} · {due, plural, =0{nothing due this month} one{1 due this month} other{{dueText} due this month}}'**
-  String gam3ya_headerSub(
-      int circles, String circlesText, int due, String dueText);
+  /// **'{circles, plural, =0{No circles} one{1 circle} other{{circlesText} circles}}'**
+  String gam3ya_headerSub(int circles, String circlesText);
 
   /// No description provided for @gam3ya_filterAll.
   ///
@@ -9263,6 +9262,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} months left'**
   String gam3ya_monthsLeft(String count);
+
+  /// No description provided for @gam3ya_monthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} month} other{{countText} months}}'**
+  String gam3ya_monthsCount(int count, String countText);
 
   /// No description provided for @gam3ya_fullyPaid.
   ///

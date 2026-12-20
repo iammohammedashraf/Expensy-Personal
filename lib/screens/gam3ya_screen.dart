@@ -84,9 +84,11 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
           children: [
             EmberHeader(
               title: l10n.gam3ya_title,
-              subtitle: l10n.gam3ya_headerSub(circles.length,
-                  Numerals.count(circles.length), dueCount,
-                  Numerals.count(dueCount)),
+              // The card below carries what is owed. A second clause here said
+                  // "nothing due this month" directly above a card saying
+                  // otherwise, so the header only counts circles now.
+                  subtitle: l10n.gam3ya_headerSub(
+                      circles.length, Numerals.count(circles.length)),
               onBack: () => Navigator.maybePop(context),
             ),
             if (circles.isNotEmpty)
@@ -143,7 +145,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                           message: l10n.gam3ya_noneInView,
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 132),
                           itemCount: visible.length,
                           separatorBuilder: (_, __) =>
                               const SizedBox(height: 12),
@@ -260,7 +262,10 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                   l10n.gam3ya_remaining,
                   remaining == 0
                       ? l10n.gam3ya_fullyPaid
-                      : l10n.gam3ya_monthsLeft(Numerals.count(remaining)),
+                      // "Remaining / 7 months left" said the same word
+                      // twice; the label does that work.
+                      : l10n.gam3ya_monthsCount(
+                          remaining, Numerals.count(remaining)),
                 ),
               ),
             ],

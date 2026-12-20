@@ -2952,19 +2952,13 @@
       }
     }
   },
-  "gam3ya_headerSub": "{circles, plural, =0{No circles} one{1 circle} other{{circlesText} circles}} · {due, plural, =0{nothing due this month} one{1 due this month} other{{dueText} due this month}}",
+  "gam3ya_headerSub": "{circles, plural, =0{No circles} one{1 circle} other{{circlesText} circles}}",
   "@gam3ya_headerSub": {
     "placeholders": {
       "circles": {
         "type": "int"
       },
       "circlesText": {
-        "type": "String"
-      },
-      "due": {
-        "type": "int"
-      },
-      "dueText": {
         "type": "String"
       }
     }
@@ -3004,6 +2998,17 @@
     }
   },
   "gam3ya_monthsLeft": "{count} months left",
+  "gam3ya_monthsCount": "{count, plural, one{{countText} month} other{{countText} months}}",
+  "@gam3ya_monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "@gam3ya_monthsLeft": {
     "placeholders": {
       "count": {
