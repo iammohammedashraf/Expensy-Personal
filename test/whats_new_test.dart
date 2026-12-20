@@ -72,7 +72,11 @@ void main() {
   test('the Qalam card covers the day in three kinds, in both languages', () {
     final card = kReleaseNotes.firstWhere((n) => n.version == '1.12.0.0');
     expect(card.items.length, greaterThanOrEqualTo(8));
-    for (final kind in ChangeKind.values) {
+    for (final kind in const [
+      ChangeKind.feature,
+      ChangeKind.change,
+      ChangeKind.fix,
+    ]) {
       expect(card.items.where((i) => i.kind == kind), isNotEmpty,
           reason: 'no $kind entry: its heading would print over nothing');
     }
@@ -131,5 +135,22 @@ void main() {
     expect(orphan.version, '9.9.9.0');
     expect(orphan.headline, 'A Card Of Its Own');
     expect(orphan.items.length, 1);
+  });
+
+  test('the card carries four sections and one number', () {
+    // His shape: one version number at the top, then New, Changed, Fixed,
+    // Improved, in that order. Improved is a card section only - it is not a
+    // level on the ladder.
+    expect(ChangeKind.values.map((k) => k.name).toList(),
+        ['feature', 'change', 'fix', 'improved']);
+    final card = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.0');
+    expect(card.version, '1.17.1.0');
+    // No second version number anywhere in the body.
+    for (final it in card.items) {
+      expect(RegExp(r'\b\d+\.\d+\.\d+').hasMatch(it.title), isFalse,
+          reason: 'a version number in the body: ${it.title}');
+      expect(RegExp(r'\b\d+\.\d+\.\d+').hasMatch(it.detail), isFalse,
+          reason: 'a version number in the body: ${it.detail}');
+    }
   });
 }

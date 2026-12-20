@@ -13,7 +13,7 @@ import 'accounts_screen.dart';
 
 /// What kind of change an entry is, so the card can group them: something
 /// added, something that behaves differently, or something that was wrong.
-enum ChangeKind { feature, change, fix }
+enum ChangeKind { feature, change, fix, improved }
 
 class ChangeItem {
   final IconData icon;
@@ -836,11 +836,13 @@ class _ReleaseCardState extends State<ReleaseCard> {
     ChangeKind.feature: 'New',
     ChangeKind.change: 'Changed',
     ChangeKind.fix: 'Fixed',
+    ChangeKind.improved: 'Improved',
   };
   static const Map<ChangeKind, String> _kindAr = {
     ChangeKind.feature: 'جديد',
     ChangeKind.change: 'اتغير',
     ChangeKind.fix: 'اتصلح',
+    ChangeKind.improved: 'أحسن',
   };
 
   @override
@@ -875,8 +877,10 @@ class _ReleaseCardState extends State<ReleaseCard> {
         Text(headline,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        // Grouped by kind, so what was added, what changed and what was fixed
-        // read apart at a glance. A kind with nothing in it prints no heading.
+        // Four sections in his order: New, Changed, Fixed, Improved. An entry
+        // that fits none of them is not written, and a section with nothing in
+        // it prints no heading. Improved lives here only - it is not a level on
+        // the ladder.
         for (final kind in ChangeKind.values)
           if (n.items.any((it) => it.kind == kind)) ...[
             Padding(
