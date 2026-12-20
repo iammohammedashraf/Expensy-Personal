@@ -141,9 +141,9 @@ void main() {
       await tester.pump();
       await tester.pump();
       // The date is the day card's, the time is the row's.
-      expect(find.text('6:20 PM'), findsOneWidget);
-      expect(find.text('Monday'), findsOneWidget);
-      expect(find.text('Tuesday'), findsOneWidget);
+      expect(find.textContaining('6:20 PM'), findsOneWidget);
+      expect(find.text('2 November 2026'), findsOneWidget);
+      expect(find.text('3 November 2026'), findsOneWidget);
       expect(find.textContaining('12:00 AM'), findsNothing);
     });
 
@@ -159,8 +159,8 @@ void main() {
       await tester.pumpWidget(host(const TransactionsScreen()));
       await tester.pump();
       await tester.pump();
-      expect(find.text('2:30 PM'), findsOneWidget);
-      expect(find.text('Tuesday'), findsOneWidget);
+      expect(find.textContaining('2:30 PM'), findsOneWidget);
+      expect(find.text('1 December 2026'), findsOneWidget);
     });
   });
 }

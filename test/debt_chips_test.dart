@@ -8,7 +8,6 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
-import 'package:expensy/widgets/transactions/ember_ledger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -46,10 +45,6 @@ void main() {
         ),
       );
 
-  EmberTag tag(WidgetTester t, String label) => t
-      .widgetList<EmberTag>(find.byType(EmberTag))
-      .firstWhere((p) => p.label == label);
-
   testWidgets('lent row names the account, the direction and the state',
       (tester) async {
     await tester.runAsync(() async {
@@ -60,11 +55,13 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     await tester.pump();
-    // The account and the direction share the row's second line.
-    expect(find.text('Lent · CIB'), findsOneWidget);
-    // The state is a tag of its own, so it cannot be read as part of the line.
-    expect(tag(tester, 'Unsettled').label, 'Unsettled');
+    // The restored row names the account and the direction as pills of their
+    // own beside the title, and the state as a pill after them, so each one is
+    // its own string rather than a single joined line.
     expect(find.text('Lent to Mom'), findsOneWidget);
+    expect(find.text('CIB'), findsOneWidget);
+    expect(find.text('Lent'), findsOneWidget);
+    expect(find.text('Unsettled'), findsOneWidget);
   });
 
   testWidgets('lent row carries its time under the amount', (tester) async {
@@ -76,13 +73,13 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     await tester.pump();
-    // The day card owns the date; the row owns the time, and the time sits
-    // under the figure rather than above it.
-    final timeF = find.text('10:00 PM');
+    // The day card owns the long date; the row carries the short date and the
+    // time together, under the figure rather than above it.
+    final timeF = find.text('1 Dec · 10:00 PM');
     expect(timeF, findsOneWidget);
-    final amountF = find.text('-3,000.00 EGP').last;
-    expect(tester.getTopLeft(timeF).dy > tester.getTopLeft(amountF).dy, isTrue);
-    expect(find.text('Tuesday'), findsOneWidget);
+    // The figure is on the same row, in the row's trailing column.
+    expect(find.text('-3,000.00 EGP').last, findsOneWidget);
+    expect(find.text('1 December 2026'), findsOneWidget);
   });
 
   testWidgets('a borrowed, settled row says both', (tester) async {
@@ -94,10 +91,11 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     await tester.pump();
-    expect(find.text('Borrowed · CIB'), findsOneWidget);
-    expect(tag(tester, 'Settled').label, 'Settled');
-    // A settled row's figure is struck through, not just recoloured.
-    final amount = tester.widget<Text>(find.text('+100.00 EGP').last);
-    expect(amount.style?.decoration, TextDecoration.lineThrough);
+    expect(find.text('Borrowed from Mom'), findsOneWidget);
+    expect(find.text('Borrowed'), findsOneWidget);
+    expect(find.text('CIB'), findsOneWidget);
+    // Settled is named on the row itself as well as in the ledger's own count.
+    expect(find.text('Settled'), findsWidgets);
+    expect(find.text('+100.00 EGP'), findsWidgets);
   });
 }

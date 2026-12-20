@@ -351,7 +351,12 @@ class FintechContainedLedger extends StatelessWidget {
           width: 1,
         ),
       ),
-      child: Column(
+      // The rows below are ListTiles, and a ListTile paints its ink on the
+      // nearest Material: without one here the card's own decorated box sits
+      // between them and the page, and the splashes vanish.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (header != null) header!,
@@ -378,6 +383,7 @@ class FintechContainedLedger extends StatelessWidget {
               ),
             ),
         ],
+      ),
       ),
     );
   }
