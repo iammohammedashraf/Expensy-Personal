@@ -79,7 +79,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
               title: l10n.gam3ya_title,
               subtitle: l10n.gam3ya_headerSub('${circles.length}', '$dueCount'),
               padding:
-                  const EdgeInsets.only(top: 8, left: 20, right: 16, bottom: 4),
+                  const EdgeInsetsDirectional.only(top: 8, start: 20, end: 16, bottom: 4),
             ),
             if (circles.isNotEmpty)
               Padding(
@@ -574,7 +574,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
         const SizedBox(height: 3),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(
             value,
             maxLines: 1,

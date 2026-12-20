@@ -148,7 +148,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
         children: [
           // Header Summary Card
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
               decoration: BoxDecoration(
                 color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
@@ -359,8 +359,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                           key: Key(p.id),
                           direction: DismissDirection.endToStart,
                           background: Container(
-                            alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 20),
+                            alignment: AlignmentDirectional.centerEnd,
+                            padding: const EdgeInsetsDirectional.only(end: 20),
                             decoration: BoxDecoration(
                               color: kDangerColor,
                               borderRadius: BorderRadius.circular(16),

@@ -50,14 +50,14 @@ class Ember {
 
   static const LinearGradient saveGradient = LinearGradient(
     colors: [Color(0xFFFF6E63), Color(0xFFFFB08A)],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
+    begin: AlignmentDirectional.centerStart,
+    end: AlignmentDirectional.centerEnd,
   );
 
   static const LinearGradient incomeGradient = LinearGradient(
     colors: [Color(0xFF3DDCC2), Color(0xFF8CF3D9)],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
+    begin: AlignmentDirectional.centerStart,
+    end: AlignmentDirectional.centerEnd,
   );
 
   /// A tint of the accent, for icon wells and selected pills.
@@ -125,7 +125,7 @@ class EmberHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 12, 6),
       child: Row(
         children: [
           if (onBack != null)
@@ -244,7 +244,7 @@ class EmberHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         color: Ember.surface,
         borderRadius: BorderRadius.circular(22),

@@ -53,8 +53,8 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             // Header: greeting + date + hide-balance toggle.
             Padding(
-              padding: const EdgeInsets.only(
-                  left: 20, right: 16, top: 14, bottom: 6),
+              padding: const EdgeInsetsDirectional.only(
+                  start: 20, end: 16, top: 14, bottom: 6),
               child: Row(
                 children: [
                   Expanded(

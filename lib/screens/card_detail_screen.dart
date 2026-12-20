@@ -88,6 +88,7 @@ class CardDetailScreen extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               gradient: LinearGradient(
+                // A light sweep, not a reading direction: physical in both languages.
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [

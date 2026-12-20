@@ -29,7 +29,7 @@ class AssetsScreen extends StatelessWidget {
       body: Column(children: [
         // ── Summary card ────────────────────────────────────────────────
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(children: [
             FintechSummaryChip(
               label: l10n.assets_totalAssets,

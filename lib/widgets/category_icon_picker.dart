@@ -108,7 +108,7 @@ class _IconPickerSheetState extends State<_IconPickerSheet> {
           ),
           const SizedBox(height: 10),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: ActionChip(
               key: const Key('iconAuto'),
               avatar: Icon(Icons.auto_awesome_outlined,
@@ -131,7 +131,7 @@ class _IconPickerSheetState extends State<_IconPickerSheet> {
                       if (byGroup[g] != null) ...[
                         SliverToBoxAdapter(
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(2, 12, 0, 8),
+                            padding: const EdgeInsetsDirectional.fromSTEB(2, 12, 0, 8),
                             child: Text(g,
                                 style: TextStyle(
                                     fontSize: 12,

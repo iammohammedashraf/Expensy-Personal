@@ -188,7 +188,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
           FintechHeroCard(
             accentColor: tabPurple,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -805,7 +805,7 @@ class _RecurringCardState extends State<_RecurringCard> {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       if (paused)
                         Padding(
-                          padding: const EdgeInsets.only(right: 4),
+                          padding: const EdgeInsetsDirectional.only(end: 4),
                           child: Icon(Icons.pause_circle_outline_rounded,
                               size: 11,
                               color: cs.onSurface.withValues(alpha: 0.6)),
@@ -828,7 +828,7 @@ class _RecurringCardState extends State<_RecurringCard> {
                       ),
                       if (!paused)
                         Padding(
-                          padding: const EdgeInsets.only(left: 3),
+                          padding: const EdgeInsetsDirectional.only(start: 3),
                           child: Icon(Icons.edit_calendar_outlined,
                               size: 11,
                               color: overdue ? kDangerColor : kSuccessColor),
@@ -897,7 +897,7 @@ class _BulkBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: cs.surfaceContainer,
         border: Border(top: BorderSide(color: hairlineBorderColor(cs))),
@@ -1645,7 +1645,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
               ),
               const SizedBox(height: 6),
               Padding(
-                padding: const EdgeInsets.only(left: 2),
+                padding: const EdgeInsetsDirectional.only(start: 2),
                 child: Text(
                   l10n.recurring_notificationWillFire,
                   style: TextStyle(

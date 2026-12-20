@@ -42,6 +42,40 @@ const Map<String, Color> kSeedColors = {
   'lavender': Color(0xFF6A1B9A),
 };
 
+/// The same palette names in Arabic, so the accent row does not print an
+/// English colour word inside an Arabic screen.
+const Map<String, String> kSeedLabelsAr = {
+  'violet': 'بنفسجي',
+  'blue': 'أزرق',
+  'green': 'أخضر',
+  'rose': 'وردي',
+  'amber': 'عنبري',
+  'teal': 'أزرق مخضر',
+  'orange': 'برتقالي',
+  'indigo': 'نيلي',
+  'cyan': 'سماوي',
+  'pink': 'زهري',
+  'lime': 'ليموني',
+  'deep_purple': 'بنفسجي غامق',
+  'crimson': 'قرمزي',
+  'midnight': 'أزرق ليلي',
+  'forest': 'أخضر غامق',
+  'mint': 'نعناعي',
+  'olive': 'زيتوني',
+  'sage': 'مريمي',
+  'sky': 'أزرق سماوي',
+  'navy': 'كحلي',
+  'cobalt': 'أزرق كوبالت',
+  'ocean': 'أزرق محيطي',
+  'coral': 'مرجاني',
+  'gold': 'ذهبي',
+  'slate': 'رمادي مزرق',
+  'magenta': 'أرجواني',
+  'turquoise': 'فيروزي',
+  'brown': 'بني',
+  'lavender': 'لافندر',
+};
+
 const Map<String, String> kSeedLabels = {
   'violet': 'Violet',
   'blue': 'Blue',

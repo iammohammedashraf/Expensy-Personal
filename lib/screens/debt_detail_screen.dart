@@ -57,6 +57,7 @@ class DebtDetailScreen extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
               gradient: LinearGradient(
+                // A light sweep, not a reading direction: physical in both languages.
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [color.withValues(alpha: 0.85), color],
@@ -313,7 +314,7 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 2),
+      padding: const EdgeInsetsDirectional.only(bottom: 8, start: 2),
       child: Text(text,
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
     );

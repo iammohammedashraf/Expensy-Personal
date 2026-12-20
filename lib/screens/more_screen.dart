@@ -211,10 +211,10 @@ class MoreScreen extends StatelessWidget {
             FintechHeader(
               title: l10n.more_more,
               subtitle: l10n.more_toolsSubtitle(Numerals.count(totalTools)),
-              padding: const EdgeInsets.only(
+              padding: const EdgeInsetsDirectional.only(
                 top: 8,
-                left: 20,
-                right: 16,
+                start: 20,
+                end: 16,
                 bottom: 8,
               ),
               actions: [
@@ -240,7 +240,7 @@ class MoreScreen extends StatelessWidget {
                   for (final section in sections) ...[
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 20, 16, 10),
+                        padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 16, 10),
                         child: Text(
                           section.title.toUpperCase(),
                           style: TextStyle(

@@ -39,6 +39,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.18.0.2.93', 'Index', Color(0xFF35D6BE), [
+    ChangeItem(
+        Icons.swap_horiz_rounded,
+        'The app mirrors, all the way down',
+        'Padding, margins, borders and the alignment of what sits inside a row were written left and right in stone. They are start and end now, so the Arabic screen mirrors the whole layout instead of only its text. What moved is the 4px the header keeps on one side: in Arabic the title and its buttons now hold that gap on the right.',
+        kind: ChangeKind.fix,
+        titleAr: 'التطبيق بيتقلب صح، من الآخر',
+        detailAr:
+            'الحشو والهوامش والحدود ومحاذاة اللي جوه السطر كانت مكتوبة شمال ويمين ثابتين. بقت بداية ونهاية، فالشاشة العربية بتتقلب بالكامل مش النص بس. اللي اتحرك هو ٤ بكسل الفرق اللي الهيدر بيحتفظ بيه في ناحية: في العربي العنوان وأزراره بقوا بياخدوا الفرق ده على اليمين.',
+    ),
+    ChangeItem(
+        Icons.palette_outlined,
+        'The accent colour has an Arabic name',
+        'The accent row printed Teal, Violet, Navy in Latin inside the Arabic settings screen. The palette now has Arabic names, so it reads أزرق مخضر، بنفسجي، كحلي.',
+        kind: ChangeKind.fix,
+        titleAr: 'لون التمييز بقى ليه اسم عربي',
+        detailAr:
+            'سطر لون التمييز كان بيطبع Teal وViolet وNavy بالإنجليزي جوه شاشة الإعدادات العربية. الباليت بقى ليه أسماء عربية، فبيتقرأ أزرق مخضر، بنفسجي، كحلي.',
+    ),
+  ]),
   ReleaseNotes('1.18.0.1.92', 'Index', Color(0xFF35D6BE), [
     ChangeItem(
         Icons.touch_app_rounded,
@@ -928,7 +948,7 @@ class WhatsNewScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0),
             child: Row(children: [
               const Expanded(
                 child: Text("What's new",
@@ -1055,6 +1075,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         gradient: LinearGradient(
+          // A light sweep, not a reading direction: physical in both languages.
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [n.color.withValues(alpha: 0.35), const Color(0xFF0B0B0B)],
@@ -1211,7 +1232,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
                           : CrossFadeState.showFirst,
                       firstChild: const SizedBox(width: double.infinity),
                       secondChild: Padding(
-                        padding: const EdgeInsets.fromLTRB(48, 8, 4, 2),
+                        padding: const EdgeInsetsDirectional.fromSTEB(48, 8, 4, 2),
                         child: Text(detail,
                             style: const TextStyle(
                                 fontSize: 13,

@@ -59,7 +59,7 @@ class CertificatesScreen extends StatelessWidget {
           // Header summary card
           if (app.certificates.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
                   Expanded(

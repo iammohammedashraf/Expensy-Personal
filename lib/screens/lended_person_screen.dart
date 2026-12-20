@@ -94,7 +94,7 @@ class LendedPersonScreen extends StatelessWidget {
       ),
       body: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -781,7 +781,7 @@ class _EntrySheetState extends State<_EntrySheet> {
             ),
             const SizedBox(height: 4),
             Padding(
-              padding: const EdgeInsets.only(left: 2),
+              padding: const EdgeInsetsDirectional.only(start: 2),
               child: Text(
                 _reminderTimeAlreadyPassedToday
                     ? l10n.lended_person_thatTimePassed
@@ -965,7 +965,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                   ),
                   const SizedBox(height: 14),
                   Container(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
                       color: Ember.surface,
                       borderRadius: BorderRadius.circular(20),

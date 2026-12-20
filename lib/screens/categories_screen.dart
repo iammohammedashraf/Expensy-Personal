@@ -176,7 +176,7 @@ class _CatTile extends StatelessWidget {
           ),
           if (subcategories.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 10, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 10, 10),
               child: Container(
                 decoration: BoxDecoration(
                   border: Border(
@@ -186,7 +186,7 @@ class _CatTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                padding: const EdgeInsets.only(left: 10),
+                padding: const EdgeInsetsDirectional.only(start: 10),
                 child: Column(
                   children: subcategories
                       .map((sub) => Padding(

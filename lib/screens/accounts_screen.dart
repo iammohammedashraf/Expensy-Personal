@@ -150,7 +150,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
           FintechHeroCard(
             accentColor: tabOrange,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             onTap: () {
               AppHaptics.tap(context, HapticStrength.light);
               Navigator.push(context,
@@ -501,7 +501,7 @@ class _AccountCard extends StatelessWidget {
                         final isDueSoon = diff <= 5;
 
                         return Container(
-                          margin: const EdgeInsets.only(left: 6),
+                          margin: const EdgeInsetsDirectional.only(start: 6),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
@@ -1578,7 +1578,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                     duration: const Duration(milliseconds: 150),
                     width: 36,
                     height: 36,
-                    margin: const EdgeInsets.only(right: 8),
+                    margin: const EdgeInsetsDirectional.only(end: 8),
                     decoration: BoxDecoration(
                       color: Color(c),
                       shape: BoxShape.circle,
@@ -2151,7 +2151,7 @@ class _CardSheetState extends State<_CardSheet> {
                     onTap: () => setState(() => _linkedAccountId = null),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 140),
-                      margin: const EdgeInsets.only(right: 10),
+                      margin: const EdgeInsetsDirectional.only(end: 10),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 20, vertical: 14),
                       decoration: BoxDecoration(
@@ -2175,7 +2175,7 @@ class _CardSheetState extends State<_CardSheet> {
                     onTap: () => setState(() => _linkedAccountId = a.id),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 140),
-                      margin: const EdgeInsets.only(right: 10),
+                      margin: const EdgeInsetsDirectional.only(end: 10),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 20, vertical: 14),
                       decoration: BoxDecoration(
@@ -2250,7 +2250,7 @@ class _CardSheetState extends State<_CardSheet> {
                     duration: const Duration(milliseconds: 150),
                     width: 36,
                     height: 36,
-                    margin: const EdgeInsets.only(right: 8),
+                    margin: const EdgeInsetsDirectional.only(end: 8),
                     decoration: BoxDecoration(
                       color: Color(c),
                       shape: BoxShape.circle,
@@ -2504,6 +2504,7 @@ class _RealWorldCard extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
+            // A light sweep, not a reading direction: physical in both languages.
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
@@ -2522,8 +2523,8 @@ class _RealWorldCard extends StatelessWidget {
         child: Stack(
           children: [
             // Decorative elements
-            Positioned(
-              right: -20,
+            PositionedDirectional(
+              end: -20,
               top: -20,
               child: Container(
                 width: 100,
@@ -2534,8 +2535,8 @@ class _RealWorldCard extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
-              left: -30,
+            PositionedDirectional(
+              start: -30,
               bottom: -40,
               child: Container(
                 width: 150,
@@ -2546,9 +2547,9 @@ class _RealWorldCard extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
+            PositionedDirectional(
               top: 11,
-              right: 12,
+              end: 12,
               child: IconButton(
                 key: ValueKey('cardTrash_${acc.id}'),
                 icon: const Icon(Icons.delete_outline,
@@ -2612,7 +2613,7 @@ class _RealWorldCard extends StatelessWidget {
             ),
             // Card Content
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -3297,7 +3298,7 @@ class _CreditReminderSection extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             SwitchListTile.adaptive(
-              contentPadding: const EdgeInsets.only(left: 12, right: 12),
+              contentPadding: const EdgeInsetsDirectional.only(start: 12, end: 12),
               secondary: Icon(
                 earlyEnabled
                     ? Icons.notifications_active_outlined
@@ -3341,6 +3342,7 @@ class _CardStackEdge extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
+          // A light sweep, not a reading direction: physical in both languages.
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [

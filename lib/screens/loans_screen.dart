@@ -59,7 +59,7 @@ class _LoansScreenState extends State<LoansScreen> {
           // Summary row
           if (app.loans.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               child: Row(
                 children: [
                   FintechSummaryChip(
@@ -625,7 +625,7 @@ class _LoanSheetState extends State<LoanSheet> {
                   }
                 },
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 4),
+                  padding: const EdgeInsetsDirectional.only(top: 8, start: 4),
                   child: Row(children: [
                     Icon(Icons.schedule_outlined,
                         size: 18, color: cs.onSurface.withValues(alpha: 0.6)),
@@ -637,7 +637,7 @@ class _LoanSheetState extends State<LoanSheet> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(top: 4, left: 4),
+                padding: const EdgeInsetsDirectional.only(top: 4, start: 4),
                 child: Text(
                   '${l10n.loans_duration}: ${l10n.loans_durationMonths(_durationMonths)}',
                   style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6)),

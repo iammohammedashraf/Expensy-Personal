@@ -480,7 +480,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     ),
                   ])
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsetsDirectional.only(end: 8),
                       child: _FilterPill(
                         label: f.$2,
                         color: Color(f.$3),

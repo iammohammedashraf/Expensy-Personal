@@ -318,7 +318,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
                         }),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 140),
-                          margin: const EdgeInsets.only(right: 10),
+                          margin: const EdgeInsetsDirectional.only(end: 10),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(

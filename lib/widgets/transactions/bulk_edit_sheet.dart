@@ -754,7 +754,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 6, 10),
         decoration: BoxDecoration(
           color: cs.surface,
           borderRadius: BorderRadius.circular(12),

@@ -124,7 +124,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
           FintechHeroCard(
             accentColor: tabRose,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

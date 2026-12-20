@@ -166,7 +166,11 @@ class SettingsScreen extends StatelessWidget {
                                               fontWeight: FontWeight.w700,
                                               fontSize: 14)),
                                       Text(
-                                          kSeedLabels[s.themeSeed] ??
+                                          (Localizations.localeOf(context)
+                                                      .languageCode ==
+                                                  'ar'
+                                              ? kSeedLabelsAr[s.themeSeed]
+                                              : kSeedLabels[s.themeSeed]) ??
                                               s.themeSeed,
                                           style: TextStyle(
                                               fontSize: 12,
@@ -221,7 +225,7 @@ class SettingsScreen extends StatelessWidget {
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -444,7 +448,7 @@ class SettingsScreen extends StatelessWidget {
                     if (s.dailyReminderEnabled) ...[
                       ListTile(
                         contentPadding:
-                            const EdgeInsets.only(left: 72, right: 16),
+                            const EdgeInsetsDirectional.only(start: 72, end: 16),
                         title: Text(l10n.settings_reminderTime,
                             style: const TextStyle(fontSize: 14)),
                         trailing: Text(s.dailyReminderTime,

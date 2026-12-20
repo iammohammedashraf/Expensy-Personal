@@ -327,7 +327,7 @@ class _ProgressSegment extends StatelessWidget {
               value = animController.value;
             }
             return FractionallySizedBox(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               widthFactor: value,
               child: Container(color: cs.primary),
             );

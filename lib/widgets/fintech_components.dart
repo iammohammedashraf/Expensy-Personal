@@ -33,10 +33,10 @@ class FintechHeader extends StatelessWidget {
 
     return Padding(
       padding: padding ??
-          EdgeInsets.only(
+          EdgeInsetsDirectional.only(
             top: topPadding + 14,
-            left: 20,
-            right: 16,
+            start: 20,
+            end: 16,
             bottom: 10,
           ),
       child: Row(
@@ -430,6 +430,7 @@ class FintechHeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(borderRadius),
         gradient: LinearGradient(
+          // A light sweep, not a reading direction: physical in both languages.
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
@@ -504,6 +505,7 @@ class FintechFab extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             gradient: LinearGradient(
+              // A light sweep, not a reading direction: physical in both languages.
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
@@ -576,6 +578,7 @@ class FintechExtendedFab extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             gradient: LinearGradient(
+              // A light sweep, not a reading direction: physical in both languages.
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [

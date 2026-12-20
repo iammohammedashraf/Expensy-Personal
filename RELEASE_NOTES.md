@@ -1,3 +1,17 @@
+## Expensy Personal 1.18.0.2.93 "Index"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The Arabic screen mirrors the whole layout now, not only its text.
+
+**Fixed**
+- **Insets are directional.** Fifty-three left/right values across thirty-nine files - padding, margins, borders, positioned offsets and the alignment of what sits inside a row - were physical. They are start and end now, so every screen mirrors. The diagonal light sweep on cards stays physical on purpose: it is light, not reading direction, and the code says so where it appears.
+- **The accent colour names are Arabic.** The settings row printed Teal, Violet, Navy in Latin inside the Arabic screen; the palette now has Arabic names.
+- **One gradient bug caught by the renders.** While adding the note above the light sweeps, three lines were swallowed into a comment in thirteen places, which silently changed the sweep's direction. Caught by comparing renders before and after, and repaired.
+
+**Also in this build**
+- The settings screen is drawn in both languages by the render test now, top and scrolled, so a layout change there is visible before it ships.
+
 ## Expensy Personal 1.18.0.1.92 "Index"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

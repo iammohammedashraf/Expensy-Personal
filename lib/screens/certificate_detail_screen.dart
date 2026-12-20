@@ -104,7 +104,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
         children: staggerChildren([
           // ── Header Summary Card (Matches LoanDetailScreen) ──────────
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
               decoration: BoxDecoration(
                 color:

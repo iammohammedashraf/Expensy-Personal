@@ -153,7 +153,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     },
                   ),
                   ...filterableAccounts.map((a) => Padding(
-                        padding: const EdgeInsets.only(left: 8),
+                        padding: const EdgeInsetsDirectional.only(start: 8),
                         child: _FilterPill(
                           label: a.name,
                           color: Color(a.colorValue),
@@ -379,7 +379,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                   ]),
                                   const SizedBox(height: 3),
                                   Padding(
-                                    padding: const EdgeInsets.only(left: 16),
+                                    padding: const EdgeInsetsDirectional.only(start: 16),
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(3),
                                       child: LinearProgressIndicator(

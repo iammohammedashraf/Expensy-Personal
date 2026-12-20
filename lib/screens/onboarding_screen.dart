@@ -103,6 +103,7 @@ class _FintechPrimaryButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             gradient: LinearGradient(
+              // A light sweep, not a reading direction: physical in both languages.
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
@@ -554,8 +555,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.easeInOut,
                       height: 5,
-                      margin: EdgeInsets.only(
-                        right: i < _totalPages - 1 ? 6 : 0,
+                      margin: EdgeInsetsDirectional.only(
+                        end: i < _totalPages - 1 ? 6 : 0,
                       ),
                       decoration: BoxDecoration(
                         color: i <= _page
@@ -1353,7 +1354,7 @@ class _PageAccountState extends State<_PageAccount> {
               ('wallet', l10n.onboarding_wallet, Icons.account_balance_wallet_rounded),
             ])
               Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsetsDirectional.only(end: 8),
                 child: Material(
                   color: widget.type == opt.$1
                       ? (isDark
@@ -1602,7 +1603,7 @@ class _PageAccountState extends State<_PageAccount> {
                           duration: const Duration(milliseconds: 120),
                           width: 36,
                           height: 36,
-                          margin: const EdgeInsets.only(right: 10),
+                          margin: const EdgeInsetsDirectional.only(end: 10),
                           decoration: BoxDecoration(
                             color: Color(col),
                             shape: BoxShape.circle,
@@ -1717,6 +1718,7 @@ class _PageDebitCardState extends State<_PageDebitCard> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             gradient: LinearGradient(
+              // A light sweep, not a reading direction: physical in both languages.
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
@@ -1736,8 +1738,8 @@ class _PageDebitCardState extends State<_PageDebitCard> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(22),
             child: Stack(children: [
-              Positioned(
-                right: -30,
+              PositionedDirectional(
+                end: -30,
                 top: -30,
                 child: Container(
                   width: 140,
@@ -1748,8 +1750,8 @@ class _PageDebitCardState extends State<_PageDebitCard> {
                   ),
                 ),
               ),
-              Positioned(
-                left: 40,
+              PositionedDirectional(
+                start: 40,
                 bottom: -50,
                 child: Container(
                   width: 180,
@@ -1979,7 +1981,7 @@ class _PageDebitCardState extends State<_PageDebitCard> {
                           duration: const Duration(milliseconds: 120),
                           width: 36,
                           height: 36,
-                          margin: const EdgeInsets.only(right: 10),
+                          margin: const EdgeInsetsDirectional.only(end: 10),
                           decoration: BoxDecoration(
                             color: Color(col),
                             shape: BoxShape.circle,

@@ -63,7 +63,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
               title: l10n.outlook_title,
               subtitle: horizon,
               padding:
-                  const EdgeInsets.only(top: 8, left: 20, right: 16, bottom: 4),
+                  const EdgeInsetsDirectional.only(top: 8, start: 20, end: 16, bottom: 4),
             ),
             Expanded(
               child: ListView(
@@ -157,7 +157,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
           const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Text(
               fmt(short ? 0 : plan.safeToSpend),
               style: TextStyle(
@@ -828,7 +828,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
         const SizedBox(height: 4),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(
             value,
             maxLines: 1,
@@ -1054,7 +1054,7 @@ class _OutlookScreenState extends State<OutlookScreen> {
         const SizedBox(height: 2),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(
             value,
             maxLines: 1,

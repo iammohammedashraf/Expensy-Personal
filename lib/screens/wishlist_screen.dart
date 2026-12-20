@@ -792,7 +792,7 @@ class _WishSheetState extends State<_WishSheet> {
                   ])
                     Expanded(
                         child: Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsetsDirectional.only(end: 8),
                       child: GestureDetector(
                         onTap: () => setState(() => _priority = p.$1),
                         child: AnimatedContainer(

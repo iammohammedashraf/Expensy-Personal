@@ -1413,7 +1413,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
   Widget _emberRepeatEditor(AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Ember.surface,
         borderRadius: BorderRadius.circular(18),
@@ -1653,7 +1653,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
             decoration: BoxDecoration(
               color: Ember.surface,
               borderRadius: BorderRadius.circular(16),
@@ -1841,7 +1841,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Container(
-              padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
               decoration: BoxDecoration(
                 color: Ember.surface,
                 borderRadius: BorderRadius.circular(16),

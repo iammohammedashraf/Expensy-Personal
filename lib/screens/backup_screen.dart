@@ -948,7 +948,7 @@ class _AutoBackupSectionState extends State<_AutoBackupSection> {
                         final isSel = auto.retention == count;
                         // Render Padding layout container.
                         return Padding(
-                          padding: const EdgeInsets.only(right: 6),
+                          padding: const EdgeInsetsDirectional.only(end: 6),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(8),
                             onTap: () {

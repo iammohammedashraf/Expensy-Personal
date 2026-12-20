@@ -155,7 +155,7 @@ class _OwnedCard extends StatelessWidget {
     final currency = app.settings.currency;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(22),
@@ -388,7 +388,7 @@ class _TierCard extends StatelessWidget {
           for (final a in rows) _AccountRow(account: a),
           if (leftOut.isNotEmpty) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 10, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 10, 4),
               child: Row(
                 children: [
                   Text(
@@ -466,7 +466,7 @@ class _AccountRow extends StatelessWidget {
         );
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 9, 10, 9),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 9, 10, 9),
         child: Row(
           children: [
             Container(

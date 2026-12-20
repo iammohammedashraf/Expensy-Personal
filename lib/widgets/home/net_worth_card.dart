@@ -68,7 +68,7 @@ class NetWorthCard extends StatelessWidget {
 
     return FintechHeroCard(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
       onTap: () {
         AppHaptics.tap(context, HapticStrength.light);
         Navigator.push(

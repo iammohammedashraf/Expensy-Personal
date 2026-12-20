@@ -128,7 +128,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
             },
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsetsDirectional.only(end: 12),
             child: FintechCircleButton(
               icon: Icons.camera_alt_outlined,
               tooltip: l10n.netWorth_recordSnapshot,
@@ -338,7 +338,7 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                           final selected = _selectedRange == r;
                           // Render Padding layout container.
                           return Padding(
-                            padding: const EdgeInsets.only(left: 4),
+                            padding: const EdgeInsetsDirectional.only(start: 4),
                             child: InkWell(
                               borderRadius: BorderRadius.circular(8),
                               onTap: () {

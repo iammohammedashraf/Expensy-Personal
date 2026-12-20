@@ -158,7 +158,7 @@ class PresetsCarousel extends StatelessWidget {
 
                 // Render Padding layout container.
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsetsDirectional.only(end: 8),
                   child: Material(
                     color: cs.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(14),

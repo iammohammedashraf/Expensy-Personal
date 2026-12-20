@@ -92,7 +92,7 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 16, 0, 6),
+        padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 0, 6),
         child: Text(title.toUpperCase(),
             style: TextStyle(
                 fontSize: 11,
@@ -605,7 +605,7 @@ class CategoryChipPicker extends StatelessWidget {
           const SizedBox(height: 10),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: Color(activeRoot.colorValue).withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(14),
@@ -948,6 +948,7 @@ class _ExpandableFabState extends State<ExpandableFab>
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
                 gradient: LinearGradient(
+                  // A light sweep, not a reading direction: physical in both languages.
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
@@ -1040,6 +1041,7 @@ class _ExpandableFabState extends State<ExpandableFab>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     gradient: LinearGradient(
+                      // A light sweep, not a reading direction: physical in both languages.
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
@@ -1249,10 +1251,10 @@ class SheetShell extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.only(
+      padding: EdgeInsetsDirectional.only(
         bottom: bottomInset + 16,
-        left: 20,
-        right: 20,
+        start: 20,
+        end: 20,
         top: showHandle ? 12 : 20,
       ),
       child: ConstrainedBox(

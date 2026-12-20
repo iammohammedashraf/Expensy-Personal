@@ -76,6 +76,29 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.18.0.2.93] Index
+
+The Arabic screen mirrors the whole layout, not only its text.
+
+**Fixed**
+- **Physical insets became directional.** `EdgeInsets.fromLTRB` with unequal
+  sides became `EdgeInsetsDirectional.fromSTEB`, `EdgeInsets.only(left/right)`
+  became `EdgeInsetsDirectional.only(start/end)`, single-sided `Positioned`
+  became `PositionedDirectional`, and content alignments became
+  `AlignmentDirectional`. 53 sites over 39 files. Diagonal light sweeps stay
+  physical and carry a comment saying why.
+- **Accent colour names in Arabic.** `kSeedLabelsAr` alongside `kSeedLabels`,
+  chosen by the locale in the settings accent row.
+- **A gradient direction regression caught before shipping.** The comment added
+  above each light sweep initially swallowed the `begin:`/`end:` lines in
+  thirteen places, so those gradients fell back to their defaults and the sweep
+  flipped. Found by diffing renders against the previous build's; repaired and
+  re-diffed to zero difference in English.
+
+**Also in this build**
+- `test/settings_screen_render_test.dart` draws the settings screen in both
+  languages, top and scrolled.
+
 ## [1.18.0.1.92] Index
 
 One Add on the recurring screen.

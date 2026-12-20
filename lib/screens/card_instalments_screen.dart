@@ -55,7 +55,7 @@ class CardInstalmentsScreen extends StatelessWidget {
               subtitle: l10n.card_instalmentsHeaderSub(
                   '$activePlans', formatAmount(monthTotal, app.settings.currency)),
               padding:
-                  const EdgeInsets.only(top: 8, left: 20, right: 16, bottom: 4),
+                  const EdgeInsetsDirectional.only(top: 8, start: 20, end: 16, bottom: 4),
             ),
             Expanded(
               child: cards.isEmpty
@@ -80,7 +80,7 @@ class CardInstalmentsScreen extends StatelessWidget {
                           children: [
                             Padding(
                               padding:
-                                  const EdgeInsets.only(left: 4, bottom: 6),
+                                  const EdgeInsetsDirectional.only(start: 4, bottom: 6),
                               child: Text(
                                 cards[i].name,
                                 style: TextStyle(
