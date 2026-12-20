@@ -523,14 +523,26 @@ ReleaseNotes currentReleaseNotes() {
 /// name, then the list. A window is named for what it did, not for the build
 /// that happened to land last in it.
 const Map<String, String> kWindowNames = {
-  '1.0.1': 'Groundwork',
-  '1.2.1': 'First rebuild',
-  '1.10.3': 'Dashboard and motion',
-  '1.10.4': 'Deep Clean',
-  '1.10.22': 'A typeface and a day',
-  '1.10.24': 'Edit together, owned',
-  '1.12.0': 'Ember in Arabic',
-  '1.13.0': 'Ember in Arabic',
+  '1.0.1': 'Keel',
+  '1.2.1': 'Molting',
+  '1.10.3': 'Current',
+  '1.10.4': 'Detox',
+  '1.10.22': 'Qalam',
+  '1.10.24': 'Chorus',
+  '1.12.0': 'Mother Tongue',
+  '1.13.0': 'Mother Tongue',
+};
+
+/// The same names in Arabic, because the card speaks the interface language.
+const Map<String, String> kWindowNamesAr = {
+  '1.0.1': 'القاعدة',
+  '1.2.1': 'الانسلاخ',
+  '1.10.3': 'التيار',
+  '1.10.4': 'التنقية',
+  '1.10.22': 'القلم',
+  '1.10.24': 'الكورال',
+  '1.12.0': 'اللغة الأم',
+  '1.13.0': 'اللغة الأم',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry
@@ -562,7 +574,7 @@ ReleaseNotes groupedReleaseNotes(ReleaseNotes entry) {
     kWindowNames[heading.version] ?? heading.headline,
     heading.color,
     merged,
-    headlineAr: heading.headlineAr,
+    headlineAr: kWindowNamesAr[heading.version] ?? heading.headlineAr,
   );
 }
 
