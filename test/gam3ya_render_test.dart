@@ -170,6 +170,29 @@ void main() {
       await _capture(tester, 'gam3ya-list-end-${entry.key}');
     });
 
+    testWidgets('Gam3ya add sheet with the keyboard up (${entry.key})',
+        (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(entry.key);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(entry.key);
+      await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
+      await _settle(tester);
+      await tester.tap(find.byType(FloatingActionButton));
+      await _settle(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
+      await _settle(tester);
+      await tester.tap(find.byType(TextField).first);
+      await _settle(tester);
+      await _capture(tester, 'gam3ya-sheet-${entry.key}');
+    });
+
     testWidgets('Gam3ya detail of the unset circle (${entry.key})',
         (tester) async {
       await _loadFonts();
