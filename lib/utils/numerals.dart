@@ -147,6 +147,8 @@ class Numerals {
         return 'ج.م';
       case 'SAR':
         return 'ر.س';
+      case 'SYP':
+        return 'ل.س';
       case 'AED':
         return 'د.إ';
       case 'KWD':

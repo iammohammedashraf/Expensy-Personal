@@ -1936,5 +1936,12 @@
   "entry_pill_repeat": "متكرر",
   "entry_row_extraFee": "رسوم إضافية",
   "entry_row_description": "الوصف",
-  "entry_row_note": "ملاحظة"
+  "entry_row_note": "ملاحظة",
+  "transactions_whatKind": "نوع الحركة",
+  "transactions_where": "جاية من فين",
+  "transactions_anyDebt": "الكل",
+  "transactions_reset": "إعادة ضبط",
+  "transactions_filtersOn": "{count} شغال",
+  "transactions_showResults": "اعرض النتائج",
+  "transactions_noFilters": "مفيش فلاتر شغالة"
 }

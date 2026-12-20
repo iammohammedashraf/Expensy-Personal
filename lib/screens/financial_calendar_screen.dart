@@ -653,7 +653,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                       ...selectedDayTxs.map((t) => TransactionRow(
                             key: Key('calTx_${t.id}'),
                             data: transactionRowData(app, t,
-                                fees: feesByTx[t.id] ?? const []),
+                                fees: feesByTx[t.id] ?? const [], feeTag: AppLocalizations.of(context)!.transactions_feeTag),
                             onTap: () {
                               if (app.isTransactionSplit(t.id)) {
                                 SplitTransactionSheet.show(

@@ -6,6 +6,8 @@
 // the same everywhere too.
 import 'package:flutter/material.dart';
 
+import '../../theme/ember.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
@@ -34,6 +36,10 @@ class TransactionRowData {
   final List<Widget> chips;
   final bool hasNote;
 
+  /// Set when the figure is not money in or out: a movement into a
+  /// certificate reads neutral, in the transfer indigo.
+  final Color? amountColor;
+
   const TransactionRowData({
     required this.title,
     required this.timeText,
@@ -47,6 +53,7 @@ class TransactionRowData {
     this.leadingIcon,
     this.chips = const [],
     this.hasNote = false,
+    this.amountColor,
   });
 }
 
@@ -57,6 +64,7 @@ TransactionRowData transactionRowData(
   AppTransaction t, {
   List<AppTransaction> fees = const [],
   bool hideAmount = false,
+  String Function(String amount)? feeTag,
 }) {
   final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
   final accCurrency = acc?.currency ?? app.settings.currency;
@@ -84,7 +92,12 @@ TransactionRowData transactionRowData(
     if (fees.isNotEmpty)
       FeeTab(
           label:
-              'Fee ${formatAmount(feeTotal(fees), fees.first.currency.isEmpty ? displayCurrency : fees.first.currency)}'),
+              (feeTag ??
+                      (amount) => 'Fee $amount')(formatAmount(
+                  feeTotal(fees),
+                  fees.first.currency.isEmpty
+                      ? displayCurrency
+                      : fees.first.currency))),
     if (t.recurringId != null) const RecurringTab(),
     if (mainCat != null)
       TintedPill(
@@ -94,16 +107,27 @@ TransactionRowData transactionRowData(
 
   return TransactionRowData(
     title: t.description.isNotEmpty
-        ? t.description
+        ? (t.isInvestment
+            ? t.description
+                .replaceFirst(RegExp(r'^Certificate Principal:\s*'), '')
+            : t.description)
         : (cat?.name ?? t.type),
     // A record saved without a time carries midnight; the app never shows
     // that as 12:00, so the row prints the day alone when no time was picked.
+    // The row's trailing column is narrow: the long form overflows it, so the
+    // row keeps the short date and the long form lives on the day headers and
+    // the sheets.
     timeText: hasRecordedTime(t.date)
         ? AppDate('d MMM · h:mm a').format(t.date)
         : AppDate('d MMM').format(t.date),
+    // A deposit into a certificate moves money into another asset; it is not
+    // spending, so it carries no sign and no expense colour.
     amountText: hideAmount
         ? '• • •'
-        : signedAmount(t.amount, displayCurrency, isIncome ? '+' : '-'),
+        : (t.isInvestment
+            ? formatAmount(t.amount, displayCurrency)
+            : signedAmount(t.amount, displayCurrency, isIncome ? '+' : '-')),
+    amountColor: t.isInvestment ? Ember.transfer : null,
     isIncome: isIncome,
     isExpense: t.type == 'expense',
     isSplit: isSplit,
@@ -158,11 +182,11 @@ class TransactionRow extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xFF81C784).withValues(alpha: 0.2)
-                          : kSuccessColor.withValues(alpha: 0.12),
+                          : Ember.income.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(d.leadingIcon ?? Icons.call_split_rounded,
-                        color: isDark ? const Color(0xFF81C784) : kSuccessColor,
+                        color: isDark ? const Color(0xFF81C784) : Ember.income,
                         size: 20),
                   )
                 : CategoryDot(category: d.category, size: 40)),
@@ -170,10 +194,14 @@ class TransactionRow extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
         subtitle: d.isSplit
             ? Row(children: [
-                Text('${d.accountLabel}  ·  ',
-                    style: TextStyle(
-                        fontSize: 11,
-                        color: cs.onSurface.withValues(alpha: 0.5))),
+                Flexible(
+                  child: Text('${d.accountLabel}  ·  ',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: cs.onSurface.withValues(alpha: 0.5))),
+                ),
                 if (d.splitCount > 0)
                   Container(
                     padding:
@@ -217,11 +245,8 @@ class TransactionRow extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w800,
-                      color: d.isIncome
-                          ? kSuccessColor
-                          : (isDark
-                              ? const Color(0xFFE57373)
-                              : kDangerColor))),
+                      color: d.amountColor ??
+                          (d.isIncome ? Ember.income : Ember.accent))),
               if (d.hasNote)
                 Icon(Icons.sticky_note_2_outlined,
                     size: 12, color: cs.onSurface.withValues(alpha: 0.4)),

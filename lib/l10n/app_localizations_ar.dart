@@ -5717,4 +5717,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get entry_row_note => 'ملاحظة';
+
+  @override
+  String get transactions_whatKind => 'نوع الحركة';
+
+  @override
+  String get transactions_where => 'جاية من فين';
+
+  @override
+  String get transactions_anyDebt => 'الكل';
+
+  @override
+  String get transactions_reset => 'إعادة ضبط';
+
+  @override
+  String transactions_filtersOn(Object count) {
+    return '$count شغال';
+  }
+
+  @override
+  String get transactions_showResults => 'اعرض النتائج';
+
+  @override
+  String get transactions_noFilters => 'مفيش فلاتر شغالة';
 }

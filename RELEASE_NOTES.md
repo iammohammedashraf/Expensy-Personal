@@ -1,3 +1,27 @@
+## Expensy Personal 1.19.3.0.101 "Glass"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Pop-ups**
+
+- Every pop-up now sits on frosted glass: the sheet that opens over the ledger, the transfer and certificate dialogs and the filters blur the page behind them, and they all share one corner radius. The blur is a real backdrop filter on the pop-up's own route, so the page underneath is blurred rather than covered with a grey veil.
+
+**Filters**
+
+- The advanced filters are rebuilt rather than adjusted. What kind of entry comes first, then where the money moved, the amount range and debts, each in its own group.
+- Whatever is on shows as a chip above the groups; tapping the chip takes that filter off. Reset clears everything, and Apply carries how many filters are running.
+- The ledger behind the filters keeps its rows: the pills, the day headers with their net, and the row anatomy are the same as the previous build.
+
+**Arabic**
+
+- The fee tag on a transfer row reads عربي on an Arabic screen instead of "Fee".
+- A certificate row no longer starts with the English words "Certificate Principal:".
+- The amount range in the filters names the currency the way the language does: ج.م in Arabic, EGP in English.
+
+**Currencies**
+
+- The Syrian pound is in the list: SYP, symbol ل.س, named الليرة السورية in Arabic and Syrian Pound in English.
+
 ## Expensy Personal 1.19.2.0.100 "Ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

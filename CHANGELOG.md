@@ -76,6 +76,14 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.3.0.101] Glass
+
+- Every pop-up is one surface on frosted glass: the ledger's sheets, the transfer and certificate dialogs and the filters blur the page behind them and share one radius.
+- The advanced filters are rebuilt: kind of entry first, then where the money moved, the amount range and debts. An active-filter strip names what is on and takes a filter off in one tap; Reset clears everything; Apply carries the running count.
+- The ledger keeps its rows: the chips, the day headers with their net and the row anatomy are unchanged from 1.19.2, with only the skin and the named fixes touched.
+- Arabic: the fee tag on a transfer row is localised, and a certificate row no longer begins with the English "Certificate Principal:" prefix.
+- The Syrian pound (SYP, ل.س) is a selectable currency, named الليرة السورية in Arabic and Syrian Pound in English.
+
 ## [1.19.2.0.100] Ember
 
 - Rebuilt the transactions ledger in Ember: one card per day carrying the date

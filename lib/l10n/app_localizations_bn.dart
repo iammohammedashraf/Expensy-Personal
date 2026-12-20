@@ -5703,4 +5703,27 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get entry_row_note => 'Note';
+
+  @override
+  String get transactions_whatKind => 'What kind of entry';
+
+  @override
+  String get transactions_where => 'Where it came from';
+
+  @override
+  String get transactions_anyDebt => 'Any';
+
+  @override
+  String get transactions_reset => 'Reset';
+
+  @override
+  String transactions_filtersOn(Object count) {
+    return '$count on';
+  }
+
+  @override
+  String get transactions_showResults => 'Show results';
+
+  @override
+  String get transactions_noFilters => 'No filters on';
 }

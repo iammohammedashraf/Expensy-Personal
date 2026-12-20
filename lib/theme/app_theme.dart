@@ -496,7 +496,15 @@ class ExpensySlideUpRoute<T> extends PageRouteBuilder<T> {
 // ── Currency ─────────────────────────────────────────────────────────────────
 class CurrencyInfo {
   final String code, symbol, name;
-  const CurrencyInfo(this.code, this.symbol, this.name);
+
+  /// The currency's own Arabic name, when it has one. A Latin name inside an
+  /// Arabic picker reads as a foreign word, so the list writes this instead.
+  final String? nameAr;
+  const CurrencyInfo(this.code, this.symbol, this.name, {this.nameAr});
+
+  /// The name to show in [arabic]: Arabic when it is known, else the English.
+  String displayName({required bool arabic}) =>
+      arabic ? (nameAr ?? name) : name;
 }
 
 const List<CurrencyInfo> kCurrencies = [
@@ -519,6 +527,7 @@ const List<CurrencyInfo> kCurrencies = [
   CurrencyInfo('LYD', 'LD', 'Libyan Dinar'),
   CurrencyInfo('DZD', 'DA', 'Algerian Dinar'),
   CurrencyInfo('SDG', 'SDG', 'Sudanese Pound'),
+  CurrencyInfo('SYP', 'ل.س', 'Syrian Pound', nameAr: 'الليرة السورية'),
   CurrencyInfo('NGN', '₦', 'Nigerian Naira'),
   CurrencyInfo('GHS', 'GH₵', 'Ghanaian Cedi'),
   CurrencyInfo('KES', 'KSh', 'Kenyan Shilling'),

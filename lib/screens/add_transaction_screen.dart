@@ -1271,8 +1271,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           ),
                         ],
 
-                        // Subcategory chips
-                        if (!_isSplit && !_isTransferMode) _buildSubcategoryChips(app),
 
                         // Split editors
                         if (_isSplit) ...[
@@ -1559,47 +1557,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     );
   }
 
-  // Quick sub-category chips for the picked category, ending with a '+'
-  // chip that opens Select Subcategory (None, sub-categories, add).
-  Widget _buildSubcategoryChips(AppProvider app) {
-    final l10n = AppLocalizations.of(context)!;
-    final selCat = app.categoryById(_categoryId ?? '');
-    if (selCat == null || selCat.isSystem) return const SizedBox.shrink();
-    final parent = selCat.isSubcategory
-        ? (app.categoryById(selCat.parentId!) ?? selCat)
-        : selCat;
-    final subs = app.subcategoriesOf(parent.id);
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Wrap(spacing: 8, runSpacing: 8, children: [
-        for (var i = 0; i < subs.length; i++)
-          ChoiceChip(
-            avatar: SubcategoryDot(
-                color: subcategoryDotColor(subs[i], parent, i)),
-            label: Text(app.categoryDisplayName(subs[i].id)),
-            selected: _categoryId == subs[i].id,
-            onSelected: (_) => setState(() => _categoryId = subs[i].id),
-          ),
-        ActionChip(
-          avatar: const Icon(Icons.add_rounded, size: 16),
-          label: subs.isEmpty
-              ? Text(l10n.add_transaction_selectSubcategory)
-              : const SizedBox.shrink(),
-          onPressed: () async {
-            AppHaptics.tap(context, HapticStrength.light);
-            final picked = await showSubcategoryGridSheet(
-              context,
-              parent: parent,
-              selectedId: _categoryId,
-            );
-            if (picked != null && mounted) {
-              setState(() => _categoryId = picked);
-            }
-          },
-        ),
-      ]),
-    );
-  }
+
 
   // Split the payment across several accounts: rows of account + amount,
   // a Balanced check against the total, and Add account.

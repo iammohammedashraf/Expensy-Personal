@@ -434,7 +434,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "de": [
@@ -872,7 +879,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "es": [
@@ -1310,7 +1324,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "fr": [
@@ -1748,7 +1769,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "hi": [
@@ -2186,7 +2214,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "it": [
@@ -2624,7 +2659,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "ja": [
@@ -3062,7 +3104,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "pt": [
@@ -3500,7 +3549,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "ru": [
@@ -3938,7 +3994,14 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ],
 
   "zh": [
@@ -4376,6 +4439,13 @@
     "balanceChanges_sourceGold",
     "balanceChanges_range",
     "card_reconcileRecorded",
-    "backup_balanceChanges"
+    "backup_balanceChanges",
+    "transactions_whatKind",
+    "transactions_where",
+    "transactions_anyDebt",
+    "transactions_reset",
+    "transactions_filtersOn",
+    "transactions_showResults",
+    "transactions_noFilters"
   ]
 }

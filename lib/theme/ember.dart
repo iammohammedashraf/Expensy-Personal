@@ -199,7 +199,18 @@ class EmberTheme extends StatelessWidget {
 class EmberPage extends StatelessWidget {
   final Widget child;
   final Color glowColor;
-  const EmberPage({super.key, required this.child, this.glowColor = Ember.glow});
+
+  /// Whether the page paints its own black ground. A pop-up opened from an
+  /// Ember screen passes false: its glass surface is the ground, and a black
+  /// layer here would sit over the blurred page and kill the blend.
+  final bool ground;
+
+  const EmberPage({
+    super.key,
+    required this.child,
+    this.glowColor = Ember.glow,
+    this.ground = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -210,7 +221,8 @@ class EmberPage extends StatelessWidget {
       child: Material(
         type: MaterialType.transparency,
         child: DecoratedBox(
-          decoration: const BoxDecoration(color: Ember.bg),
+          decoration: BoxDecoration(
+              color: ground ? Ember.bg : Colors.transparent),
           child: Stack(
             children: [
               Positioned(

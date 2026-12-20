@@ -3332,5 +3332,12 @@
   "entry_pill_repeat": "Repeat",
   "entry_row_extraFee": "Extra fee",
   "entry_row_description": "Description",
-  "entry_row_note": "Note"
+  "entry_row_note": "Note",
+  "transactions_whatKind": "What kind of entry",
+  "transactions_where": "Where it came from",
+  "transactions_anyDebt": "Any",
+  "transactions_reset": "Reset",
+  "transactions_filtersOn": "{count} on",
+  "transactions_showResults": "Show results",
+  "transactions_noFilters": "No filters on"
 }

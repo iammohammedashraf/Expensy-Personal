@@ -698,7 +698,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
       ];
       out.add(TransactionRow(
         key: Key('accTx_${t.id}'),
-        data: transactionRowData(app, t, fees: fees, hideAmount: hideBalance),
+        data: transactionRowData(app, t, fees: fees, hideAmount: hideBalance, feeTag: AppLocalizations.of(context)!.transactions_feeTag),
         isSelected: _selected.contains(t.id),
         selectionMode: _selected.isNotEmpty,
         onTap: () {

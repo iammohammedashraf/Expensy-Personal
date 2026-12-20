@@ -4,13 +4,13 @@
 // payment was, what it came out of, and each part with its share. Rebuilt in
 // the Ember language with the ledger it opens from.
 import 'package:flutter/material.dart';
-import 'motion.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../screens/add_transaction_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import 'shared_widgets.dart';
@@ -35,11 +35,8 @@ class SplitTransactionSheet extends StatelessWidget {
     required AppProvider app,
   }) {
     AppHaptics.tap(context, HapticStrength.light);
-    return showModalBottomSheet(
-      sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    return showGlassSheet(
+      context,
       builder: (_) => SplitTransactionSheet(
         transaction: transaction,
         splits: splits,

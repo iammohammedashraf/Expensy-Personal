@@ -39,6 +39,44 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.3.0.101', 'Glass', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.blur_on_rounded,
+        'Every pop-up sits on frosted glass',
+        'The sheet you open over the ledger, the transfer and certificate dialogs and the filters all blur the screen behind them and share one corner radius, so a pop-up reads as one surface laid over the page instead of a flat panel with a grey veil.',
+        kind: ChangeKind.feature,
+        titleAr: 'كل نافذة بقت على زجاج مطفي',
+        detailAr:
+            'الشيت اللي بيفتح فوق السجل، ونوافذ التحويل والشهادة، والتصفية، كلهم بيعملوا blur للشاشة اللي وراهم وبقوا بنفس الانحناء، فالنافذة بقت سطح واحد محطوط فوق الصفحة بدل لوح مفلطح وراه ستارة رمادية.',
+    ),
+    ChangeItem(
+        Icons.filter_alt_rounded,
+        'The filters are rebuilt',
+        'What kind of entry comes first, then where the money moved, the amount range and debts, each in its own group. Whatever is on shows as a chip you can take off, Reset clears it in one tap, and Apply carries how many filters are running.',
+        kind: ChangeKind.feature,
+        titleAr: 'التصفية اتبنت من جديد',
+        detailAr:
+            'نوع الحركة الأول، وبعده جاية من فين، ونطاق المبلغ، والديون، كل واحد في مجموعة. وأي حاجة شغالة بتظهر كشيب تقدر تشيلها، و«إعادة ضبط» بتفضي الكل بضغطة، و«تطبيق» بيقولك كام فلتر شغال.',
+    ),
+    ChangeItem(
+        Icons.currency_exchange_rounded,
+        'The Syrian pound',
+        'SYP is in the currency list, named الليرة السورية in Arabic and Syrian Pound in English, with its symbol ل.س on the right of an Arabic figure.',
+        kind: ChangeKind.feature,
+        titleAr: 'الليرة السورية',
+        detailAr:
+            'الليرة السورية اتضافت لقائمة العملات، باسمها العربي وبالرمز ل.س على يمين الرقم في العربي.',
+    ),
+    ChangeItem(
+        Icons.translate_rounded,
+        'Two Arabic leaks closed',
+        'The fee tag on a transfer row is Arabic on an Arabic screen, and a certificate row no longer starts with the English words "Certificate Principal:".',
+        kind: ChangeKind.fix,
+        titleAr: 'تسريبين في العربي اتقفلوا',
+        detailAr:
+            'كلمة الرسوم في سطر التحويل بقت عربي في الشاشة العربي، وسطر الشهادة مبقاش يبدأ بكلمة Certificate Principal: الإنجليزي.',
+    ),
+  ]),
   ReleaseNotes('1.19.2.0.100', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.receipt_long_rounded,

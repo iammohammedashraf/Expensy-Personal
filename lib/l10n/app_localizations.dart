@@ -9719,6 +9719,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get entry_row_note;
+
+  /// No description provided for @transactions_whatKind.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of entry'**
+  String get transactions_whatKind;
+
+  /// No description provided for @transactions_where.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it came from'**
+  String get transactions_where;
+
+  /// No description provided for @transactions_anyDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get transactions_anyDebt;
+
+  /// No description provided for @transactions_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get transactions_reset;
+
+  /// No description provided for @transactions_filtersOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on'**
+  String transactions_filtersOn(Object count);
+
+  /// No description provided for @transactions_showResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results'**
+  String get transactions_showResults;
+
+  /// No description provided for @transactions_noFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No filters on'**
+  String get transactions_noFilters;
 }
 
 class _AppLocalizationsDelegate

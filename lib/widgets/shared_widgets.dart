@@ -6,7 +6,9 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 import '../utils/snackbar.dart';
 import '../screens/certificate_detail_screen.dart';
 import '../screens/certificates_screen.dart';
@@ -772,13 +774,15 @@ Future<String?> showCurrencyPicker(BuildContext context,
                     .where((c) =>
                         query.isEmpty ||
                         c.code.toLowerCase().contains(query) ||
-                        c.name.toLowerCase().contains(query))
+                        c.name.toLowerCase().contains(query) ||
+                        (c.nameAr ?? '').contains(query))
                     .map((cur) => ListTile(
                           dense: true,
                           leading: Text(cur.symbol,
                               style: const TextStyle(
                                   fontWeight: FontWeight.w800, fontSize: 16)),
-                          title: Text('${cur.code} — ${cur.name}'),
+                          title: Text(
+                              '${cur.code} — ${cur.displayName(arabic: Numerals.arabicIndic)}'),
                           selected: current == cur.code,
                           selectedColor: Theme.of(ctx).colorScheme.primary,
                           onTap: () => Navigator.pop(ctx, cur.code),
@@ -1609,8 +1613,8 @@ Future<void> showTransferTransactionDialog(
   final l10n = AppLocalizations.of(context)!;
   final app = context.read<AppProvider>();
 
-  await showDialog(
-    context: context,
+  await showGlassDialog(
+    context,
     builder: (ctx) => EmberTheme(
       child: Dialog(
         backgroundColor: Ember.surface,
@@ -1718,8 +1722,8 @@ Future<void> showCertificateTransactionDialog(
       ? app.certificates.where((c) => c.id == t.certificateId).firstOrNull
       : null;
 
-  await showDialog(
-    context: context,
+  await showGlassDialog(
+    context,
     builder: (ctx) => EmberTheme(
       child: Dialog(
         backgroundColor: Ember.surface,

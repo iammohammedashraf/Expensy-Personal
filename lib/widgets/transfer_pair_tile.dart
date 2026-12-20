@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/ember.dart';
+
 import 'shared_widgets.dart';
 
 /// One ledger row for a whole transfer: "Source → Destination", one icon, one
@@ -41,7 +43,7 @@ class TransferPairTile extends StatelessWidget {
     final muted = cs.onSurface.withValues(alpha: 0.5);
     return Material(
       color: isSelected
-          ? cs.primaryContainer.withValues(alpha: 0.28)
+          ? Ember.tint(Ember.transfer, 0.18)
           : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
@@ -54,11 +56,11 @@ class TransferPairTile extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: cs.primary.withValues(alpha: 0.14),
+                  color: Ember.tint(Ember.transfer, 0.16),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(Icons.swap_horiz_rounded,
-                    color: cs.primary, size: 22),
+                    color: Ember.transfer, size: 22),
               ),
         title: Text(
           '$fromName → $toName',
@@ -84,13 +86,13 @@ class TransferPairTile extends StatelessWidget {
                 style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: cs.primary)),
+                    color: Ember.transfer)),
             if (inText != null)
               Text('→ $inText',
                   style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color: cs.primary.withValues(alpha: 0.8))),
+                      color: Ember.transfer.withValues(alpha: 0.8))),
             if (hasNote)
               Icon(Icons.sticky_note_2_outlined, size: 12, color: muted),
           ],
