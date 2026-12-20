@@ -103,6 +103,15 @@ class _OutlookScreenState extends State<OutlookScreen> {
     );
   }
 
+  /// The bar's colour follows its length: an empty bar is not a warning, and a
+  /// nearly full one is not reassurance.
+  Color _barColor(CashFlowPlan plan) {
+    final share = plan.paydayShare;
+    if (share >= 0.85) return kDangerColor;
+    if (share >= 0.6) return kWarningColor;
+    return kSuccessColor;
+  }
+
   /// True when every circle that carries a pot was left out, so the card can
   /// say no circle is counted instead of naming circles as though some were.
   bool _everyCircleOut(AppProvider app, CashFlowPlan plan) {
@@ -174,18 +183,22 @@ class _OutlookScreenState extends State<OutlookScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: LinearProgressIndicator(
-              value: plan.committedShare,
+              value: plan.paydayShare,
               minHeight: 6,
               backgroundColor: cs.onSurface.withValues(alpha: 0.08),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                plan.committedShare >= 1 ? kDangerColor : cs.primary,
-              ),
+              valueColor: AlwaysStoppedAnimation<Color>(_barColor(plan)),
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.outlook_dueInHorizon(
-                fmt(plan.horizonCommitted), Numerals.count(plan.horizonMonths)),
+            plan.nextPayday == null
+                ? l10n.outlook_dueInHorizon(fmt(plan.horizonCommitted),
+                    Numerals.count(plan.horizonMonths))
+                : l10n.outlook_committedBeforePayday(
+                    fmt(plan.committed),
+                    fmt(plan.availableNow),
+                    AppDate('d MMM').format(plan.paydayWindowEnd),
+                  ),
             style: TextStyle(
               fontSize: 11.5,
               color: cs.onSurface.withValues(alpha: 0.6),
@@ -199,7 +212,9 @@ class _OutlookScreenState extends State<OutlookScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _stat(cs, l10n.outlook_committed, fmt(plan.horizonCommitted)),
+                // The same window the bar measures, so the two figures on the
+                // card can never disagree about what is committed.
+                child: _stat(cs, l10n.outlook_committed, fmt(plan.committed)),
               ),
             ],
           ),

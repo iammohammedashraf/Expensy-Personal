@@ -7714,6 +7714,13 @@ abstract class AppLocalizations {
   /// **'Savings'**
   String get outlook_kindSavings;
 
+  /// No description provided for @outlook_committedBeforePayday.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of the {available} in hand is already claimed before payday on {date}.'**
+  String outlook_committedBeforePayday(
+      Object amount, Object available, Object date);
+
   /// No description provided for @outlook_assumesNoPayout.
   ///
   /// In en, this message translates to:

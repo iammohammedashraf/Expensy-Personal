@@ -4423,6 +4423,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get outlook_kindSavings => 'Savings';
 
   @override
+  String outlook_committedBeforePayday(
+      Object amount, Object available, Object date) {
+    return '$amount of the $available in hand is already claimed before payday on $date.';
+  }
+
+  @override
   String outlook_assumesNoPayout(String names) {
     return 'Assumes no payout from $names: the turn date has passed and no payout is recorded.';
   }

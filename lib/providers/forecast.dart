@@ -723,6 +723,14 @@ class CashFlowPlan {
     return d < 0 ? 0 : d;
   }
 
+  /// Share of the cash in hand that the bills before payday already claim.
+  /// The bar means this, not the whole forecast: a full bar is a warning about
+  /// the money he has now, and an empty one is not.
+  double get paydayShare {
+    if (availableNow <= 0) return committed > 0 ? 1 : 0;
+    return (committed / availableNow).clamp(0.0, 1.0);
+  }
+
   /// Share of available cash already committed over the forecast, for the bar.
   double get committedShare {
     if (availableNow <= 0) return horizonCommitted > 0 ? 1 : 0;

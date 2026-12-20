@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.17.3.2.89', 'Mother Tongue', Color(0xFF7B8CF7), [
+    ChangeItem(
+        Icons.linear_scale_rounded,
+        'The bar is about the money in hand',
+        'It used to fill with the whole year\'s commitments, so it said nothing about today. It now shows how much of the cash you hold is already claimed before payday, and its colour follows: nearly empty is calm, nearly full is a warning.',
+        kind: ChangeKind.fix,
+        titleAr: 'الشريط بقى عن الفلوس اللي في إيدك',
+        detailAr:
+            'كان بيتملي بالتزامات السنة كلها، فمكنش بيقول حاجة عن النهارده. بقى بيوريك قد إيه من الكاش اللي في إيدك محجوز قبل يوم القبض، ولونه بيمشي على كده: فاضي تقريبًا هادي، وقريب من الآخر تحذير.',
+    ),
+  ]),
   ReleaseNotes('1.17.3.1.88', 'Mother Tongue', Color(0xFF7B8CF7), [
     ChangeItem(
         Icons.abc_rounded,
@@ -686,6 +697,7 @@ const Map<String, String> kShipDates = {
   '1.16.1.0': '2026-12-20',
   '1.16.2.0': '2026-12-20',
   '1.17.0.0': '2026-12-20',
+  '1.17.3.2': '2026-12-20',
   '1.17.3.1': '2026-12-20',
   '1.17.3.0': '2026-12-20',
   '1.17.2.0': '2026-12-20',
@@ -719,6 +731,7 @@ const Map<String, String> kWindowNames = {
   '1.12.0.0': 'Qalam',
   '1.14.0.0': 'Chorus',
   '1.17.0.0': 'Mother Tongue',
+  '1.17.3.2': 'Mother Tongue',
   '1.17.3.1': 'Mother Tongue',
   '1.17.3.0': 'Mother Tongue',
   '1.17.2.0': 'Mother Tongue',
@@ -735,6 +748,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.12.0.0': 'القلم',
   '1.14.0.0': 'الجوقة',
   '1.17.0.0': 'اللغة الأم',
+  '1.17.3.2': 'اللغة الأم',
   '1.17.3.1': 'اللغة الأم',
   '1.17.3.0': 'اللغة الأم',
   '1.17.2.0': 'اللغة الأم',

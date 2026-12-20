@@ -1,3 +1,13 @@
+## Expensy Personal 1.17.3.2.89 "Mother Tongue"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The bar on the Outlook card now measures the money in hand against the bills before payday.
+
+**Fixed**
+- **The bar means today, not the year.** It filled with the whole forecast's commitments, so a bar that looked alarming said nothing about whether the next two weeks were covered. It now shows how much of the cash in hand is already claimed before payday, and the line under it says so with both figures and the payday date.
+- **The colour follows the number.** Under sixty per cent it is calm, from sixty it warns, and from eighty-five it is the danger colour, so a nearly empty bar can no longer be red and a nearly full one can no longer look fine.
+
 ## Expensy Personal 1.17.3.1.88 "Mother Tongue"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

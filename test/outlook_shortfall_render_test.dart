@@ -252,4 +252,44 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'outlook-3-leftout-ar');
   });
+
+  testWidgets('the bar fills with the bills before payday', (tester) async {
+    await _loadFonts();
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await _seed();
+    final now = DateTime.now();
+    final soon = now.add(const Duration(days: 2));
+    await app.addRecurring(RecurringPayment(
+      id: 'rec_rent',
+      name: 'Rent',
+      accountId: 'acc_cib',
+      categoryId: 'cat_home',
+      amount: 1400,
+      freqVal: 1,
+      freqUnit: 'months',
+      startDate: now.subtract(const Duration(days: 60)),
+      nextDate: soon,
+      paidPayments: 2,
+    ));
+    await app.load();
+    // 1,400 of 1,709.91 in hand is claimed before payday: a bar near full.
+    final plan = app.buildCashFlowPlanView();
+    expect(plan.paydayShare, greaterThan(0.8));
+    expect(plan.committed, 1400);
+
+    Numerals.setArabicIndic(false);
+    await tester.pumpWidget(_app(app, const OutlookScreen()));
+    await _settle(tester);
+    await _capture(tester, 'outlook-4-bar-en');
+
+    Numerals.setArabicIndic(true);
+    addTearDown(() => Numerals.setArabicIndic(false));
+    await tester.pumpWidget(_app(app, const OutlookScreen(), locale: 'ar'));
+    await _settle(tester);
+    await _capture(tester, 'outlook-5-bar-ar');
+  });
 }

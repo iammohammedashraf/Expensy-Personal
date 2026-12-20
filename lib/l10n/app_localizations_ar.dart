@@ -4368,6 +4368,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get outlook_kindSavings => 'توفير';
 
   @override
+  String outlook_committedBeforePayday(
+      Object amount, Object available, Object date) {
+    return '$amount من $available اللي في إيدك محجوزين قبل يوم القبض $date.';
+  }
+
+  @override
   String outlook_assumesNoPayout(String names) {
     return 'الخطة مفترضة إن مفيش مبلغ جاي من $names: فات ميعاد الدور ومفيش مبلغ متسجل.';
   }

@@ -76,6 +76,18 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.17.3.2.89] Mother Tongue
+
+The Outlook bar measures the money in hand against the bills before payday.
+
+**Fixed**
+- **The bar is about today.** It filled with the whole forecast's commitments,
+  which said nothing about the next two weeks. It now shows the share of the
+  cash in hand already claimed before payday, and the line under it carries
+  both figures and the payday date.
+- **The colour follows the number**: calm under 60%, a warning from 60%, the
+  danger colour from 85%.
+
 ## [1.17.3.1.88] Mother Tongue
 
 The last Latin tokens inside Arabic: the bare EGP above the accounts total, the

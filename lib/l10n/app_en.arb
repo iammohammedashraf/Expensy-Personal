@@ -2353,6 +2353,7 @@
   "outlook_kindLoan": "Loan",
   "outlook_kindCard": "Card",
   "outlook_kindSavings": "Savings",
+  "outlook_committedBeforePayday": "{amount} of the {available} in hand is already claimed before payday on {date}.",
   "outlook_assumesNoPayout": "Assumes no payout from {names}: the turn date has passed and no payout is recorded.",
   "outlook_leftOutNoTurn": "Left out of this forecast: {names}. No turn month is set on the circle yet.",
   "outlook_leftOutAll": "No circle is counted in this forecast: no turn month is set on any of them.",

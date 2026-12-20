@@ -58,6 +58,43 @@ ForecastInputs _inputs({
     );
 
 void main() {
+
+  test('the bar is the share of cash in hand claimed before payday', () {
+    CashFlowPlan plan({
+      required double available,
+      required double committed,
+    }) =>
+        CashFlowPlan(
+          today: DateTime(2026, 12, 20),
+          horizonEnd: DateTime(2027, 12, 20),
+          paydayWindowEnd: DateTime(2026, 12, 25),
+          horizonMonths: 12,
+          nextPayday: PaydayInfo(
+              date: DateTime(2026, 12, 25), amount: 6295, label: 'Salary'),
+          availableNow: available,
+          committed: committed,
+          horizonCommitted: committed,
+          minReserve: 0,
+          safeToSpend: 0,
+          rawSafe: 0,
+          lowest: 0,
+          lowestDate: DateTime(2026, 12, 20),
+          firstBreachDate: null,
+          firstBreachBalance: 0,
+          breachItems: const [],
+          obligations: const [],
+          upcoming: const [],
+          inflows: const [],
+        );
+
+    expect(plan(available: 1000, committed: 0).paydayShare, 0);
+    expect(plan(available: 1000, committed: 500).paydayShare, 0.5);
+    expect(plan(available: 1000, committed: 900).paydayShare, 0.9);
+    // A bar cannot run past full, and no cash with bills due is full.
+    expect(plan(available: 1000, committed: 4000).paydayShare, 1);
+    expect(plan(available: 0, committed: 200).paydayShare, 1);
+    expect(plan(available: 0, committed: 0).paydayShare, 0);
+  });
   group('recurringOccurrences', () {
     test('walks forward from a next date inside the month', () {
       final r = _rec(id: 'a', name: 'Rent', amount: 100, nextDate: DateTime(2026, 3, 5));

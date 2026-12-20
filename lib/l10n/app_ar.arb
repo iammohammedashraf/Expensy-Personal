@@ -1316,6 +1316,7 @@
   "outlook_kindLoan": "سلفة",
   "outlook_kindCard": "بطاقة",
   "outlook_kindSavings": "توفير",
+  "outlook_committedBeforePayday": "{amount} من {available} اللي في إيدك محجوزين قبل يوم القبض {date}.",
   "outlook_assumesNoPayout": "الخطة مفترضة إن مفيش مبلغ جاي من {names}: فات ميعاد الدور ومفيش مبلغ متسجل.",
   "outlook_leftOutNoTurn": "مش داخلين في الخطة: {names}. مفيش شهر دور متسجل للجمعية لسه.",
   "outlook_leftOutAll": "مفيش جمعية داخلة في الخطة: مفيش شهر دور متسجل لأي واحدة منهم.",
