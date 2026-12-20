@@ -550,7 +550,23 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           // ── History ─────────────────────────────────────────────────
           const SizedBox(height: 18),
           _SectionLabel(text: l10n.accountDetail_transactions),
-          SizedBox(
+          // The row scrolls: the last chip fades out at the page edge rather
+          // than being cut in half mid-word.
+          LayoutBuilder(builder: (context, constraints) {
+            final rtl = Directionality.of(context) == TextDirection.rtl;
+            return ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (rect) => LinearGradient(
+                begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+                end: rtl ? Alignment.centerLeft : Alignment.centerRight,
+                colors: const [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFFFFFFF),
+                  Color(0x00FFFFFF),
+                ],
+                stops: const [0.0, 0.90, 1.0],
+              ).createShader(rect),
+              child: SizedBox(
             height: 38,
             child: ListView(
               scrollDirection: Axis.horizontal,
@@ -588,7 +604,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   ),
               ],
             ),
-          ),
+              ),
+            );
+          }),
           const SizedBox(height: 8),
           TextField(
             key: const ValueKey('accSearch'),

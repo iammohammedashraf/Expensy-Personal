@@ -2498,20 +2498,22 @@ class _RealWorldCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
+          color: Ember.surface,
+          border: Border.all(color: Ember.lineStrong),
           gradient: LinearGradient(
             // A light sweep, not a reading direction: physical in both languages.
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              color.withValues(alpha: 0.9),
-              color.withValues(alpha: 0.6),
+              color.withValues(alpha: 0.34),
+              Ember.surface,
             ],
           ),
           boxShadow: [
             BoxShadow(
-              color: color.withValues(alpha: 0.3),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
+              color: color.withValues(alpha: 0.16),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -2526,7 +2528,7 @@ class _RealWorldCard extends StatelessWidget {
                 height: 100,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: color.withValues(alpha: 0.16),
                 ),
               ),
             ),
@@ -2538,7 +2540,7 @@ class _RealWorldCard extends StatelessWidget {
                 height: 150,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.05),
+                  color: color.withValues(alpha: 0.08),
                 ),
               ),
             ),
@@ -2548,7 +2550,7 @@ class _RealWorldCard extends StatelessWidget {
               child: IconButton(
                 key: ValueKey('cardTrash_${acc.id}'),
                 icon: const Icon(Icons.delete_outline,
-                    color: Colors.white70, size: 17),
+                    color: Ember.muted, size: 17),
                 style: IconButton.styleFrom(
                   backgroundColor: Colors.black.withValues(alpha: 0.22),
                   minimumSize: const Size(28, 28),
@@ -2622,7 +2624,7 @@ class _RealWorldCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: Ember.text,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                             ),
@@ -2633,13 +2635,13 @@ class _RealWorldCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
+                            color: Ember.lineStrong,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             _kindLabel(l10n, acc).toUpperCase(),
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: Ember.text,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1,
@@ -2658,7 +2660,7 @@ class _RealWorldCard extends StatelessWidget {
                     children: [
                       const Text('**** **** **** ',
                           style: TextStyle(
-                              color: Colors.white70,
+                              color: Ember.muted,
                               fontSize: 18,
                               letterSpacing: 2)),
                       Text(
@@ -2666,7 +2668,7 @@ class _RealWorldCard extends StatelessWidget {
                               ? acc.cardNumberLast4!
                               : '0000',
                           style: const TextStyle(
-                              color: Colors.white,
+                              color: Ember.text,
                               fontSize: 18,
                               letterSpacing: 2,
                               fontWeight: FontWeight.w600)),
@@ -2682,7 +2684,7 @@ class _RealWorldCard extends StatelessWidget {
                         children: [
                           Text(l10n.accounts_cardHolderHeader,
                               style: const TextStyle(
-                                  color: Colors.white54,
+                                  color: Ember.faint,
                                   fontSize: 9,
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
@@ -2692,7 +2694,7 @@ class _RealWorldCard extends StatelessWidget {
                                       : l10n.settings_yourName)
                                   .toUpperCase(),
                               style: const TextStyle(
-                                  color: Colors.white,
+                                  color: Ember.text,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
@@ -2704,13 +2706,13 @@ class _RealWorldCard extends StatelessWidget {
                           children: [
                             Text(l10n.accounts_expHeader,
                                 style: const TextStyle(
-                                    color: Colors.white54,
+                                    color: Ember.faint,
                                     fontSize: 9,
                                     letterSpacing: 1)),
                             const SizedBox(height: 2),
                             Text(acc.cardExpiry!,
                                 style: const TextStyle(
-                                    color: Colors.white,
+                                    color: Ember.text,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: 1)),
@@ -2728,7 +2730,7 @@ class _RealWorldCard extends StatelessWidget {
                                       : l10n.accounts_balance)
                                   .toUpperCase(),
                               style: const TextStyle(
-                                  color: Colors.white54,
+                                  color: Ember.faint,
                                   fontSize: 9,
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
@@ -2742,7 +2744,7 @@ class _RealWorldCard extends StatelessWidget {
                                       : app.getEffectiveBalance(acc),
                                   acc.currency),
                               style: const TextStyle(
-                                  color: Colors.white,
+                                  color: Ember.text,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800)),
                         ],
