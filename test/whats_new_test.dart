@@ -70,7 +70,7 @@ void main() {
   });
 
   test('the Qalam card covers the day in three kinds, in both languages', () {
-    final card = kReleaseNotes.firstWhere((n) => n.version == '1.6.2.0.0');
+    final card = kReleaseNotes.firstWhere((n) => n.version == '1.12.0.0');
     expect(card.items.length, greaterThanOrEqualTo(8));
     for (final kind in const [
       ChangeKind.feature,
@@ -113,16 +113,16 @@ void main() {
   });
 
   test('a three-part and a four-part version resolve to the same window', () {
-    expect(windowKeyOf('1.8.4.0.0'), '1.8.4.0.0');
-    expect(windowKeyOf('1.8.4.1.0'), '1.8.4.1.0');
+    expect(windowKeyOf('1.17.0.0'), '1.17.0.0');
+    expect(windowKeyOf('1.17.1.0'), '1.17.1.0');
     // A later fix in the same window keeps the window's key.
-    expect(windowKeyOf('1.8.4.1.3'), '1.8.4.1.0');
-    expect(kVersionAliases['1.12.0'], '1.8.4.0.0',
+    expect(windowKeyOf('1.17.1.3'), '1.17.1.0');
+    expect(kVersionAliases['1.12.0'], '1.17.0.0',
         reason: 'the string a device stored still resolves');
-    expect(kVersionAliases['1.13.0'], '1.8.4.1.0');
-    expect(groupedReleaseNotes(kReleaseNotes.firstWhere((n) => n.version == '1.8.4.0.0')).items,
+    expect(kVersionAliases['1.13.0'], '1.17.1.0');
+    expect(groupedReleaseNotes(kReleaseNotes.firstWhere((n) => n.version == '1.17.0.0')).items,
         isNotEmpty);
-    expect(groupedReleaseNotes(kReleaseNotes.firstWhere((n) => n.version == '1.8.4.1.0')).items,
+    expect(groupedReleaseNotes(kReleaseNotes.firstWhere((n) => n.version == '1.17.1.0')).items,
         isNotEmpty);
   });
 
@@ -143,8 +143,8 @@ void main() {
     // level on the ladder.
     expect(ChangeKind.values.map((k) => k.name).toList(),
         ['feature', 'change', 'fix', 'improved']);
-    final card = kReleaseNotes.firstWhere((n) => n.version == '1.8.4.1.0');
-    expect(card.version, '1.8.4.1.0');
+    final card = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.0');
+    expect(card.version, '1.17.1.0');
     // No second version number anywhere in the body.
     for (final it in card.items) {
       expect(RegExp(r'\b\d+\.\d+\.\d+').hasMatch(it.title), isFalse,
