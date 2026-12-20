@@ -474,6 +474,11 @@ class AppProvider extends ChangeNotifier {
     balanceEdits         = await DBHelper.getBalanceEdits();
     _rebuildSplitsCache();
     _rebuildAccountSplitsCache();
+    // A fee belongs to the payment that carried it, including the ones older
+    // builds left behind on the wrong day.
+    try {
+      await repairStrandedFees();
+    } catch (_) {}
     _loaded = true;
     notifyListeners();
 
@@ -4077,6 +4082,47 @@ class AppProvider extends ChangeNotifier {
   // ── Financial Calendar & Spending Heatmap ──────────────────────────────────
 
   /// Returns all transactions recorded on [day] (matching year, month, and day).
+  /// Fees written by older builds could stay on the old day, or lose their
+  /// link to the payment that carried them. This puts every fee back on its
+  /// parent's date, and counts the ones whose parent is gone rather than
+  /// guessing a day for them.
+  int strandedFeesRepaired = 0;
+  int strandedFeesUnmatched = 0;
+
+  Future<void> repairStrandedFees() async {
+    if (transactions.isEmpty) return;
+    final byId = {for (final t in transactions) t.id: t};
+    final byGroup = <String, AppTransaction>{};
+    for (final t in transactions) {
+      final g = t.transferGroupId;
+      if (g != null && g.isNotEmpty) byGroup.putIfAbsent(g, () => t);
+    }
+    var repaired = 0;
+    var unmatched = 0;
+    for (final fee in List<AppTransaction>.from(transactions)) {
+      if (!isFeeRow(fee)) continue;
+      final parentId = feeParentTxId(fee);
+      final parent = parentId != null ? byId[parentId] : byGroup[fee.feeGroupId];
+      if (parent == null) {
+        unmatched++;
+        continue;
+      }
+      if (fee.date == parent.date) continue;
+      final moved = fee.copyWith(date: parent.date);
+      try {
+        await DBHelper.updateTransaction(moved);
+      } catch (_) {
+        continue;
+      }
+      final i = transactions.indexWhere((x) => x.id == moved.id);
+      if (i >= 0) transactions[i] = moved;
+      repaired++;
+    }
+    strandedFeesRepaired = repaired;
+    strandedFeesUnmatched = unmatched;
+    if (repaired > 0) notifyListeners();
+  }
+
   List<AppTransaction> transactionsForDay(DateTime day) {
     return transactions.where((t) =>
         t.date.year == day.year &&

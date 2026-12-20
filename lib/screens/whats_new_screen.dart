@@ -38,6 +38,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.13.0', 'Mother Tongue', Color(0xFF7B8CF7), [
+    ChangeItem(Icons.receipt_long_rounded, 'A transfer keeps its fee',
+        'The fee belongs to the transfer: change the date or the time and the fee moves with it, and it never shows as a row of its own.',
+        kind: ChangeKind.fix,
+        titleAr: 'التحويل بيفضل معاه مصاريفه',
+        detailAr:
+            'المصاريف بقت جزء من التحويل: لو غيّرت التاريخ أو الوقت بتتحرك معاه، ومش بتظهر كسطر لوحدها.'),
+    ChangeItem(Icons.dialpad_rounded, 'The keypad in Arabic numerals',
+        'In Arabic the keys read ٠ to ٩, and what gets typed and stored stays a plain number.',
+        kind: ChangeKind.change,
+        titleAr: 'الكيبورد بالأرقام العربية',
+        detailAr:
+            'في العربي الأزرار من ٠ لـ ٩، واللي بيتكتب وبيتخزن بيفضل رقم عادي.'),
+    ChangeItem(Icons.visibility_off_rounded, 'The card waits for you',
+        'What is new keeps appearing on every open until you choose do not show again, and then it stays away until the next version.',
+        kind: ChangeKind.change,
+        titleAr: 'الكارت مستنيك',
+        detailAr:
+            'الجديد بيفضل يظهر في كل فتحة لحد ما تختار متعرضهوش تاني، وبعدها بيفضل بعيد لحد النسخة اللي بعدها.'),
+  ]),
   ReleaseNotes('1.12.0', 'Numerals', Color(0xFF7B8CF7), [
     ChangeItem(Icons.pin_rounded, 'Every figure in Arabic numerals',
         'In Arabic the app now writes ١٢٣٤ and ١٢٣٤٫٥٦ everywhere it writes a number, and keeps Latin digits in every other language.',
@@ -552,11 +572,11 @@ const Map<String, String> kWindowNames = {
 
 /// The same names in Arabic, because the card speaks the interface language.
 const Map<String, String> kWindowNamesAr = {
-  '1.0.1': 'القاعدة',
+  '1.0.1': 'العارضة',
   '1.2.1': 'التجدد',
   '1.10.3.1': 'التيار',
   '1.9': 'التعريشة',
-  '1.10.4': 'التنقية',
+  '1.10.4': 'الصفاء',
   '1.10.22': 'القلم',
   '1.10.24': 'الجوقة',
   '1.12.0': 'اللغة الأم',

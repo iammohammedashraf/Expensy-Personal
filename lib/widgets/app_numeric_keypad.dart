@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 
 /// Helper to safely evaluate simple arithmetic expressions (+, -, *, /)
 /// with standard operator precedence.
@@ -441,7 +442,9 @@ class AppNumericKeypad extends StatelessWidget {
       content = Icon(Icons.backspace_outlined, size: compact ? 17 : 20, color: fgColor);
     } else {
       content = Text(
-        key,
+        // The keys read in the app's numerals; what they insert is the field's
+        // own characters, so nothing that parses breaks.
+        _keyLabel(key),
         style: TextStyle(
           fontSize: (key == '÷' || key == '×' || key == '+' || key == '-' || key == '=' || key == '%')
               ? (compact ? 19 : 22)
@@ -468,6 +471,14 @@ class AppNumericKeypad extends StatelessWidget {
       ),
     );
   }
+  /// What a key shows: its digits in the app's numeral set, and the decimal
+  /// key as the Arabic mark when the app writes Arabic-Indic. The key still
+  /// inserts '.' because that is what the amount field and its parser expect.
+  String _keyLabel(String key) {
+    if (key == '.') return Numerals.arabicIndic ? Numerals.arabicDecimal : '.';
+    return Numerals.digits(key);
+  }
+
   Widget _buildEmberKey(BuildContext context, String key) {
     final bool isOp = key == '=' || key == '+' || key == '-' || key == '×' ||
         key == '÷' || key == '%';
@@ -488,7 +499,7 @@ class AppNumericKeypad extends StatelessWidget {
         ? Icon(Icons.backspace_outlined,
             size: compact ? 17 : 19, color: fgColor)
         : Text(
-            key,
+            _keyLabel(key),
             style: TextStyle(
               fontSize: isOp ? (compact ? 19 : 21) : (compact ? 18 : 20),
               fontWeight: FontWeight.w600,

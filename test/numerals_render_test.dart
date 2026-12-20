@@ -21,6 +21,7 @@ import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/home_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 const Key _shotKey = Key('shot');
@@ -215,9 +216,11 @@ void main() {
     await _capture(tester, 'numerals-4-transactions-ar');
   });
 
-  Future<void> typeAmount(WidgetTester tester) async {
+  // The keys read in the app's numerals, so the tap targets the right label.
+  Future<void> typeAmount(WidgetTester tester, {required bool arabic}) async {
     for (final k in '800'.split('')) {
-      await tester.tap(find.text(k).last);
+      final label = arabic ? Numerals.digits(k) : k;
+      await tester.tap(find.text(label).last);
       await tester.pump(const Duration(milliseconds: 40));
     }
     await _settle(tester);
@@ -226,14 +229,14 @@ void main() {
   testWidgets('Numerals: entry card in English', (tester) async {
     await _loadFonts();
     await open(tester, const AddTransactionScreen(), arabic: false);
-    await typeAmount(tester);
+    await typeAmount(tester, arabic: false);
     await _capture(tester, 'numerals-5-entry-en');
   });
 
   testWidgets('Numerals: entry card in Arabic', (tester) async {
     await _loadFonts();
     await open(tester, const AddTransactionScreen(), arabic: true);
-    await typeAmount(tester);
+    await typeAmount(tester, arabic: true);
     await _capture(tester, 'numerals-6-entry-ar');
   });
 

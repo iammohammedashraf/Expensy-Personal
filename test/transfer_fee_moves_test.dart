@@ -93,4 +93,48 @@ void main() {
         isTrue,
         reason: 'the fee row is never a row of its own');
   });
+
+  test('the repair puts a stranded fee back on its parent day', () async {
+    await app.addTransfer(
+        fromId: 'cib',
+        toId: 'cash',
+        fromAmount: 100,
+        feeAmount: 0.65,
+        feeAccountId: 'cib',
+        date: DateTime(2026, 12, 19, 12, 0));
+    final pair = pairTransfers(app.transactions).values.single;
+    // What an older build could leave behind: the fee on the wrong day.
+    final stranded = pair.fee!.copyWith(date: DateTime(2026, 12, 19, 11, 50));
+    app.transactions = [
+      for (final t in app.transactions) t.id == stranded.id ? stranded : t
+    ];
+
+    await app.repairStrandedFees();
+
+    final after = pairTransfers(app.transactions).values.single;
+    expect(after.fee!.date, DateTime(2026, 12, 19, 12, 0));
+    expect(app.strandedFeesRepaired, 1);
+    expect(app.strandedFeesUnmatched, 0);
+  });
+
+  test('a fee whose parent is gone is counted, not guessed', () async {
+    await app.addTransfer(
+        fromId: 'cib',
+        toId: 'cash',
+        fromAmount: 100,
+        feeAmount: 0.65,
+        feeAccountId: 'cib',
+        date: DateTime(2026, 12, 19, 12, 0));
+    final pair = pairTransfers(app.transactions).values.single;
+    final feeId = pair.fee!.id;
+    // The parent rows are gone; the fee is all that is left.
+    app.transactions = [
+      for (final t in app.transactions) if (t.id == feeId) t
+    ];
+
+    await app.repairStrandedFees();
+
+    expect(app.strandedFeesUnmatched, 1);
+    expect(app.strandedFeesRepaired, 0);
+  });
 }
