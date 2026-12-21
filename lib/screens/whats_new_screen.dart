@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.15.0.116', 'Small Print', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.percent_rounded,
+        'The small fraction, in more places',
+        'The Arabic figure keeps its fraction at the full size and only dims it, so two zeros read as two zeros instead of looking like an ellipsis. The ledger rows, an account balance and its movement rows, the loan card figures and the budget card three figures now draw through the same widget, so the fraction is treated the same way on all of them. A tinted pill shrinks its label to fit rather than cutting it, so the Arabic due date reads in full. This is not the whole sweep: the accounts list and the home overview still draw plain figures, and lended, calendar, goals, wishlist, debt detail and analysis totals are untouched.',
+        kind: ChangeKind.improved,
+        titleAr: 'الكسر الصغير في أماكن أكتر',
+        detailAr:
+            'الرقم العربي بقى بيسيب الكسر بحجم الرقم وبيخففه بس، فالصفرين بيتقروا صفرين مش شرطتين. صفوف الدفتر، ورصيد الحساب وصفوف حركته، وأرقام كارت القرض، وتلات أرقام كارت الميزانية، كلهم بقوا بيرسموا بنفس الودجت، فالكسر بيتعامل بنفس الطريقة في كلهم. والشريط الملوّن بقى يصغّر كلامه عشان يدخل بدل ما يتقطع، فتاريخ الاستحقاق بالعربي بيتقرأ كامل. ده مش المسح كله: قائمة الحسابات ونظرة الرئيسية لسه بيرسموا أرقام عادية، والمُقرَض والتقويم والأهداف وقائمة الأمنيات وتفاصيل الدين وإجماليات التحليل زي ما هم.',
+    ),
+  ]),
   ReleaseNotes('1.19.14.1.115', 'One Sheet', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.layers_rounded,
@@ -1267,6 +1278,7 @@ const Map<String, String> kShipDates = {
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
   '1.19.14.0': '2026-12-21',
+  '1.19.15.0.116': '2026-12-21',
   '1.19.14.1.115': '2026-12-21',
   '1.19.14.0.114': '2026-12-21',
 };
@@ -1318,6 +1330,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.19.15.0.116': 'Small Print',
   '1.19.14.1.115': 'One Sheet',
   '1.19.14.0.114': 'Hearth',
 };
@@ -1352,6 +1365,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.19.15.0.116': 'الخط الصغير',
   '1.19.14.1.115': 'شيت واحد',
   '1.19.14.0.114': 'هيرث',
 };

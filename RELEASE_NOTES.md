@@ -1,3 +1,17 @@
+## Expensy Personal 1.19.15.0.116 "Small Print"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The small fraction, in more places**
+
+- In Arabic the fraction keeps the figure's size and only dims, so two zeros read as two zeros instead of looking like an ellipsis. English is unchanged.
+- The ledger rows, an account balance and its movement rows, the loan card's figures and the budget card's three figures now draw through the same widget, so the fraction is treated the same way on all of them.
+- A tinted pill shrinks its label to fit instead of cutting it, so the Arabic due date reads in full.
+
+**What this build does not do**
+
+- It is not the whole amounts sweep. The accounts list and the home overview still draw plain figures, and lended, calendar, goals, wishlist, debt detail and analysis totals are untouched.
+
 ## Expensy Personal 1.19.14.1.115 "One Sheet"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

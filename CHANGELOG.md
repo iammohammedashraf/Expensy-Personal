@@ -14,6 +14,10 @@ Diagrams below render on GitHub. The system diagrams are in [docs/ARCHITECTURE.m
 
 The category picker stops opening a second sheet on top of itself. Tapping a category now swaps the sheet's content in place: the subcategories appear where the categories were, with a way back to the full list, and the amount keypad does not follow you into the picker. Both modes, both languages. The fix that shipped in 1.19.14.0.114 are carried over unchanged in this build, including the date that stays on the sheet when it drags up into the dial, the account picker as a tree, the repeat mark that opens its rule and the darker ground under the rows.
 
+## 1.19.15.0.116 - Small Print
+
+The small fraction reaches more of the app, and Arabic gets it right. In Arabic the fraction keeps the figure's size and only dims, so ".٠٠" reads as two zeros rather than an ellipsis. The ledger rows, an account's balance and movement rows, the loan card's figures and the budget card's three figures now draw through the same amount widget. A tinted pill scales its label to fit instead of cutting it. The sweep is not finished: the accounts list and home overview still draw plain strings, and lended, calendar, goals, wishlist, debt detail and analysis totals are untouched.
+
 ## Release map
 
 ```mermaid
