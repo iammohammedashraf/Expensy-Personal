@@ -1,3 +1,19 @@
+## Expensy Personal 1.19.14.1.115 "One Sheet"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The category picker opens inside its own sheet**
+
+- Tapping a category in the picker no longer opens a second sheet on top of the first. The sheet swaps what it is showing: the category you tapped is replaced in place by its subcategories, with a way back to the full list.
+- The amount keypad does not follow you into the picker, and the amount left to allocate stays where it was.
+- It behaves the same in Single and Multiple, and in both languages.
+
+**Carried over from 114**
+
+- The date and time sheet drags up into an analog dial, with the date staying on one line above it.
+- The repeat mark opens its rule, the account picker is a tree with the card kinds in plain words, and the rows sit on a darker ground.
+- Every amount keeps its two decimals; where the new amount widget reaches, the fraction is drawn smaller beside the whole.
+
 ## Expensy Personal 1.19.14.0.114 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
