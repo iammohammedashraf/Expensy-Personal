@@ -1944,5 +1944,15 @@
   "transactions_reset": "إعادة ضبط",
   "transactions_filtersOn": "{count} شغال",
   "transactions_showResults": "اعرض النتائج",
-  "transactions_noFilters": "مفيش فلاتر شغالة"
+  "transactions_noFilters": "مفيش فلاتر شغالة",
+  "theming_title": "الألوان",
+  "theming_page": "أرضية الشاشة",
+  "theming_panels": "الكروت واللوحات",
+  "theming_sheets": "النوافذ",
+  "theming_header": "الهيدر",
+  "theming_preview": "معاينة",
+  "theming_blend": "الدمج",
+  "theming_fade": "التلاشي",
+  "theming_subtitle": "كل شاشة وكل لوحة بلونك",
+  "theming_reset": "رجوع لألوان التطبيق"
 }

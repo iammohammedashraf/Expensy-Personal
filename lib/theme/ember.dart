@@ -13,6 +13,8 @@ import '../l10n/app_localizations.dart';
 import '../utils/numerals.dart';
 import 'package:flutter/material.dart';
 
+import 'theme_tints.dart';
+
 class Ember {
   // Ground and surfaces, measured off the mockup: the page is black, the card
   // sits almost on top of it, and the only edge is a thin warm line rather
@@ -220,6 +222,12 @@ class EmberPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A tinted page carries its colour into the haze as well, or the warm
+    // lift would paint over the colour the person chose.
+    final pageTint = ThemeTints.colorOf(TintTarget.page);
+    final haze = pageTint == null
+        ? glowColor
+        : pageTint.withValues(alpha: glowColor.a);
     return Theme(
       data: emberThemeOf(context),
       // A fresh Material under the new theme, so text inside picks up the
@@ -228,7 +236,9 @@ class EmberPage extends StatelessWidget {
         type: MaterialType.transparency,
         child: DecoratedBox(
           decoration: BoxDecoration(
-              color: ground ? Ember.bg : Colors.transparent),
+              color: ground
+                  ? ThemeTints.apply(Ember.bg, TintTarget.page)
+                  : Colors.transparent),
           child: Stack(
             children: [
               if (glow) Positioned(
@@ -243,11 +253,11 @@ class EmberPage extends StatelessWidget {
                   // The haze changes hue when the page's own state changes,
                   // and it fades from one to the next instead of snapping.
                   child: TweenAnimationBuilder<Color?>(
-                    tween: ColorTween(end: glowColor),
+                    tween: ColorTween(end: haze),
                     duration: const Duration(milliseconds: 280),
                     curve: Curves.easeOut,
                     builder: (context, color, _) {
-                      final c = color ?? glowColor;
+                      final c = color ?? haze;
                       return DecoratedBox(
                         decoration: BoxDecoration(
                           // Three stops rather than two: a two-stop radial ends

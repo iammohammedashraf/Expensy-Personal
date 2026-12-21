@@ -9767,6 +9767,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No filters on'**
   String get transactions_noFilters;
+
+  /// No description provided for @theming_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Theming'**
+  String get theming_title;
+
+  /// No description provided for @theming_page.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen ground'**
+  String get theming_page;
+
+  /// No description provided for @theming_panels.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards and panels'**
+  String get theming_panels;
+
+  /// No description provided for @theming_sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop-up sheets'**
+  String get theming_sheets;
+
+  /// No description provided for @theming_header.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get theming_header;
+
+  /// No description provided for @theming_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get theming_preview;
+
+  /// No description provided for @theming_blend.
+  ///
+  /// In en, this message translates to:
+  /// **'Blend'**
+  String get theming_blend;
+
+  /// No description provided for @theming_fade.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade'**
+  String get theming_fade;
+
+  /// No description provided for @theming_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each screen and each panel, in your own colour'**
+  String get theming_subtitle;
+
+  /// No description provided for @theming_reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to the app palette'**
+  String get theming_reset;
 }
 
 class _AppLocalizationsDelegate

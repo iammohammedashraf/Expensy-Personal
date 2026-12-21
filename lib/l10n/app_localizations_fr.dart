@@ -5770,4 +5770,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get transactions_noFilters => 'No filters on';
+
+  @override
+  String get theming_title => 'Theming';
+
+  @override
+  String get theming_page => 'Screen ground';
+
+  @override
+  String get theming_panels => 'Cards and panels';
+
+  @override
+  String get theming_sheets => 'Pop-up sheets';
+
+  @override
+  String get theming_header => 'Header';
+
+  @override
+  String get theming_preview => 'Preview';
+
+  @override
+  String get theming_blend => 'Blend';
+
+  @override
+  String get theming_fade => 'Fade';
+
+  @override
+  String get theming_subtitle =>
+      'Each screen and each panel, in your own colour';
+
+  @override
+  String get theming_reset => 'Reset to the app palette';
 }

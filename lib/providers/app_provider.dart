@@ -36,6 +36,7 @@ import 'package:path/path.dart' as p;
 import 'package:expensy_saf/expensy_saf.dart';
 import '../theme/app_theme.dart';
 import '../utils/service_localizations.dart';
+import '../theme/theme_tints.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/numerals.dart';
 
@@ -73,6 +74,10 @@ class AppSettings {
   bool   amoledSurfaces;
   bool   dynamicColorEnabled; // pure-black surfaces when dark — decoupled from themeMode
   String languageCode; // 'system'|'en'|'ar'|'fr'|'de'|'hi'
+
+  /// The theming overrides, as JSON: a colour per surface and how strongly it
+  /// lands. Empty means the app draws its own palette.
+  String themeOverrides;
   bool   budgetAlertsEnabled;
   bool   dailyReminderEnabled;
   String dailyReminderTime;
@@ -120,6 +125,7 @@ class AppSettings {
     this.amoledSurfaces = true,
     this.dynamicColorEnabled = false,
     this.languageCode  = 'en',
+    this.themeOverrides = '{}',
     this.budgetAlertsEnabled = true,
     this.dailyReminderEnabled = false,
     this.dailyReminderTime = '22:00',
@@ -149,6 +155,7 @@ class AppSettings {
     'userName': userName, 'onboarded': onboarded,
     'appFont': appFont, 'amoledSurfaces': amoledSurfaces, 'dynamicColorEnabled': dynamicColorEnabled,
     'languageCode': languageCode,
+    'themeOverrides': themeOverrides,
     'budgetAlertsEnabled': budgetAlertsEnabled,
     'dailyReminderEnabled': dailyReminderEnabled,
     'dailyReminderTime': dailyReminderTime,
@@ -227,6 +234,7 @@ class AppSettings {
       amoledSurfaces: amoled,
       dynamicColorEnabled: (j['dynamicColorEnabled'] as bool?) ?? false,
       languageCode:   lang,
+      themeOverrides: (j['themeOverrides'] as String?) ?? '{}',
       budgetAlertsEnabled: (j['budgetAlertsEnabled'] as bool?) ?? true,
       dailyReminderEnabled: (j['dailyReminderEnabled'] as bool?) ?? false,
       dailyReminderTime: (j['dailyReminderTime'] as String?) ?? '22:00',
@@ -418,6 +426,7 @@ class AppProvider extends ChangeNotifier {
       settings = AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     }
     ServiceLocalizations.setLanguageCode(settings.languageCode);
+    ThemeTints.load(settings.themeOverrides);
     try {
       await loadTrashSettings();
     } catch (_) {}
@@ -828,6 +837,10 @@ class AppProvider extends ChangeNotifier {
       case 'languageCode':
         settings.languageCode = value as String;
         ServiceLocalizations.setLanguageCode(settings.languageCode);
+        break;
+      case 'themeOverrides':
+        settings.themeOverrides = value as String;
+        ThemeTints.load(settings.themeOverrides);
         break;
       case 'budgetAlertsEnabled':  settings.budgetAlertsEnabled  = value as bool;   break;
       case 'dailyReminderEnabled': settings.dailyReminderEnabled = value as bool;   break;

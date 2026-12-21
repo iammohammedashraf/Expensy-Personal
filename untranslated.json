@@ -442,7 +442,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "de": [
@@ -888,7 +898,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "es": [
@@ -1334,7 +1354,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "fr": [
@@ -1780,7 +1810,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "hi": [
@@ -2226,7 +2266,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "it": [
@@ -2672,7 +2722,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "ja": [
@@ -3118,7 +3178,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "pt": [
@@ -3564,7 +3634,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "ru": [
@@ -4010,7 +4090,17 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ],
 
   "zh": [
@@ -4456,6 +4546,16 @@
     "transactions_reset",
     "transactions_filtersOn",
     "transactions_showResults",
-    "transactions_noFilters"
+    "transactions_noFilters",
+    "theming_title",
+    "theming_page",
+    "theming_panels",
+    "theming_sheets",
+    "theming_header",
+    "theming_preview",
+    "theming_blend",
+    "theming_fade",
+    "theming_subtitle",
+    "theming_reset"
   ]
 }

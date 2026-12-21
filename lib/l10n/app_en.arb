@@ -3340,5 +3340,15 @@
   "transactions_reset": "Reset",
   "transactions_filtersOn": "{count} on",
   "transactions_showResults": "Show results",
-  "transactions_noFilters": "No filters on"
+  "transactions_noFilters": "No filters on",
+  "theming_title": "Theming",
+  "theming_page": "Screen ground",
+  "theming_panels": "Cards and panels",
+  "theming_sheets": "Pop-up sheets",
+  "theming_header": "Header",
+  "theming_preview": "Preview",
+  "theming_blend": "Blend",
+  "theming_fade": "Fade",
+  "theming_subtitle": "Each screen and each panel, in your own colour",
+  "theming_reset": "Reset to the app palette"
 }

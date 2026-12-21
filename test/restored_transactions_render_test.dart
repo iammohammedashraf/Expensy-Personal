@@ -20,8 +20,10 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/theming_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/theme/theme_tints.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
@@ -312,6 +314,44 @@ void main() {
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await _settle(tester);
       await _capture(tester, 'restored-transactions-$lang');
+    });
+
+    // Settings > Theming, and the ledger with a tint on its panels and its
+    // ground, so the effect can be seen rather than described.
+    testWidgets('Theming ($lang)', (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(lang);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+        ThemeTints.clear();
+      });
+      final app = await _seed();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+
+      ThemeTints.clear();
+      await tester.pumpWidget(_wrap(app, lang, const ThemingScreen()));
+      await _settle(tester);
+      await _capture(tester, 'theming-$lang');
+
+      // A tint on the panels and on the ground, then the ledger in that
+      // palette: the same screen with someone's own colours on it.
+      ThemeTints.set(TintTarget.card, const Color(0xFF7B8CF7));
+      ThemeTints.set(TintTarget.page, const Color(0xFF2A1B4A));
+      ThemeTints.blend = 0.5;
+      ThemeTints.fade = 0.85;
+      await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
+      await _settle(tester);
+      await _capture(tester, 'tinted-transactions-$lang');
+      ThemeTints.clear();
     });
 
     // The ground's warmth follows the filter chip. One frame per state, so the

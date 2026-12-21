@@ -5743,4 +5743,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactions_noFilters => 'مفيش فلاتر شغالة';
+
+  @override
+  String get theming_title => 'الألوان';
+
+  @override
+  String get theming_page => 'أرضية الشاشة';
+
+  @override
+  String get theming_panels => 'الكروت واللوحات';
+
+  @override
+  String get theming_sheets => 'النوافذ';
+
+  @override
+  String get theming_header => 'الهيدر';
+
+  @override
+  String get theming_preview => 'معاينة';
+
+  @override
+  String get theming_blend => 'الدمج';
+
+  @override
+  String get theming_fade => 'التلاشي';
+
+  @override
+  String get theming_subtitle => 'كل شاشة وكل لوحة بلونك';
+
+  @override
+  String get theming_reset => 'رجوع لألوان التطبيق';
 }

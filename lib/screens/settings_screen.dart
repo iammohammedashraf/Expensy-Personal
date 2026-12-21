@@ -10,6 +10,7 @@ import '../providers/app_provider.dart';
 import '../utils/notification_permissions.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
+import 'theming_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -219,6 +220,29 @@ class SettingsScreen extends StatelessWidget {
                   ])),
 
               // ── App Font ──────────────────────────────────────────────────
+              // ── Theming ───────────────────────────────────────────────────
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  leading: Icon(Icons.palette_outlined,
+                      color: cs.primary, size: 22),
+                  title: Text(l10n.theming_title,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
+                  subtitle: Text(l10n.theming_subtitle,
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: cs.onSurface.withValues(alpha: 0.55))),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const ThemingScreen())),
+                ),
+              ),
+
               SectionHeader(title: l10n.settings_appFont),
               _SectionCard(
                 cs: cs,

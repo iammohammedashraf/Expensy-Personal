@@ -1,5 +1,7 @@
 // lib/widgets/fintech_components.dart
 import 'package:flutter/material.dart';
+
+import '../theme/theme_tints.dart';
 import 'motion.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -345,7 +347,9 @@ class FintechContainedLedger extends StatelessWidget {
         // Deeper than the page: the ground carries the filter's hue and the
         // card sits on it as a darker panel, so the rows and the figures read
         // against it instead of floating in the same wash.
-        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.78 : 0.65),
+        color: ThemeTints.apply(
+            cs.surfaceContainer.withValues(alpha: isDark ? 0.78 : 0.65),
+            TintTarget.card),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isDark

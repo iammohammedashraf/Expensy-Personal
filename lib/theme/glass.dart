@@ -17,6 +17,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'theme_tints.dart';
+
 import 'ember.dart';
 
 /// One pop-up treatment: how hard the page blurs, how far it dims, how round
@@ -109,7 +111,8 @@ Color glassFill(Color base) {
       ? base
       : Color.alphaBlend(
           Ember.accent.withValues(alpha: sheetSkin.tint), base);
-  return tinted.withValues(alpha: sheetSkin.fill);
+  return ThemeTints.apply(
+      tinted.withValues(alpha: sheetSkin.fill), TintTarget.sheet);
 }
 
 /// The decoration for a pop-up surface: the translucent fill, the skin's
