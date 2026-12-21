@@ -81,6 +81,32 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
   // New selections & advanced filters
   final Set<String> _selectedIds = {};
+
+  // A day ahead of today reads as closed and opens itself once 48 hours or
+  // less remain before it. These two sets remember what he did by hand.
+  final Set<String> _daysClosedByHand = {};
+  final Set<String> _daysOpenedByHand = {};
+
+  bool _dayOpen(String key, DateTime day) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (!day.isAfter(today)) return true;
+    if (_daysClosedByHand.contains(key)) return false;
+    if (_daysOpenedByHand.contains(key)) return true;
+    return day.difference(now).inHours <= 48;
+  }
+
+  void _toggleDay(String key, DateTime day) {
+    setState(() {
+      if (_dayOpen(key, day)) {
+        _daysClosedByHand.add(key);
+        _daysOpenedByHand.remove(key);
+      } else {
+        _daysOpenedByHand.add(key);
+        _daysClosedByHand.remove(key);
+      }
+    });
+  }
   double? _minAmount;
   double? _maxAmount;
   late String? _advCategoryFilter = widget.initialCategoryId;
@@ -642,7 +668,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               margin: const EdgeInsets.symmetric(
                                   horizontal: 14, vertical: 6),
                               dividerIndent: 66,
-                              header: Padding(
+                              header: GestureDetector(
+                                key: Key('dayHeader_$key'),
+                                behavior: HitTestBehavior.opaque,
+                                onTap: date.isAfter(DateTime.now())
+                                    ? () => _toggleDay(key, date)
+                                    : null,
+                                child: Padding(
                                 padding:
                                     const EdgeInsets.fromLTRB(16, 12, 16, 6),
                                 child: Row(
@@ -678,12 +710,22 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                                     .withValues(alpha: 0.5)),
                                       ),
                                     ),
+                                    if (date.isAfter(DateTime.now()))
+                                      Icon(
+                                        _dayOpen(key, date)
+                                            ? Icons.keyboard_arrow_up_rounded
+                                            : Icons.keyboard_arrow_down_rounded,
+                                        size: 18,
+                                        color: Ember.faint,
+                                      ),
                                   ],
                                 ),
                               ),
+                              ),
                               children: [
-                                for (int idx = 0; idx < items.length; idx++)
-                                  _buildItemTile(context, items[idx], app),
+                                if (_dayOpen(key, date))
+                                  for (int idx = 0; idx < items.length; idx++)
+                                    _buildItemTile(context, items[idx], app),
                               ],
                             ));
                       },
