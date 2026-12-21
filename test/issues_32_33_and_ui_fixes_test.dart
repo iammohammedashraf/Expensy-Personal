@@ -219,28 +219,18 @@ void main() {
     // the accounts tree rather than offered for picking.
     expect(find.text('Chase Credit'), findsNothing,
         reason: 'a card is not a pickable row in the entry picker');
-    expect(find.text('Citi Debit'), findsAtLeastNWidgets(1));
-    // The contract changed by the owner's ruling: the bank whose debit card
-    // stands for it is no longer absent from the list. It appears as the
-    // branch its card hangs under - visible, muted, and not pickable, so the
-    // same money is never counted twice - and the card is the row that picks.
-    final branchRow = find.byKey(const Key('accountRow_bank_linked'));
-    expect(branchRow, findsOneWidget);
-    expect(tester.widget<GestureDetector>(branchRow).onTap, isNull);
-    expect(
-        tester
-            .widget<Text>(find.descendant(
-                of: branchRow, matching: find.text('Citi Bank')))
-            .style
-            ?.color,
-        Ember.muted);
-    expect(
-        tester
-            .widget<GestureDetector>(
-                find.byKey(const Key('accountRow_card_debit')))
-            .onTap,
-        isNotNull);
-    expect(find.text('Citi Debit'), findsAtLeastNWidgets(1));
+    // The owner's ruling, carried through: the entry picker offers base
+    // accounts only, so the debit card is not a row and the bank it draws on
+    // is no longer a branch - there is no card here for it to hang from, so
+    // the bank is an ordinary row he can pick.
+    expect(find.text('Citi Debit'), findsNothing,
+        reason: 'a card is not a pickable row in the entry picker');
+    expect(find.byKey(const Key('accountRow_card_debit')), findsNothing,
+        reason: 'and its row is not drawn here either');
+    final bankRow = find.byKey(const Key('accountRow_bank_linked'));
+    expect(bankRow, findsOneWidget);
+    expect(tester.widget<GestureDetector>(bankRow).onTap, isNotNull,
+        reason: 'the base account is the row that picks');
   });
 
   testWidgets('TransactionsScreen add menu opens inside a single SheetShell container',

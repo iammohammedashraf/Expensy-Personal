@@ -687,6 +687,11 @@ void main() {
       expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
       expect(find.byKey(const Key('dateTimeHourSegmentField')), findsOneWidget,
           reason: 'the active segment is the field he types into');
+      // The hour first, then the minutes, and Done is on the last step.
+      await tester.tap(find.byKey(const Key('dateTimeNext')));
+      await _settle(tester);
+      expect(find.byKey(const Key('dateTimeMinuteSegmentField')), findsOneWidget,
+          reason: 'the minute segment takes the field next');
       expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
     });
 
