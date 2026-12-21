@@ -1,3 +1,17 @@
+## Expensy Personal 1.19.16.0.117 "Own Name"
+
+Personal Android build (arm64 release APK). Installs beside the previous build, not over it: the package name changed. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Qirsh is its own app now**
+
+- The app installs under its own package name, `com.egyqirsh`, so it arrives as a separate app beside the one you have rather than as an update of it.
+- Export a file from the old app, import it into the new one, then uninstall the old one. The data moves with the file and nothing is left behind.
+
+**The update check refuses a build for another app**
+
+- Before handing a downloaded build to Android, the app reads its package name and stops when it belongs to a different app, saying so plainly instead of installing a second copy beside this one.
+- The build already on the phone cannot know about this, so it is published as a pre-release and its update check keeps pointing at the last build under the old name.
+
 ## Expensy Personal 1.19.15.0.116 "Small Print"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

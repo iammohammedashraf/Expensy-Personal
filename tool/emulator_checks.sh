@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside the emulator job. Never prints user data: the data is throw-away.
 set -u
-PKG=${PKG:-com.ma.expensy}
+PKG=${PKG:-com.egyqirsh}
 OUT=out
 mkdir -p "$OUT" screenshots_out
 RESULT="$OUT/summary.txt"

@@ -28,14 +28,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ma.expensy"
+        applicationId = "com.egyqirsh"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         // The five-part number is the display version: generation, capability,
         // behaviour, fix, build. pubspec can only carry three parts, so the
         // full number is written here, in step with lib/utils/app_version.dart.
-        versionName = "1.19.15.0.116"
+        versionName = "1.19.16.0.117"
     }
 
     signingConfigs {

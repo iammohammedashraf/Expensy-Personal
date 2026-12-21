@@ -5552,6 +5552,10 @@ class AppLocalizationsZh extends AppLocalizations {
       'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
 
   @override
+  String get update_differentApp =>
+      'This update is for a different app. Nothing was installed: the build on the release carries another package id, so installing it would put a second copy of the app beside this one instead of updating it. Install it by hand from the release page if that is what you want.';
+
+  @override
   String get update_checking => 'Checking for a newer build';
 
   @override

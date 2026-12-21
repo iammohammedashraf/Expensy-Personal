@@ -175,6 +175,10 @@ class UpdateCardBody extends StatelessWidget {
         return Text(l10n.update_refused,
             key: const Key('updateRefused'),
             style: const TextStyle(fontSize: 11.5, color: Ember.danger));
+      case UpdateStage.differentApp:
+        return Text(l10n.update_differentApp,
+            key: const Key('updateDifferentApp'),
+            style: const TextStyle(fontSize: 11.5, color: Ember.danger));
       case UpdateStage.idle:
       case UpdateStage.checking:
         return Text(l10n.update_checking,
@@ -201,6 +205,7 @@ class UpdateCardBody extends StatelessWidget {
       case UpdateStage.failed:
       case UpdateStage.rejected:
       case UpdateStage.refused:
+      case UpdateStage.differentApp:
         return SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
@@ -285,9 +290,11 @@ class _UpdateSheetState extends State<UpdateSheet> {
     } on UpdateFailure catch (e) {
       if (!mounted) return;
       setState(() => _state = UpdateState(
-          e.message.contains('match') || e.message.contains('size')
-              ? UpdateStage.rejected
-              : UpdateStage.failed,
+          e.message == 'different app'
+              ? UpdateStage.differentApp
+              : e.message.contains('match') || e.message.contains('size')
+                  ? UpdateStage.rejected
+                  : UpdateStage.failed,
           release: widget.release,
           message: e.message));
     }

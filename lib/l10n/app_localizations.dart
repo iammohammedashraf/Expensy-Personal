@@ -9724,6 +9724,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.'**
+  String get update_differentApp;
+
   String get update_refused;
 
   /// In-app updater

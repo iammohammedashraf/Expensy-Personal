@@ -16,6 +16,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_version.dart';
 import '../utils/build_flags.dart';
 
+/// The package id this build runs under. The updater refuses a downloaded APK whose id differs,
+/// because Android treats a different id as a different app: it would install a second copy beside
+/// this one instead of updating it (D-101's sibling decision, 21 December 2026).
+const String kAppPackageId = 'com.egyqirsh';
+
 /// Where the releases live.
 const String kUpdateRepo = 'iammohammedashraf/qirsh';
 const String kUpdateApi = 'https://api.github.com/repos/$kUpdateRepo/releases/latest';
@@ -102,6 +107,10 @@ enum UpdateStage {
   /// Android refused the package. A build signed with a different key than the
   /// installed one lands here, and it is not something the app can fix.
   refused,
+
+  /// The downloaded build carries another package id, so it is another app and
+  /// not an update of this one. Nothing was installed.
+  differentApp,
 }
 
 class UpdateState {
@@ -282,9 +291,30 @@ class UpdateService {
     }
   }
 
+  /// The package id the APK at [file] declares, or null when it cannot be read.
+  Future<String?> packageOf(File file) async {
+    try {
+      return await channel.invokeMethod<String>('packageOf', {'path': file.path});
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   /// Hand the file to Android's package installer. The system confirmation
   /// that follows is the one step the app cannot remove.
+  ///
+  /// A build with another package id is refused before it reaches the installer:
+  /// Android would treat it as a different app and put a second copy beside this
+  /// one, which is not what an update button should do. When the id cannot be
+  /// read at all, the file is handed over as before rather than blocked on a
+  /// check this build cannot perform.
   Future<void> install(File file) async {
+    final id = await packageOf(file);
+    if (id != null && id != kAppPackageId) {
+      throw const UpdateFailure('different app');
+    }
     try {
       await channel.invokeMethod('install', {
         'path': file.path,

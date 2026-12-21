@@ -18,6 +18,10 @@ The category picker stops opening a second sheet on top of itself. Tapping a cat
 
 The small fraction reaches more of the app, and Arabic gets it right. In Arabic the fraction keeps the figure's size and only dims, so ".٠٠" reads as two zeros rather than an ellipsis. The ledger rows, an account's balance and movement rows, the loan card's figures and the budget card's three figures now draw through the same amount widget. A tinted pill scales its label to fit instead of cutting it. The sweep is not finished: the accounts list and home overview still draw plain strings, and lended, calendar, goals, wishlist, debt detail and analysis totals are untouched.
 
+## 1.19.16.0.117 - Own Name
+
+The package name changes to `com.egyqirsh`, so this build installs beside the old one rather than over it: export from the old app, import into the new, uninstall the old. The updater also reads the package name of a downloaded build and refuses one that belongs to a different app, with a plain message instead of a silent second install. Published as a pre-release so the old app's update check is never offered a different app.
+
 ## Release map
 
 ```mermaid

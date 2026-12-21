@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_add_expense_long">
         <intent
             android:action="com.ma.expensy.ACTION_ADD_EXPENSE"
-            android:targetPackage="com.ma.expensy"
+            android:targetPackage="com.egyqirsh"
             android:targetClass="com.ma.expensy.MainActivity" />
     </shortcut>
     <shortcut
@@ -19,7 +19,7 @@
         android:shortcutLongLabel="@string/shortcut_add_income_long">
         <intent
             android:action="com.ma.expensy.ACTION_ADD_INCOME"
-            android:targetPackage="com.ma.expensy"
+            android:targetPackage="com.egyqirsh"
             android:targetClass="com.ma.expensy.MainActivity" />
     </shortcut>
     <shortcut
@@ -30,7 +30,7 @@
         android:shortcutLongLabel="@string/shortcut_transfer_long">
         <intent
             android:action="com.ma.expensy.ACTION_TRANSFER"
-            android:targetPackage="com.ma.expensy"
+            android:targetPackage="com.egyqirsh"
             android:targetClass="com.ma.expensy.MainActivity" />
     </shortcut>
     <shortcut
@@ -41,7 +41,7 @@
         android:shortcutLongLabel="@string/shortcut_presets_long">
         <intent
             android:action="com.ma.expensy.ACTION_PRESETS"
-            android:targetPackage="com.ma.expensy"
+            android:targetPackage="com.egyqirsh"
             android:targetClass="com.ma.expensy.MainActivity" />
     </shortcut>
 </shortcuts>

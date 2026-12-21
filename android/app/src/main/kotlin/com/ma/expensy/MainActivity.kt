@@ -67,6 +67,25 @@ class MainActivity : FlutterActivity() {
                             result.error("no_settings", e.message, null)
                         }
                     }
+                    "packageOf" -> {
+                        val path = call.argument<String>("path")
+                        if (path == null) {
+                            result.error("no_path", "no file to read", null)
+                        } else {
+                            try {
+                                // The id the APK declares, read from the archive
+                                // without installing it. A build with another id is
+                                // another app, and the caller refuses it.
+                                val info = packageManager.getPackageArchiveInfo(
+                                    path,
+                                    android.content.pm.PackageManager.GET_ACTIVITIES
+                                )
+                                result.success(info?.packageName)
+                            } catch (e: Exception) {
+                                result.error("unreadable", e.message, null)
+                            }
+                        }
+                    }
                     "install" -> {
                         val path = call.argument<String>("path")
                         if (path == null) {

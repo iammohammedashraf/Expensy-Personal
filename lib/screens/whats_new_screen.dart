@@ -39,6 +39,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.16.0.117', 'Own Name', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.badge_rounded,
+        'Qirsh is its own app now',
+        'The app installs under its own package name, so it arrives as a separate app beside the one you have rather than as an update of it. Export a file from the old one, import it into the new one, and then uninstall the old one - the data moves with the file, nothing is left behind.',
+        kind: ChangeKind.change,
+        titleAr: 'قيرش بقى تطبيق باسمه',
+        detailAr:
+            'التطبيق بقى بيتثبت باسم حزمة خاص بيه، فهيوصل كتطبيق منفصل جنب اللي عندك مش تحديث ليه. صدّر ملف من القديم، واستورده في الجديد، وبعد كده اشيل القديم - البيانات بتنتقل مع الملف، ومفيش حاجة بتفضل ورا.',
+    ),
+    ChangeItem(
+        Icons.verified_user_rounded,
+        'The update check refuses a build for another app',
+        'Before handing a downloaded build to Android, the app now reads its package name and stops when it belongs to a different app, and says so plainly instead of installing a second copy beside this one. That is the case the old build cannot know about, and the new one will not be caught by.',
+        kind: ChangeKind.fix,
+        titleAr: 'فحص التحديث بيرفض نسخة لتطبيق تاني',
+        detailAr:
+            'قبل ما التطبيق يسلّم النسخة اللي نزّلها لأندرويد، بقى يقرأ اسمها ويقف لو كانت لتطبيق تاني، ويقولها بصراحة بدل ما يحط نسخة تانية جنب دي. دي الحالة اللي النسخة القديمة مش عارفة عنها حاجة، والجديدة مش هتقع فيها.',
+    ),
+  ]),
   ReleaseNotes('1.19.15.0.116', 'Small Print', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.percent_rounded,
@@ -1278,6 +1298,7 @@ const Map<String, String> kShipDates = {
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
   '1.19.14.0': '2026-12-21',
+  '1.19.16.0.117': '2026-12-21',
   '1.19.15.0.116': '2026-12-21',
   '1.19.14.1.115': '2026-12-21',
   '1.19.14.0.114': '2026-12-21',
@@ -1330,6 +1351,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.19.16.0.117': 'Own Name',
   '1.19.15.0.116': 'Small Print',
   '1.19.14.1.115': 'One Sheet',
   '1.19.14.0.114': 'Hearth',
@@ -1365,6 +1387,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.19.16.0.117': 'اسمه',
   '1.19.15.0.116': 'الخط الصغير',
   '1.19.14.1.115': 'شيت واحد',
   '1.19.14.0.114': 'هيرث',
