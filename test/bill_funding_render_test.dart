@@ -510,6 +510,12 @@ void main() {
       await tester.tap(find.byKey(const Key('comingLine')));
       await _settle(tester);
       await _capture(tester, 'coming-dates-$lang');
+      // The card at rest, then the same card dragged up by its header.
+      await _capture(tester, 'coming-rest-$lang');
+      await tester.fling(find.byKey(const Key('popupHeader')), const Offset(0, -300), 1200);
+      await _settle(tester);
+      expect(find.byKey(const Key('comingDate_2026-12-30')), findsOneWidget);
+      await _capture(tester, 'coming-dragged-$lang');
       await tester.tap(find.byKey(const Key('comingDate_2026-12-30')));
       await _settle(tester);
       await _capture(tester, 'coming-day-$lang');

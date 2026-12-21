@@ -31,6 +31,11 @@ bool isDueSoon(AppTransaction t) {
 
 String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
+/// Numbers, dates and currency read left to right even inside an Arabic row:
+/// one isolate around the whole string, so the sign, the digits, the
+/// separators and the currency mark stay in that order.
+String _ltr(String s) => '\u2066$s\u2069';
+
 String _dayLabel(BuildContext context, DateTime d) =>
     emberDateOnlyShort(d, Localizations.localeOf(context).languageCode);
 
@@ -63,91 +68,115 @@ class _ListShell extends StatefulWidget {
 }
 
 class _ListShellState extends State<_ListShell> {
-  static const double _min = 0.22;
-  static const double _initial = 0.38;
-  static const double _max = 0.92;
+  bool _tall = false;
 
   @override
   Widget build(BuildContext context) {
+    final screen = MediaQuery.of(context).size;
     return Material(
       type: MaterialType.transparency,
       child: Align(
         alignment: Alignment.bottomCenter,
-        child: DraggableScrollableSheet(
-          initialChildSize: _initial,
-          minChildSize: _min,
-          maxChildSize: _max,
-          expand: false,
-          snap: true,
-          snapSizes: const [_initial, _max],
-          builder: (ctx, controller) => NotificationListener<
-              DraggableScrollableNotification>(
-            onNotification: (n) {
-              // Dragged past the bottom: the popup closes.
-              if (n.extent <= _min + 0.001) Navigator.of(ctx).maybePop();
-              return false;
-            },
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Ember.surfaceSunken,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: Ember.line),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x66000000),
-                      blurRadius: 30,
-                      spreadRadius: -6,
-                      offset: Offset(0, 12),
-                    ),
-                  ],
-                ),
-                child: ListView(
-                  controller: controller,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  children: [
-                    // The whole header is the drag target, not only the bar.
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          color: Ember.lineStrong,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    Row(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
+              // At rest: the content's own height. Dragged up: the tall card.
+              height: _tall ? screen.height * 0.82 : null,
+              constraints: BoxConstraints(
+                maxHeight: screen.height * 0.82,
+                minHeight: 96,
+              ),
+              decoration: BoxDecoration(
+                color: Ember.surfaceSunken,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: Ember.line),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x66000000),
+                    blurRadius: 30,
+                    spreadRadius: -6,
+                    offset: Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: _tall ? MainAxisSize.max : MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The whole header is the drag target: up lifts the card to
+                  // its tall rest, down brings it back and then closes it.
+                  GestureDetector(
+                    key: const Key('popupHeader'),
+                    behavior: HitTestBehavior.opaque,
+                    onVerticalDragEnd: (d) {
+                      final v = d.primaryVelocity ?? 0;
+                      if (v < -50) {
+                        setState(() => _tall = true);
+                      } else if (v > 50) {
+                        if (_tall) {
+                          setState(() => _tall = false);
+                        } else {
+                          Navigator.of(context).maybePop();
+                        }
+                      }
+                    },
+                    child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(Icons.schedule_rounded,
-                            size: 16, color: Ember.muted),
-                        const SizedBox(width: 8),
-                        Text(
-                          widget.title,
-                          style: const TextStyle(
-                              color: Ember.text,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800),
+                        Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: Ember.lineStrong,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
                         ),
-                        const Spacer(),
-                        Text(widget.count,
-                            style: const TextStyle(
-                                color: Ember.faint,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700)),
+                        Row(
+                          children: [
+                            const Icon(Icons.schedule_rounded,
+                                size: 16, color: Ember.muted),
+                            const SizedBox(width: 8),
+                            Text(
+                              widget.title,
+                              style: const TextStyle(
+                                  color: Ember.text,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800),
+                            ),
+                            const Spacer(),
+                            Text(widget.count,
+                                style: const TextStyle(
+                                    color: Ember.faint,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    ...widget.children,
-                  ],
-                ),
+                  ),
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: widget.children,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
-      ),
     );
   }
 }
@@ -187,15 +216,15 @@ class _EntryRow extends StatelessWidget {
                           fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(
-                    emberDateOnlyShort(
-                        t.date, Localizations.localeOf(context).languageCode),
+                    _ltr(emberDateOnlyShort(
+                        t.date, Localizations.localeOf(context).languageCode)),
                     style: const TextStyle(color: Ember.faint, fontSize: 11),
                   ),
                 ],
               ),
             ),
             Text(
-              signedAmount(t.amount, currency, isIncome ? '+' : '-'),
+              _ltr(signedAmount(t.amount, currency, isIncome ? '+' : '-')),
               // Pending money reads muted, in the tone of what it is.
               style: TextStyle(
                   color: (isIncome ? Ember.income : Ember.accent)
@@ -222,7 +251,7 @@ Future<void> showDueSoonSheet(
       final l10n = AppLocalizations.of(ctx)!;
       return _ListShell(
         title: l10n.coming_soonTitle,
-        count: Numerals.count(entries.length),
+        count: _ltr(Numerals.count(entries.length)),
         children: [
           for (final t in entries)
             _EntryRow(t: t, currency: app.settings.currency),
@@ -252,7 +281,7 @@ Future<void> showComingSheet(
       return _ListShell(
         key: const Key('comingSheetTitle'),
         title: l10n.coming_title,
-        count: Numerals.count(entries.length),
+        count: _ltr(Numerals.count(entries.length)),
         children: [
           for (final k in keys)
             _DayRow(
@@ -298,7 +327,7 @@ class _DayRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(_dayLabel(context, date),
+                  Text(_ltr(_dayLabel(context, date)),
                       style: const TextStyle(
                           color: Ember.text,
                           fontSize: 13.5,
@@ -320,7 +349,7 @@ class _DayRow extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Text(
-              signedAmount(net.abs(), currency, net >= 0 ? '+' : '-'),
+              _ltr(signedAmount(net.abs(), currency, net >= 0 ? '+' : '-')),
               style: const TextStyle(
                   color: Ember.muted,
                   fontSize: 12.5,
@@ -354,7 +383,7 @@ Future<void> showComingDaySheet(
     builder: (ctx) {
       return _ListShell(
         title: _dayLabel(ctx, date),
-        count: Numerals.count(entries.length),
+        count: _ltr(Numerals.count(entries.length)),
         children: [
           for (final t in entries) _EntryRow(t: t, currency: currency),
         ],
