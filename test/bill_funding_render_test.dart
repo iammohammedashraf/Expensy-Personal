@@ -523,6 +523,24 @@ void main() {
       await _settle(tester);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await _settle(tester);
+
+      // The gesture: down once brings the tall card back to its content's
+      // height, down again past the bottom closes it.
+      await tester.tap(find.byKey(const Key('comingLine')));
+      await _settle(tester);
+      await tester.fling(
+          find.byKey(const Key('popupHeader')), const Offset(0, -300), 1200);
+      await _settle(tester);
+      await tester.fling(
+          find.byKey(const Key('popupHeader')), const Offset(0, 300), 1200);
+      await _settle(tester);
+      expect(find.byKey(const Key('comingDate_2026-12-30')), findsOneWidget,
+          reason: 'one drag down returns the card, it does not close it');
+      await tester.fling(
+          find.byKey(const Key('popupHeader')), const Offset(0, 300), 1200);
+      await _settle(tester);
+      expect(find.byKey(const Key('comingDate_2026-12-30')), findsNothing,
+          reason: 'the second drag down closes the popup');
     });
 
     testWidgets('Date and time in one sheet ($lang)', (tester) async {
