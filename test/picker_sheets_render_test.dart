@@ -292,6 +292,26 @@ void main() {
       }));
       await tester.tap(find.text('open'));
       await _settle(tester);
+
+      // The bank whose debit card stands for it is still on the list, as the
+      // branch its card hangs under: muted, and not a second way to pick the
+      // same money. Its card is the row that picks.
+      final branchRow = find.byKey(const Key('accountRow_bank_cib'));
+      expect(branchRow, findsOneWidget);
+      expect(tester.widget<GestureDetector>(branchRow).onTap, isNull,
+          reason: 'the branch bank is not pickable in $locale');
+      final branchName = tester.widget<Text>(
+          find.descendant(of: branchRow, matching: find.text('Banque Misr')));
+      expect(branchName.style?.color, Ember.muted,
+          reason: 'the branch bank reads muted in $locale');
+      expect(
+          tester
+              .widget<GestureDetector>(
+                  find.byKey(const Key('accountRow_card_debit')))
+              .onTap,
+          isNotNull,
+          reason: 'the card under the branch is the pickable row in $locale');
+
       await _capture(tester, 'account-tree-$locale');
 
       // The same tree scrolled to where the pay later card and its plans sit,
