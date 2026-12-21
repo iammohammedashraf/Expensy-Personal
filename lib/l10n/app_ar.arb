@@ -259,6 +259,8 @@
   "pacing_caution": "صرف متسارع — اضبط الصرف إلى {amount}/يوم",
   "pacing_overPaced": "تنبيه سرعة الصرف — خفف الصرف للبقاء ضمن الميزانية",
   "pacing_budgetExhausted": "استُنفدت الميزانية — لا يوجد مخصص يومي متبقٍ",
+  "netWorth_gam3yaCommitment": "مستحق على الجمعيات",
+  "goals_noPlan": "مفيش تاريخ ولا مبلغ شهري، فالتوقعات مش حاسبة الهدف دا",
   "pacing_afterCommitted": "بعد {amount} مستحقة قبل {date}",
   "pacing_onTrack": "ضمن المعدل",
   "pacing_fast": "صرف متسارع",

@@ -908,6 +908,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pacing_budgetExhausted => '预算已达上限 — 无剩余每日额度';
 
   @override
+  String get netWorth_gam3yaCommitment => 'Committed to circles';
+
+  @override
+  String get goals_noPlan =>
+      'No date and no monthly target, so the forecast cannot plan for it';
+
+  @override
   String pacing_afterCommitted(Object amount, Object date) {
     return 'after $amount due by $date';
   }

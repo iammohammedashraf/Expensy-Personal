@@ -1076,6 +1076,15 @@ class AppProvider extends ChangeNotifier {
 
   /// Liquid Cash and Bank accounts with positive balances converted to main currency,
   /// honoring excludeFromTotal and excluding credit/debit cards.
+  /// Goals that will not move on their own: no monthly target and no date, so
+  /// the forecast has nothing to project for them.
+  List<SavingsGoal> get goalsWithoutPlan => savingsGoals.where((g) {
+        if (g.targetAmount - g.currentAmount <= 0) return false;
+        final monthly = g.monthlyTarget;
+        final hasMonthly = monthly != null && monthly > 0;
+        return !hasMonthly && g.targetDate == null;
+      }).toList();
+
   double get totalLiquidAccountsValue => accounts
       .where((a) => a.balance > 0 && !a.isGold && !a.isDebit && !a.isCredit && !a.excludeFromTotal && !a.excludeFromBankTotal)
       .fold(0.0, (sum, a) => sum + convertToMain(a.balance, a.currency));
@@ -1115,6 +1124,19 @@ class AppProvider extends ChangeNotifier {
             sum +
             convertToMain(g.paidAmount(now, tracked: gam3yaTrackedPaid(g.id)),
                 g.currency));
+  }
+
+  /// What the circles still expect from him: the months he has not paid into
+  /// yet, at the circle's own monthly amount. Committed money, not debt - the
+  /// cash is still in his account - so it is shown beside net worth rather
+  /// than folded into it.
+  double get totalGam3yaCommitments {
+    final now = DateTime.now();
+    return gam3yas.fold(0.0, (sum, g) {
+      final remaining = g.remainingMonths(now, tracked: gam3yaTrackedPaid(g.id));
+      if (remaining <= 0) return sum;
+      return sum + convertToMain(remaining * g.monthlyAmount, g.currency);
+    });
   }
 
   /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money.
@@ -4773,7 +4795,19 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Cash on hand right now (liquid cash and bank accounts, main currency).
-  double get availableCashNow => totalLiquidAccountsValue;
+  /// Cash he can actually spend: the liquid accounts he has not flagged as
+  /// set aside. A forecast that opens with reserved money predicts a month he
+  /// does not have.
+  double get availableCashNow => accounts
+      .where((a) =>
+          a.balance > 0 &&
+          !a.isGold &&
+          !a.isDebit &&
+          !a.isCredit &&
+          !a.excludeFromTotal &&
+          !a.excludeFromBankTotal &&
+          !a.setAside)
+      .fold(0.0, (sum, a) => sum + convertToMain(a.balance, a.currency));
 
   /// Builds the rolling three-month cash-flow plan in main currency.
   ///

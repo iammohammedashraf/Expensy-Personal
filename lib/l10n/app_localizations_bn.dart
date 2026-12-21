@@ -926,6 +926,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get pacing_budgetExhausted => 'বাজেট শেষ — আজ আর কোনো বরাদ্দ নেই';
 
   @override
+  String get netWorth_gam3yaCommitment => 'Committed to circles';
+
+  @override
+  String get goals_noPlan =>
+      'No date and no monthly target, so the forecast cannot plan for it';
+
+  @override
   String pacing_afterCommitted(Object amount, Object date) {
     return 'after $amount due by $date';
   }

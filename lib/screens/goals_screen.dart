@@ -260,6 +260,22 @@ class GoalCard extends StatelessWidget {
                   ),
                 ]),
               ]),
+              // A goal with no date and no monthly target gives the forecast
+              // nothing to project. Said on its own line, full width, instead
+              // of squeezed into the figure column.
+              if (!isCompleted &&
+                  goal.targetDate == null &&
+                  (goal.monthlyTarget == null || goal.monthlyTarget! <= 0))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    l10n.goals_noPlan,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: kWarningColor.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 10),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),

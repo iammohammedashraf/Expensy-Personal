@@ -923,6 +923,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'استُنفدت الميزانية — لا يوجد مخصص يومي متبقٍ';
 
   @override
+  String get netWorth_gam3yaCommitment => 'مستحق على الجمعيات';
+
+  @override
+  String get goals_noPlan =>
+      'مفيش تاريخ ولا مبلغ شهري، فالتوقعات مش حاسبة الهدف دا';
+
+  @override
   String pacing_afterCommitted(Object amount, Object date) {
     return 'بعد $amount مستحقة قبل $date';
   }

@@ -1691,6 +1691,18 @@ abstract class AppLocalizations {
   /// **'Budget reached — no daily allowance left'**
   String get pacing_budgetExhausted;
 
+  /// No description provided for @netWorth_gam3yaCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed to circles'**
+  String get netWorth_gam3yaCommitment;
+
+  /// No description provided for @goals_noPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No date and no monthly target, so the forecast cannot plan for it'**
+  String get goals_noPlan;
+
   /// No description provided for @pacing_afterCommitted.
   ///
   /// In en, this message translates to:

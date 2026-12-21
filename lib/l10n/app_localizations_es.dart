@@ -931,6 +931,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Presupuesto agotado — sin margen diario';
 
   @override
+  String get netWorth_gam3yaCommitment => 'Committed to circles';
+
+  @override
+  String get goals_noPlan =>
+      'No date and no monthly target, so the forecast cannot plan for it';
+
+  @override
   String pacing_afterCommitted(Object amount, Object date) {
     return 'after $amount due by $date';
   }
