@@ -162,6 +162,13 @@ class _CatTile extends StatelessWidget {
                       size: 18, color: cs.error),
                   onPressed: () async {
                     final app = context.read<AppProvider>();
+                    // A system category cannot be deleted: it would come
+                    // straight back on the next load, and a delete that does
+                    // not delete is worse than a clear refusal.
+                    if (cat.isSystem) {
+                      showAppSnackbar(context, l10n.categories_systemCannotDelete);
+                      return;
+                    }
                     final usage = await app.categoryUsage(cat.id);
                     if (!context.mounted) return;
                     if (usage == 0) {

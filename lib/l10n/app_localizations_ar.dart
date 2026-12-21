@@ -729,6 +729,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_move => 'انقل واحذف';
 
   @override
+  String get categories_systemCannotDelete =>
+      'دي من فئات التطبيق الأساسية ومينفعش تتحذف';
+
+  @override
   String get backup_integrityTitle => 'سلامة البيانات';
 
   @override

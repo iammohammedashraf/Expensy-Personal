@@ -733,6 +733,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get common_move => 'Move and delete';
 
   @override
+  String get categories_systemCannotDelete =>
+      'This is one of the app’s own categories and cannot be deleted';
+
+  @override
   String get backup_integrityTitle => 'Data integrity';
 
   @override

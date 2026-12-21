@@ -899,6 +899,33 @@ class AppDatabase extends _$AppDatabase {
         'DELETE FROM transaction_account_splits WHERE account_id = ?',
         variables: [Variable<String>(accountId)],
       );
+      // Every other record that named the account. A link that can be empty
+      // is emptied; a record that is only an audit of this account goes with
+      // it; a template pointing at a gone account is worthless.
+      for (final spec in const [
+        ['loans', 'account_id'],
+        ['loans', 'transfer_account_id'],
+        ['lended_money', 'account_id'],
+        ['lended_payments', 'account_id'],
+        ['bill_shares', 'account_id'],
+        ['gam3ya_payments', 'account_id'],
+        ['recurring_payments', 'to_account_id'],
+        ['accounts', 'linked_account_id'],
+      ]) {
+        await customUpdate(
+          'UPDATE ${spec[0]} SET ${spec[1]} = NULL WHERE ${spec[1]} = ?',
+          variables: [Variable<String>(accountId)],
+        );
+      }
+      for (final spec in const [
+        ['balance_edits', 'account_id'],
+        ['transaction_presets', 'account_id'],
+      ]) {
+        await customUpdate(
+          'DELETE FROM ${spec[0]} WHERE ${spec[1]} = ?',
+          variables: [Variable<String>(accountId)],
+        );
+      }
       await customUpdate(
         'DELETE FROM accounts WHERE id = ?',
         variables: [Variable<String>(accountId)],

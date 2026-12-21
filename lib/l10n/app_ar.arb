@@ -204,6 +204,7 @@
   "categories_moveRowsTo": "{count, plural, one{فيه معاملة واحدة هنا. تروح فين؟} few{فيه {count} معاملات هنا. يروحوا فين؟} many{فيه {count} معاملة هنا. تروح فين؟} other{فيه {count} معاملة هنا. تروح فين؟}}",
   "common_cancel": "إلغاء",
   "common_move": "انقل واحذف",
+  "categories_systemCannotDelete": "دي من فئات التطبيق الأساسية ومينفعش تتحذف",
   "backup_integrityTitle": "سلامة البيانات",
   "backup_integritySub": "افحص السجلات اللي بتشاور على حاجة مش موجودة",
   "backup_integrityClean": "مفيش أي سجل بيشاور على حاجة مش موجودة.",
