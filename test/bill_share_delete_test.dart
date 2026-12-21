@@ -98,7 +98,7 @@ void main() {
     expect(await db.getAllBillShares(), isEmpty,
         reason: 'the delete itself went through');
 
-    await undo();
+    undo();
     await app.load();
 
     expect(app.transactions.where((t) => t.id == 'bill'), hasLength(1));
