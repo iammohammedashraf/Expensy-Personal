@@ -296,7 +296,7 @@ void main() {
 
       // The same tree scrolled to where the pay later card and its plans sit,
       // so the third level is in the picture and not below the fold.
-      await tester.drag(find.byType(ListView).first, const Offset(0, -210));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -300));
       await _settle(tester);
       await _capture(tester, 'account-tree-plans-$locale');
 

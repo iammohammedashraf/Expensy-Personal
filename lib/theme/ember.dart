@@ -1451,8 +1451,8 @@ double emberParseAmount(String text) {
 /// dot, so ".00" puts three dots in a row on the line and the line reads as
 /// truncated. A real fraction keeps its decimals. Only the pickers use this;
 /// the rest of the app formats amounts the way it always has.
-String emberWholeAmount(String text) =>
-    text.replaceAll(RegExp(r'\.00(?=\s|$)'), '');
+String emberWholeAmount(String text) => text.replaceAll(
+    RegExp('[.\u066B][0\u0660]{2}(?=\\s|\$|\u00b7|\u060C)'), '');
 
 /// The same amount written back without a trailing .00, so a prefilled field
 /// reads as he would type it.
