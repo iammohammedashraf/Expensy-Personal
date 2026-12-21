@@ -433,6 +433,24 @@ void main() {
       expect(find.byKey(const Key('dateTimeCalendar')), findsOneWidget);
       expect(find.byKey(const Key('dateTimeHourUp')), findsOneWidget);
       expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
+
+      // The day numbers go through the numerals layer: Arabic-Indic in
+      // Arabic, Latin in English.
+      final one = Numerals.digits('1');
+      expect(find.descendant(
+              of: find.byKey(const Key('day-1')), matching: find.text(one)),
+          findsOneWidget,
+          reason: 'day 1 is written in the language\'s numerals');
+
+      // 1 December 2026 is a Tuesday, so it shares a column with the 8th and
+      // sits in a different one from the 2nd - in both directions.
+      final x1 = tester.getCenter(find.byKey(const Key('day-1'))).dx;
+      final x2 = tester.getCenter(find.byKey(const Key('day-2'))).dx;
+      final x8 = tester.getCenter(find.byKey(const Key('day-8'))).dx;
+      expect((x1 - x8).abs() < 0.5, isTrue,
+          reason: 'the 1st and the 8th are the same weekday, so the same column');
+      expect((x1 - x2).abs() > 1, isTrue,
+          reason: 'the 1st and the 2nd are different columns');
       await _capture(tester, 'date-time-$lang');
     });
 
