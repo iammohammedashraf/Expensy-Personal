@@ -113,6 +113,11 @@
   "accounts_cash": "نقدي",
   "accounts_savings": "مدخرات",
   "accounts_paylater": "بطاقة اشترِ الآن",
+
+  "card_kindCredit": "ائتمان",
+  "card_kindDebit": "خصم",
+  "card_kindPrepaid": "مسبقة الدفع",
+  "card_kindPaylater": "دفع مؤجل",
   "accounts_walletPhoneOptional": "رقم هاتف المحفظة (اختياري)",
   "accounts_savingsTargetOptional": "هدف التوفير (اختياري)",
   "accounts_savingsYieldOptional": "العائد السنوي (اختياري)",

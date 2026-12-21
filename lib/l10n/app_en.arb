@@ -230,6 +230,23 @@
   "accounts_cash": "Cash",
   "accounts_savings": "Savings",
   "accounts_paylater": "Paylater card",
+
+  "card_kindCredit": "Credit",
+  "@card_kindCredit": {
+    "description": "The card kind in the card form: the plain word, not 'Credit Card'."
+  },
+  "card_kindDebit": "Debit",
+  "@card_kindDebit": {
+    "description": "The card kind in the card form: the plain word, not 'Debit Card'."
+  },
+  "card_kindPrepaid": "Prepaid",
+  "@card_kindPrepaid": {
+    "description": "The card kind in the card form: the plain word."
+  },
+  "card_kindPaylater": "Pay later",
+  "@card_kindPaylater": {
+    "description": "The card kind in the card form, named as the thing a Valu card is: paying in instalments."
+  },
   "accounts_walletPhoneOptional": "Wallet phone number (optional)",
   "accounts_savingsTargetOptional": "Savings target (optional)",
   "accounts_savingsYieldOptional": "Annual yield (optional)",

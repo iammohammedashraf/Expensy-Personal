@@ -122,6 +122,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   }
   final _noteCtrl = TextEditingController();
 
+  /// The instalment plan this entry is an allocation of, when it was picked
+  /// from under a card in the account tree. It travels on the note as the
+  /// plan's tag, which is how a plan finds the payments it already posted.
+  String? _planId;
+
   bool _submitted = false;
   bool _dupeWarningDismissed = false;
   bool _keypadVisible = true;
@@ -183,6 +188,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       _amtCtrl.text = e.amount.toStringAsFixed(2);
       _descCtrl.text = e.description;
       _noteCtrl.text = e.note;
+      final planTag = RegExp(r'\[instalment:([^\]]+)\]').firstMatch(e.note);
+      _planId = planTag?.group(1);
       _type = e.type;
       _accountId = e.paidViaAccountId ?? e.accountId;
       _categoryId = e.categoryId;
@@ -274,6 +281,18 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         }
       });
     }
+  }
+
+  /// The note as it is stored: what he typed, plus the plan tag when this
+  /// entry is an allocation of a plan. The tag is what the plan reads to know
+  /// which payments it already has.
+  String get _noteWithPlan {
+    final base = _noteCtrl.text.trim();
+    final plan = _planId;
+    if (plan == null) return base;
+    final tag = '[instalment:$plan]';
+    if (base.contains(tag)) return base;
+    return base.isEmpty ? tag : '$base $tag';
   }
 
   @override
@@ -493,7 +512,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           feeAmount: feeAmount,
           feeAccountId: feeAccountId,
           title: _descCtrl.text.trim(),
-          note: _noteCtrl.text.trim(),
+          note: _noteWithPlan,
           date: _date,
         );
         if (mounted) Navigator.pop(context);
@@ -574,7 +593,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           ? 'sys_transfer'
           : (isInvestmentTx ? 'sys_investment' : _categoryId!),
       date: _date,
-      note: _noteCtrl.text.trim(),
+      note: _noteWithPlan,
       currency: storeCurrency,
       transferGroupId: isEdit ? widget.existing!.transferGroupId : null,
       certificateId: isEdit ? widget.existing!.certificateId : null,
@@ -927,7 +946,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         onTap: _isAccSplit ? null : () async {
           final picked = await showEmberAccountSheet(
             context,
-            accounts: app.spendableAccounts,
+            // Every account but gold, so a card can hang under the account it
+            // draws on. The picker keeps a bank whose debit card stands for it
+            // from being picked twice.
+            accounts:
+                app.accounts.where((a) => !a.isGold).toList(growable: false),
             selectedId: _accountId,
             title: l10n.add_transaction_account,
             actionLabel: l10n.picker_splitAccounts,
@@ -936,6 +959,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             initialSplit: _isAccSplit
                 ? {for (final sp in _accSplits) sp.accountId: sp.amount}
                 : null,
+            plans: app.recurring,
+            planId: _planId,
+            planSubtitle: (p) {
+              final left = (p.remainingPayments ?? 0) as int;
+              final money =
+                  formatAmount(p.remainingAmount as double, app.settings.currency);
+              return left > 0 ? '$money \u00b7 $left' : money;
+            },
           );
           if (!mounted || picked == null) return;
           if (picked.split != null) {
@@ -943,6 +974,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             return;
           }
           if (picked.id == null) return;
+          _planId = picked.planId;
           if (_isAccSplit) {
             for (final sp in _accSplits) {
               sp.dispose();

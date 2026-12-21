@@ -419,6 +419,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get accounts_paylater => 'Paylater card';
 
   @override
+  String get card_kindCredit => 'Credit';
+
+  @override
+  String get card_kindDebit => 'Debit';
+
+  @override
+  String get card_kindPrepaid => 'Prepaid';
+
+  @override
+  String get card_kindPaylater => 'Pay later';
+
+  @override
   String get accounts_walletPhoneOptional => 'Wallet phone number (optional)';
 
   @override

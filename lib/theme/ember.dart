@@ -1217,8 +1217,14 @@ class _EmberTextSheetState extends State<_EmberTextSheet> {
 class PickerPick {
   final String? id;
   final Map<String, double>? split;
-  const PickerPick.id(this.id) : split = null;
-  const PickerPick.split(this.split) : id = null;
+
+  /// The allocation this pick carries when it was made on a plan under a card
+  /// rather than on the card itself. Null is a complete answer too: not every
+  /// purchase on a card belongs to a plan, so the plan is a refinement, not a
+  /// gate.
+  final String? planId;
+  const PickerPick.id(this.id, {this.planId}) : split = null;
+  const PickerPick.split(this.split) : id = null, planId = null;
   bool get isSplit => split != null;
 }
 
@@ -1410,6 +1416,9 @@ Future<PickerPick?> showEmberAccountSheet(
   double? splitTotal,
   Map<String, double>? initialSplit,
   String Function(double value)? splitFormat,
+  List<dynamic>? plans,
+  String? planId,
+  String Function(dynamic plan)? planSubtitle,
 }) {
   return showGlassSheet<PickerPick>(
     context,
@@ -1423,6 +1432,9 @@ Future<PickerPick?> showEmberAccountSheet(
       splitTotal: splitTotal,
       initialSplit: initialSplit,
       splitFormat: splitFormat,
+      plans: plans,
+      planId: planId,
+      planSubtitle: planSubtitle,
     ),
   );
 }
@@ -1433,6 +1445,14 @@ double emberParseAmount(String text) {
   final cleaned = text.replaceAll(RegExp(r'[^0-9.]'), '');
   return double.tryParse(cleaned) ?? 0.0;
 }
+
+/// A whole amount reads without its cents inside the pickers: 2,480 EGP and
+/// ٢٬٤٨٠ ج.م rather than 2,480.00 EGP. In Arabic-Indic numerals a zero is a
+/// dot, so ".00" puts three dots in a row on the line and the line reads as
+/// truncated. A real fraction keeps its decimals. Only the pickers use this;
+/// the rest of the app formats amounts the way it always has.
+String emberWholeAmount(String text) =>
+    text.replaceAll(RegExp(r'\.00(?=\s|$)'), '');
 
 /// The same amount written back without a trailing .00, so a prefilled field
 /// reads as he would type it.
@@ -1452,6 +1472,16 @@ class _EmberAccountPicker extends StatefulWidget {
   final Map<String, double>? initialSplit;
   final String Function(double value)? splitFormat;
 
+  /// The instalment plans that bill a card. They are allocations of the card
+  /// above them, not accounts of their own, so they are drawn inside it.
+  final List<dynamic>? plans;
+
+  /// The plan already chosen for this entry, so the tree opens on it.
+  final String? planId;
+
+  /// What a plan row says under its name, usually what is still to be paid.
+  final String Function(dynamic plan)? planSubtitle;
+
   const _EmberAccountPicker({
     required this.accounts,
     required this.selectedId,
@@ -1462,6 +1492,9 @@ class _EmberAccountPicker extends StatefulWidget {
     this.splitTotal,
     this.initialSplit,
     this.splitFormat,
+    this.plans,
+    this.planId,
+    this.planSubtitle,
   });
 
   @override
@@ -1637,8 +1670,7 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
           'bank',
           'savings',
           'wallet',
-          'credit',
-          'paylater',
+          'cards',
           'gold',
         ];
         String headerFor(String kind) {
@@ -1651,7 +1683,7 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
               return l10n.acct_groupSavings;
             case 'wallet':
               return l10n.acct_groupWallets;
-            case 'credit':
+            case 'cards':
               return l10n.acct_groupCards;
             case 'paylater':
               return l10n.acct_groupPaylater;
@@ -1662,10 +1694,302 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
           }
         }
 
+        const cardTypes = {'credit', 'debit', 'prepaid', 'paylater'};
+        String groupKey(dynamic a) {
+          final t = (a.type as String?) ?? 'other';
+          return cardTypes.contains(t) ? 'cards' : t;
+        }
+
         final groups = <String, List<dynamic>>{};
         for (final a in shown) {
-          groups.putIfAbsent((a.type as String?) ?? 'other', () => []).add(a);
+          groups.putIfAbsent(groupKey(a), () => []).add(a);
         }
+
+        // A card is drawn inside the account it draws on, not beside it: the
+        // bank, and under it the card that spends from it. Only the cards whose
+        // account is on screen nest; a card naming no account, or one whose
+        // account the search left out, keeps its own place in the list. Nothing
+        // disappears because a link is missing - a picker that hides an account
+        // he owns is worse than one that shows it flat.
+        final onScreen = {for (final a in shown) a.id as String: a};
+
+        // A bank whose debit card stands for it is the branch that card hangs
+        // from, not something to pick: picking the bank and picking its card
+        // would put the same money in the ledger twice. It stays on screen as
+        // the account the card belongs to, and only the card is selectable.
+        final debitParents = <String>{
+          for (final a in widget.accounts)
+            if ((a.type as String?) == 'debit' &&
+                ((a.linkedAccountId as String?) ?? '').isNotEmpty)
+              a.linkedAccountId as String,
+        };
+        bool branchOnly(dynamic a) =>
+            (a.type as String?) == 'bank' &&
+            !((a.dontLinkToCard as bool?) ?? false) &&
+            debitParents.contains(a.id as String);
+        final allIds = {for (final a in widget.accounts) a.id as String: a};
+        bool isCard(dynamic a) => cardTypes.contains(a.type as String?);
+        bool nests(dynamic a) {
+          final parent = a.linkedAccountId as String?;
+          return isCard(a) && parent != null && onScreen.containsKey(parent);
+        }
+
+        final childrenOf = <String, List<dynamic>>{};
+        for (final a in shown.where(nests)) {
+          childrenOf.putIfAbsent(a.linkedAccountId as String, () => []).add(a);
+        }
+        for (final kids in childrenOf.values) {
+          kids.sort((a, b) => (a.name as String)
+              .toLowerCase()
+              .compareTo((b.name as String).toLowerCase()));
+        }
+
+        // The plans that bill a card are the instalment entries on that
+        // account. A plan whose card is gone still shows, under its own quiet
+        // heading, so nothing he is paying for drops out of the list.
+        final allPlans = (widget.plans ?? const [])
+            .where((p) => (p.recurringType as String?) == 'installment')
+            .toList();
+        final plansFor = <String, List<dynamic>>{};
+        for (final p in allPlans) {
+          final card = p.accountId as String?;
+          if (card != null && allIds.containsKey(card)) {
+            plansFor.putIfAbsent(card, () => []).add(p);
+          }
+        }
+        for (final list in plansFor.values) {
+          list.sort((a, b) => (a.name as String)
+              .toLowerCase()
+              .compareTo((b.name as String).toLowerCase()));
+        }
+        final orphanPlans = allPlans
+            .where((p) => !allIds.containsKey(p.accountId as String?))
+            .toList();
+
+        Widget accountRow(dynamic a, {bool nested = false}) {
+          final id = a.id as String;
+          final branch = branchOnly(a);
+          final inSplit = _amounts.containsKey(id);
+          final marked = _marked(id);
+          final selected = branch
+              ? false
+              : (_split ? marked : id == widget.selectedId);
+          final color = Color(a.colorValue as int);
+          return Padding(
+            padding: EdgeInsetsDirectional.only(
+                start: nested ? 0 : 0, bottom: nested ? 4 : 6),
+            child: GestureDetector(
+              key: Key('accountRow_$id'),
+              behavior: HitTestBehavior.opaque,
+              onTap: branch
+                  ? null
+                  : () {
+                      if (_split) {
+                        _toggleSplitRow(id);
+                      } else {
+                        Navigator.of(context).pop(PickerPick.id(id));
+                      }
+                    },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                decoration: BoxDecoration(
+                  color: branch
+                      ? Colors.transparent
+                      : (selected
+                          ? Ember.tint(Ember.accent, 0.12)
+                          : (nested ? Colors.transparent : Ember.surface)),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: branch
+                          ? Colors.transparent
+                          : (nested
+                              ? Colors.transparent
+                              : (selected ? Ember.accent : Ember.line))),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                          color: color, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        a.name as String,
+                        style: TextStyle(
+                          color: branch ? Ember.muted : Ember.text,
+                          fontSize: branch ? 14 : 15.5,
+                          fontWeight:
+                              branch ? FontWeight.w700 : FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    if (inSplit)
+                      _amountField(id, _amounts[id]!)
+                    else if (selected)
+                      const Icon(Icons.check_rounded,
+                          size: 20, color: Ember.accent),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        Widget planRow(dynamic card, dynamic p) {
+          final planKey = p.id as String;
+          final chosen = widget.planId == planKey;
+          final sub = widget.planSubtitle?.call(p);
+          final subText = sub == null ? null : emberWholeAmount(sub);
+          return GestureDetector(
+            key: Key('planRow_$planKey'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              AppHaptics.tap(context, HapticStrength.selection);
+              Navigator.of(context).pop(
+                  PickerPick.id(card.id as String, planId: planKey));
+            },
+            child: Container(
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color:
+                    chosen ? Ember.tint(Ember.accent, 0.12) : Ember.surfaceSunken,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: chosen ? Ember.accent : Ember.line),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.receipt_long_rounded,
+                      size: 15, color: Ember.faint),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          p.name as String,
+                          style: const TextStyle(
+                              color: Ember.text,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600),
+                        ),
+                        if (subText != null && subText.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              subText,
+                              maxLines: 2,
+                              softWrap: true,
+                              style: const TextStyle(
+                                  color: Ember.muted,
+                                  fontSize: 12.5,
+                                  height: 1.3),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (chosen)
+                    const Icon(Icons.check_rounded,
+                        size: 18, color: Ember.accent),
+                ],
+              ),
+            ),
+          );
+        }
+
+        /// A card sits inside its account's own panel, and its plans sit inside
+        /// the card's, so the three levels read as depth rather than as a flat
+        /// list that happens to be indented.
+        Widget nestPanel(List<Widget> kids) {
+          return Container(
+            margin: const EdgeInsetsDirectional.only(start: 16, bottom: 8),
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Ember.surfaceSunken,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Ember.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: kids,
+            ),
+          );
+        }
+
+        Widget cardWithPlans(dynamic card) {
+          final kids = plansFor[card.id as String] ?? const [];
+          final row = accountRow(card, nested: true);
+          if (kids.isEmpty || _split) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              decoration: BoxDecoration(
+                color: Ember.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: card.id == widget.selectedId
+                        ? Ember.accent
+                        : Ember.line),
+              ),
+              child: row,
+            );
+          }
+          // The card and the plans that bill it are one block: the plans are
+          // sunk inside the card's own panel and indented past its edge, so
+          // the eye reads card, then what is being paid off on it, and never
+          // mistakes a plan for a sibling of the bank above.
+          return Container(
+            margin: const EdgeInsets.only(bottom: 6),
+            decoration: BoxDecoration(
+              color: Ember.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                  color: card.id == widget.selectedId
+                      ? Ember.accent
+                      : Ember.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                row,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                      start: 10, end: 6, bottom: 6),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+                    decoration: BoxDecoration(
+                      color: Ember.surfaceSunken,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                              start: 4, bottom: 2),
+                          child: Text(
+                            l10n.recurring_installments(kids.length),
+                            key: Key('planGroup_${card.id}'),
+                            style: const TextStyle(
+                                color: Ember.faint,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        for (final p in kids) planRow(card, p),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
         final kinds = [
           ...order.where(groups.containsKey),
           ...groups.keys.where((k) => !order.contains(k)),
@@ -1677,6 +2001,9 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
           list.sort((a, b) => (a.name as String)
               .toLowerCase()
               .compareTo((b.name as String).toLowerCase()));
+          // A heading with nothing under it reads as an empty group: the
+          // accounts it would have held are already inside the branch above.
+          if (list.every(nests)) continue;
           final header = headerFor(kind);
           if (header.isNotEmpty) {
             items.add(Padding(
@@ -1693,65 +2020,70 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
             ));
           }
           for (final a in list) {
-            final id = a.id as String;
-            final inSplit = _amounts.containsKey(id);
-            final marked = _marked(id);
-            final selected = _split ? marked : id == widget.selectedId;
-            final color = Color(a.colorValue as int);
-            items.add(Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: GestureDetector(
-                key: Key('accountRow_$id'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  if (_split) {
-                    _toggleSplitRow(id);
-                  } else {
-                    Navigator.of(context).pop(PickerPick.id(id));
-                  }
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? Ember.tint(Ember.accent, 0.12)
-                        : Ember.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                        color: selected ? Ember.accent : Ember.line),
+            if (nests(a)) continue;
+            final kids = childrenOf[a.id as String];
+            if (kids == null || kids.isEmpty) {
+              items.add(accountRow(a));
+            } else {
+              items.add(accountRow(a));
+              items.add(nestPanel([
+                for (final c in kids) cardWithPlans(c),
+              ]));
+            }
+          }
+        }
+        if (orphanPlans.isNotEmpty && !_split) {
+          items.add(Padding(
+            padding: const EdgeInsetsDirectional.only(
+                start: 6, top: 12, bottom: 6),
+            child: Text(
+              l10n.recurring_installments(orphanPlans.length),
+              key: const Key('acctGroup_orphanPlans'),
+              style: const TextStyle(
+                  color: Ember.faint,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700),
+            ),
+          ));
+          for (final p in orphanPlans) {
+            final planKey = p.id as String;
+            final sub = widget.planSubtitle?.call(p);
+            final subText = sub == null ? null : emberWholeAmount(sub);
+            items.add(Container(
+              key: Key('planRow_$planKey'),
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: Ember.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Ember.line),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.receipt_long_rounded,
+                      size: 15, color: Ember.faint),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      p.name as String,
+                      style: const TextStyle(
+                          color: Ember.muted,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600),
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                            color: color, shape: BoxShape.circle),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          a.name as String,
-                          style: const TextStyle(
-                            color: Ember.text,
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      if (inSplit)
-                        _amountField(id, _amounts[id]!)
-                      else if (selected)
-                        const Icon(Icons.check_rounded,
-                            size: 20, color: Ember.accent),
-                    ],
-                  ),
-                ),
+                  if (subText != null && subText.isNotEmpty)
+                    Text(
+                      subText,
+                      style:
+                          const TextStyle(color: Ember.faint, fontSize: 11.5),
+                    ),
+                ],
               ),
             ));
           }
         }
+
         return ListView(
           shrinkWrap: true,
           children: items,

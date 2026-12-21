@@ -2005,11 +2005,15 @@ class _CardSheetState extends State<_CardSheet> {
     final app = context.watch<AppProvider>();
     final cs = Theme.of(context).colorScheme;
 
+    // The four kinds as plain words, so a person choosing for a bank card is
+    // picking debit or credit and not decoding two card names that both say
+    // "card". Pay later is named as the thing it is: paying in instalments,
+    // which is what a Valu card does.
     final typeOptions = [
-      ['credit', l10n.accounts_creditCard],
-      ['debit', l10n.accounts_debitCard],
-      ['prepaid', l10n.accounts_prepaidCard],
-      ['paylater', l10n.accounts_paylater],
+      ['debit', l10n.card_kindDebit],
+      ['credit', l10n.card_kindCredit],
+      ['prepaid', l10n.card_kindPrepaid],
+      ['paylater', l10n.card_kindPaylater],
     ];
 
     return SheetShell(

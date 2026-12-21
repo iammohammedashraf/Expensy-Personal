@@ -183,6 +183,201 @@ void main() {
       await _capture(tester, 'pickers-$locale-account');
     });
 
+    testWidgets('the account tree draws in $locale', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      // A bank with a debit card that stands for it, a credit card hanging
+      // under its bank, a pay later card carrying two plans, a card with no
+      // account behind it, and a plan whose card is gone: the tree and both of
+      // its fallbacks in one frame.
+      await app.addAccount(Account(
+          id: 'bank_cib',
+          name: 'Banque Misr',
+          type: 'bank',
+          balance: 8400,
+          currency: 'EGP',
+          colorValue: 0xFF1E88E5));
+      await app.addAccount(Account(
+          id: 'card_debit',
+          name: 'CIB Debit',
+          type: 'debit',
+          balance: 2100,
+          currency: 'EGP',
+          colorValue: 0xFF26A69A,
+          linkedAccountId: 'bank_cib'));
+      await app.addAccount(Account(
+          id: 'card_credit',
+          name: 'CIB Credit',
+          type: 'credit',
+          balance: -3200,
+          currency: 'EGP',
+          colorValue: 0xFFEF5350,
+          linkedAccountId: 'bank_cib',
+          creditLimit: 20000,
+          dueDay: 12));
+      await app.addAccount(Account(
+          id: 'card_paylater',
+          name: 'Valu',
+          type: 'paylater',
+          balance: -1450,
+          currency: 'EGP',
+          colorValue: 0xFF7E57C2,
+          linkedAccountId: 'bank_cib'));
+      await app.addAccount(Account(
+          id: 'card_loose',
+          name: 'Travel Card',
+          type: 'prepaid',
+          balance: 300,
+          currency: 'EGP',
+          colorValue: 0xFFFFB300));
+      await app.addRecurring(RecurringPayment(
+        id: 'plan_phone',
+        name: 'Phone',
+        accountId: 'card_paylater',
+        categoryId: 'cat_shopping',
+        amount: 620,
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: DateTime(2026, 9, 1),
+        nextDate: DateTime(2027, 1, 1),
+        endDate: DateTime(2027, 4, 1),
+        paidPayments: 4,
+        recurringType: 'installment',
+      ));
+      await app.addRecurring(RecurringPayment(
+        id: 'plan_sofa',
+        name: 'Sofa',
+        accountId: 'card_paylater',
+        categoryId: 'cat_shopping',
+        amount: 900,
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: DateTime(2026, 11, 1),
+        nextDate: DateTime(2027, 1, 1),
+        endDate: DateTime(2027, 6, 1),
+        paidPayments: 2,
+        recurringType: 'installment',
+      ));
+      await app.addRecurring(RecurringPayment(
+        id: 'plan_gone',
+        name: 'Laptop',
+        accountId: 'card_that_is_gone',
+        categoryId: 'cat_shopping',
+        amount: 1500,
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: DateTime(2026, 10, 1),
+        nextDate: DateTime(2027, 1, 1),
+        endDate: DateTime(2027, 3, 1),
+        paidPayments: 3,
+        recurringType: 'installment',
+      ));
+
+      Numerals.setArabicIndic(locale == 'ar');
+      await tester.pumpWidget(_host(app, locale, (ctx) async {
+        await showEmberAccountSheet(
+          ctx,
+          accounts: app.accounts.where((a) => !a.isGold).toList(),
+          selectedId: 'card_credit',
+          title: AppLocalizations.of(ctx)!.add_transaction_account,
+          plans: app.recurring,
+          planSubtitle: (p) => formatAmount(
+              (p.remainingAmount as double), app.settings.currency),
+        );
+      }));
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+      await _capture(tester, 'account-tree-$locale');
+
+      // The same tree scrolled to where the pay later card and its plans sit,
+      // so the third level is in the picture and not below the fold.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -210));
+      await _settle(tester);
+      await _capture(tester, 'account-tree-plans-$locale');
+
+      // To the end of the list: the card that names no account, and the plan
+      // whose card is gone, both still there.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+      await _settle(tester);
+      await _capture(tester, 'account-tree-fallbacks-$locale');
+    });
+
+    testWidgets('a plan under a card carries the card and the plan in $locale',
+        (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await app.addAccount(Account(
+          id: 'bank_cib',
+          name: 'Banque Misr',
+          type: 'bank',
+          balance: 8400,
+          currency: 'EGP',
+          colorValue: 0xFF1E88E5));
+      await app.addAccount(Account(
+          id: 'card_paylater',
+          name: 'Valu',
+          type: 'paylater',
+          balance: -1450,
+          currency: 'EGP',
+          colorValue: 0xFF7E57C2,
+          linkedAccountId: 'bank_cib'));
+      await app.addRecurring(RecurringPayment(
+        id: 'plan_phone',
+        name: 'Phone',
+        accountId: 'card_paylater',
+        categoryId: 'cat_shopping',
+        amount: 620,
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: DateTime(2026, 9, 1),
+        nextDate: DateTime(2027, 1, 1),
+        endDate: DateTime(2027, 4, 1),
+        paidPayments: 4,
+        recurringType: 'installment',
+      ));
+
+      Numerals.setArabicIndic(locale == 'ar');
+      PickerPick? picked;
+      await tester.pumpWidget(_host(app, locale, (ctx) async {
+        picked = await showEmberAccountSheet(
+          ctx,
+          accounts: app.accounts.where((a) => !a.isGold).toList(),
+          selectedId: null,
+          title: AppLocalizations.of(ctx)!.add_transaction_account,
+          plans: app.recurring,
+          planSubtitle: (p) => formatAmount(
+              (p.remainingAmount as double), app.settings.currency),
+        );
+      }));
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+
+      // The plan lives inside the card, which lives inside the account.
+      expect(find.byKey(const Key('planRow_plan_phone')), findsOneWidget);
+      expect(find.byKey(const Key('planGroup_card_paylater')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('planRow_plan_phone')));
+      // The sheet closes on its way out; let it finish, and let the scheduler
+      // go quiet, so nothing is still animating when the tree is torn down.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.idle();
+      await tester.pump();
+      expect(picked?.id, 'card_paylater',
+          reason: 'the plan is paid with its card');
+      expect(picked?.planId, 'plan_phone',
+          reason: 'and it names the allocation it belongs to');
+    });
+
     testWidgets('the category picker draws in $locale', (tester) async {
       await _loadFonts();
       tester.view.physicalSize = const Size(1170, 2532);

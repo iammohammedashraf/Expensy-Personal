@@ -821,6 +821,30 @@ abstract class AppLocalizations {
   /// **'Paylater card'**
   String get accounts_paylater;
 
+  /// The card kind in the card form: the plain word, not 'Credit Card'.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get card_kindCredit;
+
+  /// The card kind in the card form: the plain word, not 'Debit Card'.
+  ///
+  /// In en, this message translates to:
+  /// **'Debit'**
+  String get card_kindDebit;
+
+  /// The card kind in the card form: the plain word.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepaid'**
+  String get card_kindPrepaid;
+
+  /// The card kind in the card form, named as the thing a Valu card is: paying in instalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay later'**
+  String get card_kindPaylater;
+
   /// No description provided for @accounts_walletPhoneOptional.
   ///
   /// In en, this message translates to:

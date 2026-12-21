@@ -414,6 +414,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_paylater => 'بطاقة اشترِ الآن';
 
   @override
+  String get card_kindCredit => 'ائتمان';
+
+  @override
+  String get card_kindDebit => 'خصم';
+
+  @override
+  String get card_kindPrepaid => 'مسبقة الدفع';
+
+  @override
+  String get card_kindPaylater => 'دفع مؤجل';
+
+  @override
   String get accounts_walletPhoneOptional => 'رقم هاتف المحفظة (اختياري)';
 
   @override

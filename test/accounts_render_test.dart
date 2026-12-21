@@ -22,6 +22,7 @@ import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 const Key _shotKey = Key('shot');
+const Key _shotAllKey = Key('shotAll');
 
 Future<ByteData> _fontBytes(String path) async {
   try {
@@ -96,6 +97,10 @@ Widget _app(AppProvider app, Widget child, String lang) =>
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(lang),
         theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+        // A sheet is a route above the navigator, so it is only inside the
+        // picture when the boundary sits above the navigator too.
+        builder: (context, nav) =>
+            RepaintBoundary(key: _shotAllKey, child: nav!),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
     );
@@ -106,9 +111,10 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
+Future<void> _capture(WidgetTester tester, String name,
+    {bool withRoutes = false}) async {
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(withRoutes ? _shotAllKey : _shotKey));
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 3.0);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -158,6 +164,20 @@ void main() {
       await _settle(tester);
       await _capture(
           tester, lang == 'en' ? 'accounts-2-cards' : 'accounts-2-cards-$lang');
+
+      // The card form's four kinds: Debit and Credit first, as plain words,
+      // then Prepaid and Pay later.
+      await tester.tap(find.text(l10n.home_add).last);
+      await _settle(tester);
+      final addCard = find.text(l10n.accounts_addCardBtn);
+      expect(addCard, findsWidgets, reason: 'the add button offers a card');
+      await tester.tap(addCard.last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await _settle(tester);
+      await _capture(tester,
+          lang == 'en' ? 'card-form-kinds' : 'card-form-kinds-$lang',
+          withRoutes: true);
     });
   }
 }
