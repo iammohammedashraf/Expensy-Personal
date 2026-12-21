@@ -142,7 +142,10 @@ void main() {
     // The dial is a two-tap picker now: tapping lifts it and shows the hours,
     // picking an hour hands over to the minutes in fives, picking a minute
     // settles it back.
-    await shoot(tester, 'date-sheet-dial-hours');
+    await shoot(tester, 'cashew-hour');
+    // The active field is the hour; tapping the minute segment switches it.
+    expect(find.byKey(const Key('dateTimeHourSegment')), findsOneWidget);
+    expect(find.byKey(const Key('dateTimeMinuteSegment')), findsOneWidget);
     // Nine o'clock: left of centre on the face.
     final dialRect = tester.getRect(find.byKey(const Key('dateTimeDial')));
     await tester.tapAt(Offset(dialRect.left + 40, dialRect.center.dy));
@@ -150,7 +153,7 @@ void main() {
     // Next carries him to the minutes; choosing the hour stayed put.
     await tester.tap(find.byKey(const Key('dateTimeNext')));
     await tester.pumpAndSettle();
-    await shoot(tester, 'date-sheet-dial-minutes');
+    await shoot(tester, 'cashew-minute');
     await tester.tapAt(Offset(
         dialRect.center.dx + 70, dialRect.center.dy - 60));
     await tester.pumpAndSettle();
