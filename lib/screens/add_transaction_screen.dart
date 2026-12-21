@@ -937,6 +937,24 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       ));
     }
     rows.add(EmberRow(
+      key: const Key('descRow'),
+      icon: Icons.title_rounded,
+      label: l10n.entry_row_description,
+      value: _descCtrl.text.trim().isEmpty
+          ? null
+          : _descCtrl.text.trim().replaceAll('\n', ' '),
+      accent: accent,
+      onTap: () async {
+        final v = await showEmberTextSheet(
+          context,
+          title: l10n.add_transaction_descriptionOptional,
+          initial: _descCtrl.text,
+          maxLines: 2,
+        );
+        if (v != null && mounted) setState(() => _descCtrl.text = v);
+      },
+    ));
+    rows.add(EmberRow(
       key: const Key('noteRow'),
       icon: Icons.sticky_note_2_outlined,
       label: l10n.entry_row_note,
