@@ -3130,6 +3130,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get upcoming_sectionTitle => 'Upcoming';
 
   @override
+  String coming_moreCount(String count) {
+    return '$count more';
+  }
+
+  @override
   String get coming_soonTitle => 'Due soon';
 
   @override

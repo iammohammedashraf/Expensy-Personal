@@ -5621,6 +5621,12 @@ abstract class AppLocalizations {
   /// **'Upcoming'**
   String get upcoming_sectionTitle;
 
+  /// No description provided for @coming_moreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more'**
+  String coming_moreCount(String count);
+
   /// No description provided for @coming_soonTitle.
   ///
   /// In en, this message translates to:

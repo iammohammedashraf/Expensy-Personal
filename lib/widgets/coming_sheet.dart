@@ -241,6 +241,7 @@ class _DayRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
     final net = _netOf(app, entries);
     return GestureDetector(
       key: Key('comingDate_$dayKey'),
@@ -248,15 +249,34 @@ class _DayRow extends StatelessWidget {
       onTap: () => showComingDaySheet(context,
           date: date, entries: entries, currency: currency),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(2, 12, 2, 12),
+        padding: const EdgeInsets.fromLTRB(2, 11, 2, 11),
         child: Row(
           children: [
-            Text(_dayLabel(context, date),
-                style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700)),
-            const Spacer(),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_dayLabel(context, date),
+                      style: const TextStyle(
+                          color: Ember.text,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  // What is coming, not only how much: the entry's own name,
+                  // and a count of the rest when the day holds more.
+                  Text(
+                    entries.length == 1
+                        ? _nameOf(app, entries.first)
+                        : '${_nameOf(app, entries.first)}  ·  '
+                            '${l10n.coming_moreCount(Numerals.count(entries.length - 1))}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Ember.faint, fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
             Text(
               signedAmount(net.abs(), currency, net >= 0 ? '+' : '-'),
               style: const TextStyle(
@@ -271,6 +291,12 @@ class _DayRow extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String _nameOf(AppProvider app, AppTransaction t) {
+    if (t.description.isNotEmpty) return t.description;
+    final cat = app.categoryById(t.categoryId);
+    return cat == null ? '' : app.categoryDisplayName(cat.id);
   }
 }
 

@@ -3110,6 +3110,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get upcoming_sectionTitle => 'قادم';
 
   @override
+  String coming_moreCount(String count) {
+    return '$count أخرى';
+  }
+
+  @override
   String get coming_soonTitle => 'قريب';
 
   @override

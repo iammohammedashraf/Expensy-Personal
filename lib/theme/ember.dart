@@ -1338,9 +1338,10 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
                         decoration: InputDecoration(
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
-                          focusedBorder: const UnderlineInputBorder(
-                              borderSide:
-                                  BorderSide(color: Ember.accent, width: 1.4)),
+                          focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: const BorderSide(
+                                  color: Ember.accent, width: 1.4)),
                           disabledBorder: InputBorder.none,
                           errorBorder: InputBorder.none,
                           focusedErrorBorder: InputBorder.none,
@@ -1545,8 +1546,10 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
           fillColor: Colors.transparent,
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
-          focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Ember.accent, width: 1.4)),
+          focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide:
+                  const BorderSide(color: Ember.accent, width: 1.4)),
           hintText: '0',
           hintStyle: const TextStyle(color: Ember.faint, fontSize: 13),
           contentPadding: const EdgeInsets.symmetric(vertical: 4),
@@ -1865,10 +1868,13 @@ Future<double?> showEmberAmountSheet(
                   hintStyle: const TextStyle(color: Ember.faint),
                   suffixText: currency,
                   suffixStyle: const TextStyle(color: Ember.muted, fontSize: 12),
-                  enabledBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Ember.line)),
-                  focusedBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Ember.accent, width: 1.6)),
+                  enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: Ember.line)),
+                  focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide:
+                          const BorderSide(color: Ember.accent, width: 1.6)),
                 ),
               ),
               const SizedBox(height: 14),

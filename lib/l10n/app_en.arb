@@ -1333,6 +1333,14 @@
   "common_none": "None",
   "common_on": "On",
   "upcoming_sectionTitle": "Upcoming",
+  "coming_moreCount": "{count} more",
+  "@coming_moreCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "coming_soonTitle": "Due soon",
   "coming_soonLine": "{count} due soon",
   "@coming_soonLine": {
