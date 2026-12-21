@@ -48,7 +48,10 @@ jobs:
             echo "ERROR: build $BUILD belongs to no card in .github/release-cards.json. Add the card before shipping."
             exit 1
           fi
-          ASSET="expensy-personal-${VERSION}-b${BUILD}.apk"
+          # Qirsh, the version, and the build number in its own parentheses: the
+          # build is the thing that moves every time, so it is the part a reader
+          # should be able to find without reading the version.
+          ASSET="Qirsh ${VERSION} (${BUILD}).apk"
           echo "Version $VERSION, build $BUILD, card $CARD_NAME ($CARD)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
@@ -158,7 +161,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: expensy-personal-apk
+          name: qirsh-apk
           path: build/app/outputs/flutter-apk/*.apk
           retention-days: 30
 

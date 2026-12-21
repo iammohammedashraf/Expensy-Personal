@@ -1,10 +1,15 @@
-Expensy is a privacy-focused, fully offline personal finance and expense manager built with Material You design.
+Qirsh is a local-first personal finance app for Egypt. Every account, transaction and balance stays on the phone: no account, no server, no sync.
 
-Features:
-- Multi-account management (Cash, Bank, Credit & Debit Cards, Savings, Investments, Digital Wallets, Physical Gold)
-- Categories & Subcategories with two-tier quick selection, parent budget roll-up, and drill-down reports
-- Split transactions, recurring payments & installments with background auto-pay
-- Time deposits & certificates, loans, lending/borrowing tracker, wishlist & savings goals
-- Insights, statistics, financial calendar, Expensy Wrapped, Excel & PDF reports
-- Encrypted (.enc) and JSON backups, selective restore, scheduled auto-backup, and TrackWallet CSV / GreenStash migration
-- Material You dynamic colors, pitch-black AMOLED mode, and 12+ languages
+What it does:
+- Accounts: cash, bank, credit and debit cards, wallets, savings, gold, and paylater cards, with balances derived from transactions
+- Recording money: expenses, income and transfers, with splits across categories, a fee inside the same transaction, and an expression field that adds and subtracts as you type
+- Instalments and paylater: plans with their schedule, fee and paid amounts; cards with statements, a closing day and a minimum payment
+- Loans and people: a loan carries its schedule and interest, a payment records the loan it was paid against, and money lent to or borrowed from a person is tracked per person
+- Gam3ya circles: members, the monthly due, the turn order and the payout, with what came in and what is owed in the same row
+- Budgets with rollover and a warning before you pass them, savings goals, a wishlist with what each item still needs, and certificates with maturity reminders
+- Calendar and recurring: a day opens the bill, the instalment or the person behind it; a series can be paused, moved, paid or skipped
+- Analysis: statistics, insights, yearly analysis and a wrapped view, each figure opening the transactions behind it
+- Backup and restore: a local encrypted file, a selective export that refuses a file that would not restore cleanly, and an import that checks the file first
+- Home-screen widgets, a quick-add tile, notifications for bills and reminders, and an in-app update check
+
+Arabic and English, Egyptian pounds, Android. GPL-3.0, built on the Expensy fork by mina-android.

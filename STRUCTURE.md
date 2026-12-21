@@ -1,12 +1,12 @@
-# Expensy System Architecture & Data Flow
+# Qirsh System Architecture & Data Flow
 
-This document provides a comprehensive blueprint of the **Expensy** architecture, including entity-relationship database schemas, layer-by-layer software structure, state management pipelines, asynchronous notification systems, and end-to-end user workflows.
+This document provides a comprehensive blueprint of the **Qirsh** architecture (the code still carries the original `expensy` package and plugin names), including entity-relationship database schemas, layer-by-layer software structure, state management pipelines, asynchronous notification systems, and end-to-end user workflows.
 
 ---
 
 ## 1. High-Level System Architecture
 
-Expensy is built with Flutter and Dart targeting Android. It follows a clean local-first reactive architecture powered by `Provider` for state management, `Drift` (backed by SQLite via Dart FFI in a background isolate) for relational persistence, and native Android services (AlarmManager, LocalNotifications, HomeWidget, QuickAdd EventChannels).
+Qirsh is built with Flutter and Dart targeting Android. It follows a clean local-first reactive architecture powered by `Provider` for state management, `Drift` (backed by SQLite via Dart FFI in a background isolate) for relational persistence, and native Android services (AlarmManager, LocalNotifications, HomeWidget, QuickAdd EventChannels).
 
 ```mermaid
 flowchart TD
