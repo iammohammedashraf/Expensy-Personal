@@ -344,6 +344,14 @@ class AppProvider extends ChangeNotifier {
   /// its transaction id. Kept loaded so a row can draw its lines without a
   /// query of its own.
   List<BillShare>             billShares   = [];
+
+  /// Links in the money model that point at something that is gone, counted
+  /// once at startup and kept for the Backup screen to show. Nothing here is
+  /// repaired: the count exists so a dangling link is seen rather than
+  /// guessed at, and it stays quiet while it is zero.
+  int orphanLinkCount = 0;
+  Map<String, int> orphanLinksByKind = const {};
+  bool _censusRun = false;
   List<LendedPayment>         lendedPayments = [];
   List<AssetItem>             assets       = [];
   List<Budget>                budgets      = [];
@@ -509,6 +517,20 @@ class AppProvider extends ChangeNotifier {
     balanceEdits         = await DBHelper.getBalanceEdits();
     _rebuildSplitsCache();
     _rebuildAccountSplitsCache();
+    // The money model's links are declared nowhere in the schema, so a link
+    // can point at something that is gone. One census read at startup, after
+    // everything is loaded; the screen shows it only when it is not zero.
+    if (!_censusRun) {
+      _censusRun = true;
+      try {
+        final report = await AppDatabase.instance.orphanCensus();
+        orphanLinksByKind = report;
+        orphanLinkCount = report.values.fold<int>(0, (a, b) => a + b);
+      } catch (_) {
+        orphanLinksByKind = const {};
+        orphanLinkCount = 0;
+      }
+    }
     // A fee belongs to the payment that carried it, including the ones older
     // builds left behind on the wrong day.
     try {
@@ -7438,6 +7460,12 @@ class AppProvider extends ChangeNotifier {
   Future<VoidCallback> deleteCategoryWithUndo(String id) async {
     final cat = categories.firstWhereOrNull((c) => c.id == id);
     if (cat == null) return () {};
+    // A category that still has rows filed on it is never deleted on its own:
+    // they would be left naming a category that is gone, and their spending
+    // would fall out of the category it belonged to. The screen asks where
+    // the rows should go and moves them first; this is the same rule in the
+    // one place that cannot be skipped.
+    if (await categoryUsage(id) > 0) return () {};
     final idx = categories.indexOf(cat);
     final childSnapshots = categories
         .where((c) => c.parentId == id)

@@ -57,7 +57,7 @@ void main() {
       expect(retrieved.name, 'Updated Bank');
       expect(retrieved.dontLinkToCard, isFalse);
 
-      await db.deleteAccount('acc_test_1');
+      await db.deleteAccountCascade('acc_test_1');
       accounts = await db.getAccounts();
       expect(accounts.any((a) => a.id == 'acc_test_1'), isFalse);
     });

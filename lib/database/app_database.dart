@@ -560,15 +560,6 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
-  Future<void> deleteAccount(String id) async {
-    await transaction(() async {
-      await customUpdate('DELETE FROM transactions WHERE account_id = ?',
-          variables: [Variable<String>(id)]);
-      await customUpdate('DELETE FROM accounts WHERE id = ?',
-          variables: [Variable<String>(id)]);
-    });
-  }
-
   // ── Categories ───────────────────────────────────────────────────────────
   Future<List<AppCategory>> getCategories() async {
     final rows = await customSelect(
@@ -884,6 +875,12 @@ class AppDatabase extends _$AppDatabase {
       }
 
       for (final id in doomed) {
+        // A bill's other people named this entry, so they go with it, before
+        // the entry does.
+        await customUpdate(
+          'DELETE FROM bill_shares WHERE transaction_id = ?',
+          variables: [Variable<String>(id)],
+        );
         await customUpdate(
           'DELETE FROM transaction_splits WHERE transaction_id = ?',
           variables: [Variable<String>(id)],
@@ -981,8 +978,16 @@ class AppDatabase extends _$AppDatabase {
   Future<void> updateRecurring(RecurringPayment r) async =>
       updateMap('recurring_payments', r.toMap(), 'id', r.id);
 
-  Future<void> deleteRecurring(String id) async =>
-      deleteRow('recurring_payments', 'id', id);
+  /// Deletes the plan and the history that names it. History first: a row
+  /// that points at the plan must not outlive it, and the order is the one a
+  /// declared constraint would require.
+  Future<void> deleteRecurring(String id) async {
+    await transaction(() async {
+      await customUpdate('DELETE FROM recurring_history WHERE recurring_id = ?',
+          variables: [Variable<String>(id)]);
+      await deleteRow('recurring_payments', 'id', id);
+    });
+  }
 
   // ── Wishlist ─────────────────────────────────────────────────────────────
   Future<List<WishlistItem>> getWishlist() async {
@@ -1029,9 +1034,13 @@ class AppDatabase extends _$AppDatabase {
   Future<void> updateLendedPerson(LendedPerson p) async =>
       updateMap('lended_people', p.toMap(), 'id', p.id);
 
+  /// Deletes a person with everything filed against them, in one transaction
+  /// and in the only order that never leaves a row pointing at something that
+  /// is already gone: the bill lines lose their links, then the payments, then
+  /// the lend records, then the person.
   Future<void> deleteLendedPerson(String id) async {
     await transaction(() async {
-      // Payment rows first: they reference the lended records.
+      await _clearBillShareLinksForPerson(id);
       await customUpdate(
           'DELETE FROM lended_payments WHERE lended_id IN (SELECT id FROM lended_money WHERE person_id = ?)',
           variables: [Variable<String>(id)]);
@@ -1040,6 +1049,20 @@ class AppDatabase extends _$AppDatabase {
       await customUpdate('DELETE FROM lended_people WHERE id = ?',
           variables: [Variable<String>(id)]);
     });
+  }
+
+  /// The bills that named [personId], or named money they owed, keep their
+  /// line and the name typed on it and lose the link. Run before the lend
+  /// records are deleted, so the lookup still finds them.
+  Future<void> _clearBillShareLinksForPerson(String personId) async {
+    await customUpdate(
+        'UPDATE bill_shares SET person_id = NULL '
+        'WHERE person_id = ? OR lended_id IN '
+        '(SELECT id FROM lended_money WHERE person_id = ?)',
+        variables: [Variable<String>(personId), Variable<String>(personId)]);
+    await customUpdate('UPDATE bill_shares SET lended_id = NULL '
+        'WHERE lended_id IN (SELECT id FROM lended_money WHERE person_id = ?)',
+        variables: [Variable<String>(personId)]);
   }
 
   // ── Bill shares ──────────────────────────────────────────────────────────
@@ -1086,11 +1109,22 @@ class AppDatabase extends _$AppDatabase {
   Future<void> updateLended(LendedMoney l) async =>
       updateMap('lended_money', l.toMap(), 'id', l.id);
 
-  Future<void> deleteLended(String id) async =>
-      deleteRow('lended_money', 'id', id);
+  /// Deletes one lend/borrow record and the payments against it. The bill
+  /// line that named it loses its link first, then the payments, then the
+  /// record: nothing is left pointing at a row that is already gone.
+  Future<void> deleteLended(String id) async {
+    await transaction(() async {
+      await customUpdate('UPDATE bill_shares SET lended_id = NULL WHERE lended_id = ?',
+          variables: [Variable<String>(id)]);
+      await customUpdate('DELETE FROM lended_payments WHERE lended_id = ?',
+          variables: [Variable<String>(id)]);
+      await deleteRow('lended_money', 'id', id);
+    });
+  }
 
   Future<void> deleteLendedForPerson(String personId) async {
     await transaction(() async {
+      await _clearBillShareLinksForPerson(personId);
       await customUpdate(
           'DELETE FROM lended_payments WHERE lended_id IN (SELECT id FROM lended_money WHERE person_id = ?)',
           variables: [Variable<String>(personId)]);
@@ -1226,10 +1260,15 @@ class AppDatabase extends _$AppDatabase {
   Future<void> updateGam3ya(Gam3ya g) async =>
       updateMap('gam3yas', g.toMap(), 'id', g.id);
 
+  /// Deletes the circle and the contributions recorded against it. The
+  /// payments go first: they name the circle, and deleting the circle while
+  /// they still pointed at it would fail the moment that link is enforced.
   Future<void> deleteGam3ya(String id) async {
-    await customStatement('DELETE FROM gam3yas WHERE id = ?', [id]);
-    await customStatement(
-        'DELETE FROM gam3ya_payments WHERE gam3ya_id = ?', [id]);
+    await transaction(() async {
+      await customStatement(
+          'DELETE FROM gam3ya_payments WHERE gam3ya_id = ?', [id]);
+      await customStatement('DELETE FROM gam3yas WHERE id = ?', [id]);
+    });
   }
 
   // ── Gam3ya payments (tracked contributions, two-way linked to txs) ─────
@@ -1406,7 +1445,8 @@ class AppDatabase extends _$AppDatabase {
 
   /// Every link in the money model, as child column to parent column. The
   /// schema declares no constraints, so these are the only places a dangling
-  /// reference can come from, and this is the list the census walks.
+  /// reference can come from, and this is the list the census walks. It is
+  /// every foreign-key column the tables have: 42 of them, all of them.
   static const List<List<String>> linkRegistry = [
     ['transactions', 'account_id', 'accounts', 'id'],
     ['transactions', 'category_id', 'categories', 'id'],
@@ -1446,6 +1486,10 @@ class AppDatabase extends _$AppDatabase {
     ['gam3ya_payments', 'transaction_id', 'transactions', 'id'],
     ['gam3ya_payments', 'account_id', 'accounts', 'id'],
     ['balance_edits', 'account_id', 'accounts', 'id'],
+    ['wishlist', 'goal_id', 'savings_goals', 'id'],
+    ['savings_goals', 'wishlist_item_id', 'wishlist', 'id'],
+    ['transaction_presets', 'to_account_id', 'accounts', 'id'],
+    ['bill_shares', 'settled_transaction_id', 'transactions', 'id'],
   ];
 
   /// Counts rows whose reference points at nothing, link by link. Read-only:

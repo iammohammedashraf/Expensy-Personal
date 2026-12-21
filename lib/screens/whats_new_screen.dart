@@ -39,6 +39,53 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.21.1.0.120', 'Every Line Holds', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.receipt_long_rounded,
+        'A bill with someone else on it can be deleted',
+        'A bill that had another person\'s share on it refused to delete, every time. The share lines go with the bill now, and the undo bar and the Trash screen bring them back with it, receivable and all.',
+        kind: ChangeKind.fix,
+        titleAr: 'الفاتورة اللي عليها نصيب حد تاني بقت تتمسح',
+        detailAr:
+            'الفاتورة اللي كان عليها نصيب شخص تاني كانت بترفض تتمسح، كل مرة. دلوقتي سطور الأنصبة بتمشي مع الفاتورة، وشريط التراجع وسلة المهملات بيرجعوها معاها، ومعاها المستحق.',
+    ),
+    ChangeItem(
+        Icons.drive_file_move_rounded,
+        'A category with entries is moved, not deleted',
+        'Deleting a subcategory now asks where its entries should go, exactly as a parent category does. Before, it deleted the subcategory and left its entries naming something that was gone: the colour left the row, the spending fell out of the budget above it, and the Analysis screen quietly moved it to Other.',
+        kind: ChangeKind.fix,
+        titleAr: 'الفئة اللي فيها قيود بتتنقل مش بتتمسح',
+        detailAr:
+            'لما تمسح فئة فرعية، التطبيق بقى يسأل القيود تروح فين، زي ما بيعمل مع الفئة الأب. قبل كده كان بيمسحها ويسيب القيود بتشاور على حاجة مش موجودة: اللون يختفي من السطر، والصرف يقع من الميزانية اللي فوقه، وشاشة التحليل تنقله على Other بهدوء.',
+    ),
+    ChangeItem(
+        Icons.person_off_rounded,
+        'Deleting a person leaves the bill standing',
+        'A bill that named someone keeps its line and the name, and drops the link to a person who is no longer there, instead of pointing at nothing.',
+        kind: ChangeKind.fix,
+        titleAr: 'مسح الشخص بيسيب الفاتورة مكانها',
+        detailAr:
+            'الفاتورة اللي كانت باسم حد بيفضل سطرها والاسم زي ما هو، وبيتشال بس الرابط لشخص مش موجود، بدل ما تفضل معلقة على ولا حاجة.',
+    ),
+    ChangeItem(
+        Icons.account_tree_rounded,
+        'Deletes go children first',
+        'A circle, a recurring plan and a lend record now remove what belongs to them before they go, and deleting an account takes the share lines of its bills with it. Nothing is left pointing at something that is gone.',
+        kind: ChangeKind.fix,
+        titleAr: 'المسح بيمشي من الأصغر للأكبر',
+        detailAr:
+            'الجمعية والخطة المتكررة وسجل القرص بقوا يشيلوا اللي بيتعلق بيهم قبل ما يمشوا، ومسح حساب بياخد معاه سطور أنصبة فواتيره. مفيش حاجة بتفضل بتشاور على حاجة مش موجودة.',
+    ),
+    ChangeItem(
+        Icons.fact_check_rounded,
+        'The Data integrity tile counts every link',
+        'Four links it used to skip are counted now, so the number it shows is the whole number. The count is read once when the app starts, so the tile carries it without being opened, and it stays quiet while it is zero.',
+        kind: ChangeKind.change,
+        titleAr: 'خانة سلامة البيانات بتحسب كل رابط',
+        detailAr:
+            'أربع روابط كانت بتتخطى بقت بتتحسب، فالرقم اللي بتعرضه هو الرقم كله. والعدد بيتقرأ مرة واحدة لما التطبيق يفتح، فالخانة شايلاه من غير ما تفتحها، وبتسكت وهو صفر.',
+    ),
+  ]),
   ReleaseNotes('1.21.0.0.119', 'One Line', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.account_tree_rounded,
@@ -1455,6 +1502,7 @@ const Map<String, String> kShipDates = {
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
   '1.19.14.0': '2026-12-21',
+  '1.21.1.0.120': '2026-12-22',
   '1.21.0.0.119': '2026-12-22',
   '1.20.0.0.118': '2026-12-21',
   '1.19.16.0.117': '2026-12-21',
@@ -1510,6 +1558,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.21.1.0.120': 'Every Line Holds',
   '1.21.0.0.119': 'One Line',
   '1.20.0.0.118': 'What\'s Left',
   '1.19.16.0.117': 'Own Name',
@@ -1548,6 +1597,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.21.1.0.120': 'كل سطر ماسك',
   '1.21.0.0.119': 'سطر واحد',
   '1.20.0.0.118': 'اللي فاضل',
   '1.19.16.0.117': 'اسمه',

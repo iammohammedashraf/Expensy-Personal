@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/services/update_service.dart';
+import 'package:expensy/utils/app_version.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -80,16 +81,20 @@ void main() {
 
   test('the version is read from the asset name, not the tag', () async {
     // The tag is `qirsh` for good and never a version; the build names itself
-    // in the asset.
+    // in the asset. The fixture is one build above whatever this build is, so
+    // the test keeps meaning something as the version moves.
+    final parts = kAppVersion.split('.');
+    final newer =
+        '${parts[0]}.${parts[1]}.${parts[2]}.${parts[3]}.${int.parse(parts[4]) + 1}';
     final svc = serviceWith(MockClient((_) async => http.Response(
         jsonEncode({
           'tag_name': 'qirsh',
           'body': 'One build.',
           'assets': [
             {
-              'name': 'Qirsh-v1.21.0.0.120.apk',
+              'name': 'Qirsh-v$newer.apk',
               'size': 4,
-              'browser_download_url': 'https://example.test/Qirsh-v1.21.0.0.120.apk',
+              'browser_download_url': 'https://example.test/Qirsh-v$newer.apk',
             },
             {
               'name': 'app-release.apk',
@@ -100,7 +105,7 @@ void main() {
         }),
         200)));
     final check = await svc.check(manual: true);
-    expect(check.release?.version, '1.21.0.0.120');
+    expect(check.release?.version, newer);
     expect(check.release?.assetName, 'app-release.apk',
         reason: 'the download stays the stable name');
   });
