@@ -44,6 +44,14 @@ import '../utils/numerals.dart';
 String _amt(AppProvider app, double v, String currency) =>
     app.settings.hideBalance ? '• • •' : formatAmount(v, currency);
 
+/// The figure without its currency: the header prints the code once at the
+/// top, so a sub-line does not repeat it.
+String _amtBare(AppProvider app, double v, String currency) {
+  final text = _amt(app, v, currency);
+  final cut = text.lastIndexOf(' ');
+  return cut < 0 ? text : text.substring(0, cut);
+}
+
 class AccountsScreen extends StatefulWidget {
   const AccountsScreen({super.key});
 
@@ -274,6 +282,10 @@ class _AccountsScreenState extends State<AccountsScreen> {
                               app, app.totalCardsOwed, app.settings.currency),
                           color: Ember.danger,
                           keyName: 'cardsOwedFigure',
+                          sub: app.totalCardsCommitted > 0
+                              ? '${l10n.creditCard_stillToBeBilledShort}: '
+                                  '${_amtBare(app, app.totalCardsCommitted, app.settings.currency)}'
+                              : null,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -284,6 +296,10 @@ class _AccountsScreenState extends State<AccountsScreen> {
                               app.settings.currency),
                           color: Ember.income,
                           keyName: 'cardsAvailableFigure',
+                          sub: app.totalCardsCommitted > 0
+                              ? '${l10n.creditCard_availableAfterInstalments}: '
+                                  '${_amtBare(app, app.totalCardsAvailable - app.totalCardsCommitted, app.settings.currency)}'
+                              : null,
                         ),
                       ),
                     ],
@@ -431,6 +447,7 @@ Widget _cardFigure({
   required String value,
   required Color color,
   required String keyName,
+  String? sub,
 }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,6 +475,18 @@ Widget _cardFigure({
               letterSpacing: -0.6),
         ),
       ),
+      if (sub != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            sub,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: color.withValues(alpha: 0.75),
+            ),
+          ),
+        ),
     ],
   );
 }
@@ -3251,12 +3280,32 @@ class _RealWorldCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              l10n.creditCard_allCaughtUp,
+                              // "All caught up" is only true when nothing is
+                              // scheduled either: a card with a zero posted
+                              // balance can still have instalments waiting.
+                              app.cardCommitment(acc.id).isScheduled
+                                  ? l10n.creditCard_nothingDueNow
+                                  : l10n.creditCard_allCaughtUp,
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                            if (app.cardCommitment(acc.id).isScheduled &&
+                                app.cardCommitment(acc.id).nextDate != null)
+                              Text(
+                                l10n.creditCard_nextDueOn(
+                                  formatAmount(
+                                      app.cardCommitment(acc.id).nextAmount,
+                                      acc.currency),
+                                  AppDate('d MMM', l10n.localeName).format(
+                                      app.cardCommitment(acc.id).nextDate!),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
                             if (statement.statementDate != null)
                               Text(
                                 l10n.accounts_nextCycleCloses(

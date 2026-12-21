@@ -4625,6 +4625,36 @@ abstract class AppLocalizations {
   /// **'Statement Balance'**
   String get creditCard_statementBalance;
 
+  /// No description provided for @creditCard_stillToBeBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to be billed (instalments)'**
+  String get creditCard_stillToBeBilled;
+
+  /// No description provided for @creditCard_stillToBeBilledShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to be billed'**
+  String get creditCard_stillToBeBilledShort;
+
+  /// No description provided for @creditCard_availableAfterInstalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Available after instalments'**
+  String get creditCard_availableAfterInstalments;
+
+  /// No description provided for @creditCard_nothingDueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due now'**
+  String get creditCard_nothingDueNow;
+
+  /// No description provided for @creditCard_nextDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {amount} on {date}'**
+  String creditCard_nextDueOn(Object amount, Object date);
+
   /// No description provided for @creditCard_unbilledBalance.
   ///
   /// In en, this message translates to:

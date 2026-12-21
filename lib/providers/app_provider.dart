@@ -268,6 +268,24 @@ class AppSettings {
   }
 }
 
+/// What a card has already committed to, beside what it has been billed.
+class CardCommitment {
+  /// The sum of what the running instalment plans will still take.
+  final double stillToBeBilled;
+
+  /// The next payment those plans will take, and the day they take it.
+  final double nextAmount;
+  final DateTime? nextDate;
+
+  const CardCommitment({
+    this.stillToBeBilled = 0,
+    this.nextAmount = 0,
+    this.nextDate,
+  });
+
+  bool get isScheduled => stillToBeBilled > 0;
+}
+
 class AppProvider extends ChangeNotifier {
   late final Set<String> Function() _gam3yaLinkedIdsFn =
       () => gam3yaLinkedTransactionIds;
@@ -939,6 +957,46 @@ class AppProvider extends ChangeNotifier {
     for (final a in accounts) {
       if (a.isDebit) continue;
       sum += convertToMain(a.balance, a.currency);
+    }
+    return sum;
+  }
+
+  /// What a card has already committed to: the instalment plans still running
+  /// on it, what they will take in total, and the next payment with its date.
+  /// The posted balance does not carry this - an instalment that has not been
+  /// billed yet is not debt, but the money is spoken for - so the screens read
+  /// both figures and never show "nothing due" while something is scheduled.
+  CardCommitment cardCommitment(String accountId) {
+    double total = 0;
+    double nextAmount = 0;
+    DateTime? next;
+    for (final r in recurring) {
+      if (r.accountId != accountId) continue;
+      if (r.recurringType != 'installment') continue;
+      if (r.paymentType != 'expense') continue;
+      if (r.isInstallmentEnded) continue;
+      total += r.remainingAmount;
+      if (next == null || r.nextDate.isBefore(next)) {
+        next = r.nextDate;
+        nextAmount = r.amount;
+      }
+    }
+    return CardCommitment(
+      stillToBeBilled: total,
+      nextAmount: nextAmount,
+      nextDate: next,
+    );
+  }
+
+  /// The commitment across the cards that count, in the main currency.
+  double get totalCardsCommitted {
+    double sum = 0.0;
+    for (final a in accounts) {
+      if (a.isDebit) continue;
+      if (!(a.isCard || a.isPaylater)) continue;
+      if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
+      final committed = cardCommitment(a.id).stillToBeBilled;
+      if (committed > 0) sum += convertToMain(committed, a.currency);
     }
     return sum;
   }

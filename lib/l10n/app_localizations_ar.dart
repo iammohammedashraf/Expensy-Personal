@@ -2553,6 +2553,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get creditCard_statementBalance => 'رصيد كشف الحساب';
 
   @override
+  String get creditCard_stillToBeBilled => 'المتبقي بالأقساط';
+
+  @override
+  String get creditCard_stillToBeBilledShort => 'المتبقي بالأقساط';
+
+  @override
+  String get creditCard_availableAfterInstalments => 'المتاح بعد الأقساط';
+
+  @override
+  String get creditCard_nothingDueNow => 'لا يوجد مستحق الآن';
+
+  @override
+  String creditCard_nextDueOn(Object amount, Object date) {
+    return 'التالي $amount في $date';
+  }
+
+  @override
   String get creditCard_unbilledBalance => 'غير مفوتر';
 
   @override

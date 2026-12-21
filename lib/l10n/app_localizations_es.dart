@@ -2565,6 +2565,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get creditCard_statementBalance => 'Saldo del estado de cuenta';
 
   @override
+  String get creditCard_stillToBeBilled => 'Still to be billed (instalments)';
+
+  @override
+  String get creditCard_stillToBeBilledShort => 'Still to be billed';
+
+  @override
+  String get creditCard_availableAfterInstalments =>
+      'Available after instalments';
+
+  @override
+  String get creditCard_nothingDueNow => 'Nothing due now';
+
+  @override
+  String creditCard_nextDueOn(Object amount, Object date) {
+    return 'Next $amount on $date';
+  }
+
+  @override
   String get creditCard_unbilledBalance => 'No facturado';
 
   @override
