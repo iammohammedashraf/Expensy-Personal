@@ -690,10 +690,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                         color: Ember.muted,
                                       ),
                                     ),
-                                    // A day with one entry already shows its
-                                    // amount on the row; the header total is
-                                    // for a day where the rows have to add up.
-                                    if (items.length > 1)
+                                    // The header carries a figure whenever
+                                    // the rows are hidden, and whenever there
+                                    // is more than one row to add up.
+                                    if (items.length > 1 ||
+                                        !_dayOpen(key, date))
                                     Text(
                                       signedAmount(
                                           dayTotal.abs(),
@@ -702,12 +703,17 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
-                                        color: dayTotal > 0
-                                            ? Ember.income
-                                            : (dayTotal < 0
-                                                ? Ember.accent
-                                                : cs.onSurface
-                                                    .withValues(alpha: 0.5)),
+                                        // Closed, it reads as pending money
+                                        // does: muted, so the day says what
+                                        // it is worth without shouting.
+                                        color: !_dayOpen(key, date)
+                                            ? Ember.muted
+                                            : (dayTotal > 0
+                                                ? Ember.income
+                                                : (dayTotal < 0
+                                                    ? Ember.accent
+                                                    : cs.onSurface.withValues(
+                                                        alpha: 0.5))),
                                       ),
                                     ),
                                     if (date.isAfter(DateTime.now()))
