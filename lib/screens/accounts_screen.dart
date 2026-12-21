@@ -238,6 +238,31 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     l10n.accounts_totalBalanceSub,
                     style: TextStyle(fontSize: 11.5, color: Ember.muted),
                   ),
+                ] else if (app.countedCardCount == 0) ...[
+                  // Nothing credit-like in the deck: the pair would read zero
+                  // over a debit card holding money. The header answers with
+                  // the balance those cards actually carry.
+                  _cardFigure(
+                    label: l10n.accounts_balance,
+                    value: _amt(
+                        app, app.totalCardsBalance, app.settings.currency),
+                    color: Ember.text,
+                    keyName: 'cardsBalanceFigure',
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    app.excludedBalanceCardNames.isEmpty
+                        ? (app.countedBalanceCardCount == 1
+                            ? l10n.accounts_cardsBalanceOne
+                            : l10n.accounts_cardsBalanceCounted(
+                                Numerals.count(app.countedBalanceCardCount)))
+                        : l10n.accounts_cardsBalanceExcluded(
+                            Numerals.count(app.countedBalanceCardCount),
+                            app.excludedBalanceCardNames.join('، '),
+                          ),
+                    key: const Key('cardsCountLine'),
+                    style: TextStyle(fontSize: 11.5, color: Ember.muted),
+                  ),
                 ] else ...[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,

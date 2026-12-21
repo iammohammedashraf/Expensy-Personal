@@ -3183,6 +3183,18 @@
   "@accounts_dueDayLabel": {
     "description": "A paylater card's face: the day the money is due"
   },
+  "accounts_cardsBalanceCounted": "{count} cards, their balance",
+  "accounts_cardsBalanceOne": "one card, its balance",
+  "@accounts_cardsBalanceOne": {
+    "description": "Cards tab balance hero when a single card is counted"
+  },
+  "@accounts_cardsBalanceCounted": {
+    "description": "Cards tab hero when no card carries credit"
+  },
+  "accounts_cardsBalanceExcluded": "{count} cards, {names} left out",
+  "@accounts_cardsBalanceExcluded": {
+    "description": "Cards tab balance hero, naming the cards left out"
+  },
   "accounts_cardsOwed": "Card balances",
   "@accounts_cardsOwed": {
     "description": "Cards tab hero"

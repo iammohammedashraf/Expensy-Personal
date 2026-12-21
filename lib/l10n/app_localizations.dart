@@ -9588,6 +9588,24 @@ abstract class AppLocalizations {
   /// **'Due day'**
   String get accounts_dueDayLabel;
 
+  /// Cards tab hero when no card carries credit
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cards, their balance'**
+  String accounts_cardsBalanceCounted(Object count);
+
+  /// Cards tab balance hero when a single card is counted
+  ///
+  /// In en, this message translates to:
+  /// **'one card, its balance'**
+  String get accounts_cardsBalanceOne;
+
+  /// Cards tab balance hero, naming the cards left out
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cards, {names} left out'**
+  String accounts_cardsBalanceExcluded(Object count, Object names);
+
   /// Cards tab hero
   ///
   /// In en, this message translates to:

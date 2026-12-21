@@ -978,6 +978,34 @@ class AppProvider extends ChangeNotifier {
             a.name
       ];
 
+  /// The balance across the cards that carry no credit at all: a debit or a
+  /// prepaid card answers with its balance, so the header answers with theirs
+  /// when the deck holds nothing credit-like.
+  double get totalCardsBalance {
+    double sum = 0.0;
+    for (final a in accounts) {
+      if (!(a.isDebit || a.isPrepaid)) continue;
+      if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
+      sum += convertToMain(a.balance, a.currency);
+    }
+    return sum;
+  }
+
+  /// How many debit and prepaid cards that balance counts.
+  int get countedBalanceCardCount => accounts
+      .where((a) =>
+          (a.isDebit || a.isPrepaid) &&
+          !(a.excludeFromTotal || a.excludeFromBankTotal))
+      .length;
+
+  /// The debit and prepaid cards the balance leaves out, by name.
+  List<String> get excludedBalanceCardNames => [
+        for (final a in accounts)
+          if ((a.isDebit || a.isPrepaid) &&
+              (a.excludeFromTotal || a.excludeFromBankTotal))
+            a.name
+      ];
+
   /// The cards the two figures count.
   int get countedCardCount => accounts
       .where((a) =>

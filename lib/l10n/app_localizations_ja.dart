@@ -5485,6 +5485,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accounts_dueDayLabel => 'Due day';
 
   @override
+  String accounts_cardsBalanceCounted(Object count) {
+    return '$count cards, their balance';
+  }
+
+  @override
+  String get accounts_cardsBalanceOne => 'one card, its balance';
+
+  @override
+  String accounts_cardsBalanceExcluded(Object count, Object names) {
+    return '$count cards, $names left out';
+  }
+
+  @override
   String get accounts_cardsOwed => 'Card balances';
 
   @override
