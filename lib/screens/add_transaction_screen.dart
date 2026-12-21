@@ -183,6 +183,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           ? e.currency
           : (acc?.currency ?? app.settings.currency);
 
+      final existingLines = app.billSharesFor(e.id);
+      if (existingLines.isNotEmpty) {
+        _billSplit = true;
+        _billLines
+          ..clear()
+          ..addAll(existingLines);
+      }
+
       _loadExistingSplits();
       _loadExistingAccountSplitsAndFee();
     }
@@ -808,6 +816,16 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           feeAmount: txFeeAmount,
           feeAccountId: txFeeAccountId,
         );
+        // The bill's lines follow the bill: what the form holds now is what
+        // the bill ends up with, and anything dropped is reversed.
+        await app.setBillSharesFor(
+          targetTx,
+          _billSplit
+              ? _billLines
+                  .where((l) => l.amount > 0 && l.name.trim().isNotEmpty)
+                  .toList()
+              : const <BillShare>[],
+        );
       } else {
         await app.addTransaction(
           targetTx,
@@ -1232,7 +1250,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                             if (!isLocked &&
                                 _type == 'expense' &&
                                 !_isSplit &&
-                                !_isAccSplit)
+                                !_isAccSplit &&
+                                (!isEdit || _billSplit))
                               EmberPill(
                                 key: const Key('billSplitPill'),
                                 label: l10n.bill_pill,
@@ -1321,7 +1340,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           const SizedBox(height: 12),
                           _buildAccountSplitEditor(app, sym),
                         ],
-                        if (_billSplit && !_isSplit && !isEdit) ...[
+                        if (_billSplit && !_isSplit) ...[
                           const SizedBox(height: 12),
                           _buildBillEditor(app, l10n, accent, sym),
                         ],

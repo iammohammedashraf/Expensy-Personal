@@ -90,7 +90,7 @@ const List<CashewCat> kSystemCategories = [
       0xFF6A1B9A, 'Bank'),
   CashewCat('sys_loan_disbursement', 'Loan disbursement', 'صرف قرض', 'transfer',
       0xFF6A1B9A, 'Bank'),
-  CashewCat('sys_bill_share', 'Bill share', 'مساهمة في فاتورة', 'transfer',
+  CashewCat('sys_bill_share', 'Bill share', 'نصيب في فاتورة', 'transfer',
       0xFF8E6E53, 'People'),
   CashewCat('sys_transfer', 'Transfer', 'تحويل', 'transfer', 0xFF4CAF50, 'Exchange'),
   CashewCat('sys_investment', 'Investment', 'استثمار', 'investment',

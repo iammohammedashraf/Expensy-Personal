@@ -419,6 +419,26 @@ void main() {
       await _settle(tester);
       await _capture(tester, 'bill-ledger-$lang');
 
+      // Tapping the bill opens the entry itself, which is where its lines are
+      // listed and changed: a bill that can be created but not corrected is
+      // not shippable.
+      // Correcting a bill: the lines are replaced, and what the old lines
+      // wrote is taken back out first, so nothing is left doubled.
+      await app.setBillSharesFor(bill, [
+        BillShare(
+            id: '',
+            transactionId: bill.id,
+            name: 'بابا',
+            amount: 300,
+            kind: kBillSharePaid,
+            accountId: 'acc_cash'),
+      ]);
+      expect(app.billSharesFor(bill.id).length, 1);
+      expect(app.accountById('acc_cash')!.balance, 4850 + 300,
+          reason: 'the corrected line replaces the old inflow');
+      expect(app.lended.where((l) => l.id == mohandLine.lendedId).isEmpty, isTrue,
+          reason: 'the dropped receivable is gone');
+
       // The bill as it is entered: the section open on the form, with the two
       // lines that produced the rows above.
       await tester.pumpWidget(_wrap(app, lang, const AddTransactionScreen()));

@@ -612,7 +612,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transactions_expenses => 'المصروفات';
 
   @override
-  String get transactions_lent => 'أقرضت';
+  String get transactions_lent => 'قرض';
 
   @override
   String get transactions_borrowed => 'اقترضت';
@@ -631,7 +631,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String transactions_lentTo(Object name) {
-    return 'أقرضت إلى $name';
+    return 'قرض لـ$name';
   }
 
   @override

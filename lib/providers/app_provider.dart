@@ -2180,6 +2180,133 @@ class AppProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// Replaces every line on [bill] with [lines]: what was there is reversed
+  /// (its inflow taken back out of the account, its receivable dropped) and the
+  /// new lines are written the same way the entry form writes them. One call
+  /// so a correction cannot leave half a bill behind.
+  Future<void> setBillSharesFor(
+      AppTransaction bill, List<BillShare> lines) async {
+    await _serializeMutation(() async {
+      final existing = billSharesFor(bill.id);
+      final now = DateTime.now().toIso8601String();
+      final written = <BillShare>[];
+      final inflows = <AppTransaction>[];
+      final newLended = <LendedMoney>[];
+      final newPeople = <LendedPerson>[];
+      final removedLended = <String>{};
+
+      await DBHelper.transaction(() async {
+        for (final old in existing) {
+          final inflowId = old.settledTransactionId;
+          if (inflowId != null && inflowId.isNotEmpty) {
+            final inflow = transactions.where((x) => x.id == inflowId).firstOrNull;
+            if (inflow != null) {
+              final balId = balanceAccountIdFor(inflow.accountId);
+              final rev = _txDelta(inflow, reverse: true);
+              await DBHelper.applyDeleteTransactionWithBalance(
+                  inflowId, balId, rev);
+              _patchAccountBalance(balId, rev);
+            }
+          }
+          final lendedId = old.lendedId;
+          if (lendedId != null && lendedId.isNotEmpty) {
+            await DBHelper.deleteLended(lendedId);
+            removedLended.add(lendedId);
+          }
+        }
+        if (existing.isNotEmpty) {
+          await DBHelper.deleteBillSharesFor(bill.id);
+        }
+
+        for (final line in lines) {
+          if (line.amount <= 0) continue;
+          var out = line.copyWith(
+              id: line.id.isEmpty ? newId() : line.id,
+              transactionId: bill.id,
+              createdAt: now);
+          if (out.isPaid) {
+            final accId = balanceAccountIdFor(out.accountId ?? bill.accountId);
+            final inflow = AppTransaction(
+              id: newId(),
+              type: 'income',
+              amount: out.amount,
+              description:
+                  bill.description.isEmpty ? 'Bill share' : bill.description,
+              accountId: accId,
+              paidViaAccountId: null,
+              categoryId: 'sys_bill_share',
+              date: bill.date,
+              note: 'bill:${bill.id}',
+              currency: bill.currency,
+            );
+            await DBHelper.applyTransactionWithBalance(inflow, out.amount);
+            out = out.copyWith(accountId: accId, settledTransactionId: inflow.id);
+            inflows.add(inflow);
+          } else {
+            var personId = out.personId;
+            if (personId == null || personId.isEmpty) {
+              final name = out.name.trim();
+              final existingPerson = lendedPeople.firstWhere(
+                (p) => p.name.trim().toLowerCase() == name.toLowerCase(),
+                orElse: () =>
+                    LendedPerson(id: newId(), name: name, colorValue: 0xFF6750A4),
+              );
+              if (lendedPeople.every((p) => p.id != existingPerson.id) &&
+                  newPeople.every((p) => p.id != existingPerson.id)) {
+                newPeople.add(existingPerson);
+                await DBHelper.insertLendedPerson(existingPerson);
+              }
+              personId = existingPerson.id;
+            }
+            final row = LendedMoney(
+              id: newId(),
+              personId: personId,
+              amount: out.amount,
+              type: out.isOwed ? 'lent' : 'borrowed',
+              accountId: null,
+              date: bill.date,
+              dueDate: (out.dueDate ?? '').isEmpty
+                  ? null
+                  : DateTime.tryParse(out.dueDate!),
+              notes:
+                  bill.description.isEmpty ? 'Bill share' : bill.description,
+              currency: bill.currency,
+            );
+            await DBHelper.insertLended(row);
+            newLended.add(row);
+            out = out.copyWith(personId: personId, lendedId: row.id);
+          }
+          await DBHelper.insertBillShare(out);
+          written.add(out);
+        }
+      });
+
+      // In memory, after the commit.
+      for (final old in existing) {
+        final inflowId = old.settledTransactionId;
+        if (inflowId != null && inflowId.isNotEmpty) {
+          transactions = transactions.where((x) => x.id != inflowId).toList();
+        }
+      }
+      for (final inflow in inflows) {
+        _patchAccountBalance(inflow.accountId, inflow.amount);
+        _insertTransactionInMemory(inflow);
+      }
+      billShares = [
+        ...billShares.where((s) => s.transactionId != bill.id),
+        ...written
+      ];
+      if (removedLended.isNotEmpty) {
+        lended = lended.where((l) => !removedLended.contains(l.id)).toList();
+      }
+      if (newLended.isNotEmpty) lended = [...newLended, ...lended];
+      if (newPeople.isNotEmpty) lendedPeople = [...lendedPeople, ...newPeople];
+      notifyListeners();
+      updateHomeWidgets();
+      recordNetWorthSnapshot();
+    });
+  }
+
   Future<void> updateTransaction(
     AppTransaction updated,
     AppTransaction original, {

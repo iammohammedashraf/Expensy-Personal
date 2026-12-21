@@ -272,7 +272,7 @@ class AppDatabase extends _$AppDatabase {
               CategoriesCompanion.insert(
                 id: 'sys_bill_share',
                 name: 'Bill share',
-                nameAr: const Value('مساهمة في فاتورة'),
+                nameAr: const Value('نصيب في فاتورة'),
                 type: 'transfer',
                 colorValue: 0xFF8E6E53,
               ),
