@@ -61,6 +61,9 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
   late int _hour;
   late int _minute;
 
+  /// Which ring the dial is showing: idle, the hours, or the minutes in fives.
+  _DialMode _dialMode = _DialMode.idle;
+
   /// 0 is the date step, 1 is the time step. He described a flow, not a
   /// draggable sheet: the date first, Next, then the time.
   int _step = 0;
@@ -110,16 +113,6 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
     );
-  }
-
-  /// The dial writes back into the same two numbers the digital steppers use,
-  /// so the two halves of this sheet can never disagree.
-  void _setFromDial({int? hour, int? minute}) {
-    setState(() {
-      if (hour != null) _hour = hour % 24;
-      if (minute != null) _minute = minute % 60;
-      _syncTyped();
-    });
   }
 
   void _popWithValue() => Navigator.of(context).pop(
@@ -393,7 +386,10 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
+        AnimatedOpacity(
+          duration: const Duration(milliseconds: 200),
+          opacity: _dialMode == _DialMode.idle ? 1 : 0.3,
+          child: Center(
           child: SizedBox(
             width: 150,
             child: TextFormField(
@@ -417,17 +413,46 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
             ),
           ),
         ),
+        ),
         const SizedBox(height: 4),
         Center(
-          child: _AnalogDial(
-            numeralStyle: TextStyle(
-                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                fontFamilyFallback:
-                    Theme.of(context).textTheme.bodyMedium?.fontFamilyFallback),
-            hour: _hour,
-            minute: _minute,
-            onHour: (h) => _setFromDial(hour: h),
-            onMinute: (m) => _setFromDial(minute: m),
+          child: AnimatedScale(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            scale: _dialMode == _DialMode.idle ? 1.0 : 1.08,
+            child: _AnalogDial(
+              numeralStyle: TextStyle(
+                  fontFamily:
+                      Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                  fontFamilyFallback:
+                      Theme.of(context).textTheme.bodyMedium?.fontFamilyFallback),
+              hour: _hour,
+              minute: _minute,
+              mode: _dialMode,
+              onTapDial: () {
+                AppHaptics.tap(context, HapticStrength.selection);
+                setState(() => _dialMode = _DialMode.hour);
+              },
+              onPickHour: (h) {
+                AppHaptics.tap(context, HapticStrength.selection);
+                setState(() {
+                  final pm = _hour >= 12;
+                  _hour = pm ? (h == 12 ? 12 : h) + 12 : (h == 12 ? 0 : h);
+                  _syncTyped();
+                  // Choosing the hour hands the choice to the minutes.
+                  _dialMode = _DialMode.minute;
+                });
+              },
+              onPickMinute: (m) {
+                AppHaptics.tap(context, HapticStrength.selection);
+                setState(() {
+                  _minute = m % 60;
+                  _syncTyped();
+                  // The minutes settle the clock back into its place.
+                  _dialMode = _DialMode.idle;
+                });
+              },
+            ),
           ),
         ),
       ],
@@ -438,60 +463,34 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
 /// The dial. Two hands, both draggable: the short one sets the hour, the long
 /// one the minute. The angle follows the finger, so the hand he drags is the
 /// one he sees move.
-class _AnalogDial extends StatefulWidget {
+/// Which numbers the dial is showing.
+enum _DialMode { idle, hour, minute }
+
+class _AnalogDial extends StatelessWidget {
   final TextStyle numeralStyle;
   final int hour;
   final int minute;
-  final void Function(int) onHour;
-  final void Function(int) onMinute;
+  final _DialMode mode;
+  final VoidCallback onTapDial;
+  final void Function(int) onPickHour;
+  final void Function(int) onPickMinute;
   const _AnalogDial({
     required this.numeralStyle,
     required this.hour,
     required this.minute,
-    required this.onHour,
-    required this.onMinute,
+    required this.mode,
+    required this.onTapDial,
+    required this.onPickHour,
+    required this.onPickMinute,
   });
 
-  @override
-  State<_AnalogDial> createState() => _AnalogDialState();
-}
-
-class _AnalogDialState extends State<_AnalogDial> {
-  // Which hand the last drag grabbed: 'h' for the short one, 'm' for the long.
-  String? _dragging;
-
-  /// The angle of a point from the dial's centre, with twelve o'clock at zero.
+  /// The angle of a point from the dial's centre, twelve o'clock at zero.
   double _angle(Offset local, Size size) {
     final centre = Offset(size.width / 2, size.height / 2);
     final v = local - centre;
     var a = math.atan2(v.dx, -v.dy) * 180 / math.pi;
     if (a < 0) a += 360;
     return a;
-  }
-
-  void _handle(Offset local, Size size) {
-    final a = _angle(local, size);
-    if (_dragging == 'h') {
-      final h = ((a / 30).round()) % 12;
-      final pm = widget.hour >= 12;
-      widget.onHour(pm ? (h == 0 ? 12 : h) + 12 : (h == 0 ? 12 : h) % 24);
-    } else if (_dragging == 'm') {
-      widget.onMinute((a / 6).round() % 60);
-    }
-  }
-
-  void _pick(Offset local, Size size) {
-    // Whichever hand the finger landed nearest decides which one moves.
-    final a = _angle(local, size);
-    final hourAngle = (widget.hour % 12) * 30.0;
-    final minuteAngle = widget.minute * 6.0;
-    double gap(double x, double y) {
-      final d = (x - y).abs() % 360;
-      return d > 180 ? 360 - d : d;
-    }
-
-    _dragging = gap(a, hourAngle) <= gap(a, minuteAngle) ? 'h' : 'm';
-    _handle(local, size);
   }
 
   @override
@@ -505,15 +504,27 @@ class _AnalogDialState extends State<_AnalogDial> {
           return GestureDetector(
             key: const Key('dateTimeDial'),
             behavior: HitTestBehavior.opaque,
-            onPanStart: (d) => _pick(d.localPosition, size),
-            onPanUpdate: (d) => _handle(d.localPosition, size),
-            onPanEnd: (_) => _dragging = null,
+            onTapUp: (d) {
+              final a = _angle(d.localPosition, size);
+              if (mode == _DialMode.idle) {
+                onTapDial();
+                return;
+              }
+              if (mode == _DialMode.hour) {
+                final n = ((a / 30).round()) % 12;
+                onPickHour(n == 0 ? 12 : n);
+                return;
+              }
+              // Minutes go in fives: 05, 10, 15 and so on around the face.
+              onPickMinute(((a / 30).round() % 12) * 5);
+            },
             child: CustomPaint(
               size: size,
               painter: _DialPainter(
-                numeralStyle: widget.numeralStyle,
-                hour: widget.hour,
-                minute: widget.minute,
+                numeralStyle: numeralStyle,
+                hour: hour,
+                minute: minute,
+                mode: mode,
                 accent: Ember.accent,
                 face: Ember.surface,
                 line: Ember.line,
@@ -532,6 +543,7 @@ class _DialPainter extends CustomPainter {
   final TextStyle numeralStyle;
   final int hour;
   final int minute;
+  final _DialMode mode;
   final Color accent;
   final Color face;
   final Color line;
@@ -541,6 +553,7 @@ class _DialPainter extends CustomPainter {
     required this.numeralStyle,
     required this.hour,
     required this.minute,
+    required this.mode,
     required this.accent,
     required this.face,
     required this.line,
@@ -570,21 +583,23 @@ class _DialPainter extends CustomPainter {
       canvas.drawLine(inner, outer, ringPaint);
     }
 
-    // The four quarters are numbered, dim: an analog face with no numbers is a
-    // guess about where the hand is pointing.
-    for (final q in const [12, 3, 6, 9]) {
-      final a = (q % 12) * 30 * math.pi / 180;
-      final at = centre +
-          Offset(math.sin(a) * (radius - 26), -math.cos(a) * (radius - 26));
-      final tp = TextPainter(
-        text: TextSpan(
-          text: Numerals.digits('$q'),
-          style: numeralStyle.copyWith(
-              color: muted, fontSize: 12, fontWeight: FontWeight.w700),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+    // Idle, only the quarters are numbered, dim: a face with no numbers is a
+    // guess about where the hand is pointing. The hour ring shows all twelve;
+    // the minute ring shows them in fives, as he described.
+    if (mode == _DialMode.idle) {
+      for (final q in const [12, 3, 6, 9]) {
+        _number(canvas, centre, radius, q * 30, q, muted, 12, false);
+      }
+    } else if (mode == _DialMode.hour) {
+      for (var i = 1; i <= 12; i++) {
+        _number(
+            canvas, centre, radius, i * 30, i, text, 14, i % 12 == hour % 12);
+      }
+    } else {
+      for (var i = 1; i <= 12; i++) {
+        _number(
+            canvas, centre, radius, i * 30, i * 5, text, 13, i * 5 == minute);
+      }
     }
 
     Offset handPoint(double angleDeg, double length) {
@@ -609,7 +624,27 @@ class _DialPainter extends CustomPainter {
     canvas.drawCircle(centre, 4, Paint()..color = accent);
   }
 
+  /// One number on the face, the chosen one in the accent so the choice is
+  /// visible before it lands.
+  void _number(Canvas canvas, Offset centre, double radius, double angleDeg,
+      int label, Color color, double size, bool active) {
+    final a = angleDeg * math.pi / 180;
+    final at = centre +
+        Offset(math.sin(a) * (radius - 26), -math.cos(a) * (radius - 26));
+    final tp = TextPainter(
+      text: TextSpan(
+        text: Numerals.digits(label == 0 ? '60' : '$label'),
+        style: numeralStyle.copyWith(
+            color: active ? accent : color,
+            fontSize: size,
+            fontWeight: active ? FontWeight.w800 : FontWeight.w700),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+  }
+
   @override
   bool shouldRepaint(_DialPainter old) =>
-      old.hour != hour || old.minute != minute;
+      old.hour != hour || old.minute != minute || old.mode != mode;
 }

@@ -138,10 +138,18 @@ void main() {
     expect(find.text('07:45'), findsOneWidget);
     await shoot(tester, 'date-sheet-time-typed');
 
-    // And the other direction: moving the hands rewrites the digits, so the
-    // two views never disagree.
-    final dial = tester.getCenter(find.byKey(const Key('dateTimeDial')));
-    await tester.dragFrom(dial + const Offset(0, -60), const Offset(70, 40));
+    // The dial is a two-tap picker now: tapping lifts it and shows the hours,
+    // picking an hour hands over to the minutes in fives, picking a minute
+    // settles it back.
+    await tester.tap(find.byKey(const Key('dateTimeDial')));
+    await tester.pumpAndSettle();
+    await shoot(tester, 'date-sheet-dial-hours');
+    // Three o'clock, from the top of the face clockwise.
+    final dialRect = tester.getRect(find.byKey(const Key('dateTimeDial')));
+    await tester.tapAt(Offset(dialRect.center.dx, dialRect.top + 40));
+    await tester.pumpAndSettle();
+    await shoot(tester, 'date-sheet-dial-minutes');
+    await tester.tapAt(Offset(dialRect.center.dx + 90, dialRect.center.dy));
     await tester.pumpAndSettle();
     final typedNow = tester
         .widget<EditableText>(find.byType(EditableText))
