@@ -485,6 +485,7 @@
   },
   "pacing_overPaced": "Pace Alert — slow down to stay in budget",
   "pacing_budgetExhausted": "Budget reached — no daily allowance left",
+  "pacing_afterCommitted": "after {amount} due by {date}",
   "pacing_onTrack": "On track",
   "pacing_fast": "Pacing fast",
   "pacing_alert": "Pace alert",

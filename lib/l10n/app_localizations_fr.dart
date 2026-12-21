@@ -933,6 +933,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Budget épuisé — plus de marge quotidienne';
 
   @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'after $amount due by $date';
+  }
+
+  @override
   String get pacing_onTrack => 'Dans les clous';
 
   @override

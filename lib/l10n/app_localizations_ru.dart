@@ -928,6 +928,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Бюджет исчерпан — дневной лимит отсутствует';
 
   @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'after $amount due by $date';
+  }
+
+  @override
   String get pacing_onTrack => 'По графику';
 
   @override

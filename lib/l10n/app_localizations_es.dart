@@ -931,6 +931,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Presupuesto agotado — sin margen diario';
 
   @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'after $amount due by $date';
+  }
+
+  @override
   String get pacing_onTrack => 'En buen ritmo';
 
   @override

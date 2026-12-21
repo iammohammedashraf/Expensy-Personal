@@ -259,6 +259,7 @@
   "pacing_caution": "صرف متسارع — اضبط الصرف إلى {amount}/يوم",
   "pacing_overPaced": "تنبيه سرعة الصرف — خفف الصرف للبقاء ضمن الميزانية",
   "pacing_budgetExhausted": "استُنفدت الميزانية — لا يوجد مخصص يومي متبقٍ",
+  "pacing_afterCommitted": "بعد {amount} مستحقة قبل {date}",
   "pacing_onTrack": "ضمن المعدل",
   "pacing_fast": "صرف متسارع",
   "pacing_alert": "تنبيه الصرف",

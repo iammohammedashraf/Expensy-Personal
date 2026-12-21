@@ -908,6 +908,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pacing_budgetExhausted => '预算已达上限 — 无剩余每日额度';
 
   @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'after $amount due by $date';
+  }
+
+  @override
   String get pacing_onTrack => '节奏良好';
 
   @override

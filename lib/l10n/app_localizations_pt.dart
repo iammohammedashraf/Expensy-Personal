@@ -930,6 +930,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Orçamento esgotado — sem saldo diário restante';
 
   @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'after $amount due by $date';
+  }
+
+  @override
   String get pacing_onTrack => 'No ritmo certo';
 
   @override

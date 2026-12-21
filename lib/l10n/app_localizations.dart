@@ -1691,6 +1691,12 @@ abstract class AppLocalizations {
   /// **'Budget reached — no daily allowance left'**
   String get pacing_budgetExhausted;
 
+  /// No description provided for @pacing_afterCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'after {amount} due by {date}'**
+  String pacing_afterCommitted(Object amount, Object date);
+
   /// No description provided for @pacing_onTrack.
   ///
   /// In en, this message translates to:

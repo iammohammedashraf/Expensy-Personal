@@ -914,6 +914,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pacing_budgetExhausted => '予算上限に到達 — 本日の利用可能額はありません';
 
   @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'after $amount due by $date';
+  }
+
+  @override
   String get pacing_onTrack => '順調';
 
   @override

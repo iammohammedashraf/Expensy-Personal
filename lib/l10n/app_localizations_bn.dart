@@ -926,6 +926,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get pacing_budgetExhausted => 'বাজেট শেষ — আজ আর কোনো বরাদ্দ নেই';
 
   @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'after $amount due by $date';
+  }
+
+  @override
   String get pacing_onTrack => 'সঠিক পথে';
 
   @override

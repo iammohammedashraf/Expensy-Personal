@@ -4423,6 +4423,25 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
+  /// What the recurring bills will still take before [until], in the main
+  /// currency. A budget that does not count these is telling him the money is
+  /// his when it is already spoken for.
+  double recurringCommittedUntil(DateTime until, {DateTime? from}) {
+    final start = from ?? DateTime.now();
+    final end = DateTime(until.year, until.month, until.day, 23, 59, 59, 999);
+    double sum = 0.0;
+    for (final r in recurring) {
+      if (r.paymentType != 'expense') continue;
+      if (r.isInstallmentEnded) continue;
+      final due = r.nextDate;
+      if (due.isBefore(DateTime(start.year, start.month, start.day))) continue;
+      if (due.isAfter(end)) continue;
+      final cur = accountById(r.accountId)?.currency ?? settings.currency;
+      sum += convertToMain(r.amount, cur);
+    }
+    return sum;
+  }
+
   /// Computes the daily Safe-to-Spend pacing analysis for [budget].
   BudgetPacingInfo budgetPacing(Budget budget, [DateTime? referenceDate]) {
     final now = referenceDate ?? DateTime.now();
@@ -4443,8 +4462,13 @@ class AppProvider extends ChangeNotifier {
     final allowance = budgetEffectiveAllowance(budget, now);
     final spent = budgetSpent(budget, now);
     final remaining = allowance - spent;
-    final safeDaily = (allowance > 0 && remaining > 0)
-        ? remaining / daysRemaining
+    final periodEnd = budget.period == 'weekly'
+        ? periodStart.add(const Duration(days: 6))
+        : DateTime(now.year, now.month + 1, 0);
+    final committed = recurringCommittedUntil(periodEnd, from: now);
+    final afterCommitted = remaining - committed;
+    final safeDaily = (allowance > 0 && afterCommitted > 0)
+        ? afterCommitted / daysRemaining
         : 0.0;
 
     final double pacingRatio;
@@ -4459,6 +4483,9 @@ class AppProvider extends ChangeNotifier {
     final BudgetPacingStatus status;
     if (spent > allowance) {
       status = BudgetPacingStatus.exceeded;
+    } else if (spent + committed > allowance) {
+      // The month's bills alone would take the rest: the pace is not free.
+      status = BudgetPacingStatus.overPaced;
     } else if (pacingRatio > 1.25) {
       status = BudgetPacingStatus.overPaced;
     } else if (pacingRatio > 1.0) {
@@ -4476,6 +4503,7 @@ class AppProvider extends ChangeNotifier {
       spent: spent,
       allowance: allowance,
       remainingAmount: remaining < 0 ? 0.0 : remaining,
+      committed: committed,
       status: status,
     );
   }
@@ -4501,8 +4529,12 @@ class AppProvider extends ChangeNotifier {
     }
 
     final remaining = totalAllowance - totalSpent;
-    final safeDaily = (totalAllowance > 0 && remaining > 0)
-        ? remaining / daysRemaining
+    final committed = recurringCommittedUntil(
+        DateTime(now.year, now.month + 1, 0),
+        from: now);
+    final afterCommitted = remaining - committed;
+    final safeDaily = (totalAllowance > 0 && afterCommitted > 0)
+        ? afterCommitted / daysRemaining
         : 0.0;
 
     final double pacingRatio;
@@ -4517,6 +4549,8 @@ class AppProvider extends ChangeNotifier {
     final BudgetPacingStatus status;
     if (totalSpent > totalAllowance) {
       status = BudgetPacingStatus.exceeded;
+    } else if (totalSpent + committed > totalAllowance) {
+      status = BudgetPacingStatus.overPaced;
     } else if (pacingRatio > 1.25) {
       status = BudgetPacingStatus.overPaced;
     } else if (pacingRatio > 1.0) {
@@ -4534,6 +4568,7 @@ class AppProvider extends ChangeNotifier {
       spent: totalSpent,
       allowance: totalAllowance,
       remainingAmount: remaining < 0 ? 0.0 : remaining,
+      committed: committed,
       status: status,
     );
   }

@@ -923,6 +923,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'استُنفدت الميزانية — لا يوجد مخصص يومي متبقٍ';
 
   @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'بعد $amount مستحقة قبل $date';
+  }
+
+  @override
   String get pacing_onTrack => 'ضمن المعدل';
 
   @override
