@@ -3379,5 +3379,7 @@
   "detail_category": "Category",
   "detail_date": "Date",
   "detail_fee": "Fee",
-  "detail_note": "Note"
+  "detail_note": "Note",
+  "picker_splitCategories": "Split across categories",
+  "picker_splitAccounts": "Split across accounts"
 }

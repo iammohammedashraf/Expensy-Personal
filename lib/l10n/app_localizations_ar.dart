@@ -5861,4 +5861,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get detail_note => 'ملاحظة';
+
+  @override
+  String get picker_splitCategories => 'قسّم على أكتر من فئة';
+
+  @override
+  String get picker_splitAccounts => 'قسّم على أكتر من حساب';
 }

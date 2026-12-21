@@ -1983,5 +1983,7 @@
   "detail_category": "الفئة",
   "detail_date": "التاريخ",
   "detail_fee": "الرسوم",
-  "detail_note": "ملاحظة"
+  "detail_note": "ملاحظة",
+  "picker_splitCategories": "قسّم على أكتر من فئة",
+  "picker_splitAccounts": "قسّم على أكتر من حساب"
 }

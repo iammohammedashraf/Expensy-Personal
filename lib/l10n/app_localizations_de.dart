@@ -5876,4 +5876,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get detail_note => 'Note';
+
+  @override
+  String get picker_splitCategories => 'Split across categories';
+
+  @override
+  String get picker_splitAccounts => 'Split across accounts';
 }

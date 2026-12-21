@@ -10001,6 +10001,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note'**
   String get detail_note;
+
+  /// No description provided for @picker_splitCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Split across categories'**
+  String get picker_splitCategories;
+
+  /// No description provided for @picker_splitAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Split across accounts'**
+  String get picker_splitAccounts;
 }
 
 class _AppLocalizationsDelegate

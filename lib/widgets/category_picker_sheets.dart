@@ -10,6 +10,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../screens/categories_screen.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import 'shared_widgets.dart';
 
@@ -78,14 +79,14 @@ Future<String?> showCategoryGridSheet(
   BuildContext context, {
   required String type,
   String? selectedId,
+  String? actionLabel,
 }) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+  return showGlassSheet<String>(
+    context,
     builder: (sheetCtx) => _EmberCategoryPicker(
       type: type,
       selectedId: selectedId,
+      actionLabel: actionLabel,
     ),
   );
 }
@@ -93,7 +94,9 @@ Future<String?> showCategoryGridSheet(
 class _EmberCategoryPicker extends StatefulWidget {
   final String type;
   final String? selectedId;
-  const _EmberCategoryPicker({required this.type, this.selectedId});
+  final String? actionLabel;
+  const _EmberCategoryPicker(
+      {required this.type, this.selectedId, this.actionLabel});
 
   @override
   State<_EmberCategoryPicker> createState() => _EmberCategoryPickerState();
@@ -128,6 +131,8 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
       title: l10n.add_transaction_selectCategory,
       searchHint: l10n.picker_search,
       itemCount: all.length,
+      actionLabel: widget.actionLabel,
+      actionIcon: Icons.call_split_rounded,
       body: (context, query) {
         final q = query.toLowerCase();
         final matches = (AppCategory c) => nameOf(c).toLowerCase().contains(q);

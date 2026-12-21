@@ -963,8 +963,16 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         context,
         type: _type,
         selectedId: parentId,
+        actionLabel: l10n.picker_splitCategories,
       );
-      if (picked != null && mounted) setState(() => _categoryId = picked);
+      if (!mounted || picked == null) return;
+      if (picked == kPickerAction) {
+        // The split lives in the picker: asking for it there turns the entry
+        // into a split without hunting for a chip under the form.
+        _toggleSplit(true, cats);
+        return;
+      }
+      setState(() => _categoryId = picked);
     }
 
     Future<void> pickDate() async {
@@ -1056,8 +1064,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             accounts: app.spendableAccounts,
             selectedId: _accountId,
             title: l10n.add_transaction_account,
+            actionLabel: l10n.picker_splitAccounts,
           );
-          if (id != null && mounted) _onAccountSelected(id);
+          if (!mounted || id == null) return;
+          if (id == kPickerAction) {
+            _toggleAccSplit(true);
+            return;
+          }
+          _onAccountSelected(id);
         },
       ));
       rows.add(EmberRow(
@@ -1228,7 +1242,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         ],
 
                         // ── Split / Upcoming / Repeat ──────────────────────
-                        if (!isEdit || _isSplit || _isAccSplit) ...[
+                        // The split controls belong to the entry, not to the
+                        // act of creating one: an entry that already exists can
+                        // be split, unsplit or given a bill's people too.
+                        ...[
                           const SizedBox(height: 12),
                           _emberPillRows([
                             if (!isLocked && _type != 'transfer')
@@ -1250,8 +1267,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                             if (!isLocked &&
                                 _type == 'expense' &&
                                 !_isSplit &&
-                                !_isAccSplit &&
-                                (!isEdit || _billSplit))
+                                !_isAccSplit)
                               EmberPill(
                                 key: const Key('billSplitPill'),
                                 label: l10n.bill_pill,

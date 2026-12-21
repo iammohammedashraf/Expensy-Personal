@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../utils/numerals.dart';
 import 'package:flutter/material.dart';
 
+import 'glass.dart';
 import 'theme_tints.dart';
 
 class Ember {
@@ -1015,10 +1016,8 @@ Future<String?> showEmberTextSheet(
   bool capitalizeSentences = true,
 }) {
   final controller = TextEditingController(text: initial);
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+  return showGlassSheet<String>(
+    context,
     builder: (ctx) {
       final bottom = MediaQuery.of(ctx).viewInsets.bottom;
       return Padding(
@@ -1101,12 +1100,22 @@ Future<String?> showEmberTextSheet(
 /// The frame both pickers share: the sheet's handle, its title, a search field
 /// once the list is long enough to need one, and the body underneath. One
 /// design, so the account sheet and the category sheet cannot drift apart.
+/// The value a picker returns when its action pill was used instead of an
+/// item: the caller reads it as "the split", not as a choice.
+const String kPickerAction = '__picker_action__';
+
 class EmberPickerFrame extends StatefulWidget {
   final String title;
   final String searchHint;
   final int itemCount;
   final Widget Function(BuildContext context, String query) body;
   final int searchFrom;
+
+  /// A thing this picker can also do to the entry it was opened from - the
+  /// split, which belongs beside the list rather than on a chip below the
+  /// form. It closes the sheet with [kPickerAction] before it runs.
+  final String? actionLabel;
+  final IconData? actionIcon;
 
   const EmberPickerFrame({
     super.key,
@@ -1115,6 +1124,8 @@ class EmberPickerFrame extends StatefulWidget {
     required this.itemCount,
     required this.body,
     this.searchFrom = 8,
+    this.actionLabel,
+    this.actionIcon,
   });
 
   @override
@@ -1134,14 +1145,14 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
   Widget build(BuildContext context) {
     final maxHeight = MediaQuery.of(context).size.height * 0.75;
     final showSearch = widget.itemCount >= widget.searchFrom;
+    // A picker is a pop-up like any other: it sits on the frosted page, not on
+    // a flat panel with the form sharp behind it.
     return EmberPage(
-      glowColor: Ember.glow,
+      ground: false,
+      glow: false,
       child: Container(
         constraints: BoxConstraints(maxHeight: maxHeight),
-        decoration: const BoxDecoration(
-          color: Ember.surfaceSunken,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        ),
+        decoration: glassDecoration(base: Ember.surfaceSunken),
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1169,6 +1180,21 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
                 ),
               ),
             ),
+            if (widget.actionLabel != null) ...[
+              // The thing this picker can also do to the entry, beside the
+              // list it was opened for.
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 6, bottom: 10),
+                child: EmberPill(
+                  key: const Key('pickerSplitAction'),
+                  label: widget.actionLabel!,
+                  icon: widget.actionIcon ?? Icons.call_split_rounded,
+                  accent: Ember.accent,
+                  compact: true,
+                  onTap: () => Navigator.of(context).pop(kPickerAction),
+                ),
+              ),
+            ],
             if (showSearch) ...[
               // One surface: the magnifier and the placeholder sit inside the
               // same rounded field, so there is no box inside a box.
@@ -1232,11 +1258,10 @@ Future<String?> showEmberAccountSheet(
   required String title,
   String Function(dynamic account)? subtitle,
   String? searchHint,
+  String? actionLabel,
 }) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+  return showGlassSheet<String>(
+    context,
     builder: (ctx) {
       final l10n = AppLocalizations.of(ctx)!;
       final q = (String s) => s.toLowerCase();
@@ -1244,6 +1269,8 @@ Future<String?> showEmberAccountSheet(
         title: title,
         searchHint: searchHint ?? l10n.picker_search,
         itemCount: accounts.length,
+        actionLabel: actionLabel,
+        actionIcon: Icons.call_split_rounded,
         body: (context, query) {
           final shown = query.isEmpty
               ? accounts

@@ -364,5 +364,80 @@ void main() {
           reason: 'the editor waits for Edit');
     });
 
+    testWidgets('Edit chips ($lang)', (tester) async {
+      await _loadFonts();
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+
+      final app = await _seedBill();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
+
+      final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
+      await tester.pumpWidget(
+          _wrap(app, lang, AddTransactionScreen(existing: bill)));
+      await _settle(tester);
+      final hide = find.byIcon(Icons.keyboard_hide_outlined);
+      if (hide.evaluate().isNotEmpty) {
+        await tester.tap(hide.first);
+        await _settle(tester);
+      }
+      // The controls an existing entry needs are on the form, not only on a
+      // new one.
+      expect(find.byKey(const Key('billSplitPill')), findsOneWidget,
+          reason: 'an existing entry can take a bill split');
+      await tester.ensureVisible(find.byKey(const Key('billSplitPill')));
+      await _settle(tester);
+      await _capture(tester, 'edit-chips-$lang');
+    });
+
+    testWidgets('Pickers ($lang)', (tester) async {
+      await _loadFonts();
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+
+      final app = await _seedBill();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
+
+      final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
+      await tester.pumpWidget(
+          _wrap(app, lang, AddTransactionScreen(existing: bill)));
+      await _settle(tester);
+      final hide = find.byTooltip('Hide keypad');
+      if (hide.evaluate().isNotEmpty) {
+        await tester.tap(hide.first);
+        await _settle(tester);
+      }
+
+      // The category picker: frosted behind, and the split on the sheet.
+      await tester.tap(find.byIcon(Icons.sell_outlined).first);
+      await _settle(tester);
+      expect(find.byKey(const Key('pickerSplitAction')), findsOneWidget);
+      await _capture(tester, 'picker-category-$lang');
+
+      // The account picker is the same sheet, with the same split on it.
+      await tester.tapAt(const Offset(360, 120));
+      await _settle(tester);
+      await tester.tap(find.byIcon(Icons.account_balance_wallet_outlined).first);
+      await _settle(tester);
+      expect(find.byKey(const Key('pickerSplitAction')), findsOneWidget);
+      await _capture(tester, 'picker-account-$lang');
+    });
+
   }
 }
