@@ -33,7 +33,7 @@ jobs:
           # pubspec can only hold three parts, so it supplies the build only.
           VERSION=$(sed -nE "s/^const String kAppVersion = '([0-9.]+)'.*/\1/p" lib/utils/app_version.dart | head -1)
           BUILD=$(sed -nE 's/^version:[^+]*\+([0-9]+).*/\1/p' pubspec.yaml | head -1)
-          TITLE=$(sed -nE 's/^##[[:space:]]+Expensy Personal [0-9]+(\.[0-9]+)*[[:space:]]+"([^"]+)".*/\2/p' RELEASE_NOTES.md | head -1)
+          TITLE=$(sed -nE 's/^##[[:space:]]+Qirsh [0-9]+(\.[0-9]+)*[[:space:]]+"([^"]+)".*/\2/p' RELEASE_NOTES.md | head -1)
           if [ -z "$VERSION" ] || [ -z "$BUILD" ] || [ -z "$TITLE" ]; then
             echo "ERROR: could not read the version, the build number or the release title."
             exit 1
@@ -89,8 +89,8 @@ jobs:
         run: |
           VERSION="${{ steps.release.outputs.version }}"
           awk -v v="$VERSION" '
-            $0 ~ ("^## Expensy Personal " v " ") {on=1; print; next}
-            on && /^## Expensy Personal / {exit}
+            $0 ~ ("^## Qirsh " v " ") {on=1; print; next}
+            on && /^## Qirsh / {exit}
             on {print}
           ' RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
           if [ ! -s "$RUNNER_TEMP/notes.md" ]; then

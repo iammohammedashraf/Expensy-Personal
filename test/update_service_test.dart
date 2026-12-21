@@ -87,9 +87,9 @@ void main() {
           'body': 'One build.',
           'assets': [
             {
-              'name': 'Qirsh-v1.20.0.0.119.apk',
+              'name': 'Qirsh-v1.21.0.0.120.apk',
               'size': 4,
-              'browser_download_url': 'https://example.test/Qirsh-v1.20.0.0.119.apk',
+              'browser_download_url': 'https://example.test/Qirsh-v1.21.0.0.120.apk',
             },
             {
               'name': 'app-release.apk',
@@ -100,7 +100,7 @@ void main() {
         }),
         200)));
     final check = await svc.check(manual: true);
-    expect(check.release?.version, '1.20.0.0.119');
+    expect(check.release?.version, '1.21.0.0.120');
     expect(check.release?.assetName, 'app-release.apk',
         reason: 'the download stays the stable name');
   });

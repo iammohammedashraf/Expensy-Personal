@@ -1,3 +1,28 @@
+## Qirsh 1.21.0.0.119 "One Line"
+
+Personal Android build (arm64 release APK). Installs over a Qirsh build and keeps its data. If the old app is still on the phone - the one that installs as Expensy Personal, `com.ma.expensy` - it stays beside this one until it is uninstalled. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The picker, one line at a time**
+
+- The entry screen's account picker lists the accounts themselves, one line each: the name and an icon for what the account is, drawn in that account's own colour instead of the dot.
+- Instalments no longer open underneath the selected row, so the list stays the length of the accounts. The transfer screen keeps the cards it had.
+
+**The fee moves onto the amount card**
+
+- The fee chip sits inside the amount card, under the number: the fee when one is set, a quiet add when it is not.
+- Tapping it opens its own sheet with the amount, which account pays it, and whether that is the same account or another one.
+- The Extra fee tile leaves the tile row, which now carries Bill split alone.
+
+**Sheets follow the keyboard**
+
+- Every half-sheet rises through `showGlassSheet`, so a sheet with a field clears the keyboard instead of hiding under it. The date sheet's own inset is gone with it.
+- A keyboard show/hide control sits at the bottom left, in the same row as Save and outside it, and stays put while the keypad moves.
+
+**A card is not a second copy of its bank**
+
+- A card under an account is named after the account it draws on, its kind and its last four digits: `CIB Debit Card ***2812`, with three literal asterisks. Any other child account keeps its own label under its parent's name.
+- This is what the two rows both reading NBE were: a card carrying its bank's name. The accounts tree and the picker both use the rule now.
+
 ## Expensy Personal 1.20.0.0.118 "What's Left"
 
 Personal Android build (arm64 release APK). Installs over a Qirsh build and keeps its data; the old Expensy Personal app (`com.ma.expensy`) stays beside it until it is uninstalled. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

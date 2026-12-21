@@ -724,21 +724,24 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteTransaction(String id) async {
     await transaction(() async {
+      // A bill's other people go with the bill, before it. Their link is the
+      // bill's own id and that column takes no empty value, so blanking the
+      // link is not an option: a share cannot outlive the entry it was filed
+      // under. Trying to blank it made every bill that has other people's
+      // parts impossible to delete - the statement raised a NOT NULL
+      // constraint and the whole delete rolled back. The money those parts
+      // brought in is reversed by the caller before it gets here.
+      // gam3ya_payments is deliberately left alone: its row is not a
+      // bystander, it is the payment itself, and the provider's two-way sync
+      // deletes it (and un-marks the circle's month) right after this call.
+      await customUpdate(
+          'DELETE FROM bill_shares WHERE transaction_id = ?',
+          variables: [Variable<String>(id)]);
       await customUpdate(
           'DELETE FROM transaction_splits WHERE transaction_id = ?',
           variables: [Variable<String>(id)]);
       await customUpdate(
           'DELETE FROM transaction_account_splits WHERE transaction_id = ?',
-          variables: [Variable<String>(id)]);
-      // Anything that pointed at this entry keeps its own row but must not
-      // keep pointing at a transaction that no longer exists: a bill share
-      // naming a deleted entry is a record of something that is not there.
-      // gam3ya_payments is deliberately left alone here: its row is not a
-      // bystander, it is the payment itself, and the provider's two-way sync
-      // deletes it (and un-marks the circle's month) right after this call.
-      // Nulling the link here first would hide the row from that sync.
-      await customUpdate(
-          'UPDATE bill_shares SET transaction_id = NULL WHERE transaction_id = ?',
           variables: [Variable<String>(id)]);
       await customUpdate('DELETE FROM transactions WHERE id = ?',
           variables: [Variable<String>(id)]);

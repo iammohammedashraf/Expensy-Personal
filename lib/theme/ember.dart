@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 
 import 'glass.dart';
 import 'theme_tints.dart';
+import '../utils/account_names.dart';
 
 class Ember {
   // Ground and surfaces, measured off the mockup: the page is black, the card
@@ -1410,6 +1411,26 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
 /// the right, the chosen one marked in the accent. With [splitTotal] it can
 /// also split the entry across accounts without closing: he marks the
 /// accounts, gives each its amount, sees what is left, and finishes here.
+/// The icon that names an account's kind at a glance.
+IconData accountTypeIcon(String? type) {
+  switch (type) {
+    case 'bank':
+      return Icons.account_balance_rounded;
+    case 'cash':
+      return Icons.payments_rounded;
+    case 'wallet':
+      return Icons.wallet_rounded;
+    case 'credit':
+      return Icons.credit_card_rounded;
+    case 'debit':
+      return Icons.credit_card_outlined;
+    case 'prepaid':
+      return Icons.card_giftcard_rounded;
+    default:
+      return Icons.account_balance_wallet_rounded;
+  }
+}
+
 Future<PickerPick?> showEmberAccountSheet(
   BuildContext context, {
   required List<dynamic> accounts,
@@ -1763,6 +1784,28 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
             .where((p) => !allIds.containsKey(p.accountId as String?))
             .toList();
 
+        // What the row reads. A card under an account is drawn as that
+        // account's card - parent, kind, last four - so a card that inherited
+        // its parent's name does not appear as a second row with the same
+        // word on it. Any other child keeps its own label after the parent's.
+        String drawnName(dynamic a) {
+          final parent = a.linkedAccountId as String?;
+          if (parent == null || parent.isEmpty) return a.name as String;
+          final p = allIds[parent];
+          if (p == null) return a.name as String;
+          final pn = ((p.name as String?) ?? '').trim();
+          if (pn.isEmpty) return a.name as String;
+          final t = a.type as String?;
+          if (cardTypes.contains(t)) {
+            final kind = cardKindLabel(t ?? '');
+            final last4 = ((a.cardNumberLast4 as String?) ?? '').trim();
+            return last4.isEmpty
+                ? '$pn $kind Card'
+                : '$pn $kind Card ***$last4';
+          }
+          return '$pn ${a.name}';
+        }
+
         Widget accountRow(dynamic a, {bool nested = false}) {
           final id = a.id as String;
           final branch = branchOnly(a);
@@ -1806,16 +1849,17 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                          color: color, shape: BoxShape.circle),
+                    // The shape says the type, the colour still says which
+                    // account it is: a dot told him nothing about either.
+                    Icon(
+                      accountTypeIcon(a.type as String?),
+                      size: 16,
+                      color: color,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        a.name as String,
+                        drawnName(a),
                         style: TextStyle(
                           color: branch ? Ember.muted : Ember.text,
                           fontSize: branch ? 14 : 15.5,
@@ -1916,7 +1960,9 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
         }
 
         Widget cardWithPlans(dynamic card) {
-          final kids = plansFor[card.id as String] ?? const [];
+          // Picking an account is not browsing one: a card is a single row
+          // here, never a list of the instalments that bill it.
+          final kids = const [];
           final row = accountRow(card, nested: true);
           if (kids.isEmpty || _split) {
             return Container(

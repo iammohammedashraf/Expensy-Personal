@@ -210,7 +210,7 @@ void main() {
       (tester) async {
     await open(tester, amount: '');
     // Keypad away first, so the figure tap is the thing that brings it back.
-    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
     await tester.pumpAndSettle();
     expect(find.text('7'), findsNothing);
     await tester.tap(find.byKey(const Key('entryAmountTap')));
@@ -227,7 +227,7 @@ void main() {
     await _loadFonts();
     await open(tester);
     // Keypad away, so the card and the pills under it are in the picture.
-    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
     await tester.pumpAndSettle();
     await _capture(tester, 'entry-7-expense-full');
   });
@@ -235,7 +235,7 @@ void main() {
   testWidgets('Entry flow: the whole form card in Arabic', (tester) async {
     await _loadFonts();
     await open(tester, arabic: true);
-    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
     await tester.pumpAndSettle();
     await _capture(tester, 'entry-8-arabic-full');
   });
@@ -245,7 +245,7 @@ void main() {
     // No font loading here: this test only reads the tree, and the render
     // tests that do load fonts are the ones that keep the pictures.
     await open(tester, arabic: true);
-    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
     await tester.pumpAndSettle();
     // Variant 1: an Arabic card shows the whole amount with the dimmed
     // decimals beside it, the same as English.
@@ -273,7 +273,7 @@ void main() {
     await _loadFonts();
     await open(tester);
     // Put the keypad away so the sheet has the screen.
-    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
+    await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
     await tester.pumpAndSettle();
     // The split lives inside the category sheet now: Multiple is the way in.
     await tester.tap(find.byIcon(Icons.sell_outlined).first);

@@ -1701,6 +1701,7 @@
   "add_transaction_extraFeeOptional": "رسوم إضافية (اختياري)",
   "add_transaction_feePaidFrom": "الرسوم تُدفع من",
   "add_transaction_sameAccount": "نفس الحساب",
+  "add_transaction_otherAccount": "حساب آخر",
   "add_transaction_time": "الوقت",
   "add_transaction_accountSplitNeedTwo": "اختر حسابين على الأقل",
   "add_transaction_accountSplitUnique": "لا يمكن استخدام الحساب نفسه مرتين",

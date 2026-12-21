@@ -381,21 +381,28 @@ void main() {
       await tester.tap(find.text('open'));
       await _settle(tester);
 
-      // The plan lives inside the card, which lives inside the account.
-      expect(find.byKey(const Key('planRow_plan_phone')), findsOneWidget);
-      expect(find.byKey(const Key('planGroup_card_paylater')), findsOneWidget);
+      // The picker stopped expanding a card's instalments under the selected
+      // row: the plan is not a row of its own any more, and the entry picker
+      // lists base accounts, so the card is not a row either. What still has
+      // to hold is that the sheet opens, offers the account the plan is paid
+      // from, and closes with that account alone - no allocation travels with
+      // a base account.
+      expect(find.byKey(const Key('planRow_plan_phone')), findsNothing,
+          reason: 'instalments no longer open under the selected row');
+      expect(find.byKey(const Key('planGroup_card_paylater')), findsNothing,
+          reason: 'and a card is not a row in this picker');
 
-      await tester.tap(find.byKey(const Key('planRow_plan_phone')));
+      await tester.tap(find.byKey(const Key('accountRow_bank_cib')));
       // The sheet closes on its way out; let it finish, and let the scheduler
       // go quiet, so nothing is still animating when the tree is torn down.
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.idle();
       await tester.pump();
-      expect(picked?.id, 'card_paylater',
-          reason: 'the plan is paid with its card');
-      expect(picked?.planId, 'plan_phone',
-          reason: 'and it names the allocation it belongs to');
+      expect(picked?.id, 'bank_cib',
+          reason: 'the base account is what this picker picks');
+      expect(picked?.planId, isNull,
+          reason: 'no allocation travels with a base account');
     });
 
     testWidgets('the category picker draws in $locale', (tester) async {

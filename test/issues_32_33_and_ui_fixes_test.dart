@@ -3,7 +3,6 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/theme/ember.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
@@ -214,29 +213,23 @@ void main() {
     // selected one can appear twice.
     expect(find.text('HDFC UPI Bank'), findsAtLeastNWidgets(1));
     expect(find.text('Chase Bank'), findsAtLeastNWidgets(1));
-    expect(find.text('Chase Credit'), findsAtLeastNWidgets(1));
-    expect(find.text('Citi Debit'), findsAtLeastNWidgets(1));
-    // The contract changed by the owner's ruling: the bank whose debit card
-    // stands for it is no longer absent from the list. It appears as the
-    // branch its card hangs under - visible, muted, and not pickable, so the
-    // same money is never counted twice - and the card is the row that picks.
-    final branchRow = find.byKey(const Key('accountRow_bank_linked'));
-    expect(branchRow, findsOneWidget);
-    expect(tester.widget<GestureDetector>(branchRow).onTap, isNull);
-    expect(
-        tester
-            .widget<Text>(find.descendant(
-                of: branchRow, matching: find.text('Citi Bank')))
-            .style
-            ?.color,
-        Ember.muted);
-    expect(
-        tester
-            .widget<GestureDetector>(
-                find.byKey(const Key('accountRow_card_debit')))
-            .onTap,
-        isNotNull);
-    expect(find.text('Citi Debit'), findsAtLeastNWidgets(1));
+    // The picker lists base accounts only: a card under a bank is not a row
+    // of its own here. The bank is the row, and the card is named after it in
+    // the accounts tree rather than offered for picking.
+    expect(find.text('Chase Credit'), findsNothing,
+        reason: 'a card is not a pickable row in the entry picker');
+    // The owner's ruling, carried through: the entry picker offers base
+    // accounts only, so the debit card is not a row and the bank it draws on
+    // is no longer a branch - there is no card here for it to hang from, so
+    // the bank is an ordinary row he can pick.
+    expect(find.text('Citi Debit'), findsNothing,
+        reason: 'a card is not a pickable row in the entry picker');
+    expect(find.byKey(const Key('accountRow_card_debit')), findsNothing,
+        reason: 'and its row is not drawn here either');
+    final bankRow = find.byKey(const Key('accountRow_bank_linked'));
+    expect(bankRow, findsOneWidget);
+    expect(tester.widget<GestureDetector>(bankRow).onTap, isNotNull,
+        reason: 'the base account is the row that picks');
   });
 
   testWidgets('TransactionsScreen add menu opens inside a single SheetShell container',
@@ -374,7 +367,11 @@ void main() {
     expect(find.text('Sapphire Reserve'), findsAtLeastNWidgets(1));
     // The picker is compact now: names only, no balances.
     expect(find.textContaining('4,800'), findsNothing);
-    expect(find.text('Legacy Credit'), findsAtLeastNWidgets(1));
+    // A credit card is a card, and this picker offers base accounts only, so
+    // it is not here. Its credit line belongs on the Cards screen; the
+    // figures below still hold for the account itself.
+    expect(find.text('Legacy Credit'), findsNothing,
+        reason: 'a card is not offered by the entry picker');
     expect(find.textContaining('150.00'), findsNothing);
   });
 }

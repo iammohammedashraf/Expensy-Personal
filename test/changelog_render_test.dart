@@ -46,7 +46,7 @@ void main() {
   // from the card, stops here rather than shipping two stories.
   test('the newest card and the release notes agree on version and name', () {
     final notes = File('RELEASE_NOTES.md').readAsStringSync();
-    final heading = RegExp(r'^## Expensy Personal ([0-9.]+) "([^"]+)"',
+    final heading = RegExp(r'^## Qirsh ([0-9.]+) "([^"]+)"',
             multiLine: true)
         .firstMatch(notes);
     expect(heading, isNotNull, reason: 'RELEASE_NOTES.md opens with no release');
@@ -76,7 +76,7 @@ void main() {
     // One card for the newest night, and it carries the whole night's name.
     final cards = changelogCards();
     expect(cards.first.version, kReleaseNotes.first.version);
-    expect(cards.first.headline, 'What\'s Left');
+    expect(cards.first.headline, 'One Line');
     expect(find.text('v${cards.first.version}'), findsOneWidget);
 
     final boundary =

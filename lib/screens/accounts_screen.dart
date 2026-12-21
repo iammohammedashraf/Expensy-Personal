@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
+import '../utils/account_names.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import 'net_worth_screen.dart';
@@ -610,7 +611,12 @@ class _AccountCard extends StatelessWidget {
                 children: [
                   Row(children: [
                     Flexible(
-                      child: Text(acc.name,
+                      child: Text(
+                          accountDisplayName(
+                              acc,
+                              context
+                                  .read<AppProvider>()
+                                  .accounts),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
