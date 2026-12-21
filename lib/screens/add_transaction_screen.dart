@@ -1263,20 +1263,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               if (!isKeyboardOpen && _keypadVisible)
                 EmberTray(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    SizedBox(
-                      height: 26,
-                      child: Center(
-                        child: IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          tooltip: l10n.add_transaction_hideKeypad,
-                          icon: const Icon(Icons.keyboard_hide_outlined,
-                              size: 20, color: Ember.muted),
-                          onPressed: () =>
-                              setState(() => _keypadVisible = false),
-                        ),
-                      ),
-                    ),
+                    // The pad has no close button of its own any more: the one
+                    // toggle at the bottom left edge shows it and puts it away.
                     AppNumericKeypad(
                       ember: true,
                       controller: _activeAmountController ?? _amtCtrl,
@@ -1381,6 +1369,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       target: _txFeeTarget,
       otherId: _txFeeOtherId,
       currency: app.settings.currency,
+      sameAccountName: app.accountById(_accountId ?? '')?.name ?? '',
       accounts: accounts,
     );
     if (out == null || !mounted) return;
@@ -1509,100 +1498,60 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   Widget _entrySquares(AppLocalizations l10n, Color accent, AppProvider app,
       void Function(TextEditingController) openKeypad) {
     final billOn = _billLines.isNotEmpty;
-    Widget square({
-      required Key key,
-      required IconData icon,
-      required String label,
-      required String state,
-      required bool on,
-      required Color onColor,
-      required VoidCallback onTap,
-    }) {
-      return Expanded(
-        child: GestureDetector(
-          key: key,
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Container(
-            height: 86,
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-            decoration: BoxDecoration(
-              color: Ember.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                  color: on ? Ember.tint(onColor, 0.45) : Ember.line),
-              boxShadow: on
-                  ? [
-                      BoxShadow(
-                        color: Ember.tint(onColor, 0.16),
-                        blurRadius: 18,
-                        spreadRadius: -4,
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Row(children: [
-                  Icon(icon,
-                      size: 17,
-                      color: on ? onColor : Ember.muted),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: on ? Ember.text : Ember.muted,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                ]),
-                const Spacer(),
-                Text(
-                  state,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: on ? onColor : Ember.faint,
-                      fontSize: 12.5,
-                      fontWeight: on ? FontWeight.w800 : FontWeight.w600),
-                ),
-              ],
+    return GestureDetector(
+      key: const Key('billSquare'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () async {
+        final out = await showBillSplitSheet(
+          context,
+          initial: _billLines,
+          total: _totalAmount,
+          defaultAccountId: _accountId ?? '',
+          currency: app.settings.currency,
+        );
+        if (out == null || !mounted) return;
+        setState(() {
+          _billLines = out;
+          _billSplit = out.isNotEmpty;
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Ember.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+              color: billOn ? Ember.tint(Ember.transferSoft, 0.45) : Ember.line),
+        ),
+        child: Row(children: [
+          Icon(Icons.people_alt_outlined,
+              size: 17,
+              color: billOn ? Ember.transferSoft : Ember.muted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.bill_pill,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  color: billOn ? Ember.text : Ember.muted,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700),
             ),
           ),
-        ),
-      );
-    }
-
-    return Row(children: [
-      square(
-        key: const Key('billSquare'),
-        icon: Icons.people_alt_outlined,
-        label: l10n.bill_pill,
-        state: billOn ? l10n.common_on : '—',
-        on: billOn,
-        onColor: Ember.transferSoft,
-        onTap: () async {
-          final out = await showBillSplitSheet(
-            context,
-            initial: _billLines,
-            total: _totalAmount,
-            defaultAccountId: _accountId ?? '',
-            currency: app.settings.currency,
-          );
-          if (out == null || !mounted) return;
-          setState(() {
-            _billLines = out;
-            _billSplit = out.isNotEmpty;
-          });
-        },
+          Text(
+            billOn ? l10n.common_on : '—',
+            style: TextStyle(
+                color: billOn ? Ember.transferSoft : Ember.faint,
+                fontSize: 12.5,
+                fontWeight: billOn ? FontWeight.w800 : FontWeight.w600),
+          ),
+          const SizedBox(width: 4),
+          Icon(Icons.chevron_right_rounded,
+              size: 16, color: Ember.faint),
+        ]),
       ),
-    ]);
+    );
   }
 
   Widget _emberRepeatEditor(AppLocalizations l10n) {

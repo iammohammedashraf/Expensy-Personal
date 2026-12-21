@@ -249,7 +249,7 @@ void main() {
       // Every row that can be on or off is on the form, whether it is on or
       // not: nothing hides until it is switched on.
       expect(find.byKey(const Key('billSquare')), findsOneWidget);
-      expect(find.byKey(const Key('feeSquare')), findsOneWidget);
+      expect(find.byKey(const Key('feeChip')), findsOneWidget);
       // Repeat and Withdraw left the list: repeat is the icon in the amount
       // card now, and the withdraw row is gone outright.
       expect(find.byKey(const Key('repeatRow')), findsNothing);
@@ -289,9 +289,17 @@ void main() {
       await tester.pumpWidget(
           _wrap(app, lang, AddTransactionScreen(existing: bill)));
       await _settle(tester);
+      // The sheet the step above opened is still on the navigator, and the
+      // tap that used to reach the pad now lands on its barrier and dismisses
+      // it. Both are cleared here before the form is used again: the sheet is
+      // popped, then the one toggle at the bottom left edge puts the pad away.
+      while (find.byKey(const Key('billSheet')).evaluate().isNotEmpty) {
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await _settle(tester);
+      }
       final editHide = find.byIcon(Icons.keyboard_hide_outlined);
       if (editHide.evaluate().isNotEmpty) {
-        await tester.tap(editHide.first);
+        await tester.tap(editHide.first, warnIfMissed: false);
         await _settle(tester);
       }
       // The people and their parts live in the bill's own sheet now.
