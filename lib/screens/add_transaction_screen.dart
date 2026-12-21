@@ -1783,13 +1783,35 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final allocated = lines.fold(0.0, (sum, s) => sum + s.amount);
     final remaining = total - allocated;
     final balanced = remaining.abs() < 0.005;
-    return _emberBalanceStrip(
-      balanced: balanced,
-      leading: balanced
-          ? body
-          : '$body · ${l10n.split_transactions_remaining}: '
-              '${formatAmount(remaining, app.settings.currency)}',
-      trailing: formatAmount(total, app.settings.currency),
+    return _splitCaption(app, l10n,
+        body: body, total: total, remaining: remaining, balanced: balanced);
+  }
+
+  /// A split reads as a caption, not a control: small, quiet, no box, no
+  /// tick. Only an unbalanced split says anything in colour.
+  Widget _splitCaption(
+    AppProvider app,
+    AppLocalizations l10n, {
+    required String body,
+    required double total,
+    required double remaining,
+    required bool balanced,
+  }) {
+    final text = balanced
+        ? '$body · ${formatAmount(total, app.settings.currency)}'
+        : '$body · ${l10n.split_transactions_remaining}: '
+            '${formatAmount(remaining, app.settings.currency)}';
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 4, top: 2),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12,
+          height: 1.3,
+          fontWeight: FontWeight.w500,
+          color: balanced ? Ember.muted : Ember.accentSoft,
+        ),
+      ),
     );
   }
 
@@ -1809,52 +1831,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final allocated = lines.fold(0.0, (sum, s) => sum + s.amount);
     final remaining = total - allocated;
     final balanced = remaining.abs() < 0.005;
-    return _emberBalanceStrip(
-      balanced: balanced,
-      leading: balanced
-          ? body
-          : '$body · ${l10n.split_transactions_remaining}: '
-              '${formatAmount(remaining, app.settings.currency)}',
-      trailing: formatAmount(total, app.settings.currency),
-    );
+    return _splitCaption(app, l10n,
+        body: body, total: total, remaining: remaining, balanced: balanced);
   }
 
   /// The strip above a split list: what is allocated, what is left, and the
   /// total it is splitting, in the entry flow's own colours.
-  Widget _emberBalanceStrip({
-    required bool balanced,
-    required String leading,
-    required String trailing,
-  }) {
-    final color = balanced ? Ember.income : Ember.danger;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: Ember.tint(color, 0.10),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Ember.tint(color, 0.30)),
-      ),
-      child: Row(children: [
-        Icon(
-          balanced ? Icons.check_circle_outline_rounded : Icons.scale_outlined,
-          size: 17,
-          color: color,
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            leading,
-            style: TextStyle(
-                fontSize: 13, fontWeight: FontWeight.w700, color: color),
-          ),
-        ),
-        Text(
-          trailing,
-          style: const TextStyle(
-              fontSize: 13, fontWeight: FontWeight.w700, color: Ember.muted),
-        ),
-      ]),
-    );
-  }
-
 }
