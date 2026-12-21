@@ -39,6 +39,44 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.14.0.114', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.touch_app_rounded,
+        'The date and time sheet drags',
+        'The sheet that picks a date and a time is one card, and it drags. At rest the time is digital: the arrows are still there, and you can also tap the hour or the minute and type it. Drag the header up and the time grows into an analog dial with two hands you can drag, while the value above them keeps up. Drag down once and it is back to the digital row; drag down again and the sheet closes. The dial carries its quarters as numbers the way the rest of the app writes them, 12 3 6 9 in English and the Arabic-Indic ones in Arabic, and in Arabic the calendar starts its week on Saturday and every day sits under its own weekday.',
+        kind: ChangeKind.feature,
+        titleAr: 'ورقة التاريخ والوقت بتتسحب',
+        detailAr:
+            'الورقة اللي بتختار منها التاريخ والوقت بقت كارت واحد بيتسحب. وهي مرتاحة الوقت رقمي: الأسهم زي ما هي، وتقدر كمان تدوس على الساعة أو الدقيقة وتكتبها. اسحب الهيدر لفوق فالوقت يكبر ويبقى ساعة بعقاربين تقدر تحركهم بإيدك، والقيمة اللي فوقهم بتفضل ماشية معاهم. اسحب لتحت مرة يرجع رقمي، واسحب تاني فالورقة تتقفل. والساعة بتحط أرباعها أرقام بنفس طريقة باقي التطبيق: ١٢ ٣ ٦ ٩، وفي العربي التقويم بيبدأ أسبوعه من السبت وكل يوم تحت اسم يومه.',
+    ),
+    ChangeItem(
+        Icons.repeat_rounded,
+        'The repeat mark opens its rule',
+        'On an edited entry, the repeat mark opens the rule behind it: how often, when, and when it ends, all readable there. Change any of it and save, and that rule is updated. Stop it and the rule is deleted with the entry link to it.',
+        kind: ChangeKind.feature,
+        titleAr: 'علامة التكرار بتفتح القاعدة',
+        detailAr:
+            'في القيد المتعدل، علامة التكرار بتفتح القاعدة اللي وراها: كل قد إيه، وإمتى، وبينتهي إمتى، كله يتقرأ هناك. غيّر أي حاجة منهم واحفظ، والقاعدة بتتحدث. أوقفها والقاعدة بتتمسح مع رابط القيد بيها.',
+    ),
+    ChangeItem(
+        Icons.account_tree_rounded,
+        'The account sheet is a tree',
+        'The account sheet now reads in three levels: the account, the card that draws on it inside that account own panel, and under a credit or pay later card the instalment plans that bill it, sunk inside the card block with what is left to pay on each. A plan is an allocation, not an account: picking one returns the card and the plan together, and the entry keeps the plan so opening it again puts it back. Picking the card alone stays a complete answer. Nothing disappears when a link is missing: a bank whose debit card stands for it is the branch the card hangs under and is not itself pickable, a card naming no account sits flat under Cards, and a plan whose card is gone still shows, muted, under its own heading. Whole amounts in this sheet read without their cents in both languages, and the card form names its four kinds Debit, Credit, Prepaid and Pay later.',
+        kind: ChangeKind.change,
+        titleAr: 'ورقة الحساب بقت شجرة',
+        detailAr:
+            'ورقة الحساب بقت تتقرأ على تلات مستويات: الحساب، والكارت اللي بيسحب منه جوه بلوك الحساب نفسه، وتحت كارت الائتمان أو الدفع المؤجل الأقساط اللي بتتحسب عليه، غاطسة جوه بلوك الكارت ومكتوب على كل واحد منها اللي فاضل. والقسط توزيع مش حساب: اختياره بيرجع الكارت والقسط مع بعض، والقيد بيحفظ القسط عشان لما تفتحه تاني يرجع. واختيار الكارت لوحده إجابة كاملة. ومفيش حاجة بتختفي لما يكون فيه رابط ناقص: البنك اللي كارت الخصم بتاعه بيمثله بيبقى الفرع اللي الكارت متعلق تحته ومش اختيار لوحده، والكارت اللي مش بيسمي حساب بيقعد مسطح تحت الكروت، والقسط اللي كوكبه مش موجود بيفضل ظاهر بهدوء تحت عنوانه. والمبالغ الصحيحة في الورقة دي بتتقرأ من غير كسور في اللغتين، وفورم الكارت بيسمي أنواعه الأربعة: خصم، ائتمان، مسبقة الدفع، دفع مؤجل.',
+    ),
+    ChangeItem(
+        Icons.contrast_rounded,
+        'The rows sit on a darker ground',
+        'The panel under the transaction rows is darker, so the category chips read against it instead of blending into the same wash. The category colours themselves are unchanged.',
+        kind: ChangeKind.change,
+        titleAr: 'الصفوف على أرضية أغمق',
+        detailAr:
+            'اللوحة اللي تحت صفوف الحركات بقت أغمق، فشرائح التصنيف بقت تبان عليها بدل ما تدوب في نفس الدرجة. ألوان التصنيفات نفسها زي ما هي.',
+    ),
+  ]),
   ReleaseNotes('1.19.14.0.113', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.arrow_circle_up_rounded,
@@ -1218,6 +1256,7 @@ const Map<String, String> kShipDates = {
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
   '1.19.14.0': '2026-12-21',
+  '1.19.14.0.114': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1267,6 +1306,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.19.14.0.114': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1299,6 +1339,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.19.14.0.114': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry
