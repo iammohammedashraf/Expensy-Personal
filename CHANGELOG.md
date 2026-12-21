@@ -22,6 +22,10 @@ The small fraction reaches more of the app, and Arabic gets it right. In Arabic 
 
 The package name changes to `com.egyqirsh`, so this build installs beside the old one rather than over it: export from the old app, import into the new, uninstall the old. The updater also reads the package name of a downloaded build and refuses one that belongs to a different app, with a plain message instead of a silent second install. Published as a pre-release so the old app's update check is never offered a different app.
 
+## 1.20.0.0.118 - What's Left
+
+The engine tells the truth about what is left. Safe to spend is net of the bills already due rather than all of them, reserved cash stays out of the forecast, a category budget is charged only its own bills instead of other categories', a goal with no plan says so instead of drawing an empty figure, and a gam3ya circle shows beside net worth rather than inside it. The money model holds its links: a deleted entry takes its links with it, a deleted category moves its rows instead of orphaning them, the account-delete path clears what pointed at it, and a system category refuses deletion with a one-line reason; the Backup screen gains a Data integrity tile that runs the orphan census. The date and time sheet becomes two steps - the date with Next at the foot, then the time typed above the analog dial with Done at the foot, no spinners, the two bound both ways. The amount widget reaches the budget card, the ledger row, a balance, the loan figures, goals and lended, with the split fraction kept to the headline figure of a screen or a card rather than transaction rows and small items; a pill that does not fit shrinks instead of clipping; an account's entries sit in the ledger's card; and every Ember header clears the status bar. The card's money reads as the posted balance with the commitment beside it and no longer says all caught up while plans run. The update check reads the version from the asset name rather than the tag, and stays silent when there is no parseable asset.
+
 ## Release map
 
 ```mermaid

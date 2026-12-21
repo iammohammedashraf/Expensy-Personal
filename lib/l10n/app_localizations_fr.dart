@@ -719,6 +719,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboarding_startingBalance => 'Solde initial';
 
   @override
+  String categories_moveRowsTo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are filed here. Where should they go?',
+      one: 'One entry is filed here. Where should it go?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get common_cancel => 'Cancel';
+
+  @override
+  String get common_move => 'Move and delete';
+
+  @override
+  String get categories_systemCannotDelete =>
+      'This is one of the app’s own categories and cannot be deleted';
+
+  @override
+  String get picker_next => 'Next';
+
+  @override
+  String get backup_integrityTitle => 'Data integrity';
+
+  @override
+  String get backup_integritySub =>
+      'Check for records that point at something that no longer exists';
+
+  @override
+  String get backup_integrityClean =>
+      'Nothing points at a record that is missing.';
+
+  @override
+  String backup_integrityFound(Object count) {
+    return '$count links point at a record that is missing';
+  }
+
+  @override
   String get backup_replaceDataWarning =>
       'Ceci remplacera TOUTES vos données actuelles par la sauvegarde.\nCette action est irréversible.';
 
@@ -931,6 +971,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pacing_budgetExhausted =>
       'Budget épuisé — plus de marge quotidienne';
+
+  @override
+  String get netWorth_gam3yaCommitment => 'Committed to circles';
+
+  @override
+  String get goals_noPlan =>
+      'No date and no monthly target, so the forecast cannot plan for it';
+
+  @override
+  String pacing_afterCommitted(Object amount, Object date) {
+    return 'after $amount due by $date';
+  }
 
   @override
   String get pacing_onTrack => 'Dans les clous';
@@ -2580,6 +2632,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get creditCard_statementBalance => 'Solde du relevé';
+
+  @override
+  String get creditCard_stillToBeBilled => 'Still to be billed (instalments)';
+
+  @override
+  String get creditCard_stillToBeBilledShort => 'Still to be billed';
+
+  @override
+  String get creditCard_availableAfterInstalments =>
+      'Available after instalments';
+
+  @override
+  String get creditCard_nothingDueNow => 'Nothing due now';
+
+  @override
+  String creditCard_nextDueOn(Object amount, Object date) {
+    return 'Next $amount on $date';
+  }
 
   @override
   String get creditCard_unbilledBalance => 'Non facturé';
@@ -5636,13 +5706,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accounts_cardsAvailableLabel => 'Available';
 
   @override
-  String accounts_cardsCounted(Object count) {
-    return '$count cards';
+  String accounts_cardsCounted(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText cards',
+      one: '1 card',
+    );
+    return '$_temp0';
   }
 
   @override
-  String accounts_cardsExcluded(Object count, Object names) {
-    return '$count cards, $names left out';
+  String accounts_cardsExcluded(num count, Object countText, Object names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText cards, $names left out',
+      one: '1 card, $names left out',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5654,8 +5736,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accounts_dueDayLabel => 'Due day';
 
   @override
-  String accounts_cardsBalanceCounted(Object count) {
-    return '$count cards, their balance';
+  String accounts_cardsBalanceCounted(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText cards, their balance',
+      one: '1 card, its balance',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5722,12 +5810,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get update_retry => 'Try again';
 
   @override
-  String get update_refused =>
-      'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
-
-  @override
   String get update_differentApp =>
       'This update is for a different app. Nothing was installed: the build on the release carries another package id, so installing it would put a second copy of the app beside this one instead of updating it. Install it by hand from the release page if that is what you want.';
+
+  @override
+  String get update_refused =>
+      'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
 
   @override
   String get update_checking => 'Checking for a newer build';

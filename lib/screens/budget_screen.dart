@@ -218,6 +218,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                 28,
                             color: cs.onSurface,
                             weight: FontWeight.w800,
+                            variant: EmberMoneyVariant.hero,
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -232,6 +233,24 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           ),
                         ],
                       ),
+                      if (overallPacing != null && overallPacing.committed > 0)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            l10n.pacing_afterCommitted(
+                              formatAmount(overallPacing.committed, cur),
+                              AppDate('d MMM').format(DateTime(
+                                  DateTime.now().year,
+                                  DateTime.now().month + 1,
+                                  0)),
+                            ),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: tabRose.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ),
                       const SizedBox(height: 10),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(6),

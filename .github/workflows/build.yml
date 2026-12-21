@@ -48,10 +48,13 @@ jobs:
             echo "ERROR: build $BUILD belongs to no card in .github/release-cards.json. Add the card before shipping."
             exit 1
           fi
-          # The name is the version and nothing else, because the version
-          # already ends with the build number: 1.19.16.0.117 is version
-          # 1.19.16.0 build 117. If the display version and the pubspec build
-          # ever disagree, the name would lie, so the build stops here.
+          # The name is the version, because the version already ends with the
+          # build number: 1.20.0.0.118 is version 1.20.0.0 build 118. The
+          # separator is a hyphen and not a space on purpose: GitHub turns a
+          # space in an asset name into a dot, and a dot between the app name
+          # and the v reads as part of the version. If the display version and
+          # the pubspec build ever disagree, the name would lie, so the build
+          # stops here.
           case "$VERSION" in
             *".$BUILD") ;;
             *)
@@ -59,7 +62,7 @@ jobs:
               exit 1
               ;;
           esac
-          ASSET="Qirsh v${VERSION}.apk"
+          ASSET="Qirsh-v${VERSION}.apk"
           echo "Version $VERSION, build $BUILD, card $CARD_NAME ($CARD)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
@@ -198,118 +201,84 @@ jobs:
           cp "$APK" "$RUNNER_TEMP/assets/app-release.apk"
           ls -l "$RUNNER_TEMP/assets"
 
-      # One release per card, tagged card-<tag>. This build's APK is added to it
-      # as its own asset, named with the version and the build number, so every
-      # build of the card stays downloadable on its own.
-      # The card is generated, not appended: one version number, four sections,
-      # and every build's work written once. The curated copy in
-      # .github/cards/<card>.md owns the wording and the notes of the builds
-      # after it supply what is new. Composing may never fail a publish: on any
-      # error the body falls back to the one the release already has.
-      - name: The card's body
-        continue-on-error: true
+      # One release, under one tag that never moves. `qirsh` is the permanent
+      # address: releases/tag/qirsh is the page, releases/latest/download/
+      # app-release.apk is the file, and neither changes when a build ships.
+      # A publish updates the release in place - its name, its notes, and its
+      # two files - so the updater always has one release to read and the
+      # repository always has one release in it.
+      #
+      # The release holds only the build it names. Every other asset comes off
+      # after the upload, and what is removed is written into the run's summary
+      # first, because a pile of old APKs is what lets the first .apk in the
+      # list be offered as the newest build.
+      - name: Publish this build into the one release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          CARD: ${{ steps.release.outputs.card }}
           VERSION: ${{ steps.release.outputs.version }}
+          ASSET: ${{ steps.release.outputs.asset }}
         run: |
-          OUT="$RUNNER_TEMP/body.md"
-          BODY_OUT="$OUT" python3 .github/scripts/card_body.py \
-            || echo "::warning::the card body could not be composed; the release keeps the body it has"
-          if [ ! -s "$OUT" ]; then
-            echo "::warning::no composed body; falling back to the card's current text"
-            gh api "repos/${{ github.repository }}/releases/tags/card-${{ steps.release.outputs.card }}" \
-              --jq .body > "$OUT" 2>/dev/null || true
-          fi
-          if [ ! -s "$OUT" ]; then
-            echo "**Qirsh ${{ steps.release.outputs.version }}** - the newest build on this card." > "$OUT"
-          fi
-          head -3 "$OUT"
+          set -euo pipefail
+          TAG="qirsh"
+          BODY="$RUNNER_TEMP/notes.md"
 
-      - name: Publish this build's APK to its card
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: card-${{ steps.release.outputs.card }}
-          name: ${{ steps.release.outputs.title_line }}
-          body_path: ${{ runner.temp }}/body.md
-          files: |
-            ${{ runner.temp }}/assets/${{ steps.release.outputs.asset }}
-            ${{ runner.temp }}/assets/app-release.apk
-          overwrite_files: true
-          make_latest: true
+          RELEASE_ID=$(gh api "repos/$REPO/releases/tags/$TAG" --jq '.id' 2>/dev/null || true)
 
-      # No card may hold a stale copy of the stable name: the one that was
-      # latest before this build loses its app-release.apk, so the stable link
-      # can only ever fetch the newest build.
-      - name: Take the stable name off the card that held it
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          KEEP="card-${{ steps.release.outputs.card }}"
-          gh release list --repo "${{ github.repository }}" --limit 100 \
-            --json tagName -q '.[].tagName' | while read -r TAG; do
-            case "$TAG" in card-*) ;; *) continue ;; esac
-            if [ "$TAG" = "$KEEP" ]; then continue; fi
-            if gh release view "$TAG" --repo "${{ github.repository }}" \
-                --json assets -q '.assets[].name' | grep -qx 'app-release.apk'; then
-              gh release delete-asset "$TAG" app-release.apk \
-                --repo "${{ github.repository }}" --yes
-              echo "Removed app-release.apk from $TAG"
-            fi
-          done
-
-      # The card's first line names the newest build on it. Publishing appends
-      # this build's notes to the body and nothing rewrites that line, so
-      # without this step the header keeps naming whichever build wrote it
-      # last while the title moves on. The header is worth less than the
-      # release: every failure path here leaves the body exactly as it was and
-      # reports a warning, and the step is marked continue-on-error so it can
-      # never turn a shipped build red.
-      - name: The card header names this build
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          TAG: card-${{ steps.release.outputs.card }}
-          VERSION: ${{ steps.release.outputs.version }}
-        run: |
-          if python3 - <<'PY'
-          import json, os, sys, urllib.request
-
-          token = os.environ['GH_TOKEN']
-          repo = os.environ['REPO']
-          tag = os.environ['TAG']
-          version = os.environ['VERSION']
-          api = 'https://api.github.com/repos/%s/releases' % repo
-
-          def call(method, url, data=None):
-              req = urllib.request.Request(url, data=data, method=method)
-              req.add_header('Authorization', 'Bearer ' + token)
-              req.add_header('Accept', 'application/vnd.github+json')
-              req.add_header('X-GitHub-Api-Version', '2022-11-28')
-              if data is not None:
-                  req.add_header('Content-Type', 'application/json')
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  return json.loads(r.read() or b'{}')
-
-          rel = call('GET', api + '/tags/' + tag)
-          body = rel.get('body') or ''
-          want = '**Qirsh %s** - the newest build on this card.' % version
-          first, sep, rest = body.partition('\n')
-          if first == want:
-              print('header already names ' + version)
-              sys.exit(0)
-          if not (first.startswith('**Qirsh ')
-                  and first.endswith('** - the newest build on this card.')):
-              print('::warning::' + tag + ' does not open with the build header; left alone')
-              sys.exit(0)
-          call('PATCH', api + '/' + str(rel['id']),
-               json.dumps({'body': want + sep + rest}).encode('utf-8'))
-          print('header now names ' + version)
-          PY
-          then
-            echo "The card header is right for $VERSION."
+          if [ -n "$RELEASE_ID" ]; then
+            echo "Updating the release on $TAG to Qirsh $VERSION."
+            gh api -X PATCH "repos/$REPO/releases/$RELEASE_ID" \
+              -f name="Qirsh $VERSION" \
+              -f target_commitish="$GITHUB_SHA" \
+              -F body=@"$BODY" \
+              -F prerelease=false -F draft=false -f make_latest=true > /dev/null
           else
-            echo "::warning::the card header for $TAG was left as it was; the release is unaffected."
+            echo "No release on $TAG yet; creating it."
+            gh api -X POST "repos/$REPO/releases" \
+              -f tag_name="$TAG" \
+              -f target_commitish="$GITHUB_SHA" \
+              -f name="Qirsh $VERSION" \
+              -F body=@"$BODY" \
+              -F prerelease=false -F draft=false -f make_latest=true > /dev/null
           fi
+
+          gh release upload "$TAG" \
+            "$RUNNER_TEMP/assets/$ASSET" \
+            "$RUNNER_TEMP/assets/app-release.apk" \
+            --repo "$REPO" --clobber
+
+          # What the release holds, written down before anything comes off it.
+          gh api "repos/$REPO/releases/tags/$TAG" \
+            --jq '.assets[] | [.name, (.id|tostring), (.size|tostring)] | @tsv' \
+            > "$RUNNER_TEMP/assets-before.tsv"
+          {
+            echo "### Assets on $TAG before the prune"
+            echo ""
+            echo "| asset | bytes | kept |"
+            echo "| --- | --- | --- |"
+            while IFS=$'\t' read -r NAME _ID SIZE; do
+              [ -z "$NAME" ] && continue
+              if [ "$NAME" = "$ASSET" ] || [ "$NAME" = "app-release.apk" ]; then
+                echo "| $NAME | $SIZE | yes |"
+              else
+                echo "| $NAME | $SIZE | no |"
+              fi
+            done < "$RUNNER_TEMP/assets-before.tsv"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          while IFS=$'\t' read -r NAME ID SIZE; do
+            [ -z "$NAME" ] && continue
+            if [ "$NAME" = "$ASSET" ] || [ "$NAME" = "app-release.apk" ]; then
+              continue
+            fi
+            echo "Removing $NAME ($SIZE bytes, id $ID) from $TAG."
+            gh api -X DELETE "repos/$REPO/releases/assets/$ID" > /dev/null
+          done < "$RUNNER_TEMP/assets-before.tsv"
+
+          {
+            echo "### $TAG now carries"
+            echo ""
+            gh api "repos/$REPO/releases/tags/$TAG" \
+              --jq '.assets[] | "- \(.name) (\(.size) bytes)"'
+          } >> "$GITHUB_STEP_SUMMARY"

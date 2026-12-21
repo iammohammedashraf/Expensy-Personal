@@ -69,23 +69,23 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "card_name=$CARD_NAME" >> "$GITHUB_OUTPUT"
-          echo "asset=Qirsh v${VERSION} rebuilt.apk" >> "$GITHUB_OUTPUT"
+          echo "asset=Qirsh-v${VERSION}-rebuilt.apk" >> "$GITHUB_OUTPUT"
           if [ "$CARD_NAME" = "Qirsh" ]; then
             echo "title_line=Qirsh $VERSION" >> "$GITHUB_OUTPUT"
           else
             echo "title_line=Qirsh $VERSION - $CARD_NAME" >> "$GITHUB_OUTPUT"
           fi
 
-      # The card's release already holding the original file for this build
-      # means there is nothing to rebuild.
+      # The one release already holding the original file for this build means
+      # there is nothing to rebuild.
       - name: Refuse when the original is already there
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ORIGINAL="Qirsh v${{ steps.build.outputs.version }}.apk"
-          if gh release view "card-${{ inputs.card }}" --repo "${{ github.repository }}" \
+          ORIGINAL="Qirsh-v${{ steps.build.outputs.version }}.apk"
+          if gh release view "qirsh" --repo "${{ github.repository }}" \
               --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$ORIGINAL"; then
-            echo "ERROR: $ORIGINAL is already on the card's release. A rebuild does not replace an original."
+            echo "ERROR: $ORIGINAL is on the release. A rebuild does not replace an original."
             exit 1
           fi
 
@@ -156,13 +156,14 @@ jobs:
           # body itself must start at the left margin.
           sed -i 's/^ \{10\}//' "$RUNNER_TEMP/notes.md"
 
-      - name: Publish the rebuilt APK to its card
-        uses: softprops/action-gh-release@v2
+      # A rebuild is an escape hatch and leaves no trace on the releases page:
+      # the repository keeps one release, the newest build, and a manual
+      # rebuild is a file on this run rather than a release he did not ask for.
+      - name: Keep the rebuilt APK on the run
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: card-${{ inputs.card }}
-          name: ${{ steps.build.outputs.title_line }}
-          body_path: ${{ runner.temp }}/notes.md
-          append_body: true
-          files: ${{ runner.temp }}/assets/${{ steps.build.outputs.asset }}
-          overwrite_files: false
-          make_latest: false
+          name: ${{ steps.build.outputs.asset }}
+          path: |
+            ${{ runner.temp }}/assets/${{ steps.build.outputs.asset }}
+            ${{ runner.temp }}/notes.md
+          retention-days: 30

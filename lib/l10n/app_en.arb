@@ -400,6 +400,15 @@
   "onboarding_credit": "Credit",
   "onboarding_wallet": "Wallet",
   "onboarding_startingBalance": "Starting Balance",
+  "categories_moveRowsTo": "{count, plural, =1{One entry is filed here. Where should it go?} other{{count} entries are filed here. Where should they go?}}",
+  "common_cancel": "Cancel",
+  "common_move": "Move and delete",
+  "categories_systemCannotDelete": "This is one of the app’s own categories and cannot be deleted",
+  "picker_next": "Next",
+  "backup_integrityTitle": "Data integrity",
+  "backup_integritySub": "Check for records that point at something that no longer exists",
+  "backup_integrityClean": "Nothing points at a record that is missing.",
+  "backup_integrityFound": "{count} links point at a record that is missing",
   "backup_replaceDataWarning": "This will replace ALL your current data with the backup.\nThis cannot be undone.",
   "backup_whatsIncluded": "What's included",
   "backup_backupDescription": "Every backup includes all of your data — accounts, transactions, recurring payments and their pay/skip history, budgets, wishlist items, lent & borrowed people and records, assets, categories, and app settings.",
@@ -485,6 +494,9 @@
   },
   "pacing_overPaced": "Pace Alert — slow down to stay in budget",
   "pacing_budgetExhausted": "Budget reached — no daily allowance left",
+  "netWorth_gam3yaCommitment": "Committed to circles",
+  "goals_noPlan": "No date and no monthly target, so the forecast cannot plan for it",
+  "pacing_afterCommitted": "after {amount} due by {date}",
   "pacing_onTrack": "On track",
   "pacing_fast": "Pacing fast",
   "pacing_alert": "Pace alert",
@@ -1105,6 +1117,11 @@
   "creditCard_availableCredit": "Available",
   "creditCard_limit": "Limit",
   "creditCard_statementBalance": "Statement Balance",
+  "creditCard_stillToBeBilled": "Still to be billed (instalments)",
+  "creditCard_stillToBeBilledShort": "Still to be billed",
+  "creditCard_availableAfterInstalments": "Available after instalments",
+  "creditCard_nothingDueNow": "Nothing due now",
+  "creditCard_nextDueOn": "Next {amount} on {date}",
   "creditCard_unbilledBalance": "Unbilled",
   "creditCard_payBill": "Pay Card Bill",
   "creditCard_allCaughtUp": "All caught up! No balance due",
@@ -3180,11 +3197,11 @@
   "@accounts_cardsAvailableLabel": {
     "description": "Cards tab hero, the right figure"
   },
-  "accounts_cardsCounted": "{count} cards",
+  "accounts_cardsCounted": "{count, plural, =1{1 card} other{{countText} cards}}",
   "@accounts_cardsCounted": {
     "description": "Cards tab, under the two figures"
   },
-  "accounts_cardsExcluded": "{count} cards, {names} left out",
+  "accounts_cardsExcluded": "{count, plural, =1{1 card, {names} left out} other{{countText} cards, {names} left out}}",
   "@accounts_cardsExcluded": {
     "description": "Cards tab, naming the cards the figures leave out"
   },
@@ -3200,7 +3217,7 @@
   "@accounts_dueDayLabel": {
     "description": "A paylater card's face: the day the money is due"
   },
-  "accounts_cardsBalanceCounted": "{count} cards, their balance",
+  "accounts_cardsBalanceCounted": "{count, plural, =1{1 card, its balance} other{{countText} cards, their balance}}",
   "accounts_cardsBalanceOne": "one card, its balance",
   "@accounts_cardsBalanceOne": {
     "description": "Cards tab balance hero when a single card is counted"

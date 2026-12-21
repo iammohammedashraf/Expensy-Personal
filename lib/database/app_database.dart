@@ -582,6 +582,56 @@ class AppDatabase extends _$AppDatabase {
   Future<void> updateCategory(AppCategory c) async =>
       updateMap('categories', c.toMap(), 'id', c.id);
 
+  /// How many rows are filed under a category. A category in use cannot be
+  /// deleted without saying where its rows go.
+  Future<int> categoryUsageCount(String id) async {
+    var total = 0;
+    for (final spec in const [
+      ['transactions', 'category_id'],
+      ['recurring_payments', 'category_id'],
+      ['budgets', 'category_id'],
+      ['transaction_presets', 'category_id'],
+      ['transaction_splits', 'category_id'],
+    ]) {
+      try {
+        final row = await customSelect(
+          'SELECT COUNT(*) AS n FROM ${spec[0]} WHERE ${spec[1]} = ?',
+          variables: [Variable<String>(id)],
+        ).getSingle();
+        total += row.data['n'] as int? ?? 0;
+      } catch (_) {}
+    }
+    return total;
+  }
+
+  /// Deletes [id] and files everything that pointed at it under
+  /// [replacementId], in one transaction, so no row is ever left pointing at a
+  /// category that is gone. Subcategories are promoted to root, as before.
+  Future<void> deleteCategoryReplacing(
+          String id, String replacementId) =>
+      transaction(() async {
+        if (id == replacementId) {
+          throw ArgumentError('A category cannot replace itself');
+        }
+        for (final spec in const [
+          ['transactions', 'category_id'],
+          ['recurring_payments', 'category_id'],
+          ['budgets', 'category_id'],
+          ['transaction_presets', 'category_id'],
+          ['transaction_splits', 'category_id'],
+        ]) {
+          await customUpdate(
+            'UPDATE ${spec[0]} SET ${spec[1]} = ? WHERE ${spec[1]} = ?',
+            variables: [Variable<String>(replacementId), Variable<String>(id)],
+          );
+        }
+        await customUpdate(
+          'UPDATE categories SET parent_id = NULL WHERE parent_id = ?',
+          variables: [Variable<String>(id)],
+        );
+        await deleteRow('categories', 'id', id);
+      });
+
   Future<void> deleteCategory(String id) => transaction(() async {
         // Promote any child subcategories to root before deleting parent.
         await customUpdate(
@@ -676,6 +726,19 @@ class AppDatabase extends _$AppDatabase {
     await transaction(() async {
       await customUpdate(
           'DELETE FROM transaction_splits WHERE transaction_id = ?',
+          variables: [Variable<String>(id)]);
+      await customUpdate(
+          'DELETE FROM transaction_account_splits WHERE transaction_id = ?',
+          variables: [Variable<String>(id)]);
+      // Anything that pointed at this entry keeps its own row but must not
+      // keep pointing at a transaction that no longer exists: a bill share
+      // naming a deleted entry is a record of something that is not there.
+      // gam3ya_payments is deliberately left alone here: its row is not a
+      // bystander, it is the payment itself, and the provider's two-way sync
+      // deletes it (and un-marks the circle's month) right after this call.
+      // Nulling the link here first would hide the row from that sync.
+      await customUpdate(
+          'UPDATE bill_shares SET transaction_id = NULL WHERE transaction_id = ?',
           variables: [Variable<String>(id)]);
       await customUpdate('DELETE FROM transactions WHERE id = ?',
           variables: [Variable<String>(id)]);
@@ -836,6 +899,33 @@ class AppDatabase extends _$AppDatabase {
         'DELETE FROM transaction_account_splits WHERE account_id = ?',
         variables: [Variable<String>(accountId)],
       );
+      // Every other record that named the account. A link that can be empty
+      // is emptied; a record that is only an audit of this account goes with
+      // it; a template pointing at a gone account is worthless.
+      for (final spec in const [
+        ['loans', 'account_id'],
+        ['loans', 'transfer_account_id'],
+        ['lended_money', 'account_id'],
+        ['lended_payments', 'account_id'],
+        ['bill_shares', 'account_id'],
+        ['gam3ya_payments', 'account_id'],
+        ['recurring_payments', 'to_account_id'],
+        ['accounts', 'linked_account_id'],
+      ]) {
+        await customUpdate(
+          'UPDATE ${spec[0]} SET ${spec[1]} = NULL WHERE ${spec[1]} = ?',
+          variables: [Variable<String>(accountId)],
+        );
+      }
+      for (final spec in const [
+        ['balance_edits', 'account_id'],
+        ['transaction_presets', 'account_id'],
+      ]) {
+        await customUpdate(
+          'DELETE FROM ${spec[0]} WHERE ${spec[1]} = ?',
+          variables: [Variable<String>(accountId)],
+        );
+      }
       await customUpdate(
         'DELETE FROM accounts WHERE id = ?',
         variables: [Variable<String>(accountId)],
@@ -1309,6 +1399,72 @@ class AppDatabase extends _$AppDatabase {
     await customUpdate(
         'DELETE FROM transaction_account_splits WHERE transaction_id = ?',
         variables: [Variable<String>(transactionId)]);
+  }
+
+  /// Every link in the money model, as child column to parent column. The
+  /// schema declares no constraints, so these are the only places a dangling
+  /// reference can come from, and this is the list the census walks.
+  static const List<List<String>> linkRegistry = [
+    ['transactions', 'account_id', 'accounts', 'id'],
+    ['transactions', 'category_id', 'categories', 'id'],
+    ['transactions', 'paid_via_account_id', 'accounts', 'id'],
+    ['transactions', 'certificate_id', 'certificates', 'id'],
+    ['transactions', 'recurring_id', 'recurring_payments', 'id'],
+    ['categories', 'parent_id', 'categories', 'id'],
+    ['accounts', 'linked_account_id', 'accounts', 'id'],
+    ['recurring_payments', 'account_id', 'accounts', 'id'],
+    ['recurring_payments', 'category_id', 'categories', 'id'],
+    ['recurring_payments', 'to_account_id', 'accounts', 'id'],
+    ['lended_money', 'person_id', 'lended_people', 'id'],
+    ['lended_money', 'account_id', 'accounts', 'id'],
+    ['lended_payments', 'lended_id', 'lended_money', 'id'],
+    ['lended_payments', 'account_id', 'accounts', 'id'],
+    ['budgets', 'category_id', 'categories', 'id'],
+    ['recurring_history', 'recurring_id', 'recurring_payments', 'id'],
+    ['savings_contributions', 'goal_id', 'savings_goals', 'id'],
+    ['savings_contributions', 'account_id', 'accounts', 'id'],
+    ['loans', 'account_id', 'accounts', 'id'],
+    ['loans', 'transfer_account_id', 'accounts', 'id'],
+    ['loan_payments', 'loan_id', 'loans', 'id'],
+    ['loan_payments', 'account_id', 'accounts', 'id'],
+    ['bill_shares', 'transaction_id', 'transactions', 'id'],
+    ['bill_shares', 'person_id', 'lended_people', 'id'],
+    ['bill_shares', 'account_id', 'accounts', 'id'],
+    ['bill_shares', 'lended_id', 'lended_money', 'id'],
+    ['transaction_presets', 'account_id', 'accounts', 'id'],
+    ['transaction_presets', 'category_id', 'categories', 'id'],
+    ['transaction_splits', 'transaction_id', 'transactions', 'id'],
+    ['transaction_splits', 'category_id', 'categories', 'id'],
+    ['transaction_account_splits', 'transaction_id', 'transactions', 'id'],
+    ['transaction_account_splits', 'account_id', 'accounts', 'id'],
+    ['certificates', 'account_id', 'accounts', 'id'],
+    ['gam3yas', 'account_id', 'accounts', 'id'],
+    ['gam3ya_payments', 'gam3ya_id', 'gam3yas', 'id'],
+    ['gam3ya_payments', 'transaction_id', 'transactions', 'id'],
+    ['gam3ya_payments', 'account_id', 'accounts', 'id'],
+    ['balance_edits', 'account_id', 'accounts', 'id'],
+  ];
+
+  /// Counts rows whose reference points at nothing, link by link. Read-only:
+  /// it exists so the size of the problem is known before anything is
+  /// enforced, and so a person can see it rather than a log.
+  Future<Map<String, int>> orphanCensus() async {
+    final out = <String, int>{};
+    for (final link in linkRegistry) {
+      final child = link[0], col = link[1], parent = link[2], key = link[3];
+      try {
+        final rows = await customSelect(
+          'SELECT COUNT(*) AS n FROM $child '
+          'WHERE $col IS NOT NULL AND $col <> \'\' '
+          'AND $col NOT IN (SELECT $key FROM $parent)',
+        ).getSingle();
+        final n = rows.data['n'] as int? ?? 0;
+        if (n > 0) out['$child.$col -> $parent.$key'] = n;
+      } catch (_) {
+        // A table that does not exist in this build is not an orphan.
+      }
+    }
+    return out;
   }
 
   Future<void> deleteSplitsForTransaction(String transactionId) async =>

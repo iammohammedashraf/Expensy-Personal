@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
+import '../theme/ember.dart';
 import '../theme/app_theme.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
@@ -678,6 +679,43 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                       ),
                   ],
           ),
+          // A circle he is still paying into is committed money, not debt: the
+          // cash is in his account until he hands it over. Shown beside net
+          // worth rather than folded into it, so nothing is counted twice.
+          if (app.totalGam3yaCommitments > 0) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: hairlineBorderColor(cs)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.groups_2_outlined,
+                      size: 18, color: cs.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.netWorth_gam3yaCommitment,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  EmberMoney(
+                    fmt(app.totalGam3yaCommitments),
+                    size: 13,
+                    color: cs.primary,
+                    weight: FontWeight.w800,
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
 
           // ── Snapshot History ──────────────────────────────────────

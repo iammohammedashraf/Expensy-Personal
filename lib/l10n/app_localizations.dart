@@ -1343,6 +1343,60 @@ abstract class AppLocalizations {
   /// **'Starting Balance'**
   String get onboarding_startingBalance;
 
+  /// No description provided for @categories_moveRowsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One entry is filed here. Where should it go?} other{{count} entries are filed here. Where should they go?}}'**
+  String categories_moveRowsTo(num count);
+
+  /// No description provided for @common_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get common_cancel;
+
+  /// No description provided for @common_move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and delete'**
+  String get common_move;
+
+  /// No description provided for @categories_systemCannotDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'This is one of the app’s own categories and cannot be deleted'**
+  String get categories_systemCannotDelete;
+
+  /// No description provided for @picker_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get picker_next;
+
+  /// No description provided for @backup_integrityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data integrity'**
+  String get backup_integrityTitle;
+
+  /// No description provided for @backup_integritySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for records that point at something that no longer exists'**
+  String get backup_integritySub;
+
+  /// No description provided for @backup_integrityClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing points at a record that is missing.'**
+  String get backup_integrityClean;
+
+  /// No description provided for @backup_integrityFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} links point at a record that is missing'**
+  String backup_integrityFound(Object count);
+
   /// No description provided for @backup_replaceDataWarning.
   ///
   /// In en, this message translates to:
@@ -1690,6 +1744,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Budget reached — no daily allowance left'**
   String get pacing_budgetExhausted;
+
+  /// No description provided for @netWorth_gam3yaCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed to circles'**
+  String get netWorth_gam3yaCommitment;
+
+  /// No description provided for @goals_noPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No date and no monthly target, so the forecast cannot plan for it'**
+  String get goals_noPlan;
+
+  /// No description provided for @pacing_afterCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'after {amount} due by {date}'**
+  String pacing_afterCommitted(Object amount, Object date);
 
   /// No description provided for @pacing_onTrack.
   ///
@@ -4624,6 +4696,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statement Balance'**
   String get creditCard_statementBalance;
+
+  /// No description provided for @creditCard_stillToBeBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to be billed (instalments)'**
+  String get creditCard_stillToBeBilled;
+
+  /// No description provided for @creditCard_stillToBeBilledShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to be billed'**
+  String get creditCard_stillToBeBilledShort;
+
+  /// No description provided for @creditCard_availableAfterInstalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Available after instalments'**
+  String get creditCard_availableAfterInstalments;
+
+  /// No description provided for @creditCard_nothingDueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due now'**
+  String get creditCard_nothingDueNow;
+
+  /// No description provided for @creditCard_nextDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {amount} on {date}'**
+  String creditCard_nextDueOn(Object amount, Object date);
 
   /// No description provided for @creditCard_unbilledBalance.
   ///
@@ -9591,14 +9693,14 @@ abstract class AppLocalizations {
   /// Cards tab, under the two figures
   ///
   /// In en, this message translates to:
-  /// **'{count} cards'**
-  String accounts_cardsCounted(Object count);
+  /// **'{count, plural, =1{1 card} other{{countText} cards}}'**
+  String accounts_cardsCounted(num count, Object countText);
 
   /// Cards tab, naming the cards the figures leave out
   ///
   /// In en, this message translates to:
-  /// **'{count} cards, {names} left out'**
-  String accounts_cardsExcluded(Object count, Object names);
+  /// **'{count, plural, =1{1 card, {names} left out} other{{countText} cards, {names} left out}}'**
+  String accounts_cardsExcluded(num count, Object countText, Object names);
 
   /// On a credit card's face: when the money is due and how much
   ///
@@ -9615,8 +9717,8 @@ abstract class AppLocalizations {
   /// Cards tab hero when no card carries credit
   ///
   /// In en, this message translates to:
-  /// **'{count} cards, their balance'**
-  String accounts_cardsBalanceCounted(Object count);
+  /// **'{count, plural, =1{1 card, its balance} other{{countText} cards, their balance}}'**
+  String accounts_cardsBalanceCounted(num count, Object countText);
 
   /// Cards tab balance hero when a single card is counted
   ///
@@ -9720,12 +9822,16 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get update_retry;
 
+  /// No description provided for @update_differentApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This update is for a different app. Nothing was installed: the build on the release carries another package id, so installing it would put a second copy of the app beside this one instead of updating it. Install it by hand from the release page if that is what you want.'**
+  String get update_differentApp;
+
   /// In-app updater
   ///
   /// In en, this message translates to:
   /// **'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.'**
-  String get update_differentApp;
-
   String get update_refused;
 
   /// In-app updater

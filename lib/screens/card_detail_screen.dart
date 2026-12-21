@@ -239,13 +239,9 @@ class CardDetailScreen extends StatelessWidget {
                     ),
                   ),
                 Builder(builder: (ctx) {
-                  final committed = app.recurring
-                      .where((r) =>
-                          r.accountId == acc.id &&
-                          r.recurringType == 'installment' &&
-                          r.paymentType == 'expense' &&
-                          !r.isInstallmentEnded)
-                      .fold<double>(0, (a, r) => a + r.remainingAmount);
+                  // One figure, from the provider, shared with the Accounts
+                  // screen: what the running plans will still take.
+                  final committed = app.cardCommitment(acc.id).stillToBeBilled;
                   if (committed <= 0 || statement == null) {
                     return const SizedBox.shrink();
                   }
@@ -254,8 +250,8 @@ class CardDetailScreen extends StatelessWidget {
                       key: const Key('instalmentCommitted'),
                       dense: true,
                       leading: const Icon(Icons.event_repeat_rounded, size: 20),
-                      title: const Text('Still to be billed (instalments)',
-                          style: TextStyle(fontSize: 13)),
+                      title: Text(l10n.creditCard_stillToBeBilled,
+                          style: const TextStyle(fontSize: 13)),
                       trailing: Text(fmt(committed),
                           style: const TextStyle(
                               fontSize: 13, fontWeight: FontWeight.w600)),
@@ -265,8 +261,8 @@ class CardDetailScreen extends StatelessWidget {
                         key: const Key('availableAfterInstalments'),
                         dense: true,
                         leading: const Icon(Icons.savings_outlined, size: 20),
-                        title: const Text('Available after instalments',
-                            style: TextStyle(fontSize: 13)),
+                        title: Text(l10n.creditCard_availableAfterInstalments,
+                            style: const TextStyle(fontSize: 13)),
                         trailing: Text(
                             fmt(statement.availableCredit - committed),
                             style: const TextStyle(

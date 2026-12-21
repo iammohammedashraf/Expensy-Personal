@@ -1131,6 +1131,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                               child: Align(
                                 alignment: AlignmentDirectional.centerStart,
                                 child: EmberAmountDisplay(
+                                  // The amount is the point of this screen.
+                                  variant: EmberMoneyVariant.hero,
                                   text: _amtCtrl.text,
                                   currency: emberCurrencyLabel(
                                       displayCurrency, localeName),

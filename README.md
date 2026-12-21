@@ -51,7 +51,7 @@ Android only. The app is published from this repository, not from a store.
 
 ## Where builds come from
 
-Every build is on the [releases page](https://github.com/iammohammedashraf/qirsh/releases). Each build carries its own APK named `Qirsh v<version>.apk`, where the version ends with the build number, and the newest build's release also carries `app-release.apk`, a stable name for the latest one. The app can update itself from those releases.
+Every build is on the [releases page](https://github.com/iammohammedashraf/qirsh/releases). Each build carries its own APK named `Qirsh-v<version>.apk`, where the version ends with the build number, and the newest build's release also carries `app-release.apk`, a stable name for the latest one. The app can update itself from those releases.
 
 A build whose package id differs from the one installed arrives as a separate app rather than as an update of it: export a file from the old one, import it into the new one, then uninstall the old one.
 
@@ -100,7 +100,7 @@ Flutter وDart، وقاعدة البيانات على الموبايل (sqflite 
 
 ## النسخ بتجي منين
 
-كل نسخة على [صفحة الإصدارات](https://github.com/iammohammedashraf/qirsh/releases). كل نسخة معاها ملف APK باسم `Qirsh v<النسخة>.apk`، والنسخة بتنتهي برقم البناء، وأحدث نسخة معاها كمان `app-release.apk` كاسم ثابت للأخيرة. والتطبيق بيحدّث نفسه من الإصدارات دي.
+كل نسخة على [صفحة الإصدارات](https://github.com/iammohammedashraf/qirsh/releases). كل نسخة معاها ملف APK باسم `Qirsh-v<النسخة>.apk`، والنسخة بتنتهي برقم البناء، وأحدث نسخة معاها كمان `app-release.apk` كاسم ثابت للأخيرة. والتطبيق بيحدّث نفسه من الإصدارات دي.
 
 والنسخة اللي اسم حزمتها مختلف عن المثبتة بتوصل كتطبيق منفصل مش تحديث ليه: صدّر ملف من القديم واستورده في الجديد وبعدين اشيل القديم.
 

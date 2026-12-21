@@ -56,6 +56,9 @@ class _CountUpTextState extends State<CountUpText> {
       size: style?.fontSize ?? 34,
       color: style?.color ?? Ember.text,
       weight: style?.fontWeight ?? FontWeight.w800,
+      // The counted figure is a headline by construction: it is the big
+      // number a card or a dashboard puts first.
+      variant: EmberMoneyVariant.hero,
     );
   }
 
