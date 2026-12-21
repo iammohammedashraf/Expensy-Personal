@@ -346,10 +346,16 @@ class FintechContainedLedger extends StatelessWidget {
       decoration: BoxDecoration(
         // Deeper than the page: the ground carries the filter's hue and the
         // card sits on it as a darker panel, so the rows and the figures read
-        // against it instead of floating in the same wash.
-        color: ThemeTints.apply(
-            cs.surfaceContainer.withValues(alpha: isDark ? 0.78 : 0.65),
-            TintTarget.card),
+        // against it instead of floating in the same wash. The panel is then
+        // knocked back once more, because the category chips are the colour
+        // that has to stand out here: the ground gives way, the chips keep
+        // their own palette untouched.
+        color: Color.alphaBlend(
+          Colors.black.withValues(alpha: isDark ? 0.34 : 0),
+          ThemeTints.apply(
+              cs.surfaceContainer.withValues(alpha: isDark ? 0.78 : 0.65),
+              TintTarget.card),
+        ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isDark

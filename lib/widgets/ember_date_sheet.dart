@@ -3,7 +3,15 @@
 // calendar and then, on OK, a second dialog for the time: one task split over
 // two pop-ups. Here the calendar, the hour, the minute and the AM/PM marker
 // sit on one surface and the sheet closes with the moment he picked.
+//
+// The sheet is a floating card that drags like the rest of this batch: at rest
+// the time is digital - the arrows, and any digit can be tapped and typed over.
+// Dragged up, the time area grows into a dial with two hands he can move, and
+// the digital value stays above it so what will be saved is never ambiguous.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/ember.dart';
@@ -21,6 +29,24 @@ Future<DateTime?> showEmberDateTimeSheet(
   );
 }
 
+
+/// Arabic-Indic digits typed into a field come back as plain numbers, so the
+/// value lands in the same place the arrows move.
+String _latinDigits(String s) {
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  final out = StringBuffer();
+  for (final ch in s.split('')) {
+    final i = eastern.indexOf(ch);
+    out.write(i >= 0 ? '$i' : ch);
+  }
+  return out.toString();
+}
+
+
+/// A left-to-right isolate around a numeric string, so an Arabic frame reads
+/// 06:20 as 06:20 instead of letting the colon swap its sides.
+String _isolate(String value) => '\u2066$value\u2069';
+
 class _EmberDateTimeSheet extends StatefulWidget {
   final DateTime initial;
   const _EmberDateTimeSheet({required this.initial});
@@ -34,6 +60,18 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
   late DateTime _cursor;
   late int _hour;
   late int _minute;
+
+  /// False at rest (digital), true once the header is dragged up (the dial).
+  bool _tall = false;
+
+  /// The height the card takes while a drag is in progress, so it follows the
+  /// finger instead of jumping when it lifts. Null when nobody is dragging.
+  double? _dragHeight;
+
+  /// How far the finger has travelled, positive downward. A drag that goes up
+  /// never closes the sheet; only one that goes down can.
+  double _dy = 0;
+  final GlobalKey _cardKey = GlobalKey();
 
   @override
   void initState() {
@@ -58,7 +96,17 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     setState(() => _hour = (_hour + 12) % 24);
   }
 
-  Widget _stepper(String keyName, String value, VoidCallback up, VoidCallback down) {
+  /// The dial writes back into the same two numbers the digital steppers use,
+  /// so the two halves of this sheet can never disagree.
+  void _setFromDial({int? hour, int? minute}) {
+    setState(() {
+      if (hour != null) _hour = hour % 24;
+      if (minute != null) _minute = minute % 60;
+    });
+  }
+
+  Widget _stepper(String keyName, int value, int max, VoidCallback up,
+      VoidCallback down, void Function(int) onTyped) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -73,18 +121,42 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
           ),
         ),
         Container(
-          constraints: const BoxConstraints(minWidth: 46),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          constraints: const BoxConstraints(minWidth: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: Ember.surface,
+            color: Ember.bg,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: Ember.line),
           ),
-          child: Text(
-            value,
+          // A digit can be tapped and typed over: the field takes two digits,
+          // and the value lands in the same place the arrows move.
+          child: SizedBox(
+            width: 46,
+            child: TextFormField(
+            key: Key('${keyName}Field'),
+            initialValue: Numerals.digits(value.toString().padLeft(2, '0')),
             textAlign: TextAlign.center,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(2),
+            ],
             style: const TextStyle(
-                color: Ember.text, fontSize: 16, fontWeight: FontWeight.w800),
+                color: Ember.text,
+                fontSize: 17,
+                fontWeight: FontWeight.w800),
+            decoration: const InputDecoration(
+              isDense: true,
+              filled: false,
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+            ),
+            onFieldSubmitted: (raw) {
+              final n = int.tryParse(_latinDigits(raw));
+              if (n == null) return;
+              onTyped(n.clamp(0, max));
+            },
+          ),
           ),
         ),
         GestureDetector(
@@ -119,7 +191,6 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     final firstDay = arabic ? DateTime.saturday : DateTime.sunday;
     final monthName = (arabic ? _monthsAr : _monthsEn)[_cursor.month - 1];
     final daysInMonth = DateTime(_cursor.year, _cursor.month + 1, 0).day;
-    // How many empty cells come before the 1st.
     final lead = (_cursor.weekday - firstDay + 7) % 7;
     final cells = <Widget>[];
     for (var i = 0; i < lead; i++) {
@@ -140,8 +211,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
           height: 40,
           alignment: Alignment.center,
           decoration: selected
-              ? const BoxDecoration(
-                  color: Ember.accent, shape: BoxShape.circle)
+              ? const BoxDecoration(color: Ember.accent, shape: BoxShape.circle)
               : null,
           child: Text(
             Numerals.digits('$day'),
@@ -160,7 +230,8 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
       weeks.add(Row(
         children: [
           for (final cell in row) Expanded(child: cell),
-          for (var k = row.length; k < 7; k++) const Expanded(child: SizedBox(height: 40)),
+          for (var k = row.length; k < 7; k++)
+            const Expanded(child: SizedBox(height: 40)),
         ],
       ));
     }
@@ -177,8 +248,8 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
             children: [
               IconButton(
                 key: const Key('dateTimePrevMonth'),
-                onPressed: () => setState(() => _cursor =
-                    DateTime(_cursor.year, _cursor.month - 1, 1)),
+                onPressed: () => setState(() =>
+                    _cursor = DateTime(_cursor.year, _cursor.month - 1, 1)),
                 icon: const Icon(Icons.chevron_left_rounded, color: Ember.muted),
               ),
               Expanded(
@@ -193,8 +264,8 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
               ),
               IconButton(
                 key: const Key('dateTimeNextMonth'),
-                onPressed: () => setState(() => _cursor =
-                    DateTime(_cursor.year, _cursor.month + 1, 1)),
+                onPressed: () => setState(() =>
+                    _cursor = DateTime(_cursor.year, _cursor.month + 1, 1)),
                 icon:
                     const Icon(Icons.chevron_right_rounded, color: Ember.muted),
               ),
@@ -203,11 +274,12 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
         ),
         Row(
           children: [
-            for (final label in labels)
+            for (var li = 0; li < labels.length; li++)
               Expanded(
                 child: Center(
                   child: Text(
-                    label,
+                    labels[li],
+                    key: Key('weekday-$li'),
                     style: const TextStyle(
                         color: Ember.muted,
                         fontSize: 11,
@@ -223,112 +295,436 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     );
   }
 
+  /// The card's own height at rest, measured from its last layout. It is what
+  /// the drag grows away from, so the finger starts moving the card at once.
+  double _restHeight(BuildContext context) {
+    final h = _cardKey.currentContext?.size?.height;
+    if (h != null && _dragHeight == null && !_tall) return h;
+    return h ?? MediaQuery.of(context).size.height * 0.55;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final maxHeight = MediaQuery.of(context).size.height * 0.8;
+    final screen = MediaQuery.of(context).size;
     final hour12 = _hour % 12 == 0 ? 12 : _hour % 12;
     final minuteText = _minute.toString().padLeft(2, '0');
-    return EmberPage(
-      ground: false,
-      glow: false,
-      child: Container(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        decoration: glassDecoration(base: Ember.surfaceSunken),
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: Ember.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
+    final timeText =
+        '${hour12.toString().padLeft(2, '0')}:$minuteText ${_hour < 12 ? l10n.picker_am : l10n.picker_pm}';
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: AnimatedContainer(
+            key: _cardKey,
+            duration: Duration(milliseconds: _dragHeight == null ? 200 : 0),
+            curve: Curves.easeOutCubic,
+            height: _dragHeight,
+            constraints: BoxConstraints(
+              maxHeight: screen.height * 0.82,
+              minHeight: 96,
+            ),
+            decoration: BoxDecoration(
+              color: Ember.surfaceSunken,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: Ember.line),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x66000000),
+                  blurRadius: 30,
+                  spreadRadius: -6,
+                  offset: Offset(0, 12),
                 ),
-              ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6, bottom: 4),
-              child: Text(
-                l10n.picker_dateTimeTitle,
-                style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800),
-              ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                child: _calendar(context),
-              ),
-            ),
-            // The time sits under the calendar, pinned, so it is never below
-            // the fold of the sheet he is working in.
-            const SizedBox(height: 6),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: 6),
-                child: Text(
-                  l10n.picker_timeOfDay,
-                  style: const TextStyle(
-                      color: Ember.muted,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _stepper(
-                  'dateTimeHour',
-                  Numerals.digits('$hour12'),
-                  () => _step(hours: 1),
-                  () => _step(hours: -1),
+                // The header is the drag target: up grows the time area into
+                // the dial, down returns it, a second down closes the sheet.
+                GestureDetector(
+                  key: const Key('dateTimeHeader'),
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragUpdate: (d) {
+                    final rest = _restHeight(context);
+                    final tall = MediaQuery.of(context).size.height * 0.82;
+                    final current = _dragHeight ?? (_tall ? tall : rest);
+                    final next = (current - d.delta.dy).clamp(rest, tall);
+                    setState(() {
+                      _dragHeight = next;
+                      _dy += d.delta.dy;
+                    });
+                  },
+                  onVerticalDragEnd: (d) {
+                    final rest = _restHeight(context);
+                    final tall = MediaQuery.of(context).size.height * 0.82;
+                    final at = _dragHeight ?? (_tall ? tall : rest);
+                    final mid = rest + (tall - rest) / 2;
+                    final v = d.primaryVelocity ?? 0;
+                    final travelled = _dy;
+                    setState(() {
+                      _dragHeight = null;
+                      _dy = 0;
+                      // The flick decides first, so a short fast flick lands
+                      // where it points; a slow drag is decided by how far it
+                      // travelled, and only a downward one can close the sheet.
+                      if (v < -50 || travelled < -20) {
+                        _tall = true;
+                      } else if (v > 50 || travelled > 20) {
+                        if (_tall) {
+                          _tall = false;
+                        } else {
+                          Navigator.of(context).maybePop();
+                        }
+                      } else if (at > mid) {
+                        _tall = true;
+                      }
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: Ember.lineStrong,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding:
+                              const EdgeInsetsDirectional.only(start: 6, bottom: 4),
+                          child: Text(
+                            l10n.picker_dateTimeTitle,
+                            style: const TextStyle(
+                                color: Ember.text,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 2),
-                  child: Text(':',
-                      style: TextStyle(
-                          color: Ember.text,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800)),
-                ),
-                _stepper(
-                  'dateTimeMinute',
-                  Numerals.digits(minuteText),
-                  () => _step(minutes: 5),
-                  () => _step(minutes: -5),
-                ),
-                const SizedBox(width: 12),
-                EmberPill(
-                  key: const Key('dateTimeMeridiem'),
-                  label: _hour < 12 ? l10n.picker_am : l10n.picker_pm,
-                  selected: true,
-                  accent: Ember.accent,
-                  onTap: _flipMeridiem,
-                ),
-                const Spacer(),
-                EmberPill(
-                  key: const Key('dateTimeDone'),
-                  label: l10n.picker_done,
-                  icon: Icons.check_rounded,
-                  selected: true,
-                  accent: Ember.accent,
-                  onTap: () => Navigator.of(context).pop(
-                    DateTime(_date.year, _date.month, _date.day, _hour, _minute),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!_tall) _calendar(context),
+                          // The time area. At rest it is one row of arrows and
+                          // digits; dragged up it is the dial, with the same
+                          // value printed above it.
+                          const SizedBox(height: 6),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.only(start: 6),
+                              child: Text(
+                                l10n.picker_timeOfDay,
+                                style: const TextStyle(
+                                    color: Ember.muted,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          if (_tall) ...[
+                            Center(
+                              child: Text(
+                                _isolate(Numerals.digits(timeText)),
+                                key: const Key('dateTimeAnalogValue'),
+                                textDirection: TextDirection.ltr,
+                                style: const TextStyle(
+                                    color: Ember.text,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.5),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            _AnalogDial(
+                              // The dial's numbers are painted, not laid out
+                              // by a Text widget, so they carry the family and
+                              // the fallback by hand: without the fallback the
+                              // Arabic-Indic digits have no glyphs to draw.
+                              numeralStyle: TextStyle(
+                                  fontFamily: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.fontFamily,
+                                  fontFamilyFallback: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.fontFamilyFallback),
+                              hour: _hour,
+                              minute: _minute,
+                              onHour: (h) => _setFromDial(hour: h),
+                              onMinute: (m) => _setFromDial(minute: m),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          Row(
+                            textDirection: TextDirection.ltr,
+                            children: [
+                              _stepper(
+                                'dateTimeHour',
+                                hour12,
+                                12,
+                                () => _step(hours: 1),
+                                () => _step(hours: -1),
+                                (n) {
+                                  AppHaptics.tap(context, HapticStrength.selection);
+                                  setState(() => _hour =
+                                      (n % 12) + (_hour >= 12 ? 12 : 0));
+                                },
+                              ),
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 2),
+                                child: Text(':',
+                                    style: TextStyle(
+                                        color: Ember.text,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800)),
+                              ),
+                              _stepper(
+                                'dateTimeMinute',
+                                _minute,
+                                59,
+                                () => _step(minutes: 5),
+                                () => _step(minutes: -5),
+                                (n) {
+                                  AppHaptics.tap(context, HapticStrength.selection);
+                                  setState(() => _minute = n);
+                                },
+                              ),
+                              const SizedBox(width: 12),
+                              EmberPill(
+                                key: const Key('dateTimeMeridiem'),
+                                label: _hour < 12 ? l10n.picker_am : l10n.picker_pm,
+                                selected: true,
+                                accent: Ember.accent,
+                                onTap: _flipMeridiem,
+                              ),
+                              const Spacer(),
+                              EmberPill(
+                                key: const Key('dateTimeDone'),
+                                label: l10n.picker_done,
+                                icon: Icons.check_rounded,
+                                selected: true,
+                                accent: Ember.accent,
+                                onTap: () => Navigator.of(context).pop(DateTime(
+                                    _date.year,
+                                    _date.month,
+                                    _date.day,
+                                    _hour,
+                                    _minute)),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// The dial. Two hands, both draggable: the short one sets the hour, the long
+/// one the minute. The angle follows the finger, so the hand he drags is the
+/// one he sees move.
+class _AnalogDial extends StatefulWidget {
+  final TextStyle numeralStyle;
+  final int hour;
+  final int minute;
+  final void Function(int) onHour;
+  final void Function(int) onMinute;
+  const _AnalogDial({
+    required this.numeralStyle,
+    required this.hour,
+    required this.minute,
+    required this.onHour,
+    required this.onMinute,
+  });
+
+  @override
+  State<_AnalogDial> createState() => _AnalogDialState();
+}
+
+class _AnalogDialState extends State<_AnalogDial> {
+  // Which hand the last drag grabbed: 'h' for the short one, 'm' for the long.
+  String? _dragging;
+
+  /// The angle of a point from the dial's centre, with twelve o'clock at zero.
+  double _angle(Offset local, Size size) {
+    final centre = Offset(size.width / 2, size.height / 2);
+    final v = local - centre;
+    var a = math.atan2(v.dx, -v.dy) * 180 / math.pi;
+    if (a < 0) a += 360;
+    return a;
+  }
+
+  void _handle(Offset local, Size size) {
+    final a = _angle(local, size);
+    if (_dragging == 'h') {
+      final h = ((a / 30).round()) % 12;
+      final pm = widget.hour >= 12;
+      widget.onHour(pm ? (h == 0 ? 12 : h) + 12 : (h == 0 ? 12 : h) % 24);
+    } else if (_dragging == 'm') {
+      widget.onMinute((a / 6).round() % 60);
+    }
+  }
+
+  void _pick(Offset local, Size size) {
+    // Whichever hand the finger landed nearest decides which one moves.
+    final a = _angle(local, size);
+    final hourAngle = (widget.hour % 12) * 30.0;
+    final minuteAngle = widget.minute * 6.0;
+    double gap(double x, double y) {
+      final d = (x - y).abs() % 360;
+      return d > 180 ? 360 - d : d;
+    }
+
+    _dragging = gap(a, hourAngle) <= gap(a, minuteAngle) ? 'h' : 'm';
+    _handle(local, size);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SizedBox(
+        width: 220,
+        height: 220,
+        child: LayoutBuilder(builder: (context, box) {
+          final size = Size(box.maxWidth, box.maxHeight);
+          return GestureDetector(
+            key: const Key('dateTimeDial'),
+            behavior: HitTestBehavior.opaque,
+            onPanStart: (d) => _pick(d.localPosition, size),
+            onPanUpdate: (d) => _handle(d.localPosition, size),
+            onPanEnd: (_) => _dragging = null,
+            child: CustomPaint(
+              size: size,
+              painter: _DialPainter(
+                numeralStyle: widget.numeralStyle,
+                hour: widget.hour,
+                minute: widget.minute,
+                accent: Ember.accent,
+                face: Ember.surface,
+                line: Ember.line,
+                text: Ember.text,
+                muted: Ember.muted,
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _DialPainter extends CustomPainter {
+  final TextStyle numeralStyle;
+  final int hour;
+  final int minute;
+  final Color accent;
+  final Color face;
+  final Color line;
+  final Color text;
+  final Color muted;
+  _DialPainter({
+    required this.numeralStyle,
+    required this.hour,
+    required this.minute,
+    required this.accent,
+    required this.face,
+    required this.line,
+    required this.text,
+    required this.muted,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = Offset(size.width / 2, size.height / 2);
+    final radius = math.min(size.width, size.height) / 2 - 12;
+    final facePaint = Paint()..color = face;
+    final ringPaint = Paint()
+      ..color = line
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    canvas.drawCircle(centre, radius, facePaint);
+    canvas.drawCircle(centre, radius, ringPaint);
+
+    // The twelve marks, with the hour numerals on the four quarters so the dial
+    // is readable in either direction.
+    for (var i = 0; i < 12; i++) {
+      final a = i * 30 * math.pi / 180;
+      final outer = centre + Offset(math.sin(a) * radius, -math.cos(a) * radius);
+      final inner = centre +
+          Offset(math.sin(a) * (radius - 8), -math.cos(a) * (radius - 8));
+      canvas.drawLine(inner, outer, ringPaint);
+    }
+
+    // The four quarters are numbered, dim: an analog face with no numbers is a
+    // guess about where the hand is pointing.
+    for (final q in const [12, 3, 6, 9]) {
+      final a = (q % 12) * 30 * math.pi / 180;
+      final at = centre +
+          Offset(math.sin(a) * (radius - 26), -math.cos(a) * (radius - 26));
+      final tp = TextPainter(
+        text: TextSpan(
+          text: Numerals.digits('$q'),
+          style: numeralStyle.copyWith(
+              color: muted, fontSize: 12, fontWeight: FontWeight.w700),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
+    }
+
+    Offset handPoint(double angleDeg, double length) {
+      final a = angleDeg * math.pi / 180;
+      return centre + Offset(math.sin(a) * length, -math.cos(a) * length);
+    }
+
+    final hourAngle = (hour % 12) * 30.0 + minute * 0.5;
+    final minuteAngle = minute * 6.0;
+
+    final hourPaint = Paint()
+      ..color = text
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    final minutePaint = Paint()
+      ..color = accent
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawLine(centre, handPoint(hourAngle, radius * 0.5), hourPaint);
+    canvas.drawLine(centre, handPoint(minuteAngle, radius * 0.78), minutePaint);
+    canvas.drawCircle(centre, 4, Paint()..color = accent);
+  }
+
+  @override
+  bool shouldRepaint(_DialPainter old) =>
+      old.hour != hour || old.minute != minute;
 }

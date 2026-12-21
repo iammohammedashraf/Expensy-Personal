@@ -193,6 +193,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           ? e.currency
           : (acc?.currency ?? app.settings.currency);
 
+      // The rule this entry came from, if it came from one: the sheet reads it
+      // and writes it back, so a repeating entry is editable where it is seen.
+      if (e.recurringId != null) {
+        for (final r in app.recurring) {
+          if (r.id != e.recurringId) continue;
+          _subType = 'repetitive';
+          _repFreqCtrl.text = '${r.freqVal}';
+          _repUnit = r.freqUnit;
+          _repEnd = r.endDate;
+          break;
+        }
+      }
+
       final existingLines = app.billSharesFor(e.id);
       if (existingLines.isNotEmpty) {
         _billSplit = true;
@@ -671,7 +684,23 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   .toList()
               : null,
         );
-        if (_isRepetitive && !_isSplit) {
+        final linkedRule = widget.existing?.recurringId == null
+            ? null
+            : app.recurring
+                .where((r) => r.id == widget.existing!.recurringId)
+                .cast<RecurringPayment?>()
+                .firstWhere((r) => true, orElse: () => null);
+        if (linkedRule != null) {
+          if (_isRepetitive) {
+            linkedRule.freqVal = int.tryParse(_repFreqCtrl.text) ?? 1;
+            linkedRule.freqUnit = _repUnit;
+            linkedRule.endDate = _repEnd;
+            linkedRule.amount = targetTx.amount;
+            await app.updateRecurring(linkedRule);
+          } else {
+            await app.deleteRecurring(linkedRule.id);
+          }
+        } else if (_isRepetitive && !_isSplit) {
           final repVal = int.tryParse(_repFreqCtrl.text) ?? 1;
           if (repVal >= 1) {
             final cat = app.categoryById(targetTx.categoryId);
@@ -1043,7 +1072,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                 color: _isRepetitive
                                     ? accent
                                     : Ember.faint.withValues(alpha: 0.7)),
-                            onPressed: isEdit ? null : _openRepeatSheet,
+                            onPressed: _openRepeatSheet,
                           ),
                           dotColor: catColor,
                           eyebrow: cat != null || _isSplit
@@ -1298,28 +1327,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         builder: (ctx, setSheet) {
           _repeatSheetRebuild = () => setSheet(() {});
           final l10n = AppLocalizations.of(ctx)!;
-          return EmberPage(
-            ground: false,
-            glow: false,
-            child: Container(
-              decoration: glassDecoration(base: Ember.surfaceSunken),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: Ember.lineStrong,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  Row(
+          return EmberFloatCard(
+            header: Row(
                     children: [
                       const Icon(Icons.repeat_rounded,
                           size: 18, color: Ember.muted),
@@ -1343,22 +1352,20 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  if (_isRepetitive) _emberRepeatEditor(l10n),
-                  const SizedBox(height: 14),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: EmberPill(
-                      key: const Key('repeatSheetDone'),
-                      label: l10n.picker_done,
-                      icon: Icons.check_rounded,
-                      accent: Ember.accent,
-                      onTap: () => Navigator.of(ctx).pop(),
-                    ),
-                  ),
-                ],
+            children: [
+              if (_isRepetitive) _emberRepeatEditor(l10n),
+              const SizedBox(height: 14),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: EmberPill(
+                  key: const Key('repeatSheetDone'),
+                  label: l10n.picker_done,
+                  icon: Icons.check_rounded,
+                  accent: Ember.accent,
+                  onTap: () => Navigator.of(ctx).pop(),
+                ),
               ),
-            ),
+            ],
           );
         },
       ),
@@ -1520,6 +1527,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           Expanded(
             child: AppDropdownFormField<String>(
               value: _repUnit,
+              fillColor: Ember.surfaceAlt,
+              textStyle: const TextStyle(
+                  color: Ember.text, fontWeight: FontWeight.w600),
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               items: [

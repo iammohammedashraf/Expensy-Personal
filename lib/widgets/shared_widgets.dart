@@ -1119,6 +1119,16 @@ class AppDropdownFormField<T> extends StatelessWidget {
   final bool isExpanded;
   final EdgeInsetsGeometry? contentPadding;
 
+  /// The fill under the field. Left null it takes the theme's container tone;
+  /// a card whose other controls are the app's own dark surface passes that
+  /// surface instead, so the picker does not read as the disabled one.
+  final Color? fillColor;
+
+  /// The colour the chosen value is written in. Left null it takes the theme's
+  /// default, which is dark ink for the light container tone; a card that
+  /// passes its own dark [fillColor] passes a light [textStyle] with it.
+  final TextStyle? textStyle;
+
   const AppDropdownFormField({
     super.key,
     required this.value,
@@ -1130,6 +1140,8 @@ class AppDropdownFormField<T> extends StatelessWidget {
     this.validator,
     this.isExpanded = true,
     this.contentPadding,
+    this.fillColor,
+    this.textStyle,
   });
 
   @override
@@ -1143,6 +1155,10 @@ class AppDropdownFormField<T> extends StatelessWidget {
       onChanged: onChanged,
       validator: validator,
       isExpanded: isExpanded,
+      style: textStyle == null
+          ? null
+          : (Theme.of(context).textTheme.titleMedium ?? const TextStyle())
+              .merge(textStyle),
       icon: Icon(
         Icons.keyboard_arrow_down_rounded,
         color: cs.onSurfaceVariant,
@@ -1156,7 +1172,7 @@ class AppDropdownFormField<T> extends StatelessWidget {
         hintText: hintText,
         prefixIcon: prefixIcon,
         filled: true,
-        fillColor:
+        fillColor: fillColor ??
             cs.surfaceContainerHighest.withValues(alpha: isDark ? 0.35 : 0.45),
         contentPadding: contentPadding ??
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

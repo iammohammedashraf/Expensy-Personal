@@ -424,6 +424,67 @@ void main() {
       await _capture(tester, 'edit-rows-$lang');
     });
 
+    testWidgets('The repeat rule opens from an edited entry ($lang)',
+        (tester) async {
+      await _loadFonts();
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+
+      final app = await _seedBill();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
+
+      // An entry that came from a rule, so the mark has a rule to open.
+      final today = DateTime.now();
+      await app.addRecurring(RecurringPayment(
+        id: 'rep_net',
+        name: 'Internet',
+        accountId: 'acc_cib',
+        categoryId: _catNamed(app, 'bills'),
+        amount: 800,
+        paymentType: 'expense',
+        freqVal: 1,
+        freqUnit: 'months',
+        startDate: today,
+        nextDate: today.add(const Duration(days: 30)),
+        endDate: null,
+      ));
+      await app.addTransaction(AppTransaction(
+        id: 'tx_net',
+        type: 'expense',
+        amount: 800,
+        description: 'Internet',
+        accountId: 'acc_cib',
+        categoryId: _catNamed(app, 'bills'),
+        date: today,
+        recurringId: 'rep_net',
+      ));
+
+      final tx = app.transactions.firstWhere((t) => t.id == 'tx_net');
+      await tester.pumpWidget(
+          _wrap(app, lang, AddTransactionScreen(existing: tx)));
+      await _settle(tester);
+      final hide = find.byIcon(Icons.keyboard_hide_outlined);
+      if (hide.evaluate().isNotEmpty) {
+        await tester.tap(hide.first);
+        await _settle(tester);
+      }
+
+      // The mark is live on an edited entry and opens the rule it belongs to.
+      await tester.tap(find.byKey(const Key('repeatIcon')));
+      await _settle(tester);
+      await _capture(tester, 'repeat-rule-$lang');
+      expect(find.byKey(const Key('repeatSheetTitle')), findsOneWidget);
+      expect(find.byKey(const Key('repeatSheetSwitch')), findsOneWidget);
+    });
+
     testWidgets('Upcoming rows ($lang)', (tester) async {
       await _loadFonts();
       addTearDown(tester.view.resetPhysicalSize);
@@ -595,7 +656,70 @@ void main() {
           reason: 'the 1st and the 8th are the same weekday, so the same column');
       expect((x1 - x2).abs() > 1, isTrue,
           reason: 'the 1st and the 2nd are different columns');
+
+      // The number grid and the weekday header have to agree column by column:
+      // Tuesday first in English (Sunday-first) and fourth in Arabic
+      // (Saturday-first), Monday second and third. A reader in Arabic reads
+      // the header as a sentence, so a grid one column off is visible at once.
+      final tueCol = lang == 'ar' ? 3 : 2;
+      final monCol = lang == 'ar' ? 2 : 1;
+      double colX(int i) =>
+          tester.getCenter(find.byKey(Key('weekday-$i'))).dx;
+      expect((x1 - colX(tueCol)).abs() < 0.5, isTrue,
+          reason: 'the 1st sits in the Tuesday column of the header');
+      final x21 = tester.getCenter(find.byKey(const Key('day-21'))).dx;
+      expect((x21 - colX(monCol)).abs() < 0.5, isTrue,
+          reason: 'the 21st sits in the Monday column of the header');
       await _capture(tester, 'date-time-$lang');
+
+      // Mid-drag: the finger is on the header and the card is following it,
+      // caught before it settles at either stop.
+      final header = tester.getCenter(find.byKey(const Key('dateTimeHeader')));
+      final gesture = await tester.startGesture(header);
+      await gesture.moveBy(const Offset(0, -90));
+      await tester.pump(const Duration(milliseconds: 60));
+      await _capture(tester, 'date-time-mid-drag-$lang');
+      await gesture.up();
+      await _settle(tester);
+
+      // The same sheet, mid-drag and at the analog stop. Dragging the header
+      // up turns the digital row into the dial; the value above it is the one
+      // that gets saved.
+      await tester.fling(
+          find.byKey(const Key('dateTimeHeader')), const Offset(0, -300), 1200);
+      await _settle(tester);
+      await _capture(tester, 'date-time-analog-$lang');
+      expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
+      expect(find.byKey(const Key('dateTimeAnalogValue')), findsOneWidget);
+
+      // The large value is the one that gets saved, and it has to read the way
+      // the fields read: hour, then minute, in the language's own numerals.
+      final analogText = tester
+          .widget<Text>(find.byKey(const Key('dateTimeAnalogValue')))
+          .data!;
+      final wantHour = Numerals.digits('06');
+      final wantMinute = Numerals.digits('20');
+      expect(analogText.contains('$wantHour:$wantMinute'), isTrue,
+          reason: 'the analog value reads hour then minute: $analogText');
+
+      // A drag on the dial moves a hand and the value follows it.
+      final dial = tester.getCenter(find.byKey(const Key('dateTimeDial')));
+      await tester.dragFrom(
+          dial + const Offset(0, -60), const Offset(70, 40));
+      await _settle(tester);
+      await _capture(tester, 'date-time-dial-moved-$lang');
+
+      // Down once returns the card to its rest, down again closes it.
+      await tester.fling(
+          find.byKey(const Key('dateTimeHeader')), const Offset(0, 300), 1200);
+      await _settle(tester);
+      expect(find.byKey(const Key('dateTimeDial')), findsNothing,
+          reason: 'one drag down returns the digital row');
+      await tester.fling(
+          find.byKey(const Key('dateTimeHeader')), const Offset(0, 300), 1200);
+      await _settle(tester);
+      expect(find.byKey(const Key('dateTimeCalendar')), findsNothing,
+          reason: 'the second drag down closes the sheet');
     });
 
     testWidgets('Pickers ($lang)', (tester) async {
