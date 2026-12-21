@@ -485,6 +485,9 @@
   },
   "pacing_overPaced": "Pace Alert — slow down to stay in budget",
   "pacing_budgetExhausted": "Budget reached — no daily allowance left",
+  "netWorth_gam3yaCommitment": "Committed to circles",
+  "goals_noPlan": "No date and no monthly target, so the forecast cannot plan for it",
+  "pacing_afterCommitted": "after {amount} due by {date}",
   "pacing_onTrack": "On track",
   "pacing_fast": "Pacing fast",
   "pacing_alert": "Pace alert",
@@ -1105,6 +1108,11 @@
   "creditCard_availableCredit": "Available",
   "creditCard_limit": "Limit",
   "creditCard_statementBalance": "Statement Balance",
+  "creditCard_stillToBeBilled": "Still to be billed (instalments)",
+  "creditCard_stillToBeBilledShort": "Still to be billed",
+  "creditCard_availableAfterInstalments": "Available after instalments",
+  "creditCard_nothingDueNow": "Nothing due now",
+  "creditCard_nextDueOn": "Next {amount} on {date}",
   "creditCard_unbilledBalance": "Unbilled",
   "creditCard_payBill": "Pay Card Bill",
   "creditCard_allCaughtUp": "All caught up! No balance due",
@@ -3180,11 +3188,11 @@
   "@accounts_cardsAvailableLabel": {
     "description": "Cards tab hero, the right figure"
   },
-  "accounts_cardsCounted": "{count} cards",
+  "accounts_cardsCounted": "{count, plural, =1{1 card} other{{countText} cards}}",
   "@accounts_cardsCounted": {
     "description": "Cards tab, under the two figures"
   },
-  "accounts_cardsExcluded": "{count} cards, {names} left out",
+  "accounts_cardsExcluded": "{count, plural, =1{1 card, {names} left out} other{{countText} cards, {names} left out}}",
   "@accounts_cardsExcluded": {
     "description": "Cards tab, naming the cards the figures leave out"
   },
@@ -3200,7 +3208,7 @@
   "@accounts_dueDayLabel": {
     "description": "A paylater card's face: the day the money is due"
   },
-  "accounts_cardsBalanceCounted": "{count} cards, their balance",
+  "accounts_cardsBalanceCounted": "{count, plural, =1{1 card, its balance} other{{countText} cards, their balance}}",
   "accounts_cardsBalanceOne": "one card, its balance",
   "@accounts_cardsBalanceOne": {
     "description": "Cards tab balance hero when a single card is counted"

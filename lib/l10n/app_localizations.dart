@@ -1691,6 +1691,24 @@ abstract class AppLocalizations {
   /// **'Budget reached — no daily allowance left'**
   String get pacing_budgetExhausted;
 
+  /// No description provided for @netWorth_gam3yaCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed to circles'**
+  String get netWorth_gam3yaCommitment;
+
+  /// No description provided for @goals_noPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No date and no monthly target, so the forecast cannot plan for it'**
+  String get goals_noPlan;
+
+  /// No description provided for @pacing_afterCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'after {amount} due by {date}'**
+  String pacing_afterCommitted(Object amount, Object date);
+
   /// No description provided for @pacing_onTrack.
   ///
   /// In en, this message translates to:
@@ -4624,6 +4642,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statement Balance'**
   String get creditCard_statementBalance;
+
+  /// No description provided for @creditCard_stillToBeBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to be billed (instalments)'**
+  String get creditCard_stillToBeBilled;
+
+  /// No description provided for @creditCard_stillToBeBilledShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to be billed'**
+  String get creditCard_stillToBeBilledShort;
+
+  /// No description provided for @creditCard_availableAfterInstalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Available after instalments'**
+  String get creditCard_availableAfterInstalments;
+
+  /// No description provided for @creditCard_nothingDueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due now'**
+  String get creditCard_nothingDueNow;
+
+  /// No description provided for @creditCard_nextDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {amount} on {date}'**
+  String creditCard_nextDueOn(Object amount, Object date);
 
   /// No description provided for @creditCard_unbilledBalance.
   ///
@@ -9591,14 +9639,14 @@ abstract class AppLocalizations {
   /// Cards tab, under the two figures
   ///
   /// In en, this message translates to:
-  /// **'{count} cards'**
-  String accounts_cardsCounted(Object count);
+  /// **'{count, plural, =1{1 card} other{{countText} cards}}'**
+  String accounts_cardsCounted(num count, Object countText);
 
   /// Cards tab, naming the cards the figures leave out
   ///
   /// In en, this message translates to:
-  /// **'{count} cards, {names} left out'**
-  String accounts_cardsExcluded(Object count, Object names);
+  /// **'{count, plural, =1{1 card, {names} left out} other{{countText} cards, {names} left out}}'**
+  String accounts_cardsExcluded(num count, Object countText, Object names);
 
   /// On a credit card's face: when the money is due and how much
   ///
@@ -9615,8 +9663,8 @@ abstract class AppLocalizations {
   /// Cards tab hero when no card carries credit
   ///
   /// In en, this message translates to:
-  /// **'{count} cards, their balance'**
-  String accounts_cardsBalanceCounted(Object count);
+  /// **'{count, plural, =1{1 card, its balance} other{{countText} cards, their balance}}'**
+  String accounts_cardsBalanceCounted(num count, Object countText);
 
   /// Cards tab balance hero when a single card is counted
   ///

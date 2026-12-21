@@ -10,6 +10,7 @@ import '../models/models.dart';
 import '../providers/aggregations.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/fintech_components.dart';
 import '../theme/ember.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/haptics.dart';
@@ -676,23 +677,16 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         },
       ));
     }
-    String? lastDay;
+    // One card per day, the way the ledger draws it: the rows sit inside a
+    // contained panel instead of on the page, so the ground does not show
+    // through between them.
+    final dayRows = <String, List<Widget>>{};
+    final dayOrder = <String>[];
     for (final t in txs) {
       final day = AppDate('EEEE, d MMMM').format(t.date);
-      if (day != lastDay) {
-        lastDay = day;
-        out.add(Padding(
-          padding: const EdgeInsets.only(top: 10, bottom: 6),
-          child: Text(
-            day,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
-              color: Ember.muted,
-            ),
-          ),
-        ));
+      if (!dayRows.containsKey(day)) {
+        dayRows[day] = <Widget>[];
+        dayOrder.add(day);
       }
       // The same row the ledger uses: same shape, colours, chips and tabs.
       final fees = <AppTransaction>[
@@ -702,7 +696,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             (pairs[t.transferGroupId]?.fees.isEmpty ?? true))
           groupFeeRow[t.transferGroupId]!,
       ];
-      out.add(TransactionRow(
+      dayRows[day]!.add(TransactionRow(
         key: Key('accTx_${t.id}'),
         data: transactionRowData(app, t, fees: fees, hideAmount: hideBalance, feeTag: AppLocalizations.of(context)!.transactions_feeTag, splitLabel: AppLocalizations.of(context)!.chip_split),
         isSelected: _selected.contains(t.id),
@@ -721,6 +715,25 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           );
         },
         onLongPress: () => setState(() => _selected.add(t.id)),
+      ));
+    }
+    for (final day in dayOrder) {
+      out.add(FintechContainedLedger(
+        margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        dividerIndent: 66,
+        header: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+          child: Text(
+            day,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.3,
+              color: Ember.muted,
+            ),
+          ),
+        ),
+        children: dayRows[day]!,
       ));
     }
     return out;

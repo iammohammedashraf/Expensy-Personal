@@ -112,7 +112,11 @@ class _PacingRow extends StatelessWidget {
         break;
     }
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 8),
@@ -163,6 +167,27 @@ class _PacingRow extends StatelessWidget {
             ),
           ],
         ),
+      ],
+        ),
+        // The figure above is smaller when bills are waiting, so the card says
+        // what it took off instead of leaving it a mystery. Full width, under
+        // the row: inside it the line was wider than the space left.
+        if (pacing.committed > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, left: 24),
+            child: Text(
+              l10n.pacing_afterCommitted(
+                fmt(pacing.committed),
+                AppDate('d MMM').format(DateTime(
+                    DateTime.now().year, DateTime.now().month + 1, 0)),
+              ),
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w600,
+                color: Ember.accent.withValues(alpha: 0.85),
+              ),
+            ),
+          ),
       ],
     );
   }

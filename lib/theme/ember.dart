@@ -454,8 +454,13 @@ class EmberHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The header sits on the ground rather than in a bar, so it has to clear
+    // the status bar itself. Inside a SafeArea this reads zero - the area has
+    // already been taken - so a screen that guards its own top is not padded
+    // twice.
+    final topInset = MediaQuery.paddingOf(context).top;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 12, 6),
+      padding: EdgeInsetsDirectional.fromSTEB(8, 6 + topInset, 12, 6),
       child: Row(
         children: [
           if (onBack != null)

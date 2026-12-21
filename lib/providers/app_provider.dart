@@ -268,6 +268,24 @@ class AppSettings {
   }
 }
 
+/// What a card has already committed to, beside what it has been billed.
+class CardCommitment {
+  /// The sum of what the running instalment plans will still take.
+  final double stillToBeBilled;
+
+  /// The next payment those plans will take, and the day they take it.
+  final double nextAmount;
+  final DateTime? nextDate;
+
+  const CardCommitment({
+    this.stillToBeBilled = 0,
+    this.nextAmount = 0,
+    this.nextDate,
+  });
+
+  bool get isScheduled => stillToBeBilled > 0;
+}
+
 class AppProvider extends ChangeNotifier {
   late final Set<String> Function() _gam3yaLinkedIdsFn =
       () => gam3yaLinkedTransactionIds;
@@ -943,6 +961,46 @@ class AppProvider extends ChangeNotifier {
     return sum;
   }
 
+  /// What a card has already committed to: the instalment plans still running
+  /// on it, what they will take in total, and the next payment with its date.
+  /// The posted balance does not carry this - an instalment that has not been
+  /// billed yet is not debt, but the money is spoken for - so the screens read
+  /// both figures and never show "nothing due" while something is scheduled.
+  CardCommitment cardCommitment(String accountId) {
+    double total = 0;
+    double nextAmount = 0;
+    DateTime? next;
+    for (final r in recurring) {
+      if (r.accountId != accountId) continue;
+      if (r.recurringType != 'installment') continue;
+      if (r.paymentType != 'expense') continue;
+      if (r.isInstallmentEnded) continue;
+      total += r.remainingAmount;
+      if (next == null || r.nextDate.isBefore(next)) {
+        next = r.nextDate;
+        nextAmount = r.amount;
+      }
+    }
+    return CardCommitment(
+      stillToBeBilled: total,
+      nextAmount: nextAmount,
+      nextDate: next,
+    );
+  }
+
+  /// The commitment across the cards that count, in the main currency.
+  double get totalCardsCommitted {
+    double sum = 0.0;
+    for (final a in accounts) {
+      if (a.isDebit) continue;
+      if (!(a.isCard || a.isPaylater)) continue;
+      if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
+      final committed = cardCommitment(a.id).stillToBeBilled;
+      if (committed > 0) sum += convertToMain(committed, a.currency);
+    }
+    return sum;
+  }
+
   double get totalCardsOwed {
     double sum = 0.0;
     for (final a in accounts) {
@@ -1018,6 +1076,15 @@ class AppProvider extends ChangeNotifier {
 
   /// Liquid Cash and Bank accounts with positive balances converted to main currency,
   /// honoring excludeFromTotal and excluding credit/debit cards.
+  /// Goals that will not move on their own: no monthly target and no date, so
+  /// the forecast has nothing to project for them.
+  List<SavingsGoal> get goalsWithoutPlan => savingsGoals.where((g) {
+        if (g.targetAmount - g.currentAmount <= 0) return false;
+        final monthly = g.monthlyTarget;
+        final hasMonthly = monthly != null && monthly > 0;
+        return !hasMonthly && g.targetDate == null;
+      }).toList();
+
   double get totalLiquidAccountsValue => accounts
       .where((a) => a.balance > 0 && !a.isGold && !a.isDebit && !a.isCredit && !a.excludeFromTotal && !a.excludeFromBankTotal)
       .fold(0.0, (sum, a) => sum + convertToMain(a.balance, a.currency));
@@ -1057,6 +1124,19 @@ class AppProvider extends ChangeNotifier {
             sum +
             convertToMain(g.paidAmount(now, tracked: gam3yaTrackedPaid(g.id)),
                 g.currency));
+  }
+
+  /// What the circles still expect from him: the months he has not paid into
+  /// yet, at the circle's own monthly amount. Committed money, not debt - the
+  /// cash is still in his account - so it is shown beside net worth rather
+  /// than folded into it.
+  double get totalGam3yaCommitments {
+    final now = DateTime.now();
+    return gam3yas.fold(0.0, (sum, g) {
+      final remaining = g.remainingMonths(now, tracked: gam3yaTrackedPaid(g.id));
+      if (remaining <= 0) return sum;
+      return sum + convertToMain(remaining * g.monthlyAmount, g.currency);
+    });
   }
 
   /// Total combined assets: liquid accounts + gold + fixed/investment assets + certificates + lent money.
@@ -4365,6 +4445,28 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
+  /// What the recurring bills will still take before [until], in the main
+  /// currency. A budget that does not count these is telling him the money is
+  /// his when it is already spoken for.
+  double recurringCommittedUntil(DateTime until,
+      {DateTime? from, String? categoryId}) {
+    final start = from ?? DateTime.now();
+    final end = DateTime(until.year, until.month, until.day, 23, 59, 59, 999);
+    double sum = 0.0;
+    for (final r in recurring) {
+      if (r.paymentType != 'expense') continue;
+      if (r.isInstallmentEnded) continue;
+      // A budget for one category must not be charged for another's bills.
+      if (categoryId != null && r.categoryId != categoryId) continue;
+      final due = r.nextDate;
+      if (due.isBefore(DateTime(start.year, start.month, start.day))) continue;
+      if (due.isAfter(end)) continue;
+      final cur = accountById(r.accountId)?.currency ?? settings.currency;
+      sum += convertToMain(r.amount, cur);
+    }
+    return sum;
+  }
+
   /// Computes the daily Safe-to-Spend pacing analysis for [budget].
   BudgetPacingInfo budgetPacing(Budget budget, [DateTime? referenceDate]) {
     final now = referenceDate ?? DateTime.now();
@@ -4385,8 +4487,14 @@ class AppProvider extends ChangeNotifier {
     final allowance = budgetEffectiveAllowance(budget, now);
     final spent = budgetSpent(budget, now);
     final remaining = allowance - spent;
-    final safeDaily = (allowance > 0 && remaining > 0)
-        ? remaining / daysRemaining
+    final periodEnd = budget.period == 'weekly'
+        ? periodStart.add(const Duration(days: 6))
+        : DateTime(now.year, now.month + 1, 0);
+    final committed = recurringCommittedUntil(periodEnd,
+        from: now, categoryId: budget.categoryId);
+    final afterCommitted = remaining - committed;
+    final safeDaily = (allowance > 0 && afterCommitted > 0)
+        ? afterCommitted / daysRemaining
         : 0.0;
 
     final double pacingRatio;
@@ -4401,6 +4509,9 @@ class AppProvider extends ChangeNotifier {
     final BudgetPacingStatus status;
     if (spent > allowance) {
       status = BudgetPacingStatus.exceeded;
+    } else if (spent + committed > allowance) {
+      // The month's bills alone would take the rest: the pace is not free.
+      status = BudgetPacingStatus.overPaced;
     } else if (pacingRatio > 1.25) {
       status = BudgetPacingStatus.overPaced;
     } else if (pacingRatio > 1.0) {
@@ -4418,6 +4529,7 @@ class AppProvider extends ChangeNotifier {
       spent: spent,
       allowance: allowance,
       remainingAmount: remaining < 0 ? 0.0 : remaining,
+      committed: committed,
       status: status,
     );
   }
@@ -4443,8 +4555,12 @@ class AppProvider extends ChangeNotifier {
     }
 
     final remaining = totalAllowance - totalSpent;
-    final safeDaily = (totalAllowance > 0 && remaining > 0)
-        ? remaining / daysRemaining
+    final committed = recurringCommittedUntil(
+        DateTime(now.year, now.month + 1, 0),
+        from: now);
+    final afterCommitted = remaining - committed;
+    final safeDaily = (totalAllowance > 0 && afterCommitted > 0)
+        ? afterCommitted / daysRemaining
         : 0.0;
 
     final double pacingRatio;
@@ -4459,6 +4575,8 @@ class AppProvider extends ChangeNotifier {
     final BudgetPacingStatus status;
     if (totalSpent > totalAllowance) {
       status = BudgetPacingStatus.exceeded;
+    } else if (totalSpent + committed > totalAllowance) {
+      status = BudgetPacingStatus.overPaced;
     } else if (pacingRatio > 1.25) {
       status = BudgetPacingStatus.overPaced;
     } else if (pacingRatio > 1.0) {
@@ -4476,6 +4594,7 @@ class AppProvider extends ChangeNotifier {
       spent: totalSpent,
       allowance: totalAllowance,
       remainingAmount: remaining < 0 ? 0.0 : remaining,
+      committed: committed,
       status: status,
     );
   }
@@ -4676,7 +4795,19 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Cash on hand right now (liquid cash and bank accounts, main currency).
-  double get availableCashNow => totalLiquidAccountsValue;
+  /// Cash he can actually spend: the liquid accounts he has not flagged as
+  /// set aside. A forecast that opens with reserved money predicts a month he
+  /// does not have.
+  double get availableCashNow => accounts
+      .where((a) =>
+          a.balance > 0 &&
+          !a.isGold &&
+          !a.isDebit &&
+          !a.isCredit &&
+          !a.excludeFromTotal &&
+          !a.excludeFromBankTotal &&
+          !a.setAside)
+      .fold(0.0, (sum, a) => sum + convertToMain(a.balance, a.currency));
 
   /// Builds the rolling three-month cash-flow plan in main currency.
   ///

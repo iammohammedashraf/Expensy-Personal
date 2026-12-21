@@ -44,6 +44,14 @@ import '../utils/numerals.dart';
 String _amt(AppProvider app, double v, String currency) =>
     app.settings.hideBalance ? '• • •' : formatAmount(v, currency);
 
+/// The figure without its currency: the header prints the code once at the
+/// top, so a sub-line does not repeat it.
+String _amtBare(AppProvider app, double v, String currency) {
+  final text = _amt(app, v, currency);
+  final cut = text.lastIndexOf(' ');
+  return cut < 0 ? text : text.substring(0, cut);
+}
+
 class AccountsScreen extends StatefulWidget {
   const AccountsScreen({super.key});
 
@@ -252,10 +260,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     app.excludedBalanceCardNames.isEmpty
-                        ? (app.countedBalanceCardCount == 1
-                            ? l10n.accounts_cardsBalanceOne
-                            : l10n.accounts_cardsBalanceCounted(
-                                Numerals.count(app.countedBalanceCardCount)))
+                        ? l10n.accounts_cardsBalanceCounted(
+                            app.countedBalanceCardCount,
+                            Numerals.count(app.countedBalanceCardCount))
                         : l10n.accounts_cardsBalanceExcluded(
                             Numerals.count(app.countedBalanceCardCount),
                             app.excludedBalanceCardNames.join('، '),
@@ -288,12 +295,40 @@ class _AccountsScreenState extends State<AccountsScreen> {
                       ),
                     ],
                   ),
+                  // Both commitment lines run the full width under the pair:
+                  // in half a column the English one wrapped, and a label that
+                  // wraps reads as a different figure.
+                  if (app.totalCardsCommitted > 0) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '${l10n.creditCard_stillToBeBilledShort}: '
+                      '${_amtBare(app, app.totalCardsCommitted, app.settings.currency)}',
+                      key: const Key('cardsCommittedLine'),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Ember.danger.withValues(alpha: 0.75),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${l10n.creditCard_availableAfterInstalments}: '
+                      '${_amtBare(app, app.totalCardsAvailable - app.totalCardsCommitted, app.settings.currency)}',
+                      key: const Key('cardsAvailableAfterLine'),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Ember.income.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Text(
                     app.excludedCardNames.isEmpty
-                        ? l10n.accounts_cardsCounted(
+                        ? l10n.accounts_cardsCounted(app.countedCardCount,
                             Numerals.count(app.countedCardCount))
                         : l10n.accounts_cardsExcluded(
+                            app.countedCardCount,
                             Numerals.count(app.countedCardCount),
                             app.excludedCardNames.join('، '),
                           ),
@@ -431,6 +466,7 @@ Widget _cardFigure({
   required String value,
   required Color color,
   required String keyName,
+  String? sub,
 }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,6 +494,18 @@ Widget _cardFigure({
               letterSpacing: -0.6),
         ),
       ),
+      if (sub != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            sub,
+            style: TextStyle(
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              color: color.withValues(alpha: 0.75),
+            ),
+          ),
+        ),
     ],
   );
 }
@@ -775,6 +823,7 @@ class _AccountCard extends StatelessWidget {
         subValue: showConverted && !app.settings.hideBalance
             ? '≈ ${formatAmount(app.convertToMain(displayBalance, acc.currency), app.settings.currency)}'
             : null,
+        subIsMoney: true,
         color: color,
       ),
       _Divider(),
@@ -814,6 +863,7 @@ class _AccountCard extends StatelessWidget {
         subValue: showConverted && !app.settings.hideBalance
             ? '≈ ${formatAmount(app.convertToMain(acc.balance, acc.currency), app.settings.currency)}'
             : null,
+        subIsMoney: true,
         color: color,
       ),
       _Divider(),
@@ -844,11 +894,16 @@ class _AccountCard extends StatelessWidget {
 class _Stat extends StatelessWidget {
   final String label, value;
   final String? subValue;
+
+  /// The sub-line is a figure about money, so it draws like one. A pure
+  /// count or a percentage passes false and keeps the plain treatment.
+  final bool subIsMoney;
   final Color color;
   const _Stat(
       {required this.label,
       required this.value,
       this.subValue,
+      this.subIsMoney = false,
       required this.color});
   @override
   Widget build(BuildContext context) => Expanded(
@@ -865,7 +920,10 @@ class _Stat extends StatelessWidget {
         EmberMoney(value,
             size: 11, weight: FontWeight.w700, color: color),
         if (subValue != null)
-          Text(subValue!,
+          subIsMoney
+              ? EmberMoney(subValue!,
+                  size: 9, weight: FontWeight.w500, color: Ember.faint)
+              : Text(subValue!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -3251,12 +3309,32 @@ class _RealWorldCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              l10n.creditCard_allCaughtUp,
+                              // "All caught up" is only true when nothing is
+                              // scheduled either: a card with a zero posted
+                              // balance can still have instalments waiting.
+                              app.cardCommitment(acc.id).isScheduled
+                                  ? l10n.creditCard_nothingDueNow
+                                  : l10n.creditCard_allCaughtUp,
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
+                            if (app.cardCommitment(acc.id).isScheduled &&
+                                app.cardCommitment(acc.id).nextDate != null)
+                              Text(
+                                l10n.creditCard_nextDueOn(
+                                  formatAmount(
+                                      app.cardCommitment(acc.id).nextAmount,
+                                      acc.currency),
+                                  AppDate('d MMM', l10n.localeName).format(
+                                      app.cardCommitment(acc.id).nextDate!),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
                             if (statement.statementDate != null)
                               Text(
                                 l10n.accounts_nextCycleCloses(

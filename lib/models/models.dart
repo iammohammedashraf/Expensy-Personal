@@ -1354,6 +1354,10 @@ class BudgetPacingInfo {
   final double spent;
   final double allowance;
   final double remainingAmount;
+
+  /// Recurring bills that will still be taken before the period ends. Already
+  /// spoken for, so the safe figure is what is left after them.
+  final double committed;
   final BudgetPacingStatus status;
 
   const BudgetPacingInfo({
@@ -1365,6 +1369,7 @@ class BudgetPacingInfo {
     required this.spent,
     required this.allowance,
     required this.remainingAmount,
+    this.committed = 0,
     required this.status,
   });
 
