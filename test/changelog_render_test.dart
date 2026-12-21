@@ -12,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:expensy/screens/changelog_screen.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 import 'package:expensy/utils/app_version.dart';
-import 'package:expensy/screens/whats_new_screen.dart';
 
 const Key _shotKey = Key('shot');
 
