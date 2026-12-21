@@ -3,7 +3,6 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/theme/ember.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
