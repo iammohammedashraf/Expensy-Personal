@@ -76,6 +76,14 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.6.0.105] Hearth
+
+- A bill carries the people who were in it: one line per person, with their part either already paid into an account or still owed to him as a debt against them, due date optional and open by default. The bill stays one expense for its full amount, so the paying account is right and the same money is never counted twice.
+- Your share - the bill less everyone else's part - is shown on the form.
+- A bill opened again lists its lines; saving replaces them, reversing what the old lines wrote before writing the new ones.
+- The inflow and the receivable are folded into the bill's row rather than drawn beside it, the way a transfer carries its fee. The day counts the way he spent it, and the records underneath are unchanged.
+- Arabic: the receivable reads قرض لمهند with a قرض chip, and the inflow's category reads نصيب في فاتورة.
+
 ## [1.19.5.0.104] Hearth
 
 - Theming is the person's own: Settings > Theming holds a colour for the page, the cards and panels and the pop-up sheets, and one for each screen keyed by route - Home, Transactions, More, Settings, Accounts, Add transaction, Certificates and Gam3ya. A screen with no colour of its own follows the page colour.

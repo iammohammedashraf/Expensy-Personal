@@ -373,26 +373,26 @@ void main() {
 
   for (final lang in ['en', 'ar']) {
     testWidgets('Bill funding ($lang)', (tester) async {
-      SharedPreferences.setMockInitialValues({});
       await _loadFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
       tester.view.physicalSize = const Size(1170, 2532);
-      ServiceLocalizations.setLanguageCode(lang);
-      Numerals.setLanguageCode(lang);
 
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
       Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
 
       final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
       final lines = app.billSharesFor('tx_bill');
 
       // The money, exactly as the model says it should land.
       expect(lines.length, 2, reason: 'two lines on the bill');
-      // The salary lands in CIB first, so the balance is that, less the bill.
       expect(app.accountById('acc_cib')!.balance, 26400 + 21000 - 800,
           reason: 'CIB carries the whole bill');
       expect(app.accountById('acc_cash')!.balance, 4850 + 200,
@@ -400,8 +400,7 @@ void main() {
       expect(app.ownShareOf(bill), 500, reason: 'his own share of the bill');
 
       final mohandLine = lines.firstWhere((s) => s.name == 'مهند');
-      final receivable = app.lended.firstWhere(
-          (l) => l.id == mohandLine.lendedId,
+      final receivable = app.lended.firstWhere((l) => l.id == mohandLine.lendedId,
           orElse: () => throw StateError('no receivable written'));
       expect(receivable.amount, 100);
       expect(receivable.type, 'lent');
@@ -415,15 +414,52 @@ void main() {
       expect(inflow.amount, 200);
       expect(app.isExcludedFromReporting(inflow), isTrue);
 
+      // 1. The bill as it is entered.
+      await tester.pumpWidget(_wrap(app, lang, const AddTransactionScreen()));
+      await _settle(tester);
+      final hide = find.byTooltip('Hide keypad');
+      if (hide.evaluate().isNotEmpty) {
+        await tester.tap(hide.first);
+        await _settle(tester);
+      }
+      final pill = find.byKey(const Key('billSplitPill'));
+      await tester.ensureVisible(pill);
+      await _settle(tester);
+      await tester.tap(pill);
+      await _settle(tester);
+      await _capture(tester, 'bill-add-$lang');
+
+      // 2. The folded ledger: the bill is the only row it adds.
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await _settle(tester);
       await _capture(tester, 'bill-ledger-$lang');
+      expect(find.text(bill.description), findsOneWidget,
+          reason: 'one row for the bill, not three');
+      expect(find.text('200.00 EGP'), findsNothing,
+          reason: 'the inflow is folded into the bill');
 
-      // Tapping the bill opens the entry itself, which is where its lines are
-      // listed and changed: a bill that can be created but not corrected is
-      // not shippable.
-      // Correcting a bill: the lines are replaced, and what the old lines
-      // wrote is taken back out first, so nothing is left doubled.
+      // 3. The bill opened again: its lines are on the form, ready to correct.
+      await tester.pumpWidget(
+          _wrap(app, lang, AddTransactionScreen(existing: bill)));
+      await _settle(tester);
+      final editHide = find.byTooltip('Hide keypad');
+      if (editHide.evaluate().isNotEmpty) {
+        await tester.tap(editHide.first);
+        await _settle(tester);
+      }
+      await tester.ensureVisible(find.byKey(const Key('billOwnShare')));
+      await _settle(tester);
+      final editHide2 = find.byTooltip('Hide keypad');
+      if (editHide2.evaluate().isNotEmpty) {
+        await tester.tap(editHide2.first);
+        await _settle(tester);
+      }
+      await tester.ensureVisible(find.byKey(const Key('billOwnShare')));
+      await _settle(tester);
+      await _capture(tester, 'bill-edit-$lang');
+
+      // 4. Correcting a bill replaces its lines, and what the old lines wrote
+      // is taken back out first, so nothing is left doubled.
       await app.setBillSharesFor(bill, [
         BillShare(
             id: '',
@@ -436,28 +472,13 @@ void main() {
       expect(app.billSharesFor(bill.id).length, 1);
       expect(app.accountById('acc_cash')!.balance, 4850 + 300,
           reason: 'the corrected line replaces the old inflow');
-      expect(app.lended.where((l) => l.id == mohandLine.lendedId).isEmpty, isTrue,
+      expect(app.lended.where((l) => l.id == mohandLine.lendedId).isEmpty,
+          isTrue,
           reason: 'the dropped receivable is gone');
-
-      // The bill as it is entered: the section open on the form, with the two
-      // lines that produced the rows above.
-      await tester.pumpWidget(_wrap(app, lang, const AddTransactionScreen()));
-      await _settle(tester);
-      // The keypad opens with the form and covers the lower half; close it so
-      // the section below is on the frame.
-      final hide = find.byTooltip('Hide keypad');
-      if (hide.evaluate().isNotEmpty) {
-        await tester.tap(hide.first);
-        await _settle(tester);
-      }
-      final pill = find.byKey(const Key('billSplitPill'));
-      await tester.ensureVisible(pill);
-      await _settle(tester);
-      await tester.tap(pill);
-      await _settle(tester);
-      await tester.ensureVisible(find.byKey(const Key('billEditor')));
-      await _settle(tester);
-      await _capture(tester, 'bill-add-$lang');
+      // The provider schedules a widget refresh and a snapshot; let them land
+      // inside the test's clock rather than after it.
+      await tester.pump(const Duration(seconds: 3));
     });
+
   }
 }

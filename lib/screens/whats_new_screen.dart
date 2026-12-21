@@ -39,6 +39,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.6.0.105', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.people_alt_outlined,
+        'A bill can carry the people who were in it',
+        'The entry form takes a line per person: their part already paid lands in the account it came into, and a part still owed becomes a debt against them with an optional date. The bill stays one expense for its full amount, so the account is right and the same money is never counted twice. Your share of the bill sits at the bottom of the lines.',
+        kind: ChangeKind.feature,
+        titleAr: 'الفاتورة بقت تشيل اللي كانوا معاك فيها',
+        detailAr:
+            'في شاشة الإدخال بقى فيه سطر لكل واحد: اللي دفعه بيدخل الحساب اللي وصل فيه، واللي لسه عليه بيبقى دين عليه بتاريخ اختياري. الفاتورة بتفضل مصروف واحد بمبلغها الكامل، فالحساب يفضل مظبوط والفلوس مش بتتحسب مرتين. ونصيبك في الفاتورة بيبان تحت السطور.',
+    ),
+    ChangeItem(
+        Icons.call_merge_rounded,
+        'One bill, one row',
+        'The money that came in from someone and the debt against someone are folded into the row of the bill instead of standing beside it, the same way a transfer carries its fee. The day counts the way he spent it, and the people owed stay in People owe you.',
+        kind: ChangeKind.improved,
+        titleAr: 'فاتورة واحدة، سطر واحد',
+        detailAr:
+            'الفلوس اللي دخلت من حد والدين اللي على حد بقوا جوه سطر الفاتورة بدل ما يبقوا سطور جنبها، زي ما التحويل شايل رسومه. اليوم بيتحسب زي ما هو صرفه، والناس اللي عليهم ليك فضلوا في ناس عليهم لك.',
+    ),
+  ]),
   ReleaseNotes('1.19.5.0.104', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.palette_outlined,
@@ -1074,6 +1094,7 @@ const Map<String, String> kShipDates = {
   '1.19.3.0': '2026-12-21',
   '1.19.4.0': '2026-12-21',
   '1.19.5.0': '2026-12-21',
+  '1.19.6.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1114,6 +1135,7 @@ const Map<String, String> kWindowNames = {
   '1.19.3.0.102': 'Hearth',
   '1.19.4.0.103': 'Hearth',
   '1.19.5.0.104': 'Hearth',
+  '1.19.6.0.105': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1137,6 +1159,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.3.0.102': 'هيرث',
   '1.19.4.0.103': 'هيرث',
   '1.19.5.0.104': 'هيرث',
+  '1.19.6.0.105': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

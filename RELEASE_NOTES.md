@@ -1,3 +1,19 @@
+## Expensy Personal 1.19.6.0.105 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**A bill can carry the people who were in it**
+
+- The entry form takes a line per person: their part already paid lands in the account it came into, and a part still owed becomes a debt against them, with a due date that is optional and open by default.
+- The bill stays one expense for its full amount, so the account that paid it is right: 800 from CIB stays 800 from CIB, and the 200 that came back is a movement into Cash, not a discount on the bill.
+- Your share of the bill - the bill less everyone else's part - sits at the bottom of the lines.
+- Opening the bill again lists its lines and saving replaces them: what the old lines wrote is taken back out first, so a correction leaves nothing doubled.
+
+**One bill, one row**
+
+- The money that came in from someone and the debt against someone are folded into the bill's row instead of standing beside it, the same way a transfer carries its fee. The day counts the way he spent it: two entries where he made two.
+- Both records still exist underneath - the inflow is a real movement in Cash, and the receivable is what feeds People owe you and the person's page - they are simply not rows of their own.
+
 ## Expensy Personal 1.19.5.0.104 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

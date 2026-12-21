@@ -227,6 +227,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           passingPairs.add(pg);
           continue;
         }
+        // A bill's parts are drawn on the bill itself, not as rows of their
+        // own: the money still moves, and Cash still shows it in its own
+        // history, but the ledger counts the day the way he spent it.
+        if (t.categoryId == 'sys_bill_share') continue;
         allItems.add(_TxItem.fromTx(t, fees: feesByTx[t.id] ?? const []));
       }
       if (passingPairs.isNotEmpty) {
@@ -238,7 +242,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
     // 2. Add matching lent & borrowed records
     if (_filter == 'all' || _filter == 'lent' || _filter == 'borrowed') {
+      // A receivable a bill wrote belongs to that bill's row, not to a row of
+      // its own; it still counts in People owe you and on the person's page.
+      final billWrittenDebts = {
+        for (final s in app.billShares)
+          if ((s.lendedId ?? '').isNotEmpty) s.lendedId!,
+      };
       for (final l in app.lended) {
+        if (billWrittenDebts.contains(l.id)) continue;
         if (_filter != 'all' && l.type != _filter) continue;
         if (_accFilter != null && !_accFilter!.split(',').contains(l.accountId))
           continue;
