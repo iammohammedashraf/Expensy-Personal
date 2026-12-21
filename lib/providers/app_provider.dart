@@ -4426,13 +4426,16 @@ class AppProvider extends ChangeNotifier {
   /// What the recurring bills will still take before [until], in the main
   /// currency. A budget that does not count these is telling him the money is
   /// his when it is already spoken for.
-  double recurringCommittedUntil(DateTime until, {DateTime? from}) {
+  double recurringCommittedUntil(DateTime until,
+      {DateTime? from, String? categoryId}) {
     final start = from ?? DateTime.now();
     final end = DateTime(until.year, until.month, until.day, 23, 59, 59, 999);
     double sum = 0.0;
     for (final r in recurring) {
       if (r.paymentType != 'expense') continue;
       if (r.isInstallmentEnded) continue;
+      // A budget for one category must not be charged for another's bills.
+      if (categoryId != null && r.categoryId != categoryId) continue;
       final due = r.nextDate;
       if (due.isBefore(DateTime(start.year, start.month, start.day))) continue;
       if (due.isAfter(end)) continue;
@@ -4465,7 +4468,8 @@ class AppProvider extends ChangeNotifier {
     final periodEnd = budget.period == 'weekly'
         ? periodStart.add(const Duration(days: 6))
         : DateTime(now.year, now.month + 1, 0);
-    final committed = recurringCommittedUntil(periodEnd, from: now);
+    final committed = recurringCommittedUntil(periodEnd,
+        from: now, categoryId: budget.categoryId);
     final afterCommitted = remaining - committed;
     final safeDaily = (allowance > 0 && afterCommitted > 0)
         ? afterCommitted / daysRemaining
