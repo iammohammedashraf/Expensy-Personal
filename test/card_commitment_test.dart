@@ -173,6 +173,9 @@ void main() {
       await _loadFonts();
       await initializeDateFormatting(lang);
       tester.view.physicalSize = const Size(1170, 2532);
+      // A status bar: the header must sit below it.
+      tester.view.padding = const FakeViewPadding(top: 72);
+      addTearDown(tester.view.resetPadding);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -183,6 +186,11 @@ void main() {
       await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
       await _settle(tester);
 
+      final headerTitle = find.text(
+          AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!
+              .accounts_accounts);
+      expect(tester.getTopLeft(headerTitle.first).dy, greaterThanOrEqualTo(24.0),
+          reason: 'the page title clears the status bar');
       final l10n =
           AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
       await tester.tap(find.text(l10n.accounts_tabCards));
