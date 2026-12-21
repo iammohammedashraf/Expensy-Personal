@@ -377,6 +377,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       // mint on Income, the expense red on Expenses, the transfer indigo on
       // Transfers. A hue shift in the lift behind the cards, never a wash.
       child: EmberPage(
+      screenId: 'transactions',
         glowColor: _filterGlow,
         child: Scaffold(
         // Transparent, so the page is EmberPage's ground and its warm lift

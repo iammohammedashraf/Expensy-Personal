@@ -55,6 +55,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
     return Scaffold(
       backgroundColor: Ember.bg,
       body: EmberPage(
+      screenId: 'gam3ya',
         glowColor: const Color(0x00000000),
         child: Column(
           children: [

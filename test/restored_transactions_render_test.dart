@@ -20,6 +20,7 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/settings_screen.dart';
 import 'package:expensy/screens/theming_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
@@ -337,17 +338,52 @@ void main() {
       ServiceLocalizations.setLanguageCode(lang);
       Numerals.setLanguageCode(lang);
 
+      // Someone's own colours, already set, so the picker is shown filled in
+      // and reads as the screen in use rather than an untouched one.
       ThemeTints.clear();
+      ThemeTints.set(TintTarget.card, const Color(0xFF7B8CF7));
+      ThemeTints.set(TintTarget.page, const Color(0xFF2A1B4A));
+      ThemeTints.setScreen('transactions', const Color(0xFF4A1B6B));
+      ThemeTints.setScreen('home', const Color(0xFF35D6BE));
+      ThemeTints.setScreen('certificates', const Color(0xFFF2B544));
+      ThemeTints.blend = 0.5;
+      ThemeTints.fade = 0.85;
+      // Tall enough for the whole page, reset button included: a frame that
+      // cuts a slider in half is not something to show anyone.
+      tester.view.physicalSize = const Size(1170, 3240);
       await tester.pumpWidget(_wrap(app, lang, const ThemingScreen()));
       await _settle(tester);
       await _capture(tester, 'theming-$lang');
 
-      // A tint on the panels and on the ground, then the ledger in that
-      // palette: the same screen with someone's own colours on it.
-      ThemeTints.set(TintTarget.card, const Color(0xFF7B8CF7));
-      ThemeTints.set(TintTarget.page, const Color(0xFF2A1B4A));
-      ThemeTints.blend = 0.5;
-      ThemeTints.fade = 0.85;
+      // Settings itself, in the colour picked for it: the screen the picker
+      // lives on, so the list and its result are seen together.
+      ThemeTints.setScreen('settings', const Color(0xFF35D6BE));
+      // Settings reads the app version through package_info, which has no
+      // platform behind it in a test: answer it so the frame can be drawn.
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+        const MethodChannel('dev.fluttercommunity.plus/package_info'),
+        (call) async => <String, Object>{
+          'appName': 'Expensy',
+          'packageName': 'com.expensy.app',
+          'version': '1.19.4',
+          'buildNumber': '103',
+        },
+      );
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/package_info'),
+          null,
+        );
+      });
+      await tester.pumpWidget(_wrap(app, lang, const SettingsScreen()));
+      await _settle(tester);
+      await _capture(tester, 'tinted-settings-$lang');
+
+      // The same palette on a real destination, so the effect can be read
+      // against the picker rather than imagined.
+      tester.view.physicalSize = const Size(1170, 2532);
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await _settle(tester);
       await _capture(tester, 'tinted-transactions-$lang');

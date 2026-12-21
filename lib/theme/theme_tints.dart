@@ -24,7 +24,43 @@ class ThemeTints {
   /// as light on the panel rather than paint over it.
   static double fade = 0.85;
 
-  static bool get isEmpty => _colors.isEmpty;
+  /// One colour per destination, keyed by the screen's own id. A screen with
+  /// no colour of its own falls back to the page ground's.
+  static final Map<String, Color> _screens = {};
+
+  static bool get isEmpty => _colors.isEmpty && _screens.isEmpty;
+
+  static Map<String, Color> get screens => Map.unmodifiable(_screens);
+
+  static Color? screenColor(String? id) =>
+      id == null ? null : _screens[id];
+
+  static void setScreen(String id, Color? color) {
+    if (color == null) {
+      _screens.remove(id);
+    } else {
+      _screens[id] = color;
+    }
+  }
+
+  /// The page's colour for a given screen: its own colour when it has one,
+  /// otherwise the page ground's.
+  static Color applyScreen(Color base, String? screenId) {
+    final own = screenColor(screenId);
+    if (own != null) {
+      final mixed = Color.lerp(base, own, blend.clamp(0.0, 1.0))!;
+      return Color.alphaBlend(
+          mixed.withValues(alpha: fade.clamp(0.0, 1.0)), base);
+    }
+    return apply(base, TintTarget.page);
+  }
+
+  /// The haze over a screen, in the same colour as its ground.
+  static Color? hazeFor(String? screenId) {
+    final own = screenColor(screenId);
+    if (own != null) return own;
+    return colorOf(TintTarget.page);
+  }
 
   static Color? colorOf(TintTarget t) => _colors[t];
 
@@ -48,6 +84,7 @@ class ThemeTints {
 
   static void clear() {
     _colors.clear();
+    _screens.clear();
     blend = 0.45;
     fade = 0.85;
   }
@@ -55,6 +92,10 @@ class ThemeTints {
   static Map<String, dynamic> toJson() => {
         for (final e in _colors.entries)
           e.key.name: '#${e.value.toARGB32().toRadixString(16).padLeft(8, '0')}',
+        'screens': {
+          for (final e in _screens.entries)
+            e.key: '#${e.value.toARGB32().toRadixString(16).padLeft(8, '0')}',
+        },
         'blend': blend,
         'fade': fade,
       };
@@ -73,6 +114,18 @@ class ThemeTints {
         final v = j[t.name];
         if (v is String && v.startsWith('#') && v.length == 9) {
           _colors[t] = Color(int.parse(v.substring(1), radix: 16));
+        }
+      }
+      final sc = j['screens'];
+      if (sc is Map) {
+        for (final e in sc.entries) {
+          final v = e.value;
+          if (e.key is String &&
+              v is String &&
+              v.startsWith('#') &&
+              v.length == 9) {
+            _screens[e.key as String] = Color(int.parse(v.substring(1), radix: 16));
+          }
         }
       }
       final b = j['blend'];

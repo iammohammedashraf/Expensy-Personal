@@ -3350,5 +3350,14 @@
   "theming_blend": "Blend",
   "theming_fade": "Fade",
   "theming_subtitle": "Each screen and each panel, in your own colour",
-  "theming_reset": "Reset to the app palette"
+  "theming_reset": "Reset to the app palette",
+  "theming_screens": "Each screen",
+  "theming_screen_home": "Home",
+  "theming_screen_transactions": "Transactions",
+  "theming_screen_accounts": "Accounts",
+  "theming_screen_add": "Add transaction",
+  "theming_screen_certificates": "Certificates",
+  "theming_screen_gam3ya": "Gam3ya",
+  "theming_screen_more": "More",
+  "theming_screen_settings": "Settings"
 }

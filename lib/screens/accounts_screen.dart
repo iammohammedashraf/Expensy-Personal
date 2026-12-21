@@ -122,6 +122,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
     return Scaffold(
       backgroundColor: Ember.bg,
       body: EmberPage(
+      screenId: 'accounts',
         child: Column(
         children: [
           // ── Transparent Edge-to-Edge Header ────────────────────────

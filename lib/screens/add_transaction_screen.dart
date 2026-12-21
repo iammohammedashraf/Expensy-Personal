@@ -1072,6 +1072,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     return Scaffold(
       backgroundColor: Ember.bg,
       body: EmberPage(
+      screenId: 'add',
         glowColor: _isTransferMode
             ? const Color(0x4D7B8CF7)
             : (_type == 'income' ? const Color(0x4035D6BE) : Ember.glow),

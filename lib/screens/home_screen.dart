@@ -51,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: Ember.bg,
       body: EmberPage(
+      screenId: 'home',
         child: SafeArea(
           child: ListView(
           // The last widget must clear the floating + button rather than run

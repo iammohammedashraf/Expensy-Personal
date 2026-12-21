@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/app_provider.dart';
 import '../utils/notification_permissions.dart';
 import '../theme/app_theme.dart';
+import '../theme/theme_tints.dart';
 import '../widgets/shared_widgets.dart';
 import 'theming_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -33,8 +34,14 @@ class SettingsScreen extends StatelessWidget {
     final s = app.settings;
     final l10n = AppLocalizations.of(context)!;
 
-    // Render Scaffold layout container.
+    // Render Scaffold layout container. Settings is a destination of its own,
+    // so it takes the ground colour picked for it on the theming screen.
     return Scaffold(
+      // Settings follows the app's own light or dark surface rather than the
+      // Ember ground, so the tint is mixed into that colour and the
+      // screen stays legible in either mode.
+      backgroundColor: ThemeTints.applyScreen(
+          Theme.of(context).scaffoldBackgroundColor, 'settings'),
       appBar: AppBar(
         title: Text(l10n.settings_title,
             style: const TextStyle(fontWeight: FontWeight.w800)),

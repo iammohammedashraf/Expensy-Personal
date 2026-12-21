@@ -20,6 +20,13 @@ class ThemingScreen extends StatefulWidget {
 }
 
 class _ThemingScreenState extends State<ThemingScreen> {
+  /// The destinations that carry their own colour. Each id is the one the
+  /// screen passes to EmberPage, so the row and the screen cannot drift apart.
+  static const _screenIds = <String>[
+    'home', 'transactions', 'more', 'settings', 'accounts', 'add',
+    'certificates', 'gam3ya',
+  ];
+
   static const _swatches = <Color>[
     Color(0xFFFF6F5E), Color(0xFF35D6BE), Color(0xFF7B8CF7),
     Color(0xFFF2B544), Color(0xFFB06AF0), Color(0xFF3FA9F5),
@@ -32,6 +39,18 @@ class _ThemingScreenState extends State<ThemingScreen> {
     setState(() {});
   }
 
+  String _screenName(AppLocalizations l10n, String id) => switch (id) {
+        'home' => l10n.theming_screen_home,
+        'transactions' => l10n.theming_screen_transactions,
+        'more' => l10n.theming_screen_more,
+        'settings' => l10n.theming_screen_settings,
+        'accounts' => l10n.theming_screen_accounts,
+        'add' => l10n.theming_screen_add,
+        'certificates' => l10n.theming_screen_certificates,
+        'gam3ya' => l10n.theming_screen_gam3ya,
+        _ => id,
+      };
+
   String _name(AppLocalizations l10n, TintTarget t) => switch (t) {
         TintTarget.page => l10n.theming_page,
         TintTarget.card => l10n.theming_panels,
@@ -39,8 +58,25 @@ class _ThemingScreenState extends State<ThemingScreen> {
         TintTarget.header => l10n.theming_header,
       };
 
+  Future<void> _pickScreen(AppProvider app, String id) async {
+    final l10n = AppLocalizations.of(context)!;
+    final picked = await _pickColor(_screenName(l10n, id));
+    if (picked != null) {
+      ThemeTints.setScreen(id, picked);
+      _save(app);
+    }
+  }
+
   Future<void> _pick(AppProvider app, TintTarget t) async {
     final l10n = AppLocalizations.of(context)!;
+    final picked = await _pickColor(_name(l10n, t));
+    if (picked != null) {
+      ThemeTints.set(t, picked);
+      _save(app);
+    }
+  }
+
+  Future<Color?> _pickColor(String title) async {
     final picked = await showGlassSheet<Color?>(
       context,
       builder: (ctx) => EmberPage(
@@ -56,7 +92,7 @@ class _ThemingScreenState extends State<ThemingScreen> {
                 padding: const EdgeInsetsDirectional.fromSTEB(18, 12, 18, 10),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(_name(l10n, t),
+                  child: Text(title,
                       style: const TextStyle(
                           color: Ember.text,
                           fontSize: 16,
@@ -86,10 +122,7 @@ class _ThemingScreenState extends State<ThemingScreen> {
         ),
       ),
     );
-    if (picked != null) {
-      ThemeTints.set(t, picked);
-      _save(app);
-    }
+    return picked;
   }
 
   @override
@@ -152,7 +185,10 @@ class _ThemingScreenState extends State<ThemingScreen> {
                           width: 22,
                           height: 22,
                           decoration: BoxDecoration(
-                            color: ThemeTints.colorOf(t) ?? Ember.lineStrong,
+                            // Empty means no colour of its own: a hollow
+                            // ring, so a set tint and an unset one cannot be
+                            // mistaken for each other.
+                            color: ThemeTints.colorOf(t) ?? Colors.transparent,
                             shape: BoxShape.circle,
                             border: Border.all(color: Ember.lineStrong),
                           ),
@@ -171,6 +207,55 @@ class _ThemingScreenState extends State<ThemingScreen> {
                     ),
                   ),
                 ),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
+              child: Text(l10n.theming_screens,
+                  style: const TextStyle(
+                      color: Ember.muted,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.4)),
+            ),
+            for (final id in _screenIds)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _pickScreen(app, id),
+                  child: Container(
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
+                    decoration: BoxDecoration(
+                      color: Ember.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Ember.line),
+                    ),
+                    child: Row(children: [
+                      Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: ThemeTints.screenColor(id) ??
+                              Colors.transparent,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Ember.lineStrong),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(_screenName(l10n, id),
+                            style: const TextStyle(
+                                color: Ember.text,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600)),
+                      ),
+                      const Icon(Icons.chevron_right_rounded,
+                          color: Ember.muted, size: 20),
+                    ]),
+                  ),
+                ),
+              ),
             const SizedBox(height: 14),
             _slider(l10n.theming_blend, ThemeTints.blend, (v) {
               ThemeTints.blend = v;

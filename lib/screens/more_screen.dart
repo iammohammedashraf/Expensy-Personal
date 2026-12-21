@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/theme_tints.dart';
 import '../utils/haptics.dart';
 import '../widgets/fintech_components.dart';
 import 'accounts_screen.dart';
@@ -202,8 +203,14 @@ class MoreScreen extends StatelessWidget {
 
     final totalTools = sections.fold<int>(0, (sum, s) => sum + s.items.length);
 
-    // Render Scaffold layout container.
+    // Render Scaffold layout container. The tools hub is a destination of its
+    // own, so it takes the ground colour picked for it on the theming screen.
     return Scaffold(
+      // Settings follows the app's own light or dark surface rather than the
+      // Ember ground, so the tint is mixed into that colour and the
+      // screen stays legible in either mode.
+      backgroundColor: ThemeTints.applyScreen(
+          Theme.of(context).scaffoldBackgroundColor, 'more'),
       body: SafeArea(
         bottom: false,
         child: Column(

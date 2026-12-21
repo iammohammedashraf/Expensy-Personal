@@ -212,19 +212,24 @@ class EmberPage extends StatelessWidget {
   /// come from the blurred page behind it, not from a glow painted on top.
   final bool glow;
 
+  /// Which destination this page is, when it wants its own colour from the
+  /// theming screen. Null means the page ground's colour applies.
+  final String? screenId;
+
   const EmberPage({
     super.key,
     required this.child,
     this.glowColor = Ember.glow,
     this.ground = true,
     this.glow = true,
+    this.screenId,
   });
 
   @override
   Widget build(BuildContext context) {
     // A tinted page carries its colour into the haze as well, or the warm
     // lift would paint over the colour the person chose.
-    final pageTint = ThemeTints.colorOf(TintTarget.page);
+    final pageTint = ThemeTints.hazeFor(screenId);
     final haze = pageTint == null
         ? glowColor
         : pageTint.withValues(alpha: glowColor.a);
@@ -237,7 +242,7 @@ class EmberPage extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
               color: ground
-                  ? ThemeTints.apply(Ember.bg, TintTarget.page)
+                  ? ThemeTints.applyScreen(Ember.bg, screenId)
                   : Colors.transparent),
           child: Stack(
             children: [

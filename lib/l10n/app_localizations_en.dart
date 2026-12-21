@@ -5752,4 +5752,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get theming_reset => 'Reset to the app palette';
+
+  @override
+  String get theming_screens => 'Each screen';
+
+  @override
+  String get theming_screen_home => 'Home';
+
+  @override
+  String get theming_screen_transactions => 'Transactions';
+
+  @override
+  String get theming_screen_accounts => 'Accounts';
+
+  @override
+  String get theming_screen_add => 'Add transaction';
+
+  @override
+  String get theming_screen_certificates => 'Certificates';
+
+  @override
+  String get theming_screen_gam3ya => 'Gam3ya';
+
+  @override
+  String get theming_screen_more => 'More';
+
+  @override
+  String get theming_screen_settings => 'Settings';
 }

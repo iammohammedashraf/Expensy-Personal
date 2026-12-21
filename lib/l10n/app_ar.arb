@@ -1954,5 +1954,14 @@
   "theming_blend": "الدمج",
   "theming_fade": "التلاشي",
   "theming_subtitle": "كل شاشة وكل لوحة بلونك",
-  "theming_reset": "رجوع لألوان التطبيق"
+  "theming_reset": "رجوع لألوان التطبيق",
+  "theming_screens": "كل شاشة",
+  "theming_screen_home": "الرئيسية",
+  "theming_screen_transactions": "المعاملات",
+  "theming_screen_accounts": "الحسابات",
+  "theming_screen_add": "إضافة معاملة",
+  "theming_screen_certificates": "الشهادات",
+  "theming_screen_gam3ya": "الجمعية",
+  "theming_screen_more": "المزيد",
+  "theming_screen_settings": "الإعدادات"
 }

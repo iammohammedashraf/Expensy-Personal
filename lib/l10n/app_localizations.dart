@@ -9827,6 +9827,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset to the app palette'**
   String get theming_reset;
+
+  /// No description provided for @theming_screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Each screen'**
+  String get theming_screens;
+
+  /// No description provided for @theming_screen_home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get theming_screen_home;
+
+  /// No description provided for @theming_screen_transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get theming_screen_transactions;
+
+  /// No description provided for @theming_screen_accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get theming_screen_accounts;
+
+  /// No description provided for @theming_screen_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transaction'**
+  String get theming_screen_add;
+
+  /// No description provided for @theming_screen_certificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get theming_screen_certificates;
+
+  /// No description provided for @theming_screen_gam3ya.
+  ///
+  /// In en, this message translates to:
+  /// **'Gam3ya'**
+  String get theming_screen_gam3ya;
+
+  /// No description provided for @theming_screen_more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get theming_screen_more;
+
+  /// No description provided for @theming_screen_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get theming_screen_settings;
 }
 
 class _AppLocalizationsDelegate

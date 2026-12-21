@@ -5773,4 +5773,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get theming_reset => 'رجوع لألوان التطبيق';
+
+  @override
+  String get theming_screens => 'كل شاشة';
+
+  @override
+  String get theming_screen_home => 'الرئيسية';
+
+  @override
+  String get theming_screen_transactions => 'المعاملات';
+
+  @override
+  String get theming_screen_accounts => 'الحسابات';
+
+  @override
+  String get theming_screen_add => 'إضافة معاملة';
+
+  @override
+  String get theming_screen_certificates => 'الشهادات';
+
+  @override
+  String get theming_screen_gam3ya => 'الجمعية';
+
+  @override
+  String get theming_screen_more => 'المزيد';
+
+  @override
+  String get theming_screen_settings => 'الإعدادات';
 }
