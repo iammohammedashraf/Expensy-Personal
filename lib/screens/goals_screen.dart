@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/savings_goal_sheet.dart';
@@ -89,12 +90,11 @@ class GoalsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(
+                EmberMoney(
                   formatAmount(totalSaved, cur),
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                      ),
+                  size: Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28,
+                  color: cs.onSurface,
+                  weight: FontWeight.w800,
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -242,12 +242,11 @@ class GoalCard extends StatelessWidget {
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(
+                  EmberMoney(
                     formatAmount(goal.currentAmount, goal.currency),
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: barColor),
+                    size: 14,
+                    color: barColor,
+                    weight: FontWeight.w800,
                   ),
                   Text(
                     isCompleted

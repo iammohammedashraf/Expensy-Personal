@@ -274,13 +274,14 @@ class _EntryCard extends StatelessWidget {
                           color: cs.onSurface.withValues(alpha: 0.5))),
                 ])),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(
+              EmberMoney(
                   formatAmount(
                     l.outstanding,
                     context.read<AppProvider>().lendedCurrency(l),
                   ),
-                  style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w800, color: color)),
+                  size: 16,
+                  color: color,
+                  weight: FontWeight.w800),
               if (l.paidAmount > 0.005)
                 Text(
                   l10n.lended_paidOf(
@@ -323,14 +324,13 @@ class _EntryCard extends StatelessWidget {
                           fontSize: 11,
                           color: cs.onSurface.withValues(alpha: 0.55))),
                   const Spacer(),
-                  Text(
+                  EmberMoney(
                       formatAmount(
                           pay.amount,
                           context.read<AppProvider>().lendedCurrency(l)),
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface.withValues(alpha: 0.7))),
+                      size: 11,
+                      color: cs.onSurface.withValues(alpha: 0.7),
+                      weight: FontWeight.w600),
                 ]),
               ),
           ],
