@@ -636,8 +636,7 @@ void main() {
       showEmberDateTimeSheet(ctx, initial: bill.date);
       await _settle(tester);
       expect(find.byKey(const Key('dateTimeCalendar')), findsOneWidget);
-      expect(find.byKey(const Key('dateTimeHourUp')), findsOneWidget);
-      expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
+      expect(find.byKey(const Key('dateTimeNext')), findsOneWidget);
 
       // The day numbers go through the numerals layer: Arabic-Indic in
       // Arabic, Latin in English.
@@ -672,86 +671,13 @@ void main() {
           reason: 'the 21st sits in the Monday column of the header');
       await _capture(tester, 'date-time-$lang');
 
-      // Mid-drag: the finger is on the header and the card is following it,
-      // caught before it settles at either stop.
-      final header = tester.getCenter(find.byKey(const Key('dateTimeHeader')));
-      final gesture = await tester.startGesture(header);
-      await gesture.moveBy(const Offset(0, -90));
-      await tester.pump(const Duration(milliseconds: 60));
-      await _capture(tester, 'date-time-mid-drag-$lang');
-      await gesture.up();
+      // The flow: the date, then Next, then the time with the dial.
+      await tester.tap(find.byKey(const Key('dateTimeNext')));
       await _settle(tester);
-
-      // The same sheet, mid-drag and at the analog stop. Dragging the header
-      // up turns the digital row into the dial; the value above it is the one
-      // that gets saved.
-      await tester.fling(
-          find.byKey(const Key('dateTimeHeader')), const Offset(0, -300), 1200);
-      await _settle(tester);
-      await _capture(tester, 'date-time-analog-$lang');
+      await _capture(tester, 'date-time-time-$lang');
       expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
-      // One clock at a time: the dial is up, so the typed fields are not.
-      expect(find.byKey(const Key('dateTimeAnalogValue')), findsNothing);
-      expect(find.byKey(const Key('dateTimeHourField')), findsNothing);
-
-      // The date does not leave the sheet when the grid folds away: it is one
-      // line above the dial, naming the day being set, in the language's own
-      // weekday and numerals. The grid itself is gone.
-      expect(find.byKey(const Key('dateTimeCalendar')), findsNothing);
-      final compact = find.byKey(const Key('dateTimeCompactDate'));
-      expect(compact, findsOneWidget);
-      final compactText =
-          tester.widget<Text>(find.byKey(const Key('dateTimeCompactDateText'))).data!;
-      expect(compactText.contains(Numerals.digits('21')), isTrue,
-          reason: 'the compact line names the day: $compactText');
-      expect(
-          compactText.contains(lang == 'ar' ? 'ديسمبر' : 'December'), isTrue,
-          reason: 'the compact line names the month in $lang: $compactText');
-      expect(
-          compactText.contains(lang == 'ar' ? 'الاثنين' : 'Monday'), isTrue,
-          reason: 'the compact line names the weekday in $lang: $compactText');
-      await _capture(tester, 'date-time-analog-date-$lang');
-
-      // The large value is the one that gets saved, and it has to read the way
-      // the fields read: hour, then minute, in the language's own numerals.
-      // A drag on the dial moves a hand and the value follows it.
-      final dial = tester.getCenter(find.byKey(const Key('dateTimeDial')));
-      await tester.dragFrom(
-          dial + const Offset(0, -60), const Offset(70, 40));
-      await _settle(tester);
-      await _capture(tester, 'date-time-dial-moved-$lang');
-
-      // Opening the typed fields removes the dial, and the value they carry is
-      // the one that will be saved: hour, then minute, in the language's own
-      // numerals.
-      await tester.tap(find.byKey(const Key('dateTimeToggleClock')));
-      await _settle(tester);
-      expect(find.byKey(const Key('dateTimeDial')), findsNothing,
-          reason: 'the dial leaves when the digital clock opens');
-      final digitalText = tester
-          .widget<Text>(find.byKey(const Key('dateTimeAnalogValue')))
-          .data!;
-      // The hour is the one the sheet opened on; the minutes are whatever the
-      // hand was dragged to. What matters here is the shape: hour, colon,
-      // minute, in the language's own numerals.
-      expect(digitalText.contains(Numerals.digits('06')), isTrue,
-          reason: 'the digital value reads the hour: $digitalText');
-      expect(digitalText.contains(':'), isTrue,
-          reason: 'the digital value reads hour then minute: $digitalText');
-      await tester.tap(find.byKey(const Key('dateTimeToggleClock')));
-      await _settle(tester);
-
-      // Down once returns the card to its rest, down again closes it.
-      await tester.fling(
-          find.byKey(const Key('dateTimeHeader')), const Offset(0, 300), 1200);
-      await _settle(tester);
-      expect(find.byKey(const Key('dateTimeDial')), findsNothing,
-          reason: 'one drag down returns the digital row');
-      await tester.fling(
-          find.byKey(const Key('dateTimeHeader')), const Offset(0, 300), 1200);
-      await _settle(tester);
-      expect(find.byKey(const Key('dateTimeCalendar')), findsNothing,
-          reason: 'the second drag down closes the sheet');
+      expect(find.byKey(const Key('dateTimeTypeField')), findsOneWidget);
+      expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
     });
 
     testWidgets('Pickers ($lang)', (tester) async {

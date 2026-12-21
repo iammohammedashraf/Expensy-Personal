@@ -733,6 +733,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'دي من فئات التطبيق الأساسية ومينفعش تتحذف';
 
   @override
+  String get picker_next => 'التالي';
+
+  @override
   String get backup_integrityTitle => 'سلامة البيانات';
 
   @override

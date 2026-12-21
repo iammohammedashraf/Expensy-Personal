@@ -1367,6 +1367,12 @@ abstract class AppLocalizations {
   /// **'This is one of the app’s own categories and cannot be deleted'**
   String get categories_systemCannotDelete;
 
+  /// No description provided for @picker_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get picker_next;
+
   /// No description provided for @backup_integrityTitle.
   ///
   /// In en, this message translates to:

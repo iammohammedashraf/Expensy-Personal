@@ -404,6 +404,7 @@
   "common_cancel": "Cancel",
   "common_move": "Move and delete",
   "categories_systemCannotDelete": "This is one of the app’s own categories and cannot be deleted",
+  "picker_next": "Next",
   "backup_integrityTitle": "Data integrity",
   "backup_integritySub": "Check for records that point at something that no longer exists",
   "backup_integrityClean": "Nothing points at a record that is missing.",

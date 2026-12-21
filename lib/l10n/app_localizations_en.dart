@@ -733,6 +733,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is one of the app’s own categories and cannot be deleted';
 
   @override
+  String get picker_next => 'Next';
+
+  @override
   String get backup_integrityTitle => 'Data integrity';
 
   @override
