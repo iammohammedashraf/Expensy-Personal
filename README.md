@@ -51,9 +51,9 @@ Android only. The app is published from this repository, not from a store.
 
 ## Where builds come from
 
-Every build is on the [releases page](https://github.com/iammohammedashraf/qirsh/releases). Each build carries its own APK named `Qirsh <version> (<build>).apk`, and the newest build's release also carries `app-release.apk`, a stable name for the latest one. The app can update itself from those releases.
+Every build is on the [releases page](https://github.com/iammohammedashraf/qirsh/releases). Each build carries its own APK named `Qirsh <version> (x<build>).apk`, and the newest build's release also carries `app-release.apk`, a stable name for the latest one. The app can update itself from those releases.
 
-**One thing to know right now:** the package id is moving to `com.egyqirsh`, so build `1.19.16.0 (117)` is published as a **pre-release** and installs beside the old app rather than over it. Export a file from the old app, import it into the new one, then uninstall the old one. When the move is done, the release goes back to being the latest and the in-app updater works normally.
+**One thing to know right now:** the package id is moving to `com.egyqirsh`, so build `1.19.16.0 (x117)` is published as a **pre-release** and installs beside the old app rather than over it. Export a file from the old app, import it into the new one, then uninstall the old one. When the move is done, the release goes back to being the latest and the in-app updater works normally.
 
 ## The name
 
@@ -100,9 +100,9 @@ Flutter وDart، وقاعدة البيانات على الموبايل (sqflite 
 
 ## النسخ بتجي منين
 
-كل نسخة على [صفحة الإصدارات](https://github.com/iammohammedashraf/qirsh/releases). كل نسخة معاها ملف APK باسم `Qirsh <النسخة> (<رقم البناء>).apk`، وأحدث نسخة معاها كمان `app-release.apk` كاسم ثابت للأخيرة. والتطبيق بيحدّث نفسه من الإصدارات دي.
+كل نسخة على [صفحة الإصدارات](https://github.com/iammohammedashraf/qirsh/releases). كل نسخة معاها ملف APK باسم `Qirsh <النسخة> (x<رقم البناء>).apk`، وأحدث نسخة معاها كمان `app-release.apk` كاسم ثابت للأخيرة. والتطبيق بيحدّث نفسه من الإصدارات دي.
 
-**حاجة لازم تعرفها دلوقتي:** اسم الحزمة بيتغير لـ`com.egyqirsh`، فالنسخة `1.19.16.0 (117)` منشورة كـ**إصدار تجريبي** وبتتثبت جنب التطبيق القديم مش فوقه. صدّر ملف من القديم واستورده في الجديد وبعدين اشيل القديم. ولما النقل يخلص، الإصدار بيرجع أحدث إصدار والتحديث من جوه التطبيق بيشتغل عادي.
+**حاجة لازم تعرفها دلوقتي:** اسم الحزمة بيتغير لـ`com.egyqirsh`، فالنسخة `1.19.16.0 (x117)` منشورة كـ**إصدار تجريبي** وبتتثبت جنب التطبيق القديم مش فوقه. صدّر ملف من القديم واستورده في الجديد وبعدين اشيل القديم. ولما النقل يخلص، الإصدار بيرجع أحدث إصدار والتحديث من جوه التطبيق بيشتغل عادي.
 
 ## الاسم
 
