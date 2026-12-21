@@ -1284,21 +1284,13 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.of(context).size.height * 0.75;
     final showSearch = widget.itemCount >= widget.searchFrom;
     // A picker is a pop-up like any other: it sits on the frosted page, not on
     // a flat panel with the form sharp behind it.
-    return EmberPage(
-      ground: false,
-      glow: false,
-      child: Container(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        decoration: glassDecoration(base: Ember.surfaceSunken),
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return EmberFloatCard(
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Center(
               child: Container(
                 width: 40,
@@ -1388,14 +1380,15 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
               ),
               const SizedBox(height: 10),
             ],
+        ],
+      ),
+      children: [
             Flexible(child: widget.body(context, _ctrl.text.trim())),
             if (widget.footer != null) ...[
               const SizedBox(height: 10),
               widget.footer!,
             ],
-          ],
-        ),
-      ),
+      ],
     );
   }
 }
@@ -2253,4 +2246,97 @@ String emberCurrencyLabel(String code, String localeName) {
     return 'جنيه مصري';
   }
   return code;
+}
+
+/// The floating card every pop-up in this batch uses: inset from the edges,
+/// all four corners rounded, the content's own height at rest, taller when the
+/// header is dragged up, and a drag down past the bottom closes it. The whole
+/// header is the drag target so the list's own scrolling never swallows it.
+class EmberFloatCard extends StatefulWidget {
+  final Widget header;
+  final List<Widget> children;
+  const EmberFloatCard({
+    super.key,
+    required this.header,
+    required this.children,
+  });
+
+  @override
+  State<EmberFloatCard> createState() => _EmberFloatCardState();
+}
+
+class _EmberFloatCardState extends State<EmberFloatCard> {
+  bool _tall = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.of(context).size;
+    return Material(
+      type: MaterialType.transparency,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            height: _tall ? screen.height * 0.82 : null,
+            constraints: BoxConstraints(
+              maxHeight: screen.height * 0.82,
+              minHeight: 96,
+            ),
+            decoration: BoxDecoration(
+              color: Ember.surfaceSunken,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: Ember.line),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x66000000),
+                  blurRadius: 30,
+                  spreadRadius: -6,
+                  offset: Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: _tall ? MainAxisSize.max : MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GestureDetector(
+                  key: const Key('popupHeader'),
+                  behavior: HitTestBehavior.opaque,
+                  onVerticalDragEnd: (d) {
+                    final v = d.primaryVelocity ?? 0;
+                    if (v < -50) {
+                      setState(() => _tall = true);
+                    } else if (v > 50) {
+                      if (_tall) {
+                        setState(() => _tall = false);
+                      } else {
+                        Navigator.of(context).maybePop();
+                      }
+                    }
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                    child: widget.header,
+                  ),
+                ),
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: widget.children,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

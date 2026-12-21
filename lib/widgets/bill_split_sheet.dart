@@ -190,19 +190,11 @@ class _BillSplitSheetState extends State<_BillSplitSheet> {
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final maxHeight = MediaQuery.of(context).size.height * 0.8;
     final own = _own;
-    return EmberPage(
-      ground: false,
-      glow: false,
-      child: Container(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        decoration: glassDecoration(base: Ember.surfaceSunken),
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+    return EmberFloatCard(
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Center(
               child: Container(
                 width: 40,
@@ -234,9 +226,12 @@ class _BillSplitSheetState extends State<_BillSplitSheet> {
                     fontWeight: FontWeight.w600),
               ),
             ),
-            Flexible(
-              child: SingleChildScrollView(
-                key: const Key('billSheet'),
+        ],
+      ),
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            key: const Key('billSheet'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -293,9 +288,7 @@ class _BillSplitSheetState extends State<_BillSplitSheet> {
                 },
               ),
             ]),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }
