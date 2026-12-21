@@ -1410,6 +1410,26 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
 /// the right, the chosen one marked in the accent. With [splitTotal] it can
 /// also split the entry across accounts without closing: he marks the
 /// accounts, gives each its amount, sees what is left, and finishes here.
+/// The icon that names an account's kind at a glance.
+IconData accountTypeIcon(String? type) {
+  switch (type) {
+    case 'bank':
+      return Icons.account_balance_rounded;
+    case 'cash':
+      return Icons.payments_rounded;
+    case 'wallet':
+      return Icons.wallet_rounded;
+    case 'credit':
+      return Icons.credit_card_rounded;
+    case 'debit':
+      return Icons.credit_card_outlined;
+    case 'prepaid':
+      return Icons.card_giftcard_rounded;
+    default:
+      return Icons.account_balance_wallet_rounded;
+  }
+}
+
 Future<PickerPick?> showEmberAccountSheet(
   BuildContext context, {
   required List<dynamic> accounts,
@@ -1806,11 +1826,12 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                          color: color, shape: BoxShape.circle),
+                    // The shape says the type, the colour still says which
+                    // account it is: a dot told him nothing about either.
+                    Icon(
+                      accountTypeIcon(a.type as String?),
+                      size: 16,
+                      color: color,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
