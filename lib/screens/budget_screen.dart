@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -206,14 +207,17 @@ class _BudgetScreenState extends State<BudgetScreen> {
                         crossAxisAlignment: CrossAxisAlignment.baseline,
                         textBaseline: TextBaseline.alphabetic,
                         children: [
-                          Text(
+                          EmberMoney(
                             overallPacing != null
                                 ? formatAmount(overallPacing.safeDailyAllowance, cur)
                                 : formatAmount(leftToSpend, cur),
-                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.5,
-                                ),
+                            size: Theme.of(context)
+                                    .textTheme
+                                    .headlineMedium
+                                    ?.fontSize ??
+                                28,
+                            color: cs.onSurface,
+                            weight: FontWeight.w800,
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -386,11 +390,11 @@ class _BudgetCard extends StatelessWidget {
                       Text(l10n.budget_empty,
                           style: TextStyle(
                               color: cs.onSurface.withValues(alpha: 0.3))),
-                      Text(
+                      EmberMoney(
                         formatAmount(budget.amount, cur),
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: cs.onSurface.withValues(alpha: 0.5)),
+                        size: 11,
+                        color: cs.onSurface.withValues(alpha: 0.5),
+                        weight: FontWeight.w500,
                       ),
                       if (budget.allowRollover) ...[
                         const SizedBox(width: 6),
@@ -424,12 +428,11 @@ class _BudgetCard extends StatelessWidget {
                 ),
                 // Spent / remaining pill
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(
+                  EmberMoney(
                     formatAmount(spent, cur),
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: barColor),
+                    size: 14,
+                    color: barColor,
+                    weight: FontWeight.w800,
                   ),
                   Text(
                     exceeded
