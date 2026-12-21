@@ -1,6 +1,7 @@
 // lib/screens/add_transaction_screen.dart
 import 'package:flutter/material.dart';
 import '../widgets/bill_split_sheet.dart';
+import '../widgets/entry_fee_sheet.dart';
 import '../widgets/ember_date_sheet.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -1161,6 +1162,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                               ),
                             ),
                           ),
+                          underAmount: _feeChip(l10n, accent, app),
                         ),
                         const SizedBox(height: 14),
 
@@ -1286,29 +1288,135 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                  child: EmberSaveButton(
-                    label: _isTransferMode
-                        ? l10n.transfer_transfer
-                        : (isEdit
-                            ? l10n.add_transaction_saveChanges
-                            : l10n.settings_save),
-                    color: _isTransferMode
-                        ? Ember.saveTransfer
-                        : (_type == 'income'
-                            ? Ember.saveIncome
-                            : Ember.saveExpense),
-                    labelColor: _isTransferMode
-                        ? const Color(0xFFF6F5FF)
-                        : Ember.saveText,
-                    onPressed: () {
-                      AppHaptics.tap(context, HapticStrength.light);
-                      _submit();
-                    },
-                  ),
+                  child: Row(children: [
+                    _keyboardToggle(),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: EmberSaveButton(
+                        label: _isTransferMode
+                            ? l10n.transfer_transfer
+                            : (isEdit
+                                ? l10n.add_transaction_saveChanges
+                                : l10n.settings_save),
+                        color: _isTransferMode
+                            ? Ember.saveTransfer
+                            : (_type == 'income'
+                                ? Ember.saveIncome
+                                : Ember.saveExpense),
+                        labelColor: _isTransferMode
+                            ? const Color(0xFFF6F5FF)
+                            : Ember.saveText,
+                        onPressed: () {
+                          AppHaptics.tap(context, HapticStrength.light);
+                          _submit();
+                        },
+                      ),
+                    ),
+                  ]),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// The fee's state, on one line under the amount: what the fee is when one
+  /// is set, and a quiet way to add one when there is none. Tapping either
+  /// opens the sheet that holds the amount and the account that pays it.
+  Widget _feeChip(AppLocalizations l10n, Color accent, AppProvider app) {
+    final text = _feeCtrl.text.trim();
+    final fee = parseAmountText(text) ?? 0;
+    final on = text.isNotEmpty && fee > 0;
+    final label = on
+        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, app.settings.currency)}'
+        : '+ ${l10n.entry_row_extraFee}';
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: GestureDetector(
+        key: const Key('feeChip'),
+        behavior: HitTestBehavior.opaque,
+        onTap: _openFeeSheet,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: on ? Ember.tint(accent, 0.14) : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+                color: on ? Ember.tint(accent, 0.45) : Ember.line),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.request_quote_outlined,
+                size: 13, color: on ? accent : Ember.faint),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                color: on ? accent : Ember.faint,
+                fontSize: 12,
+                fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// The fee sheet: the amount, the account that pays it, and whether that is
+  /// the account the transaction already uses. The entry screen keeps only the
+  /// line under the amount, and it reads back whatever the sheet holds.
+  Future<void> _openFeeSheet() async {
+    AppHaptics.tap(context, HapticStrength.light);
+    FocusScope.of(context).unfocus();
+    if (_keypadVisible) setState(() => _keypadVisible = false);
+    final app = context.read<AppProvider>();
+    final accounts = app.accounts
+        .where((a) => !a.isGold && !a.isCard)
+        .toList(growable: false);
+    final out = await showEntryFeeSheet(
+      context,
+      amountText: _feeCtrl.text,
+      target: _txFeeTarget,
+      otherId: _txFeeOtherId,
+      currency: app.settings.currency,
+      accounts: accounts,
+    );
+    if (out == null || !mounted) return;
+    setState(() {
+      _feeCtrl.text = out.amountText;
+      _txFeeTarget = out.target;
+      _txFeeOtherId = out.target == 'other'
+          ? (out.otherId ?? _txFeeOtherId ?? _accountId)
+          : null;
+    });
+  }
+
+  /// One quiet control at the bottom left edge: it shows the number pad when
+  /// it is down and puts it away when it is up. It sits beside the save button
+  /// rather than above it, so it never moves and never competes with it.
+  Widget _keyboardToggle() {
+    final up = _keypadVisible;
+    return GestureDetector(
+      key: const Key('keyboardToggle'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        setState(() => _keypadVisible = !_keypadVisible);
+      },
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: Ember.surfaceAlt,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Ember.line),
+        ),
+        child: Icon(
+          up ? Icons.keyboard_hide_outlined : Icons.keyboard_outlined,
+          size: 20,
+          color: Ember.muted,
         ),
       ),
     );
@@ -1400,9 +1508,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   /// does not need a row for either.
   Widget _entrySquares(AppLocalizations l10n, Color accent, AppProvider app,
       void Function(TextEditingController) openKeypad) {
-    final feeText = _feeCtrl.text.trim();
-    final feeSet = feeText.isNotEmpty &&
-        (parseAmountText(feeText) ?? 0) > 0;
     final billOn = _billLines.isNotEmpty;
     Widget square({
       required Key key,
@@ -1475,16 +1580,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
 
     return Row(children: [
-      square(
-        key: const Key('feeSquare'),
-        icon: Icons.request_quote_outlined,
-        label: l10n.entry_row_extraFee,
-        state: feeSet ? feeText : '—',
-        on: feeSet,
-        onColor: accent,
-        onTap: () => openKeypad(_feeCtrl),
-      ),
-      const SizedBox(width: 10),
       square(
         key: const Key('billSquare'),
         icon: Icons.people_alt_outlined,
