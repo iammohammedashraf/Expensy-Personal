@@ -5569,6 +5569,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get accounts_cardsOwedLabel => 'Owed';
+
+  @override
+  String get accounts_cardsAvailableLabel => 'Available';
+
+  @override
+  String accounts_cardsCounted(Object count) {
+    return '$count cards';
+  }
+
+  @override
+  String accounts_cardsExcluded(Object count, Object names) {
+    return '$count cards, $names left out';
+  }
+
+  @override
+  String accounts_cardDueLine(String day, String amount) {
+    return 'Due day $day · $amount';
+  }
+
+  @override
   String get accounts_cardsOwed => 'Card balances';
 
   @override

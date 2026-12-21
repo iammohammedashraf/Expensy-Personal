@@ -3155,6 +3155,30 @@
       }
     }
   },
+  "accounts_cardsOwedLabel": "Owed",
+  "@accounts_cardsOwedLabel": {
+    "description": "Cards tab hero, the left figure"
+  },
+  "accounts_cardsAvailableLabel": "Available",
+  "@accounts_cardsAvailableLabel": {
+    "description": "Cards tab hero, the right figure"
+  },
+  "accounts_cardsCounted": "{count} cards",
+  "@accounts_cardsCounted": {
+    "description": "Cards tab, under the two figures"
+  },
+  "accounts_cardsExcluded": "{count} cards, {names} left out",
+  "@accounts_cardsExcluded": {
+    "description": "Cards tab, naming the cards the figures leave out"
+  },
+  "accounts_cardDueLine": "Due day {day} · {amount}",
+  "@accounts_cardDueLine": {
+    "description": "On a credit card's face: when the money is due and how much",
+    "placeholders": {
+      "day": {"type": "String"},
+      "amount": {"type": "String"}
+    }
+  },
   "accounts_cardsOwed": "Card balances",
   "@accounts_cardsOwed": {
     "description": "Cards tab hero"

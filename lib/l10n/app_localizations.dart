@@ -9552,6 +9552,36 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 card} other{{countText} cards}}'**
   String accounts_cardCountLabel(int count, String countText);
 
+  /// Cards tab hero, the left figure
+  ///
+  /// In en, this message translates to:
+  /// **'Owed'**
+  String get accounts_cardsOwedLabel;
+
+  /// Cards tab hero, the right figure
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get accounts_cardsAvailableLabel;
+
+  /// Cards tab, under the two figures
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cards'**
+  String accounts_cardsCounted(Object count);
+
+  /// Cards tab, naming the cards the figures leave out
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cards, {names} left out'**
+  String accounts_cardsExcluded(Object count, Object names);
+
+  /// On a credit card's face: when the money is due and how much
+  ///
+  /// In en, this message translates to:
+  /// **'Due day {day} · {amount}'**
+  String accounts_cardDueLine(String day, String amount);
+
   /// Cards tab hero
   ///
   /// In en, this message translates to:

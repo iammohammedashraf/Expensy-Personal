@@ -955,6 +955,37 @@ class AppProvider extends ChangeNotifier {
     return sum;
   }
 
+  /// What is still open to him on the cards that count: the room each one
+  /// has left, added up in the main currency.
+  double get totalCardsAvailable {
+    double sum = 0.0;
+    for (final a in accounts) {
+      if (a.isDebit) continue;
+      if (!(a.isCard || a.isPaylater)) continue;
+      if (a.excludeFromTotal || a.excludeFromBankTotal) continue;
+      sum += convertToMain(a.availableCredit, a.currency);
+    }
+    return sum;
+  }
+
+  /// The cards the two figures leave out, by name, so the header can say which
+  /// ones instead of only saying that some were left out.
+  List<String> get excludedCardNames => [
+        for (final a in accounts)
+          if (!a.isDebit &&
+              (a.isCard || a.isPaylater) &&
+              (a.excludeFromTotal || a.excludeFromBankTotal))
+            a.name
+      ];
+
+  /// The cards the two figures count.
+  int get countedCardCount => accounts
+      .where((a) =>
+          !a.isDebit &&
+          (a.isCard || a.isPaylater) &&
+          !(a.excludeFromTotal || a.excludeFromBankTotal))
+      .length;
+
   // ── Wealth Management & Net Worth Helpers ──────────────────────────────
 
   /// Liquid Cash and Bank accounts with positive balances converted to main currency,

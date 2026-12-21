@@ -220,32 +220,62 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                // The net the settings ask for: accounts the user excluded from
-                // totals are left out, and card balances are counted against it.
-                Text(
-                  _amt(
-                      app,
-                      _tabIndex == 0
-                          ? app.totalBalance
-                          : app.totalCardsOwed,
-                      app.settings.currency),
-                  style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.8,
+                // Accounts read one net figure. Cards read two, because the
+                // only question a card answers is how much is owed and how much
+                // room is left.
+                if (_tabIndex == 0) ...[
+                  Text(
+                    _amt(app, app.totalBalance, app.settings.currency),
+                    style: const TextStyle(
+                      color: Ember.text,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.8,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _tabIndex == 0
-                      ? l10n.accounts_totalBalanceSub
-                      : l10n.accounts_cardsOwedSub,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: Ember.muted,
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.accounts_totalBalanceSub,
+                    style: TextStyle(fontSize: 11.5, color: Ember.muted),
                   ),
-                ),
+                ] else ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _cardFigure(
+                          label: l10n.accounts_cardsOwedLabel,
+                          value: _amt(
+                              app, app.totalCardsOwed, app.settings.currency),
+                          color: Ember.danger,
+                          keyName: 'cardsOwedFigure',
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: _cardFigure(
+                          label: l10n.accounts_cardsAvailableLabel,
+                          value: _amt(app, app.totalCardsAvailable,
+                              app.settings.currency),
+                          color: Ember.income,
+                          keyName: 'cardsAvailableFigure',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    app.excludedCardNames.isEmpty
+                        ? l10n.accounts_cardsCounted(
+                            Numerals.count(app.countedCardCount))
+                        : l10n.accounts_cardsExcluded(
+                            Numerals.count(app.countedCardCount),
+                            app.excludedCardNames.join('، '),
+                          ),
+                    key: const Key('cardsCountLine'),
+                    style: TextStyle(fontSize: 11.5, color: Ember.muted),
+                  ),
+                ],
                 if (hasMultiCurrency) ...[
                   const SizedBox(height: 10),
                   _RatesBanner(app: app),
@@ -334,6 +364,77 @@ class _AccountsScreenState extends State<AccountsScreen> {
       ),
     );
   }
+}
+
+// ── A small figure on a card's face ──────────────────────────────────────────
+Widget _faceFigure({
+  required String label,
+  required String value,
+  bool end = false,
+}) {
+  return Column(
+    crossAxisAlignment: end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+    children: [
+      Text(
+        label.toUpperCase(),
+        style: const TextStyle(
+            color: Ember.muted,
+            fontSize: 8.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1),
+      ),
+      const SizedBox(height: 2),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: end
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: Text(
+          value,
+          maxLines: 1,
+          style: const TextStyle(
+              color: Ember.text, fontSize: 12.5, fontWeight: FontWeight.w800),
+        ),
+      ),
+    ],
+  );
+}
+
+// ── One of the two card figures ──────────────────────────────────────────────
+Widget _cardFigure({
+  required String label,
+  required String value,
+  required Color color,
+  required String keyName,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label.toUpperCase(),
+        style: TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+            color: color.withValues(alpha: 0.85)),
+      ),
+      const SizedBox(height: 2),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          value,
+          key: Key(keyName),
+          maxLines: 1,
+          style: TextStyle(
+              color: color,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.6),
+        ),
+      ),
+    ],
+  );
 }
 
 // ── Rates status banner ───────────────────────────────────────────────────────
@@ -2345,7 +2446,7 @@ class _CardSheetState extends State<_CardSheet> {
 
 // ── Real World Card UI ────────────────────────────────────────────────────────
 
-const double kDeckCardHeight = 172;
+const double kDeckCardHeight = 242;
 
 enum _CardPart { full, cardOnly, panelOnly }
 
@@ -2801,6 +2902,53 @@ class _RealWorldCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  // A credit card or a paylater answers what the limit is, what
+                  // is used and what is left, and when the money is due. A
+                  // debit or prepaid card answers one thing: its balance, which
+                  // the figure above already gives.
+                  if (acc.isCreditLike) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _faceFigure(
+                            label: l10n.creditCard_limit,
+                            value:
+                                _amt(app, acc.creditLimit ?? 0, acc.currency),
+                          ),
+                        ),
+                        Expanded(
+                          child: _faceFigure(
+                            label: l10n.accounts_owedLabel,
+                            value: _amt(app,
+                                app.getEffectiveBalance(acc).abs(), acc.currency),
+                          ),
+                        ),
+                        Expanded(
+                          child: _faceFigure(
+                            label: l10n.creditCard_availableCredit,
+                            value: _amt(app, acc.availableCredit, acc.currency),
+                            end: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (acc.dueDay != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.accounts_cardDueLine(
+                          Numerals.count(acc.dueDay!),
+                          _amt(app, app.getEffectiveBalance(acc).abs(),
+                              acc.currency),
+                        ),
+                        key: Key('cardDue_${acc.id}'),
+                        style: const TextStyle(
+                            color: Ember.muted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ],
                   ],
                 ],
               ),

@@ -5591,6 +5591,27 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get accounts_cardsOwedLabel => 'عليك';
+
+  @override
+  String get accounts_cardsAvailableLabel => 'المتاح';
+
+  @override
+  String accounts_cardsCounted(Object count) {
+    return '$count كروت';
+  }
+
+  @override
+  String accounts_cardsExcluded(Object count, Object names) {
+    return '$count كروت، $names مش محسوبين';
+  }
+
+  @override
+  String accounts_cardDueLine(String day, String amount) {
+    return 'الاستحقاق يوم $day · $amount';
+  }
+
+  @override
   String get accounts_cardsOwed => 'أرصدة الكروت';
 
   @override
