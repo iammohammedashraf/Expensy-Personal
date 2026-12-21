@@ -43,8 +43,11 @@ double _netOf(AppProvider app, List<AppTransaction> items) {
   return net;
 }
 
-/// The shell every one of these lists shares.
-class _ListShell extends StatelessWidget {
+/// The shell every one of these lists shares: a floating card inset from the
+/// screen's edges, opening low, dragged up by its whole header, scrolling
+/// inside itself when its content outgrows it, and closed by dragging down
+/// past the bottom.
+class _ListShell extends StatefulWidget {
   final String title;
   final String count;
   final List<Widget> children;
@@ -56,54 +59,93 @@ class _ListShell extends StatelessWidget {
   });
 
   @override
+  State<_ListShell> createState() => _ListShellState();
+}
+
+class _ListShellState extends State<_ListShell> {
+  static const double _min = 0.22;
+  static const double _initial = 0.38;
+  static const double _max = 0.92;
+
+  @override
   Widget build(BuildContext context) {
-    return EmberPage(
-      ground: false,
-      glow: false,
-      child: Container(
-        decoration: glassDecoration(base: Ember.surfaceSunken),
-        constraints:
-            BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.8),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
+    return Material(
+      type: MaterialType.transparency,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: DraggableScrollableSheet(
+          initialChildSize: _initial,
+          minChildSize: _min,
+          maxChildSize: _max,
+          expand: false,
+          snap: true,
+          snapSizes: const [_initial, _max],
+          builder: (ctx, controller) => NotificationListener<
+              DraggableScrollableNotification>(
+            onNotification: (n) {
+              // Dragged past the bottom: the popup closes.
+              if (n.extent <= _min + 0.001) Navigator.of(ctx).maybePop();
+              return false;
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                  color: Ember.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
+                  color: Ember.surfaceSunken,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: Ember.line),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66000000),
+                      blurRadius: 30,
+                      spreadRadius: -6,
+                      offset: Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: ListView(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: [
+                    // The whole header is the drag target, not only the bar.
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: Ember.lineStrong,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule_rounded,
+                            size: 16, color: Ember.muted),
+                        const SizedBox(width: 8),
+                        Text(
+                          widget.title,
+                          style: const TextStyle(
+                              color: Ember.text,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800),
+                        ),
+                        const Spacer(),
+                        Text(widget.count,
+                            style: const TextStyle(
+                                color: Ember.faint,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    ...widget.children,
+                  ],
                 ),
               ),
             ),
-            Row(
-              children: [
-                const Icon(Icons.schedule_rounded, size: 16, color: Ember.muted),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                      color: Ember.text,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800),
-                ),
-                const Spacer(),
-                Text(count,
-                    style: const TextStyle(
-                        color: Ember.faint,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Flexible(
-              child: ListView(shrinkWrap: true, children: children),
-            ),
-          ],
+          ),
         ),
       ),
     );
