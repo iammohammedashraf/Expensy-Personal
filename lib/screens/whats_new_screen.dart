@@ -43,7 +43,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(
         Icons.percent_rounded,
         'The small fraction, in more places',
-        'The Arabic figure keeps its fraction at the full size and only dims it, so two zeros read as two zeros instead of looking like an ellipsis. The ledger rows, an account balance and its movement rows, the loan card figures and the budget card three figures now draw through the same widget, so the fraction is treated the same way on all of them. A tinted pill shrinks its label to fit rather than cutting it, so the Arabic due date reads in full. This is not the whole sweep: the accounts list and the home overview still draw plain figures, and lended, calendar, goals, wishlist, debt detail and analysis totals are untouched.',
+        'The Arabic figure keeps its fraction at the full size and only dims it, so two zeros read as two zeros instead of looking like an ellipsis. The ledger rows, an account balance and its movement rows, the loan card's figures and the budget card's three figures now draw through the same widget, so the fraction is treated the same way on all of them. A tinted pill shrinks its label to fit rather than cutting it, so the Arabic due date reads in full. This is not the whole sweep: the accounts list and the home overview still draw plain figures, and lended, calendar, goals, wishlist, debt detail and analysis totals are untouched.',
         kind: ChangeKind.improved,
         titleAr: 'الكسر الصغير في أماكن أكتر',
         detailAr:
