@@ -1936,14 +1936,21 @@ class TintedPill extends StatelessWidget {
         color: color.withValues(alpha: dark ? 0.2 : 0.14),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 10.5,
-          fontWeight: FontWeight.w600,
-          color: dark ? Color.lerp(color, Colors.white, 0.35) : color,
+      // A label that does not fit shrinks to fit instead of ending in an
+      // ellipsis: on a money screen a cut string reads as missing
+      // information, and the date a payment is due is information.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w600,
+            color: dark ? Color.lerp(color, Colors.white, 0.35) : color,
+          ),
         ),
       ),
     );
