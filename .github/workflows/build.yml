@@ -51,7 +51,7 @@ jobs:
           # Qirsh, the version, and the build number in its own parentheses: the
           # build is the thing that moves every time, so it is the part a reader
           # should be able to find without reading the version.
-          ASSET="Qirsh v${VERSION} (x${BUILD}).apk"
+          ASSET="Qirsh v${VERSION} (b${BUILD}).apk"
           echo "Version $VERSION, build $BUILD, card $CARD_NAME ($CARD)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
