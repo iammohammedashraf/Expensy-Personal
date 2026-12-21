@@ -43,11 +43,11 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(
         Icons.layers_rounded,
         'The category picker opens inside its own sheet',
-        'Tapping a category in the picker no longer opens a second sheet on top of the first. The sheet swaps what it is showing: the category you tapped is replaced in place by its subcategories, with a way back to the full list, and the amount keypad does not follow you in. It works the same in Single and Multiple, in both languages, and the amount left to allocate stays where it was.',
+        'Tapping a category no longer opens a second sheet over the first. The sheet stays where it is and swaps what it shows: the name of the category you tapped sits in the title, its subcategories take the place of the categories, a back line returns you to the full list, and each row shows what that category already takes up in the entry. Single and Multiple, both languages.',
         kind: ChangeKind.fix,
         titleAr: 'اختيار الفئة بقى جوه نفس الشيت',
         detailAr:
-            'لما تدوس على فئة في الاختيار مابقاش يفتح شيت تاني فوق الأول. الشيت بيبدّل اللي بيعرضه: الفئة اللي دوس عليها بتتحول في مكانها لفئاتها الفرعية، ومعاها طريقة ترجع للقائمة كلها، وكيبورد المبلغ مابيدخلش معاك. بيشتغل زي ما هو في الفردي والمتعدد، وفي اللغتين، والمبلغ المتبقي للتوزيع بيفضل زي ما هو.',
+            'لما تدوس على فئة مابقاش يفتح شيت تاني فوق الأول. الشيت بيفضل مكانه وبيبدّل اللي بيعرضه: اسم الفئة اللي دوس عليها بيقعد في العنوان، والفئات الفرعية بتاخد مكان الفئات، وسطر رجوع بيرجعك للقائمة كلها، وكل سطر بيبين نصيبه في القيد. فردي ومتعدد، وفي اللغتين.',
     ),
   ReleaseNotes('1.19.14.0.114', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(

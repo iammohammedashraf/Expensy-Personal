@@ -4,15 +4,14 @@ Personal Android build (arm64 release APK). Installs over the previous build and
 
 **The category picker opens inside its own sheet**
 
-- Tapping a category in the picker no longer opens a second sheet on top of the first. The sheet swaps what it is showing: the category you tapped is replaced in place by its subcategories, with a way back to the full list.
-- The amount keypad does not follow you into the picker, and the amount left to allocate stays where it was.
-- It behaves the same in Single and Multiple, and in both languages.
+- Tapping a category no longer opens a second sheet over the first. The sheet stays where it is and swaps what it shows.
+- The name of the category you tapped sits in the title, its subcategories take the place of the categories, and a back line returns you to the full list.
+- Each row shows what that category already takes up in the entry. Single and Multiple, both languages.
 
 **Carried over from 114**
 
 - The date and time sheet drags up into an analog dial, with the date staying on one line above it.
 - The repeat mark opens its rule, the account picker is a tree with the card kinds in plain words, and the rows sit on a darker ground.
-- Every amount keeps its two decimals; where the new amount widget reaches, the fraction is drawn smaller beside the whole.
 
 ## Expensy Personal 1.19.14.0.114 "Hearth"
 
