@@ -210,8 +210,8 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
           choice(
             'other',
             chosen == null
-                ? l10n.add_transaction_account
-                : '${l10n.add_transaction_account} · ${chosen.name}',
+                ? l10n.add_transaction_otherAccount
+                : '${l10n.add_transaction_otherAccount} · ${chosen.name}',
             const Key('feeOtherAccount'),
           ),
         ]),

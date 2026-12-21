@@ -5093,6 +5093,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get add_transaction_sameAccount => 'نفس الحساب';
 
   @override
+  String get add_transaction_otherAccount => 'حساب آخر';
+
+  @override
   String get add_transaction_time => 'الوقت';
 
   @override

@@ -4956,6 +4956,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get add_transaction_sameAccount => 'Same account';
 
   @override
+  String get add_transaction_otherAccount => 'Other account';
+
+  @override
   String get add_transaction_time => 'Time';
 
   @override

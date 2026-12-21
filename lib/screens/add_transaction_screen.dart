@@ -1329,19 +1329,20 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: on ? Ember.tint(accent, 0.14) : Colors.transparent,
+            color: on ? Ember.tint(accent, 0.14) : Ember.tint(accent, 0.06),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-                color: on ? Ember.tint(accent, 0.45) : Ember.line),
+                color: on ? Ember.tint(accent, 0.45) : Ember.tint(accent, 0.28)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.request_quote_outlined,
-                size: 13, color: on ? accent : Ember.faint),
+                size: 13,
+                color: on ? accent : Ember.tint(accent, 0.75)),
             const SizedBox(width: 5),
             Text(
               label,
               style: TextStyle(
-                color: on ? accent : Ember.faint,
+                color: on ? accent : Ember.tint(accent, 0.85),
                 fontSize: 12,
                 fontWeight: on ? FontWeight.w700 : FontWeight.w600,
               ),
