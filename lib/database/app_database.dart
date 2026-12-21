@@ -263,7 +263,17 @@ class AppDatabase extends _$AppDatabase {
           }
 
           if (from < 45) {
-            await m.addColumn(transactions, transactions.settled);
+            // Guarded: a database rebuilt from the current DDL already has the
+            // column, and adding it twice is a hard error.
+            final exists = await customSelect(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='transactions'")
+                .get();
+            if (exists.isNotEmpty) {
+              final cols =
+                  await customSelect('PRAGMA table_info(transactions)').get();
+              final has = cols.any((c) => c.data['name'] == 'settled');
+              if (!has) await m.addColumn(transactions, transactions.settled);
+            }
           }
           if (from < 44) {
             await m.createTable(billShares);

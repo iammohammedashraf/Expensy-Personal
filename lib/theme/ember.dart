@@ -1948,6 +1948,13 @@ String emberDateTime(
 }
 
 /// The same phrase without the year, for a row that has less width.
+/// Day and month only, in the same shape [emberDateTimeShort] uses.
+String emberDateOnlyShort(DateTime when, String localeName) {
+  final isArabic = localeName.toLowerCase().startsWith('ar');
+  if (isArabic) return Numerals.digits('${when.day}/${when.month}');
+  return AppDate('d MMM').format(when);
+}
+
 String emberDateTimeShort(DateTime when, String localeName) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
   final hour12 = when.hour % 12 == 0 ? 12 : when.hour % 12;

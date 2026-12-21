@@ -4,7 +4,6 @@
 // lib/screens/transactions_screen.dart
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
-import '../widgets/upcoming_section.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -369,10 +368,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     // ── Memoized filtered item list ─────────────────────────────────────
     final allItems = _getFilteredItems(app);
 
-    // The entries ahead of today are the upcoming section, not the ledger:
-    // one entry, drawn in one place, until its day comes.
-    final mainItems =
-        allItems.where((i) => !isUpcomingDate(i.date)).toList();
+    // A future entry is an ordinary entry in its own day; the only thing
+    // that marks it is its muted amount until it is paid.
+    final mainItems = allItems;
 
     // Group by date
     final groups = <String, List<_TxItem>>{};
@@ -381,14 +379,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       (groups[key] ??= []).add(item);
     }
     final keys = groups.keys.toList()..sort((a, b) => b.compareTo(a));
-
-    // The entries whose day has not come: same transactions, waiting.
-    final upcoming = allItems
-        .map((i) => i.tx)
-        .whereType<AppTransaction>()
-        .where(isUpcomingEntry)
-        .toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -544,13 +534,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               ),
             ),
 
-            // ── Upcoming, then the day ledgers ──────────────────────────
-            if (upcoming.isNotEmpty)
-              UpcomingSection(
-                entries: upcoming,
-                onOpen: (tx) => showTransactionDetailSheet(context,
-                    transaction: tx),
-              ),
+            // ── The day ledgers ─────────────────────────────────────────
             Expanded(
               child: mainItems.isEmpty
                   ? EmptyState(

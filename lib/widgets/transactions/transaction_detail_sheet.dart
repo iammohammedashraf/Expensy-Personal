@@ -14,7 +14,6 @@ import '../../theme/ember.dart';
 import '../../theme/glass.dart';
 import '../../utils/record_time.dart';
 import '../../utils/transfer_pairs.dart';
-import '../../utils/numerals.dart';
 import '../shared_widgets.dart';
 
 /// Opens the card for [transaction]. Returns when it closes; the Edit button
@@ -128,12 +127,13 @@ class _TransactionDetailCard extends StatelessWidget {
                 EmberRow(
                   icon: Icons.event_outlined,
                   label: l10n.detail_date,
-                  // The value column is narrow: the short month keeps the day
-                  // and the time on one line, as the ledger row does.
-                  value: AppDate(hasRecordedTime(t.date)
-                          ? 'd MMM yyyy · h:mm a'
-                          : 'd MMM yyyy')
-                      .format(t.date),
+                  // One date shape across the build: the same short day and
+                  // month the card and the ledger rows use.
+                  value: hasRecordedTime(t.date)
+                      ? emberDateTimeShort(t.date,
+                          Localizations.localeOf(context).languageCode)
+                      : emberDateOnlyShort(t.date,
+                          Localizations.localeOf(context).languageCode),
                   accent: Ember.accent,
                 ),
                 if (fees.isNotEmpty)
@@ -273,8 +273,15 @@ class _TransactionDetailCard extends StatelessWidget {
                       accent: Ember.accent,
                       plain: true,
                       onTap: () async {
+                        // A copy carries everything the entry holds, because
+                        // a copy that lost the split or the bill would
+                        // misstate money. The two it does not carry: the
+                        // repeat rule (a second series is not what a copy
+                        // means) and a settled link on a bill line (that
+                        // money is already someone's record, not the copy's).
+                        final copyId = app.newId();
                         final copy = AppTransaction(
-                          id: app.newId(),
+                          id: copyId,
                           type: t.type,
                           amount: t.amount,
                           description: t.description,
@@ -285,7 +292,38 @@ class _TransactionDetailCard extends StatelessWidget {
                           currency: t.currency,
                           settled: t.settled,
                         );
-                        await app.addTransaction(copy);
+                        final splits = app.getSplits(t.id);
+                        final lines = app.billSharesFor(t.id);
+                        await app.addTransaction(
+                          copy,
+                          splits: splits.isEmpty
+                              ? null
+                              : splits
+                                  .map((sp) => TransactionSplit(
+                                        id: app.newId(),
+                                        transactionId: copyId,
+                                        categoryId: sp.categoryId,
+                                        amount: sp.amount,
+                                        note: sp.note,
+                                      ))
+                                  .toList(),
+                          shares: lines.isEmpty
+                              ? null
+                              : lines
+                                  .map((b) => BillShare(
+                                        id: app.newId(),
+                                        transactionId: copyId,
+                                        personId: b.personId,
+                                        name: b.name,
+                                        amount: b.amount,
+                                        kind: b.kind,
+                                        accountId: b.accountId,
+                                        dueDate: b.dueDate,
+                                        createdAt:
+                                            DateTime.now().toIso8601String(),
+                                      ))
+                                  .toList(),
+                        );
                         if (context.mounted) Navigator.of(context).pop();
                       },
                     ),

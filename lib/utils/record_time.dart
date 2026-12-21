@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/ember.dart';
 import 'numerals.dart';
 
 /// Debts and loans used to keep only a date. Records now carry a time too.
@@ -35,6 +36,11 @@ DateTime withPickedTime(DateTime previous, TimeOfDay t) =>
 
 /// Right-column date line of a ledger row: "5 Nov · 8:00 PM", or just
 /// "5 Nov" when no time was recorded. Same format as the other rows.
-String ledgerDateLabel(DateTime d) => Numerals.digits(hasRecordedTime(d)
-    ? AppDate('d MMM · h:mm a').format(d)
-    : AppDate('d MMM').format(d));
+String ledgerDateLabel(DateTime d) {
+  // One date shape everywhere: day and month in figures for Arabic, the short
+  // month for English, and the time when one was recorded.
+  final lang = Numerals.arabicIndic ? 'ar' : 'en';
+  return hasRecordedTime(d)
+      ? emberDateTimeShort(d, lang)
+      : emberDateOnlyShort(d, lang);
+}

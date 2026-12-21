@@ -476,23 +476,16 @@ void main() {
       }
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await _settle(tester);
-      expect(find.byKey(const Key('upcomingSection')), findsOneWidget);
-      expect(find.byKey(const Key('upcomingRow_tx_up1')), findsOneWidget);
-      await _capture(tester, 'upcoming-$lang');
+      // No section, no card: a future entry is an ordinary entry in its own
+      // day, and the only thing that marks it is its muted amount.
+      expect(find.byKey(const Key('upcomingSection')), findsNothing);
+      expect(find.text('Phone bill'), findsOneWidget);
+      await _capture(tester, 'list-future-$lang');
 
-      // The row folds by hand; no button sits on it any more.
-      expect(find.byKey(const Key('upcomingPay_tx_up1')), findsNothing);
-      await tester.tap(find.byKey(const Key('upcomingFold_tx_up1')));
+      // Tapping it opens its card, and the card carries the action.
+      await tester.tap(find.text('Phone bill'));
       await _settle(tester);
-      await _capture(tester, 'upcoming-expanded-$lang');
-
-      // Tapping the entry opens its card, and the card carries the action.
-      await tester.tap(find.byKey(const Key('upcomingTap_tx_up1')));
-      await _settle(tester);
-      expect(find.byKey(const Key('transactionDetailEdit')), findsOneWidget);
       expect(find.byKey(const Key('transactionDetailPay')), findsOneWidget);
-      expect(find.byKey(const Key('transactionDetailDuplicate')), findsOneWidget);
-      expect(find.byKey(const Key('transactionDetailDelete')), findsOneWidget);
       await _capture(tester, 'detail-pending-$lang');
     });
 
