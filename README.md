@@ -33,7 +33,7 @@ Nothing is uploaded. There is no account, no server and no sync. The database is
 
 **Gam3ya circles.** A circle has its members, its monthly due, its turn order and a payout, and the app keeps the money that came in and the debt against each person in the same row as the bill.
 
-**Budgets, goals, wishlist, certificates.** Spending limits with rollover and a notification before you pass them, savings goals with progress, a wishlist with what each item costs and what is still missing, and certificates with their maturity dates and reminders.
+**Budgets and goals.** Spending limits with rollover and a notification before you pass them, and savings goals with progress and a target date.
 
 **Calendar and recurring.** A calendar day opens the bill, the instalment or the person behind it; a recurring series can be paused, resumed, moved, paid or skipped, and several can be handled at once.
 
@@ -51,9 +51,9 @@ Android only. The app is published from this repository, not from a store.
 
 ## Where builds come from
 
-Every build is on the [releases page](https://github.com/iammohammedashraf/qirsh/releases). Each build carries its own APK named `Qirsh <version> (x<build>).apk`, and the newest build's release also carries `app-release.apk`, a stable name for the latest one. The app can update itself from those releases.
+Every build is on the [releases page](https://github.com/iammohammedashraf/qirsh/releases). Each build carries its own APK named `Qirsh v<version> (x<build>).apk`, and the newest build's release also carries `app-release.apk`, a stable name for the latest one. The app can update itself from those releases.
 
-**One thing to know right now:** the package id is moving to `com.egyqirsh`, so build `1.19.16.0 (x117)` is published as a **pre-release** and installs beside the old app rather than over it. Export a file from the old app, import it into the new one, then uninstall the old one. When the move is done, the release goes back to being the latest and the in-app updater works normally.
+A build whose package id differs from the one installed arrives as a separate app rather than as an update of it: export a file from the old one, import it into the new one, then uninstall the old one.
 
 ## The name
 
@@ -86,7 +86,7 @@ GPL-3.0. See [LICENSE](LICENSE).
 - **أقساط وتقسيط:** خطة شايلة جدولها ورسومها والمدفوع منها، وكارت شايل كشفه ويوم قفله والحد الأدنى، والشراء يتحول خطة من غير ما تكتبه تاني.
 - **سلف وناس:** القرض شايل جدوله وفايدته، والدفعة بتسجل القرض اللي اتدفعت عليه. والفلوس المسلفة والمستلفة بتتتبع لكل شخص، مع تنبيهات وتاريخ للحركة.
 - **جمعيات:** الجمعية شايلها أعضاؤها والشهري والدور والقبض، والتطبيق بيحط الفلوس اللي دخلت والدين على كل شخص في نفس صف القسط.
-- **ميزانيات وأهداف وقائمة أمنيات وشهادات:** حدود صرف مع ترحيل وتنبيه قبل ما تعديها، وأهداف ادخار بنسبة تقدم، وقائمة أمنيات بسعر كل حاجة والمتبقي عليها، وشهادات بتاريخ استحقاق وتنبيه.
+- **ميزانيات وأهداف:** حدود صرف مع ترحيل وتنبيه قبل ما تعديها، وأهداف ادخار بنسبة تقدم وتاريخ مستهدف.
 - **تقويم ومتكرر:** يوم في التقويم بيفتح الفاتورة أو القسط أو الشخص اللي وراه، والسلسلة المتكررة تتوقف وتكمل وتتأجل وتتدفع وتتخطى، وأكتر من واحدة مرة واحدة.
 - **تحليل:** الإحصاءات والرؤى والتحليل السنوي وWrapped أربع تابات في شاشة تحليل واحدة، وكل رقم بيفتح القيود اللي وراه.
 - **نسخ احتياطي واسترجاع:** نسخة محلية مشفرة، وتصدير انتقائي بيرفض الملف اللي مش هيسترجع صح، واستيراد بيفحص الملف قبل ما يلمس قاعدة البيانات.
@@ -100,9 +100,9 @@ Flutter وDart، وقاعدة البيانات على الموبايل (sqflite 
 
 ## النسخ بتجي منين
 
-كل نسخة على [صفحة الإصدارات](https://github.com/iammohammedashraf/qirsh/releases). كل نسخة معاها ملف APK باسم `Qirsh <النسخة> (x<رقم البناء>).apk`، وأحدث نسخة معاها كمان `app-release.apk` كاسم ثابت للأخيرة. والتطبيق بيحدّث نفسه من الإصدارات دي.
+كل نسخة على [صفحة الإصدارات](https://github.com/iammohammedashraf/qirsh/releases). كل نسخة معاها ملف APK باسم `Qirsh v<النسخة> (x<رقم البناء>).apk`، وأحدث نسخة معاها كمان `app-release.apk` كاسم ثابت للأخيرة. والتطبيق بيحدّث نفسه من الإصدارات دي.
 
-**حاجة لازم تعرفها دلوقتي:** اسم الحزمة بيتغير لـ`com.egyqirsh`، فالنسخة `1.19.16.0 (x117)` منشورة كـ**إصدار تجريبي** وبتتثبت جنب التطبيق القديم مش فوقه. صدّر ملف من القديم واستورده في الجديد وبعدين اشيل القديم. ولما النقل يخلص، الإصدار بيرجع أحدث إصدار والتحديث من جوه التطبيق بيشتغل عادي.
+والنسخة اللي اسم حزمتها مختلف عن المثبتة بتوصل كتطبيق منفصل مش تحديث ليه: صدّر ملف من القديم واستورده في الجديد وبعدين اشيل القديم.
 
 ## الاسم
 
