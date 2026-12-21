@@ -1,6 +1,6 @@
-## Expensy Personal 1.21.0.0.119 "One Line"
+## Qirsh 1.21.0.0.119 "One Line"
 
-Personal Android build (arm64 release APK). Installs over a Qirsh build and keeps its data; the old Expensy Personal app (`com.ma.expensy`) stays beside it until it is uninstalled. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+Personal Android build (arm64 release APK). Installs over a Qirsh build and keeps its data. If the old app is still on the phone - the one that installs as Expensy Personal, `com.ma.expensy` - it stays beside this one until it is uninstalled. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 
 **The picker, one line at a time**
 

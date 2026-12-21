@@ -46,7 +46,7 @@ void main() {
   // from the card, stops here rather than shipping two stories.
   test('the newest card and the release notes agree on version and name', () {
     final notes = File('RELEASE_NOTES.md').readAsStringSync();
-    final heading = RegExp(r'^## Expensy Personal ([0-9.]+) "([^"]+)"',
+    final heading = RegExp(r'^## Qirsh ([0-9.]+) "([^"]+)"',
             multiLine: true)
         .firstMatch(notes);
     expect(heading, isNotNull, reason: 'RELEASE_NOTES.md opens with no release');
