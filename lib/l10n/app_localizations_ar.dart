@@ -3107,6 +3107,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_on => 'مفعّل';
 
   @override
+  String get upcoming_sectionTitle => 'قادم';
+
+  @override
+  String get upcoming_pay => 'ادفع';
+
+  @override
+  String get upcoming_edit => 'تعديل';
+
+  @override
+  String get upcoming_deposit => 'أضف';
+
+  @override
   String get acct_groupCash => 'كاش';
 
   @override

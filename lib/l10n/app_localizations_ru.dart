@@ -3125,6 +3125,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get common_on => 'On';
 
   @override
+  String get upcoming_sectionTitle => 'Upcoming';
+
+  @override
+  String get upcoming_pay => 'Pay';
+
+  @override
+  String get upcoming_edit => 'Edit';
+
+  @override
+  String get upcoming_deposit => 'Deposit';
+
+  @override
   String get acct_groupCash => 'Cash';
 
   @override

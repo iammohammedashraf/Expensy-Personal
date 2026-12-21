@@ -412,6 +412,74 @@ void main() {
       await _capture(tester, 'edit-rows-$lang');
     });
 
+    testWidgets('Upcoming rows ($lang)', (tester) async {
+      await _loadFonts();
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+
+      final app = await _seedBill();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
+
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final cats = app.userCategories
+          .where((c) => c.type == 'expense' && !c.isSubcategory)
+          .toList();
+      final incomeCats =
+          app.userCategories.where((c) => c.type == 'income').toList();
+      // Three ahead of today, one of them income, and one inside two days.
+      await app.addTransaction(AppTransaction(
+        id: 'tx_up1',
+        type: 'expense',
+        amount: 800,
+        description: 'Internet bill',
+        accountId: 'acc_cib',
+        categoryId: cats.first.id,
+        date: today.add(const Duration(days: 5)),
+      ));
+      await app.addTransaction(AppTransaction(
+        id: 'tx_up2',
+        type: 'income',
+        amount: 21000,
+        description: 'Salary',
+        accountId: 'acc_cib',
+        categoryId: incomeCats.isEmpty ? cats.first.id : incomeCats.first.id,
+        date: today.add(const Duration(days: 9)),
+      ));
+      await app.addTransaction(AppTransaction(
+        id: 'tx_up3',
+        type: 'expense',
+        amount: 1500,
+        description: 'Phone bill',
+        accountId: 'acc_cib',
+        categoryId: cats.first.id,
+        date: today.add(const Duration(days: 1, hours: 6)),
+      ));
+
+      await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
+      await _settle(tester);
+      expect(find.byKey(const Key('upcomingSection')), findsOneWidget);
+      expect(find.byKey(const Key('upcomingRow_tx_up1')), findsOneWidget);
+      await _capture(tester, 'upcoming-$lang');
+
+      // The row opens by hand, and the Pay button opens the confirm sheet.
+      await tester.tap(find.byKey(const Key('upcomingTap_tx_up1')));
+      await _settle(tester);
+      await _capture(tester, 'upcoming-expanded-$lang');
+      await tester.tap(find.byKey(const Key('upcomingPay_tx_up1')));
+      await _settle(tester);
+      expect(find.byKey(const Key('upcomingSheetTitle')), findsOneWidget);
+      await _capture(tester, 'upcoming-sheet-$lang');
+    });
+
     testWidgets('Date and time in one sheet ($lang)', (tester) async {
       await _loadFonts();
       addTearDown(tester.view.resetPhysicalSize);

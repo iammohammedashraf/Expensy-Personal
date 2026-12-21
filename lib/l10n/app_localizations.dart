@@ -5615,6 +5615,30 @@ abstract class AppLocalizations {
   /// **'On'**
   String get common_on;
 
+  /// No description provided for @upcoming_sectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get upcoming_sectionTitle;
+
+  /// No description provided for @upcoming_pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get upcoming_pay;
+
+  /// No description provided for @upcoming_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get upcoming_edit;
+
+  /// No description provided for @upcoming_deposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get upcoming_deposit;
+
   /// No description provided for @acct_groupCash.
   ///
   /// In en, this message translates to:
