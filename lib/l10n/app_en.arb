@@ -3391,6 +3391,7 @@
   "bill_remove": "Remove",
   "bill_shares": "Who was in this bill",
   "detail_edit": "Edit",
+  "detail_duplicate": "Duplicate",
   "detail_account": "Account",
   "detail_category": "Category",
   "detail_date": "Date",

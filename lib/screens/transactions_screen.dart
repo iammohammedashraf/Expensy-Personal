@@ -359,24 +359,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
   }
 
-  /// The Pay button: the entry's own data first, then record it as it stands
-  /// or open it for a change.
-  Future<void> _payUpcoming(
-      BuildContext context, AppProvider app, AppTransaction tx) async {
-    final what = await showUpcomingConfirmSheet(context, tx: tx);
-    if (what == null || !mounted) return;
-    if (what == 'edit') {
-      Navigator.push(
-        context,
-        ExpensySlideUpRoute(builder: (_) => AddTransactionScreen(existing: tx)),
-      );
-      return;
-    }
-    // Confirming records it: the entry keeps everything it had and takes
-    // today's date, so it lands in the ledger as a normal transaction.
-    await app.updateTransaction(tx.copyWith(date: DateTime.now()), tx);
-  }
-
   @override
   // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
@@ -566,7 +548,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             if (upcoming.isNotEmpty)
               UpcomingSection(
                 entries: upcoming,
-                onPay: (tx) => _payUpcoming(context, app, tx),
+                onOpen: (tx) => showTransactionDetailSheet(context,
+                    transaction: tx),
               ),
             Expanded(
               child: mainItems.isEmpty
@@ -852,19 +835,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
     if (item.isTx) {
       final isSelected = _selectedIds.contains(item.tx!.id);
-      final now0 = DateTime.now();
-      final isToday = item.tx!.date.year == now0.year &&
-          item.tx!.date.month == now0.month &&
-          item.tx!.date.day == now0.day;
       return _TxTile(
         t: item.tx!,
         app: app,
         fees: item.fees,
         isSelected: isSelected,
         selectionMode: _selectedIds.isNotEmpty,
-        onPay: isToday && _selectedIds.isEmpty
-            ? () => _payUpcoming(context, app, item.tx!)
-            : null,
         onTap: () {
           if (_selectedIds.isNotEmpty) {
             _toggleSelection(item.tx!.id);
@@ -1078,9 +1054,6 @@ class _TxTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
-  /// Set on an entry whose day is today: it has left the upcoming section and
-  /// the button comes with it.
-  final VoidCallback? onPay;
 
   const _TxTile({
     required this.t,
@@ -1090,7 +1063,6 @@ class _TxTile extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     this.fees = const [],
-    this.onPay,
   });
 
   @override
@@ -1104,28 +1076,7 @@ class _TxTile extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
     );
-    if (onPay == null) return row;
-    final l10n = AppLocalizations.of(context)!;
-    final isIncome = t.type == 'income';
-    return Row(
-      children: [
-        Expanded(child: row),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: 12),
-          child: EmberPill(
-            key: Key('todayPay_${t.id}'),
-            label: isIncome ? l10n.upcoming_deposit : l10n.upcoming_pay,
-            icon: isIncome
-                ? Icons.south_west_rounded
-                : Icons.check_circle_outline_rounded,
-            accent: isIncome ? Ember.income : Ember.accent,
-            compact: true,
-            plain: true,
-            onTap: onPay,
-          ),
-        ),
-      ],
-    );
+    return row;
   }
 }
 

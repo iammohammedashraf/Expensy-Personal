@@ -482,6 +482,10 @@ class AppTransaction {
   /// name.
   final String? recurringId;
 
+  /// False until the entry is paid: a future-dated entry starts unsettled and
+  /// keeps its Pay button until it is paid, wherever its row is drawn.
+  final bool settled;
+
   bool get isTransfer =>
       (transferGroupId != null && transferGroupId!.isNotEmpty) ||
       categoryId == 'sys_transfer' ||
@@ -520,6 +524,7 @@ class AppTransaction {
     this.certificateId,
     this.feeGroupId,
     this.recurringId,
+    this.settled = true,
   });
 
   Map<String, dynamic> toMap() => {
@@ -537,6 +542,7 @@ class AppTransaction {
         'certificate_id': certificateId,
         'fee_group_id': feeGroupId,
         'recurring_id': recurringId,
+        'settled': settled ? 1 : 0,
       };
 
   static AppTransaction fromMap(Map<String, dynamic> m) => AppTransaction(
@@ -556,6 +562,11 @@ class AppTransaction {
         certificateId: m['certificate_id'] as String?,
         feeGroupId: m['fee_group_id'] as String?,
         recurringId: m['recurring_id'] as String?,
+        settled: m['settled'] == null
+            ? true
+            : (m['settled'] is int
+                ? (m['settled'] as int) != 0
+                : m['settled'] == true),
       );
 
   AppTransaction copyWith({
@@ -575,6 +586,7 @@ class AppTransaction {
     bool clearCertificateId = false,
     String? feeGroupId,
     String? recurringId,
+    bool? settled,
   }) =>
       AppTransaction(
         id: id ?? this.id,
@@ -591,6 +603,7 @@ class AppTransaction {
         // Dropping it here turned a fee into a row of its own.
         feeGroupId: feeGroupId ?? this.feeGroupId,
         recurringId: recurringId ?? this.recurringId,
+        settled: settled ?? this.settled,
         paidViaAccountId: clearPaidViaAccountId
             ? null
             : (paidViaAccountId ?? this.paidViaAccountId),

@@ -11,7 +11,6 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
-import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 
@@ -36,11 +35,11 @@ bool isWithinTwoDays(AppTransaction tx) {
 /// The section, drawn above the day ledgers.
 class UpcomingSection extends StatefulWidget {
   final List<AppTransaction> entries;
-  final void Function(AppTransaction tx) onPay;
+  final void Function(AppTransaction tx) onOpen;
   const UpcomingSection({
     super.key,
     required this.entries,
-    required this.onPay,
+    required this.onOpen,
   });
 
   @override
@@ -118,7 +117,7 @@ class _UpcomingSectionState extends State<UpcomingSection> {
               open: _open(tx),
               currency: currency,
               onToggle: () => _toggle(tx),
-              onPay: () => widget.onPay(tx),
+              onOpen: () => widget.onOpen(tx),
             ),
         ],
       ),
@@ -131,23 +130,21 @@ class _UpcomingRow extends StatelessWidget {
   final bool open;
   final String currency;
   final VoidCallback onToggle;
-  final VoidCallback onPay;
+  final VoidCallback onOpen;
   const _UpcomingRow({
     super.key,
     required this.tx,
     required this.open,
     required this.currency,
     required this.onToggle,
-    required this.onPay,
+    required this.onOpen,
   });
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    final l10n = AppLocalizations.of(context)!;
     final cat = app.categoryById(tx.categoryId);
     final acc = app.accountById(tx.accountId);
-    final isIncome = tx.type == 'income';
     final name = tx.description.isNotEmpty
         ? tx.description
         : (cat == null ? '' : app.categoryDisplayName(cat.id));
@@ -160,7 +157,7 @@ class _UpcomingRow extends StatelessWidget {
             child: GestureDetector(
               key: Key('upcomingTap_${tx.id}'),
               behavior: HitTestBehavior.opaque,
-              onTap: onToggle,
+              onTap: onOpen,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -181,7 +178,7 @@ class _UpcomingRow extends StatelessWidget {
                       Text(
                         formatAmount(tx.amount, currency),
                         style: TextStyle(
-                            color: isIncome ? Ember.income : Ember.text,
+                            color: Ember.muted,
                             fontSize: 13,
                             fontWeight: FontWeight.w800),
                       ),
@@ -212,128 +209,22 @@ class _UpcomingRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          EmberPill(
-            key: Key('upcomingPay_${tx.id}'),
-            label: isIncome ? l10n.upcoming_deposit : l10n.upcoming_pay,
-            icon: isIncome
-                ? Icons.south_west_rounded
-                : Icons.check_circle_outline_rounded,
-            accent: isIncome ? Ember.income : Ember.accent,
-            compact: true,
-            plain: true,
-            onTap: onPay,
+          IconButton(
+            key: Key('upcomingFold_${tx.id}'),
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            icon: Icon(
+              open
+                  ? Icons.keyboard_arrow_up_rounded
+                  : Icons.keyboard_arrow_down_rounded,
+              size: 20,
+              color: Ember.faint,
+            ),
+            onPressed: onToggle,
           ),
         ],
       ),
     );
   }
 }
-
-/// What the Pay button opens: the entry as it stands, with the two things he
-/// can do about it - record it now, or change it first.
-Future<String?> showUpcomingConfirmSheet(
-  BuildContext context, {
-  required AppTransaction tx,
-}) {
-  return showGlassSheet<String>(
-    context,
-    builder: (ctx) {
-      final app = context.watch<AppProvider>();
-      final l10n = AppLocalizations.of(ctx)!;
-      final cat = app.categoryById(tx.categoryId);
-      final acc = app.accountById(tx.accountId);
-      final isIncome = tx.type == 'income';
-      return EmberPage(
-        ground: false,
-        glow: false,
-        child: Container(
-          decoration: glassDecoration(base: Ember.surfaceSunken),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: Ember.lineStrong,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              Text(
-                tx.description.isNotEmpty
-                    ? tx.description
-                    : (cat == null ? '' : app.categoryDisplayName(cat.id)),
-                key: const Key('upcomingSheetTitle'),
-                style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                formatAmount(tx.amount, app.settings.currency),
-                style: TextStyle(
-                    color: isIncome ? Ember.income : Ember.text,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 10),
-              _line(l10n.add_transaction_account, acc?.name ?? '—'),
-              _line(l10n.add_transaction_category,
-                  cat == null ? '—' : app.categoryDisplayName(cat.id)),
-              _line(l10n.add_transaction_date,
-                  emberDateTime(tx.date,
-                      Localizations.localeOf(ctx).languageCode)),
-              if (tx.note.isNotEmpty) _line(l10n.add_transaction_noteOptional, tx.note),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  EmberPill(
-                    key: const Key('upcomingEdit'),
-                    label: l10n.upcoming_edit,
-                    icon: Icons.edit_outlined,
-                    compact: true,
-                    plain: true,
-                    onTap: () => Navigator.of(ctx).pop('edit'),
-                  ),
-                  const Spacer(),
-                  EmberPill(
-                    key: const Key('upcomingConfirm'),
-                    label: isIncome ? l10n.upcoming_deposit : l10n.upcoming_pay,
-                    icon: Icons.check_rounded,
-                    selected: true,
-                    accent: isIncome ? Ember.income : Ember.accent,
-                    onTap: () => Navigator.of(ctx).pop('confirm'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
-
-Widget _line(String label, String value) => Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 92,
-            child: Text(label,
-                style: const TextStyle(color: Ember.faint, fontSize: 11.5)),
-          ),
-          Expanded(
-            child: Text(value,
-                style: const TextStyle(color: Ember.muted, fontSize: 12)),
-          ),
-        ],
-      ),
-    );

@@ -10068,6 +10068,12 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get detail_edit;
 
+  /// No description provided for @detail_duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get detail_duplicate;
+
   /// No description provided for @detail_account.
   ///
   /// In en, this message translates to:

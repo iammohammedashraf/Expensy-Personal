@@ -1940,6 +1940,16 @@ class $TransactionsTable extends Transactions
   late final GeneratedColumn<String> recurringId = GeneratedColumn<String>(
       'recurring_id', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _settledMeta =
+      const VerificationMeta('settled');
+  @override
+  late final GeneratedColumn<bool> settled = GeneratedColumn<bool>(
+      'settled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("settled" IN (0, 1))'),
+      defaultValue: const Constant(true));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -1955,7 +1965,8 @@ class $TransactionsTable extends Transactions
         paidViaAccountId,
         certificateId,
         feeGroupId,
-        recurringId
+        recurringId,
+        settled
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2050,6 +2061,10 @@ class $TransactionsTable extends Transactions
           recurringId.isAcceptableOrUnknown(
               data['recurring_id']!, _recurringIdMeta));
     }
+    if (data.containsKey('settled')) {
+      context.handle(_settledMeta,
+          settled.isAcceptableOrUnknown(data['settled']!, _settledMeta));
+    }
     return context;
   }
 
@@ -2087,6 +2102,8 @@ class $TransactionsTable extends Transactions
           .read(DriftSqlType.string, data['${effectivePrefix}fee_group_id']),
       recurringId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}recurring_id']),
+      settled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}settled'])!,
     );
   }
 
@@ -2117,6 +2134,11 @@ class TransactionEntry extends DataClass
   /// is gone from the stored text and the link lives here instead, so the row
   /// can draw a chip from the record rather than parse a string.
   final String? recurringId;
+
+  /// False until the entry is paid. A future-dated entry starts unsettled, and
+  /// its Pay button stays wherever it sits - the card, today, or a past day -
+  /// until it is paid. Paying is what settles it, not the calendar.
+  final bool settled;
   const TransactionEntry(
       {required this.id,
       required this.type,
@@ -2131,7 +2153,8 @@ class TransactionEntry extends DataClass
       this.paidViaAccountId,
       this.certificateId,
       this.feeGroupId,
-      this.recurringId});
+      this.recurringId,
+      required this.settled});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2159,6 +2182,7 @@ class TransactionEntry extends DataClass
     if (!nullToAbsent || recurringId != null) {
       map['recurring_id'] = Variable<String>(recurringId);
     }
+    map['settled'] = Variable<bool>(settled);
     return map;
   }
 
@@ -2188,6 +2212,7 @@ class TransactionEntry extends DataClass
       recurringId: recurringId == null && nullToAbsent
           ? const Value.absent()
           : Value(recurringId),
+      settled: Value(settled),
     );
   }
 
@@ -2209,6 +2234,7 @@ class TransactionEntry extends DataClass
       certificateId: serializer.fromJson<String?>(json['certificateId']),
       feeGroupId: serializer.fromJson<String?>(json['feeGroupId']),
       recurringId: serializer.fromJson<String?>(json['recurringId']),
+      settled: serializer.fromJson<bool>(json['settled']),
     );
   }
   @override
@@ -2229,6 +2255,7 @@ class TransactionEntry extends DataClass
       'certificateId': serializer.toJson<String?>(certificateId),
       'feeGroupId': serializer.toJson<String?>(feeGroupId),
       'recurringId': serializer.toJson<String?>(recurringId),
+      'settled': serializer.toJson<bool>(settled),
     };
   }
 
@@ -2246,7 +2273,8 @@ class TransactionEntry extends DataClass
           Value<String?> paidViaAccountId = const Value.absent(),
           Value<String?> certificateId = const Value.absent(),
           Value<String?> feeGroupId = const Value.absent(),
-          Value<String?> recurringId = const Value.absent()}) =>
+          Value<String?> recurringId = const Value.absent(),
+          bool? settled}) =>
       TransactionEntry(
         id: id ?? this.id,
         type: type ?? this.type,
@@ -2267,6 +2295,7 @@ class TransactionEntry extends DataClass
             certificateId.present ? certificateId.value : this.certificateId,
         feeGroupId: feeGroupId.present ? feeGroupId.value : this.feeGroupId,
         recurringId: recurringId.present ? recurringId.value : this.recurringId,
+        settled: settled ?? this.settled,
       );
   TransactionEntry copyWithCompanion(TransactionsCompanion data) {
     return TransactionEntry(
@@ -2294,6 +2323,7 @@ class TransactionEntry extends DataClass
           data.feeGroupId.present ? data.feeGroupId.value : this.feeGroupId,
       recurringId:
           data.recurringId.present ? data.recurringId.value : this.recurringId,
+      settled: data.settled.present ? data.settled.value : this.settled,
     );
   }
 
@@ -2313,7 +2343,8 @@ class TransactionEntry extends DataClass
           ..write('paidViaAccountId: $paidViaAccountId, ')
           ..write('certificateId: $certificateId, ')
           ..write('feeGroupId: $feeGroupId, ')
-          ..write('recurringId: $recurringId')
+          ..write('recurringId: $recurringId, ')
+          ..write('settled: $settled')
           ..write(')'))
         .toString();
   }
@@ -2333,7 +2364,8 @@ class TransactionEntry extends DataClass
       paidViaAccountId,
       certificateId,
       feeGroupId,
-      recurringId);
+      recurringId,
+      settled);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2351,7 +2383,8 @@ class TransactionEntry extends DataClass
           other.paidViaAccountId == this.paidViaAccountId &&
           other.certificateId == this.certificateId &&
           other.feeGroupId == this.feeGroupId &&
-          other.recurringId == this.recurringId);
+          other.recurringId == this.recurringId &&
+          other.settled == this.settled);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
@@ -2369,6 +2402,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
   final Value<String?> certificateId;
   final Value<String?> feeGroupId;
   final Value<String?> recurringId;
+  final Value<bool> settled;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -2385,6 +2419,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     this.certificateId = const Value.absent(),
     this.feeGroupId = const Value.absent(),
     this.recurringId = const Value.absent(),
+    this.settled = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -2402,6 +2437,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     this.certificateId = const Value.absent(),
     this.feeGroupId = const Value.absent(),
     this.recurringId = const Value.absent(),
+    this.settled = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         type = Value(type),
@@ -2425,6 +2461,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     Expression<String>? certificateId,
     Expression<String>? feeGroupId,
     Expression<String>? recurringId,
+    Expression<bool>? settled,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2442,6 +2479,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
       if (certificateId != null) 'certificate_id': certificateId,
       if (feeGroupId != null) 'fee_group_id': feeGroupId,
       if (recurringId != null) 'recurring_id': recurringId,
+      if (settled != null) 'settled': settled,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2461,6 +2499,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
       Value<String?>? certificateId,
       Value<String?>? feeGroupId,
       Value<String?>? recurringId,
+      Value<bool>? settled,
       Value<int>? rowid}) {
     return TransactionsCompanion(
       id: id ?? this.id,
@@ -2477,6 +2516,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
       certificateId: certificateId ?? this.certificateId,
       feeGroupId: feeGroupId ?? this.feeGroupId,
       recurringId: recurringId ?? this.recurringId,
+      settled: settled ?? this.settled,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2526,6 +2566,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
     if (recurringId.present) {
       map['recurring_id'] = Variable<String>(recurringId.value);
     }
+    if (settled.present) {
+      map['settled'] = Variable<bool>(settled.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2549,6 +2592,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionEntry> {
           ..write('certificateId: $certificateId, ')
           ..write('feeGroupId: $feeGroupId, ')
           ..write('recurringId: $recurringId, ')
+          ..write('settled: $settled, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15130,6 +15174,7 @@ typedef $$TransactionsTableCreateCompanionBuilder = TransactionsCompanion
   Value<String?> certificateId,
   Value<String?> feeGroupId,
   Value<String?> recurringId,
+  Value<bool> settled,
   Value<int> rowid,
 });
 typedef $$TransactionsTableUpdateCompanionBuilder = TransactionsCompanion
@@ -15148,6 +15193,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder = TransactionsCompanion
   Value<String?> certificateId,
   Value<String?> feeGroupId,
   Value<String?> recurringId,
+  Value<bool> settled,
   Value<int> rowid,
 });
 
@@ -15203,6 +15249,9 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get recurringId => $composableBuilder(
       column: $table.recurringId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get settled => $composableBuilder(
+      column: $table.settled, builder: (column) => ColumnFilters(column));
 }
 
 class $$TransactionsTableOrderingComposer
@@ -15258,6 +15307,9 @@ class $$TransactionsTableOrderingComposer
 
   ColumnOrderings<String> get recurringId => $composableBuilder(
       column: $table.recurringId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get settled => $composableBuilder(
+      column: $table.settled, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TransactionsTableAnnotationComposer
@@ -15310,6 +15362,9 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get recurringId => $composableBuilder(
       column: $table.recurringId, builder: (column) => column);
+
+  GeneratedColumn<bool> get settled =>
+      $composableBuilder(column: $table.settled, builder: (column) => column);
 }
 
 class $$TransactionsTableTableManager extends RootTableManager<
@@ -15352,6 +15407,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             Value<String?> certificateId = const Value.absent(),
             Value<String?> feeGroupId = const Value.absent(),
             Value<String?> recurringId = const Value.absent(),
+            Value<bool> settled = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TransactionsCompanion(
@@ -15369,6 +15425,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             certificateId: certificateId,
             feeGroupId: feeGroupId,
             recurringId: recurringId,
+            settled: settled,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -15386,6 +15443,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             Value<String?> certificateId = const Value.absent(),
             Value<String?> feeGroupId = const Value.absent(),
             Value<String?> recurringId = const Value.absent(),
+            Value<bool> settled = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TransactionsCompanion.insert(
@@ -15403,6 +15461,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             certificateId: certificateId,
             feeGroupId: feeGroupId,
             recurringId: recurringId,
+            settled: settled,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

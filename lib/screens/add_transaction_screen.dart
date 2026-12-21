@@ -8,6 +8,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/category_picker_sheets.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -90,6 +91,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   // Extra fee on a regular (non-transfer) transaction.
   String _txFeeTarget = 'same'; // 'same' | 'other'
   String? _txFeeOtherId;
+  // The repeat sheet draws its own route, so a change made inside it has to
+  // rebuild that route as well as this screen.
+  VoidCallback? _repeatSheetRebuild;
+  void _repeatSet(VoidCallback fn) {
+    setState(fn);
+    _repeatSheetRebuild?.call();
+  }
+
   final _repFreqCtrl = TextEditingController(text: '1');
   String _repUnit = 'months';
   DateTime? _repEnd;
@@ -556,6 +565,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       currency: storeCurrency,
       transferGroupId: isEdit ? widget.existing!.transferGroupId : null,
       certificateId: isEdit ? widget.existing!.certificateId : null,
+      // An entry dated ahead of today is pending until it is paid: it draws
+      // muted in the list and its Pay lives in the detail card.
+      settled: !_date.isAfter(DateTime.now()) ||
+          (isEdit && widget.existing!.settled),
     );
 
     if (_subType == 'upcoming' && !isEdit) {
@@ -996,37 +1009,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             });
           },
         ));
-      // No Upcoming control: a future date is what makes an entry upcoming, so
-      // a manual switch has no job left.
-      if (!isEdit && !_isTransferMode) {
-        rows.add(EmberRow(
-          key: const Key('repeatRow'),
-          icon: Icons.repeat_rounded,
-          label: l10n.entry_pill_repeat,
-          value: _subType == 'repetitive' ? l10n.common_on : null,
-          accent: accent,
-          onTap: () => setState(() => _subType =
-              _subType == 'repetitive' ? 'default' : 'repetitive'),
-        ));
-      }
-      if (!isLocked && !_isTransferMode) {
-        rows.add(EmberRow(
-          key: const Key('flowRow'),
-          icon: _type == 'income'
-              ? Icons.south_west_rounded
-              : Icons.north_east_rounded,
-          label: _type == 'income'
-              ? l10n.add_transaction_deposit
-              : l10n.add_transaction_withdraw,
-          value: _isNeutral ? l10n.common_on : null,
-          accent: accent,
-          onTap: () => setState(() {
-            final id = _type == 'income' ? 'sys_deposit' : 'sys_withdraw';
-            _categoryId = _categoryId == id ? null : id;
-          }),
-        ));
-      }
-
     return Scaffold(
       backgroundColor: Ember.bg,
       body: EmberPage(
@@ -1076,6 +1058,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
                         // ── The amount, and what it is ─────────────────────
                         EmberHero(
+                          corner: IconButton(
+                            key: const Key('repeatIcon'),
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                                minWidth: 30, minHeight: 30),
+                            icon: Icon(Icons.repeat_rounded,
+                                size: 18,
+                                color: _isRepetitive
+                                    ? accent
+                                    : Ember.faint.withValues(alpha: 0.7)),
+                            onPressed: isEdit ? null : _openRepeatSheet,
+                          ),
                           dotColor: catColor,
                           eyebrow: cat != null || _isSplit
                               ? '$typeLabel · $categoryLabel'
@@ -1316,6 +1311,83 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     );
   }
 
+  /// The repeat settings, in a sheet of their own: the form keeps only the
+  /// icon, and everything the repeat needs lives here.
+  Future<void> _openRepeatSheet() async {
+    await showGlassSheet<void>(
+      context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          _repeatSheetRebuild = () => setSheet(() {});
+          final l10n = AppLocalizations.of(ctx)!;
+          return EmberPage(
+            ground: false,
+            glow: false,
+            child: Container(
+              decoration: glassDecoration(base: Ember.surfaceSunken),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Ember.lineStrong,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      const Icon(Icons.repeat_rounded,
+                          size: 18, color: Ember.muted),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.entry_pill_repeat,
+                          key: const Key('repeatSheetTitle'),
+                          style: const TextStyle(
+                              color: Ember.text,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      Switch(
+                        key: const Key('repeatSheetSwitch'),
+                        value: _isRepetitive,
+                        activeThumbColor: Ember.accent,
+                        onChanged: (v) => _repeatSet(() =>
+                            _subType = v ? 'repetitive' : 'default'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  if (_isRepetitive) _emberRepeatEditor(l10n),
+                  const SizedBox(height: 14),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: EmberPill(
+                      key: const Key('repeatSheetDone'),
+                      label: l10n.picker_done,
+                      icon: Icons.check_rounded,
+                      accent: Ember.accent,
+                      onTap: () => Navigator.of(ctx).pop(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    _repeatSheetRebuild = null;
+  }
+
   Widget _emberRepeatEditor(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -1348,7 +1420,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   borderSide: BorderSide.none,
                 ),
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _repeatSet(() {}),
             ),
           ),
           const SizedBox(width: 10),
@@ -1367,7 +1439,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     value: 'years', child: Text(l10n.recurring_years)),
               ],
               onChanged: (v) {
-                if (v != null) setState(() => _repUnit = v);
+                if (v != null) _repeatSet(() => _repUnit = v);
               },
             ),
           ),
@@ -1382,7 +1454,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           trailing: _repEnd != null
               ? IconButton(
                   icon: const Icon(Icons.clear, size: 18, color: Ember.muted),
-                  onPressed: () => setState(() => _repEnd = null))
+                  onPressed: () => _repeatSet(() => _repEnd = null))
               : const SizedBox(width: 20),
           onTap: () async {
             final p = await showDatePicker(
@@ -1390,7 +1462,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 initialDate: _repEnd ?? _date.add(const Duration(days: 365)),
                 firstDate: _date,
                 lastDate: DateTime(2140));
-            if (p != null) setState(() => _repEnd = p);
+            if (p != null) _repeatSet(() => _repEnd = p);
           },
         ),
         if (_repEstimate != null && _repEstimate! > 0)

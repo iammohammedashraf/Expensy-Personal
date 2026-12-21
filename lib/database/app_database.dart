@@ -75,7 +75,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 44;
+  static const int currentSchemaVersion = 45;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -262,6 +262,9 @@ class AppDatabase extends _$AppDatabase {
             }
           }
 
+          if (from < 45) {
+            await m.addColumn(transactions, transactions.settled);
+          }
           if (from < 44) {
             await m.createTable(billShares);
             await customStatement(

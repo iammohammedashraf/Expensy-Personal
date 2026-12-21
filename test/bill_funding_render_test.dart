@@ -248,9 +248,12 @@ void main() {
       }
       // Every row that can be on or off is on the form, whether it is on or
       // not: nothing hides until it is switched on.
-      for (final k in const ['repeatRow', 'flowRow', 'billSplitRow']) {
-        expect(find.byKey(Key(k)), findsOneWidget, reason: '$k is always there');
-      }
+      expect(find.byKey(const Key('billSplitRow')), findsOneWidget);
+      // Repeat and Withdraw left the list: repeat is the icon in the amount
+      // card now, and the withdraw row is gone outright.
+      expect(find.byKey(const Key('repeatRow')), findsNothing);
+      expect(find.byKey(const Key('flowRow')), findsNothing);
+      expect(find.byKey(const Key('repeatIcon')), findsOneWidget);
       // A future date is the only way to make an entry upcoming.
       expect(find.byKey(const Key('upcomingRow')), findsNothing);
       await _capture(tester, 'entry-rows-$lang');
@@ -462,22 +465,35 @@ void main() {
         accountId: 'acc_cib',
         categoryId: cats.first.id,
         date: today.add(const Duration(days: 1, hours: 6)),
+        settled: false,
       ));
 
+      // Ahead of today is what makes them pending; the app sets that itself
+      // when the entry is saved, so the seed marks them the same way.
+      for (final id in const ['tx_up1', 'tx_up2', 'tx_up3']) {
+        final t = app.transactions.firstWhere((x) => x.id == id);
+        await app.updateTransaction(t.copyWith(settled: false), t);
+      }
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await _settle(tester);
       expect(find.byKey(const Key('upcomingSection')), findsOneWidget);
       expect(find.byKey(const Key('upcomingRow_tx_up1')), findsOneWidget);
       await _capture(tester, 'upcoming-$lang');
 
-      // The row opens by hand, and the Pay button opens the confirm sheet.
-      await tester.tap(find.byKey(const Key('upcomingTap_tx_up1')));
+      // The row folds by hand; no button sits on it any more.
+      expect(find.byKey(const Key('upcomingPay_tx_up1')), findsNothing);
+      await tester.tap(find.byKey(const Key('upcomingFold_tx_up1')));
       await _settle(tester);
       await _capture(tester, 'upcoming-expanded-$lang');
-      await tester.tap(find.byKey(const Key('upcomingPay_tx_up1')));
+
+      // Tapping the entry opens its card, and the card carries the action.
+      await tester.tap(find.byKey(const Key('upcomingTap_tx_up1')));
       await _settle(tester);
-      expect(find.byKey(const Key('upcomingSheetTitle')), findsOneWidget);
-      await _capture(tester, 'upcoming-sheet-$lang');
+      expect(find.byKey(const Key('transactionDetailEdit')), findsOneWidget);
+      expect(find.byKey(const Key('transactionDetailPay')), findsOneWidget);
+      expect(find.byKey(const Key('transactionDetailDuplicate')), findsOneWidget);
+      expect(find.byKey(const Key('transactionDetailDelete')), findsOneWidget);
+      await _capture(tester, 'detail-pending-$lang');
     });
 
     testWidgets('Date and time in one sheet ($lang)', (tester) async {

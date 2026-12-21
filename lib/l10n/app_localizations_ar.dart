@@ -3116,7 +3116,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get upcoming_edit => 'تعديل';
 
   @override
-  String get upcoming_deposit => 'أضف';
+  String get upcoming_deposit => 'استلم';
 
   @override
   String get acct_groupCash => 'كاش';
@@ -5896,6 +5896,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get detail_edit => 'تعديل';
+
+  @override
+  String get detail_duplicate => 'انسخ';
 
   @override
   String get detail_account => 'الحساب';

@@ -572,6 +572,9 @@ class EmberHero extends StatelessWidget {
   final VoidCallback? onMetaTap;
   final Widget? underAmount;
 
+  /// Sits at the far end of the top line, opposite the type label.
+  final Widget? corner;
+
   const EmberHero({
     super.key,
     required this.dotColor,
@@ -582,6 +585,7 @@ class EmberHero extends StatelessWidget {
     this.onEyebrowTap,
     this.onMetaTap,
     this.underAmount,
+    this.corner,
   });
 
   @override
@@ -633,6 +637,7 @@ class EmberHero extends StatelessWidget {
                 ),
                 // No chevron here: the eyebrow is a tappable label, and the
                 // arrow only repeated what the three tabs above already say.
+                if (corner != null) corner!,
               ],
             ),
           ),

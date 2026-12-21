@@ -75,6 +75,12 @@ class Transactions extends Table {
   /// can draw a chip from the record rather than parse a string.
   TextColumn get recurringId => text().named('recurring_id').nullable()();
 
+  /// False until the entry is paid. A future-dated entry starts unsettled, and
+  /// its Pay button stays wherever it sits - the card, today, or a past day -
+  /// until it is paid. Paying is what settles it, not the calendar.
+  BoolColumn get settled =>
+      boolean().named('settled').withDefault(const Constant(true))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

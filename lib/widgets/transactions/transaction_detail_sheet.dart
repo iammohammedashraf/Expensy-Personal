@@ -15,6 +15,7 @@ import '../../theme/glass.dart';
 import '../../utils/record_time.dart';
 import '../../utils/transfer_pairs.dart';
 import '../../utils/numerals.dart';
+import '../shared_widgets.dart';
 
 /// Opens the card for [transaction]. Returns when it closes; the Edit button
 /// replaces it with the entry form.
@@ -101,17 +102,6 @@ class _TransactionDetailCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-                EmberPill(
-                  key: const Key('transactionDetailEdit'),
-                  label: l10n.detail_edit,
-                  icon: Icons.edit_outlined,
-                  accent: Ember.accent,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).push(ExpensySlideUpRoute(
-                        builder: (_) => AddTransactionScreen(existing: t)));
-                  },
                 ),
               ]),
             ),
@@ -239,6 +229,99 @@ class _TransactionDetailCard extends StatelessWidget {
                 ),
               ),
             ],
+            const SizedBox(height: 14),
+            // The card's actions. The things he does to an entry sit
+            // together here; the one that destroys it sits apart, below a
+            // line, and asks first.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (!t.settled)
+                    EmberPill(
+                      key: const Key('transactionDetailPay'),
+                      label: isIncome ? l10n.upcoming_deposit : l10n.upcoming_pay,
+                      icon: isIncome
+                          ? Icons.south_west_rounded
+                          : Icons.check_circle_outline_rounded,
+                      accent: isIncome ? Ember.income : Ember.accent,
+                      onTap: () async {
+                        await app.updateTransaction(
+                            t.copyWith(date: DateTime.now(), settled: true), t);
+                        if (context.mounted) Navigator.of(context).pop();
+                      },
+                    ),
+                  EmberPill(
+                    key: const Key('transactionDetailEdit'),
+                    label: l10n.detail_edit,
+                    icon: Icons.edit_outlined,
+                    accent: Ember.accent,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).push(ExpensySlideUpRoute(
+                          builder: (_) => AddTransactionScreen(existing: t)));
+                    },
+                  ),
+                  if (!t.isTransfer)
+                    EmberPill(
+                      key: const Key('transactionDetailDuplicate'),
+                      label: l10n.detail_duplicate,
+                      icon: Icons.copy_rounded,
+                      accent: Ember.accent,
+                      plain: true,
+                      onTap: () async {
+                        final copy = AppTransaction(
+                          id: app.newId(),
+                          type: t.type,
+                          amount: t.amount,
+                          description: t.description,
+                          accountId: t.accountId,
+                          categoryId: t.categoryId,
+                          date: t.date,
+                          note: t.note,
+                          currency: t.currency,
+                          settled: t.settled,
+                        );
+                        await app.addTransaction(copy);
+                        if (context.mounted) Navigator.of(context).pop();
+                      },
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(height: 1, color: Ember.line),
+            ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('transactionDetailDelete'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Ember.danger,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                  label: Text(l10n.gam3ya_delete,
+                      style: const TextStyle(
+                          fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  onPressed: () async {
+                    if (!await showDeleteConfirm(context, t.description)) return;
+                    await app.deleteTransaction(t.id);
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                ),
+              ),
+            ),
             const SizedBox(height: 18),
           ]),
         ),

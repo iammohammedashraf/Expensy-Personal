@@ -134,7 +134,11 @@ TransactionRowData transactionRowData(
         : (t.isInvestment
             ? formatAmount(t.amount, displayCurrency)
             : signedAmount(t.amount, displayCurrency, isIncome ? '+' : '-')),
-    amountColor: t.isInvestment ? Ember.transfer : null,
+    // Pending money is drawn muted: the row shows state, the detail card
+    // carries the action that settles it.
+    amountColor: !t.settled
+        ? Ember.muted
+        : (t.isInvestment ? Ember.transfer : null),
     isIncome: isIncome,
     isExpense: t.type == 'expense',
     isSplit: isSplit,

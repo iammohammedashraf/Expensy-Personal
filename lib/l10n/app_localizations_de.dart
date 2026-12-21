@@ -5913,6 +5913,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detail_edit => 'Edit';
 
   @override
+  String get detail_duplicate => 'Duplicate';
+
+  @override
   String get detail_account => 'Account';
 
   @override
