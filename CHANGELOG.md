@@ -76,6 +76,10 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.4.0.103] Glass
+
+- The transactions ground follows the filter chip: neutral warm on All, mint on Income, the expense red on Expenses, the transfer indigo on Transfers, blended over 280 ms. The ground stays dark and the figures keep their own meaning colours; the lift behind the cards and the page's add button carry the hue.
+
 ## [1.19.3.0.102] Glass
 
 - The transactions page stands on the Ember ground: EmberPage's own black with its warm lift, instead of the flat black the restored file painted over it. The day cards now read as raised on the page. Nothing else on the screen changed.

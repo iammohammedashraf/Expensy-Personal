@@ -240,21 +240,31 @@ class EmberPage extends StatelessWidget {
                 right: -80,
                 height: 1000,
                 child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      // Three stops rather than two: a two-stop radial ends on
-                      // a hard edge where the haze meets the ground.
-                      gradient: RadialGradient(
-                        center: const Alignment(0, -0.15),
-                        radius: 1.25,
-                        colors: [
-                          glowColor,
-                          glowColor.withValues(alpha: 0.35),
-                          const Color(0x00000000),
-                        ],
-                        stops: const [0.0, 0.45, 0.82],
-                      ),
-                    ),
+                  // The haze changes hue when the page's own state changes,
+                  // and it fades from one to the next instead of snapping.
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: glowColor),
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOut,
+                    builder: (context, color, _) {
+                      final c = color ?? glowColor;
+                      return DecoratedBox(
+                        decoration: BoxDecoration(
+                          // Three stops rather than two: a two-stop radial ends
+                          // on a hard edge where the haze meets the ground.
+                          gradient: RadialGradient(
+                            center: const Alignment(0, -0.15),
+                            radius: 1.25,
+                            colors: [
+                              c,
+                              c.withValues(alpha: 0.35),
+                              const Color(0x00000000),
+                            ],
+                            stops: const [0.0, 0.45, 0.82],
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

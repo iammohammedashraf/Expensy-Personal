@@ -56,6 +56,26 @@ class TransactionsScreen extends StatefulWidget {
 class _TransactionsScreenState extends State<TransactionsScreen> {
   String _search = '';
   late String _filter = widget.initialType ?? 'all'; // all|income|expense
+
+  /// The lift behind the page, in the colour of the filter that is on. The
+  /// figures keep their own meaning colours; only the ground's warmth moves.
+  Color get _filterGlow => switch (_filter) {
+        // Mint and indigo are far more luminous than the warm red, so they
+        // carry a lower alpha: at the red's alpha they flood the page instead
+        // of lifting it.
+        'income' => const Color(0x1E35D6BE),
+        'expense' => const Color(0x59FF5A45),
+        'transfer' => const Color(0x267B8CF7),
+        _ => Ember.glow,
+      };
+
+  /// The page's own accent, the same hue as the ground's warmth.
+  Color get _filterAccent => switch (_filter) {
+        'income' => Ember.income,
+        'expense' => Ember.accent,
+        'transfer' => Ember.transfer,
+        _ => Ember.accent,
+      };
   late String? _accFilter = widget.initialAccountId;
 
   // New selections & advanced filters
@@ -353,7 +373,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           _clearSelection();
         }
       },
+      // The ground's warmth follows the filter that is on: neutral on All,
+      // mint on Income, the expense red on Expenses, the transfer indigo on
+      // Transfers. A hue shift in the lift behind the cards, never a wash.
       child: EmberPage(
+        glowColor: _filterGlow,
         child: Scaffold(
         // Transparent, so the page is EmberPage's ground and its warm lift
         // rather than a flat black sheet painted over them.
@@ -415,8 +439,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                   FintechCircleButton(
                     icon: Icons.add_rounded,
                     tooltip: l10n.home_add,
-                    color: Ember.tint(Ember.accent, 0.18),
-                    iconColor: Ember.accent,
+                    color: Ember.tint(_filterAccent, 0.18),
+                    iconColor: _filterAccent,
                     onPressed: () => _showAddActionSheet(context),
                   ),
                 ],

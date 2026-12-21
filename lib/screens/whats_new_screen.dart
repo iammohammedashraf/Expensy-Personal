@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.4.0.103', 'Glass', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.palette_outlined,
+        'The page takes the colour of the filter',
+        'All keeps the warm Ember ground. Income lifts it mint, Expenses lifts it red, Transfers lifts it indigo, and the change blends over a moment instead of snapping. The ground stays dark and the figures keep their own colours.',
+        kind: ChangeKind.improved,
+        titleAr: 'الصفحة بتاخد لون الفلتر',
+        detailAr:
+            'الكل بيفضل على أرضية إمبر الدافية. الدخل بيرفعها نعناعي، والمصروفات حمرا، والتحويلات نيلي، والتغيير بيتنقل بهدوء مش بيقفز. الأرضية بتفضل غامقة والأرقام محتفظة بألوانها.',
+    ),
+  ]),
   ReleaseNotes('1.19.3.0.102', 'Glass', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.gradient_rounded,
@@ -1073,6 +1084,7 @@ const Map<String, String> kWindowNames = {
   '1.19.2.0.100': 'Ember',
   '1.19.3.0.101': 'Glass',
   '1.19.3.0.102': 'Glass',
+  '1.19.4.0.103': 'Glass',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1094,6 +1106,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.2.0.100': 'إمبر',
   '1.19.3.0.101': 'زجاج',
   '1.19.3.0.102': 'زجاج',
+  '1.19.4.0.103': 'زجاج',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

@@ -1,3 +1,13 @@
+## Expensy Personal 1.19.4.0.103 "Glass"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The page takes the colour of the filter**
+
+- All keeps the warm Ember ground.
+- Income lifts the page mint, Expenses lifts it the expense red, Transfers lifts it the transfer indigo, and the change blends over a moment rather than snapping.
+- The ground stays dark in every state, and the figures keep their own colours: spending red, income mint, movement indigo, whatever the filter is.
+
 ## Expensy Personal 1.19.3.0.102 "Glass"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

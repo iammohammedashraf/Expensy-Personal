@@ -313,5 +313,40 @@ void main() {
       await _settle(tester);
       await _capture(tester, 'restored-transactions-$lang');
     });
+
+    // The ground's warmth follows the filter chip. One frame per state, so the
+    // hue shift can be read against the neutral page.
+    testWidgets('Filter grounds ($lang)', (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(lang);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
+      final app = await _seed();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
+      await _settle(tester);
+      final l10n = AppLocalizations.of(
+          tester.element(find.byType(TransactionsScreen)))!;
+      for (final chip in [
+        ('all', l10n.transactions_all),
+        ('income', l10n.transactions_income),
+        ('expense', l10n.transactions_expenses),
+        ('transfer', l10n.transactions_transfers),
+      ]) {
+        await tester.tap(find.text(chip.$2).first);
+        await _settle(tester);
+        await _capture(tester, 'ground-${chip.$1}-$lang');
+      }
+    });
   }
 }
