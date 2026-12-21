@@ -862,11 +862,8 @@ class _Stat extends StatelessWidget {
                 color: Ember.muted,
                 letterSpacing: 0.1)),
         const SizedBox(height: 2),
-        Text(value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-                fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+        EmberMoney(value,
+            size: 11, weight: FontWeight.w700, color: color),
         if (subValue != null)
           Text(subValue!,
               maxLines: 1,

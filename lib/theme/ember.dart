@@ -1872,14 +1872,11 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
                         if (subText != null && subText.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 2),
-                            child: Text(
+                            child: EmberMoney(
                               subText,
-                              maxLines: 2,
-                              softWrap: true,
-                              style: const TextStyle(
-                                  color: Ember.muted,
-                                  fontSize: 12.5,
-                                  height: 1.3),
+                              size: 12.5,
+                              color: Ember.muted,
+                              weight: FontWeight.w600,
                             ),
                           ),
                       ],
@@ -2065,10 +2062,11 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
                     ),
                   ),
                   if (subText != null && subText.isNotEmpty)
-                    Text(
+                    EmberMoney(
                       subText,
-                      style:
-                          const TextStyle(color: Ember.faint, fontSize: 11.5),
+                      size: 11.5,
+                      color: Ember.faint,
+                      weight: FontWeight.w600,
                     ),
                 ],
               ),
@@ -2385,6 +2383,73 @@ String emberDateTimeShort(DateTime when, String localeName) {
     return Numerals.digits('${when.day}/${when.month} · $time');
   }
   return '${AppDate('d MMM').format(when)} · $time';
+}
+
+/// A formatted amount drawn the way [EmberAmountDisplay] draws the entry's
+/// figure: the integer at the row's own size, the fraction beside it smaller
+/// and dimmer, the currency with them. Every amount the app prints goes
+/// through this or through the entry display, so a plan row, a transaction row
+/// and a total read as the same figure instead of three treatments.
+class EmberMoney extends StatelessWidget {
+  /// The app's own formatted amount, as [formatAmount] writes it:
+  /// "2,480.00 EGP", "٢٬٤٨٠.٠٠ ج.م", "-1,234.56 EGP".
+  final String text;
+  final double size;
+  final Color color;
+  final FontWeight weight;
+
+  const EmberMoney(
+    this.text, {
+    super.key,
+    this.size = 14,
+    this.color = Ember.text,
+    this.weight = FontWeight.w700,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final raw = text.trim();
+    // The unit is the last space-separated word; a sign stays with the figure
+    // it belongs to.
+    final cut = raw.lastIndexOf(' ');
+    final figure = cut < 0 ? raw : raw.substring(0, cut);
+    final unit = cut < 0 ? '' : raw.substring(cut + 1);
+    final dot = figure.lastIndexOf('.');
+    final whole = dot < 0 ? figure : figure.substring(0, dot);
+    final frac = dot < 0 ? '' : figure.substring(dot);
+    final figureFeatures = const [FontFeature.tabularFigures()];
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(
+            text: whole,
+            style: TextStyle(
+                color: color,
+                fontSize: size,
+                fontWeight: weight,
+                height: 1.0,
+                fontFeatures: figureFeatures)),
+        if (frac.isNotEmpty)
+          TextSpan(
+              text: frac,
+              style: TextStyle(
+                  color: color.withValues(alpha: 0.55),
+                  fontSize: size * 0.72,
+                  fontWeight: weight,
+                  height: 1.0,
+                  fontFeatures: figureFeatures)),
+        if (unit.isNotEmpty)
+          TextSpan(
+              text: ' $unit',
+              style: TextStyle(
+                  color: color.withValues(alpha: 0.8),
+                  fontSize: size * 0.82,
+                  fontWeight: weight,
+                  height: 1.0)),
+      ]),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
 }
 
 /// The amount as the mockup writes it: the whole figure at full size, the

@@ -201,16 +201,11 @@ class _OwnedCard extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Flexible(
-                child: Text(
+                child: EmberMoney(
                   _amountOnly(total, currency),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.8,
-                  ),
+                  size: 32,
+                  weight: FontWeight.w800,
+                  color: Ember.text,
                 ),
               ),
               const SizedBox(width: 6),

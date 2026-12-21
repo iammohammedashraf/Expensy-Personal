@@ -265,12 +265,12 @@ class TransactionRow extends StatelessWidget {
                       fontSize: 10.5,
                       color: cs.onSurface.withValues(alpha: 0.5))),
               const SizedBox(height: 2),
-              Text(d.amountText,
-                  style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: d.amountColor ??
-                          (d.isIncome ? Ember.income : Ember.accent))),
+              EmberMoney(
+                  d.amountText,
+                  size: 13.5,
+                  weight: FontWeight.w800,
+                  color: d.amountColor ??
+                      (d.isIncome ? Ember.income : Ember.accent)),
               if (d.hasNote)
                 Icon(Icons.sticky_note_2_outlined,
                     size: 12, color: cs.onSurface.withValues(alpha: 0.4)),

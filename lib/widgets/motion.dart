@@ -1,6 +1,7 @@
 // note: small motion helpers. No packages; they skip animation when the
 // system asks for reduced motion.
 import 'package:flutter/material.dart';
+import '../theme/ember.dart';
 
 /// Fades and slides a child up slightly on first build. Use [index] to stagger.
 class FadeSlideIn extends StatelessWidget {
@@ -46,6 +47,18 @@ class CountUpText extends StatefulWidget {
 }
 
 class _CountUpTextState extends State<CountUpText> {
+  /// The counted figure keeps the amount treatment: the integer at the style's
+  /// size, the decimals smaller beside it.
+  Widget _figure(String text) {
+    final style = widget.style;
+    return EmberMoney(
+      text,
+      size: style?.fontSize ?? 34,
+      color: style?.color ?? Ember.text,
+      weight: style?.fontWeight ?? FontWeight.w800,
+    );
+  }
+
   /// The value the current animation starts from, or null when nothing is
   /// animating.
   double? _from;
@@ -60,7 +73,7 @@ class _CountUpTextState extends State<CountUpText> {
   Widget build(BuildContext context) {
     final from = _from;
     if (from == null || MediaQuery.of(context).disableAnimations) {
-      return Text(widget.format(widget.value), style: widget.style);
+      return _figure(widget.format(widget.value));
     }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: from, end: widget.value),
@@ -69,7 +82,7 @@ class _CountUpTextState extends State<CountUpText> {
       onEnd: () {
         if (mounted) setState(() => _from = null);
       },
-      builder: (_, v, __) => Text(widget.format(v), style: widget.style),
+      builder: (_, v, __) => _figure(widget.format(v)),
     );
   }
 }
