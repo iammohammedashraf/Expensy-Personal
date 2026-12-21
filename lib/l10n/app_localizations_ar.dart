@@ -6201,6 +6201,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get picker_am => 'ص';
 
   @override
+  String get picker_periodAm => 'صباحاً';
+
+  @override
+  String get picker_periodPm => 'مساءً';
+
+  @override
   String get picker_pm => 'م';
 
   @override

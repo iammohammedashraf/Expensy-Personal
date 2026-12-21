@@ -50,6 +50,28 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
 
   _DialMode get _dialMode => _active;
 
+  /// The app is always 12-hour: the hour segment reads 1..12 and the period
+  /// sits beside it. The stored hour stays 0..23, so the dial, the save and
+  /// every other screen keep one number.
+  bool get _isPm => _hour >= 12;
+  int get _hour12 {
+    final h = _hour % 12;
+    return h == 0 ? 12 : h;
+  }
+
+  String get _hour12Text => _hour12.toString().padLeft(2, '0');
+
+  /// Flips the period without touching the hour on the face: 7 stays 7, the
+  /// morning becomes the evening, and the ring and the hand are redrawn from
+  /// the same numbers.
+  void _togglePeriod() {
+    AppHaptics.tap(context, HapticStrength.selection);
+    setState(() {
+      _hour = _isPm ? _hour - 12 : _hour + 12;
+      _syncTyped();
+    });
+  }
+
   /// 0 is the date step, 1 is the time step. He described a flow, not a
   /// draggable sheet: the date first, Next, then the time.
   int _step = 0;
@@ -66,8 +88,8 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     if (n == null) return;
     setState(() {
       if (which == _DialMode.hour) {
-        if (n > 23) return;
-        _hour = n;
+        if (n > 12) return;
+        _hour = (n % 12) + (_isPm ? 12 : 0);
       } else {
         if (n > 59) return;
         _minute = n;
@@ -84,8 +106,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     _cursor = DateTime(_date.year, _date.month, 1);
     _hour = widget.initial.hour;
     _minute = widget.initial.minute;
-    _hourCtrl = TextEditingController(
-        text: _hour.toString().padLeft(2, '0'));
+    _hourCtrl = TextEditingController(text: _hour12Text);
     _minuteCtrl = TextEditingController(
         text: _minute.toString().padLeft(2, '0'));
     _timeCtrl = TextEditingController(
@@ -105,7 +126,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
   void _syncTyped() {
     final text = '${_hour.toString().padLeft(2, '0')}:'
         '${_minute.toString().padLeft(2, '0')}';
-    final hh = _hour.toString().padLeft(2, '0');
+    final hh = _hour12Text;
     final mm = _minute.toString().padLeft(2, '0');
     if (_hourCtrl.text != hh) {
       _hourCtrl.value = TextEditingValue(
@@ -443,7 +464,10 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                       letterSpacing: 0.5),
                   decoration: const InputDecoration(
                     isDense: true,
+                    filled: false,
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
                   ),
                   onChanged: (v) => _readSegment(which, v),
@@ -462,6 +486,32 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     );
   }
 
+  /// AM / PM, in the app's own language, beside the time. It is a control,
+  /// not a label: tapping it flips the period the hour belongs to.
+  Widget _periodPill(AppLocalizations l10n) {
+    return GestureDetector(
+      key: const Key('dateTimePeriod'),
+      behavior: HitTestBehavior.opaque,
+      onTap: _togglePeriod,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: Ember.tint(Ember.accent, 0.14),
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: Ember.tint(Ember.accent, 0.34)),
+        ),
+        child: Text(
+          _isPm ? l10n.picker_periodPm : l10n.picker_periodAm,
+          style: const TextStyle(
+            color: Ember.accent,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _timeStep(BuildContext context, AppLocalizations l10n) {
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -474,8 +524,10 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _segment('dateTimeHourSegment', _DialMode.hour,
-                  _hour.toString().padLeft(2, '0')),
+              // A slot on each side, so the period has its place before it is
+              // read and the hour and minute never shift when it changes.
+              const SizedBox(width: 52),
+              _segment('dateTimeHourSegment', _DialMode.hour, _hour12Text),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(':',
@@ -486,6 +538,13 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
               ),
               _segment('dateTimeMinuteSegment', _DialMode.minute,
                   _minute.toString().padLeft(2, '0')),
+              SizedBox(
+                width: 52,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _periodPill(l10n),
+                ),
+              ),
             ],
           ),
         ),
@@ -677,7 +736,13 @@ class _DialPainter extends CustomPainter {
     final centre = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) / 2 - 12;
     final facePaint = Paint()..color = face;
+    // One colour for the choice: the ring, the active number and the hand are
+    // the same accent, so the face says one thing rather than three.
     final ringPaint = Paint()
+      ..color = accent.withValues(alpha: 0.30)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    final tickPaint = Paint()
       ..color = line
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
@@ -691,7 +756,7 @@ class _DialPainter extends CustomPainter {
       final outer = centre + Offset(math.sin(a) * radius, -math.cos(a) * radius);
       final inner = centre +
           Offset(math.sin(a) * (radius - 8), -math.cos(a) * (radius - 8));
-      canvas.drawLine(inner, outer, ringPaint);
+      canvas.drawLine(inner, outer, tickPaint);
     }
 
     // Idle, only the quarters are numbered, dim: a face with no numbers is a
@@ -722,7 +787,7 @@ class _DialPainter extends CustomPainter {
     final minuteAngle = minute * 6.0;
 
     final hourPaint = Paint()
-      ..color = text
+      ..color = accent
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
     final minutePaint = Paint()
@@ -733,25 +798,21 @@ class _DialPainter extends CustomPainter {
     // One hand at a time while choosing: the hour ring shows the hour hand,
     // the minute ring the minute hand. Two full-strength hands over a ring of
     // numbers read as two answers, and the long one covers a label.
+    final drawnHour =
+        mode == _DialMode.hour && dragAngle != null ? dragAngle! : hourAngle;
+    final drawnMinute =
+        mode == _DialMode.minute && dragAngle != null ? dragAngle! : minuteAngle;
     if (mode != _DialMode.minute) {
-      canvas.drawLine(centre, handPoint(hourAngle, radius * 0.44), hourPaint);
+      canvas.drawLine(centre, handPoint(drawnHour, radius * 0.44), hourPaint);
     }
     if (mode != _DialMode.hour) {
-      canvas.drawLine(centre, handPoint(minuteAngle, radius * 0.64), minutePaint);
+      canvas.drawLine(
+          centre, handPoint(drawnMinute, radius * 0.64), minutePaint);
     }
-    // The handle: on the value, or under the finger while it is down. The
-    // number being set is a filled circle in the accent, as Cashew draws it.
-    // The handle sits on the number that is selected, so the accent number and
-    // the handle always read as the same value. The hand keeps the fractional
-    // position - 7:45 has its hour hand three quarters past 7 - and the two
-    // are different things: the hand says the time, the handle says the choice.
-    final handleAngle = dragAngle ??
-        (mode == _DialMode.minute ? minuteAngle : (hour % 12) * 30.0);
-    // The handle sits inside the numbers, not on them: it is the thing he
-    // drags, and it must never hide the value it is choosing.
-    final handleAt = handPoint(handleAngle, radius - 44);
-    canvas.drawCircle(handleAt, 12, Paint()..color = accent);
-    canvas.drawCircle(centre, 4, Paint()..color = accent);
+    // No handle on the end of the hand: a filled circle sitting on the
+    // number hid the value it was choosing. The hand itself is the pointer,
+    // and the pivot at the centre is the only other mark.
+    canvas.drawCircle(centre, 6, Paint()..color = accent);
   }
 
   /// One number on the face, the chosen one in the accent so the choice is

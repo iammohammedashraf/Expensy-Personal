@@ -934,13 +934,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               : null,
         ),
       ));
-      rows.add(EmberRow(
-        icon: Icons.request_quote_outlined,
-        label: l10n.add_transaction_transferFeeOptional,
-        value: _feeCtrl.text.isEmpty ? null : _feeCtrl.text,
-        accent: accent,
-        onTap: () => openKeypad(_feeCtrl),
-      ));
+      // No fee row here: the fee is the chip under the amount, and it asks
+      // the same question on a transfer that it asks on a payment - which
+      // account pays it.
     } else {
       rows.add(EmberRow(
         icon: Icons.account_balance_wallet_outlined,
@@ -1010,24 +1006,28 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         onTap: isLocked || _isSplit || _isNeutral ? null : pickCategory,
       ));
     }
-    rows.add(EmberRow(
-      key: const Key('descRow'),
-      icon: Icons.title_rounded,
-      label: l10n.entry_row_description,
-      value: _descCtrl.text.trim().isEmpty
-          ? null
-          : _descCtrl.text.trim().replaceAll('\n', ' '),
-      accent: accent,
-      onTap: () async {
-        final v = await showEmberTextSheet(
-          context,
-          title: l10n.add_transaction_descriptionOptional,
-          initial: _descCtrl.text,
-          maxLines: 2,
-        );
-        if (v != null && mounted) setState(() => _descCtrl.text = v);
-      },
-    ));
+    // A transfer names itself FROM and TO; a description row would be a third
+    // name for the same movement.
+    if (!_isTransferMode) {
+      rows.add(EmberRow(
+        key: const Key('descRow'),
+        icon: Icons.title_rounded,
+        label: l10n.entry_row_description,
+        value: _descCtrl.text.trim().isEmpty
+            ? null
+            : _descCtrl.text.trim().replaceAll('\n', ' '),
+        accent: accent,
+        onTap: () async {
+          final v = await showEmberTextSheet(
+            context,
+            title: l10n.add_transaction_descriptionOptional,
+            initial: _descCtrl.text,
+            maxLines: 2,
+          );
+          if (v != null && mounted) setState(() => _descCtrl.text = v);
+        },
+      ));
+    }
     rows.add(EmberRow(
       key: const Key('noteRow'),
       icon: Icons.sticky_note_2_outlined,
@@ -1368,22 +1368,39 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final accounts = app.accounts
         .where((a) => !a.isGold && !a.isCard)
         .toList(growable: false);
+    // A transfer keeps its fee in its own pair of fields: 'from' is the
+    // account the money leaves, and 'other' is a third account that pays the
+    // fee. The sheet asks the same question either way.
+    final transfer = _isTransferMode;
+    final currentTarget =
+        transfer ? (_feeSource == 'other' ? 'other' : 'same') : _txFeeTarget;
+    final currentOther = transfer ? _feeOtherId : _txFeeOtherId;
+    final sameName = transfer
+        ? (app.accountById(_fromId ?? '')?.name ?? '')
+        : (app.accountById(_accountId ?? '')?.name ?? '');
     final out = await showEntryFeeSheet(
       context,
       amountText: _feeCtrl.text,
-      target: _txFeeTarget,
-      otherId: _txFeeOtherId,
+      target: currentTarget,
+      otherId: currentOther,
       currency: app.settings.currency,
-      sameAccountName: app.accountById(_accountId ?? '')?.name ?? '',
+      sameAccountName: sameName,
       accounts: accounts,
     );
     if (out == null || !mounted) return;
     setState(() {
       _feeCtrl.text = out.amountText;
-      _txFeeTarget = out.target;
-      _txFeeOtherId = out.target == 'other'
-          ? (out.otherId ?? _txFeeOtherId ?? _accountId)
-          : null;
+      if (transfer) {
+        _feeSource = out.target == 'other' ? 'other' : 'from';
+        _feeOtherId = out.target == 'other'
+            ? (out.otherId ?? _feeOtherId ?? _fromId)
+            : null;
+      } else {
+        _txFeeTarget = out.target;
+        _txFeeOtherId = out.target == 'other'
+            ? (out.otherId ?? _txFeeOtherId ?? _accountId)
+            : null;
+      }
     });
   }
 
