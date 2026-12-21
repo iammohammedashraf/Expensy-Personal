@@ -5626,13 +5626,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_cardsAvailableLabel => 'المتاح';
 
   @override
-  String accounts_cardsCounted(Object count) {
-    return '$count كروت';
+  String accounts_cardsCounted(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText كارت',
+      many: '$countText كارت',
+      few: '$countText كروت',
+      two: 'كارتان',
+      one: 'كارت واحد',
+      zero: 'لا كروت',
+    );
+    return '$_temp0';
   }
 
   @override
-  String accounts_cardsExcluded(Object count, Object names) {
-    return '$count كروت، $names مش محسوبين';
+  String accounts_cardsExcluded(num count, Object countText, Object names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText كارت، $names مش محسوبين',
+      many: '$countText كارت، $names مش محسوبين',
+      few: '$countText كروت، $names مش محسوبين',
+      two: 'كارتان، $names مش محسوبين',
+      one: 'كارت واحد، $names مش محسوب',
+      zero: 'لا كروت',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5644,8 +5664,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_dueDayLabel => 'يوم الاستحقاق';
 
   @override
-  String accounts_cardsBalanceCounted(Object count) {
-    return '$count كروت، رصيدها';
+  String accounts_cardsBalanceCounted(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText كارت، رصيدها',
+      many: '$countText كارت، رصيدها',
+      few: '$countText كروت، رصيدها',
+      two: 'كارتان، رصيدهما',
+      one: 'كارت واحد، رصيده',
+      zero: 'لا كروت',
+    );
+    return '$_temp0';
   }
 
   @override

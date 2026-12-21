@@ -3185,11 +3185,11 @@
   "@accounts_cardsAvailableLabel": {
     "description": "Cards tab hero, the right figure"
   },
-  "accounts_cardsCounted": "{count} cards",
+  "accounts_cardsCounted": "{count, plural, =1{1 card} other{{countText} cards}}",
   "@accounts_cardsCounted": {
     "description": "Cards tab, under the two figures"
   },
-  "accounts_cardsExcluded": "{count} cards, {names} left out",
+  "accounts_cardsExcluded": "{count, plural, =1{1 card, {names} left out} other{{countText} cards, {names} left out}}",
   "@accounts_cardsExcluded": {
     "description": "Cards tab, naming the cards the figures leave out"
   },
@@ -3205,7 +3205,7 @@
   "@accounts_dueDayLabel": {
     "description": "A paylater card's face: the day the money is due"
   },
-  "accounts_cardsBalanceCounted": "{count} cards, their balance",
+  "accounts_cardsBalanceCounted": "{count, plural, =1{1 card, its balance} other{{countText} cards, their balance}}",
   "accounts_cardsBalanceOne": "one card, its balance",
   "@accounts_cardsBalanceOne": {
     "description": "Cards tab balance hero when a single card is counted"

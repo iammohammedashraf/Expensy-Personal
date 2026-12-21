@@ -5629,13 +5629,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get accounts_cardsAvailableLabel => 'Available';
 
   @override
-  String accounts_cardsCounted(Object count) {
-    return '$count cards';
+  String accounts_cardsCounted(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText cards',
+      one: '1 card',
+    );
+    return '$_temp0';
   }
 
   @override
-  String accounts_cardsExcluded(Object count, Object names) {
-    return '$count cards, $names left out';
+  String accounts_cardsExcluded(num count, Object countText, Object names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText cards, $names left out',
+      one: '1 card, $names left out',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5647,8 +5659,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get accounts_dueDayLabel => 'Due day';
 
   @override
-  String accounts_cardsBalanceCounted(Object count) {
-    return '$count cards, their balance';
+  String accounts_cardsBalanceCounted(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText cards, their balance',
+      one: '1 card, its balance',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -260,10 +260,9 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   const SizedBox(height: 2),
                   Text(
                     app.excludedBalanceCardNames.isEmpty
-                        ? (app.countedBalanceCardCount == 1
-                            ? l10n.accounts_cardsBalanceOne
-                            : l10n.accounts_cardsBalanceCounted(
-                                Numerals.count(app.countedBalanceCardCount)))
+                        ? l10n.accounts_cardsBalanceCounted(
+                            app.countedBalanceCardCount,
+                            Numerals.count(app.countedBalanceCardCount))
                         : l10n.accounts_cardsBalanceExcluded(
                             Numerals.count(app.countedBalanceCardCount),
                             app.excludedBalanceCardNames.join('، '),
@@ -282,10 +281,6 @@ class _AccountsScreenState extends State<AccountsScreen> {
                               app, app.totalCardsOwed, app.settings.currency),
                           color: Ember.danger,
                           keyName: 'cardsOwedFigure',
-                          sub: app.totalCardsCommitted > 0
-                              ? '${l10n.creditCard_stillToBeBilledShort}: '
-                                  '${_amtBare(app, app.totalCardsCommitted, app.settings.currency)}'
-                              : null,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -296,20 +291,44 @@ class _AccountsScreenState extends State<AccountsScreen> {
                               app.settings.currency),
                           color: Ember.income,
                           keyName: 'cardsAvailableFigure',
-                          sub: app.totalCardsCommitted > 0
-                              ? '${l10n.creditCard_availableAfterInstalments}: '
-                                  '${_amtBare(app, app.totalCardsAvailable - app.totalCardsCommitted, app.settings.currency)}'
-                              : null,
                         ),
                       ),
                     ],
                   ),
+                  // Both commitment lines run the full width under the pair:
+                  // in half a column the English one wrapped, and a label that
+                  // wraps reads as a different figure.
+                  if (app.totalCardsCommitted > 0) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '${l10n.creditCard_stillToBeBilledShort}: '
+                      '${_amtBare(app, app.totalCardsCommitted, app.settings.currency)}',
+                      key: const Key('cardsCommittedLine'),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Ember.danger.withValues(alpha: 0.75),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${l10n.creditCard_availableAfterInstalments}: '
+                      '${_amtBare(app, app.totalCardsAvailable - app.totalCardsCommitted, app.settings.currency)}',
+                      key: const Key('cardsAvailableAfterLine'),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Ember.income.withValues(alpha: 0.75),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   Text(
                     app.excludedCardNames.isEmpty
-                        ? l10n.accounts_cardsCounted(
+                        ? l10n.accounts_cardsCounted(app.countedCardCount,
                             Numerals.count(app.countedCardCount))
                         : l10n.accounts_cardsExcluded(
+                            app.countedCardCount,
                             Numerals.count(app.countedCardCount),
                             app.excludedCardNames.join('، '),
                           ),

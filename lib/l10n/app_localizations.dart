@@ -9621,14 +9621,14 @@ abstract class AppLocalizations {
   /// Cards tab, under the two figures
   ///
   /// In en, this message translates to:
-  /// **'{count} cards'**
-  String accounts_cardsCounted(Object count);
+  /// **'{count, plural, =1{1 card} other{{countText} cards}}'**
+  String accounts_cardsCounted(num count, Object countText);
 
   /// Cards tab, naming the cards the figures leave out
   ///
   /// In en, this message translates to:
-  /// **'{count} cards, {names} left out'**
-  String accounts_cardsExcluded(Object count, Object names);
+  /// **'{count, plural, =1{1 card, {names} left out} other{{countText} cards, {names} left out}}'**
+  String accounts_cardsExcluded(num count, Object countText, Object names);
 
   /// On a credit card's face: when the money is due and how much
   ///
@@ -9645,8 +9645,8 @@ abstract class AppLocalizations {
   /// Cards tab hero when no card carries credit
   ///
   /// In en, this message translates to:
-  /// **'{count} cards, their balance'**
-  String accounts_cardsBalanceCounted(Object count);
+  /// **'{count, plural, =1{1 card, its balance} other{{countText} cards, their balance}}'**
+  String accounts_cardsBalanceCounted(num count, Object countText);
 
   /// Cards tab balance hero when a single card is counted
   ///
