@@ -1,3 +1,18 @@
+## Expensy Personal 1.19.9.0.108 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The split finishes in the sheet**
+
+- Asking for a split no longer closes the picker and sends you back to the form. The same sheet turns into the split: the title changes, every category or account takes an amount, and the bottom of the sheet carries what is left to allocate, a way back to a plain pick, and the button that finishes.
+- Marking a second line splits the amount evenly, and every amount is editable where it sits. A line set back to zero stops counting, and a zero line is dropped rather than saved onto the entry.
+- The same for accounts.
+
+**The day and the time in one sheet**
+
+- The date row used to open the calendar and then a second dialog for the time. It is one sheet now: the month, the day, the hour, the minute and the AM/PM marker, finished with one button.
+- The balanced strip on a split says "Balanced" once, beside the total, instead of printing the same figure twice.
+
 ## Expensy Personal 1.19.8.0.107 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

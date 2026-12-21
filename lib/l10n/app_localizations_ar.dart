@@ -5866,5 +5866,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get picker_splitCategories => 'قسّم على أكتر من فئة';
 
   @override
-  String get picker_splitAccounts => 'قسّم على أكتر من حساب';
+  String get picker_splitAccounts => 'قسّم على أكثر من حساب';
+
+  @override
+  String get picker_leftToAllocate => 'الباقي للتقسيم';
+
+  @override
+  String get picker_backToPick => 'اختيار واحد بدل التقسيم';
+
+  @override
+  String get picker_applySplit => 'قسّم';
+
+  @override
+  String get picker_dateTimeTitle => 'التاريخ والوقت';
+
+  @override
+  String get picker_timeOfDay => 'الوقت';
+
+  @override
+  String get picker_am => 'ص';
+
+  @override
+  String get picker_pm => 'م';
+
+  @override
+  String get picker_done => 'تم';
 }

@@ -74,19 +74,26 @@ class _GridTile extends StatelessWidget {
 
 /// Select Category: the same sheet design as the account picker - a title, a
 /// search once the list is long, a row per category in its own colour, and a
-/// parent's children folded behind it. Returns the picked id, or null.
-Future<String?> showCategoryGridSheet(
+/// parent's children folded behind it. Returns the picked id, or a split he
+/// built inside the sheet.
+Future<PickerPick?> showCategoryGridSheet(
   BuildContext context, {
   required String type,
   String? selectedId,
   String? actionLabel,
+  double? splitTotal,
+  Map<String, double>? initialSplit,
+  String Function(double value)? splitFormat,
 }) {
-  return showGlassSheet<String>(
+  return showGlassSheet<PickerPick>(
     context,
     builder: (sheetCtx) => _EmberCategoryPicker(
       type: type,
       selectedId: selectedId,
       actionLabel: actionLabel,
+      splitTotal: splitTotal,
+      initialSplit: initialSplit,
+      splitFormat: splitFormat,
     ),
   );
 }
@@ -95,8 +102,17 @@ class _EmberCategoryPicker extends StatefulWidget {
   final String type;
   final String? selectedId;
   final String? actionLabel;
-  const _EmberCategoryPicker(
-      {required this.type, this.selectedId, this.actionLabel});
+  final double? splitTotal;
+  final Map<String, double>? initialSplit;
+  final String Function(double value)? splitFormat;
+  const _EmberCategoryPicker({
+    required this.type,
+    this.selectedId,
+    this.actionLabel,
+    this.splitTotal,
+    this.initialSplit,
+    this.splitFormat,
+  });
 
   @override
   State<_EmberCategoryPicker> createState() => _EmberCategoryPickerState();
@@ -104,6 +120,11 @@ class _EmberCategoryPicker extends StatefulWidget {
 
 class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
   String? _openParent;
+
+  // The split, built here: one amount per marked category, and the sheet
+  // stays open until he is done with it.
+  bool _split = false;
+  final Map<String, TextEditingController> _amounts = {};
 
   @override
   void initState() {
@@ -115,6 +136,114 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
         ? null
         : app.categoryById(widget.selectedId!);
     _openParent = sel == null ? null : (sel.isSubcategory ? sel.parentId : sel.id);
+    final start = widget.initialSplit;
+    if (start != null && start.isNotEmpty) {
+      _split = true;
+      start.forEach((id, value) {
+        _amounts[id] = TextEditingController(text: emberAmountText(value));
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _amounts.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  double get _total => widget.splitTotal ?? 0;
+  double get _allocated =>
+      _amounts.values.fold(0.0, (sum, c) => sum + emberParseAmount(c.text));
+  double get _left => _total - _allocated;
+  /// A line counts only while it carries something: set it back to zero and
+  /// the row stops being marked, instead of staying marked at nothing.
+  bool _marked(String id) {
+    final c = _amounts[id];
+    return c != null && emberParseAmount(c.text) > 0;
+  }
+
+  int get _markedCount => _amounts.keys.where(_marked).length;
+
+  bool get _ready =>
+      _markedCount >= 2 && _total > 0 && _left.abs() < 0.01;
+  String _fmt(double v) => (widget.splitFormat ?? (x) => x.toStringAsFixed(2))(v);
+
+  void _toggleSplitRow(String id) {
+    AppHaptics.tap(context, HapticStrength.selection);
+    setState(() {
+      final existing = _amounts.remove(id);
+      if (existing != null) {
+        existing.dispose();
+        return;
+      }
+      final left = _left;
+      if (left > 0.005) {
+        // What is still unallocated goes to the line he just marked.
+        _amounts[id] = TextEditingController(text: emberAmountText(left));
+        return;
+      }
+      // Nothing left to hand out: the new line takes half of the biggest one,
+      // so marking two gives an even split instead of a line at zero.
+      var biggestValue = 0.0;
+      TextEditingController? biggestCtrl;
+      for (final ctrl in _amounts.values) {
+        final v = emberParseAmount(ctrl.text);
+        if (v > biggestValue) {
+          biggestValue = v;
+          biggestCtrl = ctrl;
+        }
+      }
+      final half = biggestValue / 2;
+      biggestCtrl?.text = emberAmountText(half);
+      _amounts[id] = TextEditingController(text: emberAmountText(half));
+    });
+  }
+
+  void _leaveSplit() {
+    setState(() {
+      for (final c in _amounts.values) {
+        c.dispose();
+      }
+      _amounts.clear();
+      _split = false;
+    });
+  }
+
+  void _finishSplit() {
+    if (!_ready) return;
+    final out = <String, double>{};
+    _amounts.forEach((id, c) => out[id] = emberParseAmount(c.text));
+    AppHaptics.tap(context, HapticStrength.light);
+    Navigator.of(context).pop(PickerPick.split(out));
+  }
+
+  Widget _amountField(String id, TextEditingController ctrl) {
+    return SizedBox(
+      width: 108,
+      child: TextField(
+        key: Key('splitAmount_$id'),
+        controller: ctrl,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textAlign: TextAlign.end,
+        onChanged: (_) => setState(() {}),
+        style: const TextStyle(
+            color: Ember.text, fontSize: 14, fontWeight: FontWeight.w700),
+        cursorColor: Ember.accent,
+        decoration: const InputDecoration(
+          isDense: true,
+          filled: false,
+          fillColor: Colors.transparent,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          hintText: '0',
+          hintStyle: TextStyle(color: Ember.faint, fontSize: 13),
+          contentPadding: EdgeInsets.symmetric(vertical: 4),
+        ),
+      ),
+    );
   }
 
   @override
@@ -129,10 +258,19 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
 
     return EmberPickerFrame(
       title: l10n.add_transaction_selectCategory,
+      titleOverride: _split ? l10n.picker_splitCategories : null,
       searchHint: l10n.picker_search,
       itemCount: all.length,
-      actionLabel: widget.actionLabel,
+      // In split mode the pill is gone: the footer carries the way back and
+      // the way to finish, so the sheet has one row of controls, not two.
+      actionLabel: _split ? null : widget.actionLabel,
       actionIcon: Icons.call_split_rounded,
+      onAction:
+          widget.actionLabel == null ? null : () => setState(() => _split = true),
+      footer: _split
+          ? splitSheetFooter(
+              context, l10n, _left, _fmt, _ready, _finishSplit, _leaveSplit)
+          : null,
       body: (context, query) {
         final q = query.toLowerCase();
         final matches = (AppCategory c) => nameOf(c).toLowerCase().contains(q);
@@ -143,17 +281,30 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
           final kidHits = kids.where(matches).toList();
           if (!parentHit && kidHits.isEmpty) continue;
           final open = q.isNotEmpty ? kidHits.isNotEmpty : _openParent == parent.id;
-          final selected = parent.id == widget.selectedId;
+          final inSplit = _amounts.containsKey(parent.id);
+          final selected = _split ? _marked(parent.id) : parent.id == widget.selectedId;
           rows.add(_CategoryRow(
+            key: Key('categoryRow_${parent.id}'),
             category: parent,
             label: nameOf(parent),
             selected: selected,
             childCount: kids.length,
             open: open,
+            trailing: inSplit ? _amountField(parent.id, _amounts[parent.id]!) : null,
+            onExpand: kids.isEmpty
+                ? null
+                : () {
+                    AppHaptics.tap(context, HapticStrength.selection);
+                    setState(() => _openParent = open ? null : parent.id);
+                  },
             onTap: () {
+              if (_split) {
+                _toggleSplitRow(parent.id);
+                return;
+              }
               AppHaptics.tap(context, HapticStrength.selection);
               if (kids.isEmpty) {
-                Navigator.of(context).pop(parent.id);
+                Navigator.of(context).pop(PickerPick.id(parent.id));
               } else {
                 setState(() => _openParent = open ? null : parent.id);
               }
@@ -161,15 +312,26 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
           ));
           if (open) {
             for (final kid in (q.isEmpty ? kids : kidHits)) {
+              final kidInSplit = _amounts.containsKey(kid.id);
+              final kidMarked = _marked(kid.id);
               rows.add(Padding(
                 padding: const EdgeInsetsDirectional.only(start: 26),
                 child: _CategoryRow(
+                  key: Key('categoryRow_${kid.id}'),
                   category: kid,
                   label: nameOf(kid),
-                  selected: kid.id == widget.selectedId,
+                  selected: _split
+                      ? kidMarked
+                      : kid.id == widget.selectedId,
+                  trailing:
+                      kidInSplit ? _amountField(kid.id, _amounts[kid.id]!) : null,
                   onTap: () {
+                    if (_split) {
+                      _toggleSplitRow(kid.id);
+                      return;
+                    }
                     AppHaptics.tap(context, HapticStrength.selection);
-                    Navigator.of(context).pop(kid.id);
+                    Navigator.of(context).pop(PickerPick.id(kid.id));
                   },
                 ),
               ));
@@ -217,8 +379,11 @@ class _CategoryRow extends StatelessWidget {
   final int childCount;
   final bool addTile;
   final VoidCallback onTap;
+  final VoidCallback? onExpand;
+  final Widget? trailing;
 
   const _CategoryRow({
+    super.key,
     this.category,
     required this.label,
     required this.selected,
@@ -226,6 +391,8 @@ class _CategoryRow extends StatelessWidget {
     this.open = false,
     this.childCount = 0,
     this.addTile = false,
+    this.onExpand,
+    this.trailing,
   });
 
   @override
@@ -271,15 +438,23 @@ class _CategoryRow extends StatelessWidget {
                 ),
               ),
             ),
+            if (trailing != null) trailing!,
             if (childCount > 0)
-              Icon(
-                open
-                    ? Icons.keyboard_arrow_up_rounded
-                    : Icons.keyboard_arrow_down_rounded,
-                size: 20,
-                color: Ember.muted,
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onExpand,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 4),
+                  child: Icon(
+                    open
+                        ? Icons.keyboard_arrow_up_rounded
+                        : Icons.keyboard_arrow_down_rounded,
+                    size: 20,
+                    color: Ember.muted,
+                  ),
+                ),
               ),
-            if (selected)
+            if (selected && trailing == null)
               const Padding(
                 padding: EdgeInsetsDirectional.only(start: 6),
                 child:

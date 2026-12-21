@@ -39,6 +39,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.9.0.108', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.call_split,
+        'The split finishes in the sheet',
+        'Asking for a split no longer closes the picker and sends you back to the form. The same sheet turns into the split: every category or account takes an amount, the bottom of the sheet says what is left, and one button finishes it. Marking a second line splits the amount evenly, and a line set back to zero stops counting.',
+        kind: ChangeKind.change,
+        titleAr: 'التقسيم بيخلص جوه الشيت',
+        detailAr:
+            'لما تطلب تقسيم، الشيت مش بيقفل ومش بيرجعك للفورم. نفس الشيت بيتحول لتقسيم: كل فئة أو حساب بياخد مبلغ، وتحت الشيت بيقولك الباقي كام، وزرار واحد بيخلص. وأول ما تحدد سطر تاني المبلغ بيتقسم بالتساوي، وأي سطر ترجعه صفر بيخرج من الحساب.',
+    ),
+    ChangeItem(
+        Icons.schedule,
+        'The day and the time in one sheet',
+        'The date row used to open the calendar and then a second dialog for the time. It is one sheet now: the month, the day, the hour, the minute and AM/PM, finished with one button.',
+        kind: ChangeKind.fix,
+        titleAr: 'اليوم والساعة في شيت واحد',
+        detailAr:
+            'زرار التاريخ كان بيفتح الكالندر وبعدها نافذة تانية للوقت. بقى شيت واحد فيه الشهر واليوم والساعة والدقيقة و ص/م، وبيخلص بزرار واحد.',
+    ),
+  ]),
   ReleaseNotes('1.19.8.0.107', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.call_split,
@@ -1137,6 +1157,7 @@ const Map<String, String> kShipDates = {
   '1.19.6.0': '2026-12-21',
   '1.19.7.0': '2026-12-21',
   '1.19.8.0': '2026-12-21',
+  '1.19.9.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1180,6 +1201,7 @@ const Map<String, String> kWindowNames = {
   '1.19.6.0.105': 'Hearth',
   '1.19.7.0.106': 'Hearth',
   '1.19.8.0.107': 'Hearth',
+  '1.19.9.0.108': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1206,6 +1228,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.6.0.105': 'هيرث',
   '1.19.7.0.106': 'هيرث',
   '1.19.8.0.107': 'هيرث',
+  '1.19.9.0.108': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

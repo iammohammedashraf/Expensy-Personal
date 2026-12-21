@@ -5873,4 +5873,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get picker_splitAccounts => 'Split across accounts';
+
+  @override
+  String get picker_leftToAllocate => 'Left to allocate';
+
+  @override
+  String get picker_backToPick => 'Pick one instead';
+
+  @override
+  String get picker_applySplit => 'Split';
+
+  @override
+  String get picker_dateTimeTitle => 'Date and time';
+
+  @override
+  String get picker_timeOfDay => 'Time';
+
+  @override
+  String get picker_am => 'AM';
+
+  @override
+  String get picker_pm => 'PM';
+
+  @override
+  String get picker_done => 'Done';
 }

@@ -10013,6 +10013,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split across accounts'**
   String get picker_splitAccounts;
+
+  /// No description provided for @picker_leftToAllocate.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to allocate'**
+  String get picker_leftToAllocate;
+
+  /// No description provided for @picker_backToPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one instead'**
+  String get picker_backToPick;
+
+  /// No description provided for @picker_applySplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get picker_applySplit;
+
+  /// No description provided for @picker_dateTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get picker_dateTimeTitle;
+
+  /// No description provided for @picker_timeOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get picker_timeOfDay;
+
+  /// No description provided for @picker_am.
+  ///
+  /// In en, this message translates to:
+  /// **'AM'**
+  String get picker_am;
+
+  /// No description provided for @picker_pm.
+  ///
+  /// In en, this message translates to:
+  /// **'PM'**
+  String get picker_pm;
+
+  /// No description provided for @picker_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get picker_done;
 }
 
 class _AppLocalizationsDelegate

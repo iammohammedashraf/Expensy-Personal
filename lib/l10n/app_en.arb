@@ -3381,5 +3381,13 @@
   "detail_fee": "Fee",
   "detail_note": "Note",
   "picker_splitCategories": "Split across categories",
-  "picker_splitAccounts": "Split across accounts"
+  "picker_splitAccounts": "Split across accounts",
+  "picker_leftToAllocate": "Left to allocate",
+  "picker_backToPick": "Pick one instead",
+  "picker_applySplit": "Split",
+  "picker_dateTimeTitle": "Date and time",
+  "picker_timeOfDay": "Time",
+  "picker_am": "AM",
+  "picker_pm": "PM",
+  "picker_done": "Done"
 }

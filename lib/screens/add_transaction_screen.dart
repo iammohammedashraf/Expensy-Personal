@@ -1,6 +1,7 @@
 // lib/screens/add_transaction_screen.dart
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
+import '../widgets/ember_date_sheet.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
@@ -348,6 +349,61 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         _activeAmountController = _splits.first.amountCtrl;
       } else {
         _activeAmountController = _amtCtrl;
+      }
+    });
+  }
+
+  /// The amount the entry carries right now, which is what a split divides.
+  double get _totalAmount {
+    final eval = ExpressionEvaluator.evaluate(_amtCtrl.text);
+    return eval ?? parseAmountText(_amtCtrl.text) ?? 0.0;
+  }
+
+  /// A split finished inside the category sheet: it arrives whole, so the form
+  /// only has to hold it.
+  void _applyCategorySplit(Map<String, double> split) {
+    for (final sp in _splits) {
+      sp.dispose();
+    }
+    // A line at zero is not a split, it is noise on a saved transaction.
+    final drafts = split.entries
+        .where((e) => e.value > 0)
+        .map((e) => _SplitDraft(
+              categoryId: e.key,
+              amountCtrl:
+                  TextEditingController(text: emberAmountText(e.value)),
+              noteCtrl: TextEditingController(),
+            ))
+        .toList();
+    setState(() {
+      _splits = drafts;
+      _isSplit = drafts.isNotEmpty;
+      if (drafts.isNotEmpty) {
+        _activeAmountController = drafts.first.amountCtrl;
+      }
+      _categoryId = drafts.isNotEmpty ? drafts.first.categoryId : _categoryId;
+    });
+  }
+
+  /// The same, finished inside the account sheet.
+  void _applyAccountSplit(Map<String, double> split) {
+    for (final sp in _accSplits) {
+      sp.dispose();
+    }
+    final drafts = split.entries
+        .where((e) => e.value > 0)
+        .map((e) => _AccSplitDraft(
+              accountId: e.key,
+              amountCtrl:
+                  TextEditingController(text: emberAmountText(e.value)),
+            ))
+        .toList();
+    setState(() {
+      _accSplits = drafts;
+      _isAccSplit = drafts.isNotEmpty;
+      if (drafts.isNotEmpty) {
+        _accountId = drafts.first.accountId;
+        _activeAmountController = drafts.first.amountCtrl;
       }
     });
   }
@@ -964,43 +1020,39 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         type: _type,
         selectedId: parentId,
         actionLabel: l10n.picker_splitCategories,
+        splitTotal: _totalAmount,
+        splitFormat: (v) => formatAmount(v, app.settings.currency),
+        initialSplit: _isSplit
+            ? {for (final sp in _splits) sp.categoryId: sp.amount}
+            : null,
       );
       if (!mounted || picked == null) return;
-      if (picked == kPickerAction) {
-        // The split lives in the picker: asking for it there turns the entry
-        // into a split without hunting for a chip under the form.
-        _toggleSplit(true, cats);
+      // The split is built inside the sheet and handed back finished, so
+      // nothing closes and no other screen opens to finish it.
+      if (picked.split != null) {
+        _applyCategorySplit(picked.split!);
         return;
       }
-      setState(() => _categoryId = picked);
+      if (picked.id == null) return;
+      setState(() => _categoryId = picked.id);
     }
 
+    // The day and the hour in one sheet: the row finishes its own task, and
+    // pressing OK on a calendar no longer opens a second dialog for the time.
     Future<void> pickDate() async {
-      final p = await showDatePicker(
-          context: context,
-          initialDate: _date,
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100));
-      if (p != null) {
-        setState(() => _date =
-            DateTime(p.year, p.month, p.day, _date.hour, _date.minute));
-      }
-      if (!mounted) return;
-      final t = await showTimePicker(
-          context: context, initialTime: TimeOfDay.fromDateTime(_date));
-      if (t != null) {
-        setState(() =>
-            _date = DateTime(_date.year, _date.month, _date.day, t.hour, t.minute));
+      final picked = await showEmberDateTimeSheet(context, initial: _date);
+      if (picked != null && mounted) {
+        setState(() => _date = picked);
       }
     }
 
     Future<void> pickAccount({required bool isFrom}) async {
-      final id = await showEmberAccountSheet(
+      final id = (await showEmberAccountSheet(
         context,
         accounts: transferable,
         selectedId: isFrom ? _fromId : _toId,
         title: isFrom ? l10n.transfer_from : l10n.transfer_to,
-      );
+      ))?.id;
       if (id == null || !mounted) return;
       setState(() {
         if (isFrom) {
@@ -1059,19 +1111,25 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             : (acc?.name ?? ''),
         accent: accent,
         onTap: _isAccSplit ? null : () async {
-          final id = await showEmberAccountSheet(
+          final picked = await showEmberAccountSheet(
             context,
             accounts: app.spendableAccounts,
             selectedId: _accountId,
             title: l10n.add_transaction_account,
             actionLabel: l10n.picker_splitAccounts,
+            splitTotal: _totalAmount,
+            splitFormat: (v) => formatAmount(v, app.settings.currency),
+            initialSplit: _isAccSplit
+                ? {for (final sp in _accSplits) sp.accountId: sp.amount}
+                : null,
           );
-          if (!mounted || id == null) return;
-          if (id == kPickerAction) {
-            _toggleAccSplit(true);
+          if (!mounted || picked == null) return;
+          if (picked.split != null) {
+            _applyAccountSplit(picked.split!);
             return;
           }
-          _onAccountSelected(id);
+          if (picked.id == null) return;
+          _onAccountSelected(picked.id);
         },
       ));
       rows.add(EmberRow(
@@ -1589,12 +1647,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         value: acc?.name,
         accent: accent,
         onTap: () async {
-          final id = await showEmberAccountSheet(
+          final id = (await showEmberAccountSheet(
             context,
             accounts: app.spendableAccounts,
             selectedId: _txFeeOtherId,
             title: l10n_feeAccountLabel,
-          );
+          ))?.id;
           if (id != null && mounted) setState(() => _txFeeOtherId = id);
         },
       ),
@@ -1823,10 +1881,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               accent: accent,
               compact: true,
               onTap: () async {
-                final id = await showEmberAccountSheet(context,
+                final id = (await showEmberAccountSheet(context,
                     accounts: app.spendableAccounts,
                     selectedId: line.accountId,
-                    title: l10n.bill_paidInto);
+                    title: l10n.bill_paidInto))?.id;
                 if (id != null && mounted) put(line.copyWith(accountId: id));
               },
             ),
@@ -1875,12 +1933,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(10),
                   onTap: () async {
-                    final id = await showEmberAccountSheet(
+                    final id = (await showEmberAccountSheet(
                       context,
                       accounts: app.spendableAccounts,
                       selectedId: _accSplits[i].accountId,
                       title: l10n.add_transaction_account,
-                    );
+                    ))?.id;
                     if (id != null && mounted) {
                       setState(() => _accSplits[i].accountId = id);
                     }
@@ -2019,8 +2077,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       children: [
         _emberBalanceStrip(
           balanced: isBalanced,
+          // The total on the right already says what is allocated, so the
+          // balanced line says it once: "Balanced", and the figure beside it.
           leading: isBalanced
-              ? '${l10n.split_transactions_allocated}: $sym${allocated.toStringAsFixed(2)} · ${l10n.add_transaction_balanced}'
+              ? l10n.add_transaction_balanced
               : '${l10n.split_transactions_remaining}: $sym${remaining.toStringAsFixed(2)}',
           trailing: '$sym${allocated.toStringAsFixed(2)}',
         ),

@@ -1075,12 +1075,12 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                         value: app.accountById(payAccountId ?? '')?.name,
                         accent: accent,
                         onTap: () async {
-                          final id = await showEmberAccountSheet(
+                          final id = (await showEmberAccountSheet(
                             dialogCtx,
                             accounts: accounts,
                             selectedId: payAccountId,
                             title: isLent ? 'Into' : 'From',
-                          );
+                          ))?.id;
                           if (id != null) setLocal(() => payAccountId = id);
                         },
                       ),

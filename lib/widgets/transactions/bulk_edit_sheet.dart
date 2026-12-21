@@ -565,8 +565,9 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
               type: type,
               selectedId: _category?.id,
             );
-            if (picked != null) {
-              setState(() => _category = app.categoryById(picked));
+            final id = picked?.id;
+            if (id != null) {
+              setState(() => _category = app.categoryById(id));
             }
           },
           child: Container(

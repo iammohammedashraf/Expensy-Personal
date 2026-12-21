@@ -21,6 +21,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/widgets/ember_date_sheet.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
@@ -398,6 +399,43 @@ void main() {
       await _capture(tester, 'edit-chips-$lang');
     });
 
+    testWidgets('Date and time in one sheet ($lang)', (tester) async {
+      await _loadFonts();
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+
+      final app = await _seedBill();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
+
+      final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
+      await tester.pumpWidget(
+          _wrap(app, lang, AddTransactionScreen(existing: bill)));
+      await _settle(tester);
+      final hide = find.byIcon(Icons.keyboard_hide_outlined);
+      if (hide.evaluate().isNotEmpty) {
+        await tester.tap(hide.first);
+        await _settle(tester);
+      }
+
+      // The date row opens one sheet carrying the calendar, the hour, the
+      // minute and the AM/PM marker: the day and the time finish together.
+      final ctx = tester.element(find.byType(AddTransactionScreen));
+      showEmberDateTimeSheet(ctx, initial: bill.date);
+      await _settle(tester);
+      expect(find.byKey(const Key('dateTimeCalendar')), findsOneWidget);
+      expect(find.byKey(const Key('dateTimeHourUp')), findsOneWidget);
+      expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
+      await _capture(tester, 'date-time-$lang');
+    });
+
     testWidgets('Pickers ($lang)', (tester) async {
       await _loadFonts();
       addTearDown(tester.view.resetPhysicalSize);
@@ -429,14 +467,65 @@ void main() {
       await _settle(tester);
       expect(find.byKey(const Key('pickerSplitAction')), findsOneWidget);
       await _capture(tester, 'picker-category-$lang');
-
-      // The account picker is the same sheet, with the same split on it.
       await tester.tapAt(const Offset(360, 120));
       await _settle(tester);
+
+      // The account picker is the same sheet, and its split stays in it too.
       await tester.tap(find.byIcon(Icons.account_balance_wallet_outlined).first);
       await _settle(tester);
       expect(find.byKey(const Key('pickerSplitAction')), findsOneWidget);
       await _capture(tester, 'picker-account-$lang');
+      await tester.tap(find.byKey(const Key('pickerSplitAction')));
+      await _settle(tester);
+      expect(find.byKey(const Key('pickerSplitDone')), findsOneWidget,
+          reason: 'the account sheet turns into the split in place');
+      final accs = app.spendableAccounts;
+      await tester.tap(find.byKey(Key('accountRow_${accs[0].id}')));
+      await _settle(tester);
+      await tester.tap(find.byKey(Key('accountRow_${accs[1].id}')));
+      await _settle(tester);
+      await _capture(tester, 'picker-split-account-$lang');
+      expect(find.byKey(const Key('pickerSplitDone')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pickerSplitBack')));
+      await _settle(tester);
+      expect(find.byKey(const Key('pickerSplitAction')), findsOneWidget);
+      await tester.tapAt(const Offset(360, 120));
+      await _settle(tester);
+
+      // Asking for the split keeps the sheet open: the same sheet turns into
+      // the split, with an amount against each category and the rest left to
+      // allocate at the bottom.
+      await tester.tap(find.byIcon(Icons.sell_outlined).first);
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('pickerSplitAction')));
+      await _settle(tester);
+      expect(find.byKey(const Key('pickerSplitAction')), findsNothing);
+      expect(find.byKey(const Key('pickerSplitDone')), findsOneWidget);
+      expect(find.byKey(const Key('pickerSplitLeft')), findsOneWidget);
+
+      final parents = app.userCategories
+          .where((c) => c.type == 'expense' && !c.isSubcategory)
+          .toList();
+      await tester.tap(find.byKey(Key('categoryRow_${parents[0].id}')));
+      await _settle(tester);
+      await tester.tap(find.byKey(Key('categoryRow_${parents[1].id}')));
+      await _settle(tester);
+      expect(find.byKey(Key('splitAmount_${parents[0].id}')), findsOneWidget);
+      await _capture(tester, 'picker-split-category-$lang');
+
+      // Finishing here hands the split back and closes the sheet; nothing was
+      // opened in between.
+      await tester.tap(find.byKey(const Key('pickerSplitDone')));
+      await _settle(tester);
+      expect(find.byKey(const Key('pickerSplitDone')), findsNothing);
+      // The split he built in the sheet is on the entry, without another
+      // screen in between.
+      final l10n = lookupAppLocalizations(Locale(lang));
+      expect(find.textContaining(l10n.add_transaction_balanced), findsWidgets);
+      await tester.ensureVisible(
+          find.textContaining(l10n.add_transaction_balanced).first);
+      await _settle(tester);
+      await _capture(tester, 'split-landed-$lang');
     });
 
   }

@@ -76,6 +76,13 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.9.0.108] Hearth
+
+- A split is built and finished inside the picker sheet: the same sheet turns into the split, with an amount against each category or account, what is left to allocate at the bottom, and one button to finish. Nothing closes and no other screen opens.
+- A line set back to zero stops counting and is dropped from the saved split.
+- The date row opens one sheet with the calendar, the hour, the minute and AM/PM, instead of a calendar followed by a second dialog.
+- The balanced strip on a split reads "Balanced" once, beside the total.
+
 ## [1.19.8.0.107] Hearth
 
 - An existing entry shows the same controls a new one does: Split, Split accounts and Bill split, so a saved bill can take a split without being re-entered. Upcoming and Repeat stay on new entries.

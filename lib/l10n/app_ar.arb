@@ -1985,5 +1985,13 @@
   "detail_fee": "الرسوم",
   "detail_note": "ملاحظة",
   "picker_splitCategories": "قسّم على أكتر من فئة",
-  "picker_splitAccounts": "قسّم على أكتر من حساب"
+  "picker_splitAccounts": "قسّم على أكثر من حساب",
+  "picker_leftToAllocate": "الباقي للتقسيم",
+  "picker_backToPick": "اختيار واحد بدل التقسيم",
+  "picker_applySplit": "قسّم",
+  "picker_dateTimeTitle": "التاريخ والوقت",
+  "picker_timeOfDay": "الوقت",
+  "picker_am": "ص",
+  "picker_pm": "م",
+  "picker_done": "تم"
 }
