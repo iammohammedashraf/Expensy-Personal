@@ -11,6 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/screens/changelog_screen.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
+import 'package:expensy/utils/app_version.dart';
+import 'package:expensy/screens/whats_new_screen.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -39,6 +41,22 @@ Future<void> _loadFonts() async {
 }
 
 void main() {
+  // The card in the app and the notes the release is published with are two
+  // places the same name is written. This fails when they drift: a build whose
+  // RELEASE_NOTES.md section is for another version, or names it differently
+  // from the card, stops here rather than shipping two stories.
+  test('the newest card and the release notes agree on version and name', () {
+    final notes = File('RELEASE_NOTES.md').readAsStringSync();
+    final heading = RegExp(r'^## Expensy Personal ([0-9.]+) "([^"]+)"',
+            multiLine: true)
+        .firstMatch(notes);
+    expect(heading, isNotNull, reason: 'RELEASE_NOTES.md opens with no release');
+    expect(heading!.group(1), kAppVersion,
+        reason: 'the newest release notes are for another version');
+    expect(heading.group(2), changelogCards().first.headline,
+        reason: 'the card and the release notes name this release differently');
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('the history is one card per night, named once', (tester) async {
