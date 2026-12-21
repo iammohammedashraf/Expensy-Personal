@@ -411,13 +411,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_savings => 'مدخرات';
 
   @override
-  String get accounts_paylater => 'بطاقة اشترِ الآن';
+  String get accounts_paylater => 'بطاقة دفع آجل';
 
   @override
   String get card_kindCredit => 'ائتمان';
 
   @override
-  String get card_kindDebit => 'خصم';
+  String get card_kindDebit => 'خصم مباشر';
 
   @override
   String get card_kindPrepaid => 'مسبقة الدفع';
@@ -2625,7 +2625,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_cardNameLabel => 'اسم البطاقة (مثال: فيزا بلاتينيوم)';
 
   @override
-  String get onboarding_debitCard => 'بطاقة خصم';
+  String get onboarding_debitCard => 'بطاقة خصم مباشر';
 
   @override
   String get onboarding_creditLimit => 'الحد الائتماني';
@@ -3833,14 +3833,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboarding_debitCardNextStep =>
-      'يمكنك إضافة بطاقة خصم لهذا الحساب في الخطوة التالية';
+      'يمكنك إضافة بطاقة خصم مباشر لهذا الحساب في الخطوة التالية';
 
   @override
-  String get onboarding_addDebitCardTitle => 'إضافة بطاقة خصم';
+  String get onboarding_addDebitCardTitle => 'إضافة بطاقة خصم مباشر';
 
   @override
   String get onboarding_addDebitCardDesc =>
-      'اربط بطاقة خصم بحسابك البنكي الجديد لتتبع المصروفات بسهولة.';
+      'اربط بطاقة خصم مباشر بحسابك البنكي الجديد لتتبع المصروفات بسهولة.';
 
   @override
   String get onboarding_cardName => 'اسم البطاقة';
@@ -5348,7 +5348,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accounts_linkedCardSub =>
-      'أضف بطاقة خصم أو ائتمان مرتبطة بهذا البنك';
+      'أضف بطاقة خصم مباشر أو ائتمان مرتبطة بهذا البنك';
 
   @override
   String get payConfirm_payTitle => 'تأكيد الدفع';
