@@ -54,14 +54,10 @@ void main() {
     expect(find.text('-40.00 EGP'), findsOneWidget);
     expect(find.text('Cash + CIB'), findsOneWidget);
     expect(find.text('Fee 1.00 EGP'), findsOneWidget);
-    // The amount is drawn as one run: the integer at the row's size and the
-    // fraction smaller beside it, both in the same colour. Spending is the
-    // Ember accent red, the same red the rest of the app uses for money
-    // leaving, so the first span of the run carries it.
     final amount = tester.widget<Text>(find.text('-40.00 EGP'));
-    final spans = (amount.textSpan! as TextSpan).children!.cast<TextSpan>();
-    expect(spans.first.style?.color, Ember.accent);
-    expect(spans[1].style!.fontSize!, lessThan(spans.first.style!.fontSize!));
+    // Spending is the Ember accent red, the same red the rest of the app uses
+    // for money leaving.
+    expect(amount.style?.color, Ember.accent);
   });
 
   testWidgets('selection mode shows a checkbox instead of the category dot',

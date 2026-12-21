@@ -2417,7 +2417,11 @@ class EmberMoney extends StatelessWidget {
     final dot = figure.lastIndexOf('.');
     final whole = dot < 0 ? figure : figure.substring(0, dot);
     final frac = dot < 0 ? '' : figure.substring(dot);
-    final figureFeatures = const [FontFeature.tabularFigures()];
+    // No tabular figures here: the row gives the amount a fixed column, and
+    // fixed-width digits are wider than the shaped ones, which is what pushed
+    // the Arabic amount into an ellipsis. Every row draws the figure the same
+    // way, so the column still reads as a column.
+    const List<FontFeature> figureFeatures = [];
     return Text.rich(
       TextSpan(children: [
         TextSpan(
@@ -2442,7 +2446,7 @@ class EmberMoney extends StatelessWidget {
               text: ' $unit',
               style: TextStyle(
                   color: color.withValues(alpha: 0.8),
-                  fontSize: size * 0.82,
+                  fontSize: size,
                   fontWeight: weight,
                   height: 1.0)),
       ]),
