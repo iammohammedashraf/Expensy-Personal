@@ -719,6 +719,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboarding_startingBalance => 'Solde initial';
 
   @override
+  String categories_moveRowsTo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are filed here. Where should they go?',
+      one: 'One entry is filed here. Where should it go?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get common_cancel => 'Cancel';
+
+  @override
+  String get common_move => 'Move and delete';
+
+  @override
   String get backup_integrityTitle => 'Data integrity';
 
   @override

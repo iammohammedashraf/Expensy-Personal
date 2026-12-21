@@ -7420,6 +7420,21 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// How many rows are filed under a category, so the screen can ask where
+  /// they should go before it deletes anything.
+  Future<int> categoryUsage(String id) => DBHelper.categoryUsageCount(id);
+
+  /// Deletes a category and files everything that used it under
+  /// [replacementId]. No row is left pointing at a category that is gone.
+  Future<void> deleteCategoryInto(String id, String replacementId) async {
+    await _serializeMutation(() async {
+      await DBHelper.deleteCategoryReplacing(id, replacementId);
+      categories = await DBHelper.getCategories();
+      await load();
+      notifyListeners();
+    });
+  }
+
   Future<VoidCallback> deleteCategoryWithUndo(String id) async {
     final cat = categories.firstWhereOrNull((c) => c.id == id);
     if (cat == null) return () {};

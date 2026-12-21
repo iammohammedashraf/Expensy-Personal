@@ -582,6 +582,56 @@ class AppDatabase extends _$AppDatabase {
   Future<void> updateCategory(AppCategory c) async =>
       updateMap('categories', c.toMap(), 'id', c.id);
 
+  /// How many rows are filed under a category. A category in use cannot be
+  /// deleted without saying where its rows go.
+  Future<int> categoryUsageCount(String id) async {
+    var total = 0;
+    for (final spec in const [
+      ['transactions', 'category_id'],
+      ['recurring_payments', 'category_id'],
+      ['budgets', 'category_id'],
+      ['transaction_presets', 'category_id'],
+      ['transaction_splits', 'category_id'],
+    ]) {
+      try {
+        final row = await customSelect(
+          'SELECT COUNT(*) AS n FROM ${spec[0]} WHERE ${spec[1]} = ?',
+          variables: [Variable<String>(id)],
+        ).getSingle();
+        total += row.data['n'] as int? ?? 0;
+      } catch (_) {}
+    }
+    return total;
+  }
+
+  /// Deletes [id] and files everything that pointed at it under
+  /// [replacementId], in one transaction, so no row is ever left pointing at a
+  /// category that is gone. Subcategories are promoted to root, as before.
+  Future<void> deleteCategoryReplacing(
+          String id, String replacementId) =>
+      transaction(() async {
+        if (id == replacementId) {
+          throw ArgumentError('A category cannot replace itself');
+        }
+        for (final spec in const [
+          ['transactions', 'category_id'],
+          ['recurring_payments', 'category_id'],
+          ['budgets', 'category_id'],
+          ['transaction_presets', 'category_id'],
+          ['transaction_splits', 'category_id'],
+        ]) {
+          await customUpdate(
+            'UPDATE ${spec[0]} SET ${spec[1]} = ? WHERE ${spec[1]} = ?',
+            variables: [Variable<String>(replacementId), Variable<String>(id)],
+          );
+        }
+        await customUpdate(
+          'UPDATE categories SET parent_id = NULL WHERE parent_id = ?',
+          variables: [Variable<String>(id)],
+        );
+        await deleteRow('categories', 'id', id);
+      });
+
   Future<void> deleteCategory(String id) => transaction(() async {
         // Promote any child subcategories to root before deleting parent.
         await customUpdate(

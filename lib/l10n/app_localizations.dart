@@ -1343,6 +1343,24 @@ abstract class AppLocalizations {
   /// **'Starting Balance'**
   String get onboarding_startingBalance;
 
+  /// No description provided for @categories_moveRowsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One entry is filed here. Where should it go?} other{{count} entries are filed here. Where should they go?}}'**
+  String categories_moveRowsTo(num count);
+
+  /// No description provided for @common_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get common_cancel;
+
+  /// No description provided for @common_move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and delete'**
+  String get common_move;
+
   /// No description provided for @backup_integrityTitle.
   ///
   /// In en, this message translates to:

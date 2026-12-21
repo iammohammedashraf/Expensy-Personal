@@ -710,6 +710,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_startingBalance => 'الرصيد الافتتاحي';
 
   @override
+  String categories_moveRowsTo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فيه $count معاملة هنا. تروح فين؟',
+      many: 'فيه $count معاملة هنا. تروح فين؟',
+      few: 'فيه $count معاملات هنا. يروحوا فين؟',
+      one: 'فيه معاملة واحدة هنا. تروح فين؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get common_cancel => 'إلغاء';
+
+  @override
+  String get common_move => 'انقل واحذف';
+
+  @override
   String get backup_integrityTitle => 'سلامة البيانات';
 
   @override

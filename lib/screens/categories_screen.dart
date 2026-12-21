@@ -161,15 +161,70 @@ class _CatTile extends StatelessWidget {
                   icon: Icon(Icons.delete_outline_rounded,
                       size: 18, color: cs.error),
                   onPressed: () async {
-                    final undo = await context
-                        .read<AppProvider>()
-                        .deleteCategoryWithUndo(cat.id);
+                    final app = context.read<AppProvider>();
+                    final usage = await app.categoryUsage(cat.id);
+                    if (!context.mounted) return;
+                    if (usage == 0) {
+                      final undo = await app.deleteCategoryWithUndo(cat.id);
+                      if (context.mounted) {
+                        showAppSnackbar(
+                            context,
+                            l10n.common_itemDeleted(
+                                AppProvider.localizeCategoryName(cat, l10n)),
+                            onUndo: undo);
+                      }
+                      return;
+                    }
+                    // Rows are filed here: the delete is a move, and the move
+                    // is the normal step rather than a refusal.
+                    final options = app.categories
+                        .where((c) => c.id != cat.id &&
+                            c.type == cat.type &&
+                            !c.isSubcategory)
+                        .toList();
+                    if (options.isEmpty) return;
+                    String chosen = options.first.id;
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (dlgCtx) => AlertDialog(
+                        title: Text(l10n.common_itemDeleted(
+                            AppProvider.localizeCategoryName(cat, l10n))),
+                        content: StatefulBuilder(
+                          builder: (ctx2, setSt) => Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(l10n.categories_moveRowsTo(usage)),
+                              const SizedBox(height: 8),
+                              for (final o in options)
+                                RadioListTile<String>(
+                                  dense: true,
+                                  value: o.id,
+                                  groupValue: chosen,
+                                  title: Text(
+                                      AppProvider.localizeCategoryName(o, l10n)),
+                                  onChanged: (v) =>
+                                      setSt(() => chosen = v ?? chosen),
+                                ),
+                            ],
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                              onPressed: () => Navigator.pop(dlgCtx, false),
+                              child: Text(l10n.common_cancel)),
+                          FilledButton(
+                              onPressed: () => Navigator.pop(dlgCtx, true),
+                              child: Text(l10n.common_move)),
+                        ],
+                      ),
+                    );
+                    if (ok != true) return;
+                    await app.deleteCategoryInto(cat.id, chosen);
                     if (context.mounted) {
                       showAppSnackbar(
                           context,
                           l10n.common_itemDeleted(
-                              AppProvider.localizeCategoryName(cat, l10n)),
-                          onUndo: undo);
+                              AppProvider.localizeCategoryName(cat, l10n)));
                     }
                   }),
             ]),
