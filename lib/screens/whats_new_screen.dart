@@ -39,7 +39,7 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.19.4.0.103', 'Glass', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.19.4.0.103', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.palette_outlined,
         'The page takes the colour of the filter',
@@ -50,7 +50,7 @@ const List<ReleaseNotes> kReleaseNotes = [
             'الكل بيفضل على أرضية إمبر الدافية. الدخل بيرفعها نعناعي، والمصروفات حمرا، والتحويلات نيلي، والتغيير بيتنقل بهدوء مش بيقفز. الأرضية بتفضل غامقة والأرقام محتفظة بألوانها.',
     ),
   ]),
-  ReleaseNotes('1.19.3.0.102', 'Glass', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.19.3.0.102', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.gradient_rounded,
         'The ledger sits on the Ember ground',
@@ -61,7 +61,7 @@ const List<ReleaseNotes> kReleaseNotes = [
             'صفحة المعاملات بقت واقفة على نفس الأرضية الدافية اللي باقي التطبيق واقف عليها بدل أسود مفلطح، فكروت الأيام بقت باينة مرفوعة على الصفحة مش عايمة عليها.',
     ),
   ]),
-  ReleaseNotes('1.19.3.0.101', 'Glass', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.19.3.0.101', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.blur_on_rounded,
         'Every pop-up sits on frosted glass',
@@ -1046,6 +1046,13 @@ const Map<String, String> kShipDates = {
   '1.17.3.0': '2026-12-20',
   '1.17.2.0': '2026-12-20',
   '1.17.1.1': '2026-12-20',
+  // The run of builds that made the ledger rebuild, its glass pop-ups, the
+  // rebuilt filters, the Syrian pound and the filter colour shipped as one
+  // night's work: one card, named once.
+  '1.19.1.0': '2026-12-21',
+  '1.19.2.0': '2026-12-21',
+  '1.19.3.0': '2026-12-21',
+  '1.19.4.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1082,9 +1089,9 @@ const Map<String, String> kWindowNames = {
   '1.17.2.0': 'Mother Tongue',
   '1.17.1.1': 'Mother Tongue',
   '1.19.2.0.100': 'Ember',
-  '1.19.3.0.101': 'Glass',
-  '1.19.3.0.102': 'Glass',
-  '1.19.4.0.103': 'Glass',
+  '1.19.3.0.101': 'Ember',
+  '1.19.3.0.102': 'Ember',
+  '1.19.4.0.103': 'Ember',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1104,14 +1111,26 @@ const Map<String, String> kWindowNamesAr = {
   '1.17.2.0': 'اللغة الأم',
   '1.17.1.1': 'اللغة الأم',
   '1.19.2.0.100': 'إمبر',
-  '1.19.3.0.101': 'زجاج',
-  '1.19.3.0.102': 'زجاج',
-  '1.19.4.0.103': 'زجاج',
+  '1.19.3.0.101': 'إمبر',
+  '1.19.3.0.102': 'إمبر',
+  '1.19.4.0.103': 'إمبر',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry
 /// that carries the day's last version number. A build with no recorded date
 /// stands on its own, because inventing a day would be worse than a lone card.
+/// The history as the Changelog screen shows it: one card per shipped day,
+/// not one per build. A night's work is one card.
+List<ReleaseNotes> changelogCards() {
+  final out = <ReleaseNotes>[];
+  final seen = <String>{};
+  for (final n in kReleaseNotes) {
+    final g = groupedReleaseNotes(n);
+    if (seen.add(g.version)) out.add(g);
+  }
+  return out;
+}
+
 ReleaseNotes groupedReleaseNotes(ReleaseNotes entry) {
   final version = kVersionAliases[entry.version] ?? entry.version;
   final window = windowKeyOf(version);

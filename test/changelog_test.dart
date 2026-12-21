@@ -26,7 +26,7 @@ void main() {
             matching: find.text(kReleaseNotes.first.headline)),
         findsWidgets);
     // An older release is reachable further down the list.
-    final older = kReleaseNotes[2];
+    final older = changelogCards()[1];
     await tester.scrollUntilVisible(find.text('v${older.version}'), 400,
         scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();

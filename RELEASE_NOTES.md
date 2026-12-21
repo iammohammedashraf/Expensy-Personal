@@ -1,6 +1,10 @@
-## Expensy Personal 1.19.4.0.103 "Glass"
+## Expensy Personal 1.19.4.0.103 "Ember"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**One card for the night's work**
+
+- The app's history shows one card for everything that shipped on the 20th and 21st, under 1.19.4.0.103, named Ember: the ledger rebuild, the glass pop-ups, the rebuilt filters, the Syrian pound and the filter colour. The builds that made it up are not separate cards any more.
 
 **The page takes the colour of the filter**
 

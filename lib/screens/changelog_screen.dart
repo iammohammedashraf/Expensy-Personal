@@ -10,6 +10,7 @@ class ChangelogScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final cards = changelogCards();
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -21,10 +22,10 @@ class ChangelogScreen extends StatelessWidget {
       ),
       body: ListView.builder(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
-        itemCount: kReleaseNotes.length + 1,
+        itemCount: cards.length + 1,
         itemBuilder: (_, i) {
-          if (i < kReleaseNotes.length) {
-            return ReleaseCard(notes: kReleaseNotes[i], active: true);
+          if (i < cards.length) {
+            return ReleaseCard(notes: cards[i], active: true);
           }
           return Padding(
             padding: const EdgeInsets.fromLTRB(8, 16, 8, 28),
