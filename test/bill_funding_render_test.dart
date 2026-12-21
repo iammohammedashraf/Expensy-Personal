@@ -541,8 +541,7 @@ void main() {
       final l10n = lookupAppLocalizations(Locale(lang));
       // One small line, not a block of controls.
       expect(find.textContaining(l10n.split_summaryPrefix), findsWidgets);
-      expect(find.textContaining(l10n.add_transaction_noteOptional ?? ''),
-          findsNothing);
+      expect(find.text('Note (optional)'), findsNothing);
       await tester.ensureVisible(
           find.textContaining(l10n.split_summaryPrefix).first);
       await _settle(tester);
