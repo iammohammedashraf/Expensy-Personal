@@ -80,6 +80,7 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 - A split is built and finished inside the picker sheet: the same sheet turns into the split, with an amount against each category or account, what is left to allocate at the bottom, and one button to finish. Nothing closes and no other screen opens.
 - A line set back to zero stops counting and is dropped from the saved split.
+- The editable split block on the form is gone: a split reads there as one small line (what it is, each line's amount, the total, and "+3" when there are more), and the work happens in the sheet he opens from the Category or Account row.
 - The date row opens one sheet with the calendar, the hour, the minute and AM/PM, instead of a calendar followed by a second dialog.
 - The balanced strip on a split reads "Balanced" once, beside the total.
 

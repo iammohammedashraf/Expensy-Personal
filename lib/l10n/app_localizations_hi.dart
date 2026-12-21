@@ -5879,4 +5879,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get picker_done => 'Done';
+
+  @override
+  String get split_summaryPrefix => 'Split';
 }

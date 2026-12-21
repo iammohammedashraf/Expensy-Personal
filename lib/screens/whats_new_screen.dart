@@ -43,11 +43,11 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(
         Icons.call_split,
         'The split finishes in the sheet',
-        'Asking for a split no longer closes the picker and sends you back to the form. The same sheet turns into the split: every category or account takes an amount, the bottom of the sheet says what is left, and one button finishes it. Marking a second line splits the amount evenly, and a line set back to zero stops counting.',
+        'Asking for a split no longer closes the picker and sends you back to the form. The same sheet turns into the split: every category or account takes an amount, the bottom of the sheet says what is left, and one button finishes it. The form then carries one small line - what the split is, what each line took, the total - and nothing to fill in. Marking a second line splits the amount evenly, and a line set back to zero stops counting.',
         kind: ChangeKind.change,
         titleAr: 'التقسيم بيخلص جوه الشيت',
         detailAr:
-            'لما تطلب تقسيم، الشيت مش بيقفل ومش بيرجعك للفورم. نفس الشيت بيتحول لتقسيم: كل فئة أو حساب بياخد مبلغ، وتحت الشيت بيقولك الباقي كام، وزرار واحد بيخلص. وأول ما تحدد سطر تاني المبلغ بيتقسم بالتساوي، وأي سطر ترجعه صفر بيخرج من الحساب.',
+            'لما تطلب تقسيم، الشيت مش بيقفل ومش بيرجعك للفورم. نفس الشيت بيتحول لتقسيم: كل فئة أو حساب بياخد مبلغ، وتحت الشيت بيقولك الباقي كام، وزرار واحد بيخلص. وبعدها الفورم بيعرض سطر صغير واحد بس: التقسيم إيه، وكل سطر خد كام، والإجمالي، ومفيش حاجة تتكتب هناك. وأول ما تحدد سطر تاني المبلغ بيتقسم بالتساوي، وأي سطر ترجعه صفر بيخرج من الحساب.',
     ),
     ChangeItem(
         Icons.schedule,

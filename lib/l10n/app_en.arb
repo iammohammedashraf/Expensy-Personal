@@ -3389,5 +3389,6 @@
   "picker_timeOfDay": "Time",
   "picker_am": "AM",
   "picker_pm": "PM",
-  "picker_done": "Done"
+  "picker_done": "Done",
+  "split_summaryPrefix": "Split"
 }

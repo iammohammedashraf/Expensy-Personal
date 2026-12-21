@@ -1,6 +1,5 @@
 // lib/screens/add_transaction_screen.dart
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
 import '../widgets/ember_date_sheet.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -408,60 +407,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     });
   }
 
-  void _addSplit(List<AppCategory> cats) {
-    AppHaptics.tap(context, HapticStrength.light);
-    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
-    final allocated = _splits.fold(0.0, (s, item) => s + item.amount);
-    final remaining = total - allocated;
-
-    final usedCatIds = _splits.map((s) => s.categoryId).toSet();
-    final unusedCat = cats.where((c) => !usedCatIds.contains(c.id)).firstOrNull;
-    final catId = unusedCat?.id ?? (cats.isNotEmpty ? cats.first.id : '');
-
-    final newSplit = _SplitDraft(
-      categoryId: catId,
-      amountCtrl: TextEditingController(
-        text: remaining > 0 ? ExpressionEvaluator.formatResult(remaining) : '',
-      ),
-      noteCtrl: TextEditingController(),
-    );
-
-    setState(() {
-      _splits.add(newSplit);
-      _activeAmountController = newSplit.amountCtrl;
-    });
-  }
-
-  void _removeSplit(int index) {
-    if (_splits.length <= 2) return;
-    AppHaptics.tap(context, HapticStrength.light);
-    final removed = _splits.removeAt(index);
-    if (_activeAmountController == removed.amountCtrl) {
-      _activeAmountController = _splits.first.amountCtrl;
-    }
-    removed.dispose();
-    setState(() {});
-  }
-
-  void _fillRemaining() {
-    AppHaptics.tap(context, HapticStrength.light);
-    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
-    final allocated = _splits.fold(0.0, (s, item) => s + item.amount);
-    final remaining = total - allocated;
-    if (remaining <= 0) return;
-
-    setState(() {
-      final target = _splits.firstWhere(
-        (s) => s.amountCtrl == _activeAmountController,
-        orElse: () => _splits.last,
-      );
-      final newAmt = target.amount + remaining;
-      target.amountCtrl.text = ExpressionEvaluator.formatResult(newAmt);
-    });
-  }
-
   void _toggleAccSplit(bool val) {
     AppHaptics.tap(context, HapticStrength.light);
     final app = context.read<AppProvider>();
@@ -502,93 +447,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         _activeAmountController = _amtCtrl;
       }
     });
-  }
-
-  void _addAccSplit() {
-    AppHaptics.tap(context, HapticStrength.light);
-    final app = context.read<AppProvider>();
-    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
-    final allocated = _accSplits.fold(0.0, (s, item) => s + item.amount);
-    final remaining = total - allocated;
-
-    final usedIds = _accSplits.map((s) => s.accountId).toSet();
-    final unused = app.spendableAccounts
-        .where((a) => !usedIds.contains(a.id))
-        .firstOrNull;
-
-    final newSplit = _AccSplitDraft(
-      accountId: unused?.id ??
-          (app.spendableAccounts.isNotEmpty
-              ? app.spendableAccounts.first.id
-              : ''),
-      amountCtrl: TextEditingController(
-        text: remaining > 0 ? ExpressionEvaluator.formatResult(remaining) : '',
-      ),
-    );
-
-    setState(() {
-      _accSplits.add(newSplit);
-      _activeAmountController = newSplit.amountCtrl;
-    });
-  }
-
-  void _removeAccSplit(int index) {
-    if (_accSplits.length <= 2) return;
-    AppHaptics.tap(context, HapticStrength.light);
-    final removed = _accSplits.removeAt(index);
-    if (_activeAmountController == removed.amountCtrl) {
-      _activeAmountController = _accSplits.first.amountCtrl;
-    }
-    removed.dispose();
-    setState(() {});
-  }
-
-  Future<void> _pickCategoryForSplit(int index, List<AppCategory> cats) async {
-    AppHaptics.tap(context, HapticStrength.light);
-    String? tempSelected = _splits[index].categoryId;
-    final picked = await showModalBottomSheet<String>(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        final l10n = AppLocalizations.of(ctx)!;
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) => SheetShell(
-            showHandle: true,
-            title: l10n.add_transaction_category,
-            children: [
-              CategoryChipPicker(
-                categories: cats,
-                selectedId: tempSelected,
-                onSelected: (id) {
-                  setSheetState(() => tempSelected = id);
-                  final hasChildren = cats.any((c) => c.parentId == id);
-                  if (!hasChildren ||
-                      cats.any((c) => c.id == id && c.isSubcategory)) {
-                    Navigator.pop(ctx, id);
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: tempSelected == null
-                      ? null
-                      : () => Navigator.pop(ctx, tempSelected),
-                  child: Text(l10n.categories_saveChanges),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-
-    if (picked != null && mounted) {
-      setState(() => _splits[index].categoryId = picked);
-    }
   }
 
   Future<bool?> _showDuplicateWarningDialog(List<AppTransaction> dupes) {
@@ -1406,13 +1264,15 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
 
                         // Split editors
+                        // A split reads here as one small line of what
+                        // happened. The work is in the sheet he opened.
                         if (_isSplit) ...[
-                          const SizedBox(height: 12),
-                          _buildSplitEditor(context, app, cats, sym),
+                          const SizedBox(height: 10),
+                          _splitSummary(app, cats),
                         ],
                         if (_isAccSplit && !_isTransferMode) ...[
-                          const SizedBox(height: 12),
-                          _buildAccountSplitEditor(app, sym),
+                          const SizedBox(height: 10),
+                          _accountSplitSummary(app),
                         ],
                         if (_billSplit && !_isSplit) ...[
                           const SizedBox(height: 12),
@@ -1893,132 +1753,70 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     );
   }
 
-  Widget _buildAccountSplitEditor(AppProvider app, String sym) {
-    final l10n = AppLocalizations.of(context)!;
-    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
-    final allocated = _accSplits.fold(0.0, (sum, sp) => sum + sp.amount);
-    final remaining = total - allocated;
-    final isBalanced = remaining.abs() < 0.005;
+  /// A figure without its currency: the line carries the symbol once, at the
+  /// end, so several lines stay readable.
+  String _bareAmount(double v) {
+    final rounded = (v.abs() * 100).round() / 100;
+    // Whole pounds read as 400, not 400.00: the line has to stay one line.
+    if (rounded == rounded.roundToDouble()) {
+      return Numerals.digits(rounded.round().toString());
+    }
+    return Numerals.digits(rounded.toStringAsFixed(2));
+  }
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _emberBalanceStrip(
-        balanced: isBalanced,
-        leading: isBalanced
-            ? l10n.add_transaction_balanced
-            : '${l10n.split_transactions_remaining}: ${formatAmount(remaining.abs(), app.settings.currency)}',
-        trailing: formatAmount(total, app.settings.currency),
-      ),
-      const SizedBox(height: 10),
-      for (var i = 0; i < _accSplits.length; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Container(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
-            decoration: BoxDecoration(
-              color: Ember.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: _activeAmountController == _accSplits[i].amountCtrl
-                    ? Ember.accent
-                    : Ember.line,
-                width: _activeAmountController == _accSplits[i].amountCtrl
-                    ? 1.4
-                    : 1,
-              ),
-            ),
-            child: Row(children: [
-              Expanded(
-                flex: 3,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () async {
-                    final id = (await showEmberAccountSheet(
-                      context,
-                      accounts: app.spendableAccounts,
-                      selectedId: _accSplits[i].accountId,
-                      title: l10n.add_transaction_account,
-                    ))?.id;
-                    if (id != null && mounted) {
-                      setState(() => _accSplits[i].accountId = id);
-                    }
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(children: [
-                      Expanded(
-                        child: Text(
-                          app.accountById(_accSplits[i].accountId)?.name ??
-                              l10n.add_transaction_account,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Ember.text,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      const Icon(Icons.expand_more_rounded,
-                          size: 18, color: Ember.faint),
-                    ]),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: () {
-                  AppHaptics.tap(context, HapticStrength.light);
-                  FocusScope.of(context).unfocus();
-                  setState(() {
-                    _activeAmountController = _accSplits[i].amountCtrl;
-                    _keypadVisible = true;
-                  });
-                },
-                child: Container(
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  alignment: AlignmentDirectional.centerEnd,
-                  decoration: BoxDecoration(
-                    color: Ember.surfaceAlt,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    _accSplits[i].amountCtrl.text.isEmpty
-                        ? '${sym}0.00'
-                        : '${sym}${_accSplits[i].amountCtrl.text}',
-                    style: TextStyle(
-                      color: _activeAmountController == _accSplits[i].amountCtrl
-                          ? Ember.accent
-                          : Ember.text,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: Icon(Icons.remove_circle_outline_rounded,
-                    size: 19,
-                    color: _accSplits.length > 2
-                        ? Ember.danger
-                        : Ember.faint),
-                onPressed:
-                    _accSplits.length > 2 ? () => _removeAccSplit(i) : null,
-              ),
-            ]),
-          ),
-        ),
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: EmberPill(
-          label: l10n.add_transaction_splitAccountsAdd,
-          icon: Icons.add_rounded,
-          onTap: _addAccSplit,
-        ),
-      ),
-    ]);
+  /// The category split as one line: what it is, what each line took, and the
+  /// total. Read only - tapping the Category row opens the sheet that made it.
+  Widget _splitSummary(AppProvider app, List<AppCategory> cats) {
+    final l10n = AppLocalizations.of(context)!;
+    final lines = _splits.where((s) => s.amount > 0).toList();
+    final shown = lines.take(2).map((s) {
+      final c = app.categoryById(s.categoryId);
+      final name = c == null
+          ? l10n.add_transaction_category
+          : AppProvider.localizeCategoryName(c, l10n);
+      return '$name ${_bareAmount(s.amount)}';
+    }).toList();
+    final more = lines.length - shown.length;
+    final body = '${l10n.split_summaryPrefix}: ${shown.join(' · ')}'
+        '${more > 0 ? ' · +$more' : ''}';
+    final total = _totalAmount;
+    final allocated = lines.fold(0.0, (sum, s) => sum + s.amount);
+    final remaining = total - allocated;
+    final balanced = remaining.abs() < 0.005;
+    return _emberBalanceStrip(
+      balanced: balanced,
+      leading: balanced
+          ? body
+          : '$body · ${l10n.split_transactions_remaining}: '
+              '${formatAmount(remaining, app.settings.currency)}',
+      trailing: formatAmount(total, app.settings.currency),
+    );
+  }
+
+  /// The same line for a split across accounts.
+  Widget _accountSplitSummary(AppProvider app) {
+    final l10n = AppLocalizations.of(context)!;
+    final lines = _accSplits.where((s) => s.amount > 0).toList();
+    final shown = lines.take(2).map((s) {
+      final name =
+          app.accountById(s.accountId)?.name ?? l10n.add_transaction_account;
+      return '$name ${_bareAmount(s.amount)}';
+    }).toList();
+    final more = lines.length - shown.length;
+    final body = '${l10n.split_summaryPrefix}: ${shown.join(' · ')}'
+        '${more > 0 ? ' · +$more' : ''}';
+    final total = _totalAmount;
+    final allocated = lines.fold(0.0, (sum, s) => sum + s.amount);
+    final remaining = total - allocated;
+    final balanced = remaining.abs() < 0.005;
+    return _emberBalanceStrip(
+      balanced: balanced,
+      leading: balanced
+          ? body
+          : '$body · ${l10n.split_transactions_remaining}: '
+              '${formatAmount(remaining, app.settings.currency)}',
+      trailing: formatAmount(total, app.settings.currency),
+    );
   }
 
   /// The strip above a split list: what is allocated, what is left, and the
@@ -2059,171 +1857,4 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     );
   }
 
-  Widget _buildSplitEditor(
-    BuildContext context,
-    AppProvider app,
-    List<AppCategory> cats,
-    String sym,
-  ) {
-    final l10n = AppLocalizations.of(context)!;
-    final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-    final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
-    final allocated = _splits.fold(0.0, (sum, s) => sum + s.amount);
-    final remaining = total - allocated;
-    final isBalanced = remaining.abs() < 0.005;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _emberBalanceStrip(
-          balanced: isBalanced,
-          // The total on the right already says what is allocated, so the
-          // balanced line says it once: "Balanced", and the figure beside it.
-          leading: isBalanced
-              ? l10n.add_transaction_balanced
-              : '${l10n.split_transactions_remaining}: $sym${remaining.toStringAsFixed(2)}',
-          trailing: '$sym${allocated.toStringAsFixed(2)}',
-        ),
-        if (!isBalanced && remaining > 0) ...[
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: EmberPill(
-              label: l10n.split_transactions_fillRemaining,
-              icon: Icons.auto_fix_high_rounded,
-              onTap: _fillRemaining,
-            ),
-          ),
-        ],
-        const SizedBox(height: 10),
-        ...List.generate(_splits.length, (i) {
-          final split = _splits[i];
-          final cat = app.categoryById(split.categoryId);
-          final isActive = _activeAmountController == split.amountCtrl;
-
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Container(
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
-              decoration: BoxDecoration(
-                color: Ember.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isActive ? Ember.accent : Ember.line,
-                  width: isActive ? 1.4 : 1,
-                ),
-              ),
-              child: Column(children: [
-                Row(children: [
-                  Expanded(
-                    flex: 3,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => _pickCategoryForSplit(i, cats),
-                      child: Row(children: [
-                        CategoryDot(category: cat, size: 22),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            app.categoryDisplayName(
-                              split.categoryId,
-                              fallback: cat?.name ?? l10n.recurring_category,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: Ember.text,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        const Icon(Icons.expand_more_rounded,
-                            size: 18, color: Ember.faint),
-                      ]),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () {
-                      AppHaptics.tap(context, HapticStrength.light);
-                      _amtFocusNode.unfocus();
-                      setState(() => _activeAmountController = split.amountCtrl);
-                    },
-                    child: Container(
-                      height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      alignment: AlignmentDirectional.centerEnd,
-                      decoration: BoxDecoration(
-                        color: isActive
-                            ? Ember.tint(Ember.accent, 0.16)
-                            : Ember.surfaceAlt,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isActive ? Ember.accent : Colors.transparent,
-                          width: 1.4,
-                        ),
-                      ),
-                      child: Text(
-                        split.amountCtrl.text.isEmpty
-                            ? '${sym}0.00'
-                            : '${sym}${split.amountCtrl.text}',
-                        style: TextStyle(
-                          color: isActive ? Ember.accent : Ember.text,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.remove_circle_outline_rounded,
-                        size: 19,
-                        color: _splits.length > 2 ? Ember.danger : Ember.faint),
-                    onPressed:
-                        _splits.length > 2 ? () => _removeSplit(i) : null,
-                    tooltip: l10n.split_transactions_removeSplit,
-                  ),
-                ]),
-                const SizedBox(height: 6),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Ember.surfaceAlt,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: TextField(
-                    controller: split.noteCtrl,
-                    style: const TextStyle(color: Ember.text, fontSize: 12.5),
-                    cursorColor: Ember.accent,
-                    decoration: InputDecoration(
-                      filled: false,
-                      fillColor: Colors.transparent,
-                      hintText: l10n.add_transaction_noteOptional,
-                      hintStyle:
-                          const TextStyle(fontSize: 12, color: Ember.faint),
-                      prefixIcon: const Icon(Icons.sticky_note_2_outlined,
-                          size: 15, color: Ember.muted),
-                      isDense: true,
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-          );
-        }),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: EmberPill(
-            label: l10n.split_transactions_addSplit,
-            icon: Icons.add_rounded,
-            onTap: () => _addSplit(cats),
-          ),
-        ),
-      ],
-    );
-  }
 }

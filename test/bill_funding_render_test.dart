@@ -539,9 +539,12 @@ void main() {
       // The split he built in the sheet is on the entry, without another
       // screen in between.
       final l10n = lookupAppLocalizations(Locale(lang));
-      expect(find.textContaining(l10n.add_transaction_balanced), findsWidgets);
+      // One small line, not a block of controls.
+      expect(find.textContaining(l10n.split_summaryPrefix), findsWidgets);
+      expect(find.textContaining(l10n.add_transaction_noteOptional ?? ''),
+          findsNothing);
       await tester.ensureVisible(
-          find.textContaining(l10n.add_transaction_balanced).first);
+          find.textContaining(l10n.split_summaryPrefix).first);
       await _settle(tester);
       await _capture(tester, 'split-landed-$lang');
     });

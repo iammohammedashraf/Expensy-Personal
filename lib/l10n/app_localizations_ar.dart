@@ -5891,4 +5891,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get picker_done => 'تم';
+
+  @override
+  String get split_summaryPrefix => 'مقسوم';
 }

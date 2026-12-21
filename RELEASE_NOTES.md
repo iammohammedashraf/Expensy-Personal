@@ -7,6 +7,7 @@ Personal Android build (arm64 release APK). Installs over the previous build and
 - Asking for a split no longer closes the picker and sends you back to the form. The same sheet turns into the split: the title changes, every category or account takes an amount, and the bottom of the sheet carries what is left to allocate, a way back to a plain pick, and the button that finishes.
 - Marking a second line splits the amount evenly, and every amount is editable where it sits. A line set back to zero stops counting, and a zero line is dropped rather than saved onto the entry.
 - The same for accounts.
+- On the form a split is now one small line: what it is, what each line took and the total, with "+3" when there are more lines than fit. Nothing on the form is editable; tapping the Category or the Account row opens the sheet with the split as you left it.
 
 **The day and the time in one sheet**
 

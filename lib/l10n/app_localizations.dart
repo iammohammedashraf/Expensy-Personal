@@ -10061,6 +10061,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get picker_done;
+
+  /// No description provided for @split_summaryPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get split_summaryPrefix;
 }
 
 class _AppLocalizationsDelegate
