@@ -1264,7 +1264,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 EmberTray(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     // The pad has no close button of its own any more: the one
-                    // toggle at the bottom left edge shows it and puts it away.
+                    // toggle on the trailing edge of the bottom row shows it and
+                    // puts it away.
                     AppNumericKeypad(
                       ember: true,
                       controller: _activeAmountController ?? _amtCtrl,
@@ -1277,8 +1278,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                   child: Row(children: [
-                    _keyboardToggle(),
-                    const SizedBox(width: 8),
                     Expanded(
                       child: EmberSaveButton(
                         label: _isTransferMode
@@ -1300,6 +1299,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         },
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    // The toggle sits on the trailing edge of the row, so it is
+                    // at the far right in English and mirrors to the far left in
+                    // Arabic - the edge the thumb reaches, in both.
+                    _keyboardToggle(),
                   ]),
                 ),
               ),
