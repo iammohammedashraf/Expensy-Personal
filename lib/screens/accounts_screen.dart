@@ -823,6 +823,7 @@ class _AccountCard extends StatelessWidget {
         subValue: showConverted && !app.settings.hideBalance
             ? '≈ ${formatAmount(app.convertToMain(displayBalance, acc.currency), app.settings.currency)}'
             : null,
+        subIsMoney: true,
         color: color,
       ),
       _Divider(),
@@ -862,6 +863,7 @@ class _AccountCard extends StatelessWidget {
         subValue: showConverted && !app.settings.hideBalance
             ? '≈ ${formatAmount(app.convertToMain(acc.balance, acc.currency), app.settings.currency)}'
             : null,
+        subIsMoney: true,
         color: color,
       ),
       _Divider(),
@@ -892,11 +894,16 @@ class _AccountCard extends StatelessWidget {
 class _Stat extends StatelessWidget {
   final String label, value;
   final String? subValue;
+
+  /// The sub-line is a figure about money, so it draws like one. A pure
+  /// count or a percentage passes false and keeps the plain treatment.
+  final bool subIsMoney;
   final Color color;
   const _Stat(
       {required this.label,
       required this.value,
       this.subValue,
+      this.subIsMoney = false,
       required this.color});
   @override
   Widget build(BuildContext context) => Expanded(
@@ -913,7 +920,10 @@ class _Stat extends StatelessWidget {
         EmberMoney(value,
             size: 11, weight: FontWeight.w700, color: color),
         if (subValue != null)
-          Text(subValue!,
+          subIsMoney
+              ? EmberMoney(subValue!,
+                  size: 9, weight: FontWeight.w500, color: Ember.faint)
+              : Text(subValue!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
