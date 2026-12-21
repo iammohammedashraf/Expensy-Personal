@@ -3,7 +3,6 @@
 // a newer build. With the self-updater compiled out it draws nothing at all.
 import 'package:flutter/material.dart';
 
-import '../screens/whats_new_screen.dart';
 import '../services/update_service.dart';
 import '../utils/build_flags.dart';
 import 'update_card.dart';
