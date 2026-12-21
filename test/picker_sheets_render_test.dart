@@ -414,5 +414,45 @@ void main() {
       await _settle(tester);
       await _capture(tester, 'pickers-$locale-category');
     });
+
+    testWidgets('a parent opens inside the same category sheet in $locale',
+        (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      Numerals.setArabicIndic(locale == 'ar');
+      await tester.pumpWidget(_host(app, locale, (ctx) async {
+        await showCategoryGridSheet(
+          ctx,
+          type: 'expense',
+          splitTotal: 500,
+          initialSplit: const {'cat_rent': 100.0},
+        );
+      }));
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+
+      // Tapping a parent with children keeps the sheet and swaps the grid for
+      // that parent's children. It used to push a second sheet, which took
+      // both of them down and left the keypad over an empty screen.
+      await tester.tap(find.byKey(const Key('categoryTile_cat_home')));
+      await _settle(tester);
+      expect(find.byKey(const Key('categoryGrid')), findsNothing);
+      expect(find.byKey(const Key('subcategoryList')), findsOneWidget);
+      expect(find.byKey(const Key('subcategoryRow_cat_rent')), findsOneWidget);
+      expect(find.byKey(const Key('categoryBackToGrid')), findsOneWidget);
+      expect(find.textContaining('Home'), findsWidgets);
+      await _capture(tester, 'category-parent-$locale');
+
+      // The way back is the grid, in the same sheet.
+      await tester.tap(find.byKey(const Key('categoryBackToGrid')));
+      await _settle(tester);
+      expect(find.byKey(const Key('categoryGrid')), findsOneWidget);
+      expect(find.byKey(const Key('subcategoryList')), findsNothing);
+    });
   }
 }

@@ -833,6 +833,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
     Future<void> pickCategory() async {
       AppHaptics.tap(context, HapticStrength.light);
+      // The keypad belongs to the amount field, not to the picker: it is
+      // dismissed here so it cannot sit behind the sheet or come back with
+      // the subcategories.
+      FocusScope.of(context).unfocus();
+      if (_keypadVisible) setState(() => _keypadVisible = false);
       final effCat = app.categoryById(_categoryId ?? '');
       final parentId =
           effCat != null && effCat.isSubcategory ? effCat.parentId : _categoryId;

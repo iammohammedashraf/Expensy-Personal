@@ -123,6 +123,13 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
   late bool _multiple;
   final Map<String, double> _picked = {};
 
+  /// The parent whose subcategories are showing, or null for the grid. One
+  /// sheet swaps its own content: the grid leaves, the parent's children take
+  /// its place, and the back arrow brings the grid back. Pushing a second
+  /// sheet on top of this one tore both of them down.
+  AppCategory? _open;
+  List<AppCategory> _openKids = const [];
+
   @override
   void initState() {
     super.initState();
@@ -156,21 +163,6 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
     setState(() => _picked[id] = amount);
   }
 
-  Future<void> _openParent(AppCategory parent, List<AppCategory> kids,
-      AppLocalizations l10n, String Function(AppCategory) nameOf) async {
-    final picked = await showGlassSheet<String>(
-      context,
-      builder: (_) => _SubcategorySheet(
-        parent: parent,
-        kids: kids,
-        nameOf: nameOf,
-      ),
-    );
-    if (picked == null || !mounted) return;
-    final child = kids.firstWhere((k) => k.id == picked, orElse: () => parent);
-    await _choose(child.id, nameOf(child));
-  }
-
   void _finish() {
     if (!_ready) return;
     AppHaptics.tap(context, HapticStrength.light);
@@ -185,13 +177,48 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
     final parents = all.where((c) => !c.isSubcategory).toList();
     String nameOf(AppCategory c) => AppProvider.localizeCategoryName(c, l10n);
 
+    final open = _open;
+    final openName = open == null ? '' : nameOf(open);
+
     return EmberPickerFrame(
-      title: l10n.add_transaction_selectCategory,
+      title: open == null
+          ? l10n.add_transaction_selectCategory
+          : '$openName · ${l10n.picker_subcategories}',
       searchHint: l10n.picker_search,
-      itemCount: all.length,
+      itemCount: open == null ? all.length : _openKids.length,
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (open != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 2, bottom: 6),
+              child: GestureDetector(
+                key: const Key('categoryBackToGrid'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  AppHaptics.tap(context, HapticStrength.selection);
+                  setState(() {
+                    _open = null;
+                    _openKids = const [];
+                  });
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.arrow_back_rounded,
+                        size: 16, color: Ember.accent),
+                    const SizedBox(width: 6),
+                    Text(
+                      l10n.add_transaction_selectCategory,
+                      style: const TextStyle(
+                          color: Ember.accent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           pickerModeRow(
             context,
             l10n,
@@ -220,6 +247,75 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
       ),
       body: (context, query) {
         final q = query.toLowerCase();
+        if (open != null) {
+          final kids = _openKids
+              .where((k) => nameOf(k).toLowerCase().contains(q))
+              .toList();
+          return ListView.separated(
+            key: const Key('subcategoryList'),
+            shrinkWrap: true,
+            itemCount: kids.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 6),
+            itemBuilder: (_, i) {
+              final k = kids[i];
+              final color = Color(k.colorValue);
+              final own = _picked[k.id];
+              return GestureDetector(
+                key: Key('subcategoryRow_${k.id}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  AppHaptics.tap(context, HapticStrength.selection);
+                  _choose(k.id, nameOf(k));
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: own != null
+                        ? Ember.tint(Ember.accent, 0.12)
+                        : Ember.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                        color: own != null ? Ember.accent : Ember.line),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(_iconOf(k), size: 15, color: color),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          nameOf(k),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Ember.text,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      if (own != null)
+                        Text(
+                          _fmt(own),
+                          style: const TextStyle(
+                              color: Ember.accent,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        }
         final shown = parents
             .where((p) => nameOf(p).toLowerCase().contains(q))
             .toList();
@@ -252,7 +348,10 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
                 if (kids.isEmpty) {
                   _choose(p.id, nameOf(p));
                 } else {
-                  _openParent(p, kids, l10n, nameOf);
+                  setState(() {
+                    _open = p;
+                    _openKids = kids;
+                  });
                 }
               },
               child: Container(
@@ -314,113 +413,6 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
   }
 }
 
-/// A parent's subcategories, on a screen of their own.
-class _SubcategorySheet extends StatelessWidget {
-  final AppCategory parent;
-  final List<AppCategory> kids;
-  final String Function(AppCategory) nameOf;
-  const _SubcategorySheet({
-    required this.parent,
-    required this.kids,
-    required this.nameOf,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return EmberPage(
-      ground: false,
-      glow: false,
-      child: Container(
-        constraints:
-            BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
-        decoration: glassDecoration(base: Ember.surfaceSunken),
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(
-                  color: Ember.lineStrong,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6, bottom: 10),
-              child: Text(
-                '${nameOf(parent)} · ${l10n.picker_subcategories}',
-                style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800),
-              ),
-            ),
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: kids.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 6),
-                itemBuilder: (_, i) {
-                  final k = kids[i];
-                  final color = Color(k.colorValue);
-                  return GestureDetector(
-                    key: Key('subcategoryRow_${k.id}'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      AppHaptics.tap(context, HapticStrength.selection);
-                      Navigator.of(context).pop(k.id);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: Ember.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Ember.line),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 26,
-                            height: 26,
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Icon(_iconOf(k), size: 15, color: color),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              nameOf(k),
-                              style: const TextStyle(
-                                  color: Ember.text,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The category's own icon, from the same 1-based table the rest of the app
-/// uses; the fallback is a plain tag rather than a guess.
 IconData _iconOf(AppCategory? c) {
   final stored = c?.iconCodePoint ?? 0;
   if (stored > 0 && stored <= kCategoryIconOptions.length) {
@@ -428,7 +420,6 @@ IconData _iconOf(AppCategory? c) {
   }
   return Icons.sell_outlined;
 }
-
 
 /// Select Subcategory: 'None' (no subcategory), the children of [parent],
 /// and a '+' tile to add one. Returns the picked child id, [parent]'s id for
