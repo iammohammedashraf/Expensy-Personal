@@ -491,72 +491,74 @@ void main() {
         await _settle(tester);
       }
 
-      // The category picker: frosted behind, and the split on the sheet.
+      // The category sheet: two ways through it at the top, and the parents
+      // in a grid rather than a column.
       await tester.tap(find.byIcon(Icons.sell_outlined).first);
       await _settle(tester);
-      expect(find.byKey(const Key('pickerSplitAction')), findsOneWidget);
-      await _capture(tester, 'picker-category-$lang');
-      await tester.tapAt(const Offset(360, 120));
-      await _settle(tester);
+      expect(find.byKey(const Key('pickerModeMultiple')), findsOneWidget);
+      expect(find.byKey(const Key('pickerModeSingle')), findsOneWidget);
+      expect(find.byKey(const Key('categoryGrid')), findsOneWidget);
 
-      // The account picker is the same sheet, and its split stays in it too.
-      await tester.tap(find.byIcon(Icons.account_balance_wallet_outlined).first);
+      // Multiple: a parent opens its own screen, a subcategory asks for the
+      // amount, and the choice comes back with the figure on the tile.
+      await tester.tap(find.byKey(const Key('pickerModeMultiple')));
       await _settle(tester);
-      expect(find.byKey(const Key('pickerSplitAction')), findsOneWidget);
-      await _capture(tester, 'picker-account-$lang');
-      await tester.tap(find.byKey(const Key('pickerSplitAction')));
-      await _settle(tester);
-      expect(find.byKey(const Key('pickerSplitDone')), findsOneWidget,
-          reason: 'the account sheet turns into the split in place');
-      final accs = app.spendableAccounts;
-      await tester.tap(find.byKey(Key('accountRow_${accs[0].id}')));
-      await _settle(tester);
-      await tester.tap(find.byKey(Key('accountRow_${accs[1].id}')));
-      await _settle(tester);
-      await _capture(tester, 'picker-split-account-$lang');
-      expect(find.byKey(const Key('pickerSplitDone')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('pickerSplitBack')));
-      await _settle(tester);
-      expect(find.byKey(const Key('pickerSplitAction')), findsOneWidget);
-      await tester.tapAt(const Offset(360, 120));
-      await _settle(tester);
-
-      // Asking for the split keeps the sheet open: the same sheet turns into
-      // the split, with an amount against each category and the rest left to
-      // allocate at the bottom.
-      await tester.tap(find.byIcon(Icons.sell_outlined).first);
-      await _settle(tester);
-      await tester.tap(find.byKey(const Key('pickerSplitAction')));
-      await _settle(tester);
-      expect(find.byKey(const Key('pickerSplitAction')), findsNothing);
-      expect(find.byKey(const Key('pickerSplitDone')), findsOneWidget);
-      expect(find.byKey(const Key('pickerSplitLeft')), findsOneWidget);
-
       final parents = app.userCategories
           .where((c) => c.type == 'expense' && !c.isSubcategory)
           .toList();
-      await tester.tap(find.byKey(Key('categoryRow_${parents[0].id}')));
+      final withKids = parents.firstWhere(
+          (p) => app.userCategories.any((c) => c.parentId == p.id),
+          orElse: () => parents.first);
+      await tester.tap(find.byKey(Key('categoryTile_${withKids.id}')));
       await _settle(tester);
-      await tester.tap(find.byKey(Key('categoryRow_${parents[1].id}')));
-      await _settle(tester);
-      expect(find.byKey(Key('splitAmount_${parents[0].id}')), findsOneWidget);
-      await _capture(tester, 'picker-split-category-$lang');
+      final kids = app.userCategories
+          .where((c) => c.parentId == withKids.id)
+          .toList();
+      if (kids.isNotEmpty) {
+        expect(find.byKey(Key('subcategoryRow_${kids.first.id}')),
+            findsOneWidget);
+        await _capture(tester, 'picker-subcategory-$lang');
+        await tester.tap(find.byKey(Key('subcategoryRow_${kids.first.id}')));
+        await _settle(tester);
+        expect(find.byKey(const Key('pickerAmountField')), findsOneWidget);
+        await _capture(tester, 'picker-amount-$lang');
+        await tester.enterText(
+            find.byKey(const Key('pickerAmountField')), '400');
+        await tester.tap(find.byKey(const Key('pickerAmountDone')));
+        await _settle(tester);
+      }
+      await _capture(tester, 'picker-multiple-$lang');
 
-      // Finishing here hands the split back and closes the sheet; nothing was
-      // opened in between.
-      await tester.tap(find.byKey(const Key('pickerSplitDone')));
+      // Pick 1 after amounts are in: it says the split goes, and does not
+      // block.
+      await tester.tap(find.byKey(const Key('pickerModeSingle')));
       await _settle(tester);
-      expect(find.byKey(const Key('pickerSplitDone')), findsNothing);
-      // The split he built in the sheet is on the entry, without another
-      // screen in between.
-      // The form carries no split controls: the split reads in the review
-      // box, which only reads.
-      expect(find.byKey(const Key('entryReviewBox')), findsOneWidget);
-      expect(find.text('Note (optional)'), findsNothing);
-      await tester.ensureVisible(find.byKey(const Key('entryReviewBox')));
+      expect(find.byKey(const Key('pickerVoidWarning')), findsOneWidget);
+      await _capture(tester, 'picker-single-$lang');
+      await tester.tapAt(const Offset(360, 120));
       await _settle(tester);
-      await _capture(tester, 'split-landed-$lang');
+
+      // The account sheet carries the same two ways through it.
+      await tester.tap(
+          find.byIcon(Icons.account_balance_wallet_outlined).first);
+      await _settle(tester);
+      expect(find.byKey(const Key('pickerModeMultiple')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pickerModeMultiple')));
+      await _settle(tester);
+      final accs = app.spendableAccounts;
+      await tester.tap(find.byKey(Key('accountRow_${accs.first.id}')));
+      await _settle(tester);
+      if (find.byKey(const Key('pickerAmountField')).evaluate().isNotEmpty) {
+        await tester.enterText(
+            find.byKey(const Key('pickerAmountField')), '300');
+        await tester.tap(find.byKey(const Key('pickerAmountDone')));
+        await _settle(tester);
+      }
+      await _capture(tester, 'picker-account-multiple-$lang');
+      await tester.tapAt(const Offset(360, 120));
+      await _settle(tester);
+
+      expect(find.byKey(const Key('pickerVoidWarning')), findsNothing);
     });
-
   }
 }

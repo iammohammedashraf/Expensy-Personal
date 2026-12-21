@@ -445,6 +445,14 @@ ThemeData _base(ColorScheme cs, String appFont) {
         surfaceTintColor: WidgetStateProperty.all(Colors.transparent),
       ),
     ),
+    // Wherever he lands in a field: the caret is the accent, the selection
+    // follows it, and the field shows its focus. One place, so it is the same
+    // in every screen rather than per-field.
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: cs.primary,
+      selectionColor: cs.primary.withValues(alpha: 0.30),
+      selectionHandleColor: cs.primary,
+    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

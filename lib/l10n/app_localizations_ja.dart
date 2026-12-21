@@ -3028,6 +3028,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_on => 'On';
 
   @override
+  String get acct_groupCash => 'Cash';
+
+  @override
+  String get acct_groupBanks => 'Banks';
+
+  @override
+  String get acct_groupSavings => 'Savings';
+
+  @override
+  String get acct_groupWallets => 'Wallets';
+
+  @override
+  String get acct_groupCards => 'Cards';
+
+  @override
+  String get acct_groupPaylater => 'Pay later';
+
+  @override
+  String get acct_groupGold => 'Gold';
+
+  @override
   String bill_peopleCount(Object count) {
     return '$count people';
   }
@@ -5764,6 +5785,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get picker_applySplit => 'Split';
+
+  @override
+  String get picker_modeMultiple => 'Multiple';
+
+  @override
+  String get picker_modeSingle => 'Pick 1';
+
+  @override
+  String get picker_leftShort => 'Left to allocate';
+
+  @override
+  String get picker_voidWarning => 'Choosing one clears the split you made';
+
+  @override
+  String get picker_amount => 'Amount';
+
+  @override
+  String get picker_subcategories => 'Subcategories';
 
   @override
   String get picker_dateTimeTitle => 'Date and time';

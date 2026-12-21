@@ -3104,11 +3104,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_none => 'لا شيء';
 
   @override
-  String get common_on => 'On';
+  String get common_on => 'مفعّل';
+
+  @override
+  String get acct_groupCash => 'كاش';
+
+  @override
+  String get acct_groupBanks => 'بنوك';
+
+  @override
+  String get acct_groupSavings => 'مدخرات';
+
+  @override
+  String get acct_groupWallets => 'محافظ';
+
+  @override
+  String get acct_groupCards => 'كروت';
+
+  @override
+  String get acct_groupPaylater => 'تقسيط';
+
+  @override
+  String get acct_groupGold => 'ذهب';
 
   @override
   String bill_peopleCount(Object count) {
-    return '$count people';
+    return '$count أشخاص';
   }
 
   @override
@@ -5893,6 +5914,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get picker_applySplit => 'قسّم';
+
+  @override
+  String get picker_modeMultiple => 'Multiple';
+
+  @override
+  String get picker_modeSingle => 'Pick 1';
+
+  @override
+  String get picker_leftShort => 'Left to allocate';
+
+  @override
+  String get picker_voidWarning => 'Choosing one clears the split you made';
+
+  @override
+  String get picker_amount => 'Amount';
+
+  @override
+  String get picker_subcategories => 'Subcategories';
 
   @override
   String get picker_dateTimeTitle => 'التاريخ والوقت';

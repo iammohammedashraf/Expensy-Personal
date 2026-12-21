@@ -5615,6 +5615,48 @@ abstract class AppLocalizations {
   /// **'On'**
   String get common_on;
 
+  /// No description provided for @acct_groupCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get acct_groupCash;
+
+  /// No description provided for @acct_groupBanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Banks'**
+  String get acct_groupBanks;
+
+  /// No description provided for @acct_groupSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get acct_groupSavings;
+
+  /// No description provided for @acct_groupWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets'**
+  String get acct_groupWallets;
+
+  /// No description provided for @acct_groupCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get acct_groupCards;
+
+  /// No description provided for @acct_groupPaylater.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay later'**
+  String get acct_groupPaylater;
+
+  /// No description provided for @acct_groupGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get acct_groupGold;
+
   /// No description provided for @bill_peopleCount.
   ///
   /// In en, this message translates to:
@@ -10061,6 +10103,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split'**
   String get picker_applySplit;
+
+  /// No description provided for @picker_modeMultiple.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple'**
+  String get picker_modeMultiple;
+
+  /// No description provided for @picker_modeSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick 1'**
+  String get picker_modeSingle;
+
+  /// No description provided for @picker_leftShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to allocate'**
+  String get picker_leftShort;
+
+  /// No description provided for @picker_voidWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing one clears the split you made'**
+  String get picker_voidWarning;
+
+  /// No description provided for @picker_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get picker_amount;
+
+  /// No description provided for @picker_subcategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Subcategories'**
+  String get picker_subcategories;
 
   /// No description provided for @picker_dateTimeTitle.
   ///

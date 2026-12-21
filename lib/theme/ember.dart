@@ -1077,6 +1077,11 @@ Future<String?> showEmberTextSheet(
                     cursorColor: Ember.accent,
                     decoration: InputDecoration(
                       border: InputBorder.none,
+                      enabledBorder: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.transparent)),
+                      focusedBorder: const UnderlineInputBorder(
+                          borderSide:
+                              BorderSide(color: Ember.accent, width: 1.4)),
                       hintText: hint,
                       hintStyle: const TextStyle(color: Ember.faint),
                       contentPadding: const EdgeInsets.symmetric(vertical: 14),
@@ -1142,6 +1147,9 @@ class EmberPickerFrame extends StatefulWidget {
   /// Pinned under the list: the running total and the button that finishes.
   final Widget? footer;
 
+  /// Sits under the title, above the search: the mode row and what is left.
+  final Widget? header;
+
   const EmberPickerFrame({
     super.key,
     required this.title,
@@ -1154,6 +1162,7 @@ class EmberPickerFrame extends StatefulWidget {
     this.onAction,
     this.titleOverride,
     this.footer,
+    this.header,
   });
 
   @override
@@ -1225,6 +1234,7 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
                 ),
               ),
             ],
+            if (widget.header != null) widget.header!,
             if (showSearch) ...[
               // One surface: the magnifier and the placeholder sit inside the
               // same rounded field, so there is no box inside a box.
@@ -1253,7 +1263,9 @@ class _EmberPickerFrameState extends State<EmberPickerFrame> {
                         decoration: InputDecoration(
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
+                          focusedBorder: const UnderlineInputBorder(
+                              borderSide:
+                                  BorderSide(color: Ember.accent, width: 1.4)),
                           disabledBorder: InputBorder.none,
                           errorBorder: InputBorder.none,
                           focusedErrorBorder: InputBorder.none,
@@ -1430,15 +1442,7 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
     });
   }
 
-  void _leaveSplit() {
-    setState(() {
-      for (final c in _amounts.values) {
-        c.dispose();
-      }
-      _amounts.clear();
-      _split = false;
-    });
-  }
+
 
   void _finishSplit() {
     if (!_ready) return;
@@ -1466,7 +1470,8 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
           fillColor: Colors.transparent,
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
+          focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: Ember.accent, width: 1.4)),
           hintText: '0',
           hintStyle: const TextStyle(color: Ember.faint, fontSize: 13),
           contentPadding: const EdgeInsets.symmetric(vertical: 4),
@@ -1484,92 +1489,332 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
       titleOverride: _split ? l10n.picker_splitAccounts : null,
       searchHint: widget.searchHint ?? l10n.picker_search,
       itemCount: widget.accounts.length,
-      actionLabel: _split ? null : widget.actionLabel,
-      actionIcon: Icons.call_split_rounded,
-      onAction: widget.actionLabel == null ? null : () => setState(() => _split = true),
-      footer: _split ? splitSheetFooter(context, l10n, _left, _fmt, _ready, _finishSplit, _leaveSplit) : null,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          pickerModeRow(
+            context,
+            l10n,
+            multiple: _split,
+            onMultiple: () => setState(() => _split = true),
+            onSingle: () => setState(() {
+              _split = false;
+              for (final c in _amounts.values) {
+                c.dispose();
+              }
+              _amounts.clear();
+            }),
+            canFinish: _ready,
+            onDone: _finishSplit,
+          ),
+          if (_split)
+            pickerLeftLine(l10n, _fmt(_left < 0 ? -_left : _left),
+                over: _left < -0.01)
+          else if (_amounts.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 6, bottom: 8),
+              child: Text(
+                l10n.picker_voidWarning,
+                key: const Key('pickerVoidWarning'),
+                style: const TextStyle(
+                    color: Ember.accentSoft,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600),
+              ),
+            ),
+        ],
+      ),
       body: (context, query) {
         final shown = query.isEmpty
             ? widget.accounts
             : widget.accounts
                 .where((a) => q(a.name as String).contains(q(query)))
                 .toList();
-        return ListView.separated(
-          shrinkWrap: true,
-          itemCount: shown.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 6),
-          itemBuilder: (_, i) {
-            final a = shown[i];
+        // Grouped by what the account is, and ordered by name inside a group,
+        // so a card can never sit above the wallet it belongs to and the list
+        // reads instead of being a pile.
+        const order = [
+          'cash',
+          'bank',
+          'savings',
+          'wallet',
+          'credit',
+          'paylater',
+          'gold',
+        ];
+        String headerFor(String kind) {
+          switch (kind) {
+            case 'cash':
+              return l10n.acct_groupCash;
+            case 'bank':
+              return l10n.acct_groupBanks;
+            case 'savings':
+              return l10n.acct_groupSavings;
+            case 'wallet':
+              return l10n.acct_groupWallets;
+            case 'credit':
+              return l10n.acct_groupCards;
+            case 'paylater':
+              return l10n.acct_groupPaylater;
+            case 'gold':
+              return l10n.acct_groupGold;
+            default:
+              return '';
+          }
+        }
+
+        final groups = <String, List<dynamic>>{};
+        for (final a in shown) {
+          groups.putIfAbsent((a.type as String?) ?? 'other', () => []).add(a);
+        }
+        final kinds = [
+          ...order.where(groups.containsKey),
+          ...groups.keys.where((k) => !order.contains(k)),
+        ];
+        final items = <Widget>[];
+        for (final kind in kinds) {
+          final list = groups[kind]!;
+          if (list.isEmpty) continue;
+          list.sort((a, b) => (a.name as String)
+              .toLowerCase()
+              .compareTo((b.name as String).toLowerCase()));
+          final header = headerFor(kind);
+          if (header.isNotEmpty) {
+            items.add(Padding(
+              padding: EdgeInsetsDirectional.only(
+                  start: 6, top: items.isEmpty ? 0 : 12, bottom: 6),
+              child: Text(
+                header,
+                key: Key('acctGroup_$kind'),
+                style: const TextStyle(
+                    color: Ember.faint,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700),
+              ),
+            ));
+          }
+          for (final a in list) {
             final id = a.id as String;
             final inSplit = _amounts.containsKey(id);
             final marked = _marked(id);
             final selected = _split ? marked : id == widget.selectedId;
             final color = Color(a.colorValue as int);
-            return GestureDetector(
-              key: Key('accountRow_$id'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                if (_split) {
-                  _toggleSplitRow(id);
-                } else {
-                  Navigator.of(context).pop(PickerPick.id(id));
-                }
-              },
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? Ember.tint(Ember.accent, 0.12)
-                      : Ember.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border:
-                      Border.all(color: selected ? Ember.accent : Ember.line),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration:
-                          BoxDecoration(color: color, shape: BoxShape.circle),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            a.name as String,
-                            style: const TextStyle(
-                              color: Ember.text,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (widget.subtitle != null)
-                            Text(
-                              widget.subtitle!(a),
-                              style: const TextStyle(
-                                  color: Ember.muted, fontSize: 12),
-                            ),
-                        ],
+            items.add(Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: GestureDetector(
+                key: Key('accountRow_$id'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  if (_split) {
+                    _toggleSplitRow(id);
+                  } else {
+                    Navigator.of(context).pop(PickerPick.id(id));
+                  }
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? Ember.tint(Ember.accent, 0.12)
+                        : Ember.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                        color: selected ? Ember.accent : Ember.line),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                            color: color, shape: BoxShape.circle),
                       ),
-                    ),
-                    if (inSplit)
-                      _amountField(id, _amounts[id]!)
-                    else if (selected)
-                      const Icon(Icons.check_rounded,
-                          size: 20, color: Ember.accent),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          a.name as String,
+                          style: const TextStyle(
+                            color: Ember.text,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (inSplit)
+                        _amountField(id, _amounts[id]!)
+                      else if (selected)
+                        const Icon(Icons.check_rounded,
+                            size: 20, color: Ember.accent),
+                    ],
+                  ),
                 ),
               ),
-            );
-          },
+            ));
+          }
+        }
+        return ListView(
+          shrinkWrap: true,
+          children: items,
         );
       },
     );
   }
+}
+
+/// The two ways through a picker, at the top of the sheet, with the button
+/// that finishes beside them.
+Widget pickerModeRow(
+  BuildContext context,
+  AppLocalizations l10n, {
+  required bool multiple,
+  required VoidCallback onMultiple,
+  required VoidCallback onSingle,
+  required bool canFinish,
+  required VoidCallback onDone,
+}) {
+  return Padding(
+    padding: const EdgeInsetsDirectional.only(start: 6, bottom: 8),
+    child: Row(
+      children: [
+        EmberPill(
+          key: const Key('pickerModeMultiple'),
+          label: l10n.picker_modeMultiple,
+          selected: multiple,
+          compact: true,
+          onTap: onMultiple,
+        ),
+        const SizedBox(width: 8),
+        EmberPill(
+          key: const Key('pickerModeSingle'),
+          label: l10n.picker_modeSingle,
+          selected: !multiple,
+          compact: true,
+          onTap: onSingle,
+        ),
+        const Spacer(),
+        if (multiple)
+          EmberPill(
+            key: const Key('pickerSplitDone'),
+            label: l10n.picker_done,
+            icon: Icons.check_rounded,
+            selected: canFinish,
+            onTap: canFinish ? onDone : null,
+          ),
+      ],
+    ),
+  );
+}
+
+/// The quiet running figure under the mode row: what is still unallocated.
+Widget pickerLeftLine(
+  AppLocalizations l10n,
+  String text, {
+  required bool over,
+}) {
+  return Padding(
+    padding: const EdgeInsetsDirectional.only(start: 6, bottom: 8),
+    child: Row(
+      children: [
+        Text(
+          l10n.picker_leftShort,
+          style: const TextStyle(
+              color: Ember.faint, fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          text,
+          key: const Key('pickerSplitLeft'),
+          style: TextStyle(
+              color: over ? Ember.accentSoft : Ember.muted,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The small popup a subcategory opens: one amount, typed, finished.
+Future<double?> showEmberAmountSheet(
+  BuildContext context, {
+  required String title,
+  double? initial,
+  String? currency,
+}) {
+  final ctrl = TextEditingController(
+      text: initial == null || initial == 0 ? '' : emberAmountText(initial));
+  return showGlassSheet<double>(
+    context,
+    builder: (ctx) {
+      final l10n = AppLocalizations.of(ctx)!;
+      return EmberPage(
+        ground: false,
+        glow: false,
+        child: Container(
+          decoration: glassDecoration(base: Ember.surfaceSunken),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: Ember.lineStrong,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Text(title,
+                  style: const TextStyle(
+                      color: Ember.text,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800)),
+              const SizedBox(height: 10),
+              TextField(
+                key: const Key('pickerAmountField'),
+                controller: ctrl,
+                autofocus: true,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                style: const TextStyle(
+                    color: Ember.text, fontSize: 20, fontWeight: FontWeight.w800),
+                cursorColor: Ember.accent,
+                decoration: InputDecoration(
+                  hintText: l10n.picker_amount,
+                  hintStyle: const TextStyle(color: Ember.faint),
+                  suffixText: currency,
+                  suffixStyle: const TextStyle(color: Ember.muted, fontSize: 12),
+                  enabledBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Ember.line)),
+                  focusedBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Ember.accent, width: 1.6)),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: EmberPill(
+                  key: const Key('pickerAmountDone'),
+                  label: l10n.picker_done,
+                  icon: Icons.check_rounded,
+                  selected: true,
+                  onTap: () {
+                    final v = emberParseAmount(ctrl.text);
+                    Navigator.of(ctx).pop(v);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// The line a split sheet finishes on: what is left to allocate, the way back
