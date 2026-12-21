@@ -1252,30 +1252,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           ),
                         ],
 
-                        // Fee destination (kept from the old form)
-                        if (_feeCtrl.text.trim().isNotEmpty) ...[
-                          const SizedBox(height: 12),
-                          Wrap(spacing: 8, runSpacing: 8, children: [
-                            EmberPill(
-                              label: l10n.add_transaction_sameAccount,
-                              selected: _txFeeTarget == 'same',
-                              accent: accent,
-                              onTap: () =>
-                                  setState(() => _txFeeTarget = 'same'),
-                            ),
-                            EmberPill(
-                              label: l10n.add_transaction_feeOtherAccount,
-                              selected: _txFeeTarget == 'other',
-                              accent: accent,
-                              onTap: () =>
-                                  setState(() => _txFeeTarget = 'other'),
-                            ),
-                          ]),
-                          if (_txFeeTarget == 'other') ...[
-                            const SizedBox(height: 8),
-                            _emberFeeAccountRow(app, accent),
-                          ],
-                        ],
                         const SizedBox(height: 8),
                       ],
                     ),
@@ -1629,42 +1605,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     );
   }
 
-  Widget _emberFeeAccountRow(AppProvider app, Color accent) {
-    final acc = app.accountById(_txFeeOtherId ?? '');
-    return EmberGroup(children: [
-      EmberRow(
-        icon: Icons.account_balance_wallet_outlined,
-        label: l10n_feeAccountLabel,
-        value: acc?.name,
-        accent: accent,
-        onTap: () async {
-          final id = (await showEmberAccountSheet(
-            context,
-            accounts: app.spendableAccounts,
-            selectedId: _txFeeOtherId,
-            title: l10n_feeAccountLabel,
-          ))?.id;
-          if (id != null && mounted) setState(() => _txFeeOtherId = id);
-        },
-      ),
-    ]);
-  }
-
-  String get l10n_feeAccountLabel =>
-      AppLocalizations.of(context)!.add_transaction_feeOtherAccount;
-
-  // Deposit / Withdraw: money crossing into or out of the user's accounts
-  // that is neither income nor spending. Stored as an income / expense row
-  // with a neutral system category, so balances move but totals do not.
-  // Split the payment across several accounts: rows of account + amount,
-  // a Balanced check against the total, and Add account.
-  /// Two pills a line, so four of them read as two balanced rows rather than
-  /// three ragged ones. One pill or two stay on a single line.
-  /// Who else was in the bill. Each line is one person's part and what became
-  /// of it: already in his hand in an account, still owed to him, or paid for
-  /// him and owed by him. The bill stays one expense for its full amount.
-  /// The one thing under the form: a box that only reads. Everything he chose
-  /// in one place, so he can check it before saving. Nothing in it taps.
   Widget _reviewBox(
       AppProvider app, AppLocalizations l10n, String categoryLabel) {
     final currency = app.settings.currency;
