@@ -179,7 +179,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked, isNotNull);
     expect(picked!.day, 15);
-    expect(picked!.hour, 9);
+    // The sheet is 12-hour: 11 typed into the hour with PM showing is 23, and
+    // the dial tap lands on 9 in the evening, which is 21.
+    expect(picked!.hour, 21);
     expect(picked!.minute, int.parse(minuteShown));
   });
 }

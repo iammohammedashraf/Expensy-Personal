@@ -3582,6 +3582,8 @@
   "picker_dateTimeTitle": "Date and time",
   "picker_timeOfDay": "Time",
   "picker_am": "AM",
+  "picker_periodAm": "AM",
+  "picker_periodPm": "PM",
   "picker_pm": "PM",
   "picker_done": "Done",
   "split_summaryPrefix": "Split"

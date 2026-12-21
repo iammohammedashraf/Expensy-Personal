@@ -127,7 +127,10 @@ void main() {
     expect(find.text('FROM'), findsOneWidget);
     expect(find.text('TO'), findsOneWidget);
     expect(find.text('Transfer (Default & Only Category)'), findsOneWidget);
-    expect(find.text('Description'), findsOneWidget);
+    // A transfer names itself FROM and TO: the description row and the fee
+    // row are gone, the fee now living in the chip under the amount.
+    expect(find.text('Description'), findsNothing);
+    expect(find.text('Transfer fee (optional)'), findsNothing);
 
     // Tap keypad digits '1', '5', '0' -> amount = 150
     await tester.tap(find.text('1').last);
@@ -137,16 +140,6 @@ void main() {
     await tester.tap(find.text('0').last);
     await tester.pump();
     expect(find.text('150'), findsOneWidget);
-
-    // Enter description. In the Ember entry flow the description is a row
-    // that opens a small sheet rather than a field sitting on the page.
-    await tester.tap(find.text('Description'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Rent reserve');
-    await tester.pump();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.text('Rent reserve'), findsOneWidget);
 
     // Swap From and To accounts (Cash Wallet -> Main Bank)
     await tester.ensureVisible(find.byIcon(Icons.swap_vert_rounded));
@@ -164,10 +157,9 @@ void main() {
     // Verify paired transfer legs and swapped balances (Cash: 200 - 150 = 50, Bank: 1000 + 150 = 1150)
     expect(provider.transactions.length, 2);
     expect(provider.transactions.every((t) => t.isTransfer), isTrue);
-    expect(
-      provider.transactions.any((t) => t.description == 'Rent reserve (Transfer out)'),
-      isTrue,
-    );
+    // No description is entered on a transfer any more: the two legs carry
+    // the movement by themselves.
+    expect(provider.transactions.length, 2);
     expect(provider.accountById('acc_cash')!.balance, closeTo(50.0, 0.001));
     expect(provider.accountById('acc_bank')!.balance, closeTo(1150.0, 0.001));
   });

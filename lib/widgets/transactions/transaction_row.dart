@@ -34,6 +34,12 @@ class TransactionRowData {
   final AppCategory? category;
   final IconData? leadingIcon;
   final List<Widget> chips;
+
+  /// The fee on this payment, drawn under the amount and aligned with it.
+  /// It is not a chip: chips sit under the title, the fee belongs to the
+  /// figure it was charged on, the same way the entry screen puts it under
+  /// the amount in the amount card.
+  final Widget? feeTab;
   final bool hasNote;
 
   /// Set when the figure is not money in or out: a movement into a
@@ -52,6 +58,7 @@ class TransactionRowData {
     this.category,
     this.leadingIcon,
     this.chips = const [],
+    this.feeTab,
     this.hasNote = false,
     this.amountColor,
   });
@@ -90,21 +97,11 @@ TransactionRowData transactionRowData(
       ])
     else if (acc != null)
       TintedPill(label: acc.name, color: Color(acc.colorValue)),
-    if (fees.isNotEmpty)
-      FeeTab(
-          label:
-              (feeTag ??
-                      (amount) => 'Fee $amount')(formatAmount(
-                  feeTotal(fees),
-                  fees.first.currency.isEmpty
-                      ? displayCurrency
-                      : fees.first.currency))),
     if (t.recurringId != null) const RecurringTab(),
     // A split of any kind is one tab reading "split", carrying the colours of
     // its parts. The amounts and the names live on the entry's own page: a
     // row is for reading at a glance, and a long bill made a wall of pills.
-    if (app.billSharesFor(t.id).isNotEmpty ||
-        app.isTransactionSplit(t.id))
+    if (app.billSharesFor(t.id).isNotEmpty || app.isTransactionSplit(t.id))
       SplitBlendPill(
         label: splitLabel,
         colors: [
@@ -136,10 +133,8 @@ TransactionRowData transactionRowData(
     // One date shape across the build: the same short day and month the
     // detail card uses, in figures for Arabic.
     timeText: hasRecordedTime(t.date)
-        ? emberDateTimeShort(
-            t.date, Numerals.arabicIndic ? 'ar' : 'en')
-        : emberDateOnlyShort(
-            t.date, Numerals.arabicIndic ? 'ar' : 'en'),
+        ? emberDateTimeShort(t.date, Numerals.arabicIndic ? 'ar' : 'en')
+        : emberDateOnlyShort(t.date, Numerals.arabicIndic ? 'ar' : 'en'),
     // A deposit into a certificate moves money into another asset; it is not
     // spending, so it carries no sign and no expense colour.
     amountText: hideAmount
@@ -149,9 +144,8 @@ TransactionRowData transactionRowData(
             : signedAmount(t.amount, displayCurrency, isIncome ? '+' : '-')),
     // Pending money is drawn muted: the row shows state, the detail card
     // carries the action that settles it.
-    amountColor: !t.settled
-        ? Ember.muted
-        : (t.isInvestment ? Ember.transfer : null),
+    amountColor:
+        !t.settled ? Ember.muted : (t.isInvestment ? Ember.transfer : null),
     isIncome: isIncome,
     isExpense: t.type == 'expense',
     isSplit: isSplit,
@@ -160,6 +154,14 @@ TransactionRowData transactionRowData(
     category: cat,
     leadingIcon: isSplit ? Icons.call_split_rounded : null,
     chips: chips,
+    feeTab: fees.isEmpty
+        ? null
+        : FeeTab(
+            label: (feeTag ?? (amount) => 'Fee $amount')(formatAmount(
+                feeTotal(fees),
+                fees.first.currency.isEmpty
+                    ? displayCurrency
+                    : fees.first.currency))),
     hasNote: t.note.isNotEmpty,
   );
 }
@@ -256,8 +258,7 @@ class TransactionRow extends StatelessWidget {
               ])
             : Padding(
                 padding: const EdgeInsets.only(top: 3),
-                child: Wrap(
-                    spacing: 6, runSpacing: 3, children: d.chips),
+                child: Wrap(spacing: 6, runSpacing: 3, children: d.chips),
               ),
         trailing: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -285,6 +286,21 @@ class TransactionRow extends StatelessWidget {
                   color: d.amountColor ??
                       (d.isIncome ? Ember.income : Ember.accent),
                   weight: FontWeight.w800,
+                ),
+              // The fee, under the figure it was charged on and flush with
+              // it. It is bounded and scaled rather than allowed to widen the
+              // column: the amount keeps its place on the narrowest row.
+              if (d.feeTab != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 104),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: d.feeTab!,
+                    ),
+                  ),
                 ),
               if (d.hasNote)
                 Icon(Icons.sticky_note_2_outlined,
@@ -370,8 +386,7 @@ class TransactionSelectionBar extends StatelessWidget {
 }
 
 /// Opens the bulk edit sheet for [ids] and reports how many rows changed.
-Future<int?> editSelectedTransactions(
-        BuildContext context, List<String> ids) =>
+Future<int?> editSelectedTransactions(BuildContext context, List<String> ids) =>
     showBulkEditSheet(context, ids);
 
 /// Deletes every id, whatever kind of row it is, and offers one undo for the
@@ -394,8 +409,10 @@ Future<bool> deleteSelectedTransactions(
   }
   if (undo.isEmpty) return false;
   if (context.mounted) {
-    showAppSnackbar(context, l10n.transactions_deletedCount(undo.length, Numerals.count(undo.length)),
-        onUndo: () {
+    showAppSnackbar(
+        context,
+        l10n.transactions_deletedCount(
+            undo.length, Numerals.count(undo.length)), onUndo: () {
       for (final u in undo.reversed) {
         u();
       }

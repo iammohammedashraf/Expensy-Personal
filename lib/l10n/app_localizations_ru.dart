@@ -6187,6 +6187,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get picker_am => 'AM';
 
   @override
+  String get picker_periodAm => 'AM';
+
+  @override
+  String get picker_periodPm => 'PM';
+
+  @override
   String get picker_pm => 'PM';
 
   @override
