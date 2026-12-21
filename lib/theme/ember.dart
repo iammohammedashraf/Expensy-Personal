@@ -1446,14 +1446,6 @@ double emberParseAmount(String text) {
   return double.tryParse(cleaned) ?? 0.0;
 }
 
-/// A whole amount reads without its cents inside the pickers: 2,480 EGP and
-/// ٢٬٤٨٠ ج.م rather than 2,480.00 EGP. In Arabic-Indic numerals a zero is a
-/// dot, so ".00" puts three dots in a row on the line and the line reads as
-/// truncated. A real fraction keeps its decimals. Only the pickers use this;
-/// the rest of the app formats amounts the way it always has.
-String emberWholeAmount(String text) => text.replaceAll(
-    RegExp('[.\u066B][0\u0660]{2}(?=\\s|\$|\u00b7|\u060C)'), '');
-
 /// The same amount written back without a trailing .00, so a prefilled field
 /// reads as he would type it.
 String emberAmountText(double value) {
@@ -1843,7 +1835,7 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
           final planKey = p.id as String;
           final chosen = widget.planId == planKey;
           final sub = widget.planSubtitle?.call(p);
-          final subText = sub == null ? null : emberWholeAmount(sub);
+          final subText = sub;
           return GestureDetector(
             key: Key('planRow_$planKey'),
             behavior: HitTestBehavior.opaque,
@@ -2048,7 +2040,7 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
           for (final p in orphanPlans) {
             final planKey = p.id as String;
             final sub = widget.planSubtitle?.call(p);
-            final subText = sub == null ? null : emberWholeAmount(sub);
+            final subText = sub;
             items.add(Container(
               key: Key('planRow_$planKey'),
               margin: const EdgeInsets.only(bottom: 6),
