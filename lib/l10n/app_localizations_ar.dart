@@ -710,6 +710,47 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_startingBalance => 'الرصيد الافتتاحي';
 
   @override
+  String categories_moveRowsTo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'فيه $count معاملة هنا. تروح فين؟',
+      many: 'فيه $count معاملة هنا. تروح فين؟',
+      few: 'فيه $count معاملات هنا. يروحوا فين؟',
+      one: 'فيه معاملة واحدة هنا. تروح فين؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get common_cancel => 'إلغاء';
+
+  @override
+  String get common_move => 'انقل واحذف';
+
+  @override
+  String get categories_systemCannotDelete =>
+      'دي من فئات التطبيق الأساسية ومينفعش تتحذف';
+
+  @override
+  String get picker_next => 'التالي';
+
+  @override
+  String get backup_integrityTitle => 'سلامة البيانات';
+
+  @override
+  String get backup_integritySub =>
+      'افحص السجلات اللي بتشاور على حاجة مش موجودة';
+
+  @override
+  String get backup_integrityClean => 'مفيش أي سجل بيشاور على حاجة مش موجودة.';
+
+  @override
+  String backup_integrityFound(Object count) {
+    return '$count رابط بيشاور على سجل مش موجود';
+  }
+
+  @override
   String get backup_replaceDataWarning =>
       'سيؤدي هذا إلى استبدال كافة بياناتك الحالية بالنسخة الاحتياطية.\nلا يمكن التراجع عن هذا الإجراء.';
 
@@ -5754,12 +5795,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get update_retry => 'حاول تاني';
 
   @override
-  String get update_refused =>
-      'أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.';
-
-  @override
   String get update_differentApp =>
       'التحديث ده لتطبيق تاني. مفيش حاجة اتثبتت: النسخة اللي على الإصدار شايلة معرّف حزمة مختلف، فلو اتثبتت هتحط نسخة تانية من التطبيق جنب دي بدل ما تحدّثها. ثبّتها بإيدك من صفحة الإصدار لو ده اللي انت عايزه.';
+
+  @override
+  String get update_refused =>
+      'أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.';
 
   @override
   String get update_checking => 'بيشوف فيه نسخة أحدث';

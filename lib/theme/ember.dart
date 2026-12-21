@@ -2390,6 +2390,15 @@ String emberDateTimeShort(DateTime when, String localeName) {
   return '${AppDate('d MMM').format(when)} · $time';
 }
 
+/// How much of an amount is the point of the screen.
+///
+/// [plain] is the default and what every row, list, chip, sub-line and small
+/// tile uses: one size, one weight, nothing dimmed. [hero] is for the single
+/// headline figure of a screen or a card - net worth, an account's balance, a
+/// card's total - and draws the fraction beside the integer smaller and
+/// dimmer. One hero per screen or card; everything else is plain.
+enum EmberMoneyVariant { plain, hero }
+
 /// A formatted amount drawn the way [EmberAmountDisplay] draws the entry's
 /// figure: the integer at the row's own size, the fraction beside it smaller
 /// and dimmer, the currency with them. Every amount the app prints goes
@@ -2406,12 +2415,17 @@ class EmberMoney extends StatelessWidget {
   final Color color;
   final FontWeight weight;
 
+  /// [EmberMoneyVariant.plain] unless this figure is the headline of its
+  /// screen or card.
+  final EmberMoneyVariant variant;
+
   const EmberMoney(
     this.text, {
     super.key,
     this.size = 14,
     this.color = Ember.text,
     this.weight = FontWeight.w700,
+    this.variant = EmberMoneyVariant.plain,
   });
 
   @override
@@ -2430,6 +2444,7 @@ class EmberMoney extends StatelessWidget {
     // the Arabic amount into an ellipsis. Every row draws the figure the same
     // way, so the column still reads as a column.
     const List<FontFeature> figureFeatures = [];
+    final hero = variant == EmberMoneyVariant.hero;
     return Text.rich(
       TextSpan(children: [
         TextSpan(
@@ -2444,12 +2459,16 @@ class EmberMoney extends StatelessWidget {
           TextSpan(
               text: frac,
               style: TextStyle(
-                  color: color.withValues(alpha: 0.62),
+                  // Only a hero figure dims its fraction. Everywhere else the
+                  // amount is one figure: one size, one weight, one colour.
+                  color: hero ? color.withValues(alpha: 0.62) : color,
                   // In Arabic-Indic numerals the zero is a dot, so a
                   // shrunken ".00" reads as an ellipsis and the figure looks
                   // cut off. There the fraction keeps the figure's size and
                   // only dims; elsewhere it stays smaller as well.
-                  fontSize: _arabicDigits.hasMatch(frac) ? size : size * 0.72,
+                  fontSize: hero && !_arabicDigits.hasMatch(frac)
+                      ? size * 0.72
+                      : size,
                   fontWeight: weight,
                   height: 1.0,
                   fontFeatures: figureFeatures)),
@@ -2484,6 +2503,10 @@ class EmberAmountDisplay extends StatelessWidget {
   /// Opens the currency picker when the unit itself is tapped.
   final VoidCallback? onCurrencyTap;
 
+  /// [EmberMoneyVariant.plain] unless this figure is the headline of its
+  /// screen - the amount he is typing on the entry screen is.
+  final EmberMoneyVariant variant;
+
   const EmberAmountDisplay({
     super.key,
     required this.text,
@@ -2494,6 +2517,7 @@ class EmberAmountDisplay extends StatelessWidget {
     this.errorText,
     this.helperText,
     this.onCurrencyTap,
+    this.variant = EmberMoneyVariant.plain,
   });
 
   @override
@@ -2534,9 +2558,17 @@ class EmberAmountDisplay extends StatelessWidget {
       height: 1.0,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final hero = variant == EmberMoneyVariant.hero;
     final fractionStyle = TextStyle(
       color: empty ? Ember.faint : Ember.faint.withValues(alpha: 0.75),
-      fontSize: figureSize * 0.52,
+      // Only a hero headline splits its figure. Anywhere else the amount is
+      // one size and one weight, so the decimals sit with the rest of it.
+      // In Arabic-Indic numerals the zero is a dot, so a shrunken ".00"
+      // reads as an ellipsis: there the hero fraction keeps its size and
+      // only dims.
+      fontSize: hero && !Numerals.arabicIndic
+          ? figureSize * 0.52
+          : figureSize,
       fontWeight: FontWeight.w800,
       height: 1.0,
       fontFeatures: const [FontFeature.tabularFigures()],

@@ -714,6 +714,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onboarding_startingBalance => 'प्रारंभिक शेष';
 
   @override
+  String categories_moveRowsTo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are filed here. Where should they go?',
+      one: 'One entry is filed here. Where should it go?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get common_cancel => 'Cancel';
+
+  @override
+  String get common_move => 'Move and delete';
+
+  @override
+  String get categories_systemCannotDelete =>
+      'This is one of the app’s own categories and cannot be deleted';
+
+  @override
+  String get picker_next => 'Next';
+
+  @override
+  String get backup_integrityTitle => 'Data integrity';
+
+  @override
+  String get backup_integritySub =>
+      'Check for records that point at something that no longer exists';
+
+  @override
+  String get backup_integrityClean =>
+      'Nothing points at a record that is missing.';
+
+  @override
+  String backup_integrityFound(Object count) {
+    return '$count links point at a record that is missing';
+  }
+
+  @override
   String get backup_replaceDataWarning =>
       'यह आपके सभी वर्तमान डेटा को बैकअप से बदल देगा।\nइसे पूर्ववत नहीं किया जा सकता है।';
 
@@ -5730,12 +5770,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get update_retry => 'Try again';
 
   @override
-  String get update_refused =>
-      'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
-
-  @override
   String get update_differentApp =>
       'This update is for a different app. Nothing was installed: the build on the release carries another package id, so installing it would put a second copy of the app beside this one instead of updating it. Install it by hand from the release page if that is what you want.';
+
+  @override
+  String get update_refused =>
+      'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
 
   @override
   String get update_checking => 'Checking for a newer build';

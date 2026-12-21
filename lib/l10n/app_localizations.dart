@@ -1343,6 +1343,60 @@ abstract class AppLocalizations {
   /// **'Starting Balance'**
   String get onboarding_startingBalance;
 
+  /// No description provided for @categories_moveRowsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One entry is filed here. Where should it go?} other{{count} entries are filed here. Where should they go?}}'**
+  String categories_moveRowsTo(num count);
+
+  /// No description provided for @common_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get common_cancel;
+
+  /// No description provided for @common_move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move and delete'**
+  String get common_move;
+
+  /// No description provided for @categories_systemCannotDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'This is one of the app’s own categories and cannot be deleted'**
+  String get categories_systemCannotDelete;
+
+  /// No description provided for @picker_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get picker_next;
+
+  /// No description provided for @backup_integrityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data integrity'**
+  String get backup_integrityTitle;
+
+  /// No description provided for @backup_integritySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for records that point at something that no longer exists'**
+  String get backup_integritySub;
+
+  /// No description provided for @backup_integrityClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing points at a record that is missing.'**
+  String get backup_integrityClean;
+
+  /// No description provided for @backup_integrityFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} links point at a record that is missing'**
+  String backup_integrityFound(Object count);
+
   /// No description provided for @backup_replaceDataWarning.
   ///
   /// In en, this message translates to:
@@ -9768,12 +9822,16 @@ abstract class AppLocalizations {
   /// **'Try again'**
   String get update_retry;
 
+  /// No description provided for @update_differentApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This update is for a different app. Nothing was installed: the build on the release carries another package id, so installing it would put a second copy of the app beside this one instead of updating it. Install it by hand from the release page if that is what you want.'**
+  String get update_differentApp;
+
   /// In-app updater
   ///
   /// In en, this message translates to:
   /// **'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.'**
-  String get update_differentApp;
-
   String get update_refused;
 
   /// In-app updater

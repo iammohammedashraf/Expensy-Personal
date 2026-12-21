@@ -218,6 +218,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                                 28,
                             color: cs.onSurface,
                             weight: FontWeight.w800,
+                            variant: EmberMoneyVariant.hero,
                           ),
                           const SizedBox(width: 6),
                           Text(

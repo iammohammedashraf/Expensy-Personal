@@ -58,6 +58,12 @@ class DBHelper {
   static Future<void> deleteCategory(String id) =>
       AppDatabase.instance.deleteCategory(id);
 
+  static Future<int> categoryUsageCount(String id) =>
+      AppDatabase.instance.categoryUsageCount(id);
+
+  static Future<void> deleteCategoryReplacing(String id, String replacementId) =>
+      AppDatabase.instance.deleteCategoryReplacing(id, replacementId);
+
   static Future<void> updateCategoryOrder(List<String> orderedIds) =>
       AppDatabase.instance.updateCategoryOrder(orderedIds);
 
