@@ -272,17 +272,23 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  hideBalance
-                      ? '• • • •'
-                      : formatAmount(balanceOf(acc), acc.currency),
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
+                if (hideBalance)
+                  const Text(
+                    '• • • •',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w900,
+                      color: Ember.text,
+                      letterSpacing: -0.6,
+                    ),
+                  )
+                else
+                  EmberMoney(
+                    formatAmount(balanceOf(acc), acc.currency),
+                    size: 30,
                     color: Ember.text,
-                    letterSpacing: -0.6,
+                    weight: FontWeight.w900,
                   ),
-                ),
                 const SizedBox(height: 4),
                 Text(
                   l10n.accounts_balance,
@@ -926,17 +932,23 @@ class _MovementRow extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            hideAmount
-                ? '• • •'
-                : '${isIncome ? '+' : '-'}'
-                    '${formatAmount(movement.absAmount, currency)}',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
+          if (hideAmount)
+            Text(
+              '• • •',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: isIncome ? kSuccessColor : kDangerColor,
+              ),
+            )
+          else
+            EmberMoney(
+              '${isIncome ? '+' : '-'}'
+              '${formatAmount(movement.absAmount, currency)}',
+              size: 13,
               color: isIncome ? kSuccessColor : kDangerColor,
+              weight: FontWeight.w800,
             ),
-          ),
         ],
       ),
     );

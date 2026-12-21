@@ -143,7 +143,7 @@ TransactionRowData transactionRowData(
     // A deposit into a certificate moves money into another asset; it is not
     // spending, so it carries no sign and no expense colour.
     amountText: hideAmount
-        ? '• • •'
+        ? kHiddenAmount
         : (t.isInvestment
             ? formatAmount(t.amount, displayCurrency)
             : signedAmount(t.amount, displayCurrency, isIncome ? '+' : '-')),
@@ -163,6 +163,9 @@ TransactionRowData transactionRowData(
     hasNote: t.note.isNotEmpty,
   );
 }
+
+/// What a row prints in place of a figure when balances are hidden.
+const String kHiddenAmount = '• • •';
 
 /// The shared row. Pixel-for-pixel the row the Transactions list has always
 /// drawn: 40px leading, 14px w600 title, muted time, coloured amount, and the
@@ -265,12 +268,24 @@ class TransactionRow extends StatelessWidget {
                       fontSize: 10.5,
                       color: cs.onSurface.withValues(alpha: 0.5))),
               const SizedBox(height: 2),
-              Text(d.amountText,
-                  style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: d.amountColor ??
-                          (d.isIncome ? Ember.income : Ember.accent))),
+              // The hidden figure is a placeholder, not an amount: it keeps
+              // the plain text treatment so the dots are not read as a
+              // currency and a fraction.
+              if (d.amountText == kHiddenAmount)
+                Text(d.amountText,
+                    style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: d.amountColor ??
+                            (d.isIncome ? Ember.income : Ember.accent)))
+              else
+                EmberMoney(
+                  d.amountText,
+                  size: 13.5,
+                  color: d.amountColor ??
+                      (d.isIncome ? Ember.income : Ember.accent),
+                  weight: FontWeight.w800,
+                ),
               if (d.hasNote)
                 Icon(Icons.sticky_note_2_outlined,
                     size: 12, color: cs.onSurface.withValues(alpha: 0.4)),

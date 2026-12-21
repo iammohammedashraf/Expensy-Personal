@@ -7,6 +7,7 @@ import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import '../utils/notification_permissions.dart';
@@ -214,9 +215,11 @@ class _LoanCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
+                      EmberMoney(
                         formatAmount(loan.monthlyPayment, cur),
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+                        size: 15,
+                        color: cs.onSurface,
+                        weight: FontWeight.w900,
                       ),
                       Text(
                         l10n.loans_monthlyPayment,
@@ -790,7 +793,7 @@ class _LoanSheetState extends State<LoanSheet> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(l10n.loans_monthlyPayment, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                            Text(formatAmount(_monthlyPayment, _currency), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: cs.primary)),
+                            EmberMoney(formatAmount(_monthlyPayment, _currency), size: 15, color: cs.primary, weight: FontWeight.w900),
                           ],
                         ),
                         if (_hasInterest) ...[
@@ -799,7 +802,7 @@ class _LoanSheetState extends State<LoanSheet> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(l10n.loans_totalPayable, style: const TextStyle(fontSize: 11)),
-                              Text(formatAmount(_totalPayable, _currency), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                              EmberMoney(formatAmount(_totalPayable, _currency), size: 12, color: cs.onSurface, weight: FontWeight.w700),
                             ],
                           ),
                           if (_interestTiming == 'upfront') ...[
@@ -808,7 +811,7 @@ class _LoanSheetState extends State<LoanSheet> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(l10n.loans_firstPayment, style: const TextStyle(fontSize: 11)),
-                                Text(formatAmount(_firstPayment, _currency), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                EmberMoney(formatAmount(_firstPayment, _currency), size: 12, color: cs.onSurface, weight: FontWeight.w700),
                               ],
                             ),
                           ],
@@ -818,7 +821,7 @@ class _LoanSheetState extends State<LoanSheet> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(l10n.loans_lastPayment, style: const TextStyle(fontSize: 11)),
-                                Text(formatAmount(_lastPayment, _currency), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                                EmberMoney(formatAmount(_lastPayment, _currency), size: 12, color: cs.onSurface, weight: FontWeight.w700),
                               ],
                             ),
                           ],

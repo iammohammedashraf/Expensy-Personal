@@ -54,10 +54,11 @@ void main() {
     expect(find.text('-40.00 EGP'), findsOneWidget);
     expect(find.text('Cash + CIB'), findsOneWidget);
     expect(find.text('Fee 1.00 EGP'), findsOneWidget);
-    final amount = tester.widget<Text>(find.text('-40.00 EGP'));
+    final amount = tester.widget<EmberMoney>(find.byType(EmberMoney));
+    expect(amount.text, '-40.00 EGP');
     // Spending is the Ember accent red, the same red the rest of the app uses
     // for money leaving.
-    expect(amount.style?.color, Ember.accent);
+    expect(amount.color, Ember.accent);
   });
 
   testWidgets('selection mode shows a checkbox instead of the category dot',
