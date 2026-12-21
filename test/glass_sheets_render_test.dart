@@ -330,7 +330,10 @@ void main() {
             _wrap(app, lang, const TransactionsScreen(), key: const Key('s1')));
         await _settle(tester);
         final splitRow = find.text('Metro');
-        await tester.ensureVisible(splitRow);
+        // The upcoming card above the ledger can push the row past the fold.
+        await Scrollable.ensureVisible(tester.element(splitRow),
+            alignment: 0.65);
+        await _settle(tester);
         await tester.tap(splitRow);
         await _settle(tester);
         expect(find.text(l10nOf().split_transactions_breakdown),

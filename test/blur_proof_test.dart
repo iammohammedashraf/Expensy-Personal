@@ -318,7 +318,9 @@ void main() {
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await _settle(tester);
       final row = find.text('Metro');
-      await tester.ensureVisible(row);
+      // The upcoming card above the ledger can push the row past the fold.
+      await Scrollable.ensureVisible(tester.element(row), alignment: 0.65);
+      await _settle(tester);
       await tester.tap(row);
       await _settle(tester);
       expect(find.text(l10nOf(tester).split_transactions_breakdown), findsOneWidget);

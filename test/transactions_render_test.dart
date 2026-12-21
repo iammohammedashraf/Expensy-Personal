@@ -399,7 +399,9 @@ void main() {
       await _settle(tester);
       // Opened the way a person opens it: by tapping the row.
       final row = find.text(split.description);
-      await tester.ensureVisible(row);
+      // The upcoming card above the ledger can push the row past the fold.
+      await Scrollable.ensureVisible(tester.element(row), alignment: 0.65);
+      await _settle(tester);
       await tester.tap(row);
       await _settle(tester);
 
