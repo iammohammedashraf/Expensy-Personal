@@ -17,6 +17,83 @@ import '../utils/haptics.dart';
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
 
+  /// Deletes [cat], asking where its rows should go when it has any. A parent
+  /// category and a subcategory follow one rule: nothing is deleted while
+  /// rows are still filed on it, they are moved first. Deleting a subcategory
+  /// used to skip the question entirely and leave its entries naming a
+  /// category that was gone, so their spending fell out of the budget above
+  /// them and the row lost its colour.
+  static Future<void> _deleteFlow(BuildContext context, AppCategory cat) async {
+    final app = context.read<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    // A system category cannot be deleted: it would come straight back on the
+    // next load, and a delete that does not delete is worse than a refusal.
+    if (cat.isSystem) {
+      showAppSnackbar(context, l10n.categories_systemCannotDelete);
+      return;
+    }
+    final usage = await app.categoryUsage(cat.id);
+    if (!context.mounted) return;
+    if (usage == 0) {
+      final undo = await app.deleteCategoryWithUndo(cat.id);
+      if (context.mounted) {
+        showAppSnackbar(
+            context,
+            l10n.common_itemDeleted(
+                AppProvider.localizeCategoryName(cat, l10n)),
+            onUndo: undo);
+      }
+      return;
+    }
+    // Rows are filed here: the delete is a move, and the move is the normal
+    // step rather than a refusal.
+    final options = app.categories
+        .where((c) => c.id != cat.id && c.type == cat.type && !c.isSubcategory)
+        .toList();
+    if (options.isEmpty) return;
+    String chosen = options.first.id;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dlgCtx) => AlertDialog(
+        title: Text(l10n.common_itemDeleted(
+            AppProvider.localizeCategoryName(cat, l10n))),
+        content: StatefulBuilder(
+          builder: (ctx2, setSt) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.categories_moveRowsTo(usage)),
+              const SizedBox(height: 8),
+              for (final o in options)
+                RadioListTile<String>(
+                  dense: true,
+                  value: o.id,
+                  groupValue: chosen,
+                  title: Text(AppProvider.localizeCategoryName(o, l10n)),
+                  onChanged: (v) => setSt(() => chosen = v ?? chosen),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dlgCtx, false),
+              child: Text(l10n.common_cancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(dlgCtx, true),
+              child: Text(l10n.common_move)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await app.deleteCategoryInto(cat.id, chosen);
+    if (context.mounted) {
+      showAppSnackbar(
+          context,
+          l10n.common_itemDeleted(
+              AppProvider.localizeCategoryName(cat, l10n)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -160,80 +237,8 @@ class _CatTile extends StatelessWidget {
               IconButton(
                   icon: Icon(Icons.delete_outline_rounded,
                       size: 18, color: cs.error),
-                  onPressed: () async {
-                    final app = context.read<AppProvider>();
-                    // A system category cannot be deleted: it would come
-                    // straight back on the next load, and a delete that does
-                    // not delete is worse than a clear refusal.
-                    if (cat.isSystem) {
-                      showAppSnackbar(context, l10n.categories_systemCannotDelete);
-                      return;
-                    }
-                    final usage = await app.categoryUsage(cat.id);
-                    if (!context.mounted) return;
-                    if (usage == 0) {
-                      final undo = await app.deleteCategoryWithUndo(cat.id);
-                      if (context.mounted) {
-                        showAppSnackbar(
-                            context,
-                            l10n.common_itemDeleted(
-                                AppProvider.localizeCategoryName(cat, l10n)),
-                            onUndo: undo);
-                      }
-                      return;
-                    }
-                    // Rows are filed here: the delete is a move, and the move
-                    // is the normal step rather than a refusal.
-                    final options = app.categories
-                        .where((c) => c.id != cat.id &&
-                            c.type == cat.type &&
-                            !c.isSubcategory)
-                        .toList();
-                    if (options.isEmpty) return;
-                    String chosen = options.first.id;
-                    final ok = await showDialog<bool>(
-                      context: context,
-                      builder: (dlgCtx) => AlertDialog(
-                        title: Text(l10n.common_itemDeleted(
-                            AppProvider.localizeCategoryName(cat, l10n))),
-                        content: StatefulBuilder(
-                          builder: (ctx2, setSt) => Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(l10n.categories_moveRowsTo(usage)),
-                              const SizedBox(height: 8),
-                              for (final o in options)
-                                RadioListTile<String>(
-                                  dense: true,
-                                  value: o.id,
-                                  groupValue: chosen,
-                                  title: Text(
-                                      AppProvider.localizeCategoryName(o, l10n)),
-                                  onChanged: (v) =>
-                                      setSt(() => chosen = v ?? chosen),
-                                ),
-                            ],
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                              onPressed: () => Navigator.pop(dlgCtx, false),
-                              child: Text(l10n.common_cancel)),
-                          FilledButton(
-                              onPressed: () => Navigator.pop(dlgCtx, true),
-                              child: Text(l10n.common_move)),
-                        ],
-                      ),
-                    );
-                    if (ok != true) return;
-                    await app.deleteCategoryInto(cat.id, chosen);
-                    if (context.mounted) {
-                      showAppSnackbar(
-                          context,
-                          l10n.common_itemDeleted(
-                              AppProvider.localizeCategoryName(cat, l10n)));
-                    }
-                  }),
+                  onPressed: () =>
+                      CategoriesScreen._deleteFlow(context, cat)),
             ]),
           ),
           if (subcategories.isNotEmpty)
@@ -290,20 +295,8 @@ class _CatTile extends StatelessWidget {
                                   visualDensity: VisualDensity.compact,
                                   icon: Icon(Icons.delete_outline_rounded,
                                       size: 16, color: cs.error),
-                                  onPressed: () async {
-                                    final undo = await context
-                                        .read<AppProvider>()
-                                        .deleteCategoryWithUndo(sub.id);
-                                    if (context.mounted) {
-                                      showAppSnackbar(
-                                        context,
-                                        l10n.common_itemDeleted(
-                                            AppProvider.localizeCategoryName(
-                                                sub, l10n)),
-                                        onUndo: undo,
-                                      );
-                                    }
-                                  },
+                                  onPressed: () =>
+                                      CategoriesScreen._deleteFlow(context, sub),
                                 ),
                               ],
                             ),

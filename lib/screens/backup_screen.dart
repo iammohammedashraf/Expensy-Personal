@@ -653,7 +653,10 @@ class _BackupScreenState extends State<BackupScreen> {
             leading: Icon(Icons.rule_rounded, color: cs.primary),
             title: Text(l10n.backup_integrityTitle,
                 style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(l10n.backup_integritySub,
+            subtitle: Text(
+                app.orphanLinkCount > 0
+                    ? l10n.backup_integrityFound('${app.orphanLinkCount}')
+                    : l10n.backup_integritySub,
                 style: const TextStyle(fontSize: 11.5)),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () async {
