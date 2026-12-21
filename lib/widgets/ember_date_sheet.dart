@@ -619,8 +619,15 @@ class _DialPainter extends CustomPainter {
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawLine(centre, handPoint(hourAngle, radius * 0.5), hourPaint);
-    canvas.drawLine(centre, handPoint(minuteAngle, radius * 0.78), minutePaint);
+    // One hand at a time while choosing: the hour ring shows the hour hand,
+    // the minute ring the minute hand. Two full-strength hands over a ring of
+    // numbers read as two answers, and the long one covers a label.
+    if (mode != _DialMode.minute) {
+      canvas.drawLine(centre, handPoint(hourAngle, radius * 0.44), hourPaint);
+    }
+    if (mode != _DialMode.hour) {
+      canvas.drawLine(centre, handPoint(minuteAngle, radius * 0.64), minutePaint);
+    }
     canvas.drawCircle(centre, 4, Paint()..color = accent);
   }
 
@@ -630,7 +637,7 @@ class _DialPainter extends CustomPainter {
       int label, Color color, double size, bool active) {
     final a = angleDeg * math.pi / 180;
     final at = centre +
-        Offset(math.sin(a) * (radius - 26), -math.cos(a) * (radius - 26));
+        Offset(math.sin(a) * (radius - 20), -math.cos(a) * (radius - 20));
     final tp = TextPainter(
       text: TextSpan(
         text: Numerals.digits(label == 0 ? '60' : '$label'),

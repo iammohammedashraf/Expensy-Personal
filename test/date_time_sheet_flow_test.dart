@@ -144,12 +144,14 @@ void main() {
     await tester.tap(find.byKey(const Key('dateTimeDial')));
     await tester.pumpAndSettle();
     await shoot(tester, 'date-sheet-dial-hours');
-    // Three o'clock, from the top of the face clockwise.
+    // Nine o'clock: left of centre on the face.
     final dialRect = tester.getRect(find.byKey(const Key('dateTimeDial')));
-    await tester.tapAt(Offset(dialRect.center.dx, dialRect.top + 40));
+    await tester.tapAt(Offset(dialRect.left + 40, dialRect.center.dy));
     await tester.pumpAndSettle();
     await shoot(tester, 'date-sheet-dial-minutes');
-    await tester.tapAt(Offset(dialRect.center.dx + 90, dialRect.center.dy));
+    // Fifty minutes: ten past the hour, on the minute ring.
+    await tester.tapAt(Offset(
+        dialRect.center.dx + 70, dialRect.center.dy - 60));
     await tester.pumpAndSettle();
     final typedNow = tester
         .widget<EditableText>(find.byType(EditableText))
