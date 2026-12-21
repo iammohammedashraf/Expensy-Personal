@@ -5621,6 +5621,18 @@ abstract class AppLocalizations {
   /// **'Upcoming'**
   String get upcoming_sectionTitle;
 
+  /// No description provided for @coming_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get coming_title;
+
+  /// No description provided for @coming_line.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} coming'**
+  String coming_line(String count);
+
   /// No description provided for @upcoming_pay.
   ///
   /// In en, this message translates to:
@@ -9783,7 +9795,7 @@ abstract class AppLocalizations {
   /// No description provided for @entry_review.
   ///
   /// In en, this message translates to:
-  /// **'Review'**
+  /// **'Summary'**
   String get entry_review;
 
   /// No description provided for @entry_reviewFlags.

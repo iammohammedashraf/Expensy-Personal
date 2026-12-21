@@ -1333,6 +1333,15 @@
   "common_none": "None",
   "common_on": "On",
   "upcoming_sectionTitle": "Upcoming",
+  "coming_title": "Coming up",
+  "coming_line": "{count} coming",
+  "@coming_line": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "upcoming_pay": "Pay",
   "upcoming_edit": "Edit",
   "upcoming_deposit": "Deposit",
@@ -3343,7 +3352,7 @@
   "entry_pill_splitAccounts": "Split accounts",
   "entry_pill_upcoming": "Upcoming",
   "entry_pill_repeat": "Repeat",
-  "entry_review": "Review",
+  "entry_review": "Summary",
   "entry_reviewFlags": "Flags",
   "add_transaction_date": "Date",
   "entry_row_extraFee": "Extra fee",

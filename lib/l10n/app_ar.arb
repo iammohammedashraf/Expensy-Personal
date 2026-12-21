@@ -902,6 +902,15 @@
   "common_none": "لا شيء",
   "common_on": "مفعّل",
   "upcoming_sectionTitle": "قادم",
+  "coming_title": "قادم",
+  "coming_line": "{count} قادم",
+  "@coming_line": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "upcoming_pay": "ادفع",
   "upcoming_edit": "تعديل",
   "upcoming_deposit": "استلم",
@@ -1947,7 +1956,7 @@
   "entry_pill_splitAccounts": "تقسيم الحساب",
   "entry_pill_upcoming": "قادم",
   "entry_pill_repeat": "متكرر",
-  "entry_review": "مراجعة",
+  "entry_review": "الملخص",
   "entry_reviewFlags": "خيارات",
   "add_transaction_date": "التاريخ",
   "entry_row_extraFee": "رسوم إضافية",

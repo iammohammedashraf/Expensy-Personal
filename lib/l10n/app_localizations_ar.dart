@@ -3110,6 +3110,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get upcoming_sectionTitle => 'قادم';
 
   @override
+  String get coming_title => 'قادم';
+
+  @override
+  String coming_line(String count) {
+    return '$count قادم';
+  }
+
+  @override
   String get upcoming_pay => 'ادفع';
 
   @override
@@ -5751,7 +5759,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get entry_pill_repeat => 'متكرر';
 
   @override
-  String get entry_review => 'مراجعة';
+  String get entry_review => 'الملخص';
 
   @override
   String get entry_reviewFlags => 'خيارات';

@@ -248,7 +248,8 @@ void main() {
       }
       // Every row that can be on or off is on the form, whether it is on or
       // not: nothing hides until it is switched on.
-      expect(find.byKey(const Key('billSplitRow')), findsOneWidget);
+      expect(find.byKey(const Key('billSquare')), findsOneWidget);
+      expect(find.byKey(const Key('feeSquare')), findsOneWidget);
       // Repeat and Withdraw left the list: repeat is the icon in the amount
       // card now, and the withdraw row is gone outright.
       expect(find.byKey(const Key('repeatRow')), findsNothing);
@@ -259,7 +260,7 @@ void main() {
       await _capture(tester, 'entry-rows-$lang');
 
       // The bill is a row now, and its work happens in its own sheet.
-      final billRow = find.byKey(const Key('billSplitRow'));
+      final billRow = find.byKey(const Key('billSquare'));
       await tester.ensureVisible(billRow);
       await _settle(tester);
       await tester.tap(billRow);
@@ -286,7 +287,7 @@ void main() {
         await _settle(tester);
       }
       // The people and their parts live in the bill's own sheet now.
-      final editRow = find.byKey(const Key('billSplitRow'));
+      final editRow = find.byKey(const Key('billSquare'));
       await tester.ensureVisible(editRow);
       await _settle(tester);
       await tester.tap(editRow);
@@ -406,7 +407,7 @@ void main() {
       }
       // The controls an existing entry needs are rows on the form, not chips
       // under it.
-      expect(find.byKey(const Key('billSplitRow')), findsOneWidget,
+      expect(find.byKey(const Key('billSquare')), findsOneWidget,
           reason: 'an existing entry can take a bill split');
       expect(find.byKey(const Key('entryReviewBox')), findsOneWidget,
           reason: 'the form ends in one review box');
@@ -481,6 +482,21 @@ void main() {
       expect(find.byKey(const Key('upcomingSection')), findsNothing);
       expect(find.text('Phone bill'), findsOneWidget);
       await _capture(tester, 'list-future-$lang');
+
+      // The entries further out live behind one quiet line.
+      expect(find.byKey(const Key('comingLine')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('comingLine')));
+      await _settle(tester);
+      expect(find.byKey(const Key('comingSheetTitle')), findsOneWidget);
+      await _capture(tester, 'coming-popup-$lang');
+
+      // A day inside the popup opens by hand.
+      final dayKey = find.byKey(const Key('comingDay_2026-12-30'));
+      await tester.tap(dayKey);
+      await _settle(tester);
+      await _capture(tester, 'coming-popup-open-$lang');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await _settle(tester);
 
       // Tapping it opens its card, and the card carries the action.
       await tester.tap(find.text('Phone bill'));

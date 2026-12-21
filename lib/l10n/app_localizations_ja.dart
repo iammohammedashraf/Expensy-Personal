@@ -3031,6 +3031,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get upcoming_sectionTitle => 'Upcoming';
 
   @override
+  String get coming_title => 'Coming up';
+
+  @override
+  String coming_line(String count) {
+    return '$count coming';
+  }
+
+  @override
   String get upcoming_pay => 'Pay';
 
   @override
@@ -5621,7 +5629,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get entry_pill_repeat => 'Repeat';
 
   @override
-  String get entry_review => 'Review';
+  String get entry_review => 'Summary';
 
   @override
   String get entry_reviewFlags => 'Flags';

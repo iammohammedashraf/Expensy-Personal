@@ -27,6 +27,7 @@ import '../utils/snackbar.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/record_time.dart';
 import '../widgets/transfer_pair_tile.dart';
+import '../widgets/coming_sheet.dart';
 import '../widgets/transactions/transaction_detail_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
 import '../utils/numerals.dart';
@@ -394,9 +395,17 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     // ── Memoized filtered item list ─────────────────────────────────────
     final allItems = _getFilteredItems(app);
 
-    // A future entry is an ordinary entry in its own day; the only thing
-    // that marks it is its muted amount until it is paid.
-    final mainItems = allItems;
+    // An entry leaves the popup once it is 48 hours or less away, and from
+    // then on it is an ordinary entry in its own day. Further out it lives in
+    // the popup, so a future day never pushes today off the screen.
+    final coming = allItems
+        .where((i) => i.tx != null && isComingSoon(i.tx!))
+        .map((i) => i.tx!)
+        .toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
+    final comingIds = coming.map((t) => t.id).toSet();
+    final mainItems =
+        allItems.where((i) => i.tx == null || !comingIds.contains(i.tx!.id)).toList();
 
     // Group by date
     final groups = <String, List<_TxItem>>{};
@@ -572,6 +581,34 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ],
               ),
             ),
+
+            // ── One quiet line for what is coming ───────────────────────
+            if (coming.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+                child: GestureDetector(
+                  key: const Key('comingLine'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => showComingSheet(context, entries: coming),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.schedule_rounded,
+                          size: 15, color: Ember.muted),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n.coming_line(Numerals.count(coming.length)),
+                        style: const TextStyle(
+                            color: Ember.muted,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700),
+                      ),
+                      const Spacer(),
+                      const Icon(Icons.chevron_right_rounded,
+                          size: 18, color: Ember.faint),
+                    ],
+                  ),
+                ),
+              ),
 
             // ── The day ledgers ─────────────────────────────────────────
             Expanded(

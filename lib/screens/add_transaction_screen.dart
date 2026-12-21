@@ -935,28 +935,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         selected: cat != null,
         onTap: isLocked || _isSplit || _isNeutral ? null : pickCategory,
       ));
-      rows.add(EmberRow(
-        icon: Icons.request_quote_outlined,
-        label: l10n.entry_row_extraFee,
-        value: _feeCtrl.text.isEmpty ? null : _feeCtrl.text,
-        accent: accent,
-        onTap: () => openKeypad(_feeCtrl),
-      ));
     }
-    rows.add(EmberRow(
-      icon: Icons.notes_outlined,
-      label: l10n.entry_row_description,
-      value: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
-      accent: accent,
-      onTap: () async {
-        final v = await showEmberTextSheet(
-          context,
-          title: l10n.add_transaction_descriptionOptional,
-          initial: _descCtrl.text,
-        );
-        if (v != null && mounted) setState(() => _descCtrl.text = v);
-      },
-    ));
     rows.add(EmberRow(
       icon: Icons.sticky_note_2_outlined,
       label: l10n.entry_row_note,
@@ -981,34 +960,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 caseSensitive: false)
             .hasMatch(_descCtrl.text);
 
-      // ── The bill, and the flags ────────────────────────────────
-      // Each one is a row that opens its own work; nothing is a chip.
-      // The bill and a split are different decisions - where the money went,
-      // and who was with him - so the row is always there.
-      if (!isLocked && _type == 'expense')
-        rows.add(EmberRow(
-          key: const Key('billSplitRow'),
-          icon: Icons.people_alt_outlined,
-          label: l10n.bill_pill,
-          value: _billLines.isEmpty
-              ? l10n.common_none
-              : l10n.bill_peopleCount(_billLines.length),
-          accent: accent,
-          onTap: () async {
-            final out = await showBillSplitSheet(
-              context,
-              initial: _billLines,
-              total: _totalAmount,
-              defaultAccountId: _accountId ?? '',
-              currency: app.settings.currency,
-            );
-            if (out == null || !mounted) return;
-            setState(() {
-              _billLines = out;
-              _billSplit = out.isNotEmpty;
-            });
-          },
-        ));
+      // ── The flags ──────────────────────────────────────────────
+      // The bill and the fee are not rows any more: they are the two squares
+      // below the list, each carrying its own state on its face.
+
     return Scaffold(
       backgroundColor: Ember.bg,
       body: EmberPage(
@@ -1117,6 +1072,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
                         // ── The rows ───────────────────────────────────────
                         EmberGroup(children: rows),
+                        if (!isLocked && !_isTransferMode) ...[
+                          const SizedBox(height: 10),
+                          _entrySquares(l10n, accent, app, openKeypad),
+                        ],
                         // ── Review ────────────────────────────────────────
                         // One box under the form, and it only reads.
                         if (!isLocked) ...[
@@ -1388,6 +1347,121 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     _repeatSheetRebuild = null;
   }
 
+  /// Extra fee and the bill split, as two squares side by side. Each carries
+  /// its own state on its face, so the pair reads as one control and the form
+  /// does not need a row for either.
+  Widget _entrySquares(AppLocalizations l10n, Color accent, AppProvider app,
+      void Function(TextEditingController) openKeypad) {
+    final feeText = _feeCtrl.text.trim();
+    final feeSet = feeText.isNotEmpty &&
+        (parseAmountText(feeText) ?? 0) > 0;
+    final billOn = _billLines.isNotEmpty;
+    Widget square({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required String state,
+      required bool on,
+      required Color onColor,
+      required VoidCallback onTap,
+    }) {
+      return Expanded(
+        child: GestureDetector(
+          key: key,
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Container(
+            height: 86,
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+            decoration: BoxDecoration(
+              color: Ember.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                  color: on ? Ember.tint(onColor, 0.45) : Ember.line),
+              boxShadow: on
+                  ? [
+                      BoxShadow(
+                        color: Ember.tint(onColor, 0.16),
+                        blurRadius: 18,
+                        spreadRadius: -4,
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Icon(icon,
+                      size: 17,
+                      color: on ? onColor : Ember.muted),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: on ? Ember.text : Ember.muted,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ]),
+                const Spacer(),
+                Text(
+                  state,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: on ? onColor : Ember.faint,
+                      fontSize: 12.5,
+                      fontWeight: on ? FontWeight.w800 : FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(children: [
+      square(
+        key: const Key('feeSquare'),
+        icon: Icons.request_quote_outlined,
+        label: l10n.entry_row_extraFee,
+        state: feeSet ? feeText : '—',
+        on: feeSet,
+        onColor: accent,
+        onTap: () => openKeypad(_feeCtrl),
+      ),
+      const SizedBox(width: 10),
+      square(
+        key: const Key('billSquare'),
+        icon: Icons.people_alt_outlined,
+        label: l10n.bill_pill,
+        state: billOn ? l10n.common_on : '—',
+        on: billOn,
+        onColor: Ember.transferSoft,
+        onTap: () async {
+          final out = await showBillSplitSheet(
+            context,
+            initial: _billLines,
+            total: _totalAmount,
+            defaultAccountId: _accountId ?? '',
+            currency: app.settings.currency,
+          );
+          if (out == null || !mounted) return;
+          setState(() {
+            _billLines = out;
+            _billSplit = out.isNotEmpty;
+          });
+        },
+      ),
+    ]);
+  }
+
   Widget _emberRepeatEditor(AppLocalizations l10n) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -1589,22 +1663,37 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     ];
     if (flags.isNotEmpty) line(l10n.entry_reviewFlags, flags.join(' · '));
 
+    // The Summary: dark gold over black, one box holding every detail of the
+    // entry. It reads and it does not edit.
     return Container(
       key: const Key('entryReviewBox'),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Ember.surface,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1C1608), Color(0xFF0A0803)],
+        ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Ember.line),
+        border: Border.all(color: const Color(0xFFC9A227).withValues(alpha: 0.34)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFC9A227).withValues(alpha: 0.10),
+            blurRadius: 22,
+            spreadRadius: -8,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.entry_review,
               style: const TextStyle(
-                  color: Ember.muted,
+                  color: Color(0xFFD9B24C),
                   fontSize: 12,
-                  fontWeight: FontWeight.w800)),
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.3)),
           ...rows,
         ],
       ),
