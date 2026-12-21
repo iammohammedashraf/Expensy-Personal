@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.10.0.109', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.view_list_outlined,
+        'No chips: rows above, one box below',
+        'The chips under the form are gone. Bill split, Upcoming, Repeat and Withdraw are rows in the details card, and each one is always there, saying On when it is on. The bill opens a sheet of its own with the people, their parts and your share, and the bottom of the form is one box that only reads: account, category or split, amount, date, bill and flags.',
+        kind: ChangeKind.change,
+        titleAr: 'مفيش شيبس: سطور فوق وصندوق واحد تحت',
+        detailAr:
+            'الشيبس اللي كانت تحت الفورم اختفت. تقاسم الفاتورة، وقادم، ومتكرر، وسحب بقوا سطور جوه كارت التفاصيل، وكل سطر موجود دايماً وبيقول مفعّل لما يكون شغال. والفاتورة بقت بتفتح شيت لوحدها فيه اللي كانوا معاك وأنصبتهم ونصيبك، وتحت الفورم صندوق واحد للقراءة بس: الحساب، والفئة أو التقسيم، والمبلغ، والتاريخ، والفاتورة، والخيارات.',
+    ),
+  ]),
   ReleaseNotes('1.19.9.0.108', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.call_split,
@@ -1158,6 +1169,7 @@ const Map<String, String> kShipDates = {
   '1.19.7.0': '2026-12-21',
   '1.19.8.0': '2026-12-21',
   '1.19.9.0': '2026-12-21',
+  '1.19.10.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1202,6 +1214,7 @@ const Map<String, String> kWindowNames = {
   '1.19.7.0.106': 'Hearth',
   '1.19.8.0.107': 'Hearth',
   '1.19.9.0.108': 'Hearth',
+  '1.19.10.0.109': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1229,6 +1242,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.7.0.106': 'هيرث',
   '1.19.8.0.107': 'هيرث',
   '1.19.9.0.108': 'هيرث',
+  '1.19.10.0.109': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

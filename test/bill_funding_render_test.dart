@@ -246,6 +246,13 @@ void main() {
         await tester.tap(hide.first);
         await _settle(tester);
       }
+      // Every row that can be on or off is on the form, whether it is on or
+      // not: nothing hides until it is switched on.
+      for (final k in const ['upcomingRow', 'repeatRow', 'flowRow', 'billSplitRow']) {
+        expect(find.byKey(Key(k)), findsOneWidget, reason: '$k is always there');
+      }
+      await _capture(tester, 'entry-rows-$lang');
+
       // The bill is a row now, and its work happens in its own sheet.
       final billRow = find.byKey(const Key('billSplitRow'));
       await tester.ensureVisible(billRow);
@@ -542,7 +549,6 @@ void main() {
       expect(find.byKey(const Key('pickerSplitDone')), findsNothing);
       // The split he built in the sheet is on the entry, without another
       // screen in between.
-      final l10n = lookupAppLocalizations(Locale(lang));
       // The form carries no split controls: the split reads in the review
       // box, which only reads.
       expect(find.byKey(const Key('entryReviewBox')), findsOneWidget);

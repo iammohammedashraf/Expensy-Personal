@@ -970,7 +970,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
       // ── The bill, and the flags ────────────────────────────────
       // Each one is a row that opens its own work; nothing is a chip.
-      if (!isLocked && _type == 'expense' && !_isSplit && !_isAccSplit)
+      // The bill and a split are different decisions - where the money went,
+      // and who was with him - so the row is always there.
+      if (!isLocked && _type == 'expense')
         rows.add(EmberRow(
           key: const Key('billSplitRow'),
           icon: Icons.people_alt_outlined,
@@ -994,7 +996,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             });
           },
         ));
-      if (!isEdit && !_isTransferMode && !_isSplit) {
+      if (!isEdit && !_isTransferMode) {
         rows.add(EmberRow(
           key: const Key('upcomingRow'),
           icon: Icons.schedule_outlined,
