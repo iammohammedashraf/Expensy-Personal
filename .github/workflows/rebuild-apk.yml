@@ -1,18 +1,15 @@
 name: Rebuild an old build's APK
 
-# Rebuilds the APK of a build whose own file is gone, and puts it on its card's
-# release. It is run by hand, one build at a time, and the asset it produces is
-# named with -rebuilt and carries a line saying so: a rebuild is not the file
-# that shipped. An original is never replaced - if the card already holds the
+# Rebuilds the APK of a build whose own file is gone and keeps it on the run as
+# an artifact. It is run by hand, one build at a time, and the asset it produces
+# is named with -rebuilt and carries a line saying so: a rebuild is not the file
+# that shipped. It never touches the release - if the release already holds the
 # original asset for that build, this stops.
 on:
   workflow_dispatch:
     inputs:
       commit:
         description: Full commit SHA of the build to rebuild
-        required: true
-      card:
-        description: Card tag from .github/release-cards.json (e.g. keel, trellis)
         required: true
       version:
         description: Five-part display version for the asset name, for a build whose commit predates it (e.g. 1.1.0.0.30)
@@ -54,27 +51,10 @@ jobs:
             echo "ERROR: could not read the version and build number from this commit."
             exit 1
           fi
-          CARD_NAME=$(jq -r --arg t "${{ inputs.card }}" '.[] | select(.tag == $t) | .name' \
-            .github/release-cards.json 2>/dev/null || true)
-          # The card list lives on main, not on the old commit being rebuilt.
-          if [ -z "$CARD_NAME" ] || [ "$CARD_NAME" = "null" ]; then
-            CARD_NAME=$(git show origin/main:.github/release-cards.json \
-              | jq -r --arg t "${{ inputs.card }}" '.[] | select(.tag == $t) | .name')
-          fi
-          if [ -z "$CARD_NAME" ] || [ "$CARD_NAME" = "null" ]; then
-            echo "ERROR: ${{ inputs.card }} is not a card in .github/release-cards.json."
-            exit 1
-          fi
-          echo "Rebuilding $VERSION build $BUILD for card $CARD_NAME"
+          echo "Rebuilding $VERSION build $BUILD"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
-          echo "card_name=$CARD_NAME" >> "$GITHUB_OUTPUT"
           echo "asset=Qirsh-v${VERSION}-rebuilt.apk" >> "$GITHUB_OUTPUT"
-          if [ "$CARD_NAME" = "Qirsh" ]; then
-            echo "title_line=Qirsh $VERSION" >> "$GITHUB_OUTPUT"
-          else
-            echo "title_line=Qirsh $VERSION - $CARD_NAME" >> "$GITHUB_OUTPUT"
-          fi
 
       # The one release already holding the original file for this build means
       # there is nothing to rebuild.
