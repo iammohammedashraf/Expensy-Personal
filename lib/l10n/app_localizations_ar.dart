@@ -5800,4 +5800,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get theming_screen_settings => 'الإعدادات';
+
+  @override
+  String get bill_pill => 'تقاسم فاتورة';
+
+  @override
+  String get bill_whoWasWith => 'مين كان معاك في الفاتورة';
+
+  @override
+  String get bill_hint =>
+      'نصيبهم مبيتحسبش على تكلفتك. اللي اتدفع بيدخل حساب، واللي لسه عليهم بيبقى دين عليهم.';
+
+  @override
+  String get bill_addPerson => 'ضيف حد';
+
+  @override
+  String get bill_name => 'الاسم';
+
+  @override
+  String get bill_amount => 'المبلغ';
+
+  @override
+  String get bill_paid => 'دفعها';
+
+  @override
+  String get bill_owed => 'عليه ليك';
+
+  @override
+  String get bill_loan => 'عليك له';
+
+  @override
+  String get bill_paidInto => 'اتدفعت في';
+
+  @override
+  String get bill_chooseAccount => 'اختار حساب';
+
+  @override
+  String get bill_yourShare => 'نصيبك';
+
+  @override
+  String get bill_remove => 'امسح';
+
+  @override
+  String get bill_shares => 'مين كان في الفاتورة';
 }

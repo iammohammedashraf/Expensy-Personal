@@ -461,7 +461,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "de": [
@@ -926,7 +940,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "es": [
@@ -1391,7 +1419,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "fr": [
@@ -1856,7 +1898,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "hi": [
@@ -2321,7 +2377,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "it": [
@@ -2786,7 +2856,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "ja": [
@@ -3251,7 +3335,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "pt": [
@@ -3716,7 +3814,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "ru": [
@@ -4181,7 +4293,21 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ],
 
   "zh": [
@@ -4646,6 +4772,20 @@
     "theming_screen_certificates",
     "theming_screen_gam3ya",
     "theming_screen_more",
-    "theming_screen_settings"
+    "theming_screen_settings",
+    "bill_pill",
+    "bill_whoWasWith",
+    "bill_hint",
+    "bill_addPerson",
+    "bill_name",
+    "bill_amount",
+    "bill_paid",
+    "bill_owed",
+    "bill_loan",
+    "bill_paidInto",
+    "bill_chooseAccount",
+    "bill_yourShare",
+    "bill_remove",
+    "bill_shares"
   ]
 }

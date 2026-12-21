@@ -330,6 +330,29 @@ class LoanPayments extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// A bill's other people. The bill is one expense for its full amount; these
+/// rows say who else was in it and what became of their part, so a part
+/// already paid is an inflow in the account it came into and a part still owed
+/// is a receivable against that person - never a second expense.
+@DataClassName('BillShareEntry')
+class BillShares extends Table {
+  TextColumn get id => text().named('id')();
+  TextColumn get transactionId => text().named('transaction_id')();
+  TextColumn get personId => text().named('person_id').nullable()();
+  TextColumn get name => text().named('name').withDefault(const Constant(''))();
+  RealColumn get amount => real().named('amount')();
+  TextColumn get kind => text().named('kind').withDefault(const Constant('share'))();
+  TextColumn get accountId => text().named('account_id').nullable()();
+  TextColumn get settledTransactionId =>
+      text().named('settled_transaction_id').nullable()();
+  TextColumn get lendedId => text().named('lended_id').nullable()();
+  TextColumn get dueDate => text().named('due_date').nullable()();
+  TextColumn get createdAt => text().named('created_at')();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DataClassName('TransactionPresetEntry')
 class TransactionPresets extends Table {
   TextColumn get id => text().named('id')();

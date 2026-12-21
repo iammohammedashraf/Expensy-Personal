@@ -569,6 +569,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             );
                             dayTotal += item.tx!.type == 'income' ? amt : -amt;
                           } else if (item.isLended) {
+                            // A debt with no account behind it moved no money:
+                            // it records who owes what, it is not a movement in
+                            // the day. A bill's receivable is exactly that - the
+                            // bill is already the spending.
+                            if (item.lended!.accountId == null) continue;
                             final amt = app.convertToMain(
                               item.lended!.amount,
                               app.lendedCurrency(item.lended!),

@@ -13694,6 +13694,563 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
   }
 }
 
+class $BillSharesTable extends BillShares
+    with TableInfo<$BillSharesTable, BillShareEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BillSharesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _transactionIdMeta =
+      const VerificationMeta('transactionId');
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+      'transaction_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _personIdMeta =
+      const VerificationMeta('personId');
+  @override
+  late final GeneratedColumn<String> personId = GeneratedColumn<String>(
+      'person_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+      'amount', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+      'kind', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('share'));
+  static const VerificationMeta _accountIdMeta =
+      const VerificationMeta('accountId');
+  @override
+  late final GeneratedColumn<String> accountId = GeneratedColumn<String>(
+      'account_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _settledTransactionIdMeta =
+      const VerificationMeta('settledTransactionId');
+  @override
+  late final GeneratedColumn<String> settledTransactionId =
+      GeneratedColumn<String>('settled_transaction_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _lendedIdMeta =
+      const VerificationMeta('lendedId');
+  @override
+  late final GeneratedColumn<String> lendedId = GeneratedColumn<String>(
+      'lended_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _dueDateMeta =
+      const VerificationMeta('dueDate');
+  @override
+  late final GeneratedColumn<String> dueDate = GeneratedColumn<String>(
+      'due_date', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        transactionId,
+        personId,
+        name,
+        amount,
+        kind,
+        accountId,
+        settledTransactionId,
+        lendedId,
+        dueDate,
+        createdAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bill_shares';
+  @override
+  VerificationContext validateIntegrity(Insertable<BillShareEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+          _transactionIdMeta,
+          transactionId.isAcceptableOrUnknown(
+              data['transaction_id']!, _transactionIdMeta));
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('person_id')) {
+      context.handle(_personIdMeta,
+          personId.isAcceptableOrUnknown(data['person_id']!, _personIdMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    }
+    if (data.containsKey('amount')) {
+      context.handle(_amountMeta,
+          amount.isAcceptableOrUnknown(data['amount']!, _amountMeta));
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+          _kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    }
+    if (data.containsKey('account_id')) {
+      context.handle(_accountIdMeta,
+          accountId.isAcceptableOrUnknown(data['account_id']!, _accountIdMeta));
+    }
+    if (data.containsKey('settled_transaction_id')) {
+      context.handle(
+          _settledTransactionIdMeta,
+          settledTransactionId.isAcceptableOrUnknown(
+              data['settled_transaction_id']!, _settledTransactionIdMeta));
+    }
+    if (data.containsKey('lended_id')) {
+      context.handle(_lendedIdMeta,
+          lendedId.isAcceptableOrUnknown(data['lended_id']!, _lendedIdMeta));
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(_dueDateMeta,
+          dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BillShareEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BillShareEntry(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      transactionId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}transaction_id'])!,
+      personId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}person_id']),
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      amount: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}amount'])!,
+      kind: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      accountId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}account_id']),
+      settledTransactionId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}settled_transaction_id']),
+      lendedId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}lended_id']),
+      dueDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}due_date']),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+    );
+  }
+
+  @override
+  $BillSharesTable createAlias(String alias) {
+    return $BillSharesTable(attachedDatabase, alias);
+  }
+}
+
+class BillShareEntry extends DataClass implements Insertable<BillShareEntry> {
+  final String id;
+  final String transactionId;
+  final String? personId;
+  final String name;
+  final double amount;
+  final String kind;
+  final String? accountId;
+  final String? settledTransactionId;
+  final String? lendedId;
+  final String? dueDate;
+  final String createdAt;
+  const BillShareEntry(
+      {required this.id,
+      required this.transactionId,
+      this.personId,
+      required this.name,
+      required this.amount,
+      required this.kind,
+      this.accountId,
+      this.settledTransactionId,
+      this.lendedId,
+      this.dueDate,
+      required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['transaction_id'] = Variable<String>(transactionId);
+    if (!nullToAbsent || personId != null) {
+      map['person_id'] = Variable<String>(personId);
+    }
+    map['name'] = Variable<String>(name);
+    map['amount'] = Variable<double>(amount);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || accountId != null) {
+      map['account_id'] = Variable<String>(accountId);
+    }
+    if (!nullToAbsent || settledTransactionId != null) {
+      map['settled_transaction_id'] = Variable<String>(settledTransactionId);
+    }
+    if (!nullToAbsent || lendedId != null) {
+      map['lended_id'] = Variable<String>(lendedId);
+    }
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<String>(dueDate);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  BillSharesCompanion toCompanion(bool nullToAbsent) {
+    return BillSharesCompanion(
+      id: Value(id),
+      transactionId: Value(transactionId),
+      personId: personId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(personId),
+      name: Value(name),
+      amount: Value(amount),
+      kind: Value(kind),
+      accountId: accountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountId),
+      settledTransactionId: settledTransactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(settledTransactionId),
+      lendedId: lendedId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lendedId),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BillShareEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BillShareEntry(
+      id: serializer.fromJson<String>(json['id']),
+      transactionId: serializer.fromJson<String>(json['transactionId']),
+      personId: serializer.fromJson<String?>(json['personId']),
+      name: serializer.fromJson<String>(json['name']),
+      amount: serializer.fromJson<double>(json['amount']),
+      kind: serializer.fromJson<String>(json['kind']),
+      accountId: serializer.fromJson<String?>(json['accountId']),
+      settledTransactionId:
+          serializer.fromJson<String?>(json['settledTransactionId']),
+      lendedId: serializer.fromJson<String?>(json['lendedId']),
+      dueDate: serializer.fromJson<String?>(json['dueDate']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'transactionId': serializer.toJson<String>(transactionId),
+      'personId': serializer.toJson<String?>(personId),
+      'name': serializer.toJson<String>(name),
+      'amount': serializer.toJson<double>(amount),
+      'kind': serializer.toJson<String>(kind),
+      'accountId': serializer.toJson<String?>(accountId),
+      'settledTransactionId': serializer.toJson<String?>(settledTransactionId),
+      'lendedId': serializer.toJson<String?>(lendedId),
+      'dueDate': serializer.toJson<String?>(dueDate),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  BillShareEntry copyWith(
+          {String? id,
+          String? transactionId,
+          Value<String?> personId = const Value.absent(),
+          String? name,
+          double? amount,
+          String? kind,
+          Value<String?> accountId = const Value.absent(),
+          Value<String?> settledTransactionId = const Value.absent(),
+          Value<String?> lendedId = const Value.absent(),
+          Value<String?> dueDate = const Value.absent(),
+          String? createdAt}) =>
+      BillShareEntry(
+        id: id ?? this.id,
+        transactionId: transactionId ?? this.transactionId,
+        personId: personId.present ? personId.value : this.personId,
+        name: name ?? this.name,
+        amount: amount ?? this.amount,
+        kind: kind ?? this.kind,
+        accountId: accountId.present ? accountId.value : this.accountId,
+        settledTransactionId: settledTransactionId.present
+            ? settledTransactionId.value
+            : this.settledTransactionId,
+        lendedId: lendedId.present ? lendedId.value : this.lendedId,
+        dueDate: dueDate.present ? dueDate.value : this.dueDate,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  BillShareEntry copyWithCompanion(BillSharesCompanion data) {
+    return BillShareEntry(
+      id: data.id.present ? data.id.value : this.id,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      personId: data.personId.present ? data.personId.value : this.personId,
+      name: data.name.present ? data.name.value : this.name,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      settledTransactionId: data.settledTransactionId.present
+          ? data.settledTransactionId.value
+          : this.settledTransactionId,
+      lendedId: data.lendedId.present ? data.lendedId.value : this.lendedId,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BillShareEntry(')
+          ..write('id: $id, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('personId: $personId, ')
+          ..write('name: $name, ')
+          ..write('amount: $amount, ')
+          ..write('kind: $kind, ')
+          ..write('accountId: $accountId, ')
+          ..write('settledTransactionId: $settledTransactionId, ')
+          ..write('lendedId: $lendedId, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, transactionId, personId, name, amount,
+      kind, accountId, settledTransactionId, lendedId, dueDate, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BillShareEntry &&
+          other.id == this.id &&
+          other.transactionId == this.transactionId &&
+          other.personId == this.personId &&
+          other.name == this.name &&
+          other.amount == this.amount &&
+          other.kind == this.kind &&
+          other.accountId == this.accountId &&
+          other.settledTransactionId == this.settledTransactionId &&
+          other.lendedId == this.lendedId &&
+          other.dueDate == this.dueDate &&
+          other.createdAt == this.createdAt);
+}
+
+class BillSharesCompanion extends UpdateCompanion<BillShareEntry> {
+  final Value<String> id;
+  final Value<String> transactionId;
+  final Value<String?> personId;
+  final Value<String> name;
+  final Value<double> amount;
+  final Value<String> kind;
+  final Value<String?> accountId;
+  final Value<String?> settledTransactionId;
+  final Value<String?> lendedId;
+  final Value<String?> dueDate;
+  final Value<String> createdAt;
+  final Value<int> rowid;
+  const BillSharesCompanion({
+    this.id = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.personId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.settledTransactionId = const Value.absent(),
+    this.lendedId = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BillSharesCompanion.insert({
+    required String id,
+    required String transactionId,
+    this.personId = const Value.absent(),
+    this.name = const Value.absent(),
+    required double amount,
+    this.kind = const Value.absent(),
+    this.accountId = const Value.absent(),
+    this.settledTransactionId = const Value.absent(),
+    this.lendedId = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    required String createdAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        transactionId = Value(transactionId),
+        amount = Value(amount),
+        createdAt = Value(createdAt);
+  static Insertable<BillShareEntry> custom({
+    Expression<String>? id,
+    Expression<String>? transactionId,
+    Expression<String>? personId,
+    Expression<String>? name,
+    Expression<double>? amount,
+    Expression<String>? kind,
+    Expression<String>? accountId,
+    Expression<String>? settledTransactionId,
+    Expression<String>? lendedId,
+    Expression<String>? dueDate,
+    Expression<String>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (personId != null) 'person_id': personId,
+      if (name != null) 'name': name,
+      if (amount != null) 'amount': amount,
+      if (kind != null) 'kind': kind,
+      if (accountId != null) 'account_id': accountId,
+      if (settledTransactionId != null)
+        'settled_transaction_id': settledTransactionId,
+      if (lendedId != null) 'lended_id': lendedId,
+      if (dueDate != null) 'due_date': dueDate,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BillSharesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? transactionId,
+      Value<String?>? personId,
+      Value<String>? name,
+      Value<double>? amount,
+      Value<String>? kind,
+      Value<String?>? accountId,
+      Value<String?>? settledTransactionId,
+      Value<String?>? lendedId,
+      Value<String?>? dueDate,
+      Value<String>? createdAt,
+      Value<int>? rowid}) {
+    return BillSharesCompanion(
+      id: id ?? this.id,
+      transactionId: transactionId ?? this.transactionId,
+      personId: personId ?? this.personId,
+      name: name ?? this.name,
+      amount: amount ?? this.amount,
+      kind: kind ?? this.kind,
+      accountId: accountId ?? this.accountId,
+      settledTransactionId: settledTransactionId ?? this.settledTransactionId,
+      lendedId: lendedId ?? this.lendedId,
+      dueDate: dueDate ?? this.dueDate,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (personId.present) {
+      map['person_id'] = Variable<String>(personId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (accountId.present) {
+      map['account_id'] = Variable<String>(accountId.value);
+    }
+    if (settledTransactionId.present) {
+      map['settled_transaction_id'] =
+          Variable<String>(settledTransactionId.value);
+    }
+    if (lendedId.present) {
+      map['lended_id'] = Variable<String>(lendedId.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<String>(dueDate.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BillSharesCompanion(')
+          ..write('id: $id, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('personId: $personId, ')
+          ..write('name: $name, ')
+          ..write('amount: $amount, ')
+          ..write('kind: $kind, ')
+          ..write('accountId: $accountId, ')
+          ..write('settledTransactionId: $settledTransactionId, ')
+          ..write('lendedId: $lendedId, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13730,6 +14287,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $Gam3yaPaymentsTable gam3yaPayments = $Gam3yaPaymentsTable(this);
   late final $LendedPaymentsTable lendedPayments = $LendedPaymentsTable(this);
   late final $BalanceEditsTable balanceEdits = $BalanceEditsTable(this);
+  late final $BillSharesTable billShares = $BillSharesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -13759,7 +14317,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         gam3yas,
         gam3yaPayments,
         lendedPayments,
-        balanceEdits
+        balanceEdits,
+        billShares
       ];
 }
 
@@ -20403,6 +20962,274 @@ typedef $$BalanceEditsTableProcessedTableManager = ProcessedTableManager<
     ),
     BalanceEditEntry,
     PrefetchHooks Function()>;
+typedef $$BillSharesTableCreateCompanionBuilder = BillSharesCompanion Function({
+  required String id,
+  required String transactionId,
+  Value<String?> personId,
+  Value<String> name,
+  required double amount,
+  Value<String> kind,
+  Value<String?> accountId,
+  Value<String?> settledTransactionId,
+  Value<String?> lendedId,
+  Value<String?> dueDate,
+  required String createdAt,
+  Value<int> rowid,
+});
+typedef $$BillSharesTableUpdateCompanionBuilder = BillSharesCompanion Function({
+  Value<String> id,
+  Value<String> transactionId,
+  Value<String?> personId,
+  Value<String> name,
+  Value<double> amount,
+  Value<String> kind,
+  Value<String?> accountId,
+  Value<String?> settledTransactionId,
+  Value<String?> lendedId,
+  Value<String?> dueDate,
+  Value<String> createdAt,
+  Value<int> rowid,
+});
+
+class $$BillSharesTableFilterComposer
+    extends Composer<_$AppDatabase, $BillSharesTable> {
+  $$BillSharesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get transactionId => $composableBuilder(
+      column: $table.transactionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get personId => $composableBuilder(
+      column: $table.personId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get accountId => $composableBuilder(
+      column: $table.accountId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get settledTransactionId => $composableBuilder(
+      column: $table.settledTransactionId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lendedId => $composableBuilder(
+      column: $table.lendedId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get dueDate => $composableBuilder(
+      column: $table.dueDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$BillSharesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BillSharesTable> {
+  $$BillSharesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get transactionId => $composableBuilder(
+      column: $table.transactionId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get personId => $composableBuilder(
+      column: $table.personId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+      column: $table.amount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get accountId => $composableBuilder(
+      column: $table.accountId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get settledTransactionId => $composableBuilder(
+      column: $table.settledTransactionId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lendedId => $composableBuilder(
+      column: $table.lendedId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get dueDate => $composableBuilder(
+      column: $table.dueDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BillSharesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BillSharesTable> {
+  $$BillSharesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get transactionId => $composableBuilder(
+      column: $table.transactionId, builder: (column) => column);
+
+  GeneratedColumn<String> get personId =>
+      $composableBuilder(column: $table.personId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get accountId =>
+      $composableBuilder(column: $table.accountId, builder: (column) => column);
+
+  GeneratedColumn<String> get settledTransactionId => $composableBuilder(
+      column: $table.settledTransactionId, builder: (column) => column);
+
+  GeneratedColumn<String> get lendedId =>
+      $composableBuilder(column: $table.lendedId, builder: (column) => column);
+
+  GeneratedColumn<String> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$BillSharesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $BillSharesTable,
+    BillShareEntry,
+    $$BillSharesTableFilterComposer,
+    $$BillSharesTableOrderingComposer,
+    $$BillSharesTableAnnotationComposer,
+    $$BillSharesTableCreateCompanionBuilder,
+    $$BillSharesTableUpdateCompanionBuilder,
+    (
+      BillShareEntry,
+      BaseReferences<_$AppDatabase, $BillSharesTable, BillShareEntry>
+    ),
+    BillShareEntry,
+    PrefetchHooks Function()> {
+  $$BillSharesTableTableManager(_$AppDatabase db, $BillSharesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BillSharesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BillSharesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BillSharesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> transactionId = const Value.absent(),
+            Value<String?> personId = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<double> amount = const Value.absent(),
+            Value<String> kind = const Value.absent(),
+            Value<String?> accountId = const Value.absent(),
+            Value<String?> settledTransactionId = const Value.absent(),
+            Value<String?> lendedId = const Value.absent(),
+            Value<String?> dueDate = const Value.absent(),
+            Value<String> createdAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BillSharesCompanion(
+            id: id,
+            transactionId: transactionId,
+            personId: personId,
+            name: name,
+            amount: amount,
+            kind: kind,
+            accountId: accountId,
+            settledTransactionId: settledTransactionId,
+            lendedId: lendedId,
+            dueDate: dueDate,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String transactionId,
+            Value<String?> personId = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            required double amount,
+            Value<String> kind = const Value.absent(),
+            Value<String?> accountId = const Value.absent(),
+            Value<String?> settledTransactionId = const Value.absent(),
+            Value<String?> lendedId = const Value.absent(),
+            Value<String?> dueDate = const Value.absent(),
+            required String createdAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BillSharesCompanion.insert(
+            id: id,
+            transactionId: transactionId,
+            personId: personId,
+            name: name,
+            amount: amount,
+            kind: kind,
+            accountId: accountId,
+            settledTransactionId: settledTransactionId,
+            lendedId: lendedId,
+            dueDate: dueDate,
+            createdAt: createdAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$BillSharesTable, BillShareEntry>(table),
+                    BaseReferences<_$AppDatabase, $BillSharesTable,
+                        BillShareEntry>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$BillSharesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $BillSharesTable,
+    BillShareEntry,
+    $$BillSharesTableFilterComposer,
+    $$BillSharesTableOrderingComposer,
+    $$BillSharesTableAnnotationComposer,
+    $$BillSharesTableCreateCompanionBuilder,
+    $$BillSharesTableUpdateCompanionBuilder,
+    (
+      BillShareEntry,
+      BaseReferences<_$AppDatabase, $BillSharesTable, BillShareEntry>
+    ),
+    BillShareEntry,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -20458,4 +21285,6 @@ class $AppDatabaseManager {
       $$LendedPaymentsTableTableManager(_db, _db.lendedPayments);
   $$BalanceEditsTableTableManager get balanceEdits =>
       $$BalanceEditsTableTableManager(_db, _db.balanceEdits);
+  $$BillSharesTableTableManager get billShares =>
+      $$BillSharesTableTableManager(_db, _db.billShares);
 }

@@ -250,6 +250,119 @@ class Account {
       );
 }
 
+/// One line on a bill: someone else's part of it, and how that part was
+/// settled. The bill itself stays one expense for its full amount, so the same
+/// money is never counted twice: a part someone already paid lands in the
+/// account it came into, and a part someone still owes becomes a receivable
+/// against them rather than a discount on the bill.
+class BillShare {
+  final String id;
+  final String transactionId;
+
+  /// The person in People this line names, when it names one. A line typed
+  /// fresh keeps a null id and only its [name].
+  final String? personId;
+  final String name;
+  final double amount;
+
+  /// [kBillSharePaid]: their part, already in his hand, in [accountId].
+  /// [kBillShareOwed]: their part, still owed to him - a receivable.
+  /// [kBillShareLoan]: their part, paid for him - money he owes them.
+  final String kind;
+  final String? accountId;
+
+  /// The inflow this line wrote into [accountId], when it wrote one.
+  final String? settledTransactionId;
+
+  /// The receivable or payable this line wrote, when it wrote one.
+  final String? lendedId;
+
+  /// Optional: a receivable with no date is open-ended, which is the default.
+  final String? dueDate;
+  final String createdAt;
+
+  const BillShare({
+    required this.id,
+    required this.transactionId,
+    this.personId,
+    this.name = '',
+    required this.amount,
+    this.kind = kBillSharePaid,
+    this.accountId,
+    this.settledTransactionId,
+    this.lendedId,
+    this.dueDate,
+    this.createdAt = '',
+  });
+
+  bool get isPaid => kind == kBillSharePaid;
+  bool get isOwed => kind == kBillShareOwed;
+  bool get isLoan => kind == kBillShareLoan;
+
+  BillShare copyWith({
+    String? id,
+    String? transactionId,
+    String? personId,
+    String? name,
+    double? amount,
+    String? kind,
+    String? accountId,
+    String? settledTransactionId,
+    String? lendedId,
+    String? dueDate,
+    String? createdAt,
+  }) =>
+      BillShare(
+        id: id ?? this.id,
+        transactionId: transactionId ?? this.transactionId,
+        personId: personId ?? this.personId,
+        name: name ?? this.name,
+        amount: amount ?? this.amount,
+        kind: kind ?? this.kind,
+        accountId: accountId ?? this.accountId,
+        settledTransactionId:
+            settledTransactionId ?? this.settledTransactionId,
+        lendedId: lendedId ?? this.lendedId,
+        dueDate: dueDate ?? this.dueDate,
+        createdAt: createdAt ?? this.createdAt,
+      );
+
+  /// How much of the bill this line takes off his own share.
+  double get share => amount;
+
+  factory BillShare.fromMap(Map<String, dynamic> m) => BillShare(
+        id: m['id'] as String,
+        transactionId: (m['transaction_id'] ?? '') as String,
+        personId: m['person_id'] as String?,
+        name: (m['name'] ?? '') as String,
+        amount: (m['amount'] as num?)?.toDouble() ?? 0,
+        kind: (m['kind'] ?? kBillSharePaid) as String,
+        accountId: m['account_id'] as String?,
+        settledTransactionId: m['settled_transaction_id'] as String?,
+        lendedId: m['lended_id'] as String?,
+        dueDate: m['due_date'] as String?,
+        createdAt: (m['created_at'] ?? '') as String,
+      );
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'transaction_id': transactionId,
+        'person_id': personId,
+        'name': name,
+        'amount': amount,
+        'kind': kind,
+        'account_id': accountId,
+        'settled_transaction_id': settledTransactionId,
+        'lended_id': lendedId,
+        'due_date': dueDate,
+        'created_at': createdAt,
+      };
+}
+
+const String kBillSharePaid = 'share';
+const String kBillShareOwed = 'owed';
+const String kBillShareLoan = 'loan';
+
 class AppCategory {
   final String id;
   String name;
@@ -334,6 +447,7 @@ class AppCategory {
 }
 
 const Set<String> kNeutralFlowCategories = {
+  'sys_bill_share',
   'sys_deposit',
   'sys_withdraw',
   'sys_gam3ya_contribution',

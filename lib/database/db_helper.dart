@@ -141,6 +141,18 @@ class DBHelper {
       AppDatabase.instance.deleteLendedPerson(id);
 
   // ── Lended Money (per-person ledger entries) ────────────────────────────
+  static Future<List<BillShare>> getBillSharesFor(String transactionId) =>
+      AppDatabase.instance.getBillSharesFor(transactionId);
+
+  static Future<List<BillShare>> getAllBillShares() =>
+      AppDatabase.instance.getAllBillShares();
+
+  static Future<void> insertBillShare(BillShare s) =>
+      AppDatabase.instance.insertBillShare(s);
+
+  static Future<void> deleteBillSharesFor(String transactionId) =>
+      AppDatabase.instance.deleteBillSharesFor(transactionId);
+
   static Future<List<LendedMoney>> getLended() =>
       AppDatabase.instance.getLended();
 

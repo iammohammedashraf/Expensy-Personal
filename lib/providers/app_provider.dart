@@ -321,6 +321,11 @@ class AppProvider extends ChangeNotifier {
   List<WishlistItem>          wishlist     = [];
   List<LendedPerson>          lendedPeople = [];
   List<LendedMoney>           lended       = [];
+
+  /// Every bill's other people, in one list; a bill's own lines are found by
+  /// its transaction id. Kept loaded so a row can draw its lines without a
+  /// query of its own.
+  List<BillShare>             billShares   = [];
   List<LendedPayment>         lendedPayments = [];
   List<AssetItem>             assets       = [];
   List<Budget>                budgets      = [];
@@ -455,6 +460,7 @@ class AppProvider extends ChangeNotifier {
       DBHelper.getGam3yas(),
       DBHelper.getLendedPayments(),
       DBHelper.getAllAccountSplits(),
+      DBHelper.getAllBillShares(),
     ]);
     accounts             = results[0] as List<Account>;
     categories           = results[1] as List<AppCategory>;
@@ -481,6 +487,7 @@ class AppProvider extends ChangeNotifier {
     gam3yaPayments       = await DBHelper.getGam3yaPayments();
     lendedPayments       = results[19] as List<LendedPayment>;
     accountSplits        = results[20] as List<AccountSplit>;
+    billShares           = results[21] as List<BillShare>;
     balanceEdits         = await DBHelper.getBalanceEdits();
     _rebuildSplitsCache();
     _rebuildAccountSplitsCache();
@@ -1978,6 +1985,7 @@ class AppProvider extends ChangeNotifier {
     List<AccountSplit>? accountSplits,
     double feeAmount = 0,
     String? feeAccountId,
+    List<BillShare>? shares,
   }) async {
     await _serializeMutation(() async {
       final useAccountSplits =
@@ -2013,11 +2021,90 @@ class AppProvider extends ChangeNotifier {
         feeBalId = balanceAccountIdFor(feeTx.accountId);
       }
 
+      // Every line on the bill is written in the same commit as the bill
+      // itself: a part already paid becomes an inflow in the account it came
+      // into, and a part still owed becomes a receivable against that person.
+      final shareInflows = <AppTransaction>[];
+      final shareLines = <BillShare>[];
+      final newPeople = <LendedPerson>[];
+      final newLended = <LendedMoney>[];
+      final now = DateTime.now().toIso8601String();
+
+      Future<void> writeShares() async {
+        for (final line in shares ?? const <BillShare>[]) {
+          if (line.amount <= 0) continue;
+          var out = line.copyWith(
+              id: line.id.isEmpty ? newId() : line.id,
+              transactionId: txToSave.id,
+              createdAt: now);
+          if (out.isPaid) {
+            final accId = balanceAccountIdFor(out.accountId ?? txToSave.accountId);
+            final inflow = AppTransaction(
+              id: newId(),
+              type: 'income',
+              amount: out.amount,
+              description: txToSave.description.isEmpty
+                  ? 'Bill share'
+                  : txToSave.description,
+              accountId: accId,
+              paidViaAccountId: null,
+              categoryId: 'sys_bill_share',
+              date: txToSave.date,
+              note: 'bill:${txToSave.id}',
+              currency: txToSave.currency,
+            );
+            await DBHelper.applyTransactionWithBalance(inflow, out.amount);
+            out = out.copyWith(accountId: accId, settledTransactionId: inflow.id);
+            shareInflows.add(inflow);
+          } else {
+            // A receivable needs a person to sit against. A name typed on the
+            // bill finds that person if they exist and creates them if not.
+            var personId = out.personId;
+            if (personId == null || personId.isEmpty) {
+              final name = out.name.trim();
+              final existing = lendedPeople.firstWhere(
+                (p) => p.name.trim().toLowerCase() == name.toLowerCase(),
+                orElse: () => LendedPerson(
+                    id: newId(), name: name, colorValue: 0xFF6750A4),
+              );
+              if (lendedPeople.every((p) => p.id != existing.id)) {
+                newPeople.add(existing);
+                await DBHelper.insertLendedPerson(existing);
+              }
+              personId = existing.id;
+            }
+            final lended = LendedMoney(
+              id: newId(),
+              personId: personId,
+              amount: out.amount,
+              type: out.isOwed ? 'lent' : 'borrowed',
+              accountId: null,
+              date: txToSave.date,
+              dueDate: (out.dueDate ?? '').isEmpty
+                  ? null
+                  : DateTime.tryParse(out.dueDate!),
+              // The row reads as the bill it came from. The link back to the
+              // bill is bill_shares.lended_id, not a string in the note.
+              notes: txToSave.description.isEmpty
+                  ? 'Bill share'
+                  : txToSave.description,
+              currency: txToSave.currency,
+            );
+            await DBHelper.insertLended(lended);
+            newLended.add(lended);
+            out = out.copyWith(personId: personId, lendedId: lended.id);
+          }
+          await DBHelper.insertBillShare(out);
+          shareLines.add(out);
+        }
+      }
+
       await DBHelper.transaction(() async {
         await DBHelper.applyTransactionWithBalance(txToSave, delta);
         if (splits != null) {
           await DBHelper.saveTransactionSplits(txToSave.id, splits);
         }
+        await writeShares();
         if (splitDeltas != null && accountSplits != null) {
           for (var i = 0; i < accountSplits.length; i++) {
             await DBHelper.applyBalanceDelta(
@@ -2049,6 +2136,19 @@ class AppProvider extends ChangeNotifier {
         _patchAccountBalance(balanceAccountId, delta);
       }
       _insertTransactionInMemory(txToSave);
+      for (final inflow in shareInflows) {
+        _patchAccountBalance(inflow.accountId, inflow.amount);
+        _insertTransactionInMemory(inflow);
+      }
+      if (shareLines.isNotEmpty) {
+        billShares = [...billShares, ...shareLines];
+      }
+      if (newLended.isNotEmpty) {
+        lended = [...newLended, ...lended];
+      }
+      if (newPeople.isNotEmpty) {
+        lendedPeople = [...lendedPeople, ...newPeople];
+      }
       if (feeTx != null) {
         _patchAccountBalance(feeBalId!, -feeAmount);
         _insertTransactionInMemory(feeTx);
@@ -2655,6 +2755,37 @@ class AppProvider extends ChangeNotifier {
           _splitsByTxId.remove(feeTx.id);
           transactions =
               transactions.where((x) => x.id != feeTx.id).toList();
+        }
+
+        // A bill's other people go with the bill: the inflow it wrote is
+        // reversed and dropped, and a receivable it wrote is removed, because
+        // the bill that justified it is gone.
+        final lines = billSharesFor(id);
+        for (final line in lines) {
+          final inflowId = line.settledTransactionId;
+          if (inflowId != null && inflowId.isNotEmpty) {
+            final inflow =
+                transactions.where((x) => x.id == inflowId).firstOrNull;
+            if (inflow != null) {
+              final balId = balanceAccountIdFor(inflow.accountId);
+              final rev = _txDelta(inflow, reverse: true);
+              await DBHelper.applyDeleteTransactionWithBalance(
+                  inflowId, balId, rev);
+              _patchAccountBalance(balId, rev);
+              transactions =
+                  transactions.where((x) => x.id != inflowId).toList();
+            }
+          }
+          final lendedId = line.lendedId;
+          if (lendedId != null && lendedId.isNotEmpty) {
+            await DBHelper.deleteLended(lendedId);
+          }
+        }
+        if (lines.isNotEmpty) {
+          await DBHelper.deleteBillSharesFor(id);
+          billShares =
+              billShares.where((s) => s.transactionId != id).toList();
+          lended = await DBHelper.getLended();
         }
       } else {
         await DBHelper.deleteTransaction(id);
@@ -3487,6 +3618,20 @@ class AppProvider extends ChangeNotifier {
       notifyListeners();
       recordNetWorthSnapshot();
     });
+  }
+
+  /// The lines on one bill: who else was in it and what became of their part.
+  List<BillShare> billSharesFor(String transactionId) =>
+      billShares.where((s) => s.transactionId == transactionId).toList();
+
+  /// What the bill actually cost him once everyone else's part is counted:
+  /// the bill less the parts already in his hand and the parts still owed.
+  double ownShareOf(AppTransaction t) {
+    final lines = billSharesFor(t.id);
+    if (lines.isEmpty) return t.amount;
+    final others = lines.fold<double>(0, (sum, s) => sum + s.amount);
+    final own = t.amount - others;
+    return own < 0 ? 0 : own;
   }
 
   /// All ledger entries belonging to [personId], most recent first.

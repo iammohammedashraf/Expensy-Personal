@@ -5788,4 +5788,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get theming_screen_settings => 'Settings';
+
+  @override
+  String get bill_pill => 'Bill split';
+
+  @override
+  String get bill_whoWasWith => 'Who was with you on this bill';
+
+  @override
+  String get bill_hint =>
+      'Their part stays out of your own cost. Paid money lands in an account; owed money becomes a debt against them.';
+
+  @override
+  String get bill_addPerson => 'Add someone';
+
+  @override
+  String get bill_name => 'Name';
+
+  @override
+  String get bill_amount => 'Amount';
+
+  @override
+  String get bill_paid => 'Paid';
+
+  @override
+  String get bill_owed => 'Owes me';
+
+  @override
+  String get bill_loan => 'I owe them';
+
+  @override
+  String get bill_paidInto => 'Paid into';
+
+  @override
+  String get bill_chooseAccount => 'Choose account';
+
+  @override
+  String get bill_yourShare => 'Your share';
+
+  @override
+  String get bill_remove => 'Remove';
+
+  @override
+  String get bill_shares => 'Who was in this bill';
 }

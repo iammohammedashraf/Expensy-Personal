@@ -99,6 +99,13 @@ TransactionRowData transactionRowData(
                       ? displayCurrency
                       : fees.first.currency))),
     if (t.recurringId != null) const RecurringTab(),
+    // A bill someone else was in: one tab per line, naming their part. The
+    // money is still one expense; the tabs say who else was in it.
+    for (final s in app.billSharesFor(t.id))
+      TintedPill(
+        label: '${s.name} ${formatAmount(s.amount, displayCurrency)}',
+        color: s.isPaid ? Ember.income : Ember.accent,
+      ),
     if (mainCat != null)
       TintedPill(
           label: app.categoryDisplayName(mainCat.id, fallback: mainCat.name),

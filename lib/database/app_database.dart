@@ -62,6 +62,7 @@ LazyDatabase _openConnection() {
   Gam3yaPayments,
   LendedPayments,
   BalanceEdits,
+  BillShares,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
@@ -74,7 +75,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 43;
+  static const int currentSchemaVersion = 44;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -103,6 +104,8 @@ class AppDatabase extends _$AppDatabase {
               'CREATE INDEX IF NOT EXISTS idx_cat_parent ON categories(parent_id);');
           await customStatement(
               'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_bs_transaction_id ON bill_shares(transaction_id);');
           await _insertDefaultCategories();
         },
         onUpgrade: (m, from, to) async {
@@ -257,6 +260,24 @@ class AppDatabase extends _$AppDatabase {
               await customStatement(
                   "UPDATE accounts SET set_aside = 1 WHERE type = 'savings';");
             }
+          }
+
+          if (from < 44) {
+            await m.createTable(billShares);
+            await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_bs_transaction_id ON bill_shares(transaction_id);');
+            // The bill-share category is new with this schema, so an existing
+            // database gets it here rather than waiting for a fresh install.
+            await into(categories).insert(
+              CategoriesCompanion.insert(
+                id: 'sys_bill_share',
+                name: 'Bill share',
+                nameAr: const Value('مساهمة في فاتورة'),
+                type: 'transfer',
+                colorValue: 0xFF8E6E53,
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
           }
         },
         beforeOpen: (details) async {
@@ -926,6 +947,30 @@ class AppDatabase extends _$AppDatabase {
           variables: [Variable<String>(id)]);
     });
   }
+
+  // ── Bill shares ──────────────────────────────────────────────────────────
+  /// Every line on one bill, oldest first: who else was in it and what became
+  /// of their part.
+  Future<List<BillShare>> getBillSharesFor(String transactionId) async {
+    final rows = await customSelect(
+        'SELECT * FROM bill_shares WHERE transaction_id = ? ORDER BY created_at, id',
+        variables: [Variable<String>(transactionId)]).get();
+    return rows.map((r) => BillShare.fromMap(r.data)).toList();
+  }
+
+  Future<List<BillShare>> getAllBillShares() async {
+    final rows =
+        await customSelect('SELECT * FROM bill_shares ORDER BY created_at, id')
+            .get();
+    return rows.map((r) => BillShare.fromMap(r.data)).toList();
+  }
+
+  Future<void> insertBillShare(BillShare s) async =>
+      insertMap('bill_shares', s.toMap());
+
+  Future<void> deleteBillSharesFor(String transactionId) async =>
+      customUpdate('DELETE FROM bill_shares WHERE transaction_id = ?',
+          variables: [Variable<String>(transactionId)]);
 
   // ── Lended Money ─────────────────────────────────────────────────────────
   Future<List<LendedMoney>> getLended() async {

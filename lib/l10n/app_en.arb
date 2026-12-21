@@ -3359,5 +3359,19 @@
   "theming_screen_certificates": "Certificates",
   "theming_screen_gam3ya": "Gam3ya",
   "theming_screen_more": "More",
-  "theming_screen_settings": "Settings"
+  "theming_screen_settings": "Settings",
+  "bill_pill": "Bill split",
+  "bill_whoWasWith": "Who was with you on this bill",
+  "bill_hint": "Their part stays out of your own cost. Paid money lands in an account; owed money becomes a debt against them.",
+  "bill_addPerson": "Add someone",
+  "bill_name": "Name",
+  "bill_amount": "Amount",
+  "bill_paid": "Paid",
+  "bill_owed": "Owes me",
+  "bill_loan": "I owe them",
+  "bill_paidInto": "Paid into",
+  "bill_chooseAccount": "Choose account",
+  "bill_yourShare": "Your share",
+  "bill_remove": "Remove",
+  "bill_shares": "Who was in this bill"
 }

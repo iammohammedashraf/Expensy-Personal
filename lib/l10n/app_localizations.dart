@@ -9881,6 +9881,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get theming_screen_settings;
+
+  /// No description provided for @bill_pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill split'**
+  String get bill_pill;
+
+  /// No description provided for @bill_whoWasWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Who was with you on this bill'**
+  String get bill_whoWasWith;
+
+  /// No description provided for @bill_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Their part stays out of your own cost. Paid money lands in an account; owed money becomes a debt against them.'**
+  String get bill_hint;
+
+  /// No description provided for @bill_addPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add someone'**
+  String get bill_addPerson;
+
+  /// No description provided for @bill_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get bill_name;
+
+  /// No description provided for @bill_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get bill_amount;
+
+  /// No description provided for @bill_paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get bill_paid;
+
+  /// No description provided for @bill_owed.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes me'**
+  String get bill_owed;
+
+  /// No description provided for @bill_loan.
+  ///
+  /// In en, this message translates to:
+  /// **'I owe them'**
+  String get bill_loan;
+
+  /// No description provided for @bill_paidInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid into'**
+  String get bill_paidInto;
+
+  /// No description provided for @bill_chooseAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose account'**
+  String get bill_chooseAccount;
+
+  /// No description provided for @bill_yourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get bill_yourShare;
+
+  /// No description provided for @bill_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bill_remove;
+
+  /// No description provided for @bill_shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Who was in this bill'**
+  String get bill_shares;
 }
 
 class _AppLocalizationsDelegate

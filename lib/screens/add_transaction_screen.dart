@@ -131,6 +131,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
   // ── Split Transaction State ───────────────────────────────────────────────
   bool _isSplit = false;
+
+  /// The bill's other people. On, the entry carries a line per person, and
+  /// saving writes what became of each part along with the bill itself.
+  bool _billSplit = false;
+  final List<BillShare> _billLines = [];
   List<_SplitDraft> _splits = [];
   TextEditingController? _activeAmountController;
   late final FocusNode _amtFocusNode;
@@ -282,6 +287,23 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       _accountId = id;
       // Reset currency to new account's currency
       _currency = acc?.currency ?? app.settings.currency;
+    });
+  }
+
+  void _toggleBill(bool val) {
+    AppHaptics.tap(context, HapticStrength.light);
+    setState(() {
+      _billSplit = val;
+      if (val && _billLines.isEmpty) {
+        // One empty line, so the section opens as something to fill rather
+        // than an empty box with a plus under it.
+        _billLines.add(BillShare(
+            id: '',
+            transactionId: '',
+            amount: 0,
+            kind: kBillSharePaid,
+            accountId: _accountId));
+      }
     });
   }
 
@@ -793,6 +815,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           accountSplits: accSplitPayload,
           feeAmount: txFeeAmount,
           feeAccountId: txFeeAccountId,
+          shares: _billSplit
+              ? _billLines
+                  .where((l) => l.amount > 0 && l.name.trim().isNotEmpty)
+                  .toList()
+              : null,
         );
         if (_isRepetitive && !_isSplit) {
           final repVal = int.tryParse(_repFreqCtrl.text) ?? 1;
@@ -1202,6 +1229,18 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                 compact: true,
                                 onTap: () => _toggleAccSplit(!_isAccSplit),
                               ),
+                            if (!isLocked &&
+                                _type == 'expense' &&
+                                !_isSplit &&
+                                !_isAccSplit)
+                              EmberPill(
+                                key: const Key('billSplitPill'),
+                                label: l10n.bill_pill,
+                                selected: _billSplit,
+                                accent: accent,
+                                compact: true,
+                                onTap: () => _toggleBill(!_billSplit),
+                              ),
                             if (!isEdit && !_isTransferMode && !_isSplit) ...[
                               EmberPill(
                                 label: l10n.entry_pill_upcoming,
@@ -1281,6 +1320,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         if (_isAccSplit && !_isTransferMode) ...[
                           const SizedBox(height: 12),
                           _buildAccountSplitEditor(app, sym),
+                        ],
+                        if (_billSplit && !_isSplit && !isEdit) ...[
+                          const SizedBox(height: 12),
+                          _buildBillEditor(app, l10n, accent, sym),
                         ],
 
                         // Repetition settings
@@ -1588,6 +1631,172 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             ]),
           ),
       ],
+    );
+  }
+
+  /// Who else was in the bill. Each line is one person's part and what became
+  /// of it: already in his hand in an account, still owed to him, or paid for
+  /// him and owed by him. The bill stays one expense for its full amount.
+  Widget _buildBillEditor(
+      AppProvider app, AppLocalizations l10n, Color accent, String sym) {
+    final total = ExpressionEvaluator.evaluate(_amtCtrl.text) ??
+        parseAmountText(_amtCtrl.text) ??
+        0.0;
+    final others = _billLines.fold<double>(0, (sum, l) => sum + l.amount);
+    final own = total - others;
+    final currency = app.settings.currency;
+
+    return Container(
+      key: const Key('billEditor'),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Ember.line),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l10n.bill_whoWasWith,
+            style: const TextStyle(
+                color: Ember.text, fontSize: 13.5, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 2),
+        Text(l10n.bill_hint,
+            style: const TextStyle(
+                color: Ember.muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 10),
+        for (var i = 0; i < _billLines.length; i++)
+          _billLineRow(i, app, l10n, accent, sym, currency),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: EmberPill(
+            key: const Key('billAddPerson'),
+            label: l10n.bill_addPerson,
+            icon: Icons.person_add_alt_1_rounded,
+            accent: accent,
+            compact: true,
+            onTap: () => setState(() => _billLines.add(BillShare(
+                id: '',
+                transactionId: '',
+                amount: 0,
+                kind: kBillSharePaid,
+                accountId: _accountId))),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(height: 1, color: Ember.line),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: Text(l10n.bill_yourShare,
+                style: const TextStyle(
+                    color: Ember.muted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700)),
+          ),
+          Text(formatAmount(own < 0 ? 0 : own, currency),
+              key: const Key('billOwnShare'),
+              style: TextStyle(
+                  color: own < 0 ? Ember.danger : Ember.text,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800)),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _billLineRow(int i, AppProvider app, AppLocalizations l10n,
+      Color accent, String sym, String currency) {
+    final line = _billLines[i];
+    final acc = line.accountId == null ? null : app.accountById(line.accountId!);
+    void put(BillShare next) => setState(() => _billLines[i] = next);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () async {
+                final v = await showEmberTextSheet(context,
+                    title: l10n.bill_name, initial: line.name);
+                if (v != null && mounted) put(line.copyWith(name: v.trim()));
+              },
+              child: Text(
+                line.name.trim().isEmpty ? l10n.bill_name : line.name,
+                style: TextStyle(
+                    color: line.name.trim().isEmpty ? Ember.faint : Ember.text,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () async {
+              final v = await showEmberTextSheet(context,
+                  title: l10n.bill_amount,
+                  initial: line.amount == 0 ? '' : line.amount.toStringAsFixed(2));
+              final parsed =
+                  ExpressionEvaluator.evaluate(v ?? '') ?? parseAmountText(v ?? '');
+              if (parsed != null && mounted) put(line.copyWith(amount: parsed));
+            },
+            child: Text(formatAmount(line.amount, currency),
+                style: TextStyle(
+                    color: line.amount == 0 ? Ember.faint : accent,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800)),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+            tooltip: l10n.bill_remove,
+            icon: const Icon(Icons.close_rounded, size: 16, color: Ember.faint),
+            onPressed: () => setState(() => _billLines.removeAt(i)),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          EmberPill(
+            label: l10n.bill_paid,
+            selected: line.isPaid,
+            accent: accent,
+            compact: true,
+            onTap: () => put(line.copyWith(
+                kind: kBillSharePaid, accountId: line.accountId ?? _accountId)),
+          ),
+          EmberPill(
+            label: l10n.bill_owed,
+            selected: line.isOwed,
+            accent: accent,
+            compact: true,
+            onTap: () => put(line.copyWith(kind: kBillShareOwed)),
+          ),
+          EmberPill(
+            label: l10n.bill_loan,
+            selected: line.isLoan,
+            accent: accent,
+            compact: true,
+            onTap: () => put(line.copyWith(kind: kBillShareLoan)),
+          ),
+          if (line.isPaid)
+            EmberPill(
+              key: const Key('billPaidInto'),
+              label: acc?.name ?? l10n.bill_paidInto,
+              icon: Icons.account_balance_wallet_outlined,
+              accent: accent,
+              compact: true,
+              onTap: () async {
+                final id = await showEmberAccountSheet(context,
+                    accounts: app.spendableAccounts,
+                    selectedId: line.accountId,
+                    title: l10n.bill_paidInto);
+                if (id != null && mounted) put(line.copyWith(accountId: id));
+              },
+            ),
+        ]),
+      ]),
     );
   }
 
