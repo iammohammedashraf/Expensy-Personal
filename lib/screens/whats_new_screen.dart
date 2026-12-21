@@ -39,6 +39,16 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.14.1.115', 'One Sheet', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.layers_rounded,
+        'The category picker opens inside its own sheet',
+        'Tapping a category in the picker no longer opens a second sheet on top of the first. The sheet swaps what it is showing: the category you tapped is replaced in place by its subcategories, with a way back to the full list, and the amount keypad does not follow you in. It works the same in Single and Multiple, in both languages, and the amount left to allocate stays where it was.',
+        kind: ChangeKind.fix,
+        titleAr: 'اختيار الفئة بقى جوه نفس الشيت',
+        detailAr:
+            'لما تدوس على فئة في الاختيار مابقاش يفتح شيت تاني فوق الأول. الشيت بيبدّل اللي بيعرضه: الفئة اللي دوس عليها بتتحول في مكانها لفئاتها الفرعية، ومعاها طريقة ترجع للقائمة كلها، وكيبورد المبلغ مابيدخلش معاك. بيشتغل زي ما هو في الفردي والمتعدد، وفي اللغتين، والمبلغ المتبقي للتوزيع بيفضل زي ما هو.',
+    ),
   ReleaseNotes('1.19.14.0.114', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.touch_app_rounded,
@@ -1256,6 +1266,7 @@ const Map<String, String> kShipDates = {
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
   '1.19.14.0': '2026-12-21',
+  '1.19.14.1.115': '2026-12-21',
   '1.19.14.0.114': '2026-12-21',
 };
 
@@ -1306,6 +1317,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.19.14.1.115': 'One Sheet',
   '1.19.14.0.114': 'Hearth',
 };
 
@@ -1339,6 +1351,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.19.14.1.115': 'شيت واحد',
   '1.19.14.0.114': 'هيرث',
 };
 

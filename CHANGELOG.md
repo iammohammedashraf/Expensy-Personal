@@ -10,6 +10,10 @@ number, and they stay in the history below so nothing disappears.
 
 Diagrams below render on GitHub. The system diagrams are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## 1.19.14.1.115 - One Sheet
+
+The category picker stops opening a second sheet on top of itself. Tapping a category now swaps the sheet's content in place: the subcategories appear where the categories were, with a way back to the full list, and the amount keypad does not follow you into the picker. Both modes, both languages. The fix that shipped in 1.19.14.0.114 are carried over unchanged in this build, including the date that stays on the sheet when it drags up into the dial, the account picker as a tree, the repeat mark that opens its rule and the darker ground under the rows.
+
 ## Release map
 
 ```mermaid
