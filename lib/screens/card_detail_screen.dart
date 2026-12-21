@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import '../utils/account_names.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import 'account_detail_screen.dart';
@@ -64,7 +65,7 @@ class CardDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(acc.name,
+        title: Text(accountDisplayName(acc, app.accounts),
             style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
@@ -104,7 +105,7 @@ class CardDetailScreen extends StatelessWidget {
                 Row(children: [
                   Expanded(
                     child: Text(
-                      acc.name,
+                      accountDisplayName(acc, app.accounts),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

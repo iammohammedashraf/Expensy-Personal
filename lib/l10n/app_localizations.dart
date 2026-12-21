@@ -8829,6 +8829,12 @@ abstract class AppLocalizations {
   /// **'Same account'**
   String get add_transaction_sameAccount;
 
+  /// No description provided for @add_transaction_otherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Other account'**
+  String get add_transaction_otherAccount;
+
   /// No description provided for @add_transaction_time.
   ///
   /// In en, this message translates to:

@@ -2827,6 +2827,7 @@
   "add_transaction_extraFeeOptional": "Extra fee (optional)",
   "add_transaction_feePaidFrom": "Fee paid from",
   "add_transaction_sameAccount": "Same account",
+  "add_transaction_otherAccount": "Other account",
   "add_transaction_time": "Time",
   "add_transaction_accountSplitNeedTwo": "Pick at least two accounts",
   "add_transaction_accountSplitUnique": "Each account can be used once",
