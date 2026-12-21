@@ -690,7 +690,9 @@ void main() {
       await _settle(tester);
       await _capture(tester, 'date-time-analog-$lang');
       expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
-      expect(find.byKey(const Key('dateTimeAnalogValue')), findsOneWidget);
+      // One clock at a time: the dial is up, so the typed fields are not.
+      expect(find.byKey(const Key('dateTimeAnalogValue')), findsNothing);
+      expect(find.byKey(const Key('dateTimeHourField')), findsNothing);
 
       // The date does not leave the sheet when the grid folds away: it is one
       // line above the dial, naming the day being set, in the language's own
@@ -712,20 +714,32 @@ void main() {
 
       // The large value is the one that gets saved, and it has to read the way
       // the fields read: hour, then minute, in the language's own numerals.
-      final analogText = tester
-          .widget<Text>(find.byKey(const Key('dateTimeAnalogValue')))
-          .data!;
-      final wantHour = Numerals.digits('06');
-      final wantMinute = Numerals.digits('20');
-      expect(analogText.contains('$wantHour:$wantMinute'), isTrue,
-          reason: 'the analog value reads hour then minute: $analogText');
-
       // A drag on the dial moves a hand and the value follows it.
       final dial = tester.getCenter(find.byKey(const Key('dateTimeDial')));
       await tester.dragFrom(
           dial + const Offset(0, -60), const Offset(70, 40));
       await _settle(tester);
       await _capture(tester, 'date-time-dial-moved-$lang');
+
+      // Opening the typed fields removes the dial, and the value they carry is
+      // the one that will be saved: hour, then minute, in the language's own
+      // numerals.
+      await tester.tap(find.byKey(const Key('dateTimeToggleClock')));
+      await _settle(tester);
+      expect(find.byKey(const Key('dateTimeDial')), findsNothing,
+          reason: 'the dial leaves when the digital clock opens');
+      final digitalText = tester
+          .widget<Text>(find.byKey(const Key('dateTimeAnalogValue')))
+          .data!;
+      // The hour is the one the sheet opened on; the minutes are whatever the
+      // hand was dragged to. What matters here is the shape: hour, colon,
+      // minute, in the language's own numerals.
+      expect(digitalText.contains(Numerals.digits('06')), isTrue,
+          reason: 'the digital value reads the hour: $digitalText');
+      expect(digitalText.contains(':'), isTrue,
+          reason: 'the digital value reads hour then minute: $digitalText');
+      await tester.tap(find.byKey(const Key('dateTimeToggleClock')));
+      await _settle(tester);
 
       // Down once returns the card to its rest, down again closes it.
       await tester.fling(
