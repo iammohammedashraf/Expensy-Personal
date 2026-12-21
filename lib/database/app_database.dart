@@ -266,18 +266,6 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(billShares);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_bs_transaction_id ON bill_shares(transaction_id);');
-            // The bill-share category is new with this schema, so an existing
-            // database gets it here rather than waiting for a fresh install.
-            await into(categories).insert(
-              CategoriesCompanion.insert(
-                id: 'sys_bill_share',
-                name: 'Bill share',
-                nameAr: const Value('نصيب في فاتورة'),
-                type: 'transfer',
-                colorValue: 0xFF8E6E53,
-              ),
-              mode: InsertMode.insertOrIgnore,
-            );
           }
         },
         beforeOpen: (details) async {
