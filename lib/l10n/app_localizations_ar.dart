@@ -5843,4 +5843,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bill_shares => 'مين كان في الفاتورة';
+
+  @override
+  String get detail_edit => 'تعديل';
+
+  @override
+  String get detail_account => 'الحساب';
+
+  @override
+  String get detail_category => 'الفئة';
+
+  @override
+  String get detail_date => 'التاريخ';
+
+  @override
+  String get detail_fee => 'الرسوم';
+
+  @override
+  String get detail_note => 'ملاحظة';
 }

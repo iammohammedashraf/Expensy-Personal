@@ -3373,5 +3373,11 @@
   "bill_chooseAccount": "Choose account",
   "bill_yourShare": "Your share",
   "bill_remove": "Remove",
-  "bill_shares": "Who was in this bill"
+  "bill_shares": "Who was in this bill",
+  "detail_edit": "Edit",
+  "detail_account": "Account",
+  "detail_category": "Category",
+  "detail_date": "Date",
+  "detail_fee": "Fee",
+  "detail_note": "Note"
 }

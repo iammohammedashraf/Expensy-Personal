@@ -5822,4 +5822,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bill_shares => 'Who was in this bill';
+
+  @override
+  String get detail_edit => 'Edit';
+
+  @override
+  String get detail_account => 'Account';
+
+  @override
+  String get detail_category => 'Category';
+
+  @override
+  String get detail_date => 'Date';
+
+  @override
+  String get detail_fee => 'Fee';
+
+  @override
+  String get detail_note => 'Note';
 }

@@ -303,5 +303,66 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
     });
 
+    testWidgets('Detail card ($lang)', (tester) async {
+      await _loadFonts();
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+
+      final app = await _seedBill();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
+
+      final salary = app.transactions.firstWhere((t) => t.id == 'tx_salary');
+      await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
+      await _settle(tester);
+      await tester.tap(find.text(salary.description).first);
+      await _settle(tester);
+      expect(find.byKey(const Key('transactionDetailCard')), findsOneWidget);
+      expect(find.byType(AddTransactionScreen), findsNothing,
+          reason: 'the form stays shut until Edit');
+      expect(find.byKey(const Key('transactionDetailBill')), findsNothing,
+          reason: 'an entry with no people carries no bill section');
+      await _capture(tester, 'detail-entry-$lang');
+    });
+
+    testWidgets('Bill detail card ($lang)', (tester) async {
+      await _loadFonts();
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+
+      final app = await _seedBill();
+      app.settings.languageCode = lang;
+      ServiceLocalizations.setLanguageCode(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        Numerals.setLanguageCode('en');
+      });
+
+      final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
+      await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
+      await _settle(tester);
+      await tester.tap(find.text(bill.description).first);
+      await _settle(tester);
+      expect(find.byKey(const Key('transactionDetailCard')), findsOneWidget);
+      expect(find.byKey(const Key('transactionDetailBill')), findsOneWidget,
+          reason: "a bill's people read on the card");
+      await _capture(tester, 'detail-bill-$lang');
+
+      // Edit sits on the card, and the editor waits for it.
+      expect(find.byKey(const Key('transactionDetailEdit')), findsOneWidget);
+      expect(find.byType(AddTransactionScreen), findsNothing,
+          reason: 'the editor waits for Edit');
+    });
+
   }
 }

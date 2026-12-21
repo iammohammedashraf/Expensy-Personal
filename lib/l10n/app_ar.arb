@@ -1977,5 +1977,11 @@
   "bill_chooseAccount": "اختار حساب",
   "bill_yourShare": "نصيبك",
   "bill_remove": "امسح",
-  "bill_shares": "مين كان في الفاتورة"
+  "bill_shares": "مين كان في الفاتورة",
+  "detail_edit": "تعديل",
+  "detail_account": "الحساب",
+  "detail_category": "الفئة",
+  "detail_date": "التاريخ",
+  "detail_fee": "الرسوم",
+  "detail_note": "ملاحظة"
 }

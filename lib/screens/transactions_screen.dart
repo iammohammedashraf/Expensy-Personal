@@ -27,6 +27,7 @@ import '../utils/snackbar.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/record_time.dart';
 import '../widgets/transfer_pair_tile.dart';
+import '../widgets/transactions/transaction_detail_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
 import '../utils/numerals.dart';
 
@@ -835,12 +836,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           } else if (item.tx!.isInvestment) {
             showCertificateTransactionDialog(context, item.tx!);
           } else {
-            Navigator.push(
-              context,
-              ExpensySlideUpRoute(
-                builder: (_) => AddTransactionScreen(existing: item.tx!),
-              ),
-            );
+            // A tap looks at the entry; the card's Edit is what opens the form.
+            showTransactionDetailSheet(context,
+                transaction: item.tx!, fees: item.fees);
           }
         },
         onLongPress: () {

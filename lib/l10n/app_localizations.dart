@@ -9965,6 +9965,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who was in this bill'**
   String get bill_shares;
+
+  /// No description provided for @detail_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get detail_edit;
+
+  /// No description provided for @detail_account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get detail_account;
+
+  /// No description provided for @detail_category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get detail_category;
+
+  /// No description provided for @detail_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get detail_date;
+
+  /// No description provided for @detail_fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee'**
+  String get detail_fee;
+
+  /// No description provided for @detail_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get detail_note;
 }
 
 class _AppLocalizationsDelegate

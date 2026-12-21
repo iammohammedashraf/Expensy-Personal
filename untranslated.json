@@ -475,7 +475,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "de": [
@@ -954,7 +960,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "es": [
@@ -1433,7 +1445,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "fr": [
@@ -1912,7 +1930,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "hi": [
@@ -2391,7 +2415,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "it": [
@@ -2870,7 +2900,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "ja": [
@@ -3349,7 +3385,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "pt": [
@@ -3828,7 +3870,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "ru": [
@@ -4307,7 +4355,13 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ],
 
   "zh": [
@@ -4786,6 +4840,12 @@
     "bill_chooseAccount",
     "bill_yourShare",
     "bill_remove",
-    "bill_shares"
+    "bill_shares",
+    "detail_edit",
+    "detail_account",
+    "detail_category",
+    "detail_date",
+    "detail_fee",
+    "detail_note"
   ]
 }
