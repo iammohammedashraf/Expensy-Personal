@@ -7559,6 +7559,11 @@ class AppProvider extends ChangeNotifier {
     final gam3yaRows = gam3yaPayments
         .where((p) => p.transactionId == id)
         .toList();
+    // A bill's other people go with the bill when it is deleted, so the undo
+    // has to carry them. Handing these lines back to [addTransaction] rebuilds
+    // the share rows, the inflow a paid part wrote and the receivable an owed
+    // part wrote, exactly as the bill was first entered.
+    final txShares = billSharesFor(id);
     await deleteTransaction(id);
     final ttid = await _trashPush(
         'transaction',
@@ -7570,6 +7575,7 @@ class AppProvider extends ChangeNotifier {
           // Fee rows and gam3ya links survive a Trash restore too (F-25).
           'fees': [for (final f in feeTxs) f.toMap()],
           'gam3ya': [for (final p in gam3yaRows) p.toMap()],
+          'shares': [for (final s in txShares) s.toMap()],
         });
     return () async {
       await _trashDrop(ttid);
@@ -7577,6 +7583,7 @@ class AppProvider extends ChangeNotifier {
         tx,
         splits: txSplits.isNotEmpty ? txSplits : null,
         accountSplits: txAccSplits.isNotEmpty ? txAccSplits : null,
+        shares: txShares.isNotEmpty ? txShares : null,
       );
       for (final feeTx in feeTxs) {
         await _serializeMutation(() async {
@@ -7698,9 +7705,13 @@ class AppProvider extends ChangeNotifier {
           if (accountById(tx.accountId) == null) return false;
           final sp = [for (final x in maps('splits')) TransactionSplit.fromMap(x)];
           final asp = [for (final x in maps('accSplits')) AccountSplit.fromMap(x)];
+          // The bill's other people were deleted with it; the shares in the
+          // trash payload put them back, with their inflow and receivable.
+          final sh = [for (final x in maps('shares')) BillShare.fromMap(x)];
           await addTransaction(tx,
               splits: sp.isNotEmpty ? sp : null,
-              accountSplits: asp.isNotEmpty ? asp : null);
+              accountSplits: asp.isNotEmpty ? asp : null,
+              shares: sh.isNotEmpty ? sh : null);
           // Restore linked fee rows and gam3ya payment links (F-25).
           final feeMaps = maps('fees');
           for (final fm in feeMaps) {
