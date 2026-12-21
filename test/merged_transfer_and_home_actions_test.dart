@@ -127,6 +127,7 @@ void main() {
     expect(find.text('FROM'), findsOneWidget);
     expect(find.text('TO'), findsOneWidget);
     expect(find.text('Transfer (Default & Only Category)'), findsOneWidget);
+    expect(find.text('Description'), findsOneWidget);
 
     // Tap keypad digits '1', '5', '0' -> amount = 150
     await tester.tap(find.text('1').last);
@@ -137,8 +138,15 @@ void main() {
     await tester.pump();
     expect(find.text('150'), findsOneWidget);
 
-    // The description row left the form in this batch, so a transfer is named
-    // by its direction alone: "Transfer out" and "Transfer in".
+    // Enter description. In the Ember entry flow the description is a row
+    // that opens a small sheet rather than a field sitting on the page.
+    await tester.tap(find.text('Description'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Rent reserve');
+    await tester.pump();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent reserve'), findsOneWidget);
 
     // Swap From and To accounts (Cash Wallet -> Main Bank)
     await tester.ensureVisible(find.byIcon(Icons.swap_vert_rounded));
@@ -157,7 +165,7 @@ void main() {
     expect(provider.transactions.length, 2);
     expect(provider.transactions.every((t) => t.isTransfer), isTrue);
     expect(
-      provider.transactions.any((t) => t.description == 'Transfer out'),
+      provider.transactions.any((t) => t.description == 'Rent reserve (Transfer out)'),
       isTrue,
     );
     expect(provider.accountById('acc_cash')!.balance, closeTo(50.0, 0.001));
