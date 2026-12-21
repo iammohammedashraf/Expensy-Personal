@@ -48,8 +48,12 @@ void main() {
     // No carousel: the previous version is not on this screen.
     expect(find.text('v${kReleaseNotes[1].version}'), findsNothing);
     expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
-    // Expand the first item.
-    await tester.tap(find.byKey(Key('change_${kReleaseNotes.first.version}_0')));
+    // Expand the first item. The card carries the whole day's work, so its
+    // first item can sit near the bottom of the sheet: bring it in first.
+    final firstItem = find.byKey(Key('change_${kReleaseNotes.first.version}_0'));
+    await tester.ensureVisible(firstItem);
+    await tester.pumpAndSettle();
+    await tester.tap(firstItem);
     await tester.pumpAndSettle();
     expect(find.text(kReleaseNotes.first.items.first.detail), findsOneWidget);
     expect(find.byKey(const Key('whatsNewSignature')), findsOneWidget);

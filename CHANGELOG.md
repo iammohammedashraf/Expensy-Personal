@@ -76,6 +76,12 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.8.0.107] Hearth
+
+- An existing entry shows the same controls a new one does: Split, Split accounts and Bill split, so a saved bill can take a split without being re-entered. Upcoming and Repeat stay on new entries.
+- The split control lives inside the category picker and the account picker, under the sheet title, instead of only as a chip under the form.
+- Every pop-up in the edit flow draws the frosted glass surface and blurs the form behind it.
+
 ## [1.19.7.0.106] Hearth
 
 - A tap opens a detail card instead of the editor: name, amount, account, category, date, and the note or fee when there is one, with Edit at the top of the card. The form opens only from Edit.

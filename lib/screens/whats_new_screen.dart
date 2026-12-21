@@ -39,6 +39,35 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.8.0.107', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.call_split,
+        'A saved bill can take its split',
+        'Edit Transaction now shows the same controls a new entry does: Split, Split accounts and Bill split. A bill that is already saved can take a split, including the people who were in it, without being entered again. Upcoming and Repeat stay on new entries, because both describe something that has not happened yet.',
+        kind: ChangeKind.fix,
+        titleAr: 'فاتورة محفوظة تقدر تتقسم',
+        detailAr:
+            'شاشة تعديل المعاملة بقى فيها نفس الأزرار اللي في المعاملة الجديدة: تقسيم، تقسيم الحساب، وتقاسم فاتورة. فأي فاتورة محفوظة، زي فاتورة الإنترنت، تقدر تضيف لها تقاسم مع اللي كانوا معاك من غير ما تدخلها تاني. أما "قادم" و"متكرر" فبيفضلوا في المعاملات الجديدة بس، لأنهم بيتكلموا عن حاجة لسه محصلتش.',
+    ),
+    ChangeItem(
+        Icons.account_tree_outlined,
+        'The split is inside the picker',
+        'The category sheet carries "Split across categories" under its title and the account sheet carries "Split across accounts". Ask for the split where you choose, and the sheet closes with the entry already in split mode.',
+        kind: ChangeKind.feature,
+        titleAr: 'التقسيم جوه قايمة الاختيار',
+        detailAr:
+            'لما تفتح الفئة هتلاقي "قسّم على أكتر من فئة" تحت العنوان، ولما تفتح الحساب هتلاقي "قسّم على أكثر من حساب". تطلب التقسيم من نفس المكان اللي بتختار منه، والشيت بيقفل والمعاملة بقت في وضع التقسيم.',
+    ),
+    ChangeItem(
+        Icons.blur_on,
+        'Every pop-up is frosted',
+        'The pickers, the account sheet, the description and note sheets and the category grid now blur the form behind them, the same glass the rest of the app uses.',
+        kind: ChangeKind.fix,
+        titleAr: 'كل الـ pop-up بقى وراه بلور',
+        detailAr:
+            'قوايم اختيار الفئة والحساب، وشيت الحساب، وشيت الوصف والملاحظة، وقايمة الفئات، كلهم بقى وراهم بلور زي باقي التطبيق، بدل ما كانوا بيطلعوا على خلفية واضحة.',
+    ),
+  ]),
   ReleaseNotes('1.19.7.0.106', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.article_outlined,
@@ -1107,6 +1136,7 @@ const Map<String, String> kShipDates = {
   '1.19.5.0': '2026-12-21',
   '1.19.6.0': '2026-12-21',
   '1.19.7.0': '2026-12-21',
+  '1.19.8.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1149,6 +1179,7 @@ const Map<String, String> kWindowNames = {
   '1.19.5.0.104': 'Hearth',
   '1.19.6.0.105': 'Hearth',
   '1.19.7.0.106': 'Hearth',
+  '1.19.8.0.107': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1174,6 +1205,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.5.0.104': 'هيرث',
   '1.19.6.0.105': 'هيرث',
   '1.19.7.0.106': 'هيرث',
+  '1.19.8.0.107': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

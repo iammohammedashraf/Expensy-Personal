@@ -1,3 +1,21 @@
+## Expensy Personal 1.19.8.0.107 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**A saved bill can take its split**
+
+- Edit Transaction now shows the same row of controls a new entry does: Split, Split accounts and Bill split. A bill that is already saved, like the internet bill, can take a split without being re-entered.
+- Upcoming and Repeat stay on new entries only, because both describe something that has not happened yet.
+
+**The split is inside the picker**
+
+- The category sheet carries "Split across categories" under its title, and the account sheet carries "Split across accounts". Ask for the split where you choose the category or the account, instead of hunting for a chip under the form.
+- Picking it puts the entry into split mode and closes the sheet.
+
+**Every pop-up is frosted**
+
+- The pickers, the account sheet, the description and note sheets and the category grid now blur the form behind them, the same treatment as the rest of the app.
+
 ## Expensy Personal 1.19.7.0.106 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
