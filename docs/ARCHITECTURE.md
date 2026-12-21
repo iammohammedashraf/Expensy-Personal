@@ -1,6 +1,6 @@
 # Architecture and flows
 
-Diagrams for how Expensy fits together and how the main personal-fork features work. They render on GitHub. Back to the [README](../README.md) or the [CHANGELOG](../CHANGELOG.md).
+Diagrams for how Qirsh fits together and how the main personal-fork features work. They render on GitHub. Back to the [README](../README.md) or the [CHANGELOG](../CHANGELOG.md).
 
 ## App layers
 

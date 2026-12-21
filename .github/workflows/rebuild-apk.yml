@@ -69,7 +69,7 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "card_name=$CARD_NAME" >> "$GITHUB_OUTPUT"
-          echo "asset=expensy-personal-${VERSION}-b${BUILD}-rebuilt.apk" >> "$GITHUB_OUTPUT"
+          echo "asset=Qirsh v${VERSION} (b${BUILD}) rebuilt.apk" >> "$GITHUB_OUTPUT"
           if [ "$CARD_NAME" = "Qirsh" ]; then
             echo "title_line=Qirsh $VERSION" >> "$GITHUB_OUTPUT"
           else
@@ -82,7 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ORIGINAL="expensy-personal-${{ steps.build.outputs.version }}-b${{ steps.build.outputs.build }}.apk"
+          ORIGINAL="Qirsh v${{ steps.build.outputs.version }} (b${{ steps.build.outputs.build }}).apk"
           if gh release view "card-${{ inputs.card }}" --repo "${{ github.repository }}" \
               --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$ORIGINAL"; then
             echo "ERROR: $ORIGINAL is already on the card's release. A rebuild does not replace an original."

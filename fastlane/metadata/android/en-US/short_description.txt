@@ -1,1 +1,1 @@
-Offline-first personal finance, budgets, subcategories & net worth tracker
+A local-first personal finance app for Egypt: EGP accounts, instalments, gam3ya, budgets. Everything stays on the phone.
