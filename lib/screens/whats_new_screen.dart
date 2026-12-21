@@ -102,12 +102,12 @@ const List<ReleaseNotes> kReleaseNotes = [
   ReleaseNotes('1.19.2.0.100', 'Ember', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.receipt_long_rounded,
-        'The ledger, rebuilt',
-        'Transactions is one card per day: the date on its badge, how many entries the day holds and what it came to, and under it every row says what it was, the category and account, the time and the figure. Search, the type pills and multi-select follow the same language.',
+        'The ledger keeps its rows',
+        'Transactions keeps the shape you know: every entry on one line with its account and category chips, the day above it with its own total, and the figure on the right. It sits on the Ember ground now, and the figures, the Arabic and the movement colour are corrected.',
         kind: ChangeKind.feature,
-        titleAr: 'سجل المعاملات اتبنى من جديد',
+        titleAr: 'السجل محتفظ بسطوره',
         detailAr:
-            'المعاملات بقت كارت لكل يوم: التاريخ على الشارة، وعدد سجلات اليوم وصافي حركته، وتحته كل سجل بيقول إيه هو، والفئة والحساب، والساعة، والمبلغ. البحث وفلتر النوع والتحديد المتعدد كلهم بنفس اللغة.',
+            'المعاملات فضلت بنفس الشكل اللي انت عارفه: كل سطر فيه الحساب والفئة، وفوقه اليوم بإجماليه، والمبلغ على اليمين. بقت على أرضية إمبر، والأرقام والعربي ولون الحركة اتصلحوا.',
     ),
     ChangeItem(
         Icons.call_split_rounded,

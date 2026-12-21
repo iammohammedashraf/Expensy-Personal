@@ -342,7 +342,10 @@ class FintechContainedLedger extends StatelessWidget {
     return Container(
       margin: margin ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
+        // Deeper than the page: the ground carries the filter's hue and the
+        // card sits on it as a darker panel, so the rows and the figures read
+        // against it instead of floating in the same wash.
+        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.78 : 0.65),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: isDark
