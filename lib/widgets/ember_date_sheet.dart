@@ -429,6 +429,9 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.ltr,
                   keyboardType: TextInputType.number,
+                  // No selection handles: the teardrop under the block was
+                  // the field's own handle, showing when nothing was selected.
+                  enableInteractiveSelection: false,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(2),
@@ -493,7 +496,12 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
             scale: 1.0,
-            child: _AnalogDial(
+            // The two rings hold different numbers, so the change between them
+            // fades rather than swapping in one frame.
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: _AnalogDial(
+                key: ValueKey(_dialMode),
               numeralStyle: TextStyle(
                   fontFamily:
                       Theme.of(context).textTheme.bodyMedium?.fontFamily,
@@ -518,6 +526,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                   _syncTyped();
                 });
               },
+              ),
             ),
           ),
         ),
@@ -541,6 +550,7 @@ class _AnalogDial extends StatefulWidget {
   final void Function(int) onPickHour;
   final void Function(int) onPickMinute;
   const _AnalogDial({
+    super.key,
     required this.numeralStyle,
     required this.hour,
     required this.minute,
