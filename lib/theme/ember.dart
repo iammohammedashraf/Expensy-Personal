@@ -1486,7 +1486,6 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
     final q = (String s) => s.toLowerCase();
     return EmberPickerFrame(
       title: widget.title,
-      titleOverride: _split ? l10n.picker_splitAccounts : null,
       searchHint: widget.searchHint ?? l10n.picker_search,
       itemCount: widget.accounts.length,
       header: Column(
