@@ -374,8 +374,8 @@ void main() {
         (call) async => <String, Object>{
           'appName': 'Expensy',
           'packageName': 'com.expensy.app',
-          'version': '1.19.4',
-          'buildNumber': '103',
+          'version': '1.19.5',
+          'buildNumber': '104',
         },
       );
       addTearDown(() {

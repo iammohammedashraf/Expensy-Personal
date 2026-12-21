@@ -76,6 +76,13 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.5.0.104] Hearth
+
+- Theming is the person's own: Settings > Theming holds a colour for the page, the cards and panels and the pop-up sheets, and one for each screen keyed by route - Home, Transactions, More, Settings, Accounts, Add transaction, Certificates and Gam3ya. A screen with no colour of its own follows the page colour.
+- Blend and fade are two sliders under the list: blend decides how far the colour mixes into the surface, fade keeps the surface showing through it so the figures stay readable. Reset returns the app to its own palette.
+- Settings and More follow the app's light or dark surface rather than the Ember ground, so a colour picked there tints the page behind the cards; the cards follow the panel colour.
+- Same card: these lines join the night's card rather than opening a new one, so the history still shows one Hearth entry for 20-21 December.
+
 ## [1.19.4.0.103] Hearth
 
 - The in-app history groups a night's work into one card: 1.19.1.0.99 through 1.19.4.0.103 ship as one entry under 1.19.4.0.103, named Hearth, instead of one card per build. The Changelog screen draws the grouped history, not the raw list.
