@@ -39,6 +39,53 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.21.0.0.119', 'One Line', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.account_tree_rounded,
+        'The account picker is one line per account',
+        'The picker on the entry screen lists the accounts themselves, one line each: the name and an icon for what the account is - bank, cash, wallet or card - drawn in that account\'s own colour instead of the dot. Instalments no longer open underneath the selected row, so the list stays the length of the accounts. The transfer screen keeps the cards it had.',
+        kind: ChangeKind.change,
+        titleAr: 'اختيار الحساب بقى سطر لكل حساب',
+        detailAr:
+            'ورقة اختيار الحساب في شاشة القيد بقت تعرض الحسابات نفسها، سطر لكل واحد: الاسم وأيقونة بتقول نوع الحساب - بنك أو كاش أو محفظة أو كارت - بلون الحساب نفسه بدل النقطة. والأقساط مابقيتش تفتح تحت السطر المختار، فالقائمة بقت بطول الحسابات. وشاشة التحويل زي ما هي بالكروت.',
+    ),
+    ChangeItem(
+        Icons.receipt_long_rounded,
+        'The fee sits on the amount card, and opens its own sheet',
+        'The fee chip moved inside the amount card, under the number: it reads the fee when one is set and a quiet add when it is not. Tapping it opens a sheet with the amount, which account pays it, and whether that is the same account or another one, so nothing about the fee is typed on the screen. The Extra fee tile left the tile row, which now carries Bill split alone.',
+        kind: ChangeKind.change,
+        titleAr: 'العمولة بقت على كارت المبلغ، وبتفتح ورقتها',
+        detailAr:
+            'شريط العمولة دخل جوه كارت المبلغ، تحت الرقم: بيقرأ العمولة لما تكون متحددة، وبيبقى إضافة هادية لما مفيش. ولما تدوس عليه بتفتح ورقة فيها المبلغ، ومين بيدفعها، وهل نفس الحساب ولا حساب تاني، فمفيش حاجة عن العمولة بتتكتب على الشاشة. وخانة العمولة الإضافية خرجت من صف الخانات، اللي بقى فيه تقسيم الفاتورة بس.',
+    ),
+    ChangeItem(
+        Icons.keyboard_rounded,
+        'Every half-sheet lifts with the keyboard',
+        'All the half-sheets now rise through one place, showGlassSheet, so a sheet with a field in it clears the keyboard instead of hiding under it. The date sheet\'s own inset is gone with the rest.',
+        kind: ChangeKind.change,
+        titleAr: 'كل ورقة نصّية بقت تطلع مع الكيبورد',
+        detailAr:
+            'كل الأوراق النصّية بقت تطلع من مكان واحد، showGlassSheet، فالورقة اللي فيها خانة كتابة بتبعد عن الكيبورد بدل ما تستخبى تحته. والمسافة اللي كانت ورقة التاريخ بتحسبها لوحدها اتشالت مع الباقي.',
+    ),
+    ChangeItem(
+        Icons.space_bar_rounded,
+        'A quiet keyboard toggle beside Save',
+        'The keyboard can be put away and brought back from a control at the bottom left, in the same row as Save and outside it. It stays where it is while the keypad moves, so the button does not jump out from under his thumb.',
+        kind: ChangeKind.change,
+        titleAr: 'زر هادي للكيبورد جنب الحفظ',
+        detailAr:
+            'تقدر تنزّل الكيبورد وترجّعه من زر في الشمال تحت، في نفس صف الحفظ وبرّه. وبيفضل مكانه والكيبورد بيتحرك، فالزر مش بينط من تحت إيده.',
+    ),
+    ChangeItem(
+        Icons.badge_rounded,
+        'A card no longer reads as a second copy of its bank',
+        'A card that sits under an account is named after the account it draws on, its kind and its last four digits - `CIB Debit Card ***2812` - with three literal asterisks. Any other child account keeps its own label under its parent\'s name. This is what the two rows both reading NBE were: a card carrying its bank\'s name, not a duplicate. The accounts tree and the picker both use the rule.',
+        kind: ChangeKind.fix,
+        titleAr: 'الكارت مابقاش يتقرأ كنسخة تانية من البنك',
+        detailAr:
+            'الكارت اللي تحت حساب بقى اسمه من الحساب اللي بيسحب منه، ونوعه، وآخر أربع أرقام - `CIB Debit Card ***2812` - بتلات نجوم حرفية. وأي حساب فرعي مش كارت بيفضل بعلامته هو تحت اسم أبوه. وده اللي كان السطرين اللي مكتوب عليهم NBE: كارت شايل اسم بنكه، مش نسخة مكررة. وشجرة الحسابات وورقة الاختيار بيستخدموا القاعدة دي.',
+    ),
+  ]),
   ReleaseNotes('1.20.0.0.118', 'What\'s Left', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.savings_rounded,
@@ -1408,6 +1455,7 @@ const Map<String, String> kShipDates = {
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
   '1.19.14.0': '2026-12-21',
+  '1.21.0.0.119': '2026-12-22',
   '1.20.0.0.118': '2026-12-21',
   '1.19.16.0.117': '2026-12-21',
   '1.19.15.0.116': '2026-12-21',
@@ -1462,6 +1510,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.21.0.0.119': 'One Line',
   '1.20.0.0.118': 'What\'s Left',
   '1.19.16.0.117': 'Own Name',
   '1.19.15.0.116': 'Small Print',
@@ -1499,6 +1548,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.21.0.0.119': 'سطر واحد',
   '1.20.0.0.118': 'اللي فاضل',
   '1.19.16.0.117': 'اسمه',
   '1.19.15.0.116': 'الخط الصغير',
