@@ -731,12 +731,12 @@ class AppDatabase extends _$AppDatabase {
           'DELETE FROM transaction_account_splits WHERE transaction_id = ?',
           variables: [Variable<String>(id)]);
       // Anything that pointed at this entry keeps its own row but must not
-      // keep pointing at a transaction that no longer exists: a circle that
-      // still reads its month as paid, or a bill share naming a deleted
-      // entry, is a record of something that is not there.
-      await customUpdate(
-          'UPDATE gam3ya_payments SET transaction_id = NULL WHERE transaction_id = ?',
-          variables: [Variable<String>(id)]);
+      // keep pointing at a transaction that no longer exists: a bill share
+      // naming a deleted entry is a record of something that is not there.
+      // gam3ya_payments is deliberately left alone here: its row is not a
+      // bystander, it is the payment itself, and the provider's two-way sync
+      // deletes it (and un-marks the circle's month) right after this call.
+      // Nulling the link here first would hide the row from that sync.
       await customUpdate(
           'UPDATE bill_shares SET transaction_id = NULL WHERE transaction_id = ?',
           variables: [Variable<String>(id)]);

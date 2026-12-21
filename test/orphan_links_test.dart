@@ -1,6 +1,8 @@
-// Deleting a ledger entry must not leave anything pointing at it. The circle
-// payment and the bill share keep their rows - the record of what happened is
-// theirs - but their link to the deleted entry goes null.
+// Deleting a ledger entry must not leave anything pointing at it. A circle
+// payment is not a bystander: the entry IS the payment, so the provider's
+// two-way sync takes the payment row with it (and puts the circle's month back
+// to unpaid). A bill share keeps its row, because the share happened whether
+// or not the entry survives, and only its link goes null.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -77,11 +79,12 @@ void main() {
     await app.load();
 
     final payments = await db.getGam3yaPayments();
-    final row = payments.firstWhere((p) => p.id == 'gp1');
-    expect(row.transactionId, isNull,
-        reason: 'the link must not survive the entry it points at');
-    // The payment record itself survives: what happened, happened.
-    expect(payments.length, 1);
+    // The payment went with the entry, so nothing is left pointing at it.
+    expect(payments.where((p) => p.id == 'gp1'), isEmpty,
+        reason: 'a circle payment does not outlive the entry that paid it');
+    expect(app.gam3yaTrackedPaid('g1'), 0);
+    expect((await db.orphanCensus())['gam3ya_payments.transaction_id -> transactions.id'],
+        isNull);
   });
 
   test('deleting a category files its rows somewhere, never nowhere',
