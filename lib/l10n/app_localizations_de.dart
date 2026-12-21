@@ -718,6 +718,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboarding_startingBalance => 'Anfangssaldo';
 
   @override
+  String get backup_integrityTitle => 'Data integrity';
+
+  @override
+  String get backup_integritySub =>
+      'Check for records that point at something that no longer exists';
+
+  @override
+  String get backup_integrityClean =>
+      'Nothing points at a record that is missing.';
+
+  @override
+  String backup_integrityFound(Object count) {
+    return '$count links point at a record that is missing';
+  }
+
+  @override
   String get backup_replaceDataWarning =>
       'Dies wird ALLE deine aktuellen Daten durch das Backup ersetzen.\nDies kann nicht rückgängig gemacht werden.';
 
@@ -5757,12 +5773,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get update_retry => 'Try again';
 
   @override
-  String get update_refused =>
-      'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
-
-  @override
   String get update_differentApp =>
       'This update is for a different app. Nothing was installed: the build on the release carries another package id, so installing it would put a second copy of the app beside this one instead of updating it. Install it by hand from the release page if that is what you want.';
+
+  @override
+  String get update_refused =>
+      'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
 
   @override
   String get update_checking => 'Checking for a newer build';

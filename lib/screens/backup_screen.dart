@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import '../providers/app_provider.dart';
+import '../database/app_database.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../utils/snackbar.dart';
@@ -639,6 +640,53 @@ class _BackupScreenState extends State<BackupScreen> {
               style: TextStyle(
                   fontSize: 11.5, color: cs.onSurface.withValues(alpha: 0.55)),
             ),
+          ),
+          const SizedBox(height: 16),
+          // The money model's links are declared nowhere in the schema, so a
+          // dangling one is possible. This reports what is actually there
+          // rather than leaving it to a log.
+          ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
+            ),
+            leading: Icon(Icons.rule_rounded, color: cs.primary),
+            title: Text(l10n.backup_integrityTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(l10n.backup_integritySub,
+                style: const TextStyle(fontSize: 11.5)),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () async {
+              final report = await AppDatabase.instance.orphanCensus();
+              if (!context.mounted) return;
+              final total = report.values.fold<int>(0, (a, b) => a + b);
+              await showDialog<void>(
+                context: context,
+                builder: (dlgCtx) => AlertDialog(
+                  title: Text(l10n.backup_integrityTitle),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(total == 0
+                          ? l10n.backup_integrityClean
+                          : l10n.backup_integrityFound('$total')),
+                      for (final e in report.entries)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text('${e.key}: ${e.value}',
+                              style: const TextStyle(fontSize: 11.5)),
+                        ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(dlgCtx),
+                        child: Text(l10n.common_close)),
+                  ],
+                ),
+              );
+            },
           ),
           const SizedBox(height: 20),
         ]),

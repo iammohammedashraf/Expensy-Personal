@@ -710,6 +710,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_startingBalance => 'الرصيد الافتتاحي';
 
   @override
+  String get backup_integrityTitle => 'سلامة البيانات';
+
+  @override
+  String get backup_integritySub =>
+      'افحص السجلات اللي بتشاور على حاجة مش موجودة';
+
+  @override
+  String get backup_integrityClean => 'مفيش أي سجل بيشاور على حاجة مش موجودة.';
+
+  @override
+  String backup_integrityFound(Object count) {
+    return '$count رابط بيشاور على سجل مش موجود';
+  }
+
+  @override
   String get backup_replaceDataWarning =>
       'سيؤدي هذا إلى استبدال كافة بياناتك الحالية بالنسخة الاحتياطية.\nلا يمكن التراجع عن هذا الإجراء.';
 
@@ -5754,12 +5769,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get update_retry => 'حاول تاني';
 
   @override
-  String get update_refused =>
-      'أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.';
-
-  @override
   String get update_differentApp =>
       'التحديث ده لتطبيق تاني. مفيش حاجة اتثبتت: النسخة اللي على الإصدار شايلة معرّف حزمة مختلف، فلو اتثبتت هتحط نسخة تانية من التطبيق جنب دي بدل ما تحدّثها. ثبّتها بإيدك من صفحة الإصدار لو ده اللي انت عايزه.';
+
+  @override
+  String get update_refused =>
+      'أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.';
 
   @override
   String get update_checking => 'بيشوف فيه نسخة أحدث';
