@@ -955,7 +955,14 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             // draws on. The picker keeps a bank whose debit card stands for it
             // from being picked twice.
             accounts:
-                app.accounts.where((a) => !a.isGold).toList(growable: false),
+                // Base accounts only: a card already shows the account it
+                // draws on, and a card payment is made from the Cards screen
+                // or as a transfer, not from here. Rows already recorded
+                // against a card keep their account_id - this list decides
+                // what can be picked, never what an existing row points at.
+                app.accounts
+                    .where((a) => !a.isGold && !a.isCard)
+                    .toList(growable: false),
             selectedId: _accountId,
             title: l10n.add_transaction_account,
             actionLabel: l10n.picker_splitAccounts,
