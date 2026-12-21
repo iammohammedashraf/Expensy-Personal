@@ -99,8 +99,8 @@ void main() {
       db = AppDatabase(NativeDatabase(dbFile));
       AppDatabase.setInstanceForTesting(db);
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      // 44 is the current schema: the bill_shares table landed with it.
-      expect(version.data['user_version'], 44);
+      // 45 is the current schema: the settled column landed with it.
+      expect(version.data['user_version'], 45);
 
       final txs = {
         for (final t in await db.getTransactions()) t.id: t,

@@ -374,8 +374,11 @@ void main() {
       expect(find.text(formatAmount(50000, 'EGP')), findsOneWidget);
       expect(find.text(signedAmount(50000, 'EGP', '-')), findsNothing);
       // The lent 500.00 and the 249.99 bill: each is also its day's net.
-      expect(find.text(signedAmount(500, 'EGP', '-')), findsNWidgets(2));
-      expect(find.text(signedAmount(249.99, 'EGP', '-')), findsNWidgets(2));
+      // The lent 500 sits alone on its day, and a day with one entry carries
+      // no header total, so the figure appears once, on the row itself.
+      expect(find.text(signedAmount(500, 'EGP', '-')), findsOneWidget);
+      // The bill is alone on its day too, so it also appears once.
+      expect(find.text(signedAmount(249.99, 'EGP', '-')), findsOneWidget);
       await _capture(
           tester, lang == 'en' ? 'ledger-full-390' : 'ledger-full-390-$lang');
     });
