@@ -1,3 +1,25 @@
+## Expensy Personal 1.19.14.0.114 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The date and time picker moves**
+
+- The sheet that picks a date and a time is one card, and it drags. At rest the time is digital: the arrows are still there, and you can also tap the hour or the minute and type it.
+- Drag the header up and the time grows into an analog dial with two hands you can drag, while the value above them keeps up. Drag down once and it is back to the digital row; drag down again and the sheet closes.
+- The dial carries its quarters as numbers, written the way the rest of the app writes numbers: 12 3 6 9 in English, ١٢ ٣ ٦ ٩ in Arabic.
+- In Arabic the calendar starts its week on Saturday and in English on Sunday, and every day sits under its own weekday in the header above it.
+
+**The repeat mark opens its rule**
+
+- On an edited entry, the repeat mark opens the rule behind it: how often, when, and when it ends, all readable there.
+- Change any of it and save, and that rule is updated. Stop it and the rule is deleted with the entry's link to it.
+
+**The rows sit on a darker ground**
+
+- The panel under the transaction rows is darker, so the category chips read against it instead of blending into the same wash. The category colours themselves are unchanged.
+
+---
+
 ## Expensy Personal 1.19.14.0.113 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
@@ -23,6 +45,8 @@ Personal Android build (arm64 release APK). Installs over the previous build and
 - Under them the page counts the cards it added up and names the ones it left out, instead of only saying that some were left out.
 - A credit card's face carries its limit, what is used, what is available, and the day the money is due with the amount. A debit or prepaid card carries its balance alone.
 - The front card grew so its last line sits inside it instead of being cut off at the fold.
+- A pay later card's face writes its name the right way round in an Arabic frame; the Latin name used to come out reversed.
+- A deck holding no credit cards reads its balance, not two zeros.
 
 ---
 
@@ -48,7 +72,7 @@ Personal Android build (arm64 release APK). Installs over the previous build and
 - A future-dated entry leaves the ledger. Two quiet lines sit under the filters: what is due within two days, and what is coming after that, each carrying its count.
 - The popup behind each line groups the entries by date. Every date shows its total, the name of the first entry that day and how many more it holds, and opens that day on its own.
 - Nothing in the list carries Pay or Deposit. A pending amount is drawn muted against a settled one's normal colour, and the action lives in the entry card, beside Edit, Duplicate and the trash at its top right.
-- The form drops three rows: Description, Repeat and Withdraw. Repeat is an icon in the amount card opening its own settings sheet, Extra fee and Bill split are two stateful squares, and the gold Summary box reads the entry back before saving.
+- The form drops two rows, Repeat and Withdraw, and keeps Description, which comes back in this build. Repeat is an icon in the amount card opening its own settings sheet, Extra fee and Bill split are two stateful squares, and the gold Summary box reads the entry back before saving.
 - A split of any kind, bill or category, is one chip carrying a gradient of its parts' colours, with no amounts and no names in the row.
 - Every popup in this batch is a floating card inset from the edges at its content's height at rest. Dragging its header up lifts it to the tall rest, dragging down brings it back, and a second drag past the bottom closes it.
 - The bill sheet and the category sheet take the same card and the same drag.

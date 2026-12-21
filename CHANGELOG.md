@@ -76,6 +76,13 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.14.0.114] Hearth
+
+- The date and time sheet is a floating card that drags. At rest the time is digital, with the arrows kept and both the hour and the minute typed into; dragging the header up grows it into an analog dial with two hands that can be dragged, and the value stays in step above them. One drag down brings it back to rest, a second closes it.
+- The dial's quarters are numbered, and the numbers follow the app's language: 12 3 6 9 in English, ١٢ ٣ ٦ ٩ in Arabic.
+- The repeat mark on an edited entry opens its rule again: how often, when, and when it ends, all readable and changeable there, and saving changes that rule or stops it.
+- The ground under the transaction rows is darker, so the category chips stand on it instead of sitting in the same wash as the rows.
+
 ## [1.19.14.0.113] Hearth
 
 - An in-app updater: the app checks its own GitHub release, marks the home header when a newer build exists, and opens a card with the version, the notes and one Update button.
@@ -89,6 +96,8 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 - The line under them counts those cards and names the ones left out of the totals.
 - A credit card's face carries limit, used, available and the due day with its amount; a debit or prepaid card carries its balance alone.
 - The deck's front card is taller, so its last row is no longer clipped at the fold.
+- A pay later card's face writes its name the right way round in an Arabic frame; the Latin name used to print reversed.
+- A deck holding no credit cards reads its balance instead of two zeros.
 
 ## [1.19.12.0.111] Hearth
 
@@ -101,7 +110,7 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 - A future-dated entry leaves the ledger. Two quiet lines under the filters carry what is due within two days and what is coming after that, with counts.
 - The coming popup groups by date; each date shows its total, the first entry's name and a count of the rest, and opens that day's entries.
 - Pay and Deposit leave the list entirely. Pending amounts draw muted, and the action sits in the entry card with Edit, Duplicate and Delete.
-- The entry form drops the Description, Repeat and Withdraw rows. Repeat becomes an icon in the amount card opening its settings, Extra fee and Bill split become two squares, and a gold Summary box reads the entry back.
+- The entry form drops the Repeat and Withdraw rows and keeps the Description row, which this build restores. Repeat becomes an icon in the amount card opening its settings, Extra fee and Bill split become two squares, and a gold Summary box reads the entry back.
 - Any split collapses to one chip carrying a gradient of its parts' colours.
 - Every popup is a floating card at its content's height, lifted by dragging the header and closed by dragging past the bottom; the bill sheet and the category sheet take the same shape.
 - Arabic numeric strings are isolated left to right, so the sign, the separators and the currency read in one direction.
