@@ -124,9 +124,13 @@ TransactionRowData transactionRowData(
     // The row's trailing column is narrow: the long form overflows it, so the
     // row keeps the short date and the long form lives on the day headers and
     // the sheets.
+    // One date shape across the build: the same short day and month the
+    // detail card uses, in figures for Arabic.
     timeText: hasRecordedTime(t.date)
-        ? AppDate('d MMM · h:mm a').format(t.date)
-        : AppDate('d MMM').format(t.date),
+        ? emberDateTimeShort(
+            t.date, Numerals.arabicIndic ? 'ar' : 'en')
+        : emberDateOnlyShort(
+            t.date, Numerals.arabicIndic ? 'ar' : 'en'),
     // A deposit into a certificate moves money into another asset; it is not
     // spending, so it carries no sign and no expense colour.
     amountText: hideAmount

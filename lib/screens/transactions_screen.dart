@@ -378,7 +378,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       final key = DateFormat('yyyy-MM-dd', 'en_US').format(item.date);
       (groups[key] ??= []).add(item);
     }
-    final keys = groups.keys.toList()..sort((a, b) => b.compareTo(a));
+    // Today first, then the days ahead soonest first - so the day that opens
+    // itself inside 48 hours is the one directly under today - then the past
+    // days newest first.
+    final todayKey = DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now());
+    final allKeys = groups.keys.toList();
+    final ahead = allKeys.where((k) => k.compareTo(todayKey) > 0).toList()
+      ..sort();
+    final past = allKeys.where((k) => k.compareTo(todayKey) < 0).toList()
+      ..sort((a, b) => b.compareTo(a));
+    final keys = [
+      if (groups.containsKey(todayKey)) todayKey,
+      ...ahead,
+      ...past,
+    ];
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -645,6 +658,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                         color: Ember.muted,
                                       ),
                                     ),
+                                    // A day with one entry already shows its
+                                    // amount on the row; the header total is
+                                    // for a day where the rows have to add up.
+                                    if (items.length > 1)
                                     Text(
                                       signedAmount(
                                           dayTotal.abs(),
