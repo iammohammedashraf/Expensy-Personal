@@ -23,7 +23,7 @@ Nothing is uploaded. There is no account, no server and no sync. The database is
 
 ## What it does today
 
-**Accounts and balances.** Cash, bank accounts, credit and debit cards, wallets, savings, gold, and paylater cards. Every account has a balance that is derived from its transactions, not typed over them, and an account can be excluded from totals without being hidden.
+**Accounts and balances.** Cash, bank accounts, savings, credit cards, wallets, gold (by karat and grams), and paylater cards. Every account has a balance that is derived from its transactions, not typed over them, and an account can be excluded from totals without being hidden.
 
 **Recording money.** Expenses, income and transfers, with splits across categories, a fee carried inside the same transaction, an expression field that adds and subtracts as you type, and a keypad that takes Arabic-Indic digits as easily as Latin ones.
 
@@ -37,7 +37,7 @@ Nothing is uploaded. There is no account, no server and no sync. The database is
 
 **Calendar and recurring.** A calendar day opens the bill, the instalment or the person behind it; a recurring series can be paused, resumed, moved, paid or skipped, and several can be handled at once.
 
-**Analysis.** Statistics, Insights, Yearly Analysis and Wrapped are four tabs of one Analysis screen, and every figure opens the transactions behind it.
+**Analysis.** One Analysis screen with four tabs - this month, trends, year by year, and a wrapped view - and every figure opens the transactions behind it.
 
 **Backup and restore.** A local, encrypted backup file, a selective export that refuses a file that would not restore cleanly, and an import that checks the file before it touches the database.
 
@@ -81,14 +81,14 @@ GPL-3.0. See [LICENSE](LICENSE).
 
 ## بيعمل إيه دلوقتي
 
-- **حسابات وأرصدة:** كاش وبنوك وكروت ائتمان وخصم ومحافظ وتوفير وذهب وكروت تقسيط، والرصيد بيتحسب من القيود مش بيتكتب فوقها، وتقدر تستثني حساب من الإجماليات من غير ما تخفيه.
+- **حسابات وأرصدة:** كاش وبنوك وتوفير وكروت ائتمان ومحافظ وذهب (بالعيار والجرام) وكروت تقسيط، والرصيد بيتحسب من القيود مش بيتكتب فوقها، وتقدر تستثني حساب من الإجماليات من غير ما تخفيه.
 - **تسجيل الفلوس:** مصروف ودخل وتحويل، مع تقسيم على أكتر من فئة، ورسوم جوه نفس العملية، وخانة بتجمع وتطرح وانت بتكتب، ولوحة أرقام بتاخد الأرقام العربية زي اللاتينية.
 - **أقساط وتقسيط:** خطة شايلة جدولها ورسومها والمدفوع منها، وكارت شايل كشفه ويوم قفله والحد الأدنى، والشراء يتحول خطة من غير ما تكتبه تاني.
 - **سلف وناس:** القرض شايل جدوله وفايدته، والدفعة بتسجل القرض اللي اتدفعت عليه. والفلوس المسلفة والمستلفة بتتتبع لكل شخص، مع تنبيهات وتاريخ للحركة.
 - **جمعيات:** الجمعية شايلها أعضاؤها والشهري والدور والقبض، والتطبيق بيحط الفلوس اللي دخلت والدين على كل شخص في نفس صف القسط.
 - **ميزانيات وأهداف:** حدود صرف مع ترحيل وتنبيه قبل ما تعديها، وأهداف ادخار بنسبة تقدم وتاريخ مستهدف.
 - **تقويم ومتكرر:** يوم في التقويم بيفتح الفاتورة أو القسط أو الشخص اللي وراه، والسلسلة المتكررة تتوقف وتكمل وتتأجل وتتدفع وتتخطى، وأكتر من واحدة مرة واحدة.
-- **تحليل:** الإحصاءات والرؤى والتحليل السنوي وWrapped أربع تابات في شاشة تحليل واحدة، وكل رقم بيفتح القيود اللي وراه.
+- **تحليل:** شاشة تحليل واحدة بأربع تابات - الشهر ده، والاتجاهات، وسنة بسنة، وWrapped - وكل رقم بيفتح القيود اللي وراه.
 - **نسخ احتياطي واسترجاع:** نسخة محلية مشفرة، وتصدير انتقائي بيرفض الملف اللي مش هيسترجع صح، واستيراد بيفحص الملف قبل ما يلمس قاعدة البيانات.
 - **الحاجات الصغيرة:** ودجتس على الشاشة الرئيسية، وإضافة سريعة من البلاطة أو الاختصار، وتنبيهات للفواتير والتذكيرات، وفحص تحديث جوه التطبيق بينزّل النسخة وبيسلمها لمثبّت أندرويد.
 
