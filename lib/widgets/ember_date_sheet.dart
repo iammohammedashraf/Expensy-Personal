@@ -30,23 +30,6 @@ Future<DateTime?> showEmberDateTimeSheet(
 }
 
 
-/// Keeps the typed field to digits and one colon, and never longer than HH:MM.
-class _TimeTextFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue, TextEditingValue newValue) {
-    final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.length > 4) return oldValue;
-    final text = digits.length <= 2
-        ? digits
-        : '${digits.substring(0, 2)}:${digits.substring(2)}';
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-  }
-}
-
 class _EmberDateTimeSheet extends StatefulWidget {
   final DateTime initial;
   const _EmberDateTimeSheet({required this.initial});
@@ -71,8 +54,27 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
   /// draggable sheet: the date first, Next, then the time.
   int _step = 0;
 
-  /// The typed time, kept in step with the dial in both directions.
+  /// The typed time, kept in step with the dial in both directions. One
+  /// controller per segment: the active segment is the field.
   late final TextEditingController _timeCtrl;
+  late final TextEditingController _hourCtrl;
+  late final TextEditingController _minuteCtrl;
+
+  /// Reads a typed segment into the same numbers the dial draws.
+  void _readSegment(_DialMode which, String raw) {
+    final n = int.tryParse(raw);
+    if (n == null) return;
+    setState(() {
+      if (which == _DialMode.hour) {
+        if (n > 23) return;
+        _hour = n;
+      } else {
+        if (n > 59) return;
+        _minute = n;
+      }
+      _syncTyped();
+    });
+  }
 
   @override
   void initState() {
@@ -82,6 +84,10 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     _cursor = DateTime(_date.year, _date.month, 1);
     _hour = widget.initial.hour;
     _minute = widget.initial.minute;
+    _hourCtrl = TextEditingController(
+        text: _hour.toString().padLeft(2, '0'));
+    _minuteCtrl = TextEditingController(
+        text: _minute.toString().padLeft(2, '0'));
     _timeCtrl = TextEditingController(
         text: '${_hour.toString().padLeft(2, '0')}:'
             '${_minute.toString().padLeft(2, '0')}');
@@ -89,28 +95,26 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
 
   @override
   void dispose() {
+    _hourCtrl.dispose();
+    _minuteCtrl.dispose();
     _timeCtrl.dispose();
     super.dispose();
-  }
-
-  /// Reads the typed value into the same hour and minute the dial moves.
-  void _readTypedTime(String raw) {
-    final m = RegExp(r'^(\d{1,2}):?(\d{0,2})$').firstMatch(raw.trim());
-    if (m == null) return;
-    final h = int.tryParse(m.group(1) ?? '');
-    final mi = int.tryParse(m.group(2) ?? '');
-    if (h == null || h > 23) return;
-    if (mi != null && mi > 59) return;
-    setState(() {
-      _hour = h;
-      if (mi != null) _minute = mi;
-    });
   }
 
   /// Writes the hour and minute back into the typed field when the dial moved.
   void _syncTyped() {
     final text = '${_hour.toString().padLeft(2, '0')}:'
         '${_minute.toString().padLeft(2, '0')}';
+    final hh = _hour.toString().padLeft(2, '0');
+    final mm = _minute.toString().padLeft(2, '0');
+    if (_hourCtrl.text != hh) {
+      _hourCtrl.value = TextEditingValue(
+          text: hh, selection: TextSelection.collapsed(offset: hh.length));
+    }
+    if (_minuteCtrl.text != mm) {
+      _minuteCtrl.value = TextEditingValue(
+          text: mm, selection: TextSelection.collapsed(offset: mm.length));
+    }
     if (_timeCtrl.text == text) return;
     _timeCtrl.value = TextEditingValue(
       text: text,
@@ -414,15 +418,43 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
           color: active ? Ember.accent : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Text(
-          Numerals.digits(text),
-          textDirection: TextDirection.ltr,
-          style: TextStyle(
-              color: active ? Ember.bg : Ember.text,
-              fontSize: 30,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.5),
-        ),
+        // The active segment is the one he types into: one place for the
+        // value, not a display and a field saying the same thing twice.
+        child: active
+            ? SizedBox(
+                width: 46,
+                child: TextFormField(
+                  key: Key('${keyName}Field'),
+                  controller: which == _DialMode.hour ? _hourCtrl : _minuteCtrl,
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(2),
+                  ],
+                  style: TextStyle(
+                      color: Ember.bg,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5),
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  onChanged: (v) => _readSegment(which, v),
+                ),
+              )
+            : Text(
+                Numerals.digits(text),
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                    color: Ember.text,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5),
+              ),
       ),
     );
   }
@@ -455,30 +487,6 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
           ),
         ),
         const SizedBox(height: 6),
-        // Typing still works: the same two numbers, typed.
-        Center(
-          child: SizedBox(
-            width: 120,
-            child: TextFormField(
-              key: const Key('dateTimeTypeField'),
-              controller: _timeCtrl,
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.ltr,
-              keyboardType: TextInputType.datetime,
-              inputFormatters: [_TimeTextFormatter()],
-              style: TextStyle(
-                  color: Ember.muted,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700),
-              decoration: const InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 2),
-              ),
-              onChanged: _readTypedTime,
-            ),
-          ),
-        ),
         const SizedBox(height: 4),
         Center(
           child: AnimatedScale(
@@ -723,8 +731,12 @@ class _DialPainter extends CustomPainter {
     }
     // The handle: on the value, or under the finger while it is down. The
     // number being set is a filled circle in the accent, as Cashew draws it.
-    final handleAngle =
-        dragAngle ?? (mode == _DialMode.minute ? minuteAngle : hourAngle);
+    // The handle sits on the number that is selected, so the accent number and
+    // the handle always read as the same value. The hand keeps the fractional
+    // position - 7:45 has its hour hand three quarters past 7 - and the two
+    // are different things: the hand says the time, the handle says the choice.
+    final handleAngle = dragAngle ??
+        (mode == _DialMode.minute ? minuteAngle : (hour % 12) * 30.0);
     // The handle sits inside the numbers, not on them: it is the thing he
     // drags, and it must never hide the value it is choosing.
     final handleAt = handPoint(handleAngle, radius - 44);
