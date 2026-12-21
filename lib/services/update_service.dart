@@ -58,6 +58,35 @@ class UpdateCheck {
   bool get hasUpdate => release != null;
 }
 
+/// The version a release carries, read from its asset name: the release
+/// always ships `Qirsh-v<version>.apk`. Null when no asset carries one.
+String? versionFromAssets(List<Map<String, dynamic>> assets) {
+  final pattern = RegExp(r'^qirsh-v(.+)\.apk$', caseSensitive: false);
+  for (final a in assets) {
+    final name = (a['name'] as String? ?? '').trim();
+    final m = pattern.firstMatch(name);
+    if (m != null) {
+      final v = m.group(1)!.trim();
+      if (v.isNotEmpty) return v;
+    }
+  }
+  return null;
+}
+
+/// The asset the app downloads. It is always `app-release.apk`; a release that
+/// only carries the versioned name still installs.
+Map<String, dynamic>? downloadAsset(List<Map<String, dynamic>> assets) {
+  for (final a in assets) {
+    final name = (a['name'] as String? ?? '').trim().toLowerCase();
+    if (name == 'app-release.apk') return a;
+  }
+  for (final a in assets) {
+    final name = (a['name'] as String? ?? '').trim().toLowerCase();
+    if (name.endsWith('.apk')) return a;
+  }
+  return null;
+}
+
 /// Compare two dotted versions, missing parts counting as zero, so
 /// "1.19.14" and "1.19.14.0.0" are the same build. Returns a positive number
 /// when [a] is newer.
@@ -184,25 +213,23 @@ class UpdateService {
         return UpdateCheck(error: 'the release feed answered ${res.statusCode}');
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
-      final tag = (json['tag_name'] as String? ?? '').replaceAll('v', '').trim();
-      if (tag.isEmpty) return const UpdateCheck(error: 'the release has no version');
       final assets = (json['assets'] as List<dynamic>? ?? [])
           .whereType<Map<String, dynamic>>()
           .toList();
-      final apk = assets.firstWhere(
-        (a) => (a['name'] as String? ?? '').toLowerCase().endsWith('.apk'),
-        orElse: () => const {},
-      );
-      if (apk.isEmpty) {
-        return UpdateCheck(
-            error: 'release $tag carries no apk');
-      }
-      if (compareVersions(tag, runningVersion) <= 0) {
+      // The release tag is `qirsh` for good, so it says nothing about the
+      // build. The version is in the asset name: Qirsh-v<version>.apk. A
+      // release without one is not an update - silence, not an error card in
+      // his app.
+      final version = versionFromAssets(assets);
+      if (version == null) return const UpdateCheck();
+      final apk = downloadAsset(assets);
+      if (apk == null) return const UpdateCheck();
+      if (compareVersions(version, runningVersion) <= 0) {
         return const UpdateCheck();
       }
       return UpdateCheck(
         release: UpdateRelease(
-          version: tag,
+          version: version,
           notes: (json['body'] as String? ?? '').trim(),
           assetName: apk['name'] as String? ?? 'qirsh.apk',
           assetUrl: Uri.parse(apk['browser_download_url'] as String),

@@ -78,13 +78,59 @@ void main() {
     expect((await older.check(manual: true)).hasUpdate, isFalse);
   });
 
+  test('the version is read from the asset name, not the tag', () async {
+    // The tag is `qirsh` for good and never a version; the build names itself
+    // in the asset.
+    final svc = serviceWith(MockClient((_) async => http.Response(
+        jsonEncode({
+          'tag_name': 'qirsh',
+          'body': 'One build.',
+          'assets': [
+            {
+              'name': 'Qirsh-v1.20.0.0.119.apk',
+              'size': 4,
+              'browser_download_url': 'https://example.test/Qirsh-v1.20.0.0.119.apk',
+            },
+            {
+              'name': 'app-release.apk',
+              'size': 4,
+              'browser_download_url': 'https://example.test/app-release.apk',
+            },
+          ],
+        }),
+        200)));
+    final check = await svc.check(manual: true);
+    expect(check.release?.version, '1.20.0.0.119');
+    expect(check.release?.assetName, 'app-release.apk',
+        reason: 'the download stays the stable name');
+  });
+
+  test('a release with no parseable asset name offers nothing, quietly',
+      () async {
+    for (final assets in <List<Map<String, dynamic>>>[
+      [],
+      [
+        {'name': 'app-release.apk', 'size': 4, 'browser_download_url': 'https://example.test/app-release.apk'},
+      ],
+      [
+        {'name': 'notes.txt', 'size': 4, 'browser_download_url': 'https://example.test/notes.txt'},
+      ],
+    ]) {
+      final svc = serviceWith(MockClient((_) async => http.Response(
+          jsonEncode({'tag_name': 'qirsh', 'assets': assets}), 200)));
+      final check = await svc.check(manual: true);
+      expect(check.hasUpdate, isFalse);
+      expect(check.error, isNull,
+          reason: 'a release that says nothing about its version is not a defect');
+    }
+  });
+
   test('a release with no apk, or a failing feed, is an error and not a crash',
       () async {
     final noApk = serviceWith(MockClient((_) async => http.Response(
-        jsonEncode({'tag_name': 'v9.9.9.9.9', 'assets': []}), 200)));
+        jsonEncode({'tag_name': 'qirsh', 'assets': []}), 200)));
     final a = await noApk.check(manual: true);
     expect(a.hasUpdate, isFalse);
-    expect(a.error, isNotNull);
 
     final failing = serviceWith(
         MockClient((_) async => http.Response('nope', 403)));
