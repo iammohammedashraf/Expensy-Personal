@@ -1081,98 +1081,127 @@ class _EmberTextSheetState extends State<_EmberTextSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).viewInsets.bottom;
-    // One ramp: the sheet is the sunken surface, the field one step up from
-    // it, and the button takes the sheet's own radius so it belongs to it.
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottom),
-      child: EmberPage(
-        glowColor: Ember.glow,
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Ember.surfaceSunken,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+    final insets = MediaQuery.of(context).viewInsets.bottom;
+    final screen = MediaQuery.of(context).size;
+    // A floating card, not a bottom-anchored panel: the app's own card gutter
+    // on both sides, four corners of the same radius, and a ceiling at the
+    // screen so it never grows past it.
+    return Material(
+      type: MaterialType.transparency,
+      child: Padding(
+      padding: EdgeInsets.fromLTRB(16, 24, 16, 16 + insets),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: screen.height - 40 - insets,
+            maxWidth: 520,
           ),
-          padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 14),
-                  decoration: BoxDecoration(
-                    color: Ember.lineStrong,
-                    borderRadius: BorderRadius.circular(2),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Ember.surfaceSunken,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: Ember.line),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x66000000),
+                  blurRadius: 30,
+                  spreadRadius: -6,
+                  offset: Offset(0, 12),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 14),
+                    decoration: BoxDecoration(
+                      color: Ember.lineStrong,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                widget.title,
-                style: const TextStyle(
-                  color: Ember.text,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 12),
-              // The focus state lives inside the field's own shape: the box
-              // border lights and a soft glow sits behind it. Nothing is drawn
-              // outside the field's rounded corners.
-              Container(
-                key: const Key('emberTextField'),
-                decoration: BoxDecoration(
-                  color: Ember.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                      color: _focus.hasFocus ? Ember.accent : Ember.line),
-                  boxShadow: _focus.hasFocus
-                      ? [
-                          BoxShadow(
-                            color: Ember.accent.withValues(alpha: 0.18),
-                            blurRadius: 16,
-                            spreadRadius: -4,
-                          ),
-                        ]
-                      : null,
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focus,
-                  autofocus: true,
-                  maxLines: widget.maxLines,
-                  minLines: 1,
-                  textCapitalization: widget.capitalizeSentences
-                      ? TextCapitalization.sentences
-                      : TextCapitalization.none,
+                Text(
+                  widget.title,
                   style: const TextStyle(
-                      color: Ember.text,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600),
-                  cursorColor: Ember.accent,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    hintText: widget.hint,
-                    hintStyle: const TextStyle(color: Ember.faint),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    color: Ember.text,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              EmberSaveButton(
-                label: MaterialLocalizations.of(context).okButtonLabel,
-                radius: 26,
-                onPressed: () =>
-                    Navigator.of(context).pop(_controller.text),
-              ),
-            ],
+                const SizedBox(height: 12),
+                // The field grows downward with the text and scrolls inside
+                // itself once the card has reached the screen.
+                Flexible(
+                  child: Container(
+                    key: const Key('emberTextField'),
+                    decoration: BoxDecoration(
+                      color: Ember.surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                          color: _focus.hasFocus ? Ember.accent : Ember.line),
+                      boxShadow: _focus.hasFocus
+                          ? [
+                              BoxShadow(
+                                color: Ember.accent.withValues(alpha: 0.18),
+                                blurRadius: 16,
+                                spreadRadius: -4,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: SingleChildScrollView(
+                      child: TextField(
+                        controller: _controller,
+                        focusNode: _focus,
+                        autofocus: true,
+                        maxLines: null,
+                        minLines: 1,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: widget.capitalizeSentences
+                            ? TextCapitalization.sentences
+                            : TextCapitalization.none,
+                        style: const TextStyle(
+                            color: Ember.text,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600),
+                        cursorColor: Ember.accent,
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          // The field takes its ground from the card around
+                          // it, not from the theme's fill.
+                          filled: true,
+                          fillColor: Colors.transparent,
+                          hintText: widget.hint,
+                          hintStyle: const TextStyle(color: Ember.faint),
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                EmberSaveButton(
+                  label: MaterialLocalizations.of(context).okButtonLabel,
+                  radius: 26,
+                  onPressed: () =>
+                      Navigator.of(context).pop(_controller.text),
+                ),
+              ],
+            ),
           ),
         ),
+      ),
       ),
     );
   }

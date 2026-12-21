@@ -902,6 +902,7 @@
   "common_none": "لا شيء",
   "common_on": "مفعّل",
   "upcoming_sectionTitle": "قادم",
+  "chip_split": "مقسم",
   "coming_moreCount": "{count} أخرى",
   "@coming_moreCount": {
     "placeholders": {

@@ -1173,7 +1173,8 @@ class _TxTile extends StatelessWidget {
     final row = TransactionRow(
       data: transactionRowData(app, t,
           fees: fees,
-          feeTag: AppLocalizations.of(context)!.transactions_feeTag),
+          feeTag: AppLocalizations.of(context)!.transactions_feeTag,
+          splitLabel: AppLocalizations.of(context)!.chip_split),
       isSelected: isSelected,
       selectionMode: selectionMode,
       onTap: onTap,

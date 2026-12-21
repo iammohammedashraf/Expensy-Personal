@@ -65,6 +65,7 @@ TransactionRowData transactionRowData(
   List<AppTransaction> fees = const [],
   bool hideAmount = false,
   String Function(String amount)? feeTag,
+  String splitLabel = 'Split',
 }) {
   final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
   final accCurrency = acc?.currency ?? app.settings.currency;
@@ -99,12 +100,20 @@ TransactionRowData transactionRowData(
                       ? displayCurrency
                       : fees.first.currency))),
     if (t.recurringId != null) const RecurringTab(),
-    // A bill someone else was in: one tab per line, naming their part. The
-    // money is still one expense; the tabs say who else was in it.
-    for (final s in app.billSharesFor(t.id))
-      TintedPill(
-        label: '${s.name} ${formatAmount(s.amount, displayCurrency)}',
-        color: s.isPaid ? Ember.income : Ember.accent,
+    // A split of any kind is one tab reading "split", carrying the colours of
+    // its parts. The amounts and the names live on the entry's own page: a
+    // row is for reading at a glance, and a long bill made a wall of pills.
+    if (app.billSharesFor(t.id).isNotEmpty ||
+        app.isTransactionSplit(t.id))
+      SplitBlendPill(
+        label: splitLabel,
+        colors: [
+          for (final s in app.billSharesFor(t.id))
+            s.isPaid ? Ember.income : Ember.accent,
+          for (final sp in app.getSplits(t.id))
+            if (app.categoryById(sp.categoryId) != null)
+              Color(app.categoryById(sp.categoryId)!.colorValue),
+        ],
       ),
     if (mainCat != null)
       TintedPill(

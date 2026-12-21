@@ -3116,6 +3116,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get upcoming_sectionTitle => 'Upcoming';
 
   @override
+  String get chip_split => 'Split';
+
+  @override
   String coming_moreCount(String count) {
     return '$count more';
   }

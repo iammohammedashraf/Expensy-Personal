@@ -5621,6 +5621,12 @@ abstract class AppLocalizations {
   /// **'Upcoming'**
   String get upcoming_sectionTitle;
 
+  /// No description provided for @chip_split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get chip_split;
+
   /// No description provided for @coming_moreCount.
   ///
   /// In en, this message translates to:

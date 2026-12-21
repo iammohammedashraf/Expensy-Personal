@@ -2032,6 +2032,53 @@ class AccountBlendPill extends StatelessWidget {
   }
 }
 
+/// One tab for a split of any kind - a bill's people or a category split -
+/// carrying a gradient of the parts' colours and the single word for it. No
+/// amounts and no names: those belong on the entry's own page, not the row.
+class SplitBlendPill extends StatelessWidget {
+  final List<Color> colors;
+  final String label;
+  const SplitBlendPill({super.key, required this.colors, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final tint = dark ? 0.26 : 0.16;
+    final parts = colors.isEmpty ? [Ember.muted] : colors;
+    final blended = [for (final c in parts) c.withValues(alpha: tint)];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: blended.length == 1
+              ? [blended.first, blended.first]
+              : blended,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+            color: parts.last.withValues(alpha: dark ? 0.35 : 0.22)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.call_split_rounded,
+            size: 10,
+            color: cs.onSurface.withValues(alpha: dark ? 0.6 : 0.5)),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w600,
+            color: cs.onSurface.withValues(alpha: dark ? 0.75 : 0.65),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
 /// A small coloured tab saying a fee is folded into this row. The amount stays
 /// here; the detail sheet breaks it down.
 class FeeTab extends StatelessWidget {
