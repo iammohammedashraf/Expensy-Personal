@@ -1331,6 +1331,8 @@
   "common_required": "Required",
   "common_invalid": "Invalid",
   "common_none": "None",
+  "common_on": "On",
+  "bill_peopleCount": "{count} people",
   "common_enabledAt": "Enabled ({time})",
   "@common_enabledAt": {
     "placeholders": {
@@ -3330,6 +3332,9 @@
   "entry_pill_splitAccounts": "Split accounts",
   "entry_pill_upcoming": "Upcoming",
   "entry_pill_repeat": "Repeat",
+  "entry_review": "Review",
+  "entry_reviewFlags": "Flags",
+  "add_transaction_date": "Date",
   "entry_row_extraFee": "Extra fee",
   "entry_row_description": "Description",
   "entry_row_note": "Note",

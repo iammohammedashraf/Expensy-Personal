@@ -5609,6 +5609,18 @@ abstract class AppLocalizations {
   /// **'None'**
   String get common_none;
 
+  /// No description provided for @common_on.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get common_on;
+
+  /// No description provided for @bill_peopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} people'**
+  String bill_peopleCount(Object count);
+
   /// No description provided for @common_enabledAt.
   ///
   /// In en, this message translates to:
@@ -9701,6 +9713,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Repeat'**
   String get entry_pill_repeat;
+
+  /// No description provided for @entry_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get entry_review;
+
+  /// No description provided for @entry_reviewFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Flags'**
+  String get entry_reviewFlags;
+
+  /// No description provided for @add_transaction_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get add_transaction_date;
 
   /// No description provided for @entry_row_extraFee.
   ///

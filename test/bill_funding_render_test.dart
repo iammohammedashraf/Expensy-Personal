@@ -241,17 +241,19 @@ void main() {
       // 1. The bill as it is entered.
       await tester.pumpWidget(_wrap(app, lang, const AddTransactionScreen()));
       await _settle(tester);
-      final hide = find.byTooltip('Hide keypad');
+      final hide = find.byIcon(Icons.keyboard_hide_outlined);
       if (hide.evaluate().isNotEmpty) {
         await tester.tap(hide.first);
         await _settle(tester);
       }
-      final pill = find.byKey(const Key('billSplitPill'));
-      await tester.ensureVisible(pill);
+      // The bill is a row now, and its work happens in its own sheet.
+      final billRow = find.byKey(const Key('billSplitRow'));
+      await tester.ensureVisible(billRow);
       await _settle(tester);
-      await tester.tap(pill);
+      await tester.tap(billRow);
       await _settle(tester);
-      await _capture(tester, 'bill-add-$lang');
+      expect(find.byKey(const Key('billSheet')), findsOneWidget);
+      await _capture(tester, 'bill-sheet-$lang');
 
       // 2. The folded ledger: the bill is the only row it adds.
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
@@ -266,21 +268,21 @@ void main() {
       await tester.pumpWidget(
           _wrap(app, lang, AddTransactionScreen(existing: bill)));
       await _settle(tester);
-      final editHide = find.byTooltip('Hide keypad');
+      final editHide = find.byIcon(Icons.keyboard_hide_outlined);
       if (editHide.evaluate().isNotEmpty) {
         await tester.tap(editHide.first);
         await _settle(tester);
       }
-      await tester.ensureVisible(find.byKey(const Key('billOwnShare')));
+      // The people and their parts live in the bill's own sheet now.
+      final editRow = find.byKey(const Key('billSplitRow'));
+      await tester.ensureVisible(editRow);
       await _settle(tester);
-      final editHide2 = find.byTooltip('Hide keypad');
-      if (editHide2.evaluate().isNotEmpty) {
-        await tester.tap(editHide2.first);
-        await _settle(tester);
-      }
-      await tester.ensureVisible(find.byKey(const Key('billOwnShare')));
+      await tester.tap(editRow);
       await _settle(tester);
-      await _capture(tester, 'bill-edit-$lang');
+      expect(find.byKey(const Key('billOwnShare')), findsOneWidget);
+      await _capture(tester, 'bill-sheet-edit-$lang');
+      await tester.tap(find.byKey(const Key('billDone')));
+      await _settle(tester);
 
       // 4. Correcting a bill replaces its lines, and what the old lines wrote
       // is taken back out first, so nothing is left doubled.
@@ -390,13 +392,15 @@ void main() {
         await tester.tap(hide.first);
         await _settle(tester);
       }
-      // The controls an existing entry needs are on the form, not only on a
-      // new one.
-      expect(find.byKey(const Key('billSplitPill')), findsOneWidget,
+      // The controls an existing entry needs are rows on the form, not chips
+      // under it.
+      expect(find.byKey(const Key('billSplitRow')), findsOneWidget,
           reason: 'an existing entry can take a bill split');
-      await tester.ensureVisible(find.byKey(const Key('billSplitPill')));
+      expect(find.byKey(const Key('entryReviewBox')), findsOneWidget,
+          reason: 'the form ends in one review box');
+      await tester.ensureVisible(find.byKey(const Key('entryReviewBox')));
       await _settle(tester);
-      await _capture(tester, 'edit-chips-$lang');
+      await _capture(tester, 'edit-rows-$lang');
     });
 
     testWidgets('Date and time in one sheet ($lang)', (tester) async {
@@ -474,7 +478,7 @@ void main() {
       await tester.pumpWidget(
           _wrap(app, lang, AddTransactionScreen(existing: bill)));
       await _settle(tester);
-      final hide = find.byTooltip('Hide keypad');
+      final hide = find.byIcon(Icons.keyboard_hide_outlined);
       if (hide.evaluate().isNotEmpty) {
         await tester.tap(hide.first);
         await _settle(tester);
@@ -539,11 +543,11 @@ void main() {
       // The split he built in the sheet is on the entry, without another
       // screen in between.
       final l10n = lookupAppLocalizations(Locale(lang));
-      // One small line, not a block of controls.
-      expect(find.textContaining(l10n.split_summaryPrefix), findsWidgets);
+      // The form carries no split controls: the split reads in the review
+      // box, which only reads.
+      expect(find.byKey(const Key('entryReviewBox')), findsOneWidget);
       expect(find.text('Note (optional)'), findsNothing);
-      await tester.ensureVisible(
-          find.textContaining(l10n.split_summaryPrefix).first);
+      await tester.ensureVisible(find.byKey(const Key('entryReviewBox')));
       await _settle(tester);
       await _capture(tester, 'split-landed-$lang');
     });

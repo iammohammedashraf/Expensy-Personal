@@ -3105,6 +3105,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_none => 'None';
 
   @override
+  String get common_on => 'On';
+
+  @override
+  String bill_peopleCount(Object count) {
+    return '$count people';
+  }
+
+  @override
   String common_enabledAt(String time) {
     return 'Enabled ($time)';
   }
@@ -5686,6 +5694,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entry_pill_repeat => 'Repeat';
+
+  @override
+  String get entry_review => 'Review';
+
+  @override
+  String get entry_reviewFlags => 'Flags';
+
+  @override
+  String get add_transaction_date => 'Date';
 
   @override
   String get entry_row_extraFee => 'Extra fee';

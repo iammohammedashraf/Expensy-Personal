@@ -1,5 +1,6 @@
 // lib/screens/add_transaction_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/bill_split_sheet.dart';
 import '../widgets/ember_date_sheet.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -135,7 +136,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   /// The bill's other people. On, the entry carries a line per person, and
   /// saving writes what became of each part along with the bill itself.
   bool _billSplit = false;
-  final List<BillShare> _billLines = [];
+  List<BillShare> _billLines = [];
   List<_SplitDraft> _splits = [];
   TextEditingController? _activeAmountController;
   late final FocusNode _amtFocusNode;
@@ -298,60 +299,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     });
   }
 
-  void _toggleBill(bool val) {
-    AppHaptics.tap(context, HapticStrength.light);
-    setState(() {
-      _billSplit = val;
-      if (val && _billLines.isEmpty) {
-        // One empty line, so the section opens as something to fill rather
-        // than an empty box with a plus under it.
-        _billLines.add(BillShare(
-            id: '',
-            transactionId: '',
-            amount: 0,
-            kind: kBillSharePaid,
-            accountId: _accountId));
-      }
-    });
-  }
-
-  void _toggleSplit(bool val, List<AppCategory> cats) {
-    AppHaptics.tap(context, HapticStrength.light);
-    setState(() {
-      _isSplit = val;
-      if (_isSplit) {
-        if (_splits.isEmpty) {
-          final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-          final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
-          final half = total > 0 ? (total / 2) : 0.0;
-          final cat1 = _categoryId ?? (cats.isNotEmpty ? cats.first.id : '');
-          final cat2 = cats.length > 1
-              ? cats[1].id
-              : (cats.isNotEmpty ? cats.first.id : '');
-          _splits = [
-            _SplitDraft(
-              categoryId: cat1,
-              amountCtrl: TextEditingController(
-                  text: half > 0 ? ExpressionEvaluator.formatResult(half) : ''),
-              noteCtrl: TextEditingController(),
-            ),
-            _SplitDraft(
-              categoryId: cat2,
-              amountCtrl: TextEditingController(
-                  text: half > 0
-                      ? ExpressionEvaluator.formatResult(total - half)
-                      : ''),
-              noteCtrl: TextEditingController(),
-            ),
-          ];
-        }
-        _activeAmountController = _splits.first.amountCtrl;
-      } else {
-        _activeAmountController = _amtCtrl;
-      }
-    });
-  }
-
   /// The amount the entry carries right now, which is what a split divides.
   double get _totalAmount {
     final eval = ExpressionEvaluator.evaluate(_amtCtrl.text);
@@ -403,48 +350,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       if (drafts.isNotEmpty) {
         _accountId = drafts.first.accountId;
         _activeAmountController = drafts.first.amountCtrl;
-      }
-    });
-  }
-
-  void _toggleAccSplit(bool val) {
-    AppHaptics.tap(context, HapticStrength.light);
-    final app = context.read<AppProvider>();
-    setState(() {
-      _isAccSplit = val;
-      if (_isAccSplit) {
-        if (_accSplits.isEmpty) {
-          final evalAmount = ExpressionEvaluator.evaluate(_amtCtrl.text);
-          final total = evalAmount ?? parseAmountText(_amtCtrl.text) ?? 0.0;
-          final half = total > 0 ? (total / 2) : 0.0;
-          final accs = app.spendableAccounts;
-          final first = _accountId ?? (accs.isNotEmpty ? accs.first.id : '');
-          final second = accs.length > 1
-              ? accs.firstWhere((a) => a.id != first,
-                  orElse: () => accs.first)
-              : null;
-          _accSplits = [
-            _AccSplitDraft(
-              accountId: first,
-              amountCtrl: TextEditingController(
-                  text:
-                      half > 0 ? ExpressionEvaluator.formatResult(half) : ''),
-            ),
-            if (second != null)
-              _AccSplitDraft(
-                accountId: second.id,
-                amountCtrl: TextEditingController(
-                    text: half > 0
-                        ? ExpressionEvaluator.formatResult(total - half)
-                        : ''),
-              ),
-          ];
-        }
-        if (_accSplits.isNotEmpty) {
-          _activeAmountController = _accSplits.first.amountCtrl;
-        }
-      } else {
-        _activeAmountController = _amtCtrl;
       }
     });
   }
@@ -791,8 +696,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
-    final cats = app.userCategories.where((c) => c.type == _type).toList();
     final transferable = app.transferableAccounts;
     final fromAcc = app.accountById(_fromId ?? '');
     final toAcc = app.accountById(_toId ?? '');
@@ -806,7 +709,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final displayCurrency = _isTransferMode
         ? fromCurrency
         : (_currency.isNotEmpty ? _currency : accCurrency);
-    final sym = currencyInfo(displayCurrency).symbol;
 
     final showConversion = !_isTransferMode &&
         _currency.isNotEmpty &&
@@ -892,6 +794,18 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         return;
       }
       if (picked.id == null) return;
+      // Picking one category out of a split means "no split": the sheet is the
+      // only way out of one now, so it has to carry that way out.
+      if (_isSplit) {
+        for (final sp in _splits) {
+          sp.dispose();
+        }
+        setState(() {
+          _splits = [];
+          _isSplit = false;
+          _activeAmountController = _amtCtrl;
+        });
+      }
       setState(() => _categoryId = picked.id);
     }
 
@@ -987,6 +901,16 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             return;
           }
           if (picked.id == null) return;
+          if (_isAccSplit) {
+            for (final sp in _accSplits) {
+              sp.dispose();
+            }
+            setState(() {
+              _accSplits = [];
+              _isAccSplit = false;
+              _activeAmountController = _amtCtrl;
+            });
+          }
           _onAccountSelected(picked.id);
         },
       ));
@@ -1043,6 +967,70 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         RegExp(r'\b(deposit|withdraw(al)?|atm)\b|ايداع|إيداع|سحب',
                 caseSensitive: false)
             .hasMatch(_descCtrl.text);
+
+      // ── The bill, and the flags ────────────────────────────────
+      // Each one is a row that opens its own work; nothing is a chip.
+      if (!isLocked && _type == 'expense' && !_isSplit && !_isAccSplit)
+        rows.add(EmberRow(
+          key: const Key('billSplitRow'),
+          icon: Icons.people_alt_outlined,
+          label: l10n.bill_pill,
+          value: _billLines.isEmpty
+              ? l10n.common_none
+              : l10n.bill_peopleCount(_billLines.length),
+          accent: accent,
+          onTap: () async {
+            final out = await showBillSplitSheet(
+              context,
+              initial: _billLines,
+              total: _totalAmount,
+              defaultAccountId: _accountId ?? '',
+              currency: app.settings.currency,
+            );
+            if (out == null || !mounted) return;
+            setState(() {
+              _billLines = out;
+              _billSplit = out.isNotEmpty;
+            });
+          },
+        ));
+      if (!isEdit && !_isTransferMode && !_isSplit) {
+        rows.add(EmberRow(
+          key: const Key('upcomingRow'),
+          icon: Icons.schedule_outlined,
+          label: l10n.entry_pill_upcoming,
+          value: _subType == 'upcoming' ? l10n.common_on : null,
+          accent: accent,
+          onTap: () => setState(() => _subType =
+              _subType == 'upcoming' ? 'default' : 'upcoming'),
+        ));
+        rows.add(EmberRow(
+          key: const Key('repeatRow'),
+          icon: Icons.repeat_rounded,
+          label: l10n.entry_pill_repeat,
+          value: _subType == 'repetitive' ? l10n.common_on : null,
+          accent: accent,
+          onTap: () => setState(() => _subType =
+              _subType == 'repetitive' ? 'default' : 'repetitive'),
+        ));
+      }
+      if (!isLocked && !_isTransferMode) {
+        rows.add(EmberRow(
+          key: const Key('flowRow'),
+          icon: _type == 'income'
+              ? Icons.south_west_rounded
+              : Icons.north_east_rounded,
+          label: _type == 'income'
+              ? l10n.add_transaction_deposit
+              : l10n.add_transaction_withdraw,
+          value: _isNeutral ? l10n.common_on : null,
+          accent: accent,
+          onTap: () => setState(() {
+            final id = _type == 'income' ? 'sys_deposit' : 'sys_withdraw';
+            _categoryId = _categoryId == id ? null : id;
+          }),
+        ));
+      }
 
     return Scaffold(
       backgroundColor: Ember.bg,
@@ -1139,6 +1127,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
                         // ── The rows ───────────────────────────────────────
                         EmberGroup(children: rows),
+                        // ── Review ────────────────────────────────────────
+                        // One box under the form, and it only reads.
+                        if (!isLocked) ...[
+                          const SizedBox(height: 12),
+                          _reviewBox(app, l10n, categoryLabel),
+                        ],
                         if (_isTransferMode) ...[
                           const SizedBox(height: 8),
                           Row(children: [
@@ -1157,66 +1151,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           ]),
                         ],
 
-                        // ── Split / Upcoming / Repeat ──────────────────────
-                        // The split controls belong to the entry, not to the
-                        // act of creating one: an entry that already exists can
-                        // be split, unsplit or given a bill's people too.
-                        ...[
-                          const SizedBox(height: 12),
-                          _emberPillRows([
-                            if (!isLocked && _type != 'transfer')
-                              EmberPill(
-                                label: l10n.entry_pill_split,
-                                selected: _isSplit,
-                                accent: accent,
-                                compact: true,
-                                onTap: () => _toggleSplit(!_isSplit, cats),
-                              ),
-                            if (!isLocked && _type != 'transfer')
-                              EmberPill(
-                                label: l10n.entry_pill_splitAccounts,
-                                selected: _isAccSplit,
-                                accent: accent,
-                                compact: true,
-                                onTap: () => _toggleAccSplit(!_isAccSplit),
-                              ),
-                            if (!isLocked &&
-                                _type == 'expense' &&
-                                !_isSplit &&
-                                !_isAccSplit)
-                              EmberPill(
-                                key: const Key('billSplitPill'),
-                                label: l10n.bill_pill,
-                                selected: _billSplit,
-                                accent: accent,
-                                compact: true,
-                                onTap: () => _toggleBill(!_billSplit),
-                              ),
-                            if (!isEdit && !_isTransferMode && !_isSplit) ...[
-                              EmberPill(
-                                label: l10n.entry_pill_upcoming,
-                                selected: _subType == 'upcoming',
-                                accent: accent,
-                                compact: true,
-                                onTap: () => setState(() => _subType =
-                                    _subType == 'upcoming'
-                                        ? 'default'
-                                        : 'upcoming'),
-                              ),
-                              EmberPill(
-                                label: l10n.entry_pill_repeat,
-                                selected: _subType == 'repetitive',
-                                accent: accent,
-                                compact: true,
-                                onTap: () => setState(() => _subType =
-                                    _subType == 'repetitive'
-                                        ? 'default'
-                                        : 'repetitive'),
-                              ),
-                            ],
-                          ]),
-                        ],
-
                         if (showSuggestTransfer) ...[
                           const SizedBox(height: 10),
                           Align(
@@ -1230,11 +1164,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                               onTap: () => _setType('transfer'),
                             ),
                           ),
-                        ],
-
-                        if (!_isSplit && !_isTransferMode && !isLocked) ...[
-                          const SizedBox(height: 8),
-                          _buildFlowChip(l10n, cs),
                         ],
 
                         // Conversion preview
@@ -1264,20 +1193,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
 
                         // Split editors
-                        // A split reads here as one small line of what
-                        // happened. The work is in the sheet he opened.
-                        if (_isSplit) ...[
-                          const SizedBox(height: 10),
-                          _splitSummary(app, cats),
-                        ],
-                        if (_isAccSplit && !_isTransferMode) ...[
-                          const SizedBox(height: 10),
-                          _accountSplitSummary(app),
-                        ],
-                        if (_billSplit && !_isSplit) ...[
-                          const SizedBox(height: 12),
-                          _buildBillEditor(app, l10n, accent, sym),
-                        ],
 
                         // Repetition settings
                         if (_isRepetitive && !isEdit) ...[
@@ -1525,231 +1440,108 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   // Deposit / Withdraw: money crossing into or out of the user's accounts
   // that is neither income nor spending. Stored as an income / expense row
   // with a neutral system category, so balances move but totals do not.
-  Widget _buildFlowChip(AppLocalizations l10n, ColorScheme cs) {
-    final isIncome = _type == 'income';
-    final id = isIncome ? 'sys_deposit' : 'sys_withdraw';
-    final selected = _categoryId == id;
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: FilterChip(
-        key: Key('flowChip_$id'),
-        avatar: Icon(
-            isIncome ? Icons.south_west_rounded : Icons.north_east_rounded,
-            size: 16),
-        label: Text(isIncome
-            ? l10n.add_transaction_deposit
-            : l10n.add_transaction_withdraw),
-        selected: selected,
-        onSelected: (v) {
-          AppHaptics.tap(context, HapticStrength.light);
-          setState(() {
-            if (v) {
-              _categoryId = id;
-            } else {
-              _categoryId = null;
-            }
-          });
-        },
-      ),
-    );
-  }
-
-
-
   // Split the payment across several accounts: rows of account + amount,
   // a Balanced check against the total, and Add account.
   /// Two pills a line, so four of them read as two balanced rows rather than
   /// three ragged ones. One pill or two stay on a single line.
-  Widget _emberPillRows(List<Widget> pills) {
-    if (pills.length <= 2) {
-      return Row(children: [
-        for (var i = 0; i < pills.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
-          pills[i],
-        ],
-      ]);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < pills.length; i += 2)
-          Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
-            child: Row(children: [
-              pills[i],
-              if (i + 1 < pills.length) ...[
-                const SizedBox(width: 6),
-                pills[i + 1],
-              ],
-            ]),
-          ),
-      ],
-    );
-  }
-
   /// Who else was in the bill. Each line is one person's part and what became
   /// of it: already in his hand in an account, still owed to him, or paid for
   /// him and owed by him. The bill stays one expense for its full amount.
-  Widget _buildBillEditor(
-      AppProvider app, AppLocalizations l10n, Color accent, String sym) {
-    final total = ExpressionEvaluator.evaluate(_amtCtrl.text) ??
-        parseAmountText(_amtCtrl.text) ??
-        0.0;
-    final others = _billLines.fold<double>(0, (sum, l) => sum + l.amount);
-    final own = total - others;
+  /// The one thing under the form: a box that only reads. Everything he chose
+  /// in one place, so he can check it before saving. Nothing in it taps.
+  Widget _reviewBox(
+      AppProvider app, AppLocalizations l10n, String categoryLabel) {
     final currency = app.settings.currency;
+    final rows = <Widget>[];
+    void line(String label, String value, {Color? color}) {
+      rows.add(Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 96,
+              child: Text(label,
+                  style: const TextStyle(
+                      color: Ember.faint,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600)),
+            ),
+            Expanded(
+              child: Text(value,
+                  style: TextStyle(
+                      color: color ?? Ember.muted,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600)),
+            ),
+          ],
+        ),
+      ));
+    }
+
+    final accountText = _isAccSplit
+        ? _accSplits
+            .where((s) => s.amount > 0)
+            .map((s) =>
+                '${app.accountById(s.accountId)?.name ?? ''} ${_bareAmount(s.amount)}')
+            .join(' · ')
+        : (app.accountById(_accountId ?? '')?.name ?? '—');
+    line(l10n.add_transaction_account, accountText);
+
+    final categoryText = _isSplit
+        ? _splits
+            .where((s) => s.amount > 0)
+            .map((s) {
+              final c = app.categoryById(s.categoryId);
+              return '${c == null ? '' : AppProvider.localizeCategoryName(c, l10n)} ${_bareAmount(s.amount)}';
+            })
+            .join(' · ')
+        : categoryLabel;
+    line(l10n.add_transaction_category, categoryText);
+
+    line(l10n.add_transaction_amount, formatAmount(_totalAmount, currency),
+        color: Ember.text);
+    line(l10n.add_transaction_date,
+        emberDateTime(_date, Localizations.localeOf(context).languageCode));
+
+    if (_billLines.isNotEmpty) {
+      final own = _totalAmount -
+          _billLines.fold<double>(0, (sum, l) => sum + l.amount);
+      line(
+          l10n.bill_pill,
+          '${l10n.bill_peopleCount(_billLines.length)} · '
+              '${l10n.bill_yourShare}: ${formatAmount(own < 0 ? 0 : own, currency)}');
+    }
+
+    final flags = <String>[
+      if (_subType == 'upcoming') l10n.entry_pill_upcoming,
+      if (_subType == 'repetitive') l10n.entry_pill_repeat,
+      if (_isNeutral)
+        _type == 'income'
+            ? l10n.add_transaction_deposit
+            : l10n.add_transaction_withdraw,
+    ];
+    if (flags.isNotEmpty) line(l10n.entry_reviewFlags, flags.join(' · '));
 
     return Container(
-      key: const Key('billEditor'),
+      key: const Key('entryReviewBox'),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: Ember.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Ember.line),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l10n.bill_whoWasWith,
-            style: const TextStyle(
-                color: Ember.text, fontSize: 13.5, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 2),
-        Text(l10n.bill_hint,
-            style: const TextStyle(
-                color: Ember.muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 10),
-        for (var i = 0; i < _billLines.length; i++)
-          _billLineRow(i, app, l10n, accent, sym, currency),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: EmberPill(
-            key: const Key('billAddPerson'),
-            label: l10n.bill_addPerson,
-            icon: Icons.person_add_alt_1_rounded,
-            accent: accent,
-            compact: true,
-            onTap: () => setState(() => _billLines.add(BillShare(
-                id: '',
-                transactionId: '',
-                amount: 0,
-                kind: kBillSharePaid,
-                accountId: _accountId))),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(height: 1, color: Ember.line),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(
-            child: Text(l10n.bill_yourShare,
-                style: const TextStyle(
-                    color: Ember.muted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700)),
-          ),
-          Text(formatAmount(own < 0 ? 0 : own, currency),
-              key: const Key('billOwnShare'),
-              style: TextStyle(
-                  color: own < 0 ? Ember.danger : Ember.text,
-                  fontSize: 14,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.entry_review,
+              style: const TextStyle(
+                  color: Ember.muted,
+                  fontSize: 12,
                   fontWeight: FontWeight.w800)),
-        ]),
-      ]),
-    );
-  }
-
-  Widget _billLineRow(int i, AppProvider app, AppLocalizations l10n,
-      Color accent, String sym, String currency) {
-    final line = _billLines[i];
-    final acc = line.accountId == null ? null : app.accountById(line.accountId!);
-    void put(BillShare next) => setState(() => _billLines[i] = next);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                final v = await showEmberTextSheet(context,
-                    title: l10n.bill_name, initial: line.name);
-                if (v != null && mounted) put(line.copyWith(name: v.trim()));
-              },
-              child: Text(
-                line.name.trim().isEmpty ? l10n.bill_name : line.name,
-                style: TextStyle(
-                    color: line.name.trim().isEmpty ? Ember.faint : Ember.text,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () async {
-              final v = await showEmberTextSheet(context,
-                  title: l10n.bill_amount,
-                  initial: line.amount == 0 ? '' : line.amount.toStringAsFixed(2));
-              final parsed =
-                  ExpressionEvaluator.evaluate(v ?? '') ?? parseAmountText(v ?? '');
-              if (parsed != null && mounted) put(line.copyWith(amount: parsed));
-            },
-            child: Text(formatAmount(line.amount, currency),
-                style: TextStyle(
-                    color: line.amount == 0 ? Ember.faint : accent,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800)),
-          ),
-          IconButton(
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
-            tooltip: l10n.bill_remove,
-            icon: const Icon(Icons.close_rounded, size: 16, color: Ember.faint),
-            onPressed: () => setState(() => _billLines.removeAt(i)),
-          ),
-        ]),
-        const SizedBox(height: 6),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          EmberPill(
-            label: l10n.bill_paid,
-            selected: line.isPaid,
-            accent: accent,
-            compact: true,
-            onTap: () => put(line.copyWith(
-                kind: kBillSharePaid, accountId: line.accountId ?? _accountId)),
-          ),
-          EmberPill(
-            label: l10n.bill_owed,
-            selected: line.isOwed,
-            accent: accent,
-            compact: true,
-            onTap: () => put(line.copyWith(kind: kBillShareOwed)),
-          ),
-          EmberPill(
-            label: l10n.bill_loan,
-            selected: line.isLoan,
-            accent: accent,
-            compact: true,
-            onTap: () => put(line.copyWith(kind: kBillShareLoan)),
-          ),
-          if (line.isPaid)
-            EmberPill(
-              key: const Key('billPaidInto'),
-              label: acc?.name ?? l10n.bill_paidInto,
-              icon: Icons.account_balance_wallet_outlined,
-              accent: accent,
-              compact: true,
-              onTap: () async {
-                final id = (await showEmberAccountSheet(context,
-                    accounts: app.spendableAccounts,
-                    selectedId: line.accountId,
-                    title: l10n.bill_paidInto))?.id;
-                if (id != null && mounted) put(line.copyWith(accountId: id));
-              },
-            ),
-        ]),
-      ]),
+          ...rows,
+        ],
+      ),
     );
   }
 
@@ -1766,75 +1558,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
   /// The category split as one line: what it is, what each line took, and the
   /// total. Read only - tapping the Category row opens the sheet that made it.
-  Widget _splitSummary(AppProvider app, List<AppCategory> cats) {
-    final l10n = AppLocalizations.of(context)!;
-    final lines = _splits.where((s) => s.amount > 0).toList();
-    final shown = lines.take(2).map((s) {
-      final c = app.categoryById(s.categoryId);
-      final name = c == null
-          ? l10n.add_transaction_category
-          : AppProvider.localizeCategoryName(c, l10n);
-      return '$name ${_bareAmount(s.amount)}';
-    }).toList();
-    final more = lines.length - shown.length;
-    final body = '${l10n.split_summaryPrefix}: ${shown.join(' · ')}'
-        '${more > 0 ? ' · +$more' : ''}';
-    final total = _totalAmount;
-    final allocated = lines.fold(0.0, (sum, s) => sum + s.amount);
-    final remaining = total - allocated;
-    final balanced = remaining.abs() < 0.005;
-    return _splitCaption(app, l10n,
-        body: body, total: total, remaining: remaining, balanced: balanced);
-  }
-
   /// A split reads as a caption, not a control: small, quiet, no box, no
   /// tick. Only an unbalanced split says anything in colour.
-  Widget _splitCaption(
-    AppProvider app,
-    AppLocalizations l10n, {
-    required String body,
-    required double total,
-    required double remaining,
-    required bool balanced,
-  }) {
-    final text = balanced
-        ? '$body · ${formatAmount(total, app.settings.currency)}'
-        : '$body · ${l10n.split_transactions_remaining}: '
-            '${formatAmount(remaining, app.settings.currency)}';
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 4, top: 2),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12,
-          height: 1.3,
-          fontWeight: FontWeight.w500,
-          color: balanced ? Ember.muted : Ember.accentSoft,
-        ),
-      ),
-    );
-  }
-
   /// The same line for a split across accounts.
-  Widget _accountSplitSummary(AppProvider app) {
-    final l10n = AppLocalizations.of(context)!;
-    final lines = _accSplits.where((s) => s.amount > 0).toList();
-    final shown = lines.take(2).map((s) {
-      final name =
-          app.accountById(s.accountId)?.name ?? l10n.add_transaction_account;
-      return '$name ${_bareAmount(s.amount)}';
-    }).toList();
-    final more = lines.length - shown.length;
-    final body = '${l10n.split_summaryPrefix}: ${shown.join(' · ')}'
-        '${more > 0 ? ' · +$more' : ''}';
-    final total = _totalAmount;
-    final allocated = lines.fold(0.0, (sum, s) => sum + s.amount);
-    final remaining = total - allocated;
-    final balanced = remaining.abs() < 0.005;
-    return _splitCaption(app, l10n,
-        body: body, total: total, remaining: remaining, balanced: balanced);
-  }
-
   /// The strip above a split list: what is allocated, what is left, and the
   /// total it is splitting, in the entry flow's own colours.
 }
