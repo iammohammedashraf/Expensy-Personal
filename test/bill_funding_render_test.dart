@@ -692,6 +692,24 @@ void main() {
       expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
       expect(find.byKey(const Key('dateTimeAnalogValue')), findsOneWidget);
 
+      // The date does not leave the sheet when the grid folds away: it is one
+      // line above the dial, naming the day being set, in the language's own
+      // weekday and numerals. The grid itself is gone.
+      expect(find.byKey(const Key('dateTimeCalendar')), findsNothing);
+      final compact = find.byKey(const Key('dateTimeCompactDate'));
+      expect(compact, findsOneWidget);
+      final compactText =
+          tester.widget<Text>(find.byKey(const Key('dateTimeCompactDateText'))).data!;
+      expect(compactText.contains(Numerals.digits('21')), isTrue,
+          reason: 'the compact line names the day: $compactText');
+      expect(
+          compactText.contains(lang == 'ar' ? 'ديسمبر' : 'December'), isTrue,
+          reason: 'the compact line names the month in $lang: $compactText');
+      expect(
+          compactText.contains(lang == 'ar' ? 'الاثنين' : 'Monday'), isTrue,
+          reason: 'the compact line names the weekday in $lang: $compactText');
+      await _capture(tester, 'date-time-analog-date-$lang');
+
       // The large value is the one that gets saved, and it has to read the way
       // the fields read: hour, then minute, in the language's own numerals.
       final analogText = tester

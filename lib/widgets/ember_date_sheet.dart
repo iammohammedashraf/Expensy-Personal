@@ -177,10 +177,56 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',
   ];
+  // Full weekday names, in DateTime.weekday order (Monday first), for the one
+  // compact line the date shrinks to when the sheet is dragged up.
+  static const List<String> _weekdaysEn = [
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+  ];
+  static const List<String> _weekdaysAr = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+
   static const List<String> _monthsAr = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
   ];
+
+  /// The date does not leave the sheet when the calendar folds away for the
+  /// dial: it shrinks to this one line, the weekday and the day, so a time is
+  /// never being set on a day the sheet will not name. Dragging back down
+  /// restores the grid; the line is a summary, not another control.
+  Widget _compactDate(BuildContext context) {
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final weekday = (arabic ? _weekdaysAr : _weekdaysEn)[_date.weekday - 1];
+    final month = (arabic ? _monthsAr : _monthsEn)[_date.month - 1];
+    final day = Numerals.digits(_date.day.toString());
+    return Container(
+      key: const Key('dateTimeCompactDate'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Ember.line),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.calendar_today_rounded,
+              size: 15, color: Ember.faint),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '$weekday${arabic ? '،' : ','} $day $month',
+              key: const Key('dateTimeCompactDateText'),
+              style: const TextStyle(
+                  color: Ember.text,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   /// The grid is drawn here rather than borrowed, so the day numbers go
   /// through the app's numerals layer (Arabic-Indic in Arabic) and the columns
@@ -424,7 +470,10 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (!_tall) _calendar(context),
+                          if (_tall)
+                            _compactDate(context)
+                          else
+                            _calendar(context),
                           // The time area. At rest it is one row of arrows and
                           // digits; dragged up it is the dial, with the same
                           // value printed above it.
