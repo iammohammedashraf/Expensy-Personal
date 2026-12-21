@@ -48,10 +48,13 @@ jobs:
             echo "ERROR: build $BUILD belongs to no card in .github/release-cards.json. Add the card before shipping."
             exit 1
           fi
-          # The name is the version and nothing else, because the version
-          # already ends with the build number: 1.19.16.0.117 is version
-          # 1.19.16.0 build 117. If the display version and the pubspec build
-          # ever disagree, the name would lie, so the build stops here.
+          # The name is the version, because the version already ends with the
+          # build number: 1.20.0.0.118 is version 1.20.0.0 build 118. The
+          # separator is a hyphen and not a space on purpose: GitHub turns a
+          # space in an asset name into a dot, and a dot between the app name
+          # and the v reads as part of the version. If the display version and
+          # the pubspec build ever disagree, the name would lie, so the build
+          # stops here.
           case "$VERSION" in
             *".$BUILD") ;;
             *)
@@ -59,7 +62,7 @@ jobs:
               exit 1
               ;;
           esac
-          ASSET="Qirsh v${VERSION}.apk"
+          ASSET="Qirsh-v${VERSION}.apk"
           echo "Version $VERSION, build $BUILD, card $CARD_NAME ($CARD)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
