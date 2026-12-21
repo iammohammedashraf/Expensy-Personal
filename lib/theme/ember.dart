@@ -1916,7 +1916,9 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
         }
 
         Widget cardWithPlans(dynamic card) {
-          final kids = plansFor[card.id as String] ?? const [];
+          // Picking an account is not browsing one: a card is a single row
+          // here, never a list of the instalments that bill it.
+          final kids = const [];
           final row = accountRow(card, nested: true);
           if (kids.isEmpty || _split) {
             return Container(
