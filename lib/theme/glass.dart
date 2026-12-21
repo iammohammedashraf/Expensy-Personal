@@ -310,7 +310,12 @@ Future<T?> showGlassSheet<T>(
     transitionDuration: const Duration(milliseconds: 260),
     reverseTransitionDuration: const Duration(milliseconds: 200),
     pageBuilder: (ctx, animation, secondary) => GlassBackdrop(
-      child: Builder(builder: builder),
+      child: Padding(
+        // Every half-sheet lifts with the keyboard and settles back: the
+        // behaviour belongs to the scaffolding, not to each sheet.
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
+        child: Builder(builder: builder),
+      ),
     ),
     transitionsBuilder: (ctx, animation, secondary, child) => SlideTransition(
       position: Tween<Offset>(

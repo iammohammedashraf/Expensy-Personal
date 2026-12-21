@@ -125,48 +125,61 @@ void main() {
     await tester.tap(find.byKey(const Key('dateTimeNext')));
     await tester.pumpAndSettle();
 
-    // Step two: the dial, with the typed time above it and Done at the foot.
+    // Step two is the hour: the dial, the typed time above it, Next at the
+    // foot. Choosing an hour does not move the sheet on by itself.
     expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeTypeField')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeNext')), findsNothing);
+    expect(find.byKey(const Key('dateTimeHourSegmentField')), findsOneWidget);
+    expect(find.byKey(const Key('dateTimeNext')), findsOneWidget);
+    expect(find.byKey(const Key('dateTimeDone')), findsNothing);
     await shoot(tester, 'date-sheet-time-step');
 
     // Typing drives the dial, and the dial drives the typed value.
-    await tester.enterText(find.byKey(const Key('dateTimeTypeField')), '0745');
+    // Typing goes into the active segment itself - there is no second copy of
+    // the value on the sheet.
+    expect(find.byKey(const Key('dateTimeHourSegmentField')), findsOneWidget);
+    await tester.enterText(
+        find.byKey(const Key('dateTimeHourSegmentField')), '11');
     await tester.pumpAndSettle();
-    expect(find.text('07:45'), findsOneWidget);
-    await shoot(tester, 'date-sheet-time-typed');
+    expect(find.text('11'), findsWidgets);
+    // With the keyboard up the digits have to stay above it.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await tester.pumpAndSettle();
+    final digits = tester.getRect(find.byKey(const Key('dateTimeHourSegment')));
+    expect(digits.bottom, lessThan(2556 / 3.0 - 300),
+        reason: 'the digits sit above the keyboard');
+    await shoot(tester, 'cashew-keyboard');
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
 
     // The dial is a two-tap picker now: tapping lifts it and shows the hours,
     // picking an hour hands over to the minutes in fives, picking a minute
     // settles it back.
-    await tester.tap(find.byKey(const Key('dateTimeDial')));
-    await tester.pumpAndSettle();
-    await shoot(tester, 'date-sheet-dial-hours');
+    await shoot(tester, 'cashew-hour');
+    // The active field is the hour; tapping the minute segment switches it.
+    expect(find.byKey(const Key('dateTimeHourSegment')), findsOneWidget);
+    expect(find.byKey(const Key('dateTimeMinuteSegment')), findsOneWidget);
     // Nine o'clock: left of centre on the face.
     final dialRect = tester.getRect(find.byKey(const Key('dateTimeDial')));
     await tester.tapAt(Offset(dialRect.left + 40, dialRect.center.dy));
     await tester.pumpAndSettle();
-    await shoot(tester, 'date-sheet-dial-minutes');
-    // Fifty minutes: ten past the hour, on the minute ring.
+    // Next carries him to the minutes; choosing the hour stayed put.
+    await tester.tap(find.byKey(const Key('dateTimeNext')));
+    await tester.pumpAndSettle();
+    await shoot(tester, 'cashew-minute');
     await tester.tapAt(Offset(
         dialRect.center.dx + 70, dialRect.center.dy - 60));
     await tester.pumpAndSettle();
-    final typedNow = tester
-        .widget<EditableText>(find.byType(EditableText))
-        .controller
+    expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
+    // What Done returns is what the segments show.
+    final minuteShown = tester
+        .widget<TextFormField>(find.byKey(const Key('dateTimeMinuteSegmentField')))
+        .controller!
         .text;
-    expect(typedNow, isNot('07:45'),
-        reason: 'the digits follow the hands: $typedNow');
-    await shoot(tester, 'date-sheet-time-dialled');
-
     await tester.tap(find.byKey(const Key('dateTimeDone')));
     await tester.pumpAndSettle();
     expect(picked, isNotNull);
     expect(picked!.day, 15);
-    final parts = typedNow.split(':');
-    expect(picked!.hour, int.parse(parts[0]));
-    expect(picked!.minute, int.parse(parts[1]));
+    expect(picked!.hour, 9);
+    expect(picked!.minute, int.parse(minuteShown));
   });
 }
