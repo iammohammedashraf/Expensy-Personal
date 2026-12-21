@@ -57,8 +57,6 @@ A build whose package id differs from the one installed arrives as a separate ap
 
 ## The name
 
-The app was called Expensy Personal, and the code still carries that name in places: the Dart package, the Kotlin namespace `com.ma.expensy` and the `expensy_saf` plugin are the names the source was written under, and they are kept so the history stays readable. What the app installs as, and what it is called on the phone, is Qirsh.
-
 It is a fork of [mina-android/Expensy](https://github.com/mina-android/Expensy). The design, the architecture and the code it started from are theirs, and the fork stays under the same **GPL-3.0** license with that attribution intact.
 
 ## Licence
@@ -105,8 +103,6 @@ Flutter وDart، وقاعدة البيانات على الموبايل (sqflite 
 والنسخة اللي اسم حزمتها مختلف عن المثبتة بتوصل كتطبيق منفصل مش تحديث ليه: صدّر ملف من القديم واستورده في الجديد وبعدين اشيل القديم.
 
 ## الاسم
-
-التطبيق كان اسمه Expensy Personal، والكود لسه شايل الاسم في أماكن: حزمة Dart، وnamespace الكوتلن `com.ma.expensy`، وإضافة `expensy_saf`، دي الأسماء اللي المصدر اتكتب بيها ومسيبة عشان التاريخ يتقرأ. اللي التطبيق بيتثبت بيه واللي بيتنادى بيه على الموبايل هو قرش.
 
 وهو fork من [mina-android/Expensy](https://github.com/mina-android/Expensy). التصميم والمعمارية والكود اللي بدأ منه ليهم، والـfork بيفضل تحت نفس رخصة **GPL-3.0** وبنفس النسبة دي.
 

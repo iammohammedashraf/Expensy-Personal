@@ -90,7 +90,7 @@ jobs:
           VERSION="${{ steps.release.outputs.version }}"
           awk -v v="$VERSION" '
             $0 ~ ("^## Qirsh " v " ") {on=1; print; next}
-            on && /^## Qirsh / {exit}
+            on && /^## / {exit}
             on {print}
           ' RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
           if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
