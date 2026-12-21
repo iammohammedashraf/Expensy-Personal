@@ -42,9 +42,6 @@ class DBHelper {
   static Future<void> updateAccountOrder(List<String> accountIds) =>
       AppDatabase.instance.updateAccountOrder(accountIds);
 
-  static Future<void> deleteAccount(String id) =>
-      AppDatabase.instance.deleteAccount(id);
-
   // ── Categories ───────────────────────────────────────────────────────
   static Future<List<AppCategory>> getCategories() =>
       AppDatabase.instance.getCategories();
