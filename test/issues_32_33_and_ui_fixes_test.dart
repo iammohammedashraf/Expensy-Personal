@@ -214,7 +214,11 @@ void main() {
     // selected one can appear twice.
     expect(find.text('HDFC UPI Bank'), findsAtLeastNWidgets(1));
     expect(find.text('Chase Bank'), findsAtLeastNWidgets(1));
-    expect(find.text('Chase Credit'), findsAtLeastNWidgets(1));
+    // The picker lists base accounts only: a card under a bank is not a row
+    // of its own here. The bank is the row, and the card is named after it in
+    // the accounts tree rather than offered for picking.
+    expect(find.text('Chase Credit'), findsNothing,
+        reason: 'a card is not a pickable row in the entry picker');
     expect(find.text('Citi Debit'), findsAtLeastNWidgets(1));
     // The contract changed by the owner's ruling: the bank whose debit card
     // stands for it is no longer absent from the list. It appears as the
@@ -374,7 +378,11 @@ void main() {
     expect(find.text('Sapphire Reserve'), findsAtLeastNWidgets(1));
     // The picker is compact now: names only, no balances.
     expect(find.textContaining('4,800'), findsNothing);
-    expect(find.text('Legacy Credit'), findsAtLeastNWidgets(1));
+    // A credit card is a card, and this picker offers base accounts only, so
+    // it is not here. Its credit line belongs on the Cards screen; the
+    // figures below still hold for the account itself.
+    expect(find.text('Legacy Credit'), findsNothing,
+        reason: 'a card is not offered by the entry picker');
     expect(find.textContaining('150.00'), findsNothing);
   });
 }

@@ -249,7 +249,8 @@ void main() {
       // Every row that can be on or off is on the form, whether it is on or
       // not: nothing hides until it is switched on.
       expect(find.byKey(const Key('billSquare')), findsOneWidget);
-      expect(find.byKey(const Key('feeChip')), findsOneWidget);
+      expect(find.byKey(const Key('feeChip')), findsOneWidget,
+          reason: 'the fee lives inside the amount card now');
       // Repeat and Withdraw left the list: repeat is the icon in the amount
       // card now, and the withdraw row is gone outright.
       expect(find.byKey(const Key('repeatRow')), findsNothing);
@@ -684,7 +685,8 @@ void main() {
       await _settle(tester);
       await _capture(tester, 'date-time-time-$lang');
       expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
-      expect(find.byKey(const Key('dateTimeTypeField')), findsOneWidget);
+      expect(find.byKey(const Key('dateTimeHourSegmentField')), findsOneWidget,
+          reason: 'the active segment is the field he types into');
       expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
     });
 
