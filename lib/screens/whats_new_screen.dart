@@ -39,7 +39,7 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.19.4.0.103', 'Ember', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.19.4.0.103', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.palette_outlined,
         'The page takes the colour of the filter',
@@ -50,7 +50,7 @@ const List<ReleaseNotes> kReleaseNotes = [
             'الكل بيفضل على أرضية إمبر الدافية. الدخل بيرفعها نعناعي، والمصروفات حمرا، والتحويلات نيلي، والتغيير بيتنقل بهدوء مش بيقفز. الأرضية بتفضل غامقة والأرقام محتفظة بألوانها.',
     ),
   ]),
-  ReleaseNotes('1.19.3.0.102', 'Ember', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.19.3.0.102', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.gradient_rounded,
         'The ledger sits on the Ember ground',
@@ -61,7 +61,7 @@ const List<ReleaseNotes> kReleaseNotes = [
             'صفحة المعاملات بقت واقفة على نفس الأرضية الدافية اللي باقي التطبيق واقف عليها بدل أسود مفلطح، فكروت الأيام بقت باينة مرفوعة على الصفحة مش عايمة عليها.',
     ),
   ]),
-  ReleaseNotes('1.19.3.0.101', 'Ember', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.19.3.0.101', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.blur_on_rounded,
         'Every pop-up sits on frosted glass',
@@ -99,7 +99,7 @@ const List<ReleaseNotes> kReleaseNotes = [
             'كلمة الرسوم في سطر التحويل بقت عربي في الشاشة العربي، وسطر الشهادة مبقاش يبدأ بكلمة Certificate Principal: الإنجليزي.',
     ),
   ]),
-  ReleaseNotes('1.19.2.0.100', 'Ember', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.19.2.0.100', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.receipt_long_rounded,
         'The ledger keeps its rows',
@@ -128,7 +128,7 @@ const List<ReleaseNotes> kReleaseNotes = [
             'عدد السجلات بقى بياخد صيغة الجمع العربي، والتاريخ الإنجليزي الطويل بقى شكل واحد في كل مكان، وشيت التصفية مبقاش يحط عناوين إنجليزي في شاشة عربي.',
     ),
   ]),
-  ReleaseNotes('1.19.1.0.99', 'Ember', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.19.1.0.99', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.dark_mode_rounded,
         'Home and accounts in Ember',
@@ -1088,10 +1088,10 @@ const Map<String, String> kWindowNames = {
   '1.17.3.0': 'Mother Tongue',
   '1.17.2.0': 'Mother Tongue',
   '1.17.1.1': 'Mother Tongue',
-  '1.19.2.0.100': 'Ember',
-  '1.19.3.0.101': 'Ember',
-  '1.19.3.0.102': 'Ember',
-  '1.19.4.0.103': 'Ember',
+  '1.19.2.0.100': 'Hearth',
+  '1.19.3.0.101': 'Hearth',
+  '1.19.3.0.102': 'Hearth',
+  '1.19.4.0.103': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1110,10 +1110,10 @@ const Map<String, String> kWindowNamesAr = {
   '1.17.3.0': 'اللغة الأم',
   '1.17.2.0': 'اللغة الأم',
   '1.17.1.1': 'اللغة الأم',
-  '1.19.2.0.100': 'إمبر',
-  '1.19.3.0.101': 'إمبر',
-  '1.19.3.0.102': 'إمبر',
-  '1.19.4.0.103': 'إمبر',
+  '1.19.2.0.100': 'هيرث',
+  '1.19.3.0.101': 'هيرث',
+  '1.19.3.0.102': 'هيرث',
+  '1.19.4.0.103': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

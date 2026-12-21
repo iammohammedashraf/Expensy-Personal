@@ -76,9 +76,9 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
-## [1.19.4.0.103] Ember
+## [1.19.4.0.103] Hearth
 
-- The in-app history groups a night's work into one card: 1.19.1.0.99 through 1.19.4.0.103 ship as one entry under 1.19.4.0.103, named Ember, instead of one card per build. The Changelog screen draws the grouped history, not the raw list.
+- The in-app history groups a night's work into one card: 1.19.1.0.99 through 1.19.4.0.103 ship as one entry under 1.19.4.0.103, named Hearth, instead of one card per build. The Changelog screen draws the grouped history, not the raw list.
 - The transactions ground follows the filter chip: neutral warm on All, mint on Income, the expense red on Expenses, the transfer indigo on Transfers, blended over 280 ms. The ground stays dark and the figures keep their own meaning colours; the lift behind the cards and the page's add button carry the hue.
 
 ## [1.19.3.0.102] Glass
