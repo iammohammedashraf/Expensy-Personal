@@ -39,6 +39,44 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.21.2.0.121', 'Half Past', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.receipt_rounded,
+        'The fee sits under the amount, in the row too',
+        'A transaction row carries its fee chip directly beneath the amount now, aligned with it, instead of under the description. It is the same quiet tab in the fee colour, and because it lives in the shared row it reads the same on every screen that shows a transaction.',
+        kind: ChangeKind.change,
+        titleAr: 'العمولة بقت تحت المبلغ، في الصف كمان',
+        detailAr:
+            'صف الحركة بقى شايل شريط العمولة تحت المبلغ على طول، متحاذي معاه، بدل ما يكون تحت الوصف. وهو نفس الشريط الهادي بلون العمولة، وبما إنه في الصف المشترك فبيتقرأ بنفس الشكل في كل شاشة بتعرض حركة.',
+    ),
+    ChangeItem(
+        Icons.palette_outlined,
+        'The dial is one colour',
+        'The hand ends in a plain line with only the small pivot dot at the centre, the active number no longer carries a dark square inside its accent block, and the number, the ring and the hand are one accent rather than three shades of it.',
+        kind: ChangeKind.fix,
+        titleAr: 'الساعة بقت لون واحد',
+        detailAr:
+            'العقرب بقى خط عادي، ومفيش غير نقطة المركز الصغيرة. والرقم النشط مابقاش جواه مربع غامق في البلوك الملوّن، والرقم والحلقة والعقرب بقوا لون واحد بدل تلات درجات منه.',
+    ),
+    ChangeItem(
+        Icons.schedule_rounded,
+        'The time has a period',
+        'An AM/PM control sits beside the time: AM and PM in English, صباحاً and مساءً in Arabic. The sheet shows twelve hours and stores the twenty-four hour value, so three in the afternoon is stored as fifteen and the ring and the hand follow the period he picks.',
+        kind: ChangeKind.feature,
+        titleAr: 'الوقت بقى ليه فترة',
+        detailAr:
+            'بقى فيه زر صباحاً/مساءً جنب الوقت. الورقة بتعرض ١٢ ساعة وبتخزن قيمة الـ٢٤، فالساعة ٣ بعد الضهر بتتخزن ١٥، والحلقة والعقرب بيمشوا مع الفترة اللي يختارها.',
+    ),
+    ChangeItem(
+        Icons.swap_horiz_rounded,
+        'The transfer form is four things',
+        'The description row and the "Transfer fee (optional)" row are gone. The fee has its place on the amount card, and the form is the amount with its fee and date, then From, then To - with the swap control where it was.',
+        kind: ChangeKind.change,
+        titleAr: 'فورم التحويل بقى أربع حاجات',
+        detailAr:
+            'سطر الوصف وسطر عمولة التحويل اتشالوا. العمولة ليها مكانها على كارت المبلغ، والفورم بقى المبلغ مع عمولته وتاريخه، وبعده من، وبعده إلى - وزر التبديل زي ما هو.',
+    ),
+  ]),
   ReleaseNotes('1.21.1.0.120', 'Every Line Holds', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.receipt_long_rounded,
@@ -1502,6 +1540,7 @@ const Map<String, String> kShipDates = {
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
   '1.19.14.0': '2026-12-21',
+  '1.21.2.0.121': '2026-12-22',
   '1.21.1.0.120': '2026-12-22',
   '1.21.0.0.119': '2026-12-22',
   '1.20.0.0.118': '2026-12-21',
@@ -1558,6 +1597,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.21.2.0.121': 'Half Past',
   '1.21.1.0.120': 'Every Line Holds',
   '1.21.0.0.119': 'One Line',
   '1.20.0.0.118': 'What\'s Left',
@@ -1597,6 +1637,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.21.2.0.121': 'ونص',
   '1.21.1.0.120': 'كل سطر ماسك',
   '1.21.0.0.119': 'سطر واحد',
   '1.20.0.0.118': 'اللي فاضل',

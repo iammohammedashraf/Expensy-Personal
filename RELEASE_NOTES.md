@@ -1,3 +1,23 @@
+## Qirsh 1.21.2.0.121 "Half Past"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The fee, under the amount**
+
+- A transaction row carries its fee chip directly beneath the amount, aligned with it, instead of under the description. It stays a quiet tab in the fee colour, and it lives in the shared row, so every screen that shows a transaction reads the same.
+
+**The dial is one colour**
+
+- The hand is a plain line with only the pivot dot at the centre, the active number no longer carries a dark square inside its accent block, and the number, the ring and the hand are one accent.
+
+**The time has a period**
+
+- An AM/PM control sits beside the time, in the app's language. The sheet shows twelve hours and stores the twenty-four hour value, and the ring and the hand follow the period.
+
+**The transfer form is four things**
+
+- The description row and the transfer fee row are gone. The fee lives on the amount card, so it is entered one way and one way only: the amount with its fee and date, then From, then To.
+
 ## Qirsh 1.21.1.0.120 "Every Line Holds"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
