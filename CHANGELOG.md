@@ -76,6 +76,12 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.7.0.106] Hearth
+
+- A tap opens a detail card instead of the editor: name, amount, account, category, date, and the note or fee when there is one, with Edit at the top of the card. The form opens only from Edit.
+- A bill's people read on the card as their own section, with their parts and his share.
+- Splits, transfers and certificates are unchanged and keep their own sheets.
+
 ## [1.19.6.0.105] Hearth
 
 - A bill carries the people who were in it: one line per person, with their part either already paid into an account or still owed to him as a debt against them, due date optional and open by default. The bill stays one expense for its full amount, so the paying account is right and the same money is never counted twice.

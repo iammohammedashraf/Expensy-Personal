@@ -1,3 +1,14 @@
+## Expensy Personal 1.19.7.0.106 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**A tap opens the entry, it does not edit it**
+
+- Tapping a row opens a card over the ledger: the entry's name and amount, then the account, the category, the date, and the note or the fee when there is one.
+- Edit sits at the top of the card and is the only thing that opens the form, so looking at an entry can no longer change it by accident.
+- A bill reads its people on the card too: who was in it, what became of their part, and your share.
+- Splits, transfers and certificates keep their own sheets; this is the plain entry that used to land straight in the editor.
+
 ## Expensy Personal 1.19.6.0.105 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

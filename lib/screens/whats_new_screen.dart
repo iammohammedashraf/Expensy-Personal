@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.7.0.106', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.article_outlined,
+        'A tap opens the entry, it does not edit it',
+        'Tapping a row now opens a card: what the entry was, the amount, the account, the category, the date, and the note or the fee when there is one. Edit sits at the top of the card and is the only thing that opens the form, so looking at an entry can never change it. A bill reads its people on the card too, with their parts and your share.',
+        kind: ChangeKind.feature,
+        titleAr: 'الضغط بيفتح المعاملة، مش بيعدّلها',
+        detailAr:
+            'الضغط على أي سطر بقى بيفتح كارت: المعاملة كانت إيه، والمبلغ، والحساب، والفئة، والتاريخ، والملاحظة أو الرسوم لو موجودة. وزرار تعديل فوق الكارت هو الوحيد اللي بيفتح شاشة التعديل، فمجرد ما تبص على معاملة مش هتتغير. والفاتورة بتقرا اللي كانوا معاك فيها على الكارت، بأنصبتهم ونصيبك.',
+    ),
+  ]),
   ReleaseNotes('1.19.6.0.105', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.people_alt_outlined,
@@ -1095,6 +1106,7 @@ const Map<String, String> kShipDates = {
   '1.19.4.0': '2026-12-21',
   '1.19.5.0': '2026-12-21',
   '1.19.6.0': '2026-12-21',
+  '1.19.7.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1136,6 +1148,7 @@ const Map<String, String> kWindowNames = {
   '1.19.4.0.103': 'Hearth',
   '1.19.5.0.104': 'Hearth',
   '1.19.6.0.105': 'Hearth',
+  '1.19.7.0.106': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1160,6 +1173,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.4.0.103': 'هيرث',
   '1.19.5.0.104': 'هيرث',
   '1.19.6.0.105': 'هيرث',
+  '1.19.7.0.106': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry
