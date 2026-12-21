@@ -39,6 +39,80 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.20.0.0.118', 'What\'s Left', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.savings_rounded,
+        'Safe to spend leaves out what is already due',
+        'What is safe to spend is now what is left after the bills already due, not after all of them, so the figure he reads is the figure he can actually spend. Reserved cash stays out of the forecast as well: money he set aside is not offered back to him.',
+        kind: ChangeKind.feature,
+        titleAr: 'الآمن للصرف بعد اللي مستحق',
+        detailAr:
+            'الآمن للصرف بقى اللي فاضل بعد الفواتير المستحقة فعلاً، مش بعد كل حاجة، فالرقم اللي بيقراه هو اللي يقدر يصرفه. والكاش المحجوز برضه بره التوقع: الفلوس اللي حطها على جنب مش بترجعله تاني.',
+    ),
+    ChangeItem(
+        Icons.account_balance_wallet_rounded,
+        'A budget is charged only its own bills',
+        'A category budget used to take the hit for bills that belonged to other categories. Each budget is now charged its own bills only, so one category\'s commitments no longer eat another category\'s limit.',
+        kind: ChangeKind.fix,
+        titleAr: 'الميزانية بتتحمّل فواتيرها هي بس',
+        detailAr:
+            'ميزانية الفئة كانت بتتحمّل فواتير فئات تانية. دلوقتي كل ميزانية بتتحمّل فواتيرها هي بس، فالتزامات فئة مابقاش بياكل حد فئة تانية.',
+    ),
+    ChangeItem(
+        Icons.groups_rounded,
+        'The circle sits beside net worth, not inside it',
+        'A gam3ya circle is money that comes round again, not money he owns outright, so it now shows beside net worth instead of being folded into the total.',
+        kind: ChangeKind.change,
+        titleAr: 'الجمعية جنب صافي الثروة، مش جواه',
+        detailAr:
+            'الجمعية فلوس بترجع تاني، مش فلوس ملكه خلاص، فبقت تظهر جنب صافي الثروة بدل ما تتطوى جوه الإجمالي.',
+    ),
+    ChangeItem(
+        Icons.flag_rounded,
+        'A goal with no plan says so',
+        'A goal that has no plan behind it no longer shows an empty figure. It says it has no plan yet, which is the truth and the place to start one.',
+        kind: ChangeKind.change,
+        titleAr: 'الهدف اللي ملوش خطة بيقولها',
+        detailAr:
+            'الهدف اللي ملوش خطة مابقاش يعرض رقم فاضي. بيقول إنه لسه ملوش خطة، وده الحقيقة ومكان يبدأ منه.',
+    ),
+    ChangeItem(
+        Icons.credit_card_rounded,
+        'The card money reads right',
+        'The card shows what is owed as the posted balance with the commitment written beside it, and it stops saying all caught up while instalment plans are still running. The commitment lines run full width, the card count pluralises, and the card kinds are named in Arabic: debit is خصم مباشر and pay later is دفع آجل.',
+        kind: ChangeKind.fix,
+        titleAr: 'فلوس الكارت بقت تتقرأ صح',
+        detailAr:
+            'الكارت بقى بيوري المستحق كرصيد مرحّل والالتزام مكتوب جنبه، وبطّل يقول كله متظبط وفيه أقساط لسه ماشية. سطور الالتزام بقت بعرض الكارت، وعدد الكروت بيتجمع صح، وأنواع الكارت اتسمّت بالعربي: خصم مباشر ودفع آجل.',
+    ),
+    ChangeItem(
+        Icons.straighten_rounded,
+        'The amounts draw the same everywhere',
+        'The budget card, the ledger row, an account\'s balance, the loan figures, goals and lended all draw through the same amount widget now, so the Arabic fraction keeps the figure\'s size and only dims, a pill that does not fit shrinks instead of ending in an ellipsis, and the converted sub-line follows the same hand.',
+        kind: ChangeKind.improved,
+        titleAr: 'المبالغ بتترسم بنفس الشكل في كل حتة',
+        detailAr:
+            'كارت الميزانية وصف الدفتر ورصيد الحساب وأرقام القرض والأهداف والمُقرَض كلهم بقوا بيرسموا بنفس ودجت المبلغ، فالكسر العربي بياخد حجم الرقم وبيخف بس، والشريط اللي مش بيدخل بيصغّر بدل ما يخلص بنقط، وسطر التحويل ماشي بنفس الإيد.',
+    ),
+    ChangeItem(
+        Icons.list_alt_rounded,
+        'The account list sits in the ledger card',
+        'On an account\'s own screen the list of its entries now sits in the same card the ledger uses, so the two screens read as one shape.',
+        kind: ChangeKind.change,
+        titleAr: 'قائمة الحساب جوه كارت الدفتر',
+        detailAr:
+            'في شاشة الحساب، قائمة حركاته بقت جوه نفس الكارت اللي الدفتر بيستخدمه، فالشاشتين بقوا شكل واحد.',
+    ),
+    ChangeItem(
+        Icons.space_bar_rounded,
+        'Every header screen clears the status bar',
+        'Screens with the Ember header now leave room for the status bar, so nothing is drawn under the clock and the battery.',
+        kind: ChangeKind.fix,
+        titleAr: 'كل شاشة بهيدر بقت تسيب شريط الحالة',
+        detailAr:
+            'الشاشات اللي فيها هيدر Ember بقت تسيب مساحة لشريط الحالة، فمفيش حاجة بتترسم تحت الساعة والبطارية.',
+    ),
+  ]),
   ReleaseNotes('1.19.16.0.117', 'Own Name', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.badge_rounded,
@@ -1298,6 +1372,7 @@ const Map<String, String> kShipDates = {
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
   '1.19.14.0': '2026-12-21',
+  '1.20.0.0.118': '2026-12-21',
   '1.19.16.0.117': '2026-12-21',
   '1.19.15.0.116': '2026-12-21',
   '1.19.14.1.115': '2026-12-21',
@@ -1351,6 +1426,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.20.0.0.118': 'What\'s Left',
   '1.19.16.0.117': 'Own Name',
   '1.19.15.0.116': 'Small Print',
   '1.19.14.1.115': 'One Sheet',
@@ -1387,6 +1463,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.20.0.0.118': 'اللي فاضل',
   '1.19.16.0.117': 'اسمه',
   '1.19.15.0.116': 'الخط الصغير',
   '1.19.14.1.115': 'شيت واحد',

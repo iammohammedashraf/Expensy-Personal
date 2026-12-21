@@ -22,6 +22,10 @@ The small fraction reaches more of the app, and Arabic gets it right. In Arabic 
 
 The package name changes to `com.egyqirsh`, so this build installs beside the old one rather than over it: export from the old app, import into the new, uninstall the old. The updater also reads the package name of a downloaded build and refuses one that belongs to a different app, with a plain message instead of a silent second install. Published as a pre-release so the old app's update check is never offered a different app.
 
+## 1.20.0.0.118 - What's Left
+
+The engine tells the truth about what is left. Safe to spend is net of the bills already due rather than all of them, reserved cash stays out of the forecast, a category budget is charged only its own bills instead of other categories', and a goal with no plan says so instead of drawing an empty figure. A gam3ya circle shows beside net worth rather than inside it. The card's money reads as the posted balance with the commitment beside it, and it no longer says all caught up while plans are running; the commitment lines run full width, the count pluralises, and the card kinds are named in Arabic. The amount widget reaches the budget card, the ledger row, a balance, the loan figures, goals and lended, so the Arabic fraction holds the figure's size everywhere; a pill that does not fit shrinks instead of clipping; an account's entries sit in the ledger's card; and every Ember header clears the status bar.
+
 ## Release map
 
 ```mermaid

@@ -83,7 +83,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ORIGINAL="Qirsh v${{ steps.build.outputs.version }}.apk"
-          if gh release view "card-${{ inputs.card }}" --repo "${{ github.repository }}" \
+          if gh release view "v${{ steps.build.outputs.version }}" --repo "${{ github.repository }}" \
               --json assets -q '.assets[].name' 2>/dev/null | grep -qx "$ORIGINAL"; then
             echo "ERROR: $ORIGINAL is already on the card's release. A rebuild does not replace an original."
             exit 1
@@ -156,13 +156,16 @@ jobs:
           # body itself must start at the left margin.
           sed -i 's/^ \{10\}//' "$RUNNER_TEMP/notes.md"
 
-      - name: Publish the rebuilt APK to its card
+      # A rebuild is an escape hatch, never the live release: it lands on a
+      # release tagged with its own version and stays a pre-release, so the one
+      # release the updater reads is untouched by it.
+      - name: Publish the rebuilt APK under its own version tag
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: card-${{ inputs.card }}
-          name: ${{ steps.build.outputs.title_line }}
+          tag_name: v${{ steps.build.outputs.version }}
+          name: Qirsh ${{ steps.build.outputs.version }} (rebuilt)
           body_path: ${{ runner.temp }}/notes.md
-          append_body: true
           files: ${{ runner.temp }}/assets/${{ steps.build.outputs.asset }}
           overwrite_files: false
+          prerelease: true
           make_latest: false

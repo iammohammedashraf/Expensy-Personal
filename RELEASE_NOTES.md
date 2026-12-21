@@ -1,3 +1,27 @@
+## Expensy Personal 1.20.0.0.118 "What's Left"
+
+Personal Android build (arm64 release APK). Installs over a Qirsh build and keeps its data; the old Expensy Personal app (`com.ma.expensy`) stays beside it until it is uninstalled. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**What is left, after what is already due**
+
+- Safe to spend is what is left after the bills already due, not after all of them, so the figure reads as money he can spend.
+- Reserved cash stays out of the forecast: money set aside is not offered back.
+- A category budget is charged only its own bills, so one category's commitments no longer eat another category's limit.
+- A goal with no plan says it has no plan instead of drawing an empty figure.
+
+**The circle, and the card**
+
+- A gam3ya circle shows beside net worth instead of being folded into the total.
+- The card shows what is owed as the posted balance with the commitment written beside it, and it stops saying all caught up while instalment plans are still running.
+- The commitment lines run full width, the card count pluralises, and the card kinds are named in Arabic: خصم مباشر and دفع آجل.
+
+**The same hand on every figure**
+
+- The budget card, the ledger row, an account's balance, the loan figures, goals and lended all draw through the same amount widget, so the Arabic fraction keeps the figure's size and only dims.
+- A pill that does not fit shrinks instead of ending in an ellipsis, and the converted sub-line follows the same hand.
+- An account's entry list sits in the same card the ledger uses.
+- Every screen with the Ember header clears the status bar.
+
 ## Expensy Personal 1.19.16.0.117 "Own Name"
 
 Personal Android build (arm64 release APK). Installs beside the previous build, not over it: the package name changed. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
