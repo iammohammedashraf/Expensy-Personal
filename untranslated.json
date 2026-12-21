@@ -452,7 +452,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "de": [
@@ -908,7 +917,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "es": [
@@ -1364,7 +1382,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "fr": [
@@ -1820,7 +1847,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "hi": [
@@ -2276,7 +2312,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "it": [
@@ -2732,7 +2777,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "ja": [
@@ -3188,7 +3242,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "pt": [
@@ -3644,7 +3707,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "ru": [
@@ -4100,7 +4172,16 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ],
 
   "zh": [
@@ -4556,6 +4637,15 @@
     "theming_blend",
     "theming_fade",
     "theming_subtitle",
-    "theming_reset"
+    "theming_reset",
+    "theming_screens",
+    "theming_screen_home",
+    "theming_screen_transactions",
+    "theming_screen_accounts",
+    "theming_screen_add",
+    "theming_screen_certificates",
+    "theming_screen_gam3ya",
+    "theming_screen_more",
+    "theming_screen_settings"
   ]
 }

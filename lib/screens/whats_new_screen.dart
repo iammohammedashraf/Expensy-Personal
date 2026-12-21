@@ -39,6 +39,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.5.0.104', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.palette_outlined,
+        'Every screen and every panel in your colour',
+        'Settings > Theming now holds a colour for the page, for the cards and panels, for the pop-up sheets, and one for each screen: Home, Transactions, More, Settings, Accounts, Add transaction, Certificates and Gam3ya. A screen you leave alone follows the page colour, so the app is never half painted.',
+        kind: ChangeKind.feature,
+        titleAr: 'كل شاشة وكل لوحة بلونك',
+        detailAr:
+            'من الإعدادات ← الألوان بقى فيه لون للأرضية وللكروت واللوحات وللنوافذ، ولون لكل شاشة: الرئيسية والمعاملات والمزيد والإعدادات والحسابات وإضافة معاملة والشهادات والجمعية. الشاشة اللي من غير لون بتمشي على لون الأرضية، فالتطبيق مش بيبقى نصفه ملون.',
+    ),
+    ChangeItem(
+        Icons.tune_rounded,
+        'Blend and fade, so it stays readable',
+        'Two sliders under the list. Blend decides how far the colour mixes into the surface; fade keeps the surface showing through it, so the figures and the labels stay readable. Reset returns the app to its own palette in one tap.',
+        kind: ChangeKind.feature,
+        titleAr: 'الدمج والتلاشي عشان يفضل مقروء',
+        detailAr:
+            'تحت القايمة شريطين. الدمج بيحدد قد إيه اللون بيتخلط في السطح، والتلاشي بيسيب السطح يبان من تحت اللون عشان الأرقام والكلام يفضلوا مقروءين. وزرار الرجوع بيرجّع التطبيق لألوانه في لمسة واحدة.',
+    ),
+  ]),
   ReleaseNotes('1.19.4.0.103', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.palette_outlined,
@@ -1053,6 +1073,7 @@ const Map<String, String> kShipDates = {
   '1.19.2.0': '2026-12-21',
   '1.19.3.0': '2026-12-21',
   '1.19.4.0': '2026-12-21',
+  '1.19.5.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1092,6 +1113,7 @@ const Map<String, String> kWindowNames = {
   '1.19.3.0.101': 'Hearth',
   '1.19.3.0.102': 'Hearth',
   '1.19.4.0.103': 'Hearth',
+  '1.19.5.0.104': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1114,6 +1136,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.3.0.101': 'هيرث',
   '1.19.3.0.102': 'هيرث',
   '1.19.4.0.103': 'هيرث',
+  '1.19.5.0.104': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

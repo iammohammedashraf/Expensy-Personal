@@ -243,7 +243,8 @@ Future<AppProvider> _seed() async {
 }
 
 
-Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
+Widget _wrap(AppProvider app, String lang, Widget home, {bool dark = false}) =>
+    RepaintBoundary(
       key: _shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
@@ -252,7 +253,14 @@ Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(lang),
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          // Dark with AMOLED is what a themed screen sits on in dark mode: the
+          // page is black, so a tint has to read against black rather than
+          // against a light sheet.
+          theme: buildTheme(
+              seed: 'violet',
+              dark: dark,
+              amoled: dark,
+              appFont: 'inter'),
           home: home,
         ),
       ),
@@ -377,7 +385,8 @@ void main() {
           null,
         );
       });
-      await tester.pumpWidget(_wrap(app, lang, const SettingsScreen()));
+      await tester.pumpWidget(
+          _wrap(app, lang, const SettingsScreen(), dark: true));
       await _settle(tester);
       await _capture(tester, 'tinted-settings-$lang');
 
