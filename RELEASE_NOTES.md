@@ -1,3 +1,16 @@
+## Expensy Personal 1.19.13.0.112 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The cards page answers two questions**
+
+- The single figure over the Cards tab is two: what is owed across the cards that count, and what is still available on them.
+- Under them the page counts the cards it added up and names the ones it left out, instead of only saying that some were left out.
+- A credit card's face carries its limit, what is used, what is available, and the day the money is due with the amount. A debit or prepaid card carries its balance alone.
+- The front card grew so its last line sits inside it instead of being cut off at the fold.
+
+---
+
 ## Expensy Personal 1.19.12.0.111 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

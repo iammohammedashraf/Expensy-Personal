@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.13.0.112', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.credit_card_rounded,
+        'The cards page answers two questions',
+        'The one figure over the Cards tab is two now: what is owed across the cards that count, and what is still available on them. Under the two figures the page counts the cards it added up, and names the ones it left out instead of only saying that some were left out. Each card answers what its kind can answer: a credit card carries its limit, what is used, what is available and the day the money is due with the amount; a debit or prepaid card carries its balance alone. The front card grew so its last line sits inside it instead of being cut off at the fold.',
+        kind: ChangeKind.feature,
+        titleAr: 'صفحة الكروت بقت تجاوب على سؤالين',
+        detailAr:
+            'الرقم الواحد فوق تبويب الكروت بقى اتنين: اللي عليك في الكروت المحسوبة، واللي لسه متاح عليها. وتحت الرقمين الصفحة بتعد الكروت اللي جمعتها، وبتسمي اللي استبعدتها بدل ما تقول إن فيه كروت مستبعدة وبس. وكل كارت بيجاوب على اللي نوعه يقدر عليه: كارت الائتمان بيشيل حده، والمستخدم، والمتاح، ويوم الاستحقاق مع المبلغ؛ وكارت الخصم أو المدفوع مقدماً بيشيل رصيده لوحده. والكارت الأمامي كبر عشان آخر سطر يبقى جواه مش مقطوع عند الطية.',
+    ),
+  ]),
   ReleaseNotes('1.19.12.0.111', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.menu_book_outlined,
@@ -1194,6 +1205,7 @@ const Map<String, String> kShipDates = {
   '1.19.10.0': '2026-12-21',
   '1.19.11.0': '2026-12-21',
   '1.19.12.0': '2026-12-21',
+  '1.19.13.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1241,6 +1253,7 @@ const Map<String, String> kWindowNames = {
   '1.19.10.0.109': 'Hearth',
   '1.19.11.0.110': 'Hearth',
   '1.19.12.0.111': 'Hearth',
+  '1.19.13.0.112': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1271,6 +1284,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.10.0.109': 'هيرث',
   '1.19.11.0.110': 'هيرث',
   '1.19.12.0.111': 'هيرث',
+  '1.19.13.0.112': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry

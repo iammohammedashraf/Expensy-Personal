@@ -76,6 +76,13 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.13.0.112] Hearth
+
+- The Cards tab hero reads two figures: owed across the cards that count, and available on them.
+- The line under them counts those cards and names the ones left out of the totals.
+- A credit card's face carries limit, used, available and the due day with its amount; a debit or prepaid card carries its balance alone.
+- The deck's front card is taller, so its last row is no longer clipped at the fold.
+
 ## [1.19.12.0.111] Hearth
 
 - Settings > Changelog groups by release instead of by build: one card per release name, printed under the newest version in that release, holding the union of what its builds did.
