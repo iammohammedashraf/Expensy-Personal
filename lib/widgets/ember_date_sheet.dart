@@ -259,8 +259,8 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
         child: Padding(
           // The keyboard must not cover what he is typing: the card sits above
           // it while it is up.
-          padding: EdgeInsets.fromLTRB(
-              16, 0, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+          // The keyboard lift lives in showGlassSheet, for every sheet.
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Container(
             constraints: BoxConstraints(
               maxHeight: screen.height * 0.82,
