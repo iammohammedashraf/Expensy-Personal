@@ -2390,6 +2390,9 @@ String emberDateTimeShort(DateTime when, String localeName) {
 /// and dimmer, the currency with them. Every amount the app prints goes
 /// through this or through the entry display, so a plan row, a transaction row
 /// and a total read as the same figure instead of three treatments.
+/// Arabic-Indic digits, which draw a zero as a dot.
+final RegExp _arabicDigits = RegExp(r'[\u0660-\u0669]');
+
 class EmberMoney extends StatelessWidget {
   /// The app's own formatted amount, as [formatAmount] writes it:
   /// "2,480.00 EGP", "٢٬٤٨٠.٠٠ ج.م", "-1,234.56 EGP".
@@ -2436,8 +2439,12 @@ class EmberMoney extends StatelessWidget {
           TextSpan(
               text: frac,
               style: TextStyle(
-                  color: color.withValues(alpha: 0.55),
-                  fontSize: size * 0.72,
+                  color: color.withValues(alpha: 0.62),
+                  // In Arabic-Indic numerals the zero is a dot, so a
+                  // shrunken ".00" reads as an ellipsis and the figure looks
+                  // cut off. There the fraction keeps the figure's size and
+                  // only dims; elsewhere it stays smaller as well.
+                  fontSize: _arabicDigits.hasMatch(frac) ? size : size * 0.72,
                   fontWeight: weight,
                   height: 1.0,
                   fontFeatures: figureFeatures)),
