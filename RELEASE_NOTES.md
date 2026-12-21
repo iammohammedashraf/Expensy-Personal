@@ -7,20 +7,24 @@ Personal Android build (arm64 release APK). Installs over a Qirsh build and keep
 - Safe to spend is what is left after the bills already due, not after all of them, so the figure reads as money he can spend.
 - Reserved cash stays out of the forecast: money set aside is not offered back.
 - A category budget is charged only its own bills, so one category's commitments no longer eat another category's limit.
-- A goal with no plan says it has no plan instead of drawing an empty figure.
+- A goal with no plan says it has no plan instead of drawing an empty figure, and a gam3ya circle shows beside net worth instead of being folded into the total.
 
-**The circle, and the card**
+**The links hold**
 
-- A gam3ya circle shows beside net worth instead of being folded into the total.
-- The card shows what is owed as the posted balance with the commitment written beside it, and it stops saying all caught up while instalment plans are still running.
-- The commitment lines run full width, the card count pluralises, and the card kinds are named in Arabic: خصم مباشر and دفع آجل.
+- Deleting an entry clears the links it held. Deleting a category moves its rows instead of leaving them pointing at nothing, and deleting an account clears what pointed at it.
+- A system category refuses to be deleted and says why in one line, instead of disappearing and coming back.
+- The Backup screen carries a Data integrity tile that runs the orphan census and shows the counts: links pointing at something gone, and rows attached to nothing.
 
-**The same hand on every figure**
+**The sheet, and the figures**
 
-- The budget card, the ledger row, an account's balance, the loan figures, goals and lended all draw through the same amount widget, so the Arabic fraction keeps the figure's size and only dims.
-- A pill that does not fit shrinks instead of ending in an ellipsis, and the converted sub-line follows the same hand.
-- An account's entry list sits in the same card the ledger uses.
-- Every screen with the Ember header clears the status bar.
+- The date and time sheet is two steps: the date with Next at the foot, then the time typed above the analog dial with Done at the foot, no spinners, and the two bound so either moves the other.
+- The card shows what is owed as the posted balance with the commitment beside it, and it stops saying all caught up while instalment plans are running. The commitment lines run full width, the card count pluralises, and the card kinds are named in Arabic: خصم مباشر and دفع آجل.
+- The budget card, the ledger row, an account's balance, the loan figures, goals and lended all draw through the same amount widget. The small dimmed fraction belongs on the headline figure of a screen or a card, not inside transaction rows and small items, so that is where it stays.
+- A pill that does not fit shrinks instead of ending in an ellipsis, an account's entry list sits in the ledger's card, and every screen with the Ember header clears the status bar.
+
+**The update check**
+
+- It used to compare the release tag as a version, and the tag never carried one. It reads the version out of the file name `Qirsh-v<version>.apk` now, and stays quiet when there is no file named that way instead of showing an error.
 
 ## Expensy Personal 1.19.16.0.117 "Own Name"
 

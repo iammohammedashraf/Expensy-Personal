@@ -43,38 +43,83 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(
         Icons.savings_rounded,
         'Safe to spend leaves out what is already due',
-        'What is safe to spend is now what is left after the bills already due, not after all of them, so the figure he reads is the figure he can actually spend. Reserved cash stays out of the forecast as well: money he set aside is not offered back to him.',
+        'What is safe to spend is what is left after the bills already due, not after all of them, so the figure reads as money he can spend. Reserved cash stays out of the forecast as well.',
         kind: ChangeKind.feature,
         titleAr: 'الآمن للصرف بعد اللي مستحق',
         detailAr:
-            'الآمن للصرف بقى اللي فاضل بعد الفواتير المستحقة فعلاً، مش بعد كل حاجة، فالرقم اللي بيقراه هو اللي يقدر يصرفه. والكاش المحجوز برضه بره التوقع: الفلوس اللي حطها على جنب مش بترجعله تاني.',
+            'الآمن للصرف بقى اللي فاضل بعد الفواتير المستحقة فعلاً، مش بعد كل حاجة، فالرقم اللي بيقراه هو اللي يقدر يصرفه. والكاش المحجوز برضه بره التوقع.',
     ),
     ChangeItem(
         Icons.account_balance_wallet_rounded,
         'A budget is charged only its own bills',
-        'A category budget used to take the hit for bills that belonged to other categories. Each budget is now charged its own bills only, so one category\'s commitments no longer eat another category\'s limit.',
+        'A category budget used to take the hit for bills that belonged to other categories. Each budget is charged its own bills only, so one category\'s commitments no longer eat another category\'s limit.',
         kind: ChangeKind.fix,
         titleAr: 'الميزانية بتتحمّل فواتيرها هي بس',
         detailAr:
-            'ميزانية الفئة كانت بتتحمّل فواتير فئات تانية. دلوقتي كل ميزانية بتتحمّل فواتيرها هي بس، فالتزامات فئة مابقاش بياكل حد فئة تانية.',
+            'ميزانية الفئة كانت بتتحمّل فواتير فئات تانية. دلوقتي كل ميزانية بتتحمّل فواتيرها هي بس.',
     ),
     ChangeItem(
         Icons.groups_rounded,
-        'The circle sits beside net worth, not inside it',
-        'A gam3ya circle is money that comes round again, not money he owns outright, so it now shows beside net worth instead of being folded into the total.',
+        'The circle sits beside net worth, and a goal with no plan says so',
+        'A gam3ya circle is money that comes round again, not money he owns outright, so it shows beside net worth instead of being folded into the total. A goal with no plan behind it says it has no plan instead of drawing an empty figure.',
         kind: ChangeKind.change,
-        titleAr: 'الجمعية جنب صافي الثروة، مش جواه',
+        titleAr: 'الجمعية جنب صافي الثروة، والهدف اللي ملوش خطة بيقولها',
         detailAr:
-            'الجمعية فلوس بترجع تاني، مش فلوس ملكه خلاص، فبقت تظهر جنب صافي الثروة بدل ما تتطوى جوه الإجمالي.',
+            'الجمعية فلوس بترجع تاني، مش فلوس ملكه خلاص، فبقت تظهر جنب صافي الثروة بدل ما تتطوى جوه الإجمالي. والهدف اللي ملوش خطة بقى يقول إنه ملوش خطة بدل ما يعرض رقم فاضي.',
     ),
     ChangeItem(
-        Icons.flag_rounded,
-        'A goal with no plan says so',
-        'A goal that has no plan behind it no longer shows an empty figure. It says it has no plan yet, which is the truth and the place to start one.',
+        Icons.event_note_rounded,
+        'The date and time sheet is two steps',
+        'The sheet opens on the date with Next at its foot, then a time step with the time typed above and the analog dial under it, Done at the foot, and no spinners anywhere. The two are bound, so moving either one moves the other.',
         kind: ChangeKind.change,
-        titleAr: 'الهدف اللي ملوش خطة بيقولها',
+        titleAr: 'ورقة التاريخ والوقت بقت خطوتين',
         detailAr:
-            'الهدف اللي ملوش خطة مابقاش يعرض رقم فاضي. بيقول إنه لسه ملوش خطة، وده الحقيقة ومكان يبدأ منه.',
+            'الورقة بتفتح على التاريخ وفي آخرها زر التالي، وبعدها خطوة الوقت: الرقم اللي كتبته فوق والساعة بعقاربين تحته، وفي آخرها تم، ومفيش عجل تدوّره. والاتنين مربوطين ببعض، فأي واحد فيهم بيحرك التاني.',
+    ),
+    ChangeItem(
+        Icons.link_off_rounded,
+        'A deleted entry takes its links with it',
+        'Deleting an entry clears the links it held. Deleting a category moves its rows instead of leaving them pointing at nothing, and deleting an account clears what pointed at it.',
+        kind: ChangeKind.feature,
+        titleAr: 'القيد اللي بيتمسح بياخد روابطه معاه',
+        detailAr:
+            'لما تمسح قيد، روابطه بتتمسح معاه. ولما تمسح فئة، القيود اللي فيها بتتنقل مش بتفضل معلقة. ومسح حساب بينضف كل حاجة كانت بتشاور عليه.',
+    ),
+    ChangeItem(
+        Icons.fact_check_rounded,
+        'A data integrity tile on Backup',
+        'The Backup screen carries a tile that runs the orphan census and shows the counts: how many links point at something that is gone, and how many rows are attached to nothing.',
+        kind: ChangeKind.feature,
+        titleAr: 'خانة سلامة البيانات في النسخ الاحتياطي',
+        detailAr:
+            'شاشة النسخ الاحتياطي بقى فيها خانة بتشغّل جرد الروابط المعلقة وبتوريك الأعداد: كام رابط شايل حاجة مش موجودة، وكام صف مش مربوط بحاجة.',
+    ),
+    ChangeItem(
+        Icons.lock_outline_rounded,
+        'A system category refuses to be deleted, and says why',
+        'Trying to delete one of the system categories is refused with a one-line reason, instead of the category disappearing and coming back.',
+        kind: ChangeKind.fix,
+        titleAr: 'فئة النظام بترفض تتمسح وبتقول السبب',
+        detailAr:
+            'لو حاولت تمسح فئة من فئات النظام، التطبيق بيرفض بسطر واحد بيقول السبب، بدل ما يمسحها وترجع تظهر تاني.',
+    ),
+    ChangeItem(
+        Icons.straighten_rounded,
+        'The amount is one size, and the fraction only on headline figures',
+        'The budget card, the ledger row, an account\'s balance, the loan figures, goals and lended all draw through the same amount widget. The small dimmed fraction belongs on the headline figure of a screen or a card, not inside transaction rows and small items, so that is where it stays now. A pill that does not fit shrinks instead of ending in an ellipsis.',
+        kind: ChangeKind.improved,
+        titleAr: 'المبلغ بحجم واحد، والكسر على الأرقام الكبيرة بس',
+        detailAr:
+            'كارت الميزانية وصف الدفتر ورصيد الحساب وأرقام القرض والأهداف والمُقرَض كلهم بقوا بيرسموا بنفس ودجت المبلغ. والكسر الصغير الخفيف مكانه رقم الشاشة أو الكارت الكبير، مش جوه صفوف الحركات والحاجات الصغيرة، فبقى هناك بس. والشريط اللي مش بيدخل بيصغّر بدل ما يخلص بنقط.',
+    ),
+    ChangeItem(
+        Icons.list_alt_rounded,
+        'The account list sits in the ledger card',
+        'On an account\'s own screen the list of its entries sits in the same card the ledger uses, so the two screens read as one shape.',
+        kind: ChangeKind.change,
+        titleAr: 'قائمة الحساب جوه كارت الدفتر',
+        detailAr:
+            'في شاشة الحساب، قائمة حركاته بقت جوه نفس الكارت اللي الدفتر بيستخدمه، فالشاشتين بقوا شكل واحد.',
     ),
     ChangeItem(
         Icons.credit_card_rounded,
@@ -86,27 +131,18 @@ const List<ReleaseNotes> kReleaseNotes = [
             'الكارت بقى بيوري المستحق كرصيد مرحّل والالتزام مكتوب جنبه، وبطّل يقول كله متظبط وفيه أقساط لسه ماشية. سطور الالتزام بقت بعرض الكارت، وعدد الكروت بيتجمع صح، وأنواع الكارت اتسمّت بالعربي: خصم مباشر ودفع آجل.',
     ),
     ChangeItem(
-        Icons.straighten_rounded,
-        'The amounts draw the same everywhere',
-        'The budget card, the ledger row, an account\'s balance, the loan figures, goals and lended all draw through the same amount widget now, so the Arabic fraction keeps the figure\'s size and only dims, a pill that does not fit shrinks instead of ending in an ellipsis, and the converted sub-line follows the same hand.',
-        kind: ChangeKind.improved,
-        titleAr: 'المبالغ بتترسم بنفس الشكل في كل حتة',
+        Icons.system_update_rounded,
+        'The update check reads the version from the file name',
+        'The update check used to compare the release tag as a version, and the tag never carried one. It now reads the version out of the file name Qirsh-v<version>.apk, and stays quiet when there is no file named that way instead of showing an error.',
+        kind: ChangeKind.fix,
+        titleAr: 'فحص التحديث بيقرأ النسخة من اسم الملف',
         detailAr:
-            'كارت الميزانية وصف الدفتر ورصيد الحساب وأرقام القرض والأهداف والمُقرَض كلهم بقوا بيرسموا بنفس ودجت المبلغ، فالكسر العربي بياخد حجم الرقم وبيخف بس، والشريط اللي مش بيدخل بيصغّر بدل ما يخلص بنقط، وسطر التحويل ماشي بنفس الإيد.',
-    ),
-    ChangeItem(
-        Icons.list_alt_rounded,
-        'The account list sits in the ledger card',
-        'On an account\'s own screen the list of its entries now sits in the same card the ledger uses, so the two screens read as one shape.',
-        kind: ChangeKind.change,
-        titleAr: 'قائمة الحساب جوه كارت الدفتر',
-        detailAr:
-            'في شاشة الحساب، قائمة حركاته بقت جوه نفس الكارت اللي الدفتر بيستخدمه، فالشاشتين بقوا شكل واحد.',
+            'فحص التحديث كان بيقارن التاج كنسخة، والتاج عمره ما شال رقم. دلوقتي بقى يقرأ الرقم من اسم الملف Qirsh-v<version>.apk، ويسكت لو مفيش ملف بالشكل ده بدل ما يعرض خطأ.',
     ),
     ChangeItem(
         Icons.space_bar_rounded,
         'Every header screen clears the status bar',
-        'Screens with the Ember header now leave room for the status bar, so nothing is drawn under the clock and the battery.',
+        'Screens with the Ember header leave room for the status bar, so nothing is drawn under the clock and the battery.',
         kind: ChangeKind.fix,
         titleAr: 'كل شاشة بهيدر بقت تسيب شريط الحالة',
         detailAr:
