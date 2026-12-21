@@ -30,6 +30,10 @@ The engine tells the truth about what is left. Safe to spend is net of the bills
 
 The account picker is rebuilt: the entry screen lists the accounts themselves, one line each, with an icon for what each account is drawn in the account's own colour instead of the dot, no instalment expansion under the selected row, and the transfer screen keeping the cards it had. The fee moves onto the amount card - the chip sits under the number, reading the fee when set and offering a quiet add when not - and opens its own sheet with the amount, the paying account and same-or-other; the Extra fee tile leaves the tile row, which carries Bill split alone. Every half-sheet rises through showGlassSheet so a field clears the keyboard, the date sheet's own inset goes with it, and a keyboard toggle sits beside Save without moving with the keypad. Fixed: a card under an account is named after that account, its kind and its last four digits with three literal asterisks, so a card no longer reads as a second copy of its bank - the two rows that both read NBE - and the accounts tree and the picker both use the rule.
 
+## 1.21.1.0.120 - Every Line Holds
+
+The money model holds its links. A category that still has entries is moved rather than orphaned - a subcategory now asks where its entries go, exactly as a parent does, and the provider refuses the delete as a second layer. Deleting a person clears the link on the bills that named them and leaves the line and the name standing. Four deletes run children before parents: a circle before its contributions, a plan before its history, a lend record before its payments, and an account's entries before those entries' bill shares; the dead shallow account delete is gone and the cascade is the only one. The census walks all 42 links instead of 38 and is read once at startup into the count the Backup tile shows, only above zero. Fixed: a bill that carried another person's share could not be deleted at all - the share lines go with the bill, and undo and Trash bring them back with it.
+
 ## Release map
 
 ```mermaid
