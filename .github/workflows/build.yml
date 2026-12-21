@@ -48,10 +48,18 @@ jobs:
             echo "ERROR: build $BUILD belongs to no card in .github/release-cards.json. Add the card before shipping."
             exit 1
           fi
-          # Qirsh, the version, and the build number in its own parentheses: the
-          # build is the thing that moves every time, so it is the part a reader
-          # should be able to find without reading the version.
-          ASSET="Qirsh v${VERSION} (b${BUILD}).apk"
+          # The name is the version and nothing else, because the version
+          # already ends with the build number: 1.19.16.0.117 is version
+          # 1.19.16.0 build 117. If the display version and the pubspec build
+          # ever disagree, the name would lie, so the build stops here.
+          case "$VERSION" in
+            *".$BUILD") ;;
+            *)
+              echo "ERROR: the display version is $VERSION and the pubspec build is $BUILD; the version does not end with the build, so the file name would be wrong."
+              exit 1
+              ;;
+          esac
+          ASSET="Qirsh v${VERSION}.apk"
           echo "Version $VERSION, build $BUILD, card $CARD_NAME ($CARD)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
