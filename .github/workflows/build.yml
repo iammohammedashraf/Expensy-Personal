@@ -201,18 +201,18 @@ jobs:
           cp "$APK" "$RUNNER_TEMP/assets/app-release.apk"
           ls -l "$RUNNER_TEMP/assets"
 
-      # One release, not one per card. Its tag is the version of the build it
-      # holds, so `releases/latest` answers a real number and the in-app updater
-      # has something to compare. Each publish moves the tag onto the new
-      # version and takes the old tag away with it: a link to an older build
-      # dies when the next one ships, and the releases page is the address that
-      # lasts.
+      # One release, under one tag that never moves. `qirsh` is the permanent
+      # address: releases/tag/qirsh is the page, releases/latest/download/
+      # app-release.apk is the file, and neither changes when a build ships.
+      # A publish updates the release in place - its name, its notes, and its
+      # two files - so the updater always has one release to read and the
+      # repository always has one release in it.
       #
       # The release holds only the build it names. Every other asset comes off
       # after the upload, and what is removed is written into the run's summary
       # first, because a pile of old APKs is what lets the first .apk in the
       # list be offered as the newest build.
-      - name: Publish this build as the one release
+      - name: Publish this build into the one release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -220,38 +220,26 @@ jobs:
           ASSET: ${{ steps.release.outputs.asset }}
         run: |
           set -euo pipefail
-          TAG="v$VERSION"
+          TAG="qirsh"
           BODY="$RUNNER_TEMP/notes.md"
 
-          # The release of record, if the repository has one.
-          PREV=$(gh api "repos/$REPO/releases?per_page=100" \
-            --jq 'sort_by(.created_at) | last | if . == null then empty else [(.id|tostring), .tag_name] | @tsv end' || true)
-          PREV_ID=$(printf '%s' "$PREV" | cut -f1)
-          PREV_TAG=$(printf '%s' "$PREV" | cut -f2)
+          RELEASE_ID=$(gh api "repos/$REPO/releases/tags/$TAG" --jq '.id' 2>/dev/null || true)
 
-          if [ -n "$PREV_ID" ]; then
-            echo "The release of record is $PREV_TAG; moving it onto $TAG."
-            gh api -X PATCH "repos/$REPO/releases/$PREV_ID" \
-              -f tag_name="$TAG" \
-              -f target_commitish="$GITHUB_SHA" \
+          if [ -n "$RELEASE_ID" ]; then
+            echo "Updating the release on $TAG to Qirsh $VERSION."
+            gh api -X PATCH "repos/$REPO/releases/$RELEASE_ID" \
               -f name="Qirsh $VERSION" \
+              -f target_commitish="$GITHUB_SHA" \
               -F body=@"$BODY" \
               -F prerelease=false -F draft=false -f make_latest=true > /dev/null
           else
-            echo "The repository has no release yet; creating $TAG."
+            echo "No release on $TAG yet; creating it."
             gh api -X POST "repos/$REPO/releases" \
               -f tag_name="$TAG" \
               -f target_commitish="$GITHUB_SHA" \
               -f name="Qirsh $VERSION" \
               -F body=@"$BODY" \
               -F prerelease=false -F draft=false -f make_latest=true > /dev/null
-          fi
-
-          # A rename leaves the old tag behind, orphaned. It goes with the move.
-          if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$TAG" ]; then
-            if gh api -X DELETE "repos/$REPO/git/refs/tags/$PREV_TAG" 2>/dev/null; then
-              echo "Deleted the tag $PREV_TAG, which the rename left behind."
-            fi
           fi
 
           gh release upload "$TAG" \

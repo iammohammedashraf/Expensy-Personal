@@ -156,9 +156,9 @@ jobs:
           # body itself must start at the left margin.
           sed -i 's/^ \{10\}//' "$RUNNER_TEMP/notes.md"
 
-      # A rebuild is an escape hatch, never the live release: it lands on a
-      # release tagged with its own version and stays a pre-release, so the one
-      # release the updater reads is untouched by it.
+      # A rebuild is an escape hatch and never touches the live release on
+      # `qirsh`: it lands on its own version tag as a pre-release, so the one
+      # release the updater reads keeps the newest build.
       - name: Publish the rebuilt APK under its own version tag
         uses: softprops/action-gh-release@v2
         with:
