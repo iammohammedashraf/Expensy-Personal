@@ -1,3 +1,16 @@
+## Expensy Personal 1.19.10.0.109 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**No chips: rows above, one box below**
+
+- The chips under the form are gone. Bill split, Repeat and Withdraw are rows in the details card now, and each one shows "On" when it is on and nothing when it is off. Upcoming has no switch any more: a future date is what makes an entry upcoming.
+- The bill has its own sheet: who was with you, their names and parts, whether a part was paid into an account or is still owed, and your share. It opens with the people the entry already has and finishes inside itself.
+- The category sheet has two ways through it at the top: Multiple, where each choice takes an amount, and Pick 1, which picks a single category. The parents are a two-column grid, a parent opens its subcategories on their own screen, and a subcategory asks for its amount in a small popup. The account sheet carries the same two ways, with the accounts grouped by kind under quiet headers.
+- A split is reached from the Category row and the Account row. Picking one category out of a split clears it, and the sheet says so before it happens.
+- Any field he types in shows it: the caret and the selection are the accent, and the field takes an accent underline while he is in it.
+- The bottom of the form is one box that only reads: account, category or split, amount, date, bill and flags, so everything can be checked before saving.
+
 ## Expensy Personal 1.19.9.0.108 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

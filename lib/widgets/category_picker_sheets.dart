@@ -236,7 +236,13 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
           itemBuilder: (_, i) {
             final p = shown[i];
             final kids = all.where((c) => c.parentId == p.id).toList();
-            final amount = _picked[p.id];
+            // A parent reads the total of what was chosen under it, so the
+            // figure on the grid always matches the line above it.
+            final own = _picked[p.id] ?? 0;
+            final under = _picked.entries
+                .where((e) => kids.any((k) => k.id == e.key))
+                .fold<double>(0, (sum, e) => sum + e.value);
+            final amount = (own + under) > 0 ? own + under : null;
             final color = Color(p.colorValue);
             return GestureDetector(
               key: Key('categoryTile_${p.id}'),

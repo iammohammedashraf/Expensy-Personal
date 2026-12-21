@@ -248,9 +248,11 @@ void main() {
       }
       // Every row that can be on or off is on the form, whether it is on or
       // not: nothing hides until it is switched on.
-      for (final k in const ['upcomingRow', 'repeatRow', 'flowRow', 'billSplitRow']) {
+      for (final k in const ['repeatRow', 'flowRow', 'billSplitRow']) {
         expect(find.byKey(Key(k)), findsOneWidget, reason: '$k is always there');
       }
+      // A future date is the only way to make an entry upcoming.
+      expect(find.byKey(const Key('upcomingRow')), findsNothing);
       await _capture(tester, 'entry-rows-$lang');
 
       // The bill is a row now, and its work happens in its own sheet.

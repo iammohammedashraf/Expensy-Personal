@@ -76,6 +76,16 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.10.0.109] Hearth
+
+- Every chip under the entry form is gone. Bill split, Repeat and Withdraw are rows in the details card, each always present and showing "On" when it is on. The Upcoming switch is removed: a future date is what makes an entry upcoming.
+- The bill moved into a sheet of its own, reached from its row: people, their parts, paid or owed, the account a paid part went into, and your share; it opens with what the entry already has.
+- The bottom of the form is a single review box, read only: account, category or split, amount, date, bill and flags.
+- Picking one category out of a split clears the split, so the sheet carries the way out.
+- The category sheet carries Multiple and Pick 1 at the top, with Done and a quiet left-to-allocate line; the parents are a two-column grid, a parent opens its subcategories on their own screen, and each choice takes its amount in a small popup.
+- The account sheet carries the same modes, and its accounts are grouped by kind with quiet headers, ordered by name inside each group.
+- Focus is one treatment app-wide: the caret and selection are the accent and a field takes an accent underline while it holds the keyboard.
+
 ## [1.19.9.0.108] Hearth
 
 - A split is built and finished inside the picker sheet: the same sheet turns into the split, with an amount against each category or account, what is left to allocate at the bottom, and one button to finish. Nothing closes and no other screen opens.

@@ -206,7 +206,7 @@ void main() {
 
     // The account picker is a sheet in the Ember entry flow: open the Account
     // row to see the accounts on offer.
-    await tester.tap(find.text('Account'));
+    await tester.tap(find.text('Account').first);
     await tester.pumpAndSettle();
 
     // The chosen account also shows on the row behind the sheet, so the
@@ -347,7 +347,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Account'));
+    await tester.tap(find.text('Account').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Sapphire Reserve'), findsAtLeastNWidgets(1));

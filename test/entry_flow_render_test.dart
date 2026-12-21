@@ -272,13 +272,13 @@ void main() {
   testWidgets('Entry flow: split categories', (tester) async {
     await _loadFonts();
     await open(tester);
-    // Put the keypad away so the split editor has the screen.
+    // Put the keypad away so the sheet has the screen.
     await tester.tap(find.byIcon(Icons.keyboard_hide_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Split'));
+    // The split lives inside the category sheet now: Multiple is the way in.
+    await tester.tap(find.byIcon(Icons.sell_outlined).first);
     await tester.pumpAndSettle();
-    await tester.drag(
-        find.byType(SingleChildScrollView).first, const Offset(0, -320));
+    await tester.tap(find.byKey(const Key('pickerModeMultiple')));
     await tester.pumpAndSettle();
     await _capture(tester, 'entry-6-split');
   });

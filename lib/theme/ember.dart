@@ -893,6 +893,10 @@ class EmberPill extends StatelessWidget {
   /// them sit on one line at 360dp.
   final bool compact;
 
+  /// A small pill that is a choice rather than an add action: no plus, just
+  /// the word and its selected state.
+  final bool plain;
+
   const EmberPill({
     super.key,
     required this.label,
@@ -901,6 +905,7 @@ class EmberPill extends StatelessWidget {
     this.accent = Ember.accent,
     this.onTap,
     this.compact = false,
+    this.plain = false,
   });
 
   @override
@@ -927,7 +932,7 @@ class EmberPill extends StatelessWidget {
             // only for a pill that is an add action with nothing to draw.
             if (icon != null)
               Icon(icon, size: compact ? 14 : 15, color: fg)
-            else if (compact)
+            else if (compact && !plain)
               Text(
                 '+',
                 style: TextStyle(
@@ -937,7 +942,7 @@ class EmberPill extends StatelessWidget {
                   height: 1,
                 ),
               ),
-            if (compact || icon != null) const SizedBox(width: 5),
+            if ((compact && !plain) || icon != null) const SizedBox(width: 5),
             Text(
               label,
               style: TextStyle(
@@ -1681,6 +1686,7 @@ Widget pickerModeRow(
           label: l10n.picker_modeMultiple,
           selected: multiple,
           compact: true,
+          plain: true,
           onTap: onMultiple,
         ),
         const SizedBox(width: 8),
@@ -1689,6 +1695,7 @@ Widget pickerModeRow(
           label: l10n.picker_modeSingle,
           selected: !multiple,
           compact: true,
+          plain: true,
           onTap: onSingle,
         ),
         const Spacer(),

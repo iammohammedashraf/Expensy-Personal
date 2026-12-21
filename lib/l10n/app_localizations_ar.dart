@@ -5916,22 +5916,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get picker_applySplit => 'قسّم';
 
   @override
-  String get picker_modeMultiple => 'Multiple';
+  String get picker_modeMultiple => 'متعدد';
 
   @override
-  String get picker_modeSingle => 'Pick 1';
+  String get picker_modeSingle => 'واحد';
 
   @override
-  String get picker_leftShort => 'Left to allocate';
+  String get picker_leftShort => 'الباقي للتقسيم';
 
   @override
-  String get picker_voidWarning => 'Choosing one clears the split you made';
+  String get picker_voidWarning =>
+      'لو اخترت واحدة بس، التقسيم اللي عملته هيتلغي';
 
   @override
-  String get picker_amount => 'Amount';
+  String get picker_amount => 'المبلغ';
 
   @override
-  String get picker_subcategories => 'Subcategories';
+  String get picker_subcategories => 'الفئات الفرعية';
 
   @override
   String get picker_dateTimeTitle => 'التاريخ والوقت';

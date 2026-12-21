@@ -43,11 +43,11 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(
         Icons.view_list_outlined,
         'No chips: rows above, one box below',
-        'The chips under the form are gone. Bill split, Upcoming, Repeat and Withdraw are rows in the details card, and each one is always there, saying On when it is on. The bill opens a sheet of its own with the people, their parts and your share, and the bottom of the form is one box that only reads: account, category or split, amount, date, bill and flags.',
+        'The chips under the form are gone. Bill split, Repeat and Withdraw are rows in the details card, and each one is always there, saying On when it is on. Upcoming has no switch any more: the date decides. The bill opens a sheet of its own with the people, their parts and your share, and the bottom of the form is one box that only reads: account, category or split, amount, date, bill and flags. The category sheet has Multiple and Pick 1 at the top, a grid of parents, a screen of their own for subcategories and a small amount popup for each choice; accounts are grouped by kind.',
         kind: ChangeKind.change,
         titleAr: 'مفيش شيبس: سطور فوق وصندوق واحد تحت',
         detailAr:
-            'الشيبس اللي كانت تحت الفورم اختفت. تقاسم الفاتورة، وقادم، ومتكرر، وسحب بقوا سطور جوه كارت التفاصيل، وكل سطر موجود دايماً وبيقول مفعّل لما يكون شغال. والفاتورة بقت بتفتح شيت لوحدها فيه اللي كانوا معاك وأنصبتهم ونصيبك، وتحت الفورم صندوق واحد للقراءة بس: الحساب، والفئة أو التقسيم، والمبلغ، والتاريخ، والفاتورة، والخيارات.',
+            'الشيبس اللي كانت تحت الفورم اختفت. تقاسم الفاتورة، ومتكرر، وسحب بقوا سطور جوه كارت التفاصيل، وكل سطر موجود دايماً وبيقول مفعّل لما يكون شغال. أما قادم فمبقاش له زرار: التاريخ هو اللي بيخليه قادم. والفاتورة بقت بتفتح شيت لوحدها فيه اللي كانوا معاك وأنصبتهم ونصيبك، وتحت الفورم صندوق واحد للقراءة بس: الحساب، والفئة أو التقسيم، والمبلغ، والتاريخ، والفاتورة، والخيارات. وشيت الفئة بقى فيه متعدد وواحد فوق، والفئات في مربعات، والفئة بتفتح فئاتها الفرعية في شاشة لوحدها، وكل اختيار بياخد مبلغه في نافذة صغيرة، والحسابات بقت متجمعة بالنوع.',
     ),
   ]),
   ReleaseNotes('1.19.9.0.108', 'Hearth', Color(0xFFFF6F5E), [

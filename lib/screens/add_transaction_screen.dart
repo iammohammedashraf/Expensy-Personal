@@ -996,16 +996,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             });
           },
         ));
+      // No Upcoming control: a future date is what makes an entry upcoming, so
+      // a manual switch has no job left.
       if (!isEdit && !_isTransferMode) {
-        rows.add(EmberRow(
-          key: const Key('upcomingRow'),
-          icon: Icons.schedule_outlined,
-          label: l10n.entry_pill_upcoming,
-          value: _subType == 'upcoming' ? l10n.common_on : null,
-          accent: accent,
-          onTap: () => setState(() => _subType =
-              _subType == 'upcoming' ? 'default' : 'upcoming'),
-        ));
         rows.add(EmberRow(
           key: const Key('repeatRow'),
           icon: Icons.repeat_rounded,
@@ -1516,7 +1509,6 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     }
 
     final flags = <String>[
-      if (_subType == 'upcoming') l10n.entry_pill_upcoming,
       if (_subType == 'repetitive') l10n.entry_pill_repeat,
       if (_isNeutral)
         _type == 'income'
