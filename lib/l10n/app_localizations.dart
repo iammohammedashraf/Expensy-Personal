@@ -9582,6 +9582,12 @@ abstract class AppLocalizations {
   /// **'Due day {day} · {amount}'**
   String accounts_cardDueLine(String day, String amount);
 
+  /// A paylater card's face: the day the money is due
+  ///
+  /// In en, this message translates to:
+  /// **'Due day'**
+  String get accounts_dueDayLabel;
+
   /// Cards tab hero
   ///
   /// In en, this message translates to:

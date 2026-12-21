@@ -1935,6 +1935,7 @@
   "accounts_cardsCounted": "{count} كروت",
   "accounts_cardsExcluded": "{count} كروت، {names} مش محسوبين",
   "accounts_cardDueLine": "الاستحقاق يوم {day} · {amount}",
+  "accounts_dueDayLabel": "يوم الاستحقاق",
   "accounts_cardsOwed": "أرصدة الكروت",
   "accounts_cardsOwedSub": "اللي عليك في الكروت، بدون الكروت اللي استبعدتها من الإجمالي",
   "accounts_owedLabel": "المستحق",

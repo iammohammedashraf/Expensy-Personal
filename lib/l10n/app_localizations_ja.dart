@@ -5482,6 +5482,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get accounts_dueDayLabel => 'Due day';
+
+  @override
   String get accounts_cardsOwed => 'Card balances';
 
   @override

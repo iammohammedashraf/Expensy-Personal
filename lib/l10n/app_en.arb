@@ -3179,6 +3179,10 @@
       "amount": {"type": "String"}
     }
   },
+  "accounts_dueDayLabel": "Due day",
+  "@accounts_dueDayLabel": {
+    "description": "A paylater card's face: the day the money is due"
+  },
   "accounts_cardsOwed": "Card balances",
   "@accounts_cardsOwed": {
     "description": "Cards tab hero"

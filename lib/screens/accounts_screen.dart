@@ -197,7 +197,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           Text(
                             (_tabIndex == 0
                                     ? l10n.accounts_totalBalance
-                                    : l10n.accounts_cardsOwed)
+                                    : l10n.accounts_tabCards)
                                 .toUpperCase(),
                             style: TextStyle(
                               fontSize: 10,
@@ -2598,8 +2598,9 @@ List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) 
         ],
       );
   return [
-    const Text('OWED',
-        style: TextStyle(color: Colors.white54, fontSize: 9, letterSpacing: 1)),
+    Text(l10n.accounts_owedLabel.toUpperCase(),
+        style: const TextStyle(
+            color: Colors.white54, fontSize: 9, letterSpacing: 1)),
     const SizedBox(height: 2),
     Text(_amt(app, owed, acc.currency),
         style: const TextStyle(
@@ -2616,7 +2617,9 @@ List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) 
         if (limit > 0)
           stat(l10n.creditCard_limit.toUpperCase(),
               _amt(app, limit, acc.currency)),
-        if (acc.dueDay != null) stat('DUE DAY', '${acc.dueDay}'),
+        if (acc.dueDay != null)
+          stat(l10n.accounts_dueDayLabel.toUpperCase(),
+              Numerals.count(acc.dueDay!)),
       ],
     ),
   ];
@@ -2770,6 +2773,12 @@ class _RealWorldCard extends StatelessWidget {
                             acc.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            // A Latin name keeps its own order inside an Arabic
+                            // frame: without this "Fawry+" prints as "+Fawry".
+                            textDirection:
+                                RegExp(r'[A-Za-z]').hasMatch(acc.name)
+                                    ? TextDirection.ltr
+                                    : null,
                             style: const TextStyle(
                               color: Ember.text,
                               fontSize: 18,
@@ -2868,17 +2877,15 @@ class _RealWorldCard extends StatelessWidget {
                                     letterSpacing: 1)),
                           ],
                         ),
+                      // A credit card's money lives on the row below, which
+                      // carries the limit, what is used and what is left. The
+                      // face prints the figure once; a debit or prepaid card has
+                      // no such row, so its balance sits here.
+                      if (!acc.isCreditLike)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          // The limit belongs to the panel under the deck, which
-                          // also has the utilisation bar; printing it here too
-                          // put the same figure on one screen twice.
-                          Text(
-                              (acc.isCreditLike
-                                      ? l10n.accounts_owedLabel
-                                      : l10n.accounts_balance)
-                                  .toUpperCase(),
+                          Text(l10n.accounts_balance.toUpperCase(),
                               style: const TextStyle(
                                   color: Ember.muted,
                                   fontSize: 9,

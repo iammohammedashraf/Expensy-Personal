@@ -89,6 +89,16 @@ Future<AppProvider> _seed() async {
     creditLimit: 15000,
     dueDay: 20,
   ));
+  await app.addAccount(Account(
+    id: 'acc_fawry',
+    name: 'Fawry+',
+    type: 'paylater',
+    balance: -640.75,
+    currency: 'EGP',
+    colorValue: 0xFF00897B,
+    creditLimit: 5000,
+    dueDay: 28,
+  ));
 
   await app.load();
   app.settings.currency = 'EGP';
@@ -173,6 +183,72 @@ void main() {
       expect(pay.hitTestable(), findsOneWidget);
       await _capture(
           tester, lang == 'en' ? 'cards-1-deck' : 'cards-1-deck-$lang');
+
+      // Fanned out and scrolled to its end, with the Add button in place: the
+      // last card's last row has to sit clear of the button.
+      await tester.tap(find.byKey(const ValueKey('deckToggle')));
+      await _settle(tester);
+      await tester.drag(
+          find.byKey(const ValueKey('cards_list')), const Offset(0, -1400));
+      await _settle(tester);
+      await _capture(
+          tester, lang == 'en' ? 'cards-2-bottom' : 'cards-2-bottom-$lang');
+      expect(find.text('Fawry+'), findsOneWidget);
+      expect(tester.getRect(find.text('Fawry+')).bottom,
+          lessThan(tester.getRect(find.byKey(const ValueKey('cards_list'))).bottom));
+    });
+
+    // A debit card on its own: its face carries the balance and nothing else.
+    testWidgets('A debit card face ($lang)', (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(lang);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = AppProvider();
+      await app.load();
+      app.settings.currency = 'EGP';
+      app.settings.appFont = 'inter';
+      await app.addAccount(Account(
+          id: 'acc_bank2',
+          name: 'CIB',
+          type: 'bank',
+          balance: 8200,
+          currency: 'EGP',
+          colorValue: 0xFF1E88E5));
+      await app.addAccount(Account(
+        id: 'acc_debit',
+        name: 'CIB Debit',
+        type: 'debit',
+        balance: 3150.4,
+        currency: 'EGP',
+        colorValue: 0xFF2E7D32,
+        cardHolderName: 'MOHAMED ASHRAF',
+        cardNumberLast4: '7712',
+        cardExpiry: '04/28',
+      ));
+      await app.load();
+      app.settings.currency = 'EGP';
+      app.settings.appFont = 'inter';
+
+      ServiceLocalizations.setLanguageCode(lang);
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+      await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
+      await _settle(tester);
+
+      final l10n =
+          AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
+      await tester.tap(find.text(l10n.accounts_tabCards));
+      await _settle(tester);
+      await _capture(
+          tester, lang == 'en' ? 'cards-3-debit' : 'cards-3-debit-$lang');
+      // The face answers one question: the balance, with no limit strip. The
+      // hero carries the word AVAILABLE for its own figure, so the strip is
+      // pinned by its limit and by the due line, which a debit never has.
+      expect(find.byKey(const Key('cardDue_acc_debit')), findsNothing);
+      if (lang == 'en') expect(find.text('LIMIT'), findsNothing);
     });
   }
 }
