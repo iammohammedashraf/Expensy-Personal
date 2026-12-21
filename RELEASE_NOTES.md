@@ -1,3 +1,22 @@
+## Expensy Personal 1.19.5.0.104 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Every screen and every panel in your colour**
+
+- Settings > Theming holds a colour for the page, for the cards and panels, for the pop-up sheets, and one for each screen: Home, Transactions, More, Settings, Accounts, Add transaction, Certificates and Gam3ya.
+- A screen you leave alone follows the page colour, so the app is never half painted.
+- Settings and More follow the app's light or dark surface rather than the Ember ground, so a colour there tints the page behind the cards; the cards themselves follow the panel colour.
+
+**Blend and fade**
+
+- Two sliders under the list. Blend decides how far the colour mixes into the surface; fade keeps the surface showing through it, so the figures and the labels stay readable.
+- Reset returns the app to its own palette in one tap.
+
+**The same card**
+
+- These lines join the night's card rather than opening a new one. The card stays 1.19.5.0.104, named Hearth, and still carries what the section below describes: one card for the night's work, and the page taking the colour of the filter.
+
 ## Expensy Personal 1.19.4.0.103 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
