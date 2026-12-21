@@ -125,11 +125,12 @@ void main() {
     await tester.tap(find.byKey(const Key('dateTimeNext')));
     await tester.pumpAndSettle();
 
-    // Step two: the dial, with the typed time above it and Done at the foot.
+    // Step two is the hour: the dial, the typed time above it, Next at the
+    // foot. Choosing an hour does not move the sheet on by itself.
     expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
     expect(find.byKey(const Key('dateTimeTypeField')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeNext')), findsNothing);
+    expect(find.byKey(const Key('dateTimeNext')), findsOneWidget);
+    expect(find.byKey(const Key('dateTimeDone')), findsNothing);
     await shoot(tester, 'date-sheet-time-step');
 
     // Typing drives the dial, and the dial drives the typed value.
@@ -141,18 +142,19 @@ void main() {
     // The dial is a two-tap picker now: tapping lifts it and shows the hours,
     // picking an hour hands over to the minutes in fives, picking a minute
     // settles it back.
-    await tester.tap(find.byKey(const Key('dateTimeDial')));
-    await tester.pumpAndSettle();
     await shoot(tester, 'date-sheet-dial-hours');
     // Nine o'clock: left of centre on the face.
     final dialRect = tester.getRect(find.byKey(const Key('dateTimeDial')));
     await tester.tapAt(Offset(dialRect.left + 40, dialRect.center.dy));
     await tester.pumpAndSettle();
+    // Next carries him to the minutes; choosing the hour stayed put.
+    await tester.tap(find.byKey(const Key('dateTimeNext')));
+    await tester.pumpAndSettle();
     await shoot(tester, 'date-sheet-dial-minutes');
-    // Fifty minutes: ten past the hour, on the minute ring.
     await tester.tapAt(Offset(
         dialRect.center.dx + 70, dialRect.center.dy - 60));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
     final typedNow = tester
         .widget<EditableText>(find.byType(EditableText))
         .controller

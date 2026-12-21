@@ -61,8 +61,11 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
   late int _hour;
   late int _minute;
 
-  /// Which ring the dial is showing: idle, the hours, or the minutes in fives.
-  _DialMode _dialMode = _DialMode.idle;
+  /// Which ring the dial is showing. It follows the step: the hour ring on
+  /// step one, the minute ring on step two. Choosing a number never moves the
+  /// sheet on by itself - Next does that.
+  _DialMode get _dialMode =>
+      _step == 1 ? _DialMode.hour : _DialMode.minute;
 
   /// 0 is the date step, 1 is the time step. He described a flow, not a
   /// draggable sheet: the date first, Next, then the time.
@@ -325,7 +328,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                           child: _calendar(context),
                         )
                       : Padding(
-                          key: const ValueKey('timeStep'),
+                          key: ValueKey('timeStep$_step'),
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                           child: _timeStep(context, l10n),
                         ),
@@ -334,7 +337,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                   child: Row(
                     children: [
-                      if (_step == 1)
+                      if (_step > 0)
                         EmberPill(
                           key: const Key('dateTimeBack'),
                           label: '',
@@ -342,11 +345,11 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                           accent: Ember.accent,
                           onTap: () {
                             AppHaptics.tap(context, HapticStrength.selection);
-                            setState(() => _step = 0);
+                            setState(() => _step -= 1);
                           },
                         ),
                       const Spacer(),
-                      if (_step == 0)
+                      if (_step < 2)
                         EmberPill(
                           key: const Key('dateTimeNext'),
                           label: l10n.picker_next,
@@ -355,7 +358,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                           accent: Ember.accent,
                           onTap: () {
                             AppHaptics.tap(context, HapticStrength.selection);
-                            setState(() => _step = 1);
+                            setState(() => _step += 1);
                           },
                         )
                       else
@@ -388,7 +391,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
       children: [
         AnimatedOpacity(
           duration: const Duration(milliseconds: 200),
-          opacity: _dialMode == _DialMode.idle ? 1 : 0.3,
+          opacity: 1,
           child: Center(
           child: SizedBox(
             width: 150,
@@ -419,7 +422,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
           child: AnimatedScale(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            scale: _dialMode == _DialMode.idle ? 1.0 : 1.08,
+            scale: 1.0,
             child: _AnalogDial(
               numeralStyle: TextStyle(
                   fontFamily:
@@ -429,18 +432,13 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
               hour: _hour,
               minute: _minute,
               mode: _dialMode,
-              onTapDial: () {
-                AppHaptics.tap(context, HapticStrength.selection);
-                setState(() => _dialMode = _DialMode.hour);
-              },
+              onTapDial: () {},
               onPickHour: (h) {
                 AppHaptics.tap(context, HapticStrength.selection);
                 setState(() {
                   final pm = _hour >= 12;
                   _hour = pm ? (h == 12 ? 12 : h) + 12 : (h == 12 ? 0 : h);
                   _syncTyped();
-                  // Choosing the hour hands the choice to the minutes.
-                  _dialMode = _DialMode.minute;
                 });
               },
               onPickMinute: (m) {
@@ -448,8 +446,6 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                 setState(() {
                   _minute = m % 60;
                   _syncTyped();
-                  // The minutes settle the clock back into its place.
-                  _dialMode = _DialMode.idle;
                 });
               },
             ),
