@@ -937,6 +937,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       ));
     }
     rows.add(EmberRow(
+      key: const Key('noteRow'),
       icon: Icons.sticky_note_2_outlined,
       label: l10n.entry_row_note,
       value: _noteCtrl.text.trim().isEmpty

@@ -902,6 +902,15 @@
   "common_none": "لا شيء",
   "common_on": "مفعّل",
   "upcoming_sectionTitle": "قادم",
+  "coming_soonTitle": "قريب",
+  "coming_soonLine": "{count} قريب",
+  "@coming_soonLine": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "coming_title": "قادم",
   "coming_line": "{count} قادم",
   "@coming_line": {

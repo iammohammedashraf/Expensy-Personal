@@ -259,6 +259,14 @@ void main() {
       expect(find.byKey(const Key('upcomingRow')), findsNothing);
       await _capture(tester, 'entry-rows-$lang');
 
+      // The Note sheet, with its field focused: the state lives inside the
+      // field's own shape and the button takes the sheet's radius.
+      await tester.tap(find.byKey(const Key('noteRow')));
+      await _settle(tester);
+      await _capture(tester, 'note-sheet-after-$lang');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await _settle(tester);
+
       // The bill is a row now, and its work happens in its own sheet.
       final billRow = find.byKey(const Key('billSquare'));
       await tester.ensureVisible(billRow);
@@ -477,32 +485,38 @@ void main() {
       }
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await _settle(tester);
-      // No section, no card: a future entry is an ordinary entry in its own
-      // day, and the only thing that marks it is its muted amount.
+      // No future entry sits in the list at all. Two quiet lines are the way
+      // in: the ones inside 48 hours, and the dates further out.
       expect(find.byKey(const Key('upcomingSection')), findsNothing);
-      expect(find.text('Phone bill'), findsOneWidget);
+      expect(find.text('Phone bill'), findsNothing);
+      expect(find.byKey(const Key('soonLine')), findsOneWidget);
+      expect(find.byKey(const Key('comingLine')), findsOneWidget);
       await _capture(tester, 'list-future-$lang');
 
-      // The entries further out live behind one quiet line.
-      expect(find.byKey(const Key('comingLine')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('comingLine')));
+      // Due soon: one level, straight to the entries.
+      await tester.tap(find.byKey(const Key('soonLine')));
       await _settle(tester);
-      expect(find.byKey(const Key('comingSheetTitle')), findsOneWidget);
-      await _capture(tester, 'coming-popup-$lang');
-
-      // A day inside the popup opens by hand.
-      final dayKey = find.byKey(const Key('comingDay_2026-12-30'));
-      await tester.tap(dayKey);
-      await _settle(tester);
-      await _capture(tester, 'coming-popup-open-$lang');
-      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-      await _settle(tester);
-
-      // Tapping it opens its card, and the card carries the action.
+      await _capture(tester, 'coming-soon-$lang');
       await tester.tap(find.text('Phone bill'));
       await _settle(tester);
       expect(find.byKey(const Key('transactionDetailPay')), findsOneWidget);
       await _capture(tester, 'detail-pending-$lang');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await _settle(tester);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await _settle(tester);
+
+      // Further out: the dates first, each with its total, then the day.
+      await tester.tap(find.byKey(const Key('comingLine')));
+      await _settle(tester);
+      await _capture(tester, 'coming-dates-$lang');
+      await tester.tap(find.byKey(const Key('comingDate_2026-12-30')));
+      await _settle(tester);
+      await _capture(tester, 'coming-day-$lang');
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await _settle(tester);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await _settle(tester);
     });
 
     testWidgets('Date and time in one sheet ($lang)', (tester) async {

@@ -102,6 +102,25 @@ class _TransactionDetailCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                // Delete sits alone at the top right: a quiet icon, an act
+                // that is not quiet at all - it still names the entry and
+                // still asks before it removes anything.
+                IconButton(
+                  key: const Key('transactionDetailDelete'),
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 36, minHeight: 36),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      size: 19, color: Ember.faint),
+                  onPressed: () async {
+                    if (!await showDeleteConfirm(context, t.description)) {
+                      return;
+                    }
+                    await app.deleteTransaction(t.id);
+                    if (context.mounted) Navigator.of(context).pop();
+                  },
+                ),
               ]),
             ),
             const SizedBox(height: 4),
@@ -328,36 +347,6 @@ class _TransactionDetailCard extends StatelessWidget {
                       },
                     ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(height: 1, color: Ember.line),
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  key: const Key('transactionDetailDelete'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Ember.danger,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                  label: Text(l10n.gam3ya_delete,
-                      style: const TextStyle(
-                          fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  onPressed: () async {
-                    if (!await showDeleteConfirm(context, t.description)) return;
-                    await app.deleteTransaction(t.id);
-                    if (context.mounted) Navigator.of(context).pop();
-                  },
-                ),
               ),
             ),
             const SizedBox(height: 18),

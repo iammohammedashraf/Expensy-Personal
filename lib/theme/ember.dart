@@ -973,12 +973,17 @@ class EmberSaveButton extends StatelessWidget {
   /// money in is mint, a transfer is indigo.
   final Color color;
   final Color labelColor;
+
+  /// The corner radius. Inside a sheet it takes the sheet's own radius, so the
+  /// button reads as part of the surface rather than pasted onto it.
+  final double radius;
   const EmberSaveButton({
     super.key,
     required this.label,
     this.onPressed,
     this.color = Ember.saveExpense,
     this.labelColor = Ember.saveText,
+    this.radius = 28,
   });
 
   @override
@@ -991,7 +996,7 @@ class EmberSaveButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: onPressed == null ? const Color(0xFF3A3233) : color,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(radius),
           boxShadow: onPressed == null
               ? null
               : [
@@ -1026,92 +1031,152 @@ Future<String?> showEmberTextSheet(
   int maxLines = 1,
   bool capitalizeSentences = true,
 }) {
-  final controller = TextEditingController(text: initial);
   return showGlassSheet<String>(
     context,
-    builder: (ctx) {
-      final bottom = MediaQuery.of(ctx).viewInsets.bottom;
-      return Padding(
-        padding: EdgeInsets.only(bottom: bottom),
-        child: EmberPage(
-          glowColor: Ember.glow,
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Ember.surfaceSunken,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-            ),
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: Ember.lineStrong,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Ember.surface,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Ember.line),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: TextField(
-                    controller: controller,
-                    autofocus: true,
-                    maxLines: maxLines,
-                    minLines: 1,
-                    textCapitalization: capitalizeSentences
-                        ? TextCapitalization.sentences
-                        : TextCapitalization.none,
-                    style: const TextStyle(
-                        color: Ember.text,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600),
-                    cursorColor: Ember.accent,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      enabledBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.transparent)),
-                      focusedBorder: const UnderlineInputBorder(
-                          borderSide:
-                              BorderSide(color: Ember.accent, width: 1.4)),
-                      hintText: hint,
-                      hintStyle: const TextStyle(color: Ember.faint),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                EmberSaveButton(
-                  label: MaterialLocalizations.of(ctx).okButtonLabel,
-                  onPressed: () => Navigator.of(ctx).pop(controller.text),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
+    builder: (ctx) => _EmberTextSheet(
+      title: title,
+      initial: initial,
+      hint: hint,
+      maxLines: maxLines,
+      capitalizeSentences: capitalizeSentences,
+    ),
   );
 }
 
+class _EmberTextSheet extends StatefulWidget {
+  final String title;
+  final String initial;
+  final String? hint;
+  final int maxLines;
+  final bool capitalizeSentences;
+  const _EmberTextSheet({
+    required this.title,
+    required this.initial,
+    this.hint,
+    required this.maxLines,
+    required this.capitalizeSentences,
+  });
+
+  @override
+  State<_EmberTextSheet> createState() => _EmberTextSheetState();
+}
+
+class _EmberTextSheetState extends State<_EmberTextSheet> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initial);
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    // One ramp: the sheet is the sunken surface, the field one step up from
+    // it, and the button takes the sheet's own radius so it belongs to it.
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottom),
+      child: EmberPage(
+        glowColor: Ember.glow,
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Ember.surfaceSunken,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+          ),
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: Ember.lineStrong,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Text(
+                widget.title,
+                style: const TextStyle(
+                  color: Ember.text,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              // The focus state lives inside the field's own shape: the box
+              // border lights and a soft glow sits behind it. Nothing is drawn
+              // outside the field's rounded corners.
+              Container(
+                key: const Key('emberTextField'),
+                decoration: BoxDecoration(
+                  color: Ember.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: _focus.hasFocus ? Ember.accent : Ember.line),
+                  boxShadow: _focus.hasFocus
+                      ? [
+                          BoxShadow(
+                            color: Ember.accent.withValues(alpha: 0.18),
+                            blurRadius: 16,
+                            spreadRadius: -4,
+                          ),
+                        ]
+                      : null,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focus,
+                  autofocus: true,
+                  maxLines: widget.maxLines,
+                  minLines: 1,
+                  textCapitalization: widget.capitalizeSentences
+                      ? TextCapitalization.sentences
+                      : TextCapitalization.none,
+                  style: const TextStyle(
+                      color: Ember.text,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600),
+                  cursorColor: Ember.accent,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    hintText: widget.hint,
+                    hintStyle: const TextStyle(color: Ember.faint),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              EmberSaveButton(
+                label: MaterialLocalizations.of(context).okButtonLabel,
+                radius: 26,
+                onPressed: () =>
+                    Navigator.of(context).pop(_controller.text),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// The frame both pickers share: the sheet's handle, its title, a search field
 /// once the list is long enough to need one, and the body underneath. One

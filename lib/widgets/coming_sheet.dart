@@ -1,10 +1,9 @@
 // lib/widgets/coming_sheet.dart
-// The entries that are further ahead than 48 hours. They do not sit in the
-// ledger at all: they live here, behind one quiet line at the top of the
-// transactions page, so a future day never pushes today off the screen.
-// Inside, they group by day exactly as the ledger does, each day closed until
-// it is opened, and each entry is drawn like a normal entry with its amount
-// muted because it is not paid yet.
+// Future entries never sit in the ledger. They are reached from two quiet
+// lines at the top of the transactions page: the ones inside 48 hours open a
+// flat list of their own so they are never buried a level down, and the ones
+// further out open a list of dates, each carrying its own total, and a date
+// opens that day's entries.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -17,64 +16,54 @@ import '../theme/glass.dart';
 import '../utils/numerals.dart';
 import 'transactions/transaction_detail_sheet.dart';
 
-/// Whether [t] is far enough ahead to live in the popup rather than the list:
-/// a later day, more than 48 hours away.
-bool isComingSoon(AppTransaction t) {
+/// Whether [t] is dated after today.
+bool isComingEntry(AppTransaction t) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  final day = DateTime(t.date.year, t.date.month, t.date.day);
-  if (!day.isAfter(today)) return false;
-  return t.date.difference(now).inHours > 48;
+  return DateTime(t.date.year, t.date.month, t.date.day).isAfter(today);
 }
 
-/// Opens the list of entries that are still ahead.
-Future<void> showComingSheet(
-  BuildContext context, {
-  required List<AppTransaction> entries,
-}) {
-  return showGlassSheet<void>(
-    context,
-    builder: (ctx) => _ComingList(entries: entries),
-  );
+/// Whether [t] is due within 48 hours: the ones that must not be buried.
+bool isDueSoon(AppTransaction t) {
+  if (!isComingEntry(t)) return false;
+  return t.date.difference(DateTime.now()).inHours <= 48;
 }
 
-class _ComingList extends StatefulWidget {
-  final List<AppTransaction> entries;
-  const _ComingList({required this.entries});
+String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
-  @override
-  State<_ComingList> createState() => _ComingListState();
+String _dayLabel(BuildContext context, DateTime d) =>
+    emberDateOnlyShort(d, Localizations.localeOf(context).languageCode);
+
+double _netOf(AppProvider app, List<AppTransaction> items) {
+  var net = 0.0;
+  for (final t in items) {
+    final amt = app.convertToMain(t.amount, app.txCurrency(t));
+    net += t.type == 'income' ? amt : -amt;
+  }
+  return net;
 }
 
-class _ComingListState extends State<_ComingList> {
-  final Set<String> _open = {};
+/// The shell every one of these lists shares.
+class _ListShell extends StatelessWidget {
+  final String title;
+  final String count;
+  final List<Widget> children;
+  const _ListShell({
+    super.key,
+    required this.title,
+    required this.count,
+    required this.children,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final app = context.watch<AppProvider>();
-    final l10n = AppLocalizations.of(context)!;
-    final currency = app.settings.currency;
-
-    // Day groups, soonest first: everything here is ahead of today.
-    final groups = <String, List<AppTransaction>>{};
-    for (final t in widget.entries) {
-      final key = '${t.date.year}-${t.date.month}-${t.date.day}';
-      (groups[key] ??= []).add(t);
-    }
-    final keys = groups.keys.toList()
-      ..sort((a, b) {
-        final da = groups[a]!.first.date;
-        final db = groups[b]!.first.date;
-        return da.compareTo(db);
-      });
-
     return EmberPage(
       ground: false,
       glow: false,
       child: Container(
         decoration: glassDecoration(base: Ember.surfaceSunken),
-        constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.8),
+        constraints:
+            BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.8),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -96,99 +85,40 @@ class _ComingListState extends State<_ComingList> {
                 const Icon(Icons.schedule_rounded, size: 16, color: Ember.muted),
                 const SizedBox(width: 8),
                 Text(
-                  l10n.coming_title,
-                  key: const Key('comingSheetTitle'),
+                  title,
                   style: const TextStyle(
                       color: Ember.text,
                       fontSize: 15,
                       fontWeight: FontWeight.w800),
                 ),
                 const Spacer(),
-                Text(Numerals.count(widget.entries.length),
+                Text(count,
                     style: const TextStyle(
                         color: Ember.faint,
                         fontSize: 12,
                         fontWeight: FontWeight.w700)),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final key in keys) ...[
-                    _dayHeader(context, app, l10n, currency, key,
-                        groups[key]!),
-                    if (_open.contains(key))
-                      for (final t in groups[key]!)
-                        _row(context, app, l10n, currency, t),
-                  ],
-                ],
-              ),
+              child: ListView(shrinkWrap: true, children: children),
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _dayHeader(BuildContext context, AppProvider app,
-      AppLocalizations l10n, String currency, String key,
-      List<AppTransaction> items) {
-    final date = items.first.date;
-    final open = _open.contains(key);
-    double net = 0;
-    for (final t in items) {
-      final amt = app.convertToMain(t.amount, app.txCurrency(t));
-      net += t.type == 'income' ? amt : -amt;
-    }
-    return GestureDetector(
-      key: Key('comingDay_$key'),
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() {
-        if (open) {
-          _open.remove(key);
-        } else {
-          _open.add(key);
-        }
-      }),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(2, 12, 2, 6),
-        child: Row(
-          children: [
-            Text(
-              emberDateOnlyShort(date, Localizations.localeOf(context).languageCode),
-              style: const TextStyle(
-                  color: Ember.muted,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800),
-            ),
-            const Spacer(),
-            // Closed, the day says what it is worth; open, the rows do.
-            if (!open || items.length > 1)
-              Text(
-                signedAmount(net.abs(), currency, net >= 0 ? '+' : '-'),
-                style: TextStyle(
-                    color: open ? Ember.accent : Ember.muted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700),
-              ),
-            const SizedBox(width: 6),
-            Icon(
-              open
-                  ? Icons.keyboard_arrow_up_rounded
-                  : Icons.keyboard_arrow_down_rounded,
-              size: 18,
-              color: Ember.faint,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+/// One entry, drawn like a normal transaction with its amount muted.
+class _EntryRow extends StatelessWidget {
+  final AppTransaction t;
+  final String currency;
+  const _EntryRow({required this.t, required this.currency});
 
-  Widget _row(BuildContext context, AppProvider app, AppLocalizations l10n,
-      String currency, AppTransaction t) {
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
     final cat = app.categoryById(t.categoryId);
     final name = t.description.isNotEmpty
         ? t.description
@@ -199,7 +129,7 @@ class _ComingListState extends State<_ComingList> {
       behavior: HitTestBehavior.opaque,
       onTap: () => showTransactionDetailSheet(context, transaction: t),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(2, 8, 2, 8),
+        padding: const EdgeInsets.fromLTRB(2, 9, 2, 9),
         child: Row(
           children: [
             Expanded(
@@ -226,9 +156,8 @@ class _ComingListState extends State<_ComingList> {
               signedAmount(t.amount, currency, isIncome ? '+' : '-'),
               // Pending money reads muted, in the tone of what it is.
               style: TextStyle(
-                  color: isIncome
-                      ? Ember.income.withValues(alpha: 0.55)
-                      : Ember.accent.withValues(alpha: 0.55),
+                  color: (isIncome ? Ember.income : Ember.accent)
+                      .withValues(alpha: 0.55),
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800),
             ),
@@ -237,4 +166,131 @@ class _ComingListState extends State<_ComingList> {
       ),
     );
   }
+}
+
+/// The ones inside 48 hours: a flat list, one level only.
+Future<void> showDueSoonSheet(
+  BuildContext context, {
+  required List<AppTransaction> entries,
+}) {
+  return showGlassSheet<void>(
+    context,
+    builder: (ctx) {
+      final app = ctx.watch<AppProvider>();
+      final l10n = AppLocalizations.of(ctx)!;
+      return _ListShell(
+        title: l10n.coming_soonTitle,
+        count: Numerals.count(entries.length),
+        children: [
+          for (final t in entries)
+            _EntryRow(t: t, currency: app.settings.currency),
+        ],
+      );
+    },
+  );
+}
+
+/// The dates further out, each with its own total.
+Future<void> showComingSheet(
+  BuildContext context, {
+  required List<AppTransaction> entries,
+}) {
+  return showGlassSheet<void>(
+    context,
+    builder: (ctx) {
+      final app = ctx.watch<AppProvider>();
+      final l10n = AppLocalizations.of(ctx)!;
+      final groups = <String, List<AppTransaction>>{};
+      for (final t in entries) {
+        (groups[_dayKey(t.date)] ??= []).add(t);
+      }
+      final keys = groups.keys.toList()
+        ..sort((a, b) =>
+            groups[a]!.first.date.compareTo(groups[b]!.first.date));
+      return _ListShell(
+        key: const Key('comingSheetTitle'),
+        title: l10n.coming_title,
+        count: Numerals.count(entries.length),
+        children: [
+          for (final k in keys)
+            _DayRow(
+              dayKey: k,
+              date: groups[k]!.first.date,
+              entries: groups[k]!,
+              currency: app.settings.currency,
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// One date inside the coming list: the day, its total, and the way in.
+class _DayRow extends StatelessWidget {
+  final String dayKey;
+  final DateTime date;
+  final List<AppTransaction> entries;
+  final String currency;
+  const _DayRow({
+    required this.dayKey,
+    required this.date,
+    required this.entries,
+    required this.currency,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    final net = _netOf(app, entries);
+    return GestureDetector(
+      key: Key('comingDate_$dayKey'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showComingDaySheet(context,
+          date: date, entries: entries, currency: currency),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(2, 12, 2, 12),
+        child: Row(
+          children: [
+            Text(_dayLabel(context, date),
+                style: const TextStyle(
+                    color: Ember.text,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700)),
+            const Spacer(),
+            Text(
+              signedAmount(net.abs(), currency, net >= 0 ? '+' : '-'),
+              style: const TextStyle(
+                  color: Ember.muted,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.chevron_right_rounded,
+                size: 18, color: Ember.faint),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One day's entries, opened from the date above.
+Future<void> showComingDaySheet(
+  BuildContext context, {
+  required DateTime date,
+  required List<AppTransaction> entries,
+  required String currency,
+}) {
+  return showGlassSheet<void>(
+    context,
+    builder: (ctx) {
+      return _ListShell(
+        title: _dayLabel(ctx, date),
+        count: Numerals.count(entries.length),
+        children: [
+          for (final t in entries) _EntryRow(t: t, currency: currency),
+        ],
+      );
+    },
+  );
 }

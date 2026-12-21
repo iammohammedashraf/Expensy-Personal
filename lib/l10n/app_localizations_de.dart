@@ -3140,6 +3140,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get upcoming_sectionTitle => 'Upcoming';
 
   @override
+  String get coming_soonTitle => 'Due soon';
+
+  @override
+  String coming_soonLine(String count) {
+    return '$count due soon';
+  }
+
+  @override
   String get coming_title => 'Coming up';
 
   @override

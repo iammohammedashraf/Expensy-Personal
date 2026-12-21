@@ -395,17 +395,25 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     // ── Memoized filtered item list ─────────────────────────────────────
     final allItems = _getFilteredItems(app);
 
-    // An entry leaves the popup once it is 48 hours or less away, and from
-    // then on it is an ordinary entry in its own day. Further out it lives in
-    // the popup, so a future day never pushes today off the screen.
-    final coming = allItems
-        .where((i) => i.tx != null && isComingSoon(i.tx!))
-        .map((i) => i.tx!)
+    // No future entry sits in the ledger at all. The ones inside 48 hours
+    // have their own list, so they are not buried; the rest are reached
+    // through a list of dates.
+    final soon = allItems
+        .map((i) => i.tx)
+        .whereType<AppTransaction>()
+        .where(isDueSoon)
         .toList()
       ..sort((a, b) => a.date.compareTo(b.date));
-    final comingIds = coming.map((t) => t.id).toSet();
-    final mainItems =
-        allItems.where((i) => i.tx == null || !comingIds.contains(i.tx!.id)).toList();
+    final coming = allItems
+        .map((i) => i.tx)
+        .whereType<AppTransaction>()
+        .where((t) => isComingEntry(t) && !isDueSoon(t))
+        .toList()
+      ..sort((a, b) => a.date.compareTo(b.date));
+    final futureIds = {...soon.map((t) => t.id), ...coming.map((t) => t.id)};
+    final mainItems = allItems
+        .where((i) => i.tx == null || !futureIds.contains(i.tx!.id))
+        .toList();
 
     // Group by date
     final groups = <String, List<_TxItem>>{};
@@ -413,19 +421,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       final key = DateFormat('yyyy-MM-dd', 'en_US').format(item.date);
       (groups[key] ??= []).add(item);
     }
-    // Today first, then the days ahead soonest first - so the day that opens
-    // itself inside 48 hours is the one directly under today - then the past
-    // days newest first.
+    // Today first, then the past days newest first. No future day is here.
     final todayKey = DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now());
-    final allKeys = groups.keys.toList();
-    final ahead = allKeys.where((k) => k.compareTo(todayKey) > 0).toList()
-      ..sort();
-    final past = allKeys.where((k) => k.compareTo(todayKey) < 0).toList()
+    final pastKeys = groups.keys.where((k) => k != todayKey).toList()
       ..sort((a, b) => b.compareTo(a));
     final keys = [
       if (groups.containsKey(todayKey)) todayKey,
-      ...ahead,
-      ...past,
+      ...pastKeys,
     ];
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -582,32 +584,18 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               ),
             ),
 
-            // ── One quiet line for what is coming ───────────────────────
+            // ── Two quiet lines: due soon, and further out ──────────────
+            if (soon.isNotEmpty)
+              _quietLine(
+                key: const Key('soonLine'),
+                label: l10n.coming_soonLine(Numerals.count(soon.length)),
+                onTap: () => showDueSoonSheet(context, entries: soon),
+              ),
             if (coming.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
-                child: GestureDetector(
-                  key: const Key('comingLine'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => showComingSheet(context, entries: coming),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.schedule_rounded,
-                          size: 15, color: Ember.muted),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.coming_line(Numerals.count(coming.length)),
-                        style: const TextStyle(
-                            color: Ember.muted,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700),
-                      ),
-                      const Spacer(),
-                      const Icon(Icons.chevron_right_rounded,
-                          size: 18, color: Ember.faint),
-                    ],
-                  ),
-                ),
+              _quietLine(
+                key: const Key('comingLine'),
+                label: l10n.coming_line(Numerals.count(coming.length)),
+                onTap: () => showComingSheet(context, entries: coming),
               ),
 
             // ── The day ledgers ─────────────────────────────────────────
@@ -779,6 +767,35 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
         ),
       );
+  }
+
+  Widget _quietLine({
+    required Key key,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Row(
+          children: [
+            const Icon(Icons.schedule_rounded, size: 15, color: Ember.muted),
+            const SizedBox(width: 8),
+            Text(label,
+                style: const TextStyle(
+                    color: Ember.muted,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700)),
+            const Spacer(),
+            const Icon(Icons.chevron_right_rounded,
+                size: 18, color: Ember.faint),
+          ],
+        ),
+      ),
+    );
   }
 
   // Helper method `_showAddActionSheet`: handles user action or computes derived UI state.

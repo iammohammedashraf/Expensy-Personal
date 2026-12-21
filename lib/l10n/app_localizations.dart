@@ -5621,6 +5621,18 @@ abstract class AppLocalizations {
   /// **'Upcoming'**
   String get upcoming_sectionTitle;
 
+  /// No description provided for @coming_soonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get coming_soonTitle;
+
+  /// No description provided for @coming_soonLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} due soon'**
+  String coming_soonLine(String count);
+
   /// No description provided for @coming_title.
   ///
   /// In en, this message translates to:
