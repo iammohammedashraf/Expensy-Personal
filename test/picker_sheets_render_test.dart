@@ -431,6 +431,11 @@ void main() {
           type: 'expense',
           splitTotal: 500,
           initialSplit: const {'cat_rent': 100.0},
+          // The app hands the sheet its own formatter, so the frame is drawn
+          // with it too: a default toStringAsFixed would print Latin digits on
+          // an Arabic sheet and the frame would lie about the build.
+          splitFormat: (v) => formatAmount(v, app.settings.currency),
+          splitCurrency: app.settings.currency,
         );
       }));
       await tester.tap(find.text('open'));
