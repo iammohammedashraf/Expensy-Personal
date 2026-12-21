@@ -1,3 +1,18 @@
+## Expensy Personal 1.19.14.0.113 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Qirsh updates itself from inside the app**
+
+- The app asks its own repo for the newest release on open, at most once every six hours.
+- A small mark in the home header when something newer exists; tapping it opens a card with the version, what changed, and one Update button.
+- The download runs inside the app with visible progress, and the file is checked against the release before it is handed over.
+- Android then shows its own install confirmation, and the first time it asks for permission to install from Qirsh. The card says which switch to turn on.
+- A failed or cancelled download leaves the card usable, with nothing half-installed.
+- The self-updater is behind a build flag, so a build for a store that forbids one compiles it out.
+
+---
+
 ## Expensy Personal 1.19.13.0.112 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

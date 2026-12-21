@@ -11,6 +11,7 @@ import '../providers/app_provider.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import '../theme/ember.dart';
+import '../widgets/update_banner.dart';
 import '../widgets/home/home_dashboard.dart';
 
 // ── class HomeScreen ──────────────────────────────────────────────────────────
@@ -93,6 +94,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
+                  // A newer build, when there is one: a small mark that opens
+                  // the update card. Nothing at all otherwise.
+                  const UpdateBanner(),
+                  const SizedBox(width: 8),
                   Material(
                     color: _editing
                         ? Ember.tint(Ember.accent, 0.22)

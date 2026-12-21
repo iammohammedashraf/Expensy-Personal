@@ -1,0 +1,386 @@
+// note: the in-app updater. It asks the project's own GitHub releases for the
+// newest build, and when that is newer than the running one it offers it in a
+// card: the release notes, a progress bar, and one button that downloads the
+// APK into the app's cache and hands it to Android's own installer. Nothing
+// opens a browser or a second window. The whole feature sits behind
+// [kSelfUpdaterEnabled] so a build for a store that forbids self-updaters can
+// compile it out.
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../utils/app_version.dart';
+import '../utils/build_flags.dart';
+
+/// Where the releases live.
+const String kUpdateRepo = 'iammohammedashraf/qirsh';
+const String kUpdateApi = 'https://api.github.com/repos/$kUpdateRepo/releases/latest';
+
+/// The automatic check runs at most this often. GitHub answers an
+/// unauthenticated client sixty times an hour per address, and a check on every
+/// launch of a phone that gets opened fifty times a day would spend that on
+/// nothing.
+const Duration kUpdateCheckInterval = Duration(hours: 6);
+
+/// One release, as the API describes it.
+class UpdateRelease {
+  final String version; // "1.19.14.0.113"
+  final String notes; // the release body, shown as it is written
+  final String assetName; // "qirsh-1.19.14.0.113.apk"
+  final Uri assetUrl;
+  final int assetSize;
+  final String? sha256; // when the release carries a digest
+
+  const UpdateRelease({
+    required this.version,
+    required this.notes,
+    required this.assetName,
+    required this.assetUrl,
+    required this.assetSize,
+    this.sha256,
+  });
+}
+
+/// What a check came back with.
+class UpdateCheck {
+  final UpdateRelease? release; // null when there is nothing newer
+  final String? error; // a readable reason the check could not run
+  const UpdateCheck({this.release, this.error});
+  bool get hasUpdate => release != null;
+}
+
+/// Compare two dotted versions, missing parts counting as zero, so
+/// "1.19.14" and "1.19.14.0.0" are the same build. Returns a positive number
+/// when [a] is newer.
+int compareVersions(String a, String b) {
+  final pa = a.split('.').map((p) => int.tryParse(p.trim()) ?? 0).toList();
+  final pb = b.split('.').map((p) => int.tryParse(p.trim()) ?? 0).toList();
+  final n = pa.length > pb.length ? pa.length : pb.length;
+  for (var i = 0; i < n; i++) {
+    final va = i < pa.length ? pa[i] : 0;
+    final vb = i < pb.length ? pb[i] : 0;
+    if (va != vb) return va.compareTo(vb);
+  }
+  return 0;
+}
+
+/// The running version, as the app itself knows it.
+String get runningVersion => kAppVersion;
+
+/// Where the updater stands. The card is drawn from this and nothing else.
+enum UpdateStage {
+  /// Nothing checked yet.
+  idle,
+
+  /// Asking the API.
+  checking,
+
+  /// A newer release exists and is waiting for him to press Update.
+  available,
+
+  /// The APK is coming down; [UpdateState.progress] moves.
+  downloading,
+
+  /// Downloaded and checked; Android's own confirmation is next.
+  readyToInstall,
+
+  /// The download failed or was cancelled. Nothing was installed, and the
+  /// card can be retried.
+  failed,
+
+  /// The file did not match the release, so it was thrown away.
+  rejected,
+
+  /// Android will not install without the one-time permission, and the card
+  /// says which switch to turn on.
+  needsPermission,
+
+  /// Android refused the package. A build signed with a different key than the
+  /// installed one lands here, and it is not something the app can fix.
+  refused,
+}
+
+class UpdateState {
+  final UpdateStage stage;
+  final UpdateRelease? release;
+  final double progress; // 0..1 while downloading
+  final String? message;
+  const UpdateState(this.stage,
+      {this.release, this.progress = 0, this.message});
+}
+
+/// The whole updater, with its edges injectable so it can be tested without a
+/// network or a phone.
+class UpdateService {
+  final http.Client client;
+  final DateTime Function() now;
+  final Future<Directory> Function() cacheDir;
+  final MethodChannel channel;
+
+  UpdateService({
+    http.Client? client,
+    DateTime Function()? now,
+    Future<Directory> Function()? cacheDir,
+    MethodChannel? channel,
+  })  : client = client ?? http.Client(),
+        now = now ?? DateTime.now,
+        cacheDir = cacheDir ?? _defaultCacheDir,
+        channel = channel ?? const MethodChannel('qirsh/updater');
+
+  static Future<Directory> _defaultCacheDir() async {
+    final dir = Directory('${Directory.systemTemp.path}/qirsh-update');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
+  }
+
+  /// The last time a check ran, kept so the automatic one does not spend the
+  /// rate limit.
+  static const String _lastCheckKey = 'update_last_check_ms';
+
+  /// True when the automatic check may run now.
+  Future<bool> shouldCheckAutomatically() async {
+    final prefs = await SharedPreferences.getInstance();
+    final last = prefs.getInt(_lastCheckKey);
+    if (last == null) return true;
+    final at = DateTime.fromMillisecondsSinceEpoch(last);
+    return now().difference(at) >= kUpdateCheckInterval;
+  }
+
+  Future<void> _stampCheck() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_lastCheckKey, now().millisecondsSinceEpoch);
+  }
+
+  /// Ask the API. Never throws: a failure comes back as [UpdateCheck.error] so
+  /// the card can say what happened instead of the app dying on launch.
+  Future<UpdateCheck> check({bool manual = false}) async {
+    if (!kSelfUpdaterEnabled) return const UpdateCheck();
+    if (!manual && !await shouldCheckAutomatically()) {
+      return const UpdateCheck();
+    }
+    await _stampCheck();
+    try {
+      final res = await client.get(
+        Uri.parse(kUpdateApi),
+        headers: const {
+          'Accept': 'application/vnd.github+json',
+          'User-Agent': 'Qirsh-Updater',
+        },
+      );
+      if (res.statusCode != 200) {
+        return UpdateCheck(error: 'the release feed answered ${res.statusCode}');
+      }
+      final json = jsonDecode(res.body) as Map<String, dynamic>;
+      final tag = (json['tag_name'] as String? ?? '').replaceAll('v', '').trim();
+      if (tag.isEmpty) return const UpdateCheck(error: 'the release has no version');
+      final assets = (json['assets'] as List<dynamic>? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .toList();
+      final apk = assets.firstWhere(
+        (a) => (a['name'] as String? ?? '').toLowerCase().endsWith('.apk'),
+        orElse: () => const {},
+      );
+      if (apk.isEmpty) {
+        return UpdateCheck(
+            error: 'release $tag carries no apk');
+      }
+      if (compareVersions(tag, runningVersion) <= 0) {
+        return const UpdateCheck();
+      }
+      return UpdateCheck(
+        release: UpdateRelease(
+          version: tag,
+          notes: (json['body'] as String? ?? '').trim(),
+          assetName: apk['name'] as String? ?? 'qirsh.apk',
+          assetUrl: Uri.parse(apk['browser_download_url'] as String),
+          assetSize: (apk['size'] as num?)?.toInt() ?? 0,
+          sha256: (apk['digest'] as String?)?.replaceFirst('sha256:', ''),
+        ),
+      );
+    } catch (e) {
+      return UpdateCheck(error: 'the release feed could not be reached');
+    }
+  }
+
+  /// Bring the APK down into the cache, reporting progress as it goes.
+  /// The file is only returned when its size matches the release; when the
+  /// release carries a digest the bytes are checked against it too.
+  Future<File> download(
+    UpdateRelease release, {
+    void Function(double progress)? onProgress,
+    bool Function()? cancelled,
+  }) async {
+    final dir = await cacheDir();
+    final file = File('${dir.path}/${release.assetName}');
+    if (await file.exists()) await file.delete();
+
+    final request = http.Request('GET', release.assetUrl);
+    final response = await client.send(request);
+    if (response.statusCode != 200) {
+      throw UpdateFailure('the download answered ${response.statusCode}');
+    }
+    final total = release.assetSize > 0
+        ? release.assetSize
+        : (response.contentLength ?? 0);
+    final sink = file.openWrite();
+    var received = 0;
+    try {
+      await for (final chunk in response.stream) {
+        if (cancelled?.call() ?? false) {
+          throw const UpdateFailure('cancelled');
+        }
+        sink.add(chunk);
+        received += chunk.length;
+        if (total > 0) onProgress?.call(received / total);
+      }
+    } finally {
+      await sink.close();
+    }
+
+    if (release.assetSize > 0 && received != release.assetSize) {
+      await file.delete();
+      throw const UpdateFailure('the file is not the size the release says');
+    }
+    if (release.sha256 != null && release.sha256!.isNotEmpty) {
+      // The digest the release publishes is the check that the bytes are the
+      // release's own asset and not something else answering on the way.
+      final bytes = await file.readAsBytes();
+      final digest = _sha256Hex(bytes);
+      if (digest != release.sha256!.toLowerCase()) {
+        await file.delete();
+        throw const UpdateFailure('the file does not match the release');
+      }
+    }
+    onProgress?.call(1);
+    return file;
+  }
+
+  /// True when Android will let this app start an install.
+  Future<bool> canInstall() async {
+    if (!kSelfUpdaterEnabled) return false;
+    try {
+      return await channel.invokeMethod<bool>('canInstall') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false; // not on a phone: the card says so rather than pretending
+    }
+  }
+
+  /// Open the one system screen that grants "install unknown apps".
+  Future<void> openInstallSettings() async {
+    try {
+      await channel.invokeMethod('openInstallSettings');
+    } on PlatformException {
+      // Nothing to do: the card keeps saying what to turn on.
+    } on MissingPluginException {
+      // Same.
+    }
+  }
+
+  /// Hand the file to Android's package installer. The system confirmation
+  /// that follows is the one step the app cannot remove.
+  Future<void> install(File file) async {
+    try {
+      await channel.invokeMethod('install', {
+        'path': file.path,
+        'mime': 'application/vnd.android.package-archive',
+      });
+    } on PlatformException catch (e) {
+      throw UpdateFailure(e.message ?? 'the installer refused the file');
+    } on MissingPluginException {
+      throw const UpdateFailure('no installer on this device');
+    }
+  }
+}
+
+/// A failure the card can print as it is.
+class UpdateFailure implements Exception {
+  final String message;
+  const UpdateFailure(this.message);
+  @override
+  String toString() => message;
+}
+
+/// sha256 of the bytes, without a package: the updater has to be able to check
+/// a file it just wrote.
+String _sha256Hex(List<int> bytes) {
+  // A compact, dependency-free implementation of SHA-256.
+  const k = <int>[
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1,
+    0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
+    0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
+    0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
+    0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  var h = <int>[
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ];
+  final bitLen = bytes.length * 8;
+  final padded = <int>[...bytes, 0x80];
+  while (padded.length % 64 != 56) {
+    padded.add(0);
+  }
+  for (var i = 7; i >= 0; i--) {
+    padded.add((bitLen >> (i * 8)) & 0xff);
+  }
+  int rotr(int x, int n) => ((x >> n) | (x << (32 - n))) & 0xffffffff;
+
+  for (var chunk = 0; chunk < padded.length; chunk += 64) {
+    final w = List<int>.filled(64, 0);
+    for (var i = 0; i < 16; i++) {
+      w[i] = (padded[chunk + i * 4] << 24) |
+          (padded[chunk + i * 4 + 1] << 16) |
+          (padded[chunk + i * 4 + 2] << 8) |
+          padded[chunk + i * 4 + 3];
+    }
+    for (var i = 16; i < 64; i++) {
+      final s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3);
+      final s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & 0xffffffff;
+    }
+    var a = h[0], b = h[1], c = h[2], d = h[3];
+    var e = h[4], f = h[5], g = h[6], hh = h[7];
+    for (var i = 0; i < 64; i++) {
+      final s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      final ch = (e & f) ^ ((~e & 0xffffffff) & g);
+      final t1 = (hh + s1 + ch + k[i] + w[i]) & 0xffffffff;
+      final s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      final maj = (a & b) ^ (a & c) ^ (b & c);
+      final t2 = (s0 + maj) & 0xffffffff;
+      hh = g;
+      g = f;
+      f = e;
+      e = (d + t1) & 0xffffffff;
+      d = c;
+      c = b;
+      b = a;
+      a = (t1 + t2) & 0xffffffff;
+    }
+    h = [
+      (h[0] + a) & 0xffffffff,
+      (h[1] + b) & 0xffffffff,
+      (h[2] + c) & 0xffffffff,
+      (h[3] + d) & 0xffffffff,
+      (h[4] + e) & 0xffffffff,
+      (h[5] + f) & 0xffffffff,
+      (h[6] + g) & 0xffffffff,
+      (h[7] + hh) & 0xffffffff,
+    ];
+  }
+  return h.map((x) => x.toRadixString(16).padLeft(8, '0')).join();
+}
+
+/// Exposed for the test that pins the digest against a known answer.
+String sha256HexForTest(List<int> bytes) => _sha256Hex(bytes);

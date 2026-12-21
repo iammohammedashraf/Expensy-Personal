@@ -1,0 +1,200 @@
+// Pins the updater's logic: how versions compare, what the check accepts and
+// rejects, and that a download which does not match the release is thrown away
+// rather than handed to the installer.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:expensy/services/update_service.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('versions compare part by part, missing parts counting as zero', () {
+    expect(compareVersions('1.19.14.0.113', '1.19.13.0.112'), greaterThan(0));
+    expect(compareVersions('1.19.13.0.112', '1.19.14.0.113'), lessThan(0));
+    expect(compareVersions('1.19.13', '1.19.13.0.0'), 0);
+    expect(compareVersions('1.19.13.0.112', '1.19.13.0.112'), 0);
+    expect(compareVersions('1.20', '1.19.99'), greaterThan(0));
+    expect(compareVersions('2.0.0.0.0', '1.99.99.99.99'), greaterThan(0));
+  });
+
+  test('the digest matches the published answer for known bytes', () {
+    // sha256("abc") is a well-known value.
+    expect(sha256HexForTest(utf8.encode('abc')),
+        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    expect(sha256HexForTest(const []),
+        'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+  });
+
+  UpdateService serviceWith(http.Client client,
+          {DateTime Function()? now, Future<Directory> Function()? dir}) =>
+      UpdateService(client: client, now: now, cacheDir: dir);
+
+  String releaseJson({
+    String tag = 'v99.0.0.0.1',
+    int size = 4,
+    String? digest,
+  }) =>
+      jsonEncode({
+        'tag_name': tag,
+        'body': 'The cards page answers two questions.',
+        'assets': [
+          {
+            'name': 'qirsh-$tag.apk',
+            'size': size,
+            'browser_download_url':
+                'https://example.test/qirsh-$tag.apk',
+            if (digest != null) 'digest': digest,
+          }
+        ],
+      });
+
+  test('a newer release comes back with its notes and its asset', () async {
+    final svc = serviceWith(MockClient((_) async =>
+        http.Response(releaseJson(), 200)));
+    final check = await svc.check(manual: true);
+    expect(check.hasUpdate, isTrue);
+    expect(check.release!.version, '99.0.0.0.1');
+    expect(check.release!.notes, contains('cards page'));
+    expect(check.release!.assetName, endsWith('.apk'));
+  });
+
+  test('the running version, or an older one, is not an update', () async {
+    final same = serviceWith(MockClient((_) async =>
+        http.Response(releaseJson(tag: 'v\$runningVersion'), 200)));
+    expect((await same.check(manual: true)).hasUpdate, isFalse);
+
+    final older = serviceWith(MockClient((_) async =>
+        http.Response(releaseJson(tag: 'v1.0.0.0.1'), 200)));
+    expect((await older.check(manual: true)).hasUpdate, isFalse);
+  });
+
+  test('a release with no apk, or a failing feed, is an error and not a crash',
+      () async {
+    final noApk = serviceWith(MockClient((_) async => http.Response(
+        jsonEncode({'tag_name': 'v9.9.9.9.9', 'assets': []}), 200)));
+    final a = await noApk.check(manual: true);
+    expect(a.hasUpdate, isFalse);
+    expect(a.error, isNotNull);
+
+    final failing = serviceWith(
+        MockClient((_) async => http.Response('nope', 403)));
+    final b = await failing.check(manual: true);
+    expect(b.hasUpdate, isFalse);
+    expect(b.error, contains('403'));
+  });
+
+  test('the automatic check is throttled, the manual one is not', () async {
+    var calls = 0;
+    var clock = DateTime(2026, 12, 21, 18);
+    final svc = serviceWith(
+      MockClient((_) async {
+        calls++;
+        return http.Response(releaseJson(tag: 'v1.0.0.0.1'), 200);
+      }),
+      now: () => clock,
+    );
+    expect(await svc.shouldCheckAutomatically(), isTrue);
+    await svc.check();
+    expect(calls, 1);
+    // Straight away again: the throttle holds.
+    expect(await svc.shouldCheckAutomatically(), isFalse);
+    await svc.check();
+    expect(calls, 1);
+    // After the window it runs again.
+    clock = clock.add(kUpdateCheckInterval + const Duration(minutes: 1));
+    expect(await svc.shouldCheckAutomatically(), isTrue);
+    await svc.check();
+    expect(calls, 2);
+    // A manual check ignores the throttle.
+    await svc.check(manual: true);
+    expect(calls, 3);
+  });
+
+  test('a download that matches the release is kept, with progress', () async {
+    final dir = await Directory.systemTemp.createTemp('upd_ok');
+    final svc = serviceWith(
+      MockClient((req) async => http.Response.bytes([1, 2, 3, 4], 200)),
+      dir: () async => dir,
+    );
+    final release = UpdateRelease(
+      version: '1.19.14.0.113',
+      notes: '',
+      assetName: 'qirsh.apk',
+      assetUrl: Uri.parse('https://example.test/qirsh.apk'),
+      assetSize: 4,
+      sha256: sha256HexForTest([1, 2, 3, 4]),
+    );
+    final seen = <double>[];
+    final file = await svc.download(release, onProgress: seen.add);
+    expect(await file.exists(), isTrue);
+    expect(await file.length(), 4);
+    expect(seen.last, 1);
+    expect(seen, isNotEmpty);
+  });
+
+  test('a file that does not match the release is deleted, not installed',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('upd_bad');
+    final svc = serviceWith(
+      MockClient((req) async => http.Response.bytes([9, 9, 9, 9], 200)),
+      dir: () async => dir,
+    );
+    final wrongDigest = UpdateRelease(
+      version: '1.19.14.0.113',
+      notes: '',
+      assetName: 'qirsh.apk',
+      assetUrl: Uri.parse('https://example.test/qirsh.apk'),
+      assetSize: 4,
+      sha256: sha256HexForTest([1, 2, 3, 4]),
+    );
+    await expectLater(
+        svc.download(wrongDigest), throwsA(isA<UpdateFailure>()));
+    expect(await File('${dir.path}/qirsh.apk').exists(), isFalse);
+
+    final wrongSize = UpdateRelease(
+      version: '1.19.14.0.113',
+      notes: '',
+      assetName: 'qirsh2.apk',
+      assetUrl: Uri.parse('https://example.test/qirsh2.apk'),
+      assetSize: 400,
+    );
+    await expectLater(svc.download(wrongSize), throwsA(isA<UpdateFailure>()));
+    expect(await File('${dir.path}/qirsh2.apk').exists(), isFalse);
+  });
+
+  test('a cancelled download leaves nothing behind and can be retried',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('upd_cancel');
+    var cancelled = true;
+    final svc = serviceWith(
+      MockClient((req) async => http.Response.bytes([1, 2, 3, 4], 200)),
+      dir: () async => dir,
+    );
+    final release = UpdateRelease(
+      version: '1.19.14.0.113',
+      notes: '',
+      assetName: 'qirsh.apk',
+      assetUrl: Uri.parse('https://example.test/qirsh.apk'),
+      assetSize: 4,
+    );
+    await expectLater(
+      svc.download(release, cancelled: () => cancelled),
+      throwsA(isA<UpdateFailure>()),
+    );
+    // The same call, not cancelled, brings it down.
+    cancelled = false;
+    final file = await svc.download(release);
+    expect(await file.exists(), isTrue);
+  });
+}
+

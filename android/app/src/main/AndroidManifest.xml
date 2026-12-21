@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- Reschedule notifications after device reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- The in-app updater hands a downloaded apk to Android's installer.
+         Android still shows its own confirmation, and the first time the
+         user grants "install unknown apps" for this app. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
 
     <!-- Storage permissions for export/backup on Android 12 and below -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
@@ -28,6 +32,18 @@
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
         android:theme="@style/LaunchTheme">
+
+        <!-- The updater's downloaded apk is handed over through this provider,
+             never as a bare file path. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updater"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/updater_paths" />
+        </provider>
 
         <activity
             android:name=".MainActivity"

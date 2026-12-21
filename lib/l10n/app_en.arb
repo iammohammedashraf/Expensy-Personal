@@ -3195,6 +3195,74 @@
   "@accounts_cardsBalanceExcluded": {
     "description": "Cards tab balance hero, naming the cards left out"
   },
+  "update_markTooltip": "A newer build is ready",
+  "@update_markTooltip": {
+    "description": "In-app updater"
+  },
+  "update_markLabel": "Update",
+  "@update_markLabel": {
+    "description": "In-app updater"
+  },
+  "update_title": "Update Qirsh",
+  "@update_title": {
+    "description": "In-app updater"
+  },
+  "update_titleVersion": "Qirsh {version}",
+  "@update_titleVersion": {
+    "description": "In-app updater"
+  },
+  "update_runningVersion": "You are on {version}",
+  "@update_runningVersion": {
+    "description": "In-app updater"
+  },
+  "update_now": "Update",
+  "@update_now": {
+    "description": "In-app updater"
+  },
+  "update_wait": "Please wait",
+  "@update_wait": {
+    "description": "In-app updater"
+  },
+  "update_downloadingShort": "Downloading",
+  "@update_downloadingShort": {
+    "description": "In-app updater"
+  },
+  "update_downloading": "Downloading {percent}%",
+  "@update_downloading": {
+    "description": "In-app updater"
+  },
+  "update_ready": "Downloaded. Android's own confirmation is next.",
+  "@update_ready": {
+    "description": "In-app updater"
+  },
+  "update_systemStep": "The download stays inside the app. Android shows its own confirmation before anything is installed.",
+  "@update_systemStep": {
+    "description": "In-app updater"
+  },
+  "update_permission": "Android needs one permission first: allow installs from Qirsh in the screen that opens. It is a one-time switch and it is Android's, not the app's.",
+  "@update_permission": {
+    "description": "In-app updater"
+  },
+  "update_openSettings": "Open the setting",
+  "@update_openSettings": {
+    "description": "In-app updater"
+  },
+  "update_failed": "The download did not finish: {reason}. Nothing was installed.",
+  "@update_failed": {
+    "description": "In-app updater"
+  },
+  "update_retry": "Try again",
+  "@update_retry": {
+    "description": "In-app updater"
+  },
+  "update_refused": "Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.",
+  "@update_refused": {
+    "description": "In-app updater"
+  },
+  "update_checking": "Checking for a newer build",
+  "@update_checking": {
+    "description": "In-app updater"
+  },
   "accounts_cardsOwed": "Card balances",
   "@accounts_cardsOwed": {
     "description": "Cards tab hero"

@@ -39,6 +39,72 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        // The updater. It needs three things from Android and nothing else:
+        // whether this app may start an install, the one system screen that
+        // grants that, and the hand-off of a downloaded file to the package
+        // installer. The confirmation that follows is Android's own.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "qirsh/updater")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "canInstall" -> {
+                        result.success(
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O)
+                                packageManager.canRequestPackageInstalls()
+                            else true
+                        )
+                    }
+                    "openInstallSettings" -> {
+                        try {
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                                val intent = Intent(
+                                    android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    android.net.Uri.parse("package:$packageName")
+                                )
+                                startActivity(intent)
+                            }
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("no_settings", e.message, null)
+                        }
+                    }
+                    "install" -> {
+                        val path = call.argument<String>("path")
+                        if (path == null) {
+                            result.error("no_path", "no file to install", null)
+                        } else {
+                            try {
+                                val file = java.io.File(path)
+                                if (!file.exists()) {
+                                    result.error("missing", "the downloaded file is gone", null)
+                                    return@setMethodCallHandler
+                                }
+                                val uri = androidx.core.content.FileProvider.getUriForFile(
+                                    this@MainActivity,
+                                    "$packageName.updater",
+                                    file
+                                )
+                                val intent = Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(
+                                        uri,
+                                        "application/vnd.android.package-archive"
+                                    )
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(intent)
+                                result.success(true)
+                            } catch (e: Exception) {
+                                // A package signed with another key is refused by
+                                // Android itself, not here; what arrives here is a
+                                // file that could not be handed over at all.
+                                result.error("install_failed", e.message, null)
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
         // Warm-start case: app already running, widget tapped again ->
         // onNewIntent fires below and is forwarded here as a stream event.
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, eventChannelName)

@@ -5626,6 +5626,68 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get update_markTooltip => 'A newer build is ready';
+
+  @override
+  String get update_markLabel => 'Update';
+
+  @override
+  String get update_title => 'Update Qirsh';
+
+  @override
+  String update_titleVersion(Object version) {
+    return 'Qirsh $version';
+  }
+
+  @override
+  String update_runningVersion(Object version) {
+    return 'You are on $version';
+  }
+
+  @override
+  String get update_now => 'Update';
+
+  @override
+  String get update_wait => 'Please wait';
+
+  @override
+  String get update_downloadingShort => 'Downloading';
+
+  @override
+  String update_downloading(Object percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get update_ready => 'Downloaded. Android\'s own confirmation is next.';
+
+  @override
+  String get update_systemStep =>
+      'The download stays inside the app. Android shows its own confirmation before anything is installed.';
+
+  @override
+  String get update_permission =>
+      'Android needs one permission first: allow installs from Qirsh in the screen that opens. It is a one-time switch and it is Android\'s, not the app\'s.';
+
+  @override
+  String get update_openSettings => 'Open the setting';
+
+  @override
+  String update_failed(Object reason) {
+    return 'The download did not finish: $reason. Nothing was installed.';
+  }
+
+  @override
+  String get update_retry => 'Try again';
+
+  @override
+  String get update_refused =>
+      'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
+
+  @override
+  String get update_checking => 'Checking for a newer build';
+
+  @override
   String get accounts_cardsOwed => 'Card balances';
 
   @override

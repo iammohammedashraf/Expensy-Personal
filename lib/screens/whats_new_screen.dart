@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.14.0.113', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.arrow_circle_up_rounded,
+        'Qirsh updates itself from inside the app',
+        'The app asks its own repo for the newest release when it opens, and at most once every six hours so the ask does not spend the rate limit. When there is something newer, a small mark sits in the home header. Tapping it opens a card with the version, what changed in it, and one Update button. The download runs inside the app with a visible progress bar, and when it finishes Android shows its own install confirmation - the one step an app cannot remove. The first time, Android also asks for permission to install from Qirsh, and the card says which switch to turn on instead of leaving him guessing. A download that fails or is cancelled leaves the card usable and nothing half-installed, and the file is checked against the release before it is handed over. A build made for a store that forbids self-updaters is compiled with the feature out.',
+        kind: ChangeKind.feature,
+        titleAr: 'قرش بيحدّث نفسه من جوه التطبيق',
+        detailAr:
+            'التطبيق بيسأل مستودعه عن أحدث إصدار لما يفتح، وبحد أقصى مرة كل ست ساعات عشان ما يستهلكش حد الطلبات. ولما يلاقي حاجة أحدث، بيظهر علامة صغيرة في هيدر الرئيسية. الضغط عليها بيفتح كارت فيه رقم الإصدار، واللي اتغير فيه، وزرار تحديث واحد. التنزيل بيحصل جوه التطبيق بشريط تقدم ظاهر، ولما يخلص أندرويد بيعرض تأكيد التثبيت بتاعه هو - الخطوة الوحيدة اللي التطبيق مش قادر يشيلها. وأول مرة أندرويد بيطلب كمان إذن التثبيت من قرش، والكارت بيقول أنهي مفتاح يتفتح بدل ما يسيبك تخمّن. والتنزيل اللي يفشل أو يتلغي بيسيب الكارت شغال ومفيش حاجة نص-مثبتة، والملف بيتفحص على الإصدار قبل ما يتسلم. وأي بناء لمتجر بيمنع التحديث الذاتي بيتعمل والميزة مش موجودة فيه.',
+    ),
+  ]),
   ReleaseNotes('1.19.13.0.112', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.credit_card_rounded,
@@ -1206,6 +1217,7 @@ const Map<String, String> kShipDates = {
   '1.19.11.0': '2026-12-21',
   '1.19.12.0': '2026-12-21',
   '1.19.13.0': '2026-12-21',
+  '1.19.14.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1254,6 +1266,7 @@ const Map<String, String> kWindowNames = {
   '1.19.11.0.110': 'Hearth',
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
+  '1.19.14.0.113': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1285,11 +1298,29 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.11.0.110': 'هيرث',
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
+  '1.19.14.0.113': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry
 /// that carries the day's last version number. A build with no recorded date
 /// stands on its own, because inventing a day would be worse than a lone card.
+/// The notes for a version, in the language the app is running, so an Arabic
+/// screen never prints an English release body. Null when this build has no
+/// entry for that version, and then the release's own body is used.
+String? localizedUpdateNotes(String version, bool isAr) {
+  for (final n in kReleaseNotes) {
+    if (n.version != version) continue;
+    final lines = <String>[];
+    for (final it in n.items) {
+      final title = isAr && it.titleAr != null ? it.titleAr! : it.title;
+      final detail = isAr && it.detailAr != null ? it.detailAr! : it.detail;
+      lines.add('• $title\n$detail');
+    }
+    return lines.join('\n\n');
+  }
+  return null;
+}
+
 /// The history as the Changelog screen shows it: one card per shipped day,
 /// not one per build. A night's work is one card.
 List<ReleaseNotes> changelogCards() {

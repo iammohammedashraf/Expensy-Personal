@@ -5628,6 +5628,68 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get update_markTooltip => 'فيه نسخة أحدث';
+
+  @override
+  String get update_markLabel => 'تحديث';
+
+  @override
+  String get update_title => 'تحديث قرش';
+
+  @override
+  String update_titleVersion(Object version) {
+    return 'قرش $version';
+  }
+
+  @override
+  String update_runningVersion(Object version) {
+    return 'انت على $version';
+  }
+
+  @override
+  String get update_now => 'تحديث';
+
+  @override
+  String get update_wait => 'استنى';
+
+  @override
+  String get update_downloadingShort => 'جاري التنزيل';
+
+  @override
+  String update_downloading(Object percent) {
+    return 'بيتنزل $percent%';
+  }
+
+  @override
+  String get update_ready => 'نزل. فاضل تأكيد أندرويد نفسه.';
+
+  @override
+  String get update_systemStep =>
+      'التنزيل بيحصل جوه التطبيق. وأندرويد بيعرض تأكيده هو قبل أي تثبيت.';
+
+  @override
+  String get update_permission =>
+      'أندرويد عايز إذن واحد الأول: اسمح بالتثبيت من قرش في الشاشة اللي هتفتح. دي مرة واحدة، وهي بتاعة أندرويد مش التطبيق.';
+
+  @override
+  String get update_openSettings => 'افتح الإعداد';
+
+  @override
+  String update_failed(Object reason) {
+    return 'التنزيل مكملش: $reason. ومفيش حاجة اتثبتت.';
+  }
+
+  @override
+  String get update_retry => 'حاول تاني';
+
+  @override
+  String get update_refused =>
+      'أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.';
+
+  @override
+  String get update_checking => 'بيشوف فيه نسخة أحدث';
+
+  @override
   String get accounts_cardsOwed => 'أرصدة الكروت';
 
   @override

@@ -9606,6 +9606,108 @@ abstract class AppLocalizations {
   /// **'{count} cards, {names} left out'**
   String accounts_cardsBalanceExcluded(Object count, Object names);
 
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'A newer build is ready'**
+  String get update_markTooltip;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update_markLabel;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Update Qirsh'**
+  String get update_title;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Qirsh {version}'**
+  String update_titleVersion(Object version);
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'You are on {version}'**
+  String update_runningVersion(Object version);
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update_now;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait'**
+  String get update_wait;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get update_downloadingShort;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String update_downloading(Object percent);
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded. Android\'s own confirmation is next.'**
+  String get update_ready;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'The download stays inside the app. Android shows its own confirmation before anything is installed.'**
+  String get update_systemStep;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Android needs one permission first: allow installs from Qirsh in the screen that opens. It is a one-time switch and it is Android\'s, not the app\'s.'**
+  String get update_permission;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Open the setting'**
+  String get update_openSettings;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'The download did not finish: {reason}. Nothing was installed.'**
+  String update_failed(Object reason);
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get update_retry;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.'**
+  String get update_refused;
+
+  /// In-app updater
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for a newer build'**
+  String get update_checking;
+
   /// Cards tab hero
   ///
   /// In en, this message translates to:

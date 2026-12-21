@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the updater's FileProvider may hand to the installer: the cache
+     directory the download lands in, and nothing else. -->
+<paths>
+    <cache-path name="updater" path="qirsh-update/" />
+    <files-path name="updater_files" path="qirsh-update/" />
+</paths>

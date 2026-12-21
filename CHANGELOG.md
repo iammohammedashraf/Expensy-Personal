@@ -76,6 +76,13 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.14.0.113] Hearth
+
+- An in-app updater: the app checks its own GitHub release, marks the home header when a newer build exists, and opens a card with the version, the notes and one Update button.
+- The APK downloads inside the app with progress, is checked against the release's size and digest, and is handed to Android's package installer through a FileProvider.
+- The permission Android wants before the first install is explained in the card, with the one system screen that grants it.
+- The whole feature sits behind `kSelfUpdaterEnabled`, off for builds that must not carry it.
+
 ## [1.19.13.0.112] Hearth
 
 - The Cards tab hero reads two figures: owed across the cards that count, and available on them.
