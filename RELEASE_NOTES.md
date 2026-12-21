@@ -1,3 +1,20 @@
+## Expensy Personal 1.19.11.0.110 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**What is coming has a line of its own**
+
+- A future-dated entry leaves the ledger. Two quiet lines sit under the filters: what is due within two days, and what is coming after that, each carrying its count.
+- The popup behind each line groups the entries by date. Every date shows its total, the name of the first entry that day and how many more it holds, and opens that day on its own.
+- Nothing in the list carries Pay or Deposit. A pending amount is drawn muted against a settled one's normal colour, and the action lives in the entry card, beside Edit, Duplicate and the trash at its top right.
+- The form drops three rows: Description, Repeat and Withdraw. Repeat is an icon in the amount card opening its own settings sheet, Extra fee and Bill split are two stateful squares, and the gold Summary box reads the entry back before saving.
+- A split of any kind, bill or category, is one chip carrying a gradient of its parts' colours, with no amounts and no names in the row.
+- Every popup in this batch is a floating card inset from the edges at its content's height at rest. Dragging its header up lifts it to the tall rest, dragging down brings it back, and a second drag past the bottom closes it.
+- The bill sheet and the category sheet take the same card and the same drag.
+- Arabic frames keep their numbers in one direction: sign, separators and currency are isolated left to right inside the RTL line.
+
+---
+
 ## Expensy Personal 1.19.10.0.109 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

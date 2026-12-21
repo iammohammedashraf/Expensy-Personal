@@ -76,6 +76,16 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.11.0.110] Hearth
+
+- A future-dated entry leaves the ledger. Two quiet lines under the filters carry what is due within two days and what is coming after that, with counts.
+- The coming popup groups by date; each date shows its total, the first entry's name and a count of the rest, and opens that day's entries.
+- Pay and Deposit leave the list entirely. Pending amounts draw muted, and the action sits in the entry card with Edit, Duplicate and Delete.
+- The entry form drops the Description, Repeat and Withdraw rows. Repeat becomes an icon in the amount card opening its settings, Extra fee and Bill split become two squares, and a gold Summary box reads the entry back.
+- Any split collapses to one chip carrying a gradient of its parts' colours.
+- Every popup is a floating card at its content's height, lifted by dragging the header and closed by dragging past the bottom; the bill sheet and the category sheet take the same shape.
+- Arabic numeric strings are isolated left to right, so the sign, the separators and the currency read in one direction.
+
 ## [1.19.10.0.109] Hearth
 
 - Every chip under the entry form is gone. Bill split, Repeat and Withdraw are rows in the details card, each always present and showing "On" when it is on. The Upcoming switch is removed: a future date is what makes an entry upcoming.

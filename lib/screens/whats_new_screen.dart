@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.11.0.110', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.event_available_outlined,
+        'What is coming has a line of its own',
+        'A future-dated entry leaves the ledger. Two quiet lines sit under the filters: what is due within two days, and what is coming after that, each with its count. The popup behind them groups the entries by date, every date showing its total and the name of the first entry that day and how many more it holds, and a date opens that day on its own. Nothing in the list carries Pay or Deposit any more: a pending amount is drawn muted, and the action lives in the entry card, which also carries Edit, Duplicate and the trash. The form drops Description, Repeat and Withdraw rows: Repeat is an icon in the amount card opening its own settings, Extra fee and Bill split are two squares, and the gold Summary box reads the entry back before saving. A split of any kind is one chip with its parts\' colours. Every popup is a floating card at its content\'s height, lifted by dragging its header and closed by dragging past the bottom. Arabic frames keep their numbers in one direction, sign, separators and currency included.',
+        kind: ChangeKind.change,
+        titleAr: 'اللي جاي بقى له سطر لوحده',
+        detailAr:
+            'الحركة اللي تاريخها في المستقبل خرجت من الدفتر. سطرين هاديين تحت الفلاتر: اللي مستحق خلال يومين، واللي جاي بعد كده، وكل واحد بعدده. النافذة اللي وراهم بتجمع الحركات بالتاريخ، وكل تاريخ بيعرض إجماليه واسم أول حركة فيه وكام واحدة كمان، والتاريخ بيفتح يومه لوحده. مفيش زرار ادفع أو استلم في القايمة خلاص: المبلغ المعلّق بيلون هادي، والفعل بقى في كارت الحركة اللي فيه كمان تعديل ونسخ والسلة. والفورم شال سطور الوصف ومتكرر وسحب: متكرر بقى أيقونة في كارت المبلغ بتفتح إعداداته، ورسم إضافي وتقاسم الفاتورة بقوا مربعين، وصندوق الملخص الدهبي بيقرا الحركة قبل الحفظ. وأي تقسيم بقى شيب واحد بألوان أجزائه. وكل نافذة بقت كارت عايم على ارتفاع محتواها، بيتشال من الهيدر وبيتقفل لما تتسحب تحت. والإطارات العربية بقت بتحافظ على اتجاه أرقامها، بالإشارة والفاصلة والعملة.',
+    ),
+  ]),
   ReleaseNotes('1.19.10.0.109', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.view_list_outlined,
@@ -1170,6 +1181,7 @@ const Map<String, String> kShipDates = {
   '1.19.8.0': '2026-12-21',
   '1.19.9.0': '2026-12-21',
   '1.19.10.0': '2026-12-21',
+  '1.19.11.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1215,6 +1227,7 @@ const Map<String, String> kWindowNames = {
   '1.19.8.0.107': 'Hearth',
   '1.19.9.0.108': 'Hearth',
   '1.19.10.0.109': 'Hearth',
+  '1.19.11.0.110': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1243,6 +1256,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.8.0.107': 'هيرث',
   '1.19.9.0.108': 'هيرث',
   '1.19.10.0.109': 'هيرث',
+  '1.19.11.0.110': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry
