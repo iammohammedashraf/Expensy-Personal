@@ -73,5 +73,19 @@ void main() {
     });
     expect(File('build/screenshots/changelog.png').lengthSync(),
         greaterThan(20000));
+
+    // Further down the same list: each release is one card, not each build.
+    await tester.drag(find.byType(ListView), const Offset(0, -1400));
+    await tester.pumpAndSettle();
+    final lower =
+        tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
+    await tester.runAsync(() async {
+      final image = await lower.toImage(pixelRatio: 3.0);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('build/screenshots/changelog-releases.png')
+          .writeAsBytesSync(data!.buffer.asUint8List());
+    });
+    expect(File('build/screenshots/changelog-releases.png').lengthSync(),
+        greaterThan(20000));
   });
 }

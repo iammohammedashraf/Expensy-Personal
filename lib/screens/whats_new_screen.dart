@@ -39,6 +39,17 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.19.12.0.111', 'Hearth', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.menu_book_outlined,
+        'The changelog is a card per release',
+        'The history is no longer one card per build. Every build that carried the same release name is one card, printed under the newest version in that release, holding everything its builds did. A build in the middle of a release gets no card of its own, because its work already sits inside the next one. A line that a later release wrote again stays under the release where it first landed, so nothing prints twice. The release names, the version numbers and the dates are unchanged.',
+        kind: ChangeKind.change,
+        titleAr: 'سجل التغييرات بقى كارت لكل إصدار',
+        detailAr:
+            'السجل مبقاش كارت لكل بناء. كل بناء حمل نفس اسم الإصدار بقى كارت واحد، بيتطبع تحت أعلى رقم في الإصدار ده، وشايل كل اللي بناياه عملوه. والبناء اللي في نص الإصدار مبقاش له كارت لوحده، لأن شغله موجود أصلاً في اللي بعده. وأي سطر كتبه إصدار أحدث تاني بيفضل تحت الإصدار اللي ظهر فيه أول مرة، فمفيش حاجة بتتطبع مرتين. أسماء الإصدارات والأرقام والتواريخ زي ما هي.',
+    ),
+  ]),
   ReleaseNotes('1.19.11.0.110', 'Hearth', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.event_available_outlined,
@@ -1182,6 +1193,7 @@ const Map<String, String> kShipDates = {
   '1.19.9.0': '2026-12-21',
   '1.19.10.0': '2026-12-21',
   '1.19.11.0': '2026-12-21',
+  '1.19.12.0': '2026-12-21',
 };
 
 /// The entry for the version the app is running, folded with the other builds
@@ -1228,6 +1240,7 @@ const Map<String, String> kWindowNames = {
   '1.19.9.0.108': 'Hearth',
   '1.19.10.0.109': 'Hearth',
   '1.19.11.0.110': 'Hearth',
+  '1.19.12.0.111': 'Hearth',
 };
 
 /// The same names in Arabic, because the card speaks the interface language.
@@ -1257,6 +1270,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.9.0.108': 'هيرث',
   '1.19.10.0.109': 'هيرث',
   '1.19.11.0.110': 'هيرث',
+  '1.19.12.0.111': 'هيرث',
 };
 
 /// Every build that shipped the same day as [entry], folded into one entry
@@ -1265,13 +1279,55 @@ const Map<String, String> kWindowNamesAr = {
 /// The history as the Changelog screen shows it: one card per shipped day,
 /// not one per build. A night's work is one card.
 List<ReleaseNotes> changelogCards() {
-  final out = <ReleaseNotes>[];
-  final seen = <String>{};
+  // One card per release, not per build. Every build that carried the same
+  // release name is one card, printed under the highest version in that train,
+  // holding the union of what its builds did. A build in the middle of a train
+  // gets no card of its own: its work already sits inside the next one.
+  final names = <String>[];
+  final trains = <String, List<ReleaseNotes>>{};
   for (final n in kReleaseNotes) {
-    final g = groupedReleaseNotes(n);
-    if (seen.add(g.version)) out.add(g);
+    trains.putIfAbsent(n.headline, () {
+      names.add(n.headline);
+      return <ReleaseNotes>[];
+    }).add(n);
   }
-  return out;
+
+  final out = <ReleaseNotes>[];
+  for (final name in names) {
+    final builds = trains[name]!; // newest first, as the list is
+    final head = builds.first;
+    // A line belongs to the build where it first landed. Walk the train from
+    // its oldest build up to learn that, then print the card newest first with
+    // each line appearing once, under that build's position in the list.
+    final firstSeen = <String, int>{};
+    for (var i = builds.length - 1; i >= 0; i--) {
+      for (final it in builds[i].items) {
+        firstSeen.putIfAbsent(it.title.trim().toLowerCase(), () => i);
+      }
+    }
+    final items = <ChangeItem>[];
+    for (var i = 0; i < builds.length; i++) {
+      for (final it in builds[i].items) {
+        if (firstSeen[it.title.trim().toLowerCase()] == i) items.add(it);
+      }
+    }
+    out.add(ReleaseNotes(head.version, name, head.color, items,
+        headlineAr: head.headlineAr));
+  }
+
+  // A line written again by a later release stays where it first landed. The
+  // cards are newest first, so the walk goes from the oldest card up.
+  final claimed = <String>{};
+  final kept = <ReleaseNotes>[];
+  for (final card in out.reversed) {
+    final items = <ChangeItem>[];
+    for (final it in card.items) {
+      if (claimed.add(it.title.trim().toLowerCase())) items.add(it);
+    }
+    kept.add(ReleaseNotes(card.version, card.headline, card.color, items,
+        headlineAr: card.headlineAr));
+  }
+  return kept.reversed.toList();
 }
 
 ReleaseNotes groupedReleaseNotes(ReleaseNotes entry) {

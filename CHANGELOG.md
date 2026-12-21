@@ -76,6 +76,12 @@ Releases before 1.0.1 are the original Expensy releases by the upstream author a
 
 ---
 
+## [1.19.12.0.111] Hearth
+
+- Settings > Changelog groups by release instead of by build: one card per release name, printed under the newest version in that release, holding the union of what its builds did.
+- A build in the middle of a release no longer gets a card of its own.
+- A line a later release restates stays under the release where it first landed, so no item prints twice.
+
 ## [1.19.11.0.110] Hearth
 
 - A future-dated entry leaves the ledger. Two quiet lines under the filters carry what is due within two days and what is coming after that, with counts.

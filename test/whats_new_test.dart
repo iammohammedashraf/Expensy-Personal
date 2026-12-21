@@ -206,4 +206,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(firstItem.title), findsOneWidget);
   });
+
+  test('the changelog is one card per release, and nothing prints twice', () {
+    final cards = changelogCards();
+
+    // A release is one card, whatever number of builds carried it.
+    final names = cards.map((c) => c.headline).toList();
+    expect(names.toSet().length, names.length,
+        reason: 'a release name is one card');
+
+    // Each card is printed under the highest version in its train.
+    for (final c in cards) {
+      final train = kReleaseNotes.where((n) => n.headline == c.headline);
+      expect(train.map((n) => n.version), contains(c.version));
+      expect(c.version, train.first.version,
+          reason: '${c.headline} prints its newest build');
+    }
+
+    // No line prints twice anywhere in the history: a repeat stays under the
+    // build where it first landed.
+    final seen = <String>{};
+    for (final c in cards) {
+      for (final it in c.items) {
+        expect(seen.add(it.title.trim().toLowerCase()), isTrue,
+            reason: '"${it.title}" printed again under ${c.headline}');
+      }
+    }
+
+    // The launcher icon was written in two builds and prints once.
+    var launcher = 0;
+    for (final c in cards) {
+      launcher +=
+          c.items.where((it) => it.title == 'A new launcher icon').length;
+    }
+    expect(launcher, 1);
+  });
 }

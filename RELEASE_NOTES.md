@@ -1,3 +1,16 @@
+## Expensy Personal 1.19.12.0.111 "Hearth"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The changelog is a card per release**
+
+- The history groups by release, not by build. Hearth is one card holding everything every Hearth build did, printed under the newest version in that release. Ember is one card, Index is one card.
+- A build that shipped in the middle of a release gets no card of its own: its work already sits inside the next one.
+- A line a later release wrote again stays under the release where it first landed, so nothing prints twice.
+- The release names, the version numbers and the dates are unchanged.
+
+---
+
 ## Expensy Personal 1.19.11.0.110 "Hearth"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
