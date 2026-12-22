@@ -280,11 +280,14 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
           // Payment History List
           Expanded(
             child: payments.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.loans_noPayments,
-                      style: const TextStyle(
-                          fontSize: 13, color: Ember.faint),
+                ? Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 22),
+                      child: EmberEmptyState(
+                        icon: Icons.receipt_long_outlined,
+                        message: l10n.loans_noPayments,
+                      ),
                     ),
                   )
                 : ListView.builder(

@@ -2404,8 +2404,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count أشهر',
+      other: '$count شهر',
+      many: '$count شهرًا',
+      few: '$count أشهر',
+      two: 'شهران',
       one: 'شهر واحد',
+      zero: 'لا أشهر',
     );
     return '$_temp0';
   }
