@@ -136,7 +136,7 @@ class LendedScreen extends StatelessWidget {
           : FintechFab(
         tooltip: l10n.lended_addPerson,
         icon: Icons.person_add_alt_1_rounded,
-        color: Theme.of(context).colorScheme.primary,
+        color: Ember.accent,
         onPressed: () => openPersonSheet(context),
       ),
     );

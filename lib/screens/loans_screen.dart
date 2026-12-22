@@ -140,7 +140,7 @@ class _LoansScreenState extends State<LoansScreen> {
           ? null
           : FintechFab(
         tooltip: l10n.loans_addLoan,
-        color: Theme.of(context).colorScheme.primary,
+        color: Ember.accent,
         onPressed: () => openSheet(context),
       ),
     );
