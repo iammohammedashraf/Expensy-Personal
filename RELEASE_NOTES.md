@@ -1,6 +1,11 @@
 <!--
-Each section is the body of one release. It carries both languages: English
-first, then a line holding only `<!-- ar -->`, then the Arabic half. The release
+Each section below is the body of one release. A section carries both languages:
+English first, then a line holding only an HTML comment whose text is ar, then
+the Arabic half. The release page on GitHub draws the two halves one after the
+other and hides the marker; the app's update card shows the half the screen can
+read, and an Arabic screen shows nothing rather than an English body mangled by
+the direction.
+-->`, then the Arabic half. The release
 page on GitHub draws the two halves one after the other and hides the marker;
 the app's update card shows the half the screen can read, and an Arabic screen
 shows nothing rather than an English body mangled by the direction.
