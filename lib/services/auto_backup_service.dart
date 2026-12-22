@@ -148,6 +148,18 @@ class AutoBackupService {
     }
   }
 
+  /// Which files a retention limit removes: everything past the newest
+  /// [retention], counting the backups written under the app's old name as
+  /// well as the current one, and ordered by when each file was written rather
+  /// than by its name, because two prefixes do not sort into one timeline.
+  static List<SafFileEntry> filesToPrune(
+      List<SafFileEntry> files, int retention) {
+    final sorted = [...files]
+      ..sort((a, b) => b.modified.compareTo(a.modified));
+    if (sorted.length <= retention) return const [];
+    return sorted.sublist(retention);
+  }
+
   static Future<AutoBackupResult> _runNow(BackupTrigger trigger) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.reload();
@@ -232,15 +244,10 @@ class AutoBackupService {
             treeUri: treeUri, prefix: 'expensy_auto_'),
       ];
 
-      // Newest first, by when it was written, whichever name it carries.
-      files.sort((a, b) => b.modified.compareTo(a.modified));
-      if (files.length > retention) {
-        final toDelete = files.sublist(retention);
-        for (final file in toDelete) {
-          try {
-            await ExpensySaf.deleteFile(file.uri);
-          } catch (_) {}
-        }
+      for (final file in AutoBackupService.filesToPrune(files, retention)) {
+        try {
+          await ExpensySaf.deleteFile(file.uri);
+        } catch (_) {}
       }
 
       // Record success

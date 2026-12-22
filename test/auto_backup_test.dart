@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/services/auto_backup_service.dart';
+import 'package:expensy_saf/expensy_saf.dart';
 import 'package:expensy/services/backup_encryption_service.dart';
 
 void main() {
@@ -112,6 +113,49 @@ void main() {
           contains('Invalid or unrecognized backup format'),
         )),
       );
+    });
+  });
+
+  group('AutoBackupService retention', () {
+    SafFileEntry file(String name, DateTime written) => SafFileEntry(
+          name: name,
+          uri: 'content://backups/$name',
+          modified: written.millisecondsSinceEpoch,
+          size: 4096,
+        );
+
+    test('an old-name file and a new-name file count as one set', () {
+      final files = [
+        file('expensy_auto_20261201_020000.json', DateTime(2026, 12, 1, 2)),
+        file('expensy_auto_20261210_020000.json', DateTime(2026, 12, 10, 2)),
+        file('qirsh_auto_20261220_020000.json', DateTime(2026, 12, 20, 2)),
+        file('qirsh_auto_20261222_020000.json', DateTime(2026, 12, 22, 2)),
+      ];
+      final pruned = AutoBackupService.filesToPrune(files, 3);
+      expect(pruned.map((f) => f.name).toList(),
+          ['expensy_auto_20261201_020000.json']);
+    });
+
+    test('the newest file is kept even when it carries the old name', () {
+      final files = [
+        file('qirsh_auto_20261220_020000.json', DateTime(2026, 12, 20, 2)),
+        file('qirsh_auto_20261219_020000.json', DateTime(2026, 12, 19, 2)),
+        // Written last, just before the rename. Sorted by name it would fall
+        // below both qirsh files, and the one file past the limit would be
+        // the newest backup on the device.
+        file('expensy_auto_20261221_020000.json', DateTime(2026, 12, 21, 2)),
+      ];
+      final pruned = AutoBackupService.filesToPrune(files, 2);
+      expect(pruned.map((f) => f.name).toList(),
+          ['qirsh_auto_20261219_020000.json']);
+    });
+
+    test('a set inside the limit loses nothing', () {
+      final files = [
+        file('expensy_auto_20261221_020000.json', DateTime(2026, 12, 21, 2)),
+        file('qirsh_auto_20261222_020000.json', DateTime(2026, 12, 22, 2)),
+      ];
+      expect(AutoBackupService.filesToPrune(files, 7), isEmpty);
     });
   });
 }

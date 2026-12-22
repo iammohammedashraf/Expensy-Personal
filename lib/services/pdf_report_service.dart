@@ -464,7 +464,7 @@ class PdfReportService {
 
     final fromStr = AppDate('yyyy-MM-dd', 'en_US').format(from);
     final toStr = AppDate('yyyy-MM-dd', 'en_US').format(to);
-    final fileName = 'expensy_report_${fromStr}_to_$toStr.pdf';
+    final fileName = 'qirsh_report_${fromStr}_to_$toStr.pdf';
 
     final saveUri = await FilePickerPlatform.instance.saveFile(
       dialogTitle: l10n.export_exportAsPdf,
@@ -484,7 +484,7 @@ class PdfReportService {
   }) async {
     final fromStr = AppDate('yyyy-MM-dd', 'en_US').format(from);
     final toStr = AppDate('yyyy-MM-dd', 'en_US').format(to);
-    final fileName = 'expensy_report_${fromStr}_to_$toStr.pdf';
+    final fileName = 'qirsh_report_${fromStr}_to_$toStr.pdf';
 
     await Printing.layoutPdf(
       onLayout: (PdfPageFormat format) => generateReport(
@@ -512,7 +512,7 @@ class PdfReportService {
     );
     final fromStr = AppDate('yyyy-MM-dd', 'en_US').format(from);
     final toStr = AppDate('yyyy-MM-dd', 'en_US').format(to);
-    final fileName = 'expensy_report_${fromStr}_to_$toStr.pdf';
+    final fileName = 'qirsh_report_${fromStr}_to_$toStr.pdf';
 
     await Printing.sharePdf(bytes: bytes, filename: fileName);
   }

@@ -6307,7 +6307,7 @@ class AppProvider extends ChangeNotifier {
     final uint8 = Uint8List.fromList(bytes);
 
     final fileName =
-        'expensy_${from.year}-${from.month.toString().padLeft(2,'0')}'
+        'qirsh_${from.year}-${from.month.toString().padLeft(2,'0')}'
         '_to_${to.year}-${to.month.toString().padLeft(2,'0')}.xlsx';
 
     final saveUri = await FilePickerPlatform.instance.saveFile(
