@@ -339,7 +339,9 @@ void main() {
         // fuel. The transfer itself is not spending; its fee is.
         expect(find.text(signedAmount(930, 'EGP', '-')), findsOneWidget);
         expect(find.text(signedAmount(600, 'EGP', '-')), findsOneWidget);
-        expect(find.text(formatAmount(1000, 'EGP')), findsOneWidget);
+        // The transfer's figure is one run with its currency, as the row draws it.
+        expect(find.text(Numerals.signedRun('', formatAmount(1000, 'EGP'))),
+            findsOneWidget);
         expect(
             find.text(l10n.transactions_feeTag(formatAmount(10, 'EGP'))),
             findsOneWidget);
