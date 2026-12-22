@@ -279,16 +279,24 @@ class GlassPane extends StatelessWidget {
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(
             sigmaX: sheetSkin.blur, sigmaY: sheetSkin.blur),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: glassFill(base),
-            borderRadius: r,
-            border: topOnly
-                ? Border(top: line)
-                : Border(top: line, left: line, right: line, bottom: line),
+        // The fill is a Material, not a painted box: a sheet full of ListTiles
+        // paints its ink and its tile colour on the nearest Material ancestor,
+        // and a DecoratedBox between the two hides both. Making the pane the
+        // ancestor keeps the ink on the glass.
+        child: Material(
+          color: glassFill(base),
+          borderRadius: r,
+          clipBehavior: Clip.antiAlias,
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              borderRadius: r,
+              border: topOnly
+                  ? Border(top: line)
+                  : Border(top: line, left: line, right: line, bottom: line),
+            ),
+            child: child,
           ),
-          child: child,
         ),
       ),
     );
