@@ -54,16 +54,21 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
 
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  // A real spending category: the first category in the list is the system
-  // transfer category, and a row seeded with it would draw as a transfer.
-  final catId = app.categories
-      .firstWhere((c) => c.type == 'expense' && !c.isSystem,
-          orElse: () => app.categories.first)
+  // Every row carries the category it would really have. One shared category
+  // for the whole fixture put a car icon on a laptop and on a bag of
+  // groceries, which reads as the app ignoring the row's own category.
+  String cat(String id, String type, String namePart) => app.categories
+      .firstWhere((c) => c.id == id,
+          orElse: () => app.categories.firstWhere(
+              (c) => c.type == type && c.name.toLowerCase().contains(namePart),
+              orElse: () =>
+                  app.categories.firstWhere((c) => c.type == type && !c.isSystem,
+                      orElse: () => app.categories.first)))
       .id;
-  final salaryCat = app.categories
-      .firstWhere((c) => c.type == 'income',
-          orElse: () => app.categories.first)
-      .id;
+  final groceryCat = cat('cw_food_grocery', 'expense', 'grocer');
+  final electronicsCat = cat('cw_shopping_electronics', 'expense', 'electron');
+  final fuelCat = cat('cw_transport', 'expense', 'transport');
+  final salaryCat = cat('cw_inc_salary', 'income', 'salary');
 
   await app.addTransaction(AppTransaction(
     id: 'tx_1',
@@ -71,7 +76,7 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
     amount: 1840,
     description: 'Groceries',
     accountId: 'acc_cib',
-    categoryId: catId,
+    categoryId: groceryCat,
     date: today.subtract(const Duration(days: 2)),
   ));
   await app.addTransaction(AppTransaction(
@@ -94,7 +99,7 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
     amount: 5000,
     description: 'Laptop',
     accountId: 'acc_card',
-    categoryId: catId,
+    categoryId: electronicsCat,
     date: today.subtract(const Duration(days: 40)),
   ));
   await app.addTransaction(AppTransaction(
@@ -103,7 +108,7 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
     amount: 2420.5,
     description: 'Fuel',
     accountId: 'acc_card',
-    categoryId: catId,
+    categoryId: fuelCat,
     date: today.subtract(const Duration(days: 2)),
   ));
 
@@ -112,7 +117,7 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
       id: 'rec_net',
       name: 'Internet',
       accountId: 'acc_cib',
-      categoryId: catId,
+      categoryId: groceryCat,
       amount: 450,
       freqVal: 1,
       freqUnit: 'months',
@@ -122,7 +127,7 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
     ));
     await app.addBudget(Budget(
       id: 'b_food',
-      categoryId: catId,
+      categoryId: groceryCat,
       amount: 4000,
       period: 'monthly',
       createdAt: today.subtract(const Duration(days: 60)),
