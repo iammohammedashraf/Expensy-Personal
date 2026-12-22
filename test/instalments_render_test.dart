@@ -1,5 +1,6 @@
 // Draws the instalment plans screen at phone size with real plans written
 // through AppProvider, and keeps the pixels in build/screenshots.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -49,7 +50,11 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<AppProvider> _seed() async {
+Future<AppProvider> _seed({String lang = 'en'}) async {
+  // The language goes where the app reads it, before the provider loads.
+  SharedPreferences.setMockInitialValues({
+    'settings': jsonEncode({'languageCode': lang}),
+  });
   final app = AppProvider();
   await app.load();
   app.settings.currency = 'EGP';
@@ -112,15 +117,17 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget child) =>
+Widget _app(AppProvider app, Widget child, {String lang = 'en'}) =>
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+        locale: Locale(lang),
+        // The app is AMOLED black. A frame drawn light shows a screen the
+        // app never shows, which is worse than no frame at all.
+        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
     );
@@ -159,16 +166,19 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  testWidgets('Instalment plans at phone size', (tester) async {
-    await _loadFonts();
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  for (final lang in const ['en', 'ar']) {
+    testWidgets('Instalment plans at phone size ($lang)', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final app = await _seed();
-    await tester.pumpWidget(_app(app, const CardInstalmentsScreen()));
-    await _settle(tester);
-    await _capture(tester, 'instalments-1-plans');
-  });
+      final app = await _seed(lang: lang);
+      await tester.pumpWidget(_app(app, const CardInstalmentsScreen(), lang: lang));
+      await _settle(tester);
+      await _capture(
+          tester, lang == 'en' ? 'instalments-1-plans' : 'instalments-2-plans-ar');
+    });
+  }
 }

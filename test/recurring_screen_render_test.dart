@@ -1,6 +1,7 @@
 // Draws the recurring payments screen in both languages, with cards whose next
 // due date is in the future, so the Add button in the top bar and the next-due
 // line are both in the picture.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -52,7 +53,11 @@ Future<void> _loadFonts() async {
 }
 
 /// Long enough to need the search, with one category that has children.
-Future<AppProvider> _seed() async {
+Future<AppProvider> _seed({String lang = 'en'}) async {
+  // The language goes where the app reads it, before the provider loads.
+  SharedPreferences.setMockInitialValues({
+    'settings': jsonEncode({'languageCode': lang}),
+  });
   final app = AppProvider();
   await app.load();
   app.settings.currency = 'EGP';
@@ -161,8 +166,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final app = await _seed();
-      Numerals.setArabicIndic(locale == 'ar');
+      final app = await _seed(lang: locale);
       await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -170,7 +174,8 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(locale),
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          // The app is AMOLED black; a light frame is a screen it never shows.
+          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
           builder: (context, child) =>
               RepaintBoundary(key: _shotKey, child: child!),
           home: const RecurringScreen(),

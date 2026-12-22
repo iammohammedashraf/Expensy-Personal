@@ -1,0 +1,279 @@
+// The Debts & Loans module had no frames at all: five screens nobody had
+// looked at since they were written. This draws them at phone size, in both
+// languages, in the theme the app actually uses, so the Ember pass on them can
+// be judged before and after instead of described.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/debt_detail_screen.dart';
+import 'package:expensy/screens/debts_loans_screen.dart';
+import 'package:expensy/screens/lended_screen.dart';
+import 'package:expensy/screens/loan_detail_screen.dart';
+import 'package:expensy/screens/loans_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
+
+const Key _shotKey = Key('shot');
+
+Future<ByteData> _fontBytes(String path) async {
+  try {
+    return await rootBundle.load(path);
+  } catch (_) {
+    return ByteData.view(File(path).readAsBytesSync().buffer);
+  }
+}
+
+Future<void> _loadFonts() async {
+  final inter =
+      FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
+  await inter.load();
+  final tajawal = FontLoader(kArabicFontFamily);
+  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
+    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
+  }
+  await tajawal.load();
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null) {
+    final icons = File(
+        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icons.existsSync()) {
+      final loader = FontLoader('MaterialIcons')
+        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
+      await loader.load();
+    }
+  }
+}
+
+/// A module with something in every tab: money he lent, money he borrowed, a
+/// loan with a bank, and an instalment plan on a card.
+Future<AppProvider> _seed({String lang = 'en'}) async {
+  // The language goes where the app reads it, before the provider loads.
+  SharedPreferences.setMockInitialValues({
+    'settings': jsonEncode({'languageCode': lang}),
+  });
+  final app = AppProvider();
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+
+  await app.addAccount(Account(
+      id: 'acc_cib',
+      name: 'CIB',
+      type: 'bank',
+      balance: 26400,
+      currency: 'EGP',
+      colorValue: 0xFF1E88E5));
+  await app.addAccount(Account(
+    id: 'acc_valu',
+    name: 'Valu',
+    type: 'credit',
+    balance: -8400,
+    currency: 'EGP',
+    colorValue: 0xFF6A1B9A,
+    creditLimit: 25000,
+    cardHolderName: 'MOHAMED ASHRAF',
+    cardNumberLast4: '4417',
+    cardExpiry: '09/29',
+  ));
+  for (final c in [
+    ['cat_bills', 'Bills', 'expense'],
+    ['cat_home', 'Home', 'expense'],
+    ['cat_salary', 'Salary', 'income'],
+  ]) {
+    await app.addCategory(AppCategory(
+        id: c[0], name: c[1], type: c[2], colorValue: 0xFF2E7D32));
+  }
+
+  await app.addLendedPerson(
+      LendedPerson(id: 'p_mom', name: 'Mom', colorValue: 0xFF2A9D8F));
+  await app.addLendedPerson(
+      LendedPerson(id: 'p_omar', name: 'Omar', colorValue: 0xFFE76F51));
+
+  // He lent Mom two amounts, one of them partly paid back.
+  await app.addLended(LendedMoney(
+    id: 'l_mom_1',
+    personId: 'p_mom',
+    amount: 3000,
+    type: 'lent',
+    accountId: 'acc_cib',
+    date: DateTime(2026, 11, 20, 14, 30),
+    dueDate: DateTime(2026, 12, 28),
+    paidAmount: 1000,
+    notes: 'Kitchen',
+  ));
+  await app.addLended(LendedMoney(
+    id: 'l_mom_2',
+    personId: 'p_mom',
+    amount: 450,
+    type: 'lent',
+    accountId: 'acc_cib',
+    date: DateTime(2026, 12, 5, 19, 5),
+    dueDate: DateTime(2027, 1, 10),
+  ));
+  // And he borrowed from Omar, still owed.
+  await app.addLended(LendedMoney(
+    id: 'l_omar_1',
+    personId: 'p_omar',
+    amount: 1200,
+    type: 'borrowed',
+    accountId: 'acc_cib',
+    date: DateTime(2026, 12, 2, 11, 15),
+    dueDate: DateTime(2027, 2, 2),
+  ));
+
+  await app.addLoan(Loan(
+    id: 'loan_car',
+    name: 'Car loan',
+    principal: 60000,
+    currency: 'EGP',
+    startDate: DateTime(2026, 3, 1),
+    endDate: DateTime(2028, 3, 1),
+    accountId: 'acc_cib',
+    reminderEnabled: true,
+    reminderDay: 5,
+    reminderTime: '09:00',
+    notes: 'NBE, 24 months',
+  ));
+
+  // The instalment plan that hangs on the card, so the loans & instalments tab
+  // and the card instalments screen both have something to draw.
+  await app.addRecurring(RecurringPayment(
+    id: 'rec_iphone',
+    name: 'iPhone 17',
+    accountId: 'acc_valu',
+    categoryId: 'cat_bills',
+    amount: 2100,
+    freqVal: 1,
+    freqUnit: 'months',
+    startDate: DateTime(2026, 3, 5),
+    nextDate: DateTime(2026, 12, 5),
+    endDate: DateTime(2027, 1, 5),
+    paidPayments: 10,
+    recurringType: 'installment',
+  ));
+
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+  return app;
+}
+
+Widget _host(AppProvider app, Widget child, {required String lang}) =>
+    ChangeNotifierProvider<AppProvider>.value(
+      value: app,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale(lang),
+        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+        home: RepaintBoundary(key: _shotKey, child: child),
+      ),
+    );
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _capture(WidgetTester tester, String name) async {
+  final boundary =
+      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
+  await tester.runAsync(() async {
+    final image = await boundary.toImage(pixelRatio: 3.0);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    Directory('build/screenshots').createSync(recursive: true);
+    File('build/screenshots/$name.png')
+        .writeAsBytesSync(data!.buffer.asUint8List());
+  });
+  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+  });
+
+  tearDown(() async {
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  Future<AppProvider> open(WidgetTester tester, Widget Function(AppProvider)
+      build, {required String lang}) async {
+    await _loadFonts();
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final app = await _seed(lang: lang);
+    await tester.pumpWidget(_host(app, build(app), lang: lang));
+    await _settle(tester);
+    return app;
+  }
+
+  for (final lang in const ['en', 'ar']) {
+    final suffix = lang == 'en' ? '' : '-$lang';
+
+    testWidgets('the module shell, every tab ($lang)', (tester) async {
+      await open(tester, (_) => const DebtsLoansScreen(), lang: lang);
+      await _capture(tester, 'debts-1-all$suffix');
+
+      // The tabs are pinned by key: their labels are still hardcoded English,
+      // which is one of the things this pass has to fix.
+      for (final tab in [
+        [1, 'debts-2-owed-to-me'],
+        [2, 'debts-3-i-owe'],
+        [3, 'debts-4-loans'],
+      ]) {
+        await tester.tap(find.byKey(Key('debtsTab${tab[0]}')));
+        await _settle(tester);
+        await _capture(tester, '${tab[1]}$suffix');
+      }
+    });
+
+    testWidgets('the loans list ($lang)', (tester) async {
+      await open(tester, (_) => const LoansScreen(), lang: lang);
+      await _capture(tester, 'loans-1-list$suffix');
+    });
+
+    testWidgets('a loan, opened from the debts module ($lang)', (tester) async {
+      await open(tester, (app) => LoanDetailScreen(loan: app.loans.first),
+          lang: lang);
+      await _capture(tester, 'loan-detail-1$suffix');
+    });
+
+    testWidgets('a lent record ($lang)', (tester) async {
+      await open(
+          tester,
+          (app) =>
+              DebtDetailScreen(entry: app.lended.firstWhere((l) => l.id == 'l_mom_1')),
+          lang: lang);
+      await _capture(tester, 'debt-detail-1$suffix');
+    });
+
+    testWidgets('the people he lent to ($lang)', (tester) async {
+      await open(tester, (_) => const LendedScreen(), lang: lang);
+      await _capture(tester, 'lended-1-list$suffix');
+    });
+  }
+}
