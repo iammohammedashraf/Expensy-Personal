@@ -512,6 +512,12 @@ void main() {
 
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day);
+      // The salary entry sits nine days out, so its day row is a moving key.
+      // Built from the fixture, never typed as a date: a literal here only
+      // matches on the calendar day it was written.
+      final salaryDay = today.add(const Duration(days: 9));
+      final salaryKey =
+          'comingDate_${salaryDay.year}-${salaryDay.month}-${salaryDay.day}';
       final cats = app.userCategories
           .where((c) => c.type == 'expense' && !c.isSubcategory)
           .toList();
@@ -584,9 +590,9 @@ void main() {
       await _capture(tester, 'coming-rest-$lang');
       await tester.fling(find.byKey(const Key('popupHeader')), const Offset(0, -300), 1200);
       await _settle(tester);
-      expect(find.byKey(const Key('comingDate_2026-12-30')), findsOneWidget);
+      expect(find.byKey(Key(salaryKey)), findsOneWidget);
       await _capture(tester, 'coming-dragged-$lang');
-      await tester.tap(find.byKey(const Key('comingDate_2026-12-30')));
+      await tester.tap(find.byKey(Key(salaryKey)));
       await _settle(tester);
       await _capture(tester, 'coming-day-$lang');
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
@@ -604,12 +610,12 @@ void main() {
       await tester.fling(
           find.byKey(const Key('popupHeader')), const Offset(0, 300), 1200);
       await _settle(tester);
-      expect(find.byKey(const Key('comingDate_2026-12-30')), findsOneWidget,
+      expect(find.byKey(Key(salaryKey)), findsOneWidget,
           reason: 'one drag down returns the card, it does not close it');
       await tester.fling(
           find.byKey(const Key('popupHeader')), const Offset(0, 300), 1200);
       await _settle(tester);
-      expect(find.byKey(const Key('comingDate_2026-12-30')), findsNothing,
+      expect(find.byKey(Key(salaryKey)), findsNothing,
           reason: 'the second drag down closes the popup');
     });
 
