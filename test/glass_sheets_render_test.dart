@@ -244,12 +244,12 @@ void main() {
     await drawOverBright(tester, 'glass-over-bright');
   });
 
-  // The same scene with the deeper draft, so the two can be put side by side
-  // instead of argued about. The skin the app ships with is nearly opaque.
-  testWidgets('The pane over a bright page, deeper draft (en)',
+  // The frosted draft the app drew every sheet on before this, in the same
+  // scene, so the change can be seen rather than argued about.
+  testWidgets('The pane over a bright page, the frosted draft (en)',
       (tester) async {
-    sheetSkin = SheetSkin.glass;
-    addTearDown(() => sheetSkin = SheetSkin.frosted);
-    await drawOverBright(tester, 'glass-over-bright-deep');
+    sheetSkin = SheetSkin.frosted;
+    addTearDown(() => sheetSkin = SheetSkin.glass);
+    await drawOverBright(tester, 'glass-over-bright-frosted');
   });
 }

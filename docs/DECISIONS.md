@@ -49,3 +49,58 @@ the separator pair stay as D-001 left them until it is built.
 **Does not supersede** D-001. That ruling, its reasoning and the separator pair
 stand. This adds an override above the language; it does not reopen what D-001
 settled.
+
+## D-003 - The faded decimals belong to the hero figures only
+
+**Asked** by Mohamed, Dec 22, 2026, 11:54pm, relayed by main: the small faded
+decimals read badly on small cards, and their appearance should be confined to
+particular cards and particular screens rather than every card.
+
+**The rule.** The faded, smaller fraction is only for a figure that is the one
+big number in its card or screen: the entry amount, safe to spend, net worth,
+and the Home hero metric, which is the day headline spend and the month
+projected balance. Everything else prints its fraction at the figure's own size
+and colour, like the rest of the number.
+
+**What it does not change.** The fraction is printed even when it is zero, in
+his words at 11:55pm: "الرقم العشري موجود حتي لو ٠". So formatAmount stays
+exactly as it is, no row, list, tile or total changes, and nothing that pins a
+trailing .00 moves. The Arabic hero exception in ember.dart also stays: a
+shrunken ".00" still has to be avoided there, because a zero fraction is still
+printed.
+
+**What it changes.** Three cards lose the treatment and go back to one figure,
+one size, one colour:
+
+- the Home accounts total, lib/widgets/home/accounts_overview.dart
+- the goals screen's total saved, lib/screens/goals_screen.dart
+- an account's own balance on its page, lib/screens/account_detail_screen.dart
+
+The treatment is chosen per call site, by `EmberMoneyVariant.hero` in
+lib/theme/ember.dart, so this is three call sites and no formatter.
+
+**Not built yet.** It queues behind the glass round.
+
+## D-004 - The deeper sheet, with a dark wash under it
+
+**Chosen** by Mohamed, Dec 23, 2026, 12:33am, on the pair of frames drawn over
+a bright page: the deeper sheet at 0.72, with one condition, in his words: "انا
+بحب الحاجات الغامقة ف مش عايز حاجة ملهاش لازمة اضطر اعدلها بعد كدا" - he likes
+dark things, and does not want something unnecessary he has to fix later.
+
+**What it means.** Every sheet draws on the deeper draft: blur 32, dim 0.18,
+radius 30, no hairline, fill 0.72, and a black wash at 0.66 between the blur and
+the fill, inside the pop-up's own corners. The wash is the answer to the
+condition. At 0.72 with nothing under it a bright page behind the sheet lifts
+the surface to a grey slab, measured 60-80 of 255 over a card reading 202; with
+the wash the same scene reads about 30, which is what the opaque sheet it
+replaces read, while a card behind it still lifts it by a few units and the page
+above the edge keeps the lighter dim that lets the blur be seen.
+
+**What it replaces.** The frosted draft, fill 0.94, blur 18, dim 0.34, radius
+22, which every sheet drew on since the glass round began. That one measured
+opaque: a bright card behind it moved the surface by one unit out of 255, which
+is why the frame over a bright page was drawn in the first place.
+
+**Not changed.** No sheet's content, no card's corner, no other surface in the
+app.

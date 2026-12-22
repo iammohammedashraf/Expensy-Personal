@@ -49,6 +49,14 @@ class SheetSkin {
   /// pop-up carries the page's warmth rather than a neutral grey.
   final double tint;
 
+  /// A dark wash painted between the blur and the fill, inside the pop-up's own
+  /// corners. The fill alone cannot be both see-through and dark: at 0.72 over
+  /// a bright page the surface takes the page's own grey, which is the sheet
+  /// Mohamed rejected. The wash darkens what the fill samples without touching
+  /// the page above the pop-up, so the surface stays near-black while a card
+  /// behind it still lifts it a little.
+  final double scrim;
+
   const SheetSkin({
     required this.name,
     required this.blur,
@@ -57,6 +65,7 @@ class SheetSkin {
     required this.fill,
     this.hairline = true,
     this.tint = 0,
+    this.scrim = 0,
   });
 
   /// A: the card the app already draws, frosted. Corners match the 22 the
@@ -74,7 +83,9 @@ class SheetSkin {
 
   /// B: deeper glass. A heavier blur and a thinner surface, so the colours of
   /// the screen behind read through the sheet; the corners open up to 30 so
-  /// the sheet reads as a softer object than the cards on the page.
+  /// the sheet reads as a softer object than the cards on the page. The dark
+  /// wash under the fill is what keeps it black over a bright page: without it
+  /// a 0.72 surface takes the page's grey and reads as a grey slab.
   static const SheetSkin glass = SheetSkin(
     name: 'B · deep glass',
     blur: 32,
@@ -83,6 +94,7 @@ class SheetSkin {
     fill: 0.72,
     hairline: false,
     tint: 0.07,
+    scrim: 0.66,
   );
 
   /// C: edge bleed. A light blur and a nearly opaque surface, with no drawn
@@ -101,7 +113,11 @@ class SheetSkin {
 
 /// The treatment the app is drawing with. The three drafts are rendered by
 /// assigning this before a frame is drawn; the app ships with one of them.
-SheetSkin sheetSkin = SheetSkin.frosted;
+///
+/// Mohamed picked the deeper draft at 0.72, with one condition: the sheet still
+/// has to read dark. That is what the dark wash under its fill is for. See
+/// docs/DECISIONS.md D-004.
+SheetSkin sheetSkin = SheetSkin.glass;
 
 /// The pop-up's surface colour: the ground it would have had, tinted with the
 /// page's warmth and opened up by [SheetSkin.fill] so what is behind it shows
@@ -283,20 +299,36 @@ class GlassPane extends StatelessWidget {
         // paints its ink and its tile colour on the nearest Material ancestor,
         // and a DecoratedBox between the two hides both. Making the pane the
         // ancestor keeps the ink on the glass.
-        child: Material(
-          color: glassFill(base),
-          borderRadius: r,
-          clipBehavior: Clip.antiAlias,
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
+        child: Stack(
+          children: [
+            // The dark wash goes between the blur and the fill, inside the
+            // pop-up's own corners, so the fill samples it rather than the raw
+            // page: a bright card behind the sheet can lift the surface by a
+            // few units instead of turning it grey.
+            if (sheetSkin.scrim > 0)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: ColoredBox(
+                    color: Colors.black.withValues(alpha: sheetSkin.scrim),
+                  ),
+                ),
+              ),
+            Material(
+              color: glassFill(base),
               borderRadius: r,
-              border: topOnly
-                  ? Border(top: line)
-                  : Border(top: line, left: line, right: line, bottom: line),
+              clipBehavior: Clip.antiAlias,
+              child: Container(
+                padding: padding,
+                decoration: BoxDecoration(
+                  borderRadius: r,
+                  border: topOnly
+                      ? Border(top: line)
+                      : Border(top: line, left: line, right: line, bottom: line),
+                ),
+                child: child,
+              ),
             ),
-            child: child,
-          ),
+          ],
         ),
       ),
     );
