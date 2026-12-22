@@ -155,6 +155,8 @@
   "accountsOverview_title": "Accounts",
   "accountsOverview_subtitle": "What you can spend, and what you set aside",
   "accountsOverview_owned": "Owned",
+  "accountsOverview_cardsNotCounted": "Cards are not in this figure - they owe {amount}",
+  "@accountsOverview_cardsNotCounted": {"placeholders": {"amount": {"type": "String"}}},
   "accountsOverview_counted": "{counted} of {total} counted",
   "@accountsOverview_counted": {
     "placeholders": {
@@ -3180,6 +3182,8 @@
     }
   },
   "accounts_totalBalanceSub": "Cash and bank minus card balances, excluding the accounts you left out of totals",
+  "accounts_cardsCountedHere": "Already counted: {amount} owed on cards",
+  "@accounts_cardsCountedHere": {"placeholders": {"amount": {"type": "String"}}},
   "accounts_countLabel": "{count, plural, =1{1 account} other{{countText} accounts}}",
   "@accounts_countLabel": {
     "placeholders": {

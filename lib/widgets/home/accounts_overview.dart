@@ -247,6 +247,18 @@ class _OwnedCard extends StatelessWidget {
               ),
             ],
           ),
+          // What this figure leaves out, said out loud. Home answers "what do
+          // I own", the Accounts screen answers "what do I hold minus what the
+          // cards owe", and without this line the two read as a mistake.
+          if (app.totalCardsOwed > 0.005) ...[
+            const SizedBox(height: 10),
+            Text(
+              l10n.accountsOverview_cardsNotCounted(
+                  formatAmount(app.totalCardsOwed, currency)),
+              key: const Key('ownedCardsNotCounted'),
+              style: const TextStyle(fontSize: 11.5, color: Ember.muted),
+            ),
+          ],
           if (leftOut.isNotEmpty) ...[
             const SizedBox(height: 10),
             Row(

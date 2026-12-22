@@ -250,6 +250,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     l10n.accounts_totalBalanceSub,
                     style: TextStyle(fontSize: 11.5, color: Ember.muted),
                   ),
+                  // The same sentence Home says from the other side, so the two
+                  // figures read as two questions rather than one mistake.
+                  if (app.totalCardsOwed > 0.005) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.accounts_cardsCountedHere(_amt(app, app.totalCardsOwed, app.settings.currency)),
+                      key: const Key('totalCardsCounted'),
+                      style: const TextStyle(fontSize: 11.5, color: Ember.faint),
+                    ),
+                  ],
                 ] else if (app.countedCardCount == 0) ...[
                   // Nothing credit-like in the deck: the pair would read zero
                   // over a debit card holding money. The header answers with
