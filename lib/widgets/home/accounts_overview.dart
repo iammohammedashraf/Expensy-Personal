@@ -220,6 +220,9 @@ class _OwnedCard extends StatelessWidget {
               ),
             ],
           ),
+          // Nothing set aside means the split repeats the figure above it, so
+          // the row appears only when there is something to divide.
+          if (setAside > 0.005) ...[
           const SizedBox(height: 12),
           Divider(color: Ember.line, height: 1),
           const SizedBox(height: 12),
@@ -247,6 +250,7 @@ class _OwnedCard extends StatelessWidget {
               ),
             ],
           ),
+          ],
           // What this figure leaves out, said out loud. Home answers "what do
           // I own", the Accounts screen answers "what do I hold minus what the
           // cards owe", and without this line the two read as a mistake.

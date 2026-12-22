@@ -164,12 +164,13 @@ void main() {
           lang == 'en' ? 'version-dot-3-outdated' : 'version-dot-3-outdated-$lang');
       expect(find.byKey(const Key('versionIndicator_outdated')), findsOneWidget);
 
-      // 4. nothing answered yet: the faint dot, and no claim made
+      // 4. nothing answered yet: nothing drawn. "Not checked yet" is a state
+      // with no explanation and no action, so the header says nothing until
+      // there is a result to report.
       SharedPreferences.setMockInitialValues({});
       await show(tester, const VersionIndicator(key: ValueKey('unknown')), lang);
-      await _capture(tester,
-          lang == 'en' ? 'version-dot-4-unknown' : 'version-dot-4-unknown-$lang');
-      expect(find.byKey(const Key('versionIndicator_unknown')), findsOneWidget);
+      expect(find.byKey(const Key('versionIndicator_unknown')), findsNothing,
+          reason: 'an unchecked indicator states nothing');
     });
   }
 }

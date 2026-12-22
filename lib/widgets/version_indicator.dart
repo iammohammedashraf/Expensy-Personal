@@ -120,6 +120,11 @@ class _VersionIndicatorState extends State<VersionIndicator>
   @override
   Widget build(BuildContext context) {
     if (!kSelfUpdaterEnabled) return const SizedBox.shrink();
+    // "Not checked yet" is a state with no explanation and no action: it says
+    // the app has not looked, which is not news he can use. Nothing is drawn
+    // until there is a result to report, and the update mark beside it already
+    // says when a newer build exists.
+    if (_status == VersionStatus.unknown) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final label = Text(
       _label(l10n),
