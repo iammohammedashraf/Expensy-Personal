@@ -83,7 +83,7 @@ $_header
 CIB,250.5,EGP,Groceries,"milk, bread and tea",2025-03-04 18:22:00.000,false,null,Food & Drinks,Grocery & Supermarkets,#1E5E3A,grocery.png,,,
 CIB,1200,EGP,Salary March,,2025-03-01 09:00:00.000,true,null,Salary,,#2E7D32,,,,,
 Cash,45,EGP,قهوة الصبح,,2025-03-05 08:30:00.000,false,null,Pets & Vet,,#000000,,,,,
-CIB,15.99,USD,Netflix,,2025-03-06 21:00:00.000,false,null,Gadgets & Repairs,,#000000,,,,
+CIB,15.99,USD,Netflix,,2025-03-06 21:00:00.000,false,null,Streaming,,#000000,,,,
 ''';
 
 Future<AppProvider> _seed() async {
@@ -132,7 +132,9 @@ void main() {
         history: const [],
         mainCurrency: 'EGP',
       );
-      // Two lines the matcher could not place, so Import is not offered yet.
+      // Two lines the matcher could not place at all, so Import is not offered
+      // yet. (A line it places with a low score lands in `unsure` instead and
+      // also needs his eye, but it already has a category.)
       expect(draft.needsYou, hasLength(2));
       expect(draft.canImport, isFalse);
 
