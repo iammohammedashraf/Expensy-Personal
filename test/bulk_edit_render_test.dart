@@ -1,6 +1,7 @@
 // Draws the Bulk Edit sheet at phone size with a real selection and keeps the
 // pixels in build/screenshots, so the layout can be looked at instead of
 // trusted.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -50,7 +51,13 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<AppProvider> _seed() async {
+Future<AppProvider> _seed({bool arabic = false}) async {
+  // The language goes where the app reads it: the provider re-applies the
+  // saved language when it loads, so a locale on the widget tree alone left
+  // this frame with Western digits and a Latin month under Arabic strings.
+  SharedPreferences.setMockInitialValues({
+    'settings': jsonEncode({'languageCode': arabic ? 'ar' : 'en'}),
+  });
   final app = AppProvider();
   await app.load();
   app.settings.currency = 'EGP';
@@ -183,7 +190,7 @@ void main() {
     List<String> Function(AppProvider app) ids, {
     bool arabic = false,
   }) async {
-    final app = await _seed();
+    final app = await _seed(arabic: arabic);
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);

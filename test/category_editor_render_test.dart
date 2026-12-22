@@ -1,6 +1,7 @@
 // Draws the category editor with both name fields, and the Arabic list where
 // one category falls back to its English name, and keeps the pixels in
 // build/screenshots.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -162,6 +163,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    // The language goes where the app reads it, so the Arabic frame is drawn
+    // with the digits and month a phone draws.
+    SharedPreferences.setMockInitialValues({
+      'settings': jsonEncode({'languageCode': 'ar'}),
+    });
     final app = await _seed();
     await tester.pumpWidget(_app(app, arabic: true));
     await _settle(tester);
