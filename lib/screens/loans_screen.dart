@@ -12,7 +12,6 @@ import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import '../utils/notification_permissions.dart';
 import 'loan_detail_screen.dart';
-import '../widgets/payment_sheets.dart';
 import '../utils/numerals.dart';
 
 class LoansScreen extends StatefulWidget {
@@ -275,35 +274,6 @@ class _LoanCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Btn extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-  const _Btn(
-      {required this.icon,
-      required this.label,
-      required this.color,
-      required this.onTap});
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-          decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 3),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.w700, color: color)),
-          ]),
-        ),
-      );
 }
 
 class LoanSheet extends StatefulWidget {
