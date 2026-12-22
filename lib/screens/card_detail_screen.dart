@@ -385,8 +385,13 @@ class CardDetailScreen extends StatelessWidget {
                         style: const TextStyle(fontSize: 13)),
                     subtitle: Text(
                         off
-                            ? l10n.cardDetail_reconcileStored(
-                                fmt(rp.current), fmt(rp.computed))
+                            // Two single-figure messages, not one with two
+                            // placeholders: the generated method takes its
+                            // arguments in its own order, and a swapped pair
+                            // here reads as the stored balance being zero.
+                            ? '${l10n.cardDetail_reconcileStored(fmt(rp.current))}'
+                                '  ·  '
+                                '${l10n.cardDetail_reconcileComputed(fmt(rp.computed))}'
                             : l10n.cardDetail_reconcileMatches,
                         style: const TextStyle(fontSize: 11.5)),
                     trailing: off ? const Icon(Icons.chevron_right_rounded) : null,
@@ -405,9 +410,9 @@ class CardDetailScreen extends StatelessWidget {
                                 content: Text([
                                   l10n.cardDetail_reconcileBodyStored(
                                       fmt(rp.current)),
-                                  l10n.cardDetail_reconcileBodyFrom(
-                                      Numerals.count(rp.txCount),
-                                      fmt(rp.computed)),
+                                  '${l10n.cardDetail_reconcileBodyFrom(Numerals.count(rp.txCount))}'
+                                  '  ·  '
+                                  '${l10n.cardDetail_reconcileComputed(fmt(rp.computed))}',
                                   l10n.cardDetail_reconcileBodyChange(
                                       signedAmount(delta.abs(), currency,
                                           delta >= 0 ? '+' : '-')),
