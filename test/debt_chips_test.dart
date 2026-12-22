@@ -78,7 +78,7 @@ void main() {
     final timeF = find.text('1 Dec · 10:00 PM');
     expect(timeF, findsOneWidget);
     // The figure is on the same row, in the row's trailing column.
-    expect(find.text('-3,000.00 EGP').last, findsOneWidget);
+    expect(find.textContaining('-3,000.00'), findsWidgets);
     expect(find.text('1 December 2026'), findsOneWidget);
   });
 

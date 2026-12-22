@@ -346,7 +346,9 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                           },
                         ),
                       const Spacer(),
-                      if (_step < 2)
+                      // Two steps now: the date, then the time. The third was
+                      // the dial's second half, and the dial is gone.
+                      if (_step < 1)
                         EmberPill(
                           key: const Key('dateTimeNext'),
                           label: l10n.picker_next,
