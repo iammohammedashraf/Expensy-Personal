@@ -4,7 +4,7 @@
 // compile error, so both read this file and nothing else declares it.
 
 /// The ids of the bottom-navigation tabs, in bar order.
-const List<String> kMainTabs = ['home', 'transactions', 'more'];
+const List<String> kMainTabs = ['home', 'transactions', 'position', 'more'];
 
 /// Index of [id] in the bar, or null when [id] is not a tab.
 ///

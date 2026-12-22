@@ -3672,5 +3672,11 @@
   "payment_groupCashBank": "Cash & Bank",
   "payment_groupEwallets": "E-wallets",
   "payment_groupSavings": "Savings",
-  "payment_groupCardsPaylater": "Cards & Paylater"
+  "payment_groupCardsPaylater": "Cards & Paylater",
+  "position_tab": "Position",
+  "position_title": "Position",
+  "position_subtitle": "What you can spend, what comes next, and what came before",
+  "position_bandNow": "NOW",
+  "position_bandNext": "NEXT",
+  "position_bandPast": "PAST"
 }

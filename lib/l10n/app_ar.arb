@@ -2161,5 +2161,11 @@
   "payment_groupCashBank": "نقد وبنك",
   "payment_groupEwallets": "محافظ إلكترونية",
   "payment_groupSavings": "مدخرات",
-  "payment_groupCardsPaylater": "بطاقات ودفع آجل"
+  "payment_groupCardsPaylater": "بطاقات ودفع آجل",
+  "position_tab": "المركز",
+  "position_title": "المركز المالي",
+  "position_subtitle": "اللي في إيدك، واللي جاي، واللي فات",
+  "position_bandNow": "الآن",
+  "position_bandNext": "الجاي",
+  "position_bandPast": "اللي فات"
 }

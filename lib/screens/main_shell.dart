@@ -17,6 +17,8 @@ import '../utils/haptics.dart';
 import '../widgets/rounded_square_border.dart';
 import '../utils/nav_metrics.dart';
 import '../utils/nav_tabs.dart';
+import '../theme/ember.dart';
+import 'position_screen.dart';
 
 // ── class MainShell ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for MainShell.
@@ -39,6 +41,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     switch (id) {
       case 'transactions':
         return const TransactionsScreen();
+      case 'position':
+        return const PositionScreen();
       case 'more':
         return const MoreScreen();
       case 'home':
@@ -57,6 +61,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         icon = Icons.receipt_long_outlined;
         selectedIcon = Icons.receipt_long;
         label = l10n.main_transactions;
+      case 'position':
+        icon = Icons.account_balance_outlined;
+        selectedIcon = Icons.account_balance;
+        label = l10n.position_tab;
       case 'more':
         icon = Icons.more_horiz_outlined;
         selectedIcon = Icons.more_horiz;
@@ -133,6 +141,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         return isDark ? const Color(0xFF64B5F6) : const Color(0xFF1972E8);
       case 'transactions':
         return isDark ? const Color(0xFF81C784) : kSuccessColor;
+      case 'position':
+        return isDark ? Ember.transfer : Ember.saveTransfer;
       case 'more':
         return isDark ? const Color(0xFF4DB6AC) : kCertificateColor;
       default:
