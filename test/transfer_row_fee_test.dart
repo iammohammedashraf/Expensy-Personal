@@ -85,7 +85,8 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  testWidgets('a transfer fee sits under the amount, like an expense fee (ar)',
+  for (final lang in ['en', 'ar'])
+  testWidgets('a transfer fee sits under the amount, like an expense fee ($lang)',
       (tester) async {
     await _loadFonts();
     Numerals.setLanguageCode('ar');
@@ -156,7 +157,7 @@ void main() {
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('ar'),
+          locale: Locale(lang),
           theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
           home: const TransactionsScreen(),
         ),
@@ -171,6 +172,6 @@ void main() {
     // Both rows carry the fee, and it is written the way the screen writes it.
     expect(find.text(l10n.transactions_feeTag('10.00 EGP')), findsOneWidget);
     expect(find.text(l10n.transactions_feeTag('25.00 EGP')), findsOneWidget);
-    await _capture(tester, 'transfer-row-fee-ar');
+    await _capture(tester, 'transfer-row-fee-$lang');
   });
 }
