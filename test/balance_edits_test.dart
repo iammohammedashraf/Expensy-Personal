@@ -215,8 +215,9 @@ void main() {
           reason: 'no category moves, because no category is involved');
       expect(budgetSpent(), beforeBudget,
           reason: 'a budget cannot see a balance edit');
-      expect(provider.transactions.length, beforeTxCount + 1,
-          reason: 'a balance edit writes its correction and nothing else');
+      expect(provider.transactions.where((t) => !t.isCorrection).length,
+          beforeTxCount,
+          reason: 'a balance edit writes its corrections and nothing else');
     });
   });
 

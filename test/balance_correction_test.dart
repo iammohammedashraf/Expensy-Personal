@@ -140,10 +140,13 @@ void main() {
       final corrections =
           app.transactions.where((t) => t.isCorrection).toList();
       expect(corrections, hasLength(2));
-      expect(corrections[0].categoryId, 'sys_withdraw');
-      expect(corrections[1].categoryId, 'sys_deposit');
-      expect(corrections[0].amount, 250);
-      expect(corrections[1].amount, 90);
+      // The order they are listed in is the list's business; which direction
+      // each one took is not.
+      final byAmount = {for (final c in corrections) c.amount: c};
+      expect(byAmount[250]!.categoryId, 'sys_withdraw');
+      expect(byAmount[90]!.categoryId, 'sys_deposit');
+      expect(byAmount[250]!.isCorrectionDeposit, isFalse);
+      expect(byAmount[90]!.isCorrectionDeposit, isTrue);
       // The balance moved once per edit, and no correction counted as income
       // or spending: the totals are the expense alone.
       expect(app.accountById('cib')!.balance, before - 250 + 90);
@@ -185,7 +188,7 @@ void main() {
       await _capture(tester, 'balance-correction-card-$lang');
 
       // Deleting it puts the money back: the withdrawal returns what it took.
-      await app.deleteTransaction(corrections[0].id);
+      await app.deleteTransaction(byAmount[250]!.id);
       expect(app.accountById('cib')!.balance, before - 250 + 90 + 250);
     });
   }
