@@ -209,7 +209,7 @@ class AutoBackupService {
       final artifact = await BackupBuilder.build(
         settingsJson: settingsJson,
         password: password,
-        namePrefix: 'expensy_auto',
+        namePrefix: 'qirsh_auto',
       );
 
       // Write via SAF
@@ -222,12 +222,18 @@ class AutoBackupService {
 
       // Retention pruning
       final retention = prefs.getInt('ab_retention') ?? 7;
-      final files = await ExpensySaf.listFiles(
-        treeUri: treeUri,
-        prefix: 'expensy_auto_',
-      );
+      // Retention pruning covers both names. Backups written before the app
+      // renamed its files are still this app's backups, so they count toward
+      // the same limit and are pruned by the same rule; leaving them out would
+      // keep them on the device forever.
+      final files = <SafFileEntry>[
+        ...await ExpensySaf.listFiles(treeUri: treeUri, prefix: 'qirsh_auto_'),
+        ...await ExpensySaf.listFiles(
+            treeUri: treeUri, prefix: 'expensy_auto_'),
+      ];
 
-      files.sort((a, b) => b.name.compareTo(a.name));
+      // Newest first, by when it was written, whichever name it carries.
+      files.sort((a, b) => b.modified.compareTo(a.modified));
       if (files.length > retention) {
         final toDelete = files.sublist(retention);
         for (final file in toDelete) {

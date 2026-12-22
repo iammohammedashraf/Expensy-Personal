@@ -6619,7 +6619,7 @@ class AppProvider extends ChangeNotifier {
     final artifact = await BackupBuilder.build(
       settingsJson: settings.toJson(),
       password: password,
-      namePrefix: 'expensy_backup',
+      namePrefix: 'qirsh_backup',
     );
 
     final saveUri = await FilePickerPlatform.instance.saveFile(
@@ -6756,7 +6756,7 @@ class AppProvider extends ChangeNotifier {
     final password = await ExpensySaf.getSecret(AutoBackupService.secretKey);
     final encrypt = password != null && password.isNotEmpty;
     final fileName =
-        encrypt ? 'expensy_prerestore_$ts.enc' : 'expensy_prerestore_$ts.json';
+        encrypt ? 'qirsh_prerestore_$ts.enc' : 'qirsh_prerestore_$ts.json';
 
     Directory? targetDir;
     try {
@@ -6938,7 +6938,7 @@ class AppProvider extends ChangeNotifier {
 
     final saveUri = await FilePickerPlatform.instance.saveFile(
       dialogTitle: dialogTitle,
-      fileName: 'expensy_selective_backup_$timestamp.json',
+      fileName: 'qirsh_selective_backup_$timestamp.json',
       bytes: bytes,
       mimeType: 'application/json',
     );

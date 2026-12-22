@@ -21,7 +21,7 @@ class BackupBuilder {
   static Future<BackupArtifact> build({
     required Map<String, dynamic> settingsJson,
     String? password,
-    String namePrefix = 'expensy_backup',
+    String namePrefix = 'qirsh_backup',
     DateTime? now,
   }) async {
     final dt = now ?? DateTime.now();
