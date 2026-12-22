@@ -39,6 +39,35 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.0.1.125', 'One Figure', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.calculate_outlined,
+        'Every figure, drawn one way',
+        'The whole amount at its own size, the fraction beside it smaller and dimmer, the currency with it - on every screen. Eighty figures that still drew a plain string now draw like the rest: the ledger, budgets, loans, lended, goals, the wishlist, certificates, net worth, insights, the cards, the sheets that ask for money and the total on More.',
+        kind: ChangeKind.fix,
+        titleAr: 'كل رقم بقى مرسوم بنفس الطريقة',
+        detailAr:
+            'الرقم كله بحجمه، والكسر جنبه أصغر وأبّهت، والعملة معاهم - في كل شاشة. تمانين رقم كانوا لسه بيتكتبوا نص عادي بقوا زي الباقي: السجل، الميزانيات، السلف، اللي سلفت، الأهداف، الليستة، الشهادات، صافي الثروة، التحليلات، الكروت، شيتات المبالغ، والإجمالي في «المزيد».',
+    ),
+    ChangeItem(
+        Icons.event_available_outlined,
+        'Arabic dates are spelled in Arabic',
+        'A certificate start or maturity reads 1 مارس 2026, the day in front of the month, instead of a Latin month carried to the end of the line.',
+        kind: ChangeKind.fix,
+        titleAr: 'التواريخ في العربي بقت بالعربي',
+        detailAr:
+            'بداية الشهادة أو استحقاقها بقت 1 مارس 2026، اليوم قبل الشهر، بدل شهر لاتيني بيتقفّل على آخر السطر.',
+    ),
+    ChangeItem(
+        Icons.credit_card_outlined,
+        'The Cards tab adds up, and says so',
+        'Room is the limit less what the card carries, a card over its limit reads zero rather than a negative, a card with no limit says what it carries, and the two figures at the top are the sum of the cards below. A test pins it in both languages.',
+        kind: ChangeKind.fix,
+        titleAr: 'تاب البطاقات بيجمع صح',
+        detailAr:
+            'المتاح هو الحد ناقص اللي على الكارت، والكارت اللي عدّى حده بيقرا صفر مش سالب، والكارت اللي ملهوش حد بيقول اللي عليه، والرقمين اللي فوق هما مجموع الكروت اللي تحت. وفيه تست بيمسك ده في اللغتين.',
+    ),
+  ]),
   ReleaseNotes('1.22.0.0.124', 'Whole Ledger', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.file_upload_outlined,
@@ -1581,6 +1610,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.22.0.1.125': '2026-12-22',
   '1.22.0.0.124': '2026-12-22',
   '1.21.3.0.122': '2026-12-22',
   '1.1.0.0': '2026-05-05',
@@ -1693,6 +1723,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.22.0.1.125': 'One Figure',
   '1.22.0.0.124': 'Whole Ledger',
   '1.21.3.0.122': 'The Dot Tells',
   '1.21.2.0.121': 'Half Past',
@@ -1735,6 +1766,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.22.0.1.125': 'شكل واحد',
   '1.22.0.0.124': 'دفتر كامل',
   '1.21.3.0.122': 'النقطة بتقول',
   '1.21.2.0.121': 'ونص',

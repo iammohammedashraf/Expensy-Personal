@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import 'lended_person_screen.dart';
@@ -183,8 +184,11 @@ class _FolderCard extends StatelessWidget {
           title: Text(name,
               style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text('${members.length} people'),
-          trailing: Text(fmt(total.abs()),
-              style: TextStyle(fontWeight: FontWeight.w800, color: color)),
+          trailing: EmberMoney(
+                fmt(total.abs()),
+                weight: FontWeight.w800,
+                color: color,
+              ),
           childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           children: [for (final m in members) _PersonCard(person: m, fmt: fmt)],
         ),
@@ -291,11 +295,12 @@ class _PersonCard extends StatelessWidget {
                     ),
                   ])),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(fmt(balance.abs()),
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: balColor)),
+                EmberMoney(
+                fmt(balance.abs()),
+                size: 16,
+                weight: FontWeight.w800,
+                color: balColor,
+              ),
                 Text(balLabel,
                     style: TextStyle(
                         fontSize: 10,

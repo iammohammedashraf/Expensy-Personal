@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -143,10 +144,11 @@ class _AssetCard extends StatelessWidget {
           )),
           // Value + converted
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(
+            EmberMoney(
               formatAmount(asset.value, asset.currency),
-              style: const TextStyle(fontSize: 15,
-                  fontWeight: FontWeight.w800, color: assetColor),
+              size: 15,
+              weight: FontWeight.w800,
+              color: assetColor,
             ),
             if (convertedValue != null)
               Text(

@@ -8,6 +8,10 @@ Release numbers use the scheme **1.A.B.C.D**, and there are exactly three rules:
 
 The app shows the full number in Settings > About and on the What's new screen. The Android build metadata can only hold three parts, so it carries the release's first three (for example `1.22.0`), and the build number after the `+` always goes up so each APK installs over the last one and keeps your data.
 
+## 1.22.0.1.125 - One Figure
+
+Every money figure in the app now draws through the same widget: the whole amount at the figure's own size, the fraction beside it smaller and dimmer, the currency with it. Eighty figures that still drew a plain string went through in this round - the ledger, the calendar, budgets, loans, lended and its person page, goals, the wishlist, certificates and their detail, net worth, insights, the outlook, the cards and their instalments, the sheets that ask for money, and the More screen's total. The widget keeps the colour of the line it sits on rather than forcing one, and takes an alignment for a figure that is the whole of a centred line. Two certificate heroes keep the shared treatment after a frame showed their tabular figures were not doing column work. Arabic dates on the certificates screens are spelled in Arabic - 1 مارس 2026, the day in front of the month - instead of a Latin month carried to the end of the line. The Cards tab is pinned by a test in both languages: room is the limit less what the card carries, a card over its limit reads zero, a card with no limit says what it carries, and the header pair is the sum of the faces.
+
 ## 1.19.14.1.115 - One Sheet
 
 The category picker stops opening a second sheet on top of itself. Tapping a category now swaps the sheet's content in place: the subcategories appear where the categories were, with a way back to the full list, and the amount keypad does not follow you into the picker. Both modes, both languages. The fix that shipped in 1.19.14.0.114 are carried over unchanged in this build, including the date that stays on the sheet when it drags up into the dial, the account picker as a tree, the repeat mark that opens its rule and the darker ground under the rows.

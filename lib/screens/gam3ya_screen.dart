@@ -950,9 +950,8 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
                 children: [
                   Text(l10n.gam3ya_totalAmount,
                       style: const TextStyle(color: Ember.muted)),
-                  Text(formatAmount(total, currency),
-                      style: const TextStyle(
-                          color: Ember.text, fontWeight: FontWeight.w600)),
+                  EmberMoney(formatAmount(total, currency),
+                      color: Ember.text, weight: FontWeight.w600),
                 ],
               ),
               const SizedBox(height: 8),

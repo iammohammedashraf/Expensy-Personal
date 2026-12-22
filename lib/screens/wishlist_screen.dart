@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -197,13 +198,12 @@ class _WishCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          EmberMoney(
+                
                             fmt(item.targetPrice),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                size: 12,
+                weight: FontWeight.w700,
+              ),
                         ],
                       ),
                       if (item.notes.isNotEmpty) ...[

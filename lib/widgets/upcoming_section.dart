@@ -175,12 +175,11 @@ class _UpcomingRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
+                      EmberMoney(
                         formatAmount(tx.amount, currency),
-                        style: TextStyle(
-                            color: Ember.muted,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800),
+                        color: Ember.muted,
+                        size: 13,
+                        weight: FontWeight.w800,
                       ),
                     ],
                   ),

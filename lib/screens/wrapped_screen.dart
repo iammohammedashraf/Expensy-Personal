@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 
@@ -574,13 +575,11 @@ class _TopCategorySlide extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Text(
+                EmberMoney(
                   formatAmount(data.topCategoryAmount),
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    color: catColor,
-                  ),
+                  size: 32,
+                  weight: FontWeight.w900,
+                  color: catColor,
                 ),
                 const SizedBox(height: 16),
                 ClipRRect(
@@ -700,13 +699,11 @@ class _BiggestSplurgeSlide extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  EmberMoney(
                     formatAmount(data.biggestSplurgeAmount),
-                    style: const TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
-                      color: kWarningColor,
-                    ),
+                    size: 34,
+                    weight: FontWeight.w900,
+                    color: kWarningColor,
                   ),
                   const SizedBox(height: 12),
                   Text(

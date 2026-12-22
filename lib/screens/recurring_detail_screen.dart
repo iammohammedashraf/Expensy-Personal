@@ -12,6 +12,7 @@ import '../l10n/app_localizations.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/snackbar.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/numerals.dart';
 import 'recurring_screen.dart'; // To access openRecurringSheet
 
@@ -767,14 +768,13 @@ class _UpcomingRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text(
+                EmberMoney(
+                
                   fmt(recurring.amount),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: cs.onSurface,
-                  ),
-                ),
+                size: 14,
+                weight: FontWeight.w800,
+                color: cs.onSurface,
+              ),
               ],
             ),
             if (isFirst) ...[
@@ -894,13 +894,11 @@ class _HistoryRow extends StatelessWidget {
             color: cs.onSurface.withValues(alpha: 0.5),
           ),
         ),
-        trailing: Text(
+        trailing: EmberMoney(
           formatAmount(entry.amount, entry.currency),
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
+          size: 13,
+          weight: FontWeight.bold,
+          color: color,
         ),
       ),
     );

@@ -10,6 +10,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/recurring_schedule.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
@@ -1491,11 +1492,10 @@ class _RecurringSheetState extends State<_RecurringSheet> {
                             fontSize: 11,
                             color:
                                 cs.onPrimaryContainer.withValues(alpha: 0.65))),
-                    Text(formatAmount(est * amt, app.settings.currency),
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: cs.primary)),
+                    EmberMoney(formatAmount(est * amt, app.settings.currency),
+                        size: 18,
+                        weight: FontWeight.w800,
+                        color: cs.primary),
                   ]),
                 ]),
           ),

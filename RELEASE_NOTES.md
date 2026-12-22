@@ -1,3 +1,17 @@
+## Qirsh 1.22.0.1.125 "One Figure"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Fixed**
+
+- **Every figure in the app is drawn the same way.** The whole amount of the figure at its own size, the fraction beside it smaller and dimmer, the currency with it - one widget, on every screen. Eighty figures that still drew a plain string now draw like the rest: the ledger, the calendar, budgets, loans, lended and the people you lent to, goals, the wishlist, certificates, net worth, insights, the outlook, the cards and their instalments, the sheets that ask for money and the More screen's total. A figure takes the colour of the line it sits on instead of forcing one.
+- **Arabic dates are spelled in Arabic.** A certificate's start and maturity read 1 مارس 2026 rather than a Latin month carried to the end of the line, and the day stays in front of the month.
+- **The Cards tab adds up, and now says so out loud.** Room is the limit less what the card carries, a card over its limit reads zero instead of a negative, a card with no limit says what it carries, and the header pair is the sum of the faces. A test pins all of it in both languages, so the tab cannot drift from the cards it summarises.
+
+**Changed**
+
+- **The amount widget keeps the row's colour** unless a figure is the headline of its screen, and a figure that is the whole of a centred line can say so.
+
 ## Qirsh 1.22.0.0.124 "Whole Ledger"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

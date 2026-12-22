@@ -302,13 +302,13 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
                         ),
                       ),
                       if (own != null)
-                        Text(
+                        EmberMoney(
+                
                           _fmt(own),
-                          style: const TextStyle(
-                              color: Ember.accent,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800),
-                        ),
+                size: 11.5,
+                weight: FontWeight.w800,
+                color: Ember.accent,
+              ),
                     ],
                   ),
                 ),
@@ -392,13 +392,13 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
                                 fontWeight: FontWeight.w700),
                           ),
                           if (amount != null)
-                            Text(
+                            EmberMoney(
+                
                               _fmt(amount),
-                              style: const TextStyle(
-                                  color: Ember.accent,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800),
-                            ),
+                size: 11,
+                weight: FontWeight.w800,
+                color: Ember.accent,
+              ),
                         ],
                       ),
                     ),

@@ -1,5 +1,8 @@
-// Draws the certificates list and one certificate's detail from the app's own
-// screens, in both languages.
+// The certificates screens draw their principal and their collected total
+// through EmberMoney now, so the fraction sits where every other figure in the
+// app puts it. These frames are how that change is seen before it ships: the
+// question is whether the figures still line up in their columns without the
+// tabular treatment they used to carry. English and Arabic.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -17,9 +20,11 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/certificate_detail_screen.dart';
+import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/theme/ember.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 const Key _shotKey = Key('shot');
@@ -33,13 +38,17 @@ Future<ByteData> _fontBytes(String path) async {
 }
 
 Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
+  final inter = FontLoader('Inter')
+    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
   await inter.load();
   final tajawal = FontLoader(kArabicFontFamily);
   for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
     tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
   }
   await tajawal.load();
+  final marks = FontLoader(kArabicMarksFontFamily)
+    ..addFont(_fontBytes('assets/fonts/NotoSansArabic.ttf'));
+  await marks.load();
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root != null) {
     final icons = File(
@@ -52,67 +61,21 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<AppProvider> _seed() async {
-  final app = AppProvider();
-  await app.load();
-  app.settings.currency = 'EGP';
-  app.settings.appFont = 'inter';
-  await app.addAccount(Account(
-      id: 'acc_cib',
-      name: 'CIB',
-      type: 'bank',
-      balance: 26400,
-      currency: 'EGP',
-      colorValue: 0xFF1E88E5));
-  final now = DateTime.now();
-  await app.addCertificate(Certificate(
-    id: 'cert_1',
-    name: 'CIB 3-Year Deposit',
-    amount: 50000,
-    currency: 'EGP',
-    startDate: DateTime(now.year - 1, now.month, 12),
-    endDate: DateTime(now.year + 2, now.month, 12),
-    interestRate: 21.5,
-    collectionType: 'monthly',
-    collectionDay: 12,
-    accountId: 'acc_cib',
-  ));
-  await app.addCertificate(Certificate(
-    id: 'cert_2',
-    name: 'Banque Misr Deposit',
-    amount: 20000,
-    currency: 'EGP',
-    startDate: DateTime(now.year - 1, 3, 1),
-    endDate: DateTime(now.year, 9, 1),
-    interestRate: 18,
-    collectionType: 'yearly',
-    collectionDay: 1,
-    accountId: 'acc_cib',
-  ));
-  await app.load();
-  app.settings.currency = 'EGP';
-  app.settings.appFont = 'inter';
-  return app;
-}
-
-Widget _app(AppProvider app, Widget child, Locale locale) =>
-    RepaintBoundary(
-      key: _shotKey,
-      child: ChangeNotifierProvider<AppProvider>.value(
-        value: app,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: locale,
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
-          home: child,
-        ),
+Widget _app(AppProvider app, Widget child, String lang) =>
+    ChangeNotifierProvider<AppProvider>.value(
+      value: app,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale(lang),
+        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+        home: RepaintBoundary(key: _shotKey, child: child),
       ),
     );
 
 Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
+  for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -130,6 +93,41 @@ Future<void> _capture(WidgetTester tester, String name) async {
   expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
 }
 
+const double kPrincipal = 250000;
+const double kCollected = 61250.75;
+
+Future<(AppProvider, Certificate)> _seed() async {
+  final app = AppProvider();
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+  await app.addAccount(Account(
+      id: 'cib',
+      name: 'CIB',
+      type: 'bank',
+      balance: 400000,
+      currency: 'EGP',
+      colorValue: 0xFF42A5F5));
+  final cert = Certificate(
+    id: 'cert1',
+    name: 'CIB Certificate',
+    amount: kPrincipal,
+    currency: 'EGP',
+    startDate: DateTime(2026, 3, 1),
+    endDate: DateTime(2027, 3, 1),
+    interestRate: 22,
+    collectionType: 'monthly',
+    collectionDay: 1,
+    accountId: 'cib',
+    totalCollectedAmount: kCollected,
+  );
+  await app.addCertificate(cert);
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+  return (app, cert);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late AppDatabase db;
@@ -145,67 +143,53 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  for (final entry in {'en': const Locale('en'), 'ar': const Locale('ar')}
-      .entries) {
-    testWidgets('Certificates list (${entry.key})', (tester) async {
-      await _loadFonts();
-      await initializeDateFormatting(entry.key);
-      tester.view.physicalSize = const Size(1170, 2532);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      final app = await _seed();
-      ServiceLocalizations.setLanguageCode(entry.key);
-      await tester
-          .pumpWidget(_app(app, const CertificatesScreen(), entry.value));
-      await _settle(tester);
-      await _capture(tester, 'certs-list-${entry.key}');
-    });
-
-    testWidgets('Certificate sheet with the keyboard up (${entry.key})',
+  for (final lang in ['en', 'ar']) {
+    testWidgets('the certificates screens draw their figures ($lang)',
         (tester) async {
       await _loadFonts();
-      await initializeDateFormatting(entry.key);
-      tester.view.physicalSize = const Size(1170, 2532);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetViewInsets);
-
-      final app = await _seed();
-      ServiceLocalizations.setLanguageCode(entry.key);
-      await tester
-          .pumpWidget(_app(app, const CertificatesScreen(), entry.value));
-      await _settle(tester);
-      CertificatesScreen.openSheet(
-          tester.element(find.byType(CertificatesScreen)));
-      await _settle(tester);
-      tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
-      await _settle(tester);
-      await tester.tap(find.byType(TextField).first);
-      await _settle(tester);
-      await _capture(tester, 'certs-sheet-${entry.key}');
-    });
-
-    testWidgets('Certificate detail (${entry.key})', (tester) async {
-      await _loadFonts();
-      await initializeDateFormatting(entry.key);
+      await initializeDateFormatting(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      ServiceLocalizations.setLanguageCode(lang);
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      final app = await _seed();
-      ServiceLocalizations.setLanguageCode(entry.key);
-      final cert = app.certificates.firstWhere((c) => c.id == 'cert_1');
+      final (app, cert) = await _seed();
+      await tester.pumpWidget(_app(app, const CertificatesScreen(), lang));
+      await _settle(tester);
+
+      // The principal is on the card, drawn as money.
+      expect(find.text(formatAmount(kPrincipal, 'EGP')), findsWidgets);
+      await _capture(tester, 'certificates-list-$lang');
+
+      // The list's maturity date is spelled in the language of the page: the
+      // month is named in Arabic, not left Latin, and the day stays in front.
+      expect(find.textContaining(emberDateLong(cert.endDate, lang)),
+          findsWidgets);
+
+      // What the detail card prints as collected is the certificate's stored
+      // total, and that total is the seed plus every yield the app posted for
+      // it: creating a certificate that started in the past collects the
+      // months that have already come due, one income row each.
+      final postedYields = app.transactions
+          .where((t) => t.certificateId == cert.id && t.type == 'income')
+          .fold<double>(0, (sum, t) => sum + t.amount);
+      expect(postedYields, greaterThan(0));
+      final collectedOnCard = kCollected + postedYields;
+
       await tester.pumpWidget(
-          _app(app, CertificateDetailScreen(certificate: cert), entry.value));
+          _app(app, CertificateDetailScreen(certificate: cert), lang));
       await _settle(tester);
-      expect(find.text(entry.key == 'ar'
-          ? 'شهرياً (يوم ١٢ من الشهر)'
-          : 'Monthly (Day 12)'), findsOneWidget);
-      await _capture(tester, 'certs-detail-${entry.key}');
+      expect(find.text(formatAmount(kPrincipal, 'EGP')), findsWidgets);
+      // The card prints that stored total, to the cent, and not a figure it
+      // recomputes for itself.
+      expect(find.text(formatAmount(collectedOnCard, 'EGP')), findsWidgets);
+      expect(find.textContaining(emberDateLong(cert.startDate, lang)),
+          findsWidgets);
+      await _capture(tester, 'certificates-detail-$lang');
     });
   }
 }

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_tints.dart';
+import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import '../widgets/fintech_components.dart';
 import 'accounts_screen.dart';
@@ -352,12 +353,13 @@ class MoreScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Text(
+          // The figure keeps the size the theme gives it rather than a size
+          // of its own: the theme still decides how big the headline is, and
+          // EmberMoney decides how the money inside it is drawn.
+          EmberMoney(
             formatAmount(netWorth, cur),
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
+            size: Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28,
+            weight: FontWeight.w800,
           ),
           const SizedBox(height: 3),
           Text(

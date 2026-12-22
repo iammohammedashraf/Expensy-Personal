@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import '../utils/transfer_pairs.dart';
 import '../widgets/shared_widgets.dart';
@@ -541,10 +542,8 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(formatAmount(r.amount, rCur),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13)),
+                              EmberMoney(formatAmount(r.amount, rCur),
+                                  size: 13, weight: FontWeight.w800),
                               const SizedBox(width: 2),
                               Icon(Icons.chevron_right_rounded,
                                   size: 16,
@@ -583,10 +582,9 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(formatAmount(l.monthlyPayment, l.currency),
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13)),
+                                EmberMoney(
+                                    formatAmount(l.monthlyPayment, l.currency),
+                                    size: 13, weight: FontWeight.w800),
                                 const SizedBox(width: 2),
                                 Icon(Icons.chevron_right_rounded,
                                     size: 16,
@@ -630,10 +628,9 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(formatAmount(m.amount, app.lendedCurrency(m)),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13)),
+                              EmberMoney(
+                                  formatAmount(m.amount, app.lendedCurrency(m)),
+                                  size: 13, weight: FontWeight.w800),
                               if (person != null) ...[
                                 const SizedBox(width: 2),
                                 Icon(Icons.chevron_right_rounded,

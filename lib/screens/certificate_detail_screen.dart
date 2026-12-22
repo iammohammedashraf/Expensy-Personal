@@ -104,7 +104,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
     final bank =
         app.accounts.where((a) => a.id == _cert.accountId).firstOrNull;
     final cur = _cert.currency;
-    final df = AppDate('dd MMM yyyy');
+    final localeName = Localizations.localeOf(context).languageCode;
     final progress = _cert.progress.clamp(0.0, 1.0);
     final settled = _cert.isSettled;
     final accent = settled ? Ember.faint : Ember.income;
@@ -195,9 +195,10 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerStart,
-                          child: Text(
+                          child: EmberMoney(
                             formatAmount(_cert.amount, cur),
-                            style: Ember.amountStyle(size: 32),
+                            size: 32,
+                            weight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -213,14 +214,11 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                                 ),
                               ),
                             ),
-                            Text(
+                            EmberMoney(
                               formatAmount(_cert.totalCollectedAmount, cur),
-                              style: const TextStyle(
-                                color: Ember.income,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: [FontFeature.tabularFigures()],
-                              ),
+                              color: Ember.income,
+                              size: 12,
+                              weight: FontWeight.w700,
                             ),
                           ],
                         ),
@@ -239,7 +237,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                df.format(_cert.startDate),
+                                emberDateLong(_cert.startDate, localeName),
                                 style: const TextStyle(
                                     color: Ember.faint, fontSize: 11),
                               ),
@@ -293,12 +291,12 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                       _StatRow(
                         icon: Icons.event_available_outlined,
                         label: l10n.certificates_startDate,
-                        value: df.format(_cert.startDate),
+                        value: emberDateLong(_cert.startDate, localeName),
                       ),
                       _StatRow(
                         icon: Icons.event_outlined,
                         label: l10n.certificates_endDate,
-                        value: df.format(_cert.endDate),
+                        value: emberDateLong(_cert.endDate, localeName),
                       ),
                       if (bank != null)
                         _StatRow(

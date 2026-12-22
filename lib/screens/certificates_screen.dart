@@ -159,9 +159,10 @@ class _PrincipalCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: Text(
+            child: EmberMoney(
               formatAmount(principal, currency),
-              style: Ember.amountStyle(size: 34),
+              size: 34,
+              weight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 14),
@@ -317,15 +318,11 @@ class _CertificateCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
+          EmberMoney(
             formatAmount(cert.amount, cert.currency),
-            style: const TextStyle(
-              color: Ember.text,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
+            color: Ember.text,
+            size: 20,
+            weight: FontWeight.w800,
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -362,7 +359,8 @@ class _CertificateCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 l10n.certificates_maturesOn(
-                  AppDate('dd MMM yyyy').format(cert.endDate),
+                  emberDateLong(cert.endDate,
+                      Localizations.localeOf(context).languageCode),
                 ),
                 style: const TextStyle(
                   fontSize: 11,

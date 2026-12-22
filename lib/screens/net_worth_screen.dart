@@ -194,15 +194,13 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
+                EmberMoney(
+                
                   fmt(liveNetWorth),
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    color: netWorthColor,
-                    letterSpacing: -0.5,
-                  ),
-                ),
+                size: 32,
+                weight: FontWeight.w900,
+                color: netWorthColor,
+              ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
@@ -241,14 +239,13 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                               ],
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            EmberMoney(
+                
                               fmt(totalAssets),
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: isDark ? const Color(0xFF81C784) : kSuccessColor,
-                              ),
-                            ),
+                size: 15,
+                weight: FontWeight.w800,
+                color: isDark ? const Color(0xFF81C784) : kSuccessColor,
+              ),
                           ],
                         ),
                       ),
@@ -289,14 +286,13 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
                               ],
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            EmberMoney(
+                
                               fmt(totalLiabilities),
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: cs.error,
-                              ),
-                            ),
+                size: 15,
+                weight: FontWeight.w800,
+                color: cs.error,
+              ),
                           ],
                         ),
                       ),
@@ -849,14 +845,13 @@ class _NetWorthScreenState extends State<NetWorthScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
+                  EmberMoney(
+                
                     fmt(snap.netWorth),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: snap.netWorth >= 0 ? cs.primary : cs.error,
-                    ),
-                  ),
+                size: 14,
+                weight: FontWeight.w800,
+                color: snap.netWorth >= 0 ? cs.primary : cs.error,
+              ),
                   if (delta != null && delta.abs() > 0.01)
                     Text(
                       '${delta >= 0 ? '+' : ''}${fmt(delta)}',

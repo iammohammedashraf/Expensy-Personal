@@ -405,13 +405,11 @@ class _CertificateSheetState extends State<CertificateSheet> {
                           style: const TextStyle(
                               fontSize: 12, fontWeight: FontWeight.w600),
                         ),
-                        Text(
+                        EmberMoney(
                           formatAmount(_calculatedPeriodicYield, _currency),
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                            color: Ember.income,
-                          ),
+                          size: 14,
+                          weight: FontWeight.w800,
+                          color: Ember.income,
                         ),
                       ],
                     ),
@@ -426,14 +424,12 @@ class _CertificateSheetState extends State<CertificateSheet> {
                             color: cs.onSurface.withValues(alpha: 0.6),
                           ),
                         ),
-                        Text(
+                        EmberMoney(
                           formatAmount(
                               _calculatedTotalExpectedReturn, _currency),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSurface.withValues(alpha: 0.8),
-                          ),
+                          size: 12,
+                          weight: FontWeight.w700,
+                          color: cs.onSurface.withValues(alpha: 0.8),
                         ),
                       ],
                     ),

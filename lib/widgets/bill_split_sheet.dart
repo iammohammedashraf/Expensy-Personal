@@ -126,11 +126,10 @@ class _BillSplitSheetState extends State<_BillSplitSheet> {
                 _put(i, line.copyWith(amount: parsed));
               }
             },
-            child: Text(formatAmount(line.amount, currency),
-                style: TextStyle(
-                    color: line.amount == 0 ? Ember.faint : Ember.accent,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800)),
+            child: EmberMoney(formatAmount(line.amount, currency),
+                color: line.amount == 0 ? Ember.faint : Ember.accent,
+                size: 13.5,
+                weight: FontWeight.w800),
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
@@ -264,12 +263,11 @@ class _BillSplitSheetState extends State<_BillSplitSheet> {
                             color: Ember.muted,
                             fontSize: 11,
                             fontWeight: FontWeight.w600)),
-                    Text(formatAmount(own < 0 ? 0 : own, widget.currency),
+                    EmberMoney(formatAmount(own < 0 ? 0 : own, widget.currency),
                         key: const Key('billOwnShare'),
-                        style: TextStyle(
-                            color: own < 0 ? Ember.danger : Ember.text,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800)),
+                        color: own < 0 ? Ember.danger : Ember.text,
+                        size: 15,
+                        weight: FontWeight.w800),
                   ],
                 ),
               ),

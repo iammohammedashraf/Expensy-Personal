@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../providers/forecast.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/fintech_components.dart';
 import 'recurring_screen.dart';
 import 'gam3ya_screen.dart';
@@ -158,15 +159,13 @@ class _OutlookScreenState extends State<OutlookScreen> {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: Text(
+            child: EmberMoney(
+                
               fmt(short ? 0 : plan.safeToSpend),
-              style: TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1,
+                size: 34,
+                weight: FontWeight.w700,
                 color: color,
               ),
-            ),
           ),
           if (short) ...[
             const SizedBox(height: 4),
@@ -242,16 +241,10 @@ class _OutlookScreenState extends State<OutlookScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      fmt(plan.minReserve),
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: EmberMoney(fmt(plan.minReserve),
+                        size: 13.5,
+                        weight: FontWeight.w600,
+                        textAlign: TextAlign.end),
                   ),
                   const SizedBox(width: 4),
                   Icon(
@@ -423,13 +416,12 @@ class _OutlookScreenState extends State<OutlookScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
+                    EmberMoney(
+                
                       fmt(it.amount),
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                size: 13.5,
+                weight: FontWeight.w600,
+              ),
                   ],
                 ),
               ),
@@ -446,13 +438,12 @@ class _OutlookScreenState extends State<OutlookScreen> {
                   ),
                 ),
                 const Spacer(),
-                Text(
+                EmberMoney(
+                
                   fmt(total),
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                size: 13.5,
+                weight: FontWeight.w700,
+              ),
               ],
             ),
           ],
@@ -512,14 +503,13 @@ class _OutlookScreenState extends State<OutlookScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
+                EmberMoney(
+                
                   fmt(p.amount),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: kSuccessColor,
-                  ),
-                ),
+                size: 15,
+                weight: FontWeight.w700,
+                color: kSuccessColor,
+              ),
                 Text(
                   l10n.outlook_inDays(Numerals.count(p.daysFrom(plan.today))),
                   style: TextStyle(
@@ -716,13 +706,12 @@ class _OutlookScreenState extends State<OutlookScreen> {
                           color: cs.primary.withValues(alpha: 0.8),
                         ),
                       ),
-                    Text(
+                    EmberMoney(
+                
                       fmt(it.amount),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                size: 13,
+                weight: FontWeight.w600,
+              ),
                   ],
                 ),
               ),
@@ -913,15 +902,13 @@ class _OutlookScreenState extends State<OutlookScreen> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(
+                      EmberMoney(
+                
                         fmt(m.closing),
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
-                          color: negative ? kDangerColor : cs.onSurface,
-                        ),
-                      ),
+                size: 24,
+                weight: FontWeight.w700,
+                color: negative ? kDangerColor : cs.onSurface,
+              ),
                       const Spacer(),
                       Icon(
                         isOpen

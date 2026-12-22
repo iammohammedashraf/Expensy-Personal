@@ -233,14 +233,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
                 // only question a card answers is how much is owed and how much
                 // room is left.
                 if (_tabIndex == 0) ...[
-                  Text(
+                  EmberMoney(
                     _amt(app, app.totalBalance, app.settings.currency),
-                    style: const TextStyle(
-                      color: Ember.text,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.8,
-                    ),
+                    color: Ember.text,
+                    size: 30,
+                    weight: FontWeight.w800,
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -450,11 +447,11 @@ Widget _faceFigure({
         alignment: end
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,
-        child: Text(
+        child: EmberMoney(
           value,
-          maxLines: 1,
-          style: const TextStyle(
-              color: Ember.text, fontSize: 12.5, fontWeight: FontWeight.w800),
+          color: Ember.text,
+          size: 12.5,
+          weight: FontWeight.w800,
         ),
       ),
     ],
@@ -484,15 +481,12 @@ Widget _cardFigure({
       FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
-        child: Text(
+        child: EmberMoney(
           value,
           key: Key(keyName),
-          maxLines: 1,
-          style: TextStyle(
-              color: color,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.6),
+          color: color,
+          size: 24,
+          weight: FontWeight.w800,
         ),
       ),
       if (sub != null)
@@ -2692,9 +2686,8 @@ List<Widget> _bnplFaceRows(Account acc, AppProvider app, AppLocalizations l10n) 
         style: const TextStyle(
             color: Colors.white54, fontSize: 9, letterSpacing: 1)),
     const SizedBox(height: 2),
-    Text(_amt(app, owed, acc.currency),
-        style: const TextStyle(
-            color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+    EmberMoney(_amt(app, owed, acc.currency),
+        color: Colors.white, size: 22, weight: FontWeight.w800),
     const SizedBox(height: 10),
     Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2982,7 +2975,7 @@ class _RealWorldCard extends StatelessWidget {
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 1)),
                           const SizedBox(height: 2),
-                          Text(
+                          EmberMoney(
                               _amt(
                                   app,
                                   acc.isCreditLike
@@ -2991,10 +2984,9 @@ class _RealWorldCard extends StatelessWidget {
                                           .abs()
                                       : app.getEffectiveBalance(acc),
                                   acc.currency),
-                              style: const TextStyle(
-                                  color: Ember.text,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800)),
+                              color: Ember.text,
+                              size: 16,
+                              weight: FontWeight.w800),
                         ],
                       ),
                     ],
@@ -3195,13 +3187,11 @@ class _RealWorldCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          EmberMoney(
                             _amt(app,
                                 statement.statementBalance, acc.currency),
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            size: 16,
+                            weight: FontWeight.w800,
                           ),
                           if (statement.unbilledBalance > 0) ...[
                             const SizedBox(height: 2),
@@ -3422,9 +3412,8 @@ class _GoldPreviewCard extends StatelessWidget {
 
         // Big value display
         if (preview != null)
-          Text(_amt(app, preview!, currency),
-              style: const TextStyle(
-                  fontSize: 22, fontWeight: FontWeight.w800, color: goldColor))
+          EmberMoney(_amt(app, preview!, currency),
+              size: 22, weight: FontWeight.w800, color: goldColor)
         else
           Text(l10n.accounts_enterWeightAboveToSe,
               style: TextStyle(

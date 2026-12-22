@@ -158,15 +158,12 @@ class SplitTransactionSheet extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            Text(
+                            EmberMoney(
                               signedAmount(transaction.amount, displayCurrency,
                                   isIncome ? '+' : '-'),
-                              style: TextStyle(
-                                color: accent,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.2,
-                              ),
+                              color: accent,
+                              size: 15,
+                              weight: FontWeight.w800,
                             ),
                           ],
                         ),
@@ -306,14 +303,11 @@ class SplitTransactionSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              EmberMoney(
                 formatAmount(split.amount, displayCurrency),
-                style: const TextStyle(
-                  color: Ember.text,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                ),
+                color: Ember.text,
+                size: 14,
+                weight: FontWeight.w800,
               ),
               const SizedBox(height: 3),
               EmberTag(

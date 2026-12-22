@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/savings_goal_sheet.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -89,13 +90,12 @@ class SavingsGoalDetailScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                   color: cs.onSurface.withValues(alpha: 0.6))),
                           const SizedBox(height: 4),
-                          Text(
+                          EmberMoney(
                               formatAmount(currentGoal.currentAmount,
                                   currentGoal.currency),
-                              style: TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w900,
-                                  color: color)),
+                              size: 28,
+                              weight: FontWeight.w900,
+                              color: color),
                         ],
                       ),
                       Column(
@@ -107,11 +107,11 @@ class SavingsGoalDetailScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                   color: cs.onSurface.withValues(alpha: 0.6))),
                           const SizedBox(height: 4),
-                          Text(
+                          EmberMoney(
                               formatAmount(
                                   currentGoal.targetAmount, currentGoal.currency),
-                              style: const TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.w800)),
+                              size: 20,
+                              weight: FontWeight.w800),
                         ],
                       ),
                     ],

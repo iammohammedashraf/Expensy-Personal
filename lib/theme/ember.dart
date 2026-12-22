@@ -2427,6 +2427,21 @@ String emberDateTime(
 
 /// The same phrase without the year, for a row that has less width.
 /// Day and month only, in the same shape [emberDateTimeShort] uses.
+/// A whole date with its year, spelled in the language the app is in: the
+/// month is named in Arabic rather than left Latin on an Arabic page, and the
+/// day stays in front of it instead of being carried to the end of the line by
+/// bidi. English keeps the shape the app already writes.
+String emberDateLong(DateTime when, String localeName) {
+  final isArabic = localeName.toLowerCase().startsWith('ar');
+  if (!isArabic) return AppDate('d MMM yyyy').format(when);
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return Numerals.digits(
+      '${when.day} ${months[when.month - 1]} ${when.year}');
+}
+
 String emberDateOnlyShort(DateTime when, String localeName) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
   if (isArabic) return Numerals.digits('${when.day}/${when.month}');
@@ -2476,8 +2491,15 @@ class EmberMoney extends StatelessWidget {
   /// "2,480.00 EGP", "٢٬٤٨٠.٠٠ ج.م", "-1,234.56 EGP".
   final String text;
   final double size;
-  final Color color;
+
+  /// Null means the colour of the text around it, so a figure dropped into a
+  /// row or a tile keeps the colour that row already chose.
+  final Color? color;
   final FontWeight weight;
+
+  /// A figure that is the whole of a centred line needs to say so; the rest
+  /// take the alignment of the line they sit on.
+  final TextAlign? textAlign;
 
   /// [EmberMoneyVariant.plain] unless this figure is the headline of its
   /// screen or card.
@@ -2487,9 +2509,10 @@ class EmberMoney extends StatelessWidget {
     this.text, {
     super.key,
     this.size = 14,
-    this.color = Ember.text,
+    this.color,
     this.weight = FontWeight.w700,
     this.variant = EmberMoneyVariant.plain,
+    this.textAlign,
   });
 
   @override
@@ -2509,12 +2532,15 @@ class EmberMoney extends StatelessWidget {
     // way, so the column still reads as a column.
     const List<FontFeature> figureFeatures = [];
     final hero = variant == EmberMoneyVariant.hero;
+    final base = color ??
+        DefaultTextStyle.of(context).style.color ??
+        Ember.text;
     return Text.rich(
       TextSpan(children: [
         TextSpan(
             text: whole,
             style: TextStyle(
-                color: color,
+                color: base,
                 fontSize: size,
                 fontWeight: weight,
                 height: 1.0,
@@ -2525,7 +2551,7 @@ class EmberMoney extends StatelessWidget {
               style: TextStyle(
                   // Only a hero figure dims its fraction. Everywhere else the
                   // amount is one figure: one size, one weight, one colour.
-                  color: hero ? color.withValues(alpha: 0.62) : color,
+                  color: hero ? base.withValues(alpha: 0.62) : base,
                   // In Arabic-Indic numerals the zero is a dot, so a
                   // shrunken ".00" reads as an ellipsis and the figure looks
                   // cut off. There the fraction keeps the figure's size and
@@ -2540,11 +2566,12 @@ class EmberMoney extends StatelessWidget {
           TextSpan(
               text: ' $unit',
               style: TextStyle(
-                  color: color.withValues(alpha: 0.8),
+                  color: base.withValues(alpha: 0.8),
                   fontSize: size,
                   fontWeight: weight,
                   height: 1.0)),
       ]),
+      textAlign: textAlign,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );

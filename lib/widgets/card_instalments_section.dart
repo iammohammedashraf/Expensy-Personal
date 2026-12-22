@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import 'shared_widgets.dart' show CategoryChipPicker;
 import '../utils/numerals.dart';
 
@@ -160,10 +161,12 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                 Text('Due in $monthLabel',
                     style: const TextStyle(fontSize: 12.5)),
                 const Spacer(),
-                Text(fmt(monthTotal),
-                    key: const Key('instMonthTotal'),
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w800)),
+                EmberMoney(
+                fmt(monthTotal),
+                key: const Key('instMonthTotal'),
+                size: 14,
+                weight: FontWeight.w800,
+              ),
               ]),
             ),
             if (dueRows.isEmpty)

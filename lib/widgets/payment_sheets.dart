@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/snackbar.dart';
 import 'shared_widgets.dart';
 import '../utils/numerals.dart';
@@ -348,10 +349,10 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text(formatAmount(e.amount, e.currency),
+            EmberMoney(formatAmount(e.amount, e.currency),
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 13, color: cs.onSurface.withValues(alpha: 0.65))),
+                size: 13,
+                color: cs.onSurface.withValues(alpha: 0.65)),
             const SizedBox(height: 16),
             SegmentedButton<bool>(
               key: const Key('historyStatus'),

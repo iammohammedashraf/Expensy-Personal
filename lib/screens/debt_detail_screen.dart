@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/record_time.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/transactions/transaction_row.dart';
@@ -90,12 +91,12 @@ class DebtDetailScreen extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.8))),
                 ]),
                 const SizedBox(height: 12),
-                Text(fmt(live.amount),
-                    style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: -0.6)),
+                EmberMoney(
+                fmt(live.amount),
+                size: 28,
+                weight: FontWeight.w900,
+                color: Colors.white,
+              ),
                 const SizedBox(height: 12),
                 Row(children: [
                   _Figure(label: 'Paid', value: fmt(live.paidAmount)),

@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../utils/account_names.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import 'account_detail_screen.dart';
 import '../widgets/balance_changes_section.dart';
 import '../widgets/card_instalments_section.dart';
@@ -127,14 +128,13 @@ class CardDetailScreen extends StatelessWidget {
                     ),
                 ]),
                 const Spacer(),
-                Text(
+                EmberMoney(
+                
                   fmt(acc.balance),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                size: 26,
+                weight: FontWeight.w800,
+                color: Colors.white,
+              ),
                 if (statement != null && statement.creditLimit > 0) ...[
                   const SizedBox(height: 8),
                   ClipRRect(
@@ -253,9 +253,11 @@ class CardDetailScreen extends StatelessWidget {
                       leading: const Icon(Icons.event_repeat_rounded, size: 20),
                       title: Text(l10n.creditCard_stillToBeBilled,
                           style: const TextStyle(fontSize: 13)),
-                      trailing: Text(fmt(committed),
-                          style: const TextStyle(
-                              fontSize: 13, fontWeight: FontWeight.w600)),
+                      trailing: EmberMoney(
+                fmt(committed),
+                size: 13,
+                weight: FontWeight.w600,
+              ),
                     ),
                     if (statement.creditLimit > 0)
                       ListTile(
@@ -264,10 +266,12 @@ class CardDetailScreen extends StatelessWidget {
                         leading: const Icon(Icons.savings_outlined, size: 20),
                         title: Text(l10n.creditCard_availableAfterInstalments,
                             style: const TextStyle(fontSize: 13)),
-                        trailing: Text(
+                        trailing: EmberMoney(
+                
                             fmt(statement.availableCredit - committed),
-                            style: const TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w600)),
+                size: 13,
+                weight: FontWeight.w600,
+              ),
                       ),
                   ]);
                 }),
@@ -324,11 +328,12 @@ class CardDetailScreen extends StatelessWidget {
                         const Icon(Icons.account_balance_outlined, size: 20),
                     title: Text(l10n.creditCard_statementBalance,
                         style: const TextStyle(fontSize: 13)),
-                    trailing: Text(
+                    trailing: EmberMoney(
+                
                       fmt(statement.statementBalance),
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
+                size: 13,
+                weight: FontWeight.w600,
+              ),
                   ),
               ]),
             ),

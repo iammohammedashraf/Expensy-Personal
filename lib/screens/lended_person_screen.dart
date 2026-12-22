@@ -122,11 +122,12 @@ class LendedPersonScreen extends StatelessWidget {
                 )),
               ),
               const SizedBox(height: 10),
-              Text(fmt(balance.abs()),
-                  style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      color: cs.onSurface)),
+              EmberMoney(
+                fmt(balance.abs()),
+                size: 28,
+                weight: FontWeight.w900,
+                color: cs.onSurface,
+              ),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

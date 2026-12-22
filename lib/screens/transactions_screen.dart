@@ -1375,16 +1375,13 @@ class _LendedTile extends StatelessWidget {
                   fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
             ),
             const SizedBox(height: 2),
-            Text(
-              signedAmount(l.amount, displayCurrency,
-                  isLent ? '-' : '+'),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: l.isSettled
-                    ? cs.onSurface.withValues(alpha: 0.4)
-                    : amountColor,
-              ),
+            EmberMoney(
+              signedAmount(l.amount, displayCurrency, isLent ? '-' : '+'),
+              size: 13,
+              weight: FontWeight.w700,
+              color: l.isSettled
+                  ? cs.onSurface.withValues(alpha: 0.4)
+                  : amountColor,
             ),
             if (l.isSettled)
               Text(
@@ -1545,11 +1542,8 @@ class _LoanPaymentTile extends StatelessWidget {
                     fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
               ),
               const SizedBox(height: 2),
-              Text(signedAmount(p.amount, displayCurrency, '-'),
-                  style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: loanColor)),
+              EmberMoney(signedAmount(p.amount, displayCurrency, '-'),
+                  size: 13.5, weight: FontWeight.w800, color: loanColor),
             ]),
         onTap: onTap,
         onLongPress: onLongPress,
@@ -1603,12 +1597,12 @@ class _LoanTakenTile extends StatelessWidget {
                   fontSize: 10.5, color: cs.onSurface.withValues(alpha: 0.5)),
             ),
             const SizedBox(height: 2),
-            Text(
-                signedAmount(loan.principal, acc?.currency ?? loan.currency, '+'),
-                style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: loanColor)),
+            EmberMoney(
+                signedAmount(loan.principal, acc?.currency ?? loan.currency,
+                    '+'),
+                size: 13.5,
+                weight: FontWeight.w800,
+                color: loanColor),
           ]),
       onTap: onTap,
     );
@@ -1687,14 +1681,12 @@ class _ContributionTile extends StatelessWidget {
             color: cs.onSurface.withValues(alpha: 0.5),
           ),
         ),
-        trailing: Text(
+        trailing: EmberMoney(
           signedAmount(c.amount, goal?.currency ?? app.settings.currency,
               isContrib ? '-' : '+'),
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: amountColor,
-          ),
+          size: 13,
+          weight: FontWeight.w700,
+          color: amountColor,
         ),
         onTap: onTap,
         onLongPress: onLongPress,

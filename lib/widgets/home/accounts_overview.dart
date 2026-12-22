@@ -406,14 +406,13 @@ class _TierCard extends StatelessWidget {
                   // A tier whose only account is left out reads 0.00 above;
                   // this says what that 0.00 is leaving out, in the same
                   // column as every other figure.
-                  Text(
+                  EmberMoney(
+                
                     _amountOnly(leftOutValue, currency),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: Ember.muted,
-                    ),
-                  ),
+                size: 11,
+                weight: FontWeight.w700,
+                color: Ember.muted,
+              ),
                   const SizedBox(width: 4),
                   SizedBox(
                     width: _kCurrencySlot,
@@ -514,14 +513,13 @@ class _AccountRow extends StatelessWidget {
                 ],
               ),
             ),
-            Text(
+            EmberMoney(
+                
               _amountOnly(account.balance, account.currency),
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
+                size: 15,
+                weight: FontWeight.w800,
                 color: Ember.text,
               ),
-            ),
             const SizedBox(width: 4),
             SizedBox(
               width: _kCurrencySlot,

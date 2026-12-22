@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -239,16 +240,14 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      EmberMoney(
                         formatAmount(statement.totalOutstandingDebt,
                             widget.cardAccount.currency),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: statement.totalOutstandingDebt > 0
-                              ? cs.error
-                              : cs.primary,
-                        ),
+                        size: 20,
+                        weight: FontWeight.w900,
+                        color: statement.totalOutstandingDebt > 0
+                            ? cs.error
+                            : cs.primary,
                       ),
                     ],
                   ),
@@ -265,13 +264,11 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        EmberMoney(
                           formatAmount(statement.statementBalance,
                               widget.cardAccount.currency),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          size: 16,
+                          weight: FontWeight.w800,
                         ),
                       ],
                     ),
@@ -411,15 +408,11 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        Text(
+                        EmberMoney(
                           formatAmount(acc.balance, acc.currency),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: acc.balance >= 0
-                                ? cs.primary
-                                : cs.error,
-                          ),
+                          size: 13,
+                          weight: FontWeight.w700,
+                          color: acc.balance >= 0 ? cs.primary : cs.error,
                         ),
                       ],
                     ),
@@ -563,13 +556,11 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
               ),
             ),
             if (amount != null)
-              Text(
+              EmberMoney(
                 formatAmount(amount, currency),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: selected ? cs.primary : cs.onSurface,
-                ),
+                size: 14,
+                weight: FontWeight.w800,
+                color: selected ? cs.primary : cs.onSurface,
               ),
           ],
         ),

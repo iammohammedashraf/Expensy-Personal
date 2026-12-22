@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
@@ -399,13 +400,11 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
+            child: EmberMoney(
               formatAmount(amount, currency),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
+              size: 13,
+              weight: FontWeight.w800,
+              color: color,
             ),
           ),
         ],
@@ -520,13 +519,11 @@ class _MonthCardState extends State<_MonthCard> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
+                          EmberMoney(
                             formatAmount(widget.data.netFlow, widget.currency),
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              color: netColor,
-                            ),
+                            size: 16,
+                            weight: FontWeight.w900,
+                            color: netColor,
                           ),
                           Text(
                             l10n.yearly_netFlow,
@@ -582,13 +579,12 @@ class _MonthCardState extends State<_MonthCard> {
                               const SizedBox(height: 6),
                               FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(
-                                  formatAmount(widget.data.totalInflow, widget.currency),
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: _kGreenAccent,
-                                  ),
+                                child: EmberMoney(
+                                  formatAmount(widget.data.totalInflow,
+                                      widget.currency),
+                                  size: 15,
+                                  weight: FontWeight.w800,
+                                  color: _kGreenAccent,
                                 ),
                               ),
                             ],
@@ -625,13 +621,12 @@ class _MonthCardState extends State<_MonthCard> {
                               const SizedBox(height: 6),
                               FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(
-                                  formatAmount(widget.data.totalOutflow, widget.currency),
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: cs.error,
-                                  ),
+                                child: EmberMoney(
+                                  formatAmount(widget.data.totalOutflow,
+                                      widget.currency),
+                                  size: 15,
+                                  weight: FontWeight.w800,
+                                  color: cs.error,
                                 ),
                               ),
                             ],
@@ -742,12 +737,10 @@ class _MonthCardState extends State<_MonthCard> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Text(
+          EmberMoney(
             formatAmount(amount, widget.currency),
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
+            size: 14,
+            weight: FontWeight.w700,
           ),
         ],
       ),

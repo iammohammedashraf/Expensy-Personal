@@ -11,6 +11,7 @@ import '../providers/app_provider.dart';
 import '../widgets/home/select_period_sheet.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import 'package:flutter/foundation.dart';
 import '../providers/aggregations.dart';
@@ -595,14 +596,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       ),
                     ),
                   ),
-                  Text(
+                  EmberMoney(
+                
                     fmt(periodLoanPayments),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: cs.primary,
-                    ),
-                  ),
+                size: 14,
+                weight: FontWeight.w800,
+                color: cs.primary,
+              ),
                 ],
               ),
             ),
@@ -634,13 +634,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(fmt(dailyAverage),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: cs.primary)),
+                        EmberMoney(fmt(dailyAverage),
+                            size: 20,
+                            weight: FontWeight.w800,
+                            color: cs.primary),
                         Text(l10n.insights_perDayBasedOn(periodDays.toString()),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -826,11 +823,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           color: cs.onSurface.withValues(alpha: 0.5)),
                     ),
                   ])),
-                  Text(fmt(biggestAmt),
-                      style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: cs.error)),
+                  EmberMoney(
+                fmt(biggestAmt),
+                size: 16,
+                weight: FontWeight.w800,
+                color: cs.error,
+              ),
                 ]),
               ),
             ),
@@ -1085,14 +1083,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              EmberMoney(
+                
                                 fmt(app.totalOutstandingLoanDebt),
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: cs.primary,
-                                ),
-                              ),
+                size: 16,
+                weight: FontWeight.w800,
+                color: cs.primary,
+              ),
                             ],
                           ),
                         ),
@@ -1110,14 +1107,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 ),
                               ),
                               const SizedBox(height: 2),
-                              Text(
+                              EmberMoney(
+                
                                 fmt(app.totalMonthlyLoanObligation),
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: cs.primary,
-                                ),
-                              ),
+                size: 16,
+                weight: FontWeight.w800,
+                color: cs.primary,
+              ),
                             ],
                           ),
                         ),
@@ -1238,8 +1234,11 @@ class _InsightsScreenState extends State<InsightsScreen> {
           const SizedBox(width: 10),
           Expanded(child: Text(catName,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
-          Text(fmt(cur),
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          EmberMoney(
+                fmt(cur),
+                size: 13,
+                weight: FontWeight.w700,
+              ),
           const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),

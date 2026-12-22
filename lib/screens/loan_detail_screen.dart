@@ -6,6 +6,7 @@ import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import 'loans_screen.dart';
@@ -192,13 +193,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    EmberMoney(
                       formatAmount(remaining, cur),
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
-                        color: remaining > 0 ? cs.primary : kSuccessColor,
-                      ),
+                      size: 26,
+                      weight: FontWeight.w900,
+                      color: remaining > 0 ? cs.primary : kSuccessColor,
                     ),
                     const SizedBox(height: 12),
                     Row(
