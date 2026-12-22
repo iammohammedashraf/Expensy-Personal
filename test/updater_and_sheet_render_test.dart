@@ -75,6 +75,17 @@ GPL-3.0, original attribution kept.
 
 - **One month, one control, one total.** The plans screen states the month once,
   above the total it belongs to.
+
+<!-- ar -->
+
+## قرش 1.22.1.2.130 «بلسانه»
+
+**اللي اتصلّح**
+
+- **التحديث بقى بيتثبّت تاني.** الملف كان بينزل في مجلد التطبيق مش قادر
+  يسلّمه لمثبّت أندرويد، فكل تحديث كان بيفشل في آخر خطوة.
+- **الكارت بيتكلم لغة الشاشة.** الملاحظات بقت بتتعرض صح، والملاحظات الطويلة
+  بتتحرك جوّه الكارت.
 ''';
 
 Widget _host(Widget child, String lang, {AppProvider? app}) {

@@ -52,4 +52,26 @@ Personal Android build. Fork of [mina-android/Expensy](https://example.com/x).
   test('an unknown release body with no markers passes through unchanged', () {
     expect(_text(releaseNoteSpans('Plain line.\nSecond line.')), 'Plain line.\nSecond line.');
   });
+
+  group('a body that carries both languages', () {
+    const both = 'English line one.\n\n<!-- ar -->\n\nسطر عربي واحد.';
+
+    test('an English screen gets the English half', () {
+      final half = releaseBodyFor(both, isAr: false);
+      expect(half, 'English line one.');
+      expect(half.contains('<!--'), isFalse);
+    });
+
+    test('an Arabic screen gets the Arabic half', () {
+      expect(releaseBodyFor(both, isAr: true), 'سطر عربي واحد.');
+    });
+
+    test('an Arabic screen with no Arabic half gets nothing at all', () {
+      expect(releaseBodyFor('English only.', isAr: true), '');
+    });
+
+    test('an English screen with no marker gets the whole body', () {
+      expect(releaseBodyFor('English only.', isAr: false), 'English only.');
+    });
+  });
 }

@@ -1,3 +1,11 @@
+<!--
+Each section is the body of one release. It carries both languages: English
+first, then a line holding only `<!-- ar -->`, then the Arabic half. The release
+page on GitHub draws the two halves one after the other and hides the marker;
+the app's update card shows the half the screen can read, and an Arabic screen
+shows nothing rather than an English body mangled by the direction.
+-->
+
 ## Qirsh 1.22.1.2.130 "Own Language"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

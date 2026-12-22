@@ -12,6 +12,24 @@ import '../screens/whats_new_screen.dart';
 import '../theme/ember.dart';
 
 
+
+/// The marker that separates a release body's two languages: English first,
+/// then this line on its own, then Arabic. It is an HTML comment, so the
+/// release page on GitHub draws the two halves stacked and hides the marker.
+const String kArabicNotesMarker = '<!-- ar -->';
+
+/// The half of a release body a screen can read. An Arabic screen with no
+/// Arabic half gets nothing: English body text on an Arabic screen is mangled
+/// by the direction and reads as a broken app.
+String releaseBodyFor(String body, {required bool isAr}) {
+  final at = body.indexOf(kArabicNotesMarker);
+  if (!isAr) {
+    return (at < 0 ? body : body.substring(0, at)).trimRight();
+  }
+  if (at < 0) return '';
+  return body.substring(at + kArabicNotesMarker.length).trim();
+}
+
 /// The release body is written in Markdown for the repository, and this card is
 /// the other place it is read. This draws the subset those bodies use - a `##`
 /// heading, `**bold**`, inline `code`, `- ` bullets and `[text](url)` links -
@@ -130,7 +148,7 @@ class UpdateCardBody extends StatelessWidget {
         : localizedUpdateNotes(release.version, isAr);
     final notes = release == null
         ? ''
-        : (translated ?? (isAr ? '' : release.notes));
+        : (translated ?? releaseBodyFor(release.notes, isAr: isAr));
     return EmberFloatCard(
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
