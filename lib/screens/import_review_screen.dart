@@ -94,7 +94,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  '${_draft.needsYou.length} ${l10n.cashew_leftToDecide}',
+                  l10n.cashew_leftToDecide(_draft.needsYou.length),
                   style: TextStyle(fontSize: 12, color: cs.error),
                 ),
               ),
@@ -109,8 +109,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(
-                        '${l10n.cashew_import} ${_draft.included.length} ${l10n.cashew_transactions}'),
+                    : Text(l10n.cashew_importButton(_draft.included.length)),
               ),
             ),
           ]),
@@ -188,6 +187,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             ),
             Text(
               '${line.type == 'income' ? '+' : '-'}${line.row.amount.toStringAsFixed(2)}',
+              // The sign belongs in front of the digits. Read right to left a
+              // bare sign drifts to the end of the run and the row says the
+              // opposite of what it means, so the amount lays out LTR as one
+              // token, the way the balance rows already do it.
+              textDirection: TextDirection.ltr,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 13,
@@ -295,8 +299,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       if (!mounted) return;
       showAppSnackbar(
           context,
-          '${AppLocalizations.of(context)!.cashew_imported} ${result.transactions} '
-          '${AppLocalizations.of(context)!.cashew_transactions}');
+          AppLocalizations.of(context)!
+              .cashew_importedCount(result.transactions));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
