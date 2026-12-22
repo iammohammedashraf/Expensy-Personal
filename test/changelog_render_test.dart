@@ -76,7 +76,7 @@ void main() {
     // One card for the newest night, and it carries the whole night's name.
     final cards = changelogCards();
     expect(cards.first.version, kReleaseNotes.first.version);
-    expect(cards.first.headline, 'Years of Data');
+    expect(cards.first.headline, 'Whole Ledger');
     expect(find.text('v${cards.first.version}'), findsOneWidget);
 
     final boundary =

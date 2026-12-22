@@ -39,7 +39,7 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.21.4.0.123', 'Years of Data', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.22.0.0.123', 'Whole Ledger', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.file_upload_outlined,
         'The books you already keep come across',
@@ -66,6 +66,24 @@ const List<ReleaseNotes> kReleaseNotes = [
         titleAr: 'اللي صنّفته قبل كده بيعلّمها',
         detailAr:
             'السطر اللي كلماته استخدمتها قبل كده بيروح للتصنيف اللي حطيته فيه آخر مرة، فكل ما تستخدم التطبيق أكتر المطابقة تبقى أدق.',
+    ),
+    ChangeItem(
+        Icons.circle,
+        'A dot beside the version says where it stands',
+        'On Home and beside the version in Settings: green when this build is the newest, amber one build behind, red two or more, compared by build number. Tap it and it asks the release feed at once.',
+        kind: ChangeKind.feature,
+        titleAr: 'نقطة جنب النسخة بتقول هي فين',
+        detailAr:
+            'في الرئيسية وجنب رقم النسخة في الإعدادات: أخضر لما تكون أحدث نسخة، وعَنبري لما تكون ناقصة بناء واحد، وأحمر لما تكون ناقصة اتنين أو أكتر، والمقارنة برقم البناء. ودوس عليها تسأل النسخ على طول.',
+    ),
+    ChangeItem(
+        Icons.published_with_changes_rounded,
+        'A balance correction is its own kind of row',
+        'Change an account balance by hand and the app posts a correction: a withdrawal or a deposit, never income and never an expense. It moves that account and nothing else, stays out of spending, budgets and Analysis, and deleting it puts the balance back.',
+        kind: ChangeKind.feature,
+        titleAr: 'تصحيح الرصيد بقى نوع لوحده',
+        detailAr:
+            'لو غيّرت رصيد حساب بإيدك، التطبيق بيسجّل تصحيح: سحب أو إيداع، مش دخل ومش مصروف. بيحرّك الحساب ده وبس، وبيفضل بره المصروفات والميزانيات والتحليل، ولو مسحته بيرجّع الرصيد.',
     ),
     ChangeItem(
         Icons.account_balance_wallet_outlined,
@@ -1563,7 +1581,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
-  '1.21.4.0.123': '2026-12-22',
+  '1.22.0.0.123': '2026-12-22',
   '1.21.3.0.122': '2026-12-22',
   '1.1.0.0': '2026-05-05',
   '1.2.0.0': '2026-10-03',
@@ -1675,7 +1693,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
-  '1.21.4.0.123': 'Years of Data',
+  '1.22.0.0.123': 'Whole Ledger',
   '1.21.3.0.122': 'The Dot Tells',
   '1.21.2.0.121': 'Half Past',
   '1.21.1.0.120': 'Every Line Holds',
@@ -1717,7 +1735,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
-  '1.21.4.0.123': 'سنين بيانات',
+  '1.22.0.0.123': 'دفتر كامل',
   '1.21.3.0.122': 'النقطة بتقول',
   '1.21.2.0.121': 'ونص',
   '1.21.1.0.120': 'كل سطر ماسك',
