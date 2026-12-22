@@ -4,6 +4,7 @@ import '../widgets/category_icon_picker.dart';
 import '../utils/category_icon_catalog.dart';
 import 'transactions_screen.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';

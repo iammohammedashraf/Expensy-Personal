@@ -494,8 +494,6 @@ class _ContributionSheetState extends State<_ContributionSheet> {
                   _submit();
                 },
                 style: FilledButton.styleFrom(
-                  backgroundColor: Ember.saveExpense,
-                  foregroundColor: Ember.saveText,
                     backgroundColor: widget.isContribution
                         ? kSuccessColor
                         : Theme.of(context).colorScheme.error,

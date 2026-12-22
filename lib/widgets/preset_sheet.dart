@@ -5,6 +5,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
