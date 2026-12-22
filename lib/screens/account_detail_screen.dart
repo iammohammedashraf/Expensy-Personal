@@ -202,6 +202,18 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             onPressed: () => AccountsScreen.openSheet(context,
                 existing: acc, isCard: isCard),
           ),
+          // The destructive action lives here now, not on the row: a list is
+          // for reading, and this page is where the account is managed.
+          IconButton(
+            key: const Key('accountDelete'),
+            tooltip: l10n.shared_widgets_delete_,
+            icon: const Icon(Icons.delete_outline_rounded),
+            color: Theme.of(context).colorScheme.error,
+            onPressed: () async {
+              await AccountsScreen.confirmDeleteAccount(context, acc);
+              if (context.mounted) Navigator.maybePop(context);
+            },
+          ),
         ],
       ),
       body: EmberPage(
