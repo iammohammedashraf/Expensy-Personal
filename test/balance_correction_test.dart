@@ -185,6 +185,12 @@ void main() {
       }
       expect(find.byKey(const Key('transactionDetailEdit')), findsNothing);
       expect(find.byKey(const Key('transactionDetailDuplicate')), findsNothing);
+      // The card names the entry the way the row does, says which way the
+      // balance moved in his own language, and shows the figure as a size.
+      expect(find.text(l10n.correction_title), findsWidgets);
+      expect(find.text(l10n.correction_deposit), findsWidgets);
+      expect(find.text(formatAmount(90, 'EGP')), findsWidgets);
+      expect(find.text(signedAmount(90, 'EGP', '-')), findsNothing);
       await _capture(tester, 'balance-correction-card-$lang');
 
       // Deleting it puts the money back: the withdrawal returns what it took.
