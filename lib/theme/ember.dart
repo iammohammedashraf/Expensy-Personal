@@ -2024,7 +2024,8 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
                           padding: const EdgeInsetsDirectional.only(
                               start: 4, bottom: 2),
                           child: Text(
-                            l10n.recurring_installments(kids.length),
+                            l10n.recurring_installments(
+                                Numerals.count(kids.length)),
                             key: Key('planGroup_${card.id}'),
                             style: const TextStyle(
                                 color: Ember.faint,
@@ -2089,7 +2090,8 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
             padding: const EdgeInsetsDirectional.only(
                 start: 6, top: 12, bottom: 6),
             child: Text(
-              l10n.recurring_installments(orphanPlans.length),
+              l10n.recurring_installments(
+                  Numerals.count(orphanPlans.length)),
               key: const Key('acctGroup_orphanPlans'),
               style: const TextStyle(
                   color: Ember.faint,

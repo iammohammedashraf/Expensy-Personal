@@ -343,7 +343,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
       showHandle: true,
       maxHeightFactor: 0.92,
       title: l10n.transactions_bulkEdit,
-      subtitle: l10n.transactions_selectedCount(total),
+      subtitle: l10n.transactions_selectedCount(total, Numerals.count(total)),
       children: [
         Text(
           l10n.bulkEdit_pickFields,

@@ -1712,7 +1712,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           _billLines.fold<double>(0, (sum, l) => sum + l.amount);
       line(
           l10n.bill_pill,
-          '${l10n.bill_peopleCount(_billLines.length)} · '
+          '${l10n.bill_peopleCount(Numerals.count(_billLines.length))} · '
               '${l10n.bill_yourShare}: ${formatAmount(own < 0 ? 0 : own, currency)}');
     }
 

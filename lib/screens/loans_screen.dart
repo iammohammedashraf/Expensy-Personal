@@ -241,8 +241,8 @@ class _LoanCard extends StatelessWidget {
                 children: [
                   Text(
                     l10n.recurring_paidPayments(
-                        app.loanPaidCount(loan).toString(),
-                        loan.durationMonths.toString()),
+                        Numerals.count(app.loanPaidCount(loan)),
+                        Numerals.count(loan.durationMonths)),
                     style: TextStyle(
                       fontSize: 11,
                       color: cs.onSurface.withValues(alpha: 0.55),

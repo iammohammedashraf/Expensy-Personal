@@ -910,13 +910,13 @@ class _BulkBar extends StatelessWidget {
         TextButton.icon(
           onPressed: onSkip,
           icon: const Icon(Icons.skip_next_outlined, size: 16),
-          label: Text(l10n.recurring_skipSelected('$count')),
+          label: Text(l10n.recurring_skipSelected(Numerals.count(count))),
         ),
         const SizedBox(width: 6),
         FilledButton.icon(
           onPressed: onPay,
           icon: const Icon(Icons.check_circle_outline, size: 16),
-          label: Text(l10n.recurring_paySelected('$count')),
+          label: Text(l10n.recurring_paySelected(Numerals.count(count))),
         ),
       ]),
     );

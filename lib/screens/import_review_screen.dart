@@ -9,6 +9,7 @@ import '../import/import_draft.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../utils/snackbar.dart';
+import '../utils/numerals.dart';
 
 class ImportReviewScreen extends StatefulWidget {
   final ImportDraft draft;
@@ -94,7 +95,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  l10n.cashew_leftToDecide(_draft.needsYou.length),
+                  l10n.cashew_leftToDecide(
+                      Numerals.count(_draft.needsYou.length)),
                   style: TextStyle(fontSize: 12, color: cs.error),
                 ),
               ),
@@ -109,7 +111,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(l10n.cashew_importButton(_draft.included.length)),
+                    : Text(l10n.cashew_importButton(
+                        Numerals.count(_draft.included.length))),
               ),
             ),
           ]),

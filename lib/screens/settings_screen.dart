@@ -630,7 +630,7 @@ class SettingsScreen extends StatelessWidget {
                       title: Text(l10n.settings_changelog,
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text(l10n.settings_changelogSub(
-                          '${kReleaseNotes.length}')),
+                          Numerals.count(kReleaseNotes.length))),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(

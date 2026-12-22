@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../services/pdf_report_service.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 
 // ── enum ExportFormat ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for ExportFormat.
@@ -262,7 +263,7 @@ class _ExportScreenState extends State<ExportScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.export_txCount(count),
+                          l10n.export_txCount(Numerals.count(count)),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: cs.primary,

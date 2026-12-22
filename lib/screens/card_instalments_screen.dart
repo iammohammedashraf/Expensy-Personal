@@ -11,6 +11,7 @@ import '../widgets/fintech_components.dart';
 import '../widgets/shared_widgets.dart';
 import '../theme/app_theme.dart';
 import 'accounts_screen.dart';
+import '../utils/numerals.dart';
 
 class CardInstalmentsScreen extends StatelessWidget {
   const CardInstalmentsScreen({super.key});
@@ -53,7 +54,8 @@ class CardInstalmentsScreen extends StatelessWidget {
             FintechHeader(
               title: l10n.card_instalments,
               subtitle: l10n.card_instalmentsHeaderSub(
-                  '$activePlans', formatAmount(monthTotal, app.settings.currency)),
+                  Numerals.count(activePlans),
+                  formatAmount(monthTotal, app.settings.currency)),
               padding:
                   const EdgeInsetsDirectional.only(top: 8, start: 20, end: 16, bottom: 4),
             ),

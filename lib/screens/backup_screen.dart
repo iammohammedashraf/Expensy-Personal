@@ -703,7 +703,8 @@ class _BackupScreenState extends State<BackupScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w700)),
             subtitle: Text(
                 app.orphanLinkCount > 0
-                    ? l10n.backup_integrityFound('${app.orphanLinkCount}')
+                    ? l10n.backup_integrityFound(
+                        Numerals.count(app.orphanLinkCount))
                     : l10n.backup_integritySub,
                 style: const TextStyle(fontSize: 11.5)),
             trailing: const Icon(Icons.chevron_right_rounded),
@@ -721,7 +722,7 @@ class _BackupScreenState extends State<BackupScreen> {
                     children: [
                       Text(total == 0
                           ? l10n.backup_integrityClean
-                          : l10n.backup_integrityFound('$total')),
+                          : l10n.backup_integrityFound(Numerals.count(total))),
                       for (final e in report.entries)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),

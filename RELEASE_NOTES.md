@@ -1,3 +1,16 @@
+## Qirsh 1.22.0.2.126 "One Set"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Fixed**
+
+- **A count is printed in the same numerals as everything else.** Nineteen places wrote a number into a sentence without the app's numeral handling - the selected count in the ledger header, a card's due-in-days line, the backup integrity count, lended's active records, wrapped's zero-spend days, the instalments header, a loan's paid payments, the export count, the changelog count, the import review's two counts, the bill's people count, the recurring skip and pay labels, and the instalment group headers. On an Arabic screen they sat in Western digits beside Arabic-Indic figures; now one set is used throughout.
+- **The Cards tab uses the height it has.** The tab reserved the floating button's lane outside its list instead of inside it, which shortened the list by the height of the button and left a dead band at the foot of the tab that nothing could paint into. The lane is now reserved inside the list, as the Accounts tab already did, so the deck and its panel reach the bottom edge and scroll clear of the button.
+
+**Changed**
+
+- **The test harness draws what a phone draws.** Every render test now sets the language where the app reads it - in the saved settings the provider loads - instead of setting it and having the provider put it back. Arabic frames were being drawn in Arabic strings over the English numeral set, which is why some of them showed Western digits. A guard test now fails the gate if any count reaches a sentence without the app's numeral handling.
+
 ## Qirsh 1.22.0.1.125 "One Figure"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

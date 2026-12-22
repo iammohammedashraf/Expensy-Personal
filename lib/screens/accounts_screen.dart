@@ -381,18 +381,16 @@ class _AccountsScreenState extends State<AccountsScreen> {
                           message: l10n.accounts_noCardsYet,
                           subMessage: l10n.accounts_tapToAddCard,
                         )
-                      : Padding(
-                          padding: EdgeInsets.only(
-                            bottom: NavMetrics.fabViewportInset(
-                              NavMetrics.fabBottomOffset(context),
-                              NavMetrics.fabHeight,
-                            ),
-                          ),
-                          child: ListView(
-                            key: const ValueKey('cards_list'),
-                            padding: const EdgeInsets.fromLTRB(14, 4, 14, 4),
-                            children: [_CardDeck(cards: cardAccounts)],
-                          ),
+                      // The FAB lane is reserved inside the scroll view, as
+                      // the accounts list does it, not outside it: a padding
+                      // around the list shortens the viewport by the height of
+                      // the FAB and leaves a band at the foot of the tab that
+                      // the list can never paint into, whatever it holds.
+                      : ListView(
+                          key: const ValueKey('cards_list'),
+                          padding: EdgeInsets.fromLTRB(14, 4, 14,
+                              NavMetrics.scrollBottomPadding(context)),
+                          children: [_CardDeck(cards: cardAccounts)],
                         )),
             ),
           ),
@@ -3229,7 +3227,8 @@ class _RealWorldCard extends StatelessWidget {
                                     : statement.daysUntilDue == 0
                                         ? l10n.recurring_dueToday
                                         : l10n.recurring_dueInDays(
-                                            statement.daysUntilDue!),
+                                            Numerals.count(
+                                                statement.daysUntilDue!)),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,

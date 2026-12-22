@@ -11,6 +11,7 @@ import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import 'lended_person_screen.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 
 /// Color palette for [LendedPerson] avatars — same 10-color rotation used
 /// to auto-assign colors during the v9→v10 legacy backfill migration, kept
@@ -288,7 +289,8 @@ class _PersonCard extends StatelessWidget {
                     Text(
                       activeCount == 0
                           ? l10n.lended_noActiveRecords
-                          : l10n.lended_activeRecords(activeCount),
+                          : l10n.lended_activeRecords(
+                              activeCount, Numerals.count(activeCount)),
                       style: TextStyle(
                           fontSize: 11,
                           color: cs.onSurface.withValues(alpha: 0.5)),

@@ -39,6 +39,26 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.0.2.126', 'One Set', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.numbers_rounded,
+        'A count in the same numerals as the money',
+        'Nineteen places wrote a number straight into a sentence, so on an Arabic screen a count sat in Western digits beside Arabic-Indic figures: the ledger\'s selected count, a card\'s due-in-days line, the backup count, lended, wrapped, the instalments header, a loan\'s paid payments, the export and changelog counts, the import review, the bill\'s people count and the recurring labels. They all go through the app\'s numeral handling now.',
+        kind: ChangeKind.fix,
+        titleAr: 'العدد بقى بنفس أرقام الفلوس',
+        detailAr:
+            'تسعتاشر مكان كانوا بيكتبوا الرقم على طول جوه الجملة، ففي شاشة عربي كان العدد بأرقام إنجليزي جنب مبالغ بأرقام عربي: عدد المحدد في السجل، وسطر الاستحقاق على الكارت، وعدد النسخ الاحتياطي، واللي سلفت، وملخص السنة، وهيدر التقسيط، ودفعات القرض، وعدد التصدير والسجل، وشاشة الاستيراد، وعدد الأشخاص في الفاتورة، ولافتات المتكررة. كلهم بقوا بيمروا على نفس معالجة الأرقام.',
+    ),
+    ChangeItem(
+        Icons.credit_card_outlined,
+        'The Cards tab uses the height it has',
+        'The tab reserved the floating button\'s lane outside its list instead of inside it, which shortened the list by the button\'s height and left a dead band at the foot of the tab that nothing could paint into. The lane is reserved inside the list now, as the Accounts tab already did.',
+        kind: ChangeKind.fix,
+        titleAr: 'تاب البطاقات بقى بياخد الارتفاع اللي عنده',
+        detailAr:
+            'التاب كان بيحجز طريق الزر العايم برّه القائمة مش جوّاها، فالقائمة كانت بتقصر بقدر ارتفاع الزر، ويفضل شريط ميّت في آخر التاب مفيش حاجة بترسم فيه. دلوقتي الحجز جوه القائمة، زي ما تاب الحسابات بيعمل من الأول.',
+    ),
+  ]),
   ReleaseNotes('1.22.0.1.125', 'One Figure', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.calculate_outlined,
@@ -1610,6 +1630,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.22.0.2.126': '2026-12-22',
   '1.22.0.1.125': '2026-12-22',
   '1.22.0.0.124': '2026-12-22',
   '1.21.3.0.122': '2026-12-22',
@@ -1723,6 +1744,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.22.0.2.126': 'One Set',
   '1.22.0.1.125': 'One Figure',
   '1.22.0.0.124': 'Whole Ledger',
   '1.21.3.0.122': 'The Dot Tells',
@@ -1766,6 +1788,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.22.0.2.126': 'أرقام موحّدة',
   '1.22.0.1.125': 'شكل واحد',
   '1.22.0.0.124': 'دفتر كامل',
   '1.21.3.0.122': 'النقطة بتقول',

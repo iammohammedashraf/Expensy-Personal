@@ -455,7 +455,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             // ── Edge-to-Edge Header (Normal or Selection Mode) ──────────
             if (_selectedIds.isNotEmpty)
               FintechHeader(
-                title: l10n.transactions_selectedCount(_selectedIds.length),
+                title: l10n.transactions_selectedCount(
+                    _selectedIds.length,
+                    Numerals.count(_selectedIds.length)),
                 subtitle:
                     l10n.transactions_selectedItemsCount(_selectedIds.length, Numerals.count(_selectedIds.length)),
                 leading: FintechCircleButton(

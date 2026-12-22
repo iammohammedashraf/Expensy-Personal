@@ -379,7 +379,7 @@ class TransactionSelectionBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final n = count;
     return FintechHeader(
-      title: l10n.transactions_selectedCount(n),
+      title: l10n.transactions_selectedCount(n, Numerals.count(n)),
       subtitle: l10n.transactions_selectedItemsCount(n, Numerals.count(n)),
       leading: FintechCircleButton(
         icon: Icons.close_rounded,
