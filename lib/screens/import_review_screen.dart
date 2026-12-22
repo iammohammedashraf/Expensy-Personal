@@ -69,7 +69,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                   for (final f in _Filter.values)
                     ChoiceChip(
                       label: Text(switch (f) {
-                        _Filter.all => '${l10n.cashew_all} (${_draft.included.length})',
+                        _Filter.all => '${l10n.cashew_all} '
+                            '(${_draft.lines.where((l) => l.skipReason == null).length})',
                         _Filter.needsYou => '${l10n.cashew_needsYou} (${_draft.needsYou.length})',
                         _Filter.matched => '${l10n.cashew_matched} (${_draft.confident.length})',
                       }),
