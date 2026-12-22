@@ -213,9 +213,10 @@ class DebtDetailScreen extends StatelessWidget {
             ],
           ),
         ),
-      ],
-    ),
-  );
+        ],
+        ),
+      ),
+    );
   }
 
   /// One payment, in full. Editing a payment changes a debt's paid amount and
@@ -228,6 +229,7 @@ class DebtDetailScreen extends StatelessWidget {
       showDragHandle: true,
       builder: (ctx) {
         final cs = Theme.of(ctx).colorScheme;
+        final l10n = AppLocalizations.of(ctx)!;
         final acc = app.accountById(p.accountId ?? live.accountId ?? '');
         return SafeArea(
           child: Padding(
