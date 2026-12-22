@@ -7,6 +7,48 @@ read, and an Arabic screen shows nothing rather than an English body mangled by
 the direction.
 -->
 
+## Qirsh 1.22.1.2.131 "One Figure"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+Every screen in this round answers one question, and answers it once. The accounts list says what is in each account and what the month did to it. The account page answers what the period did to the account, against the period before it. The card page answers what is owed, when, and how much room is left. The add sheet asks what kind of account it is before it asks anything else. The pencil and the pin left every row for the account page's top bar, so a list is a reading surface again.
+
+**Changed**
+
+- **The accounts row carries both.** The balance is the row's figure again, with the month's movement as a small coloured line under it. A month that moved nothing says nothing, instead of the same sentence printed down the list.
+- **The account page answers the period.** One net figure, the period before it beside it with its own dates, income and spending on one line under them. The transaction count moved to the list header where it counts the list, and the four filters sit on one row instead of wrapping onto two. The period control is still the shared one Home and Insights read; it now sits on the figure it changes.
+- **The card page answers what is owed.** The statement balance with its due date and how close it is beside it, available credit next to it, and the statement date, the unbilled amount and the limit on one line under them. The card art keeps its utilization bar and lost the sentence the panel now says once.
+- **The add sheet asks the kind first.** The kind decides every field after it, so it comes before the name. The set-aside switch appears where it means something: a savings account, or an account that already has it on, so it can still be turned off.
+- **The list is for reading.** The pencil and the pin are off every account row; the account page's top bar carries pin, edit and delete, where the account is managed.
+
+**Fixed**
+
+- **"See all" drew two solid blocks.** Its button style carried a bare text style, which drops the font family, so the label fell back to whatever font the platform had - in both languages.
+- **The card page's reconcile row speaks the app's language.** The row and its dialog were hardcoded English on an Arabic screen, and its sentence ran English words into Arabic figures. Each line is its own message now, so each figure sits inside a sentence its own language built.
+- **The filter row fits.** The English fourth filter was cut mid-word at the screen edge; it reads "Money in / out" now, with all four chips on one row.
+- **The add sheet's currency row.** It printed the code twice and the English currency name on an Arabic sheet. It says the symbol once, and the name only when the name is in the screen's language.
+
+<!-- ar -->
+
+بناء أندرويد شخصي (arm64 release APK). بيتثبّت فوق اللي قبله وبيحافظ على بياناتك. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, والحق الأصلي محفوظ.
+
+كل شاشة في الجولة دي بترد على سؤال واحد، ومرة واحدة. قائمة الحسابات بتقول اللي في كل حساب والحركة عملت فيه إيه الشهر ده. صفحة الحساب بترد على اللي الفترة عملته في الحساب، مقارنة بالفترة اللي قبلها. صفحة البطاقة بترد على المطلوب وإمتى وفاضل كام. وشيت الإضافة بيسأل نوع الحساب قبل أي حاجة تانية. والقلم والدبوس نزلوا من كل سطر على شريط صفحة الحساب، فالقائمة رجعت للقراءة.
+
+**اللي اتغيّر**
+
+- **سطر الحساب بقى شايل الاتنين.** الرصيد رجع هو رقم السطر، وحركة الشهر تحته سطر صغير بلون. والشهر اللي مافيهوش حركة مابيقولش حاجة، بدل ما نفس الجملة تتطبع على كل سطر.
+- **صفحة الحساب بترد على الفترة.** رقم واحد صافي، والفترة اللي قبله جنبه بتاريخها، والدخل والمصروف في سطر واحد تحتهم. وعدّ المعاملات نزل على عنوان القائمة بيعدّ اللي فيها، والفلاتر الأربعة بقوا على سطر واحد بدل ما يتلّفوا على سطرين. وتحكم الفترة لسه هو المشترك اللي الرئيسية والتحليلات بيقروا منه، بس بقى قاعد على الرقم اللي بيغيّره.
+- **صفحة البطاقة بترد على المطلوب.** رصيد الكشف ومعاه تاريخ الاستحقاق وقربها منه، والمتاح جنبه، وتاريخ الكشف وغير المفوتر والحد في سطر واحد تحتهم. وكارت البطاقة فضل فيه شريط الاستخدام، وشال السطر اللي البانل بقى يقوله مرة واحدة.
+- **شيت الإضافة بيسأل النوع الأول.** النوع بيحدد كل خانة بعده، فبقى قبل الاسم. ومفتاح التخصيص بيظهر في مكانه: حساب توفير، أو حساب شغال عليه بالفعل، عشان يفضل يقدر يقفله.
+- **القائمة للقراءة.** القلم والدبوس نزلوا من كل سطر؛ شريط صفحة الحساب بقى فيه الدبوس والتعديل والحذف، مكان إدارة الحساب.
+
+**اللي اتصلّح**
+
+- **«عرض الكل» كان بيرسم مستطيلين.** ستايل الزرار كان شايل ستايل نص من غير نوع خط، فالكلام كان بيرجع لخط النظام - في اللغتين.
+- **سطر مطابقة الرصيد بقى بلغة التطبيق.** السطر والحوار كانوا إنجليزي ثابت على شاشة عربي، والجملة كانت بتمزج كلمات إنجليزي بأرقام عربي. كل سطر بقى رسالة لوحده، فكل رقم قاعد جوّه جملة لغته هي اللي بتبنيها.
+- **سطر الفلاتر بقى يوسع.** الفلتر الرابع بالإنجليزي كان بيتقطع في نص الكلمة عند طرف الشاشة؛ بقى «Money in / out»، والأربعة على سطر واحد.
+- **سطر العملة في شيت الإضافة.** كان بيطبع الكود مرتين واسم العملة بالإنجليزي على شيت عربي. بقى يقول الرمز مرة واحدة، والاسم بس لما يكون بلغة الشاشة.
+
 ## Qirsh 1.22.1.2.130 "Own Language"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

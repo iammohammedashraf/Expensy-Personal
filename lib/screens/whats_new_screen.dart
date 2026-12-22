@@ -39,6 +39,53 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.1.2.131', 'One Figure', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.account_balance_wallet_rounded,
+        'The row says what is in the account',
+        'It carried the month and no balance, so the list could not tell him what was in CIB. The balance is the figure again, with the month under it as a small coloured line, and a month that moved nothing says nothing at all.',
+        kind: ChangeKind.fix,
+        titleAr: 'السطر بيقول اللي في الحساب',
+        detailAr:
+            'السطر كان شايل حركة الشهر من غير رصيد، فالقائمة ماكانتش تقدر تقول اللي في CIB. الرصيد رجع هو الرقم، والحركة تحته سطر صغير بلون، والشهر اللي مافيهوش حركة مابيقولش حاجة خالص.',
+    ),
+    ChangeItem(
+        Icons.compare_arrows_rounded,
+        'The account page answers the period',
+        'One net figure for the period, the period before it beside it with its own dates, and income and spending on one line under them. The count moved to the list header where it counts the list, the four filters sit on one row, and the period control sits on the figure it changes.',
+        kind: ChangeKind.change,
+        titleAr: 'صفحة الحساب بترد على الفترة',
+        detailAr:
+            'رقم واحد صافي للفترة، والفترة اللي قبلها جنبه بتاريخها، والدخل والمصروف في سطر واحد تحتهم. العدّ نزل على عنوان القائمة بيعدّ اللي فيها، والفلاتر الأربعة بقوا على سطر واحد، وتحكم الفترة بقى على الرقم اللي بيغيّره.',
+    ),
+    ChangeItem(
+        Icons.credit_card_rounded,
+        'The card page answers what is owed',
+        'The statement balance with its due date and how close it is beside it, available credit next to it, and the statement date, the unbilled amount and the limit on one line. The card art keeps its bar and lost the sentence the panel now says.',
+        kind: ChangeKind.change,
+        titleAr: 'صفحة البطاقة بترد على المطلوب',
+        detailAr:
+            'رصيد الكشف ومعاه تاريخ الاستحقاق وقربها منه، والمتاح جنبه، وتاريخ الكشف وغير المفوتر والحد على سطر واحد. كارت البطاقة فضل فيه الشريط، وشال السطر اللي البانل بقى يقوله.',
+    ),
+    ChangeItem(
+        Icons.category_outlined,
+        'The add sheet asks the kind first',
+        'The kind is the decision that decides every field after it, so it comes before the name. The set-aside switch appears where it means something: a savings account, or an account that already has it on.',
+        kind: ChangeKind.change,
+        titleAr: 'شيت الإضافة بيسأل النوع الأول',
+        detailAr:
+            'النوع هو القرار اللي بيحدد كل خانة بعده، فبقى قبل الاسم. ومفتاح التخصيص بقى يظهر في مكانه: حساب توفير، أو حساب شغال عليه بالفعل.',
+    ),
+    ChangeItem(
+        Icons.translate_rounded,
+        'The card page speaks the app language',
+        'Its "see all" drew two solid blocks in both languages because the button style dropped the font family, and its reconcile row and dialog were hardcoded English whose sentence ran English words into Arabic figures. Both read in the app language now, and the filter row fits without a chip cut at the edge.',
+        kind: ChangeKind.fix,
+        titleAr: 'صفحة البطاقة بتتكلم لغة التطبيق',
+        detailAr:
+            'زرار «عرض الكل» كان بيرسم مستطيلين مكان الكلمتين في اللغتين لأن ستايل الزرار كان بيشيل نوع الخط، وسطر مطابقة الرصيد وحواره كانوا إنجليزي ثابت وكلامهم بيخلط كلمات إنجليزي بأرقام عربي. الاتنين بقوا بلغة التطبيق، وسطر الفلاتر بقى يوسع من غير ما يتقطع.',
+    ),
+  ]),
   ReleaseNotes('1.22.1.2.130', 'Own Language', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.system_update_alt_rounded,
@@ -1809,6 +1856,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.22.1.2.131': '2026-12-22',
   '1.22.1.2.130': '2026-12-22',
   '1.22.1.1.129': '2026-12-22',
   '1.22.1.0.128': '2026-12-22',
@@ -1899,6 +1947,7 @@ ReleaseNotes currentReleaseNotes() {
 /// name, then the list. A window is named for what it did, not for the build
 /// that happened to land last in it.
 const Map<String, String> kWindowNames = {
+  '1.22.1.2.131': 'One Figure',
   '1.22.1.2.130': 'Own Language',
   '1.22.1.1.129': 'Reachable',
   '1.22.1.0.128': 'One Rule',
@@ -1947,6 +1996,7 @@ const Map<String, String> kWindowNames = {
 
 /// The same names in Arabic, because the card speaks the interface language.
 const Map<String, String> kWindowNamesAr = {
+  '1.22.1.2.131': 'رقم واحد',
   '1.22.1.2.130': 'بلسانه',
   '1.22.1.1.129': 'الطريق',
   '1.22.1.0.128': 'قاعدة واحدة',
