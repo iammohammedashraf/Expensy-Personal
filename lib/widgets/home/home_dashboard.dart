@@ -16,7 +16,9 @@ import '../../screens/card_instalments_screen.dart';
 import '../../screens/debts_loans_screen.dart';
 import '../../screens/gam3ya_screen.dart';
 import '../../screens/analysis_screen.dart';
+import '../../screens/loan_detail_screen.dart';
 import '../../screens/net_worth_screen.dart';
+import '../../screens/recurring_detail_screen.dart';
 import '../../screens/recurring_screen.dart';
 import '../../screens/wishlist_screen.dart';
 import '../../theme/app_theme.dart';
@@ -78,17 +80,40 @@ double _monthlyOf(RecurringPayment r) {
   }
 }
 
+/// A tile's date, with a door to the plan it belongs to when that date has
+/// already passed. Nothing is late, nothing to tap: the line is then plain
+/// text and the only target on the card is the module behind it.
+_TileWhen _whenFor<T>(BuildContext context, DateTime date,
+    Widget Function(T item) screen, T item) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final late = DateTime(date.year, date.month, date.day).isBefore(today);
+  return _TileWhen(date,
+      late: late, open: late ? () => _open(context, screen(item)) : null);
+}
+
 void _open(BuildContext context, Widget screen) {
   AppHaptics.tap(context, HapticStrength.light);
   Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 }
 
 /// The data a tile shows. [lines] only appear at the large size.
+/// The date a module tile carries: when the next thing falls due, whether it
+/// has already fallen, and the door to it when it has. The door exists only
+/// when something is behind, so the marked line is always the late one.
+class _TileWhen {
+  final DateTime date;
+  final bool late;
+  final VoidCallback? open;
+  const _TileWhen(this.date, {this.late = false, this.open});
+}
+
 class _TileData {
   final String value;
   final String subtitle;
   final List<String> lines;
   final Color? valueColor;
+  final _TileWhen? when;
   /// Set by the tile helper when [value] is a plain money total, so it can
   /// count up.
   final double? number;
@@ -97,7 +122,8 @@ class _TileData {
       {this.lines = const [],
       this.valueColor,
       this.number,
-      this.formatter});
+      this.formatter,
+      this.when});
 }
 
 class _DataTile extends StatelessWidget {
@@ -122,7 +148,39 @@ class _DataTile extends StatelessWidget {
         lines: [for (final l in data0.lines) dash(context, l)],
         valueColor: data0.valueColor,
         number: data0.number,
-        formatter: data0.formatter);
+        formatter: data0.formatter,
+        when: data0.when);
+    // The date, and a mark that says it leads somewhere. Without the mark it is
+    // plain text with no target, so the only thing to tap on the card is the
+    // module behind it.
+    Widget? whenLine(_TileWhen w) {
+      final text = Text(
+        w.late ? '${AppDate('d MMM').format(w.date)} · ${AppLocalizations.of(context)!.recurring_overdue}' : AppDate('d MMM').format(w.date),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: w.late ? Ember.accent : Ember.muted),
+      );
+      final row = Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(child: text),
+        if (w.open != null) ...[
+          const SizedBox(width: 3),
+          Icon(Icons.arrow_outward_rounded,
+              size: 12, color: w.late ? Ember.accent : Ember.muted),
+        ],
+      ]);
+      if (w.open == null) return row;
+      return InkWell(
+        key: const Key('tileWhenDoor'),
+        onTap: w.open,
+        borderRadius: BorderRadius.circular(6),
+        child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2), child: row),
+      );
+    }
+
     final titleRow = Row(children: [
       Icon(icon, size: 15, color: Ember.accent),
       const SizedBox(width: 6),
@@ -165,6 +223,10 @@ class _DataTile extends StatelessWidget {
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                         color: muted)),
+                if (data.when != null) ...[
+                  const SizedBox(height: 3),
+                  whenLine(data.when!),
+                ],
               ]),
         ),
         const SizedBox(width: 10),
@@ -185,6 +247,10 @@ class _DataTile extends StatelessWidget {
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color: muted)),
+            if (data.when != null) ...[
+              const SizedBox(height: 2),
+              whenLine(data.when!),
+            ],
             if (size == HomeSize.l && data.lines.isNotEmpty) ...[
               const SizedBox(height: 10),
               Divider(
@@ -304,6 +370,16 @@ List<_Spec> _buildSpecs() {
         } else {
           line = '${l10n.home_owedToYou} ${fmt(owed)} · ${l10n.home_youOwe} ${fmt(owe)}';
         }
+        // What falls due next in this module, loans first because a loan has a
+        // schedule and a lent record only has a date he chose.
+        _TileWhen? when;
+        final loans = app.loans.where((l) => !l.isSettled).toList()
+          ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
+        if (loans.isNotEmpty) {
+          final loan = loans.first;
+          when = _whenFor(c, loan.nextDueDate,
+              (plan) => LoanDetailScreen(loan: loan), loans.first);
+        }
         return _TileData(
           fmt(owed - owe),
           line,
@@ -312,6 +388,7 @@ List<_Spec> _buildSpecs() {
             '${l10n.home_youOwe}: ${fmt(owe)}',
           ],
           valueColor: owed - owe >= 0 ? kSuccessColor : kDangerColor,
+          when: when,
         );
       }, const DebtsLoansScreen());
     }),
@@ -335,6 +412,8 @@ List<_Spec> _buildSpecs() {
             for (final r in plans.take(3))
               '${r.name} · ${fmt(r.amount)} · ${_dateLabel(c, r.nextDate)}'
           ],
+          when: plans.isEmpty ? null : _whenFor(c, plans.first.nextDate,
+              (plan) => RecurringDetailScreen(recurring: plan, fmt: fmt), plans.first),
         );
       }, const CardInstalmentsScreen());
     }),
@@ -377,6 +456,8 @@ List<_Spec> _buildSpecs() {
             for (final r in subs.take(3))
               '${r.name} · ${fmt(r.amount)} · ${_dateLabel(c, r.nextDate)}'
           ],
+          when: subs.isEmpty ? null : _whenFor(c, subs.first.nextDate,
+              (plan) => RecurringDetailScreen(recurring: plan, fmt: fmt), subs.first),
         );
       }, const RecurringScreen());
     }),
