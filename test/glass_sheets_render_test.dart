@@ -166,24 +166,62 @@ void main() {
       Builder(builder: (context) {
         return Scaffold(
           backgroundColor: const Color(0xFF120C0E),
-          body: Column(
+          body: Stack(
             children: [
-              Container(
-                height: 420,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFFFFC857), Color(0xFFFF6F5E)],
+              // Bright from the top of the page to the bottom of it: the sheet
+              // lands on a lit page instead of on the black one the app draws
+              // in normal use, which is the only way to see the fill work.
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFFFC857), Color(0xFFFF6F5E)],
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
-              TextButton(
-                onPressed: () => showSelectPeriodSheet(context),
-                child: const Text('open'),
+              // A pale card whose top edge sits above the sheet and whose body
+              // runs on under it. An opaque pane cuts this card dead along the
+              // sheet's top edge; a see-through one carries it on, softened.
+              Positioned(
+                top: 330,
+                left: 32,
+                right: 32,
+                height: 290,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6F1E7),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
               ),
-              const SizedBox(height: 200),
+              // A second card that lives only under the sheet, with nothing of
+              // it showing above the edge: if the pane is opaque it is gone.
+              Positioned(
+                top: 700,
+                left: 70,
+                right: 70,
+                height: 130,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF3FE0C8),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 24,
+                child: Center(
+                  child: TextButton(
+                    onPressed: () => showSelectPeriodSheet(context),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
             ],
           ),
         );

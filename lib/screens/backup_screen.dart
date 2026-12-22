@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../utils/snackbar.dart';
 import '../utils/haptics.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
@@ -1344,10 +1345,7 @@ class _SelectiveBackupSheetState extends State<_SelectiveBackupSheet> {
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.file_upload_outlined),
           label: Text(l10n.backup_exportSelected(Numerals.count(_selected.length))),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
+          style: sheetActionStyle(),
         ),
       ],
     );
@@ -1580,10 +1578,7 @@ class _SelectiveRestoreSheetState extends State<_SelectiveRestoreSheet> {
               ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
               : const Icon(Icons.restore_page_outlined),
           label: Text(l10n.backup_restoreSelected(Numerals.count(_selected.length))),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
+          style: sheetActionStyle(),
         ),
       ],
     );

@@ -708,6 +708,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
 
               // Log Button
               FilledButton(
+                style: sheetActionStyle(),
                 onPressed: () async {
                   if (!_formKey.currentState!.validate()) return;
                   if (!_skipped && !await _confirm(app, l10n)) return;
