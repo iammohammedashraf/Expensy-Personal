@@ -19,6 +19,14 @@ import 'package:expensy/utils/date_locale_init.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
+/// [source] with its comments removed: a comment that names a call is not a
+/// call, and the note in numerals.dart deliberately names this one.
+String _code(String source) {
+  var out = source.replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '');
+  out = out.replaceAll(RegExp(r'//[^\n]*'), '');
+  return out;
+}
+
 /// A date formatter built with a pattern but no locale, anywhere in [source].
 List<String> _formattersWithoutLocale(String source, String name) {
   final found = <String>[];
@@ -62,6 +70,15 @@ void main() {
     );
   });
 
+  test('a comment that names the call is not a call', () {
+    expect(_code('// initializeDateFormatting is called at startup').contains(
+        'initializeDateFormatting'), isFalse);
+    expect(_code('/* initializeDateFormatting */ void f() {}').contains(
+        'initializeDateFormatting'), isFalse);
+    expect(_code("await initializeDateFormatting('ar');").contains(
+        'initializeDateFormatting'), isTrue);
+  });
+
   test('the date symbols are loaded only where the app starts', () {
     final offenders = <String>[];
     for (final f in Directory('lib')
@@ -69,8 +86,9 @@ void main() {
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart'))) {
       if (f.path.endsWith('utils/date_locale_init.dart')) continue;
-      final src = f.readAsStringSync();
-      if (src.contains('initializeDateFormatting')) offenders.add(f.path);
+      if (_code(f.readAsStringSync()).contains('initializeDateFormatting')) {
+        offenders.add(f.path);
+      }
     }
     expect(offenders, isEmpty,
         reason: 'initializeDateFormatting belongs in date_locale_init.dart, '
@@ -83,7 +101,8 @@ void main() {
         .listSync(recursive: true)
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart'))) {
-      offenders.addAll(_formattersWithoutLocale(f.readAsStringSync(), f.path));
+      offenders.addAll(
+          _formattersWithoutLocale(_code(f.readAsStringSync()), f.path));
     }
     expect(offenders, isEmpty,
         reason: 'a service has no widget tree: it must pass its locale');
