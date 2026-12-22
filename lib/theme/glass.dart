@@ -329,7 +329,16 @@ Future<T?> showGlassSheet<T>(
             data: mq.copyWith(
               viewInsets: mq.viewInsets.copyWith(bottom: 0),
             ),
-            child: Builder(builder: builder),
+            // A glass route is not a Material route, so the sheet's fields
+            // would have no Material ancestor and its ink would paint nowhere.
+            // The helper supplies one for every sheet that moves onto it; the
+            // sheet itself must not paint a coloured box between this and its
+            // content, because that box would hide the ink and the frosted
+            // fill under it. The colour belongs to the pane, not the sheet.
+            child: Builder(
+                builder: (ctx) => Material(
+                    type: MaterialType.transparency,
+                    child: builder(ctx))),
           ),
         ),
       );
