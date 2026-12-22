@@ -62,6 +62,7 @@ class CardDetailScreen extends StatelessWidget {
             !r.isInstallmentEnded)
         .length;
     final recent = txs.take(8).toList();
+    final hideBalance = app.settings.hideBalance;
     final feesByTx = feesByParentTx(app.transactions);
 
     return Scaffold(
@@ -148,21 +149,157 @@ class CardDetailScreen extends StatelessWidget {
                           const AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${l10n.creditCard_availableCredit}: ${fmt(statement.availableCredit)}  ·  '
-                    '${l10n.creditCard_limit}: ${fmt(statement.creditLimit)}',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
                 ],
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+
+          // ── What this card owes ─────────────────────────────────────
+          // The two questions a card page has to answer - what is due and
+          // when, and how much room is left - were two rows among six others
+          // in a settings list, at the same weight as the expiry date. They
+          // are the panel now, in the same shape as the account page's: the
+          // figure, the date that matters beside it, the rest on one line.
+          if (statement != null) ...[
+            Container(
+              key: const ValueKey('cardOwedPanel'),
+              padding: const EdgeInsets.fromLTRB(16, 12, 14, 14),
+              decoration: BoxDecoration(
+                color: Ember.surfaceAlt.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Ember.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.creditCard_statementBalance,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
+                            color: Ember.muted,
+                          ),
+                        ),
+                      ),
+                      if (statement.dueDate != null)
+                        _DuePill(statement: statement, l10n: l10n),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: hideBalance
+                              ? const Text(
+                                  '• • •',
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w900,
+                                    color: Ember.text,
+                                  ),
+                                )
+                              : EmberMoney(
+                                  fmt(statement.statementBalance),
+                                  size: 25,
+                                  color: statement.isOverdue
+                                      ? kDangerColor
+                                      : Ember.text,
+                                  weight: FontWeight.w900,
+                                ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      // The room left on the card, next to what is owed,
+                      // because the two are the same question from both ends.
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.creditCard_availableCredit,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Ember.faint,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          hideBalance
+                              ? Text(
+                                  '• • •',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: Ember.muted,
+                                  ),
+                                )
+                              : EmberMoney(
+                                  fmt(statement.availableCredit),
+                                  size: 14,
+                                  color: statement.availableCredit <= 0
+                                      ? kDangerColor
+                                      : Ember.text,
+                                  weight: FontWeight.w800,
+                                ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text.rich(
+                    TextSpan(
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.35,
+                        fontWeight: FontWeight.w600,
+                        color: Ember.muted,
+                      ),
+                      children: [
+                        if (statement.statementDate != null)
+                          TextSpan(
+                            text:
+                                '${l10n.cardDetail_statementDate} ${AppDate('d MMM').format(statement.statementDate!)}',
+                          ),
+                        if (statement.unbilledBalance > 0) ...[
+                          const TextSpan(text: '   ·   '),
+                          TextSpan(
+                            text: hideBalance
+                                ? l10n.creditCard_unbilledBalance
+                                : '${l10n.creditCard_unbilledBalance} '
+                                    '${fmt(statement.unbilledBalance)}',
+                            style: const TextStyle(
+                                color: Ember.text,
+                                fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                        if (statement.creditLimit > 0) ...[
+                          const TextSpan(text: '   ·   '),
+                          TextSpan(
+                            text: hideBalance
+                                ? l10n.creditCard_limit
+                                : '${l10n.creditCard_limit} '
+                                    '${fmt(statement.creditLimit)}',
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
 
           // ── Billing info ─────────────────────────────────────────────
           if (statement != null ||
@@ -199,45 +336,6 @@ class CardDetailScreen extends StatelessWidget {
                     trailing: Text(acc.cardExpiry!,
                         style: const TextStyle(
                             fontSize: 13, fontWeight: FontWeight.w600)),
-                  ),
-                if (statement?.statementDate != null)
-                  ListTile(
-                    dense: true,
-                    leading:
-                        const Icon(Icons.receipt_long_outlined, size: 20),
-                    title: Text(
-                        statement!.isFullyPaid
-                            ? 'Next statement date'
-                            : l10n.cardDetail_statementDate,
-                        style: const TextStyle(fontSize: 13)),
-                    trailing: Text(
-                      AppDate('d MMM yyyy')
-                          .format(statement.statementDate!),
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                if (statement?.dueDate != null)
-                  ListTile(
-                    dense: true,
-                    leading: Icon(Icons.event_outlined,
-                        size: 20,
-                        color: statement!.isOverdue
-                            ? cs.error
-                            : (statement.isDueSoon ? cs.primary : null)),
-                    title: Text(
-                        statement.isFullyPaid
-                            ? 'Next due date'
-                            : l10n.cardDetail_dueDate,
-                        style: const TextStyle(fontSize: 13)),
-                    trailing: Text(
-                      AppDate('d MMM yyyy').format(statement.dueDate!),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: statement.isOverdue ? cs.error : null,
-                      ),
-                    ),
                   ),
                 Builder(builder: (ctx) {
                   // One figure, from the provider, shared with the Accounts
@@ -321,20 +419,6 @@ class CardDetailScreen extends StatelessWidget {
                           },
                   );
                 }),
-                if (statement != null && statement.totalOutstandingDebt > 0)
-                  ListTile(
-                    dense: true,
-                    leading:
-                        const Icon(Icons.account_balance_outlined, size: 20),
-                    title: Text(l10n.creditCard_statementBalance,
-                        style: const TextStyle(fontSize: 13)),
-                    trailing: EmberMoney(
-                
-                      fmt(statement.statementBalance),
-                size: 13,
-                weight: FontWeight.w600,
-              ),
-                  ),
               ]),
             ),
             const SizedBox(height: 16),
@@ -422,6 +506,53 @@ class CardDetailScreen extends StatelessWidget {
                 ),
               ),
         ]),
+      ),
+    );
+  }
+}
+
+/// The date this card's statement falls due, with how close it is. Overdue
+/// and due-soon carry the warning colour; the date is always written, so the
+/// pill never says "soon" without saying when.
+class _DuePill extends StatelessWidget {
+  final CreditCardStatement statement;
+  final AppLocalizations l10n;
+  const _DuePill({required this.statement, required this.l10n});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final days = statement.daysUntilDue;
+    final urgent = statement.isOverdue || statement.isDueSoon;
+    final when = statement.isOverdue
+        ? l10n.creditCard_overdueDays(l10n.creditCard_dayCount(
+            -(days ?? 0), Numerals.count(-(days ?? 0))))
+        : days == null
+            ? null
+            : days == 0
+                ? l10n.recurring_dueToday
+                : l10n.recurring_dueInDays(Numerals.count(days));
+    final date = AppDate('d MMM', l10n.localeName)
+        .format(statement.dueDate!);
+    return Container(
+      key: const ValueKey('cardDuePill'),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: urgent
+            ? cs.error.withValues(alpha: 0.12)
+            : Ember.surface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(
+            color: urgent ? cs.error.withValues(alpha: 0.35) : Ember.line),
+      ),
+      child: Text(
+        when == null ? date : '$when · $date',
+        maxLines: 1,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: urgent ? cs.error : Ember.muted,
+        ),
       ),
     );
   }
