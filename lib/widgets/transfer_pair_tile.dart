@@ -55,7 +55,10 @@ class TransferPairTile extends StatelessWidget {
         // compact one when it is not.
         isThreeLine: feeText != null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+        // Two pixels less at the top and bottom than the payment row: the
+        // trailing column here carries the same fee chip and has to fit it in
+        // Arabic, where the numerals are taller.
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
         leading: selectionMode
             ? Checkbox(value: isSelected, onChanged: (_) => onTap())
             : Container(
@@ -81,7 +84,14 @@ class TransferPairTile extends StatelessWidget {
               Text(title, style: TextStyle(fontSize: 11.5, color: muted)),
           ]),
         ),
-        trailing: Column(
+        // The column is scaled to the height the row gives it rather than
+        // trimmed: in Arabic the same chip and the same time need a few pixels
+        // more than the tile has, and scaling the column keeps the chip the
+        // same chip it is on a payment row.
+        trailing: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerEnd,
+          child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -104,28 +114,24 @@ class TransferPairTile extends StatelessWidget {
             if (feeText != null)
               Padding(
                 padding: const EdgeInsets.only(top: 1),
-                // Scaled to the line the column has left rather than given a
-                // line of its own: the time stays where every other row puts
-                // it, and the chip still reads under the amount.
-                child: SizedBox(
-                  height: 13,
+                // The same chip the payment row draws, at its own size: two
+                // rows in one list cannot show the fee at two sizes.
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 104),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerEnd,
-                    // Named the way the screen names it: رسوم in Arabic, never
-                    // the English word on an Arabic page.
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 104),
-                      child: FeeTab(
-                          label: AppLocalizations.of(context)!
-                              .transactions_feeTag(feeText!)),
-                    ),
+                    child: FeeTab(
+                        dense: true,
+                        label: AppLocalizations.of(context)!
+                            .transactions_feeTag(feeText!)),
                   ),
                 ),
               ),
             if (hasNote)
               Icon(Icons.sticky_note_2_outlined, size: 12, color: muted),
           ],
+        ),
         ),
         onTap: onTap,
         onLongPress: onLongPress,

@@ -2106,20 +2106,27 @@ class SplitBlendPill extends StatelessWidget {
 /// here; the detail sheet breaks it down.
 class FeeTab extends StatelessWidget {
   final String label;
-  const FeeTab({super.key, required this.label});
+
+  /// The row variant: one line of the same size and colour, with the padding
+  /// pulled in so it fits under the amount in a list row. Both rows use it, so
+  /// a transfer's chip and a payment's chip are the same chip.
+  final bool dense;
+
+  const FeeTab({super.key, required this.label, this.dense = false});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      padding: EdgeInsets.symmetric(
+          horizontal: dense ? 5 : 6, vertical: dense ? 0 : 1),
       decoration: BoxDecoration(
         color: cs.errorContainer.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(label,
           style: TextStyle(
-              fontSize: 10.5,
+              fontSize: dense ? 10 : 10.5,
               fontWeight: FontWeight.w700,
               color: cs.onErrorContainer)),
     );
