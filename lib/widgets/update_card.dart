@@ -11,6 +11,55 @@ import '../services/update_service.dart';
 import '../screens/whats_new_screen.dart';
 import '../theme/ember.dart';
 
+
+/// The release body is written in Markdown for the repository, and this card is
+/// the other place it is read. This draws the subset those bodies use - a `##`
+/// heading, `**bold**`, inline `code`, `- ` bullets and `[text](url)` links -
+/// so the first thing anybody reads about a build is not its asterisks. It
+/// takes no styling arguments: the card has one look and the spans carry it.
+List<InlineSpan> releaseNoteSpans(String notes) {
+  const body = TextStyle(color: Ember.text, fontSize: 12.5, height: 1.45);
+  const heading = TextStyle(
+      color: Ember.text, fontSize: 13.5, height: 1.45, fontWeight: FontWeight.w800);
+  const bold = TextStyle(
+      color: Ember.text, fontSize: 12.5, height: 1.45, fontWeight: FontWeight.w800);
+  const code = TextStyle(color: Ember.accentSoft, fontSize: 12.5, height: 1.45);
+
+  final spans = <InlineSpan>[];
+  final lines = notes.split('\n');
+  final inline = RegExp(r'\*\*([^*]+)\*\*|`([^`]+)`');
+  final link = RegExp(r'\[([^\]]+)\]\(([^)]+)\)');
+
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var lineStyle = body;
+    if (line.trimLeft().startsWith('#')) {
+      line = line.replaceFirst(RegExp(r'^\s*#+\s*'), '');
+      lineStyle = heading;
+    } else if (line.trimLeft().startsWith('- ')) {
+      line = line.replaceFirst(RegExp(r'^\s*-\s+'), '\u2022 ');
+    }
+    // A link reads as its own words: the card has no browser to open.
+    line = line.replaceAllMapped(link, (m) => m.group(1)!);
+
+    var start = 0;
+    for (final m in inline.allMatches(line)) {
+      if (m.start > start) {
+        spans.add(TextSpan(text: line.substring(start, m.start), style: lineStyle));
+      }
+      final isBold = m.group(1) != null;
+      spans.add(TextSpan(
+          text: isBold ? m.group(1) : m.group(2), style: isBold ? bold : code));
+      start = m.end;
+    }
+    if (start < line.length) {
+      spans.add(TextSpan(text: line.substring(start), style: lineStyle));
+    }
+    if (i < lines.length - 1) spans.add(TextSpan(text: '\n', style: lineStyle));
+  }
+  return spans;
+}
+
 /// The small mark the header carries when a newer build exists.
 class UpdateMark extends StatelessWidget {
   final VoidCallback onTap;
@@ -113,14 +162,14 @@ class UpdateCardBody extends StatelessWidget {
       ),
       children: [
         if (notes.isNotEmpty)
-          Flexible(
+          // Bounded, not merely flexible: a body longer than the screen used to
+          // run past the card's bottom edge with the buttons drawn over it.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.34),
             child: SingleChildScrollView(
               key: const Key('updateNotes'),
-              child: Text(
-                notes,
-                style: const TextStyle(
-                    color: Ember.text, fontSize: 12.5, height: 1.45),
-              ),
+              child: Text.rich(TextSpan(children: releaseNoteSpans(notes))),
             ),
           ),
         const SizedBox(height: 10),

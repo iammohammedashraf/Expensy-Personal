@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/app_version.dart';
@@ -212,8 +213,20 @@ class UpdateService {
         cacheDir = cacheDir ?? _defaultCacheDir,
         channel = channel ?? const MethodChannel('qirsh/updater');
 
+  /// The folder the APK lands in, inside the app's cache directory.
+  ///
+  /// FileProvider maps `cache-path` to exactly that directory (see
+  /// android/app/src/main/res/xml/updater_paths.xml), so the installer can be
+  /// handed the file. Dart's `Directory.systemTemp` is the *code* cache on
+  /// Android, and the provider has no root for it: the installer refuses the
+  /// file with "Failed to find configured root that contains ...". The download
+  /// moves to the cache dir rather than the provider being widened to reach a
+  /// directory we never needed to share.
+  static const String updateFolderName = 'qirsh-update';
+
   static Future<Directory> _defaultCacheDir() async {
-    final dir = Directory('${Directory.systemTemp.path}/qirsh-update');
+    final base = await getTemporaryDirectory();
+    final dir = Directory('${base.path}/$updateFolderName');
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir;
   }
