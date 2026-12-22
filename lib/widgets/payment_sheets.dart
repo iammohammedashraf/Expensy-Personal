@@ -15,7 +15,6 @@ import '../utils/snackbar.dart';
 import 'shared_widgets.dart';
 import '../utils/numerals.dart';
 
-const _kSkipColor = Color(0xFF785900);
 
 /// Date and time pickers on one row pair. Calls [onChanged] with the result.
 class DateTimeFields extends StatelessWidget {
@@ -219,8 +218,12 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    final color = widget.skip ? _kSkipColor : cs.primary;
+    final color = widget.skip ? Ember.warn : Ember.accent;
+    // The line the caller built is "what · how much". The amount is this
+    // sheet's answer, so it leads as a figure and the name sits under it.
+    final parts = widget.summary.split(' · ');
+    final subject = parts.first;
+    final figure = parts.length > 1 ? parts.sublist(1).join(' · ') : null;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -232,21 +235,39 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
             Text(
               widget.skip
                   ? l10n.payConfirm_skipTitle
-                  : (widget.deposit ? 'Confirm deposit' : l10n.payConfirm_payTitle),
+                  : (widget.deposit
+                      ? l10n.payConfirm_confirmDeposit
+                      : l10n.payConfirm_payTitle),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w700, color: Ember.muted),
             ),
-            const SizedBox(height: 6),
-            Text(widget.summary,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 13, color: cs.onSurface.withValues(alpha: 0.7))),
+            if (figure != null) ...[
+              const SizedBox(height: 8),
+              Center(
+                child: EmberMoney(
+                  figure,
+                  key: const Key('payConfirmFigure'),
+                  size: 28,
+                  weight: FontWeight.w900,
+                  color: color,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(subject,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12.5, color: Ember.muted)),
+            ] else ...[
+              const SizedBox(height: 8),
+              Text(widget.summary,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 15, color: Ember.text)),
+            ],
             if (widget.skip) ...[
               const SizedBox(height: 4),
               Text(l10n.payConfirm_skipNote,
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 11, color: cs.onSurface.withValues(alpha: 0.5))),
+                  style: const TextStyle(fontSize: 11, color: Ember.faint)),
             ],
             const SizedBox(height: 16),
             if (widget.askAmount) ...[
@@ -258,7 +279,9 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                     const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: const [ThousandsFormatter()],
                 decoration: InputDecoration(
-                  labelText: widget.deposit ? 'Amount received' : 'Amount',
+                  labelText: widget.deposit
+                      ? l10n.payConfirm_amountReceived
+                      : l10n.payConfirm_amount,
                   suffixText: widget.currency,
                   border: const OutlineInputBorder(),
                 ),
