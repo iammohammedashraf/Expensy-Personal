@@ -5,10 +5,6 @@ the Arabic half. The release page on GitHub draws the two halves one after the
 other and hides the marker; the app's update card shows the half the screen can
 read, and an Arabic screen shows nothing rather than an English body mangled by
 the direction.
--->`, then the Arabic half. The release
-page on GitHub draws the two halves one after the other and hides the marker;
-the app's update card shows the half the screen can read, and an Arabic screen
-shows nothing rather than an English body mangled by the direction.
 -->
 
 ## Qirsh 1.22.1.2.130 "Own Language"
