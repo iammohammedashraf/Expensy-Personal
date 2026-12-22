@@ -41,23 +41,25 @@ class DateTimeFields extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
+              color: Ember.surface,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
+              border: Border.all(color: Ember.lineStrong),
             ),
             child: Row(children: [
-              Icon(icon, size: 18, color: cs.primary),
+              Icon(icon, size: 18, color: Ember.accent),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(label,
-                        style: TextStyle(
-                            fontSize: 10,
-                            color: cs.onSurface.withValues(alpha: 0.55))),
+                        style: const TextStyle(
+                            fontSize: 10, color: Ember.muted)),
                     Text(text,
                         style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600)),
+                            color: Ember.text,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),

@@ -219,11 +219,9 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: cs.surfaceContainerHigh,
+                color: Ember.surface,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: cs.outlineVariant.withValues(alpha: 0.4),
-                ),
+                border: Border.all(color: Ember.lineStrong),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -514,12 +512,10 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: selected
-              ? cs.primaryContainer.withValues(alpha: 0.5)
-              : cs.surfaceContainerHigh.withValues(alpha: 0.5),
+          color: selected ? Ember.tint(Ember.accent, 0.14) : Ember.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? cs.primary : cs.outlineVariant.withValues(alpha: 0.3),
+            color: selected ? Ember.accent : Ember.line,
             width: selected ? 1.8 : 1.0,
           ),
         ),
