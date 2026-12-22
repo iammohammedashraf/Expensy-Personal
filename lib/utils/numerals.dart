@@ -12,6 +12,12 @@ import 'package:intl/intl.dart';
 /// number, a reference, anything a person typed into a field and might read
 /// back character by character, stays Latin in every language, because those
 /// are read and re-typed rather than counted.
+///
+/// The language is the default, not the last word: a display setting that
+/// unifies every figure to Western 123 whatever the interface language is was
+/// ruled on Dec 22, 2026 and is queued, not built. When it lands it feeds this
+/// class as a second input, so this stays the one layer that picks the set.
+/// Until then the language alone decides. See docs/DECISIONS.md D-002.
 class Numerals {
   Numerals._();
 

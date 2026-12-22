@@ -25,7 +25,6 @@ import 'package:expensy/screens/loan_detail_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/widgets/preset_sheet.dart';
-import 'package:expensy/widgets/shared_widgets.dart';
 
 import 'support/publish_ledger.dart';
 
@@ -154,12 +153,14 @@ void main() {
       await _settle(tester);
       while (tester.takeException() != null) {}
 
-      // The sheet is behind the screen's own add control.
-      final l10n =
-          AppLocalizations.of(tester.element(find.byType(BudgetScreen)))!;
-      await tester.tap(find.byType(ExpandableFab));
-      await _settle(tester);
-      await tester.tap(find.text(l10n.budget_addBudget));
+      // The sheet is behind the budget card: tapping it opens the same form
+      // the screen's own add control opens, with the card's budget in it.
+      await tester.tap(find
+          .descendant(
+            of: find.byKey(const ValueKey('budgets_list')),
+            matching: find.byType(InkWell),
+          )
+          .first);
       await _settle(tester);
       while (tester.takeException() != null) {}
 

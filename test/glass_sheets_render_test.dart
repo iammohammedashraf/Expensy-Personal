@@ -20,6 +20,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/theme/glass.dart';
 import 'package:expensy/widgets/home/select_period_sheet.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
@@ -150,7 +151,7 @@ void main() {
   // frost has something to show through it: if the pane were opaque the block
   // behind would vanish at the sheet's edge, and if it is glass the block is
   // still there, softened and tinted.
-  testWidgets('The pane over a bright page (en)', (tester) async {
+  Future<void> drawOverBright(WidgetTester tester, String name) async {
     await _loadFonts();
     await initializeDateFormatting('en');
     tester.view.physicalSize = const Size(1170, 2532);
@@ -236,6 +237,19 @@ void main() {
     while (tester.takeException() != null) {}
 
     expect(find.text('Select Period'), findsOneWidget);
-    await _capture(tester, 'glass-over-bright');
+    await _capture(tester, name);
+  }
+
+  testWidgets('The pane over a bright page (en)', (tester) async {
+    await drawOverBright(tester, 'glass-over-bright');
+  });
+
+  // The same scene with the deeper draft, so the two can be put side by side
+  // instead of argued about. The skin the app ships with is nearly opaque.
+  testWidgets('The pane over a bright page, deeper draft (en)',
+      (tester) async {
+    sheetSkin = SheetSkin.glass;
+    addTearDown(() => sheetSkin = SheetSkin.frosted);
+    await drawOverBright(tester, 'glass-over-bright-deep');
   });
 }
