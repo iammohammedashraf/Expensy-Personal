@@ -78,25 +78,59 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
 
   /// The typed time, kept in step with the dial in both directions. One
   /// controller per segment: the active segment is the field.
+  /// One focus node per segment. Tapping a segment switches which one is
+  /// being set, and the node is what makes the keyboard type into the field
+  /// that is on screen rather than into the one that was just rebuilt away.
+  final FocusNode _hourFocus = FocusNode();
+  final FocusNode _minuteFocus = FocusNode();
   late final TextEditingController _timeCtrl;
   late final TextEditingController _hourCtrl;
   late final TextEditingController _minuteCtrl;
 
-  /// Reads a typed segment into the same numbers the dial draws.
-  void _readSegment(_DialMode which, String raw) {
-    final n = int.tryParse(raw);
-    if (n == null) return;
-    setState(() {
-      if (which == _DialMode.hour) {
-        if (n > 12) return;
-        _hour = (n % 12) + (_isPm ? 12 : 0);
-      } else {
-        if (n > 59) return;
-        _minute = n;
-      }
-      _syncTyped();
+  /// Puts the caret on the segment he tapped and selects what is there, so
+  /// the first digit he types replaces the old value instead of being refused
+  /// by the two-digit limit.
+  void _focusSegment(_DialMode which) {
+    final node = which == _DialMode.hour ? _hourFocus : _minuteFocus;
+    final ctrl = which == _DialMode.hour ? _hourCtrl : _minuteCtrl;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      node.requestFocus();
+      ctrl.selection =
+          TextSelection(baseOffset: 0, extentOffset: ctrl.text.length);
     });
   }
+
+  /// Reads a typed segment into the same numbers the dial draws.
+  void _readSegment(_DialMode which, String raw) {
+    final ctrl = which == _DialMode.hour ? _hourCtrl : _minuteCtrl;
+    // An empty field is a field he is about to type into: leave it empty.
+    if (raw.isEmpty) return;
+    final n = int.tryParse(raw);
+    final max = which == _DialMode.hour ? 12 : 59;
+    if (n == null || n < 1 || n > max) {
+      // 70 minutes is not a time. The number he already had stays, and the
+      // field is put back to it rather than left showing a value that was
+      // refused.
+      setState(() {
+        final keep = which == _DialMode.hour ? _hour12Text : _minuteText;
+        ctrl.value = TextEditingValue(
+            text: keep,
+            selection: TextSelection.collapsed(offset: keep.length));
+      });
+      return;
+    }
+    setState(() {
+      if (which == _DialMode.hour) {
+        _hour = (n % 12) + (_isPm ? 12 : 0);
+      } else {
+        _minute = n;
+      }
+      _syncTyped(skip: which);
+    });
+  }
+
+  String get _minuteText => _minute.toString().padLeft(2, '0');
 
   @override
   void initState() {
@@ -116,6 +150,8 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
 
   @override
   void dispose() {
+    _hourFocus.dispose();
+    _minuteFocus.dispose();
     _hourCtrl.dispose();
     _minuteCtrl.dispose();
     _timeCtrl.dispose();
@@ -123,16 +159,19 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
   }
 
   /// Writes the hour and minute back into the typed field when the dial moved.
-  void _syncTyped() {
+  void _syncTyped({_DialMode? skip}) {
     final text = '${_hour.toString().padLeft(2, '0')}:'
         '${_minute.toString().padLeft(2, '0')}';
     final hh = _hour12Text;
-    final mm = _minute.toString().padLeft(2, '0');
-    if (_hourCtrl.text != hh) {
+    final mm = _minuteText;
+    if (skip == _DialMode.hour) {
+      // The hour field is the one he is typing into: writing a padded value
+      // back would eat his next digit.
+    } else if (_hourCtrl.text != hh) {
       _hourCtrl.value = TextEditingValue(
           text: hh, selection: TextSelection.collapsed(offset: hh.length));
     }
-    if (_minuteCtrl.text != mm) {
+    if (skip != _DialMode.minute && _minuteCtrl.text != mm) {
       _minuteCtrl.value = TextEditingValue(
           text: mm, selection: TextSelection.collapsed(offset: mm.length));
     }
@@ -432,6 +471,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
       onTap: () {
         AppHaptics.tap(context, HapticStrength.selection);
         setState(() => _active = which);
+        _focusSegment(which);
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
@@ -447,6 +487,8 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                 child: TextFormField(
                   key: Key('${keyName}Field'),
                   controller: which == _DialMode.hour ? _hourCtrl : _minuteCtrl,
+                  focusNode:
+                      which == _DialMode.hour ? _hourFocus : _minuteFocus,
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.ltr,
                   keyboardType: TextInputType.number,
@@ -471,6 +513,8 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                     contentPadding: EdgeInsets.zero,
                   ),
                   onChanged: (v) => _readSegment(which, v),
+                  onTap: () => _focusSegment(which),
+                  onFieldSubmitted: (_) => _syncTyped(),
                 ),
               )
             : Text(
@@ -641,7 +685,9 @@ class _AnalogDialState extends State<_AnalogDial> {
 
   int _valueFor(double angle) {
     if (widget.mode == _DialMode.minute) {
-      return ((angle / 30).round() % 12) * 5;
+      // A minute ring is 60 wide, not 12: rounding to thirty degrees is what
+      // made 07 or 23 unreachable by touch.
+      return ((angle / 6).round()) % 60;
     }
     final n = ((angle / 30).round()) % 12;
     return n == 0 ? 12 : n;
