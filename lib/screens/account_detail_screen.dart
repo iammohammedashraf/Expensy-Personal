@@ -25,6 +25,7 @@ import 'gam3ya_detail_screen.dart';
 import 'loan_detail_screen.dart';
 import 'recurring_detail_screen.dart';
 import '../utils/numerals.dart';
+import '../utils/snackbar.dart';
 
 class AccountDetailScreen extends StatefulWidget {
   final String accountId;
