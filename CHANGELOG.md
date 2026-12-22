@@ -40,14 +40,6 @@ The fee moves under the amount in the shared transaction row, so a transaction r
 
 A dot and a word beside the version say where this build stands: on Home under the date, and beside the version number in Settings. Green and "Latest version" when this is the newest build, amber and "Update available" one build behind, red and "Outdated" two or more behind, compared by the build number at the end of each version rather than by a releases list that never holds the running build. The dot pulses while there is something to do about it and holds still when there is not. Tapping it asks the feed at once, past the six-hour window, and opens the update card when something newer exists; before this the app had only the automatic check and no way to ask. The six-hour window now starts when the feed answers instead of when the app asks, so a check that failed no longer buys six hours of silence.
 
-## 1.21.4.0.123 - Years of Data
-
-Backup gains an import for a Cashew export. The file is read into a draft - accounts, categories, amounts, dates and notes - and nothing is written until the Import button is pressed. The review screen shows every line with what matched, what needs the user's call and what is left out, and Import stays closed while a single line has no category. A line whose words the user has filed before goes to the category it went to last time; an account the app does not have is offered as a new one; lines in another currency are counted with a note that they convert at today's rate.
-
-## 1.22.0.0.123 - Whole Ledger
-
-The round that made the books whole. **New:** a Cashew export imports through Backup - the file is read into a draft, the review screen shows what matched, what needs a call and what is left out, and nothing is written until every line has a category; a version dot on Home and in Settings says whether this build is the newest, one behind or out of date, and its tap checks at once; and a manual balance edit now posts a balance correction - a withdrawal or a deposit, never income or expense, moving that account and nothing else, out of spending, budgets and Analysis, read-only, and reversing the balance when it is deleted. **Changed:** the account picker is a tree and the money model's links read as one story; the fee sits under the amount in the shared row, transfers included; the time is the system picker, themed, with any minute reachable; and the entry screen lost its Description row. **Fixed:** the note sheet lifts once instead of twice and no longer jumps; a failed update check no longer buys six hours of silence; the date sheet is two steps instead of three; and Arabic figures read as one left-to-right run, so the sign stays in front of the number and the currency stays on the same side.
-
 ## Release map
 
 ```mermaid
