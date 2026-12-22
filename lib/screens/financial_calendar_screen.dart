@@ -178,7 +178,11 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
               final due = app.forwardDue(30);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: EmberSurface(
+                // Full width: a card that shrink-wraps its own text leaves the
+                // rest of the row as dead space.
+                child: SizedBox(
+                  width: double.infinity,
+                  child: EmberSurface(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,6 +214,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                             amount: formatAmount(due.lended, cur)),
                       ]),
                     ],
+                  ),
                   ),
                 ),
               );

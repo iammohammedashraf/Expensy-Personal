@@ -122,9 +122,15 @@ class UpdateCardBody extends StatelessWidget {
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
     // The app's own words for a version it knows, and the release's body when
     // it does not: an Arabic screen never prints an English release body.
+    // A build the app cannot translate prints no body at all: an English body
+    // on an Arabic screen is mangled by bidi, and a broken-looking card reads
+    // worse than a build that has no notes yet.
+    final translated = release == null
+        ? null
+        : localizedUpdateNotes(release.version, isAr);
     final notes = release == null
         ? ''
-        : (localizedUpdateNotes(release.version, isAr) ?? release.notes);
+        : (translated ?? (isAr ? '' : release.notes));
     return EmberFloatCard(
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

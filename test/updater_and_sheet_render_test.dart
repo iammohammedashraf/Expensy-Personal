@@ -5,16 +5,23 @@
 //    card's edge.
 // 2. The pay and skip sheets, whose summary line used to be built by hand at
 //    three call sites. This draws the line the app builds now.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/services/update_service.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
@@ -70,7 +77,8 @@ GPL-3.0, original attribution kept.
   above the total it belongs to.
 ''';
 
-Widget _host(Widget child, String lang) => RepaintBoundary(
+Widget _host(Widget child, String lang, {AppProvider? app}) {
+  final tree = RepaintBoundary(
       key: _shotKey,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -82,8 +90,31 @@ Widget _host(Widget child, String lang) => RepaintBoundary(
           backgroundColor: const Color(0xFF14090B),
           body: child,
         ),
-      ),
-    );
+      ));
+  if (app == null) return tree;
+  return ChangeNotifierProvider<AppProvider>.value(value: app, child: tree);
+}
+
+/// The same provider the plans and debts frames are drawn with, so the sheet
+/// frame shows the digits and the date the app really draws.
+Future<AppProvider> _seedApp() async {
+  SharedPreferences.setMockInitialValues({
+    'settings': jsonEncode({'languageCode': 'ar'}),
+  });
+  final app = AppProvider();
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+  await app.addAccount(Account(
+      id: 'acc_cib',
+      name: 'CIB',
+      type: 'bank',
+      balance: 26400,
+      currency: 'EGP',
+      colorValue: 0xFF1E88E5));
+  await app.load();
+  return app;
+}
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 12; i++) {
@@ -105,6 +136,20 @@ Future<void> _capture(WidgetTester tester, String name) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+  });
+
+  tearDown(() async {
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
   setUpAll(_loadFonts);
 
   // A version the app does not know, which is every newer build: that is the
@@ -141,6 +186,7 @@ void main() {
   testWidgets('the pay sheet, with the line the app builds (ar)', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    final app = await _seedApp();
     await tester.pumpWidget(_host(
       Builder(
         builder: (context) => Center(
@@ -148,14 +194,15 @@ void main() {
             onPressed: () => showPaymentConfirmSheet(
               context,
               skip: false,
-              summary: paymentSummaryLine(
-                  'iPhone 17', 1200, 'EGP', 'متغيّر'),
+              summary: paymentSummaryLine('iPhone 17', 1200, 'EGP', 'متغيّر'),
+              choice: PayChoice('acc_cib'),
             ),
             child: const Text('open'),
           ),
         ),
       ),
       'ar',
+      app: app,
     ));
     await tester.tap(find.text('open'));
     await _settle(tester);
@@ -165,6 +212,7 @@ void main() {
   testWidgets('the skip sheet (ar)', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    final app = await _seedApp();
     await tester.pumpWidget(_host(
       Builder(
         builder: (context) => Center(
@@ -173,12 +221,14 @@ void main() {
               context,
               skip: true,
               summary: paymentSummaryLine('Living room sofa', 1500, 'EGP', 'متغيّر'),
+              choice: PayChoice('acc_cib'),
             ),
             child: const Text('open'),
           ),
         ),
       ),
       'ar',
+      app: app,
     ));
     await tester.tap(find.text('open'));
     await _settle(tester);
