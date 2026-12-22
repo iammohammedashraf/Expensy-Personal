@@ -325,7 +325,14 @@ Future<T?> showGlassSheet<T>(
             data: mq.copyWith(
               viewInsets: mq.viewInsets.copyWith(bottom: 0),
             ),
-            child: Builder(builder: builder),
+            // A sheet pushed this way is not inside a Material route, so the
+            // sheet's own fields have no Material ancestor: text fields throw
+            // without one. The pane supplies it, transparently, so nothing
+            // about the surface changes.
+            child: Builder(
+                builder: (ctx) => Material(
+                    type: MaterialType.transparency,
+                    child: builder(ctx))),
           ),
         ),
       );
