@@ -729,39 +729,6 @@ class _AccountCard extends StatelessWidget {
                   ]),
                 ],
               )),
-              Consumer<AppProvider>(builder: (context, ap, _) {
-                final isPinned =
-                    ap.settings.pinnedWidgetAccountIds.contains(acc.id);
-                return AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  transitionBuilder: (child, animation) =>
-                      ScaleTransition(scale: animation, child: child),
-                  child: IconButton(
-                    key: ValueKey(isPinned),
-                    icon: Icon(
-                        isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                        size: 20),
-                    color: isPinned ? cs.primary : color,
-                    tooltip: isPinned
-                        ? l10n.accounts_unpinFromWidget
-                        : l10n.accounts_pinToWidget,
-                    onPressed: () {
-                      final success = ap.toggleWidgetPin(acc.id);
-                      if (!success && context.mounted) {
-                        showAppSnackbar(
-                          context,
-                          l10n.accounts_maxPinnedWarning,
-                        );
-                      }
-                    },
-                  ),
-                );
-              }),
-              IconButton(
-                  icon: const Icon(Icons.edit_outlined, size: 20),
-                  color: color,
-                  onPressed: () => AccountsScreen.openSheet(context,
-                      existing: acc, isCard: acc.isCard || acc.isPaylater)),
             ]),
           ),
           // Stats row
@@ -776,12 +743,18 @@ class _AccountCard extends StatelessWidget {
     );
   }
 
-  /// What the account did this month, as one signed figure. The balance is
-  /// already the row's main number, so two lifetime columns beside it told him
-  /// nothing twice; the month's movement is the thing a row can add.
+  /// What is in the account, and under it what the month did to it. The row is
+  /// read for the balance first - an accounts list that cannot say what is in
+  /// CIB is not a list of accounts - and the month's movement is the second
+  /// line, where it adds to the figure instead of replacing it. A month that
+  /// did nothing says nothing: one short sentence repeated down the list is
+  /// noise, not information.
   Widget _regularStatsRow(BuildContext context, AppProvider app, ColorScheme cs,
       Color color, bool showConverted) {
     final l10n = AppLocalizations.of(context)!;
+    final hide = app.settings.hideBalance;
+    final balance =
+        acc.type == 'bank' ? app.getBankTotalBalance(acc.id) : acc.balance;
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, 1);
     final end = DateTime(now.year, now.month + 1, 1);
@@ -799,32 +772,48 @@ class _AccountCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(
-            l10n.accounts_movedThisMonth,
-            style: const TextStyle(fontSize: 11.5, color: Ember.muted),
-          ),
-          const SizedBox(width: 8),
           Expanded(
             child: Text(
-              moved
-                  ? (app.settings.hideBalance
-                      ? '• • •'
-                      : signedAmount(
-                          net.abs(), acc.currency, net > 0 ? '+' : '-'))
-                  : l10n.accounts_noMovementThisMonth,
-              key: const Key('accountMonthMove'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                color: moved
-                    ? (net > 0 ? kSuccessColor : kDangerColor)
-                    : Ember.faint,
-              ),
+              l10n.accounts_balance,
+              style: const TextStyle(fontSize: 11, color: Ember.muted),
             ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              hide
+                  ? const Text(
+                      '• • •',
+                      style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: Ember.text),
+                    )
+                  : EmberMoney(
+                      formatAmount(balance, acc.currency),
+                      size: 17,
+                      color: Ember.text,
+                      weight: FontWeight.w900,
+                    ),
+              if (moved)
+                Text(
+                  '${l10n.accounts_movedThisMonth}  '
+                  '${hide ? '• • •' : signedAmount(net.abs(), acc.currency, net > 0 ? '+' : '-')}',
+                  key: const Key('accountMonthMove'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: net > 0 ? kSuccessColor : kDangerColor,
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -1069,6 +1058,18 @@ class _AccountSheetState extends State<_AccountSheet> {
     _linkedCardNumberCtrl.dispose();
     _linkedCardExpiryCtrl.dispose();
     super.dispose();
+  }
+
+  /// The chosen currency in one line: its symbol once, and its name only when
+  /// the name is in the screen's own language. The row used to print the code
+  /// twice and an English name on an Arabic sheet.
+  String _currencyLabel(AppLocalizations l10n) {
+    final info = currencyInfo(_currency);
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final name = info.displayName(arabic: arabic);
+    final latinNameOnArabic = arabic && !info.name.startsWith(RegExp(r'[\u0600-\u06FF]'));
+    if (latinNameOnArabic) return info.symbol;
+    return '${info.symbol}  —  $name';
   }
 
   /// Live-preview the gold value in the selected currency.
@@ -1361,7 +1362,6 @@ class _AccountSheetState extends State<_AccountSheet> {
           controller: _nameCtrl,
           decoration: InputDecoration(
             labelText: l10n.accounts_accountName,
-            prefixIcon: const Icon(Icons.label_outline),
             errorText: _submitted && _nameCtrl.text.trim().isEmpty
                 ? l10n.error_required
                 : null,
@@ -1394,7 +1394,7 @@ class _AccountSheetState extends State<_AccountSheet> {
               const SizedBox(width: 10),
               Expanded(
                   child: Text(
-                      '$_currency  ${currencyInfo(_currency).symbol}  —  ${currencyInfo(_currency).name}',
+                      _currencyLabel(l10n),
                       style: const TextStyle(
                           fontWeight: FontWeight.w600, fontSize: 14))),
               const Icon(Icons.arrow_drop_down_rounded),

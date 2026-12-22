@@ -3084,7 +3084,7 @@
   "accountDetail_transfers": "Transfers",
   "accountDetail_linkedItems": "Linked gam3ya, loans & recurring",
   "accountDetail_filterAll": "All",
-  "accountDetail_filterDw": "Deposits / withdrawals",
+  "accountDetail_filterDw": "Money in / out",
   "accountDetail_search": "Search transactions",
   "lended_payment_repay": "Repay debt",
   "lended_payment_receive": "Receive debt payment",

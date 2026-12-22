@@ -203,6 +203,29 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          // The list is for reading, so the two actions a row used to carry
+          // live here with the delete: what the account is called, whether it
+          // sits on the Home widget, and whether it exists at all.
+          Builder(builder: (ctx) {
+            final pinned =
+                app.settings.pinnedWidgetAccountIds.contains(acc.id);
+            return IconButton(
+              key: const Key('accountPin'),
+              tooltip: pinned
+                  ? l10n.accounts_unpinFromWidget
+                  : l10n.accounts_pinToWidget,
+              icon: Icon(
+                  pinned ? Icons.push_pin : Icons.push_pin_outlined,
+                  size: 20),
+              color: pinned ? cs.primary : null,
+              onPressed: () {
+                final ok = context.read<AppProvider>().toggleWidgetPin(acc.id);
+                if (!ok && context.mounted) {
+                  showAppSnackbar(context, l10n.accounts_maxPinnedWarning);
+                }
+              },
+            );
+          }),
           IconButton(
             tooltip: isCard ? l10n.accounts_editAccount : l10n.accounts_editAccount,
             icon: const Icon(Icons.edit_outlined),

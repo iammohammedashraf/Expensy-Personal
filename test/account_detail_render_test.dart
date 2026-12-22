@@ -114,25 +114,15 @@ Future<AppProvider> _seed() async {
     date: today.subtract(const Duration(days: 6)),
   ));
   // Match the Home review fixture: it has only the salary and groceries.
-  // One expense in the window before, so the figure on the panel has the
-  // period before it to sit beside instead of a row of zeros.
-  await app.addTransaction(AppTransaction(
-    id: 'tx_0',
-    type: 'expense',
-    amount: 900,
-    description: 'Phone bill',
-    accountId: 'acc_cib',
-    categoryId: catId,
-    date: today.subtract(const Duration(days: 45)),
-  ));
-
   await app.load();
   app.settings.currency = 'EGP';
   app.settings.appFont = 'inter';
   // The panel answers "what did this period do to the account", so the frame
-  // is drawn on a period that has one behind it.
+  // is drawn on a period that has a real one behind it: five days back holds
+  // the groceries, and the five before those hold the salary. The ledger is
+  // the same one Home draws, so both screens read 45,560.
   app.settings.periodType = 'pastDays';
-  app.settings.periodPastDays = 30;
+  app.settings.periodPastDays = 5;
   return app;
 }
 
@@ -194,7 +184,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      expect(app.accountById('acc_cib')!.balance, 44660);
+      expect(app.accountById('acc_cib')!.balance, 45560);
       // After the load: the provider aligns the language from settings.
       ServiceLocalizations.setLanguageCode(entry.key);
       // The provider re-applies the saved language when it loads, so the
