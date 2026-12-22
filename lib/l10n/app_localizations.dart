@@ -10578,6 +10578,12 @@ abstract class AppLocalizations {
   /// The debt page and its payment sheet.
   String debt_allWith(Object name);
 
+  /// The label over the plans screen's month figure.
+  String get card_instalmentsDueLabel;
+
+  /// How many plans the screen is showing.
+  String card_instalmentsPlansCount(int count, Object countText);
+
 }
 
 class _AppLocalizationsDelegate

@@ -6253,4 +6253,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String debt_allWith(Object name) {
     return "كل الديون مع $name";
   }
+
+  @override
+  String get card_instalmentsDueLabel => "المستحق هذا الشهر";
+
+  @override
+  String card_instalmentsPlansCount(int count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText خطة',
+      many: '$countText خطة',
+      few: '$countText خطط',
+      two: 'خطتان',
+      one: 'خطة واحدة',
+      zero: 'لا خطط',
+    );
+    return '$_temp0';
+  }
+
 }

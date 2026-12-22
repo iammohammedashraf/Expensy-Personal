@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../widgets/card_instalments_section.dart';
 import '../widgets/fintech_components.dart';
+import '../theme/ember.dart';
 import '../widgets/shared_widgets.dart';
 import '../theme/app_theme.dart';
 import 'accounts_screen.dart';
@@ -51,17 +52,45 @@ class CardInstalmentsScreen extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            FintechHeader(
+            EmberHeader(
               title: l10n.card_instalments,
-              subtitle: l10n.card_instalmentsHeaderSub(
-                  Numerals.count(activePlans),
-                  formatAmount(monthTotal, app.settings.currency)),
-              padding:
-                  const EdgeInsetsDirectional.only(top: 8, start: 20, end: 16, bottom: 4),
+              onBack: () => Navigator.maybePop(context),
+            ),
+            // The screen's answer, as the headline: what this month costs him
+            // across every plan, with how many plans that is under it. The
+            // cards below are the breakdown, not a second answer.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.card_instalmentsDueLabel,
+                    style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Ember.muted),
+                  ),
+                  const SizedBox(height: 2),
+                  EmberMoney(
+                    formatAmount(monthTotal, app.settings.currency),
+                    key: const Key('instScreenTotal'),
+                    size: 30,
+                    weight: FontWeight.w900,
+                    color: Ember.accent,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.card_instalmentsPlansCount(
+                        activePlans, Numerals.count(activePlans)),
+                    style: const TextStyle(fontSize: 11.5, color: Ember.muted),
+                  ),
+                ],
+              ),
             ),
             Expanded(
               child: cards.isEmpty
-                  ? EmptyState(
+                  ? EmberEmptyState(
                       icon: Icons.credit_score_outlined,
                       message: l10n.card_instalmentsNoCards,
                       action: FilledButton.icon(

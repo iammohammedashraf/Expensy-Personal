@@ -173,7 +173,7 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             // figure, before any plan is named.
             EmberAmountTile(
               key: const Key('instMonthTotal'),
-              label: l10n.card_instalmentsDueInMonth(monthLabel),
+              label: l10n.card_instalmentsDueLabel,
               amount: fmt(monthTotal),
               color: Ember.accent,
               size: 20,
@@ -239,14 +239,20 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                         const SizedBox(height: 6),
                         // What is left, in payments and in money, as one bar.
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(3),
+                          borderRadius: BorderRadius.circular(4),
                           child: Container(
-                            height: 5,
+                            height: 8,
+                            width: double.infinity,
                             color: Ember.surfaceAlt,
                             child: FractionallySizedBox(
                               alignment: AlignmentDirectional.centerStart,
                               widthFactor: progress,
-                              child: Container(color: Ember.accent),
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Ember.accent,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
                             ),
                           ),
                         ),

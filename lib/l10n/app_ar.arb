@@ -414,7 +414,7 @@
   "lended_youOwe": "أنت مدين",
   "lended_settledUp": "سُددت",
   "lended_noActiveRecords": "لا توجد سجلات نشطة",
-  "lended_activeRecords": "{count, plural, =1{سجل نشط واحد} other{{countText} سجلات نشطة}}",
+  "lended_activeRecords": "{count, plural, zero{لا سجلات نشطة} one{سجل نشط واحد} two{سجلان نشطان} few{{countText} سجلات نشطة} many{{countText} سجلًا نشطًا} other{{countText} سجل نشط}}",
   "lended_editPerson": "تعديل الشخص",
   "lended_addPerson": "إضافة شخص",
   "lended_name": "الاسم",
@@ -2130,5 +2130,7 @@
   "debt_payment": "دفعة",
   "debt_movedMoney": "حرّك رصيدًا",
   "debt_noTransaction": "بدون حركة",
-  "debt_allWith": "كل الديون مع {name}"
+  "debt_allWith": "كل الديون مع {name}",
+  "card_instalmentsDueLabel": "المستحق هذا الشهر",
+  "card_instalmentsPlansCount": "{count, plural, zero{لا خطط} one{خطة واحدة} two{خطتان} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}"
 }

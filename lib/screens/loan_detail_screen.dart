@@ -56,13 +56,17 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
     final df = AppDate('d MMM yyyy');
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Ember.bg,
-        foregroundColor: Ember.text,
-        elevation: 0,
-        title: Text(_loan.name),
-        actions: [
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(64),
+        child: ColoredBox(
+          color: Ember.bg,
+          child: EmberHeader(
+            title: _loan.name,
+            onBack: () => Navigator.maybePop(context),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+
           IconButton(
+            color: Ember.text,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
               showModalBottomSheet(
@@ -74,6 +78,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
             },
           ),
           IconButton(
+            color: Ember.text,
             icon: const Icon(Icons.delete_outline),
             onPressed: () {
               showDialog(
@@ -144,7 +149,9 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
               );
             },
           ),
-        ],
+            ]),
+          ),
+        ),
       ),
       body: EmberPage(
         screenId: 'debts',
@@ -425,10 +432,17 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
         ),
       ),
       floatingActionButton: !_loan.isSettled
-          ? FintechExtendedFab(
-              onPressed: () => _openLogPaymentSheet(context),
-              icon: Icons.add_rounded,
+          ? ExpandableFab(
               label: l10n.loans_logPayment,
+              color: Ember.accent,
+              items: [
+                ExpandableFabItem(
+                  label: l10n.loans_logPayment,
+                  icon: Icons.add_rounded,
+                  color: Ember.accent,
+                  onTap: () => _openLogPaymentSheet(context),
+                ),
+              ],
             )
           : null,
     );

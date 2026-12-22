@@ -3636,5 +3636,9 @@
   "debt_noTransaction": "No transaction",
   "@debt_noTransaction": {"description": "The debt page and its payment sheet."},
   "debt_allWith": "All debts with {name}",
-  "@debt_allWith": {"placeholders": {"name": {"type": "String"}}}
+  "@debt_allWith": {"placeholders": {"name": {"type": "String"}}},
+  "card_instalmentsDueLabel": "Due this month",
+  "@card_instalmentsDueLabel": {"description": "The label over the plans screen's month figure."},
+  "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
+  "@card_instalmentsPlansCount": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}}
 }
