@@ -157,7 +157,11 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      // The provider re-applies the saved language when it loads, so the
+      // language is set after the seed, as the app does it at startup.
       final (app, cert) = await _seed();
+      Numerals.setLanguageCode(lang);
+      ServiceLocalizations.setLanguageCode(lang);
       await tester.pumpWidget(_app(app, const CertificatesScreen(), lang));
       await _settle(tester);
 

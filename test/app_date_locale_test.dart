@@ -28,9 +28,13 @@ void main() {
     expect(arabic, contains('مارس'));
     expect(arabic, isNot(contains('Mar')));
 
-    // The same through the explicit helper the certificates screens now use,
-    // which does not depend on the locale being set before the widget builds.
-    expect(emberDateLong(march, 'ar'), '1 مارس 2026');
+    // The explicit helper the certificates screens use has to agree with the
+    // app's own date helper, digit set and all - including Arabic-Indic
+    // digits, which is what an Arabic build writes.
+    expect(emberDateLong(march, 'ar'), arabic);
+
+    ServiceLocalizations.setLanguageCode('en');
+    expect(emberDateLong(march, 'en'), AppDate('d MMM yyyy').format(march));
     expect(emberDateLong(march, 'en'), '1 Mar 2026');
 
     ServiceLocalizations.setLanguageCode('en');
