@@ -148,7 +148,7 @@ void main() {
         .map((w) => w.data ?? '')
         .toList();
     // The window is one day, so the line says today, not "in this period".
-    expect(texts, contains('-77.00 EGP today'));
+    expect(texts, contains('\u2066-77.00 EGP\u2069 today'));
   });
 
   testWidgets('a quiet day says so in the same window', (tester) async {

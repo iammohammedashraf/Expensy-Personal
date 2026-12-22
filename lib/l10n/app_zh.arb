@@ -1167,5 +1167,8 @@
   "version_stateLatest": "最新版本",
   "version_stateUpdate": "有可用更新",
   "version_stateOutdated": "已过期",
-  "version_stateUnknown": "尚未检查"
+  "version_stateUnknown": "尚未检查",
+  "correction_title": "余额更正",
+  "correction_deposit": "存入",
+  "correction_withdrawal": "取出"
 }

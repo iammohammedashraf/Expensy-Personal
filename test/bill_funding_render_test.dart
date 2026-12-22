@@ -686,18 +686,14 @@ void main() {
           reason: 'the 21st sits in the Monday column of the header');
       await _capture(tester, 'date-time-$lang');
 
-      // The flow: the date, then Next, then the time with the dial.
+      // The flow: the date, then Next, then the time. The sheet draws no dial
+      // of its own any more; the time line opens the framework picker, which
+      // entry_time_step_test covers in both languages.
       await tester.tap(find.byKey(const Key('dateTimeNext')));
       await _settle(tester);
       await _capture(tester, 'date-time-time-$lang');
-      expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
-      expect(find.byKey(const Key('dateTimeHourSegmentField')), findsOneWidget,
-          reason: 'the active segment is the field he types into');
-      // The hour first, then the minutes, and Done is on the last step.
-      await tester.tap(find.byKey(const Key('dateTimeNext')));
-      await _settle(tester);
-      expect(find.byKey(const Key('dateTimeMinuteSegmentField')), findsOneWidget,
-          reason: 'the minute segment takes the field next');
+      expect(find.byKey(const Key('dateTimeTimeField')), findsOneWidget);
+      expect(find.byKey(const Key('dateTimeDial')), findsNothing);
       expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
     });
 

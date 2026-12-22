@@ -1094,20 +1094,24 @@ class _EmberTextSheetState extends State<_EmberTextSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final insets = MediaQuery.of(context).viewInsets.bottom;
-    final screen = MediaQuery.of(context).size;
     // A floating card, not a bottom-anchored panel: the app's own card gutter
     // on both sides, four corners of the same radius, and a ceiling at the
-    // screen so it never grows past it.
+    // space it was actually given. The keyboard lift is the scaffolding's job
+    // (showGlassSheet), so this sheet adds no inset of its own - it only has
+    // to fit what is left, hug its content, and sit on the keyboard.
     return Material(
       type: MaterialType.transparency,
-      child: Padding(
-      padding: EdgeInsets.fromLTRB(16, 24, 16, 16 + insets),
+      child: LayoutBuilder(builder: (context, box) {
+      final ceiling = box.maxHeight.isFinite
+          ? box.maxHeight - 24 - 16
+          : double.infinity;
+      return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
       child: Align(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxHeight: screen.height - 40 - insets,
+            maxHeight: ceiling,
             maxWidth: 520,
           ),
           child: Container(
@@ -1215,7 +1219,8 @@ class _EmberTextSheetState extends State<_EmberTextSheet> {
           ),
         ),
       ),
-      ),
+      );
+      }),
     );
   }
 }
@@ -2436,9 +2441,15 @@ String emberDateTimeShort(DateTime when, String localeName) {
       ? '$hour12:$minute ${when.hour < 12 ? 'ص' : 'م'}'
       : AppDate('h:mm a').format(when);
   if (isArabic) {
-    // Day and month as figures: the spelled month makes the row too wide, and
-    // a figure pair is what an Arabic date row usually shows anyway.
-    return Numerals.digits('${when.day}/${when.month} · $time');
+    // The month follows the language, the digits follow the amounts: the app
+    // writes every figure in Latin digits, so the date does too. An Arabic
+    // month with Arabic-Indic figures in the same list was two rows disagreeing
+    // about what language the screen is in.
+    const months = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    ];
+    return '${when.day} ${months[when.month - 1]} · $time';
   }
   return '${AppDate('d MMM').format(when)} · $time';
 }

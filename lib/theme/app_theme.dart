@@ -606,7 +606,9 @@ String signedAmount(double amount, String code, String sign) {
   if (amount.isNaN || amount.isInfinite) return formatAmount(0, code);
   if ((amount.abs() * 100).round() == 0) return formatAmount(0, code);
   final body = Numerals.amount((amount.abs() * 100).round() / 100);
-  return '${Numerals.signedRun(sign, body)} ${Numerals.currency(code)}';
+  // One run for the whole figure: a currency outside the isolate is a second
+  // token, and in Arabic bidi can put it in front of the sign.
+  return '\u2066$sign$body ${Numerals.currency(code)}\u2069';
 }
 
 /// Parses what the user typed in an amount field: thousands commas and

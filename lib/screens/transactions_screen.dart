@@ -915,9 +915,20 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         fromName: acc(pr.out),
         toName: acc(pr.inn),
         title: transferUserTitle(pr.out),
-        timeText: AppDate('d MMM · h:mm a').format(pr.out.date),
-        outText: formatAmount(pr.out.amount, outCur),
-        inText: same ? null : formatAmount(pr.inn.amount, inCur),
+        // The whole line as one run in the app's own language: without it,
+        // bidi lifts the day off the front and strands it at the end
+        // ("Dec · 6:30 PM 22" instead of "22 Dec · 6:30 PM").
+        timeText: '\u2066'
+            '${emberDateTimeShort(pr.out.date, Localizations.localeOf(context).languageCode)}'
+            '\u2069',
+        // The figure and its currency are one left-to-right run, the same
+        // shape the shared row draws: without it, Arabic bidi puts the
+        // currency in front of a figure that carries no sign to anchor it, and
+        // two rows in one list would disagree about which side it goes on.
+        outText: Numerals.signedRun('', formatAmount(pr.out.amount, outCur)),
+        inText: same
+            ? null
+            : Numerals.signedRun('', formatAmount(pr.inn.amount, inCur)),
         feeText: pr.fees.isEmpty
             ? null
             : formatAmount(pr.feeAmount, app.txCurrency(pr.fee!)),
@@ -1171,8 +1182,12 @@ class _TxTile extends StatelessWidget {
     final row = TransactionRow(
       data: transactionRowData(app, t,
           fees: fees,
+          localeName: Localizations.localeOf(context).languageCode,
           feeTag: AppLocalizations.of(context)!.transactions_feeTag,
-          splitLabel: AppLocalizations.of(context)!.chip_split),
+          splitLabel: AppLocalizations.of(context)!.chip_split,
+          correctionLabel: AppLocalizations.of(context)!.correction_title,
+          correctionDepositLabel: AppLocalizations.of(context)!.correction_deposit,
+          correctionWithdrawalLabel: AppLocalizations.of(context)!.correction_withdrawal),
       isSelected: isSelected,
       selectionMode: selectionMode,
       onTap: onTap,

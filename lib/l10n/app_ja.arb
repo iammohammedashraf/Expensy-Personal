@@ -1167,5 +1167,8 @@
   "version_stateLatest": "最新バージョン",
   "version_stateUpdate": "アップデートあり",
   "version_stateOutdated": "古いバージョン",
-  "version_stateUnknown": "未確認"
+  "version_stateUnknown": "未確認",
+  "correction_title": "残高修正",
+  "correction_deposit": "入金",
+  "correction_withdrawal": "出金"
 }

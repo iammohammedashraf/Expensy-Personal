@@ -1,3 +1,27 @@
+## Qirsh 1.22.0.0.123 "Whole Ledger"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**New**
+
+- **Your books from another app come across.** Backup imports a Cashew export: pick the CSV and the app reads it into a draft - accounts, categories, amounts, dates and notes - with a review screen that shows what matched, what needs your call and what is left out. Import stays closed until every line has a category, and what you have filed before teaches the matcher.
+- **A dot beside the version.** On Home and in Settings it says where this build stands: green when it is the newest, amber one build behind, red two or more, compared by build number. Tap it and it asks the release feed at once.
+- **A balance correction is its own kind of row.** Change an account's balance by hand and the app posts a correction: a withdrawal or a deposit, never income and never an expense. It moves that account and nothing else - it stays out of spending, budgets and Analysis - and deleting it puts the balance back.
+
+**Changed**
+
+- **The account picker is a tree**, with subcategories in place, and the money model's links (transfers, fees, loans, gam3ya) read as one story rather than separate rows.
+- **The fee sits under the amount** in the shared transaction row, so a transaction reads the same on every screen, and a transfer carries its fee in the same place as a payment.
+- **The time is the system picker**, themed to the app: minutes reachable one by one, a typed path for any minute, and no dial of our own to get wrong.
+- **The entry screen is four rows shorter.** The Description row is gone; the card above already carries what it held, and the list names an entry by its category.
+
+**Fixed**
+
+- **The note sheet lifts once.** It used to lift by the keyboard twice - once in the sheet's frame and once inside its own padding - which is what made it jump between hugging its content and filling the screen.
+- **A failed update check no longer buys six hours of silence.** The window starts when the feed answers, not when the app asks.
+- **The date sheet is two steps**, date then time, instead of offering a second step that redrew the same thing.
+- **Arabic figures read the right way round**: a signed amount is one left-to-right run, so the minus stays in front of the figure instead of drifting to the end of the line, and the currency stays on the same side of it on every row.
+
 ## Qirsh 1.21.3.0.122 "The Dot Tells"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

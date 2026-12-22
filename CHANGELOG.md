@@ -1,14 +1,12 @@
 # Changelog
 
-Release numbers use the scheme **1.A.B.C.D**: **A** is a new feature or a finished round, **B** an improvement to an existing feature, **C** a fix, **D** a tiny tweak (colour, wording, spacing, a small animation). Every release also has a short name. The app shows the full number in Settings > About and on the What's new screen. The Android build metadata can only hold three parts, so it carries the first three (for example `1.10.2`), and the build number after the `+` always goes up so each APK installs over the last one and keeps your data.
+Release numbers use the scheme **1.A.B.C.D**, and there are exactly three rules:
 
-**Numbering from 1.11.0.** The middle number moves when a large batch of work
-ships and the last number only for fixes, so the number says how big the change
-was. 1.11.0 collects the whole Ember batch; 1.10.23 through 1.10.28 were the
-same work under the older numbering, where every small step took its own
-number, and they stay in the history below so nothing disappears.
+1. **The build number, the last group, is an install counter.** It moves by one on every build, including a build that only fixes our own work, and it is never a release.
+2. **The release is the first four groups.** It changes once, when a round is finished.
+3. **A round that is nothing but fixes bumps the fourth group, the fix level, not the third.**
 
-Diagrams below render on GitHub. The system diagrams are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The app shows the full number in Settings > About and on the What's new screen. The Android build metadata can only hold three parts, so it carries the release's first three (for example `1.22.0`), and the build number after the `+` always goes up so each APK installs over the last one and keeps your data.
 
 ## 1.19.14.1.115 - One Sheet
 
@@ -41,6 +39,10 @@ The fee moves under the amount in the shared transaction row, so a transaction r
 ## 1.21.3.0.122 - The Dot Tells
 
 A dot and a word beside the version say where this build stands: on Home under the date, and beside the version number in Settings. Green and "Latest version" when this is the newest build, amber and "Update available" one build behind, red and "Outdated" two or more behind, compared by the build number at the end of each version rather than by a releases list that never holds the running build. The dot pulses while there is something to do about it and holds still when there is not. Tapping it asks the feed at once, past the six-hour window, and opens the update card when something newer exists; before this the app had only the automatic check and no way to ask. The six-hour window now starts when the feed answers instead of when the app asks, so a check that failed no longer buys six hours of silence.
+
+## 1.22.0.0.123 - Whole Ledger
+
+The round that made the books whole. **New:** a Cashew export imports through Backup - the file is read into a draft, the review screen shows what matched, what needs a call and what is left out, and nothing is written until every line has a category; a version dot on Home and in Settings says whether this build is the newest, one behind or out of date, and its tap checks at once; and a manual balance edit now posts a balance correction - a withdrawal or a deposit, never income or expense, moving that account and nothing else, out of spending, budgets and Analysis, read-only, and reversing the balance when it is deleted. **Changed:** the account picker is a tree and the money model's links read as one story; the fee sits under the amount in the shared row, transfers included; the time is the system picker, themed, with any minute reachable; and the entry screen lost its Description row. **Fixed:** the note sheet lifts once instead of twice and no longer jumps; a failed update check no longer buys six hours of silence; the date sheet is two steps instead of three; and Arabic figures read as one left-to-right run, so the sign stays in front of the number and the currency stays on the same side.
 
 ## Release map
 

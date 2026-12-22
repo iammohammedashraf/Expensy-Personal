@@ -67,6 +67,10 @@ class FinancialAggregations {
     return t.isTransfer ||
         t.isInvestment ||
         t.isNeutralFlow ||
+        // A balance correction is the account's own figure moving. The neutral
+        // category already keeps it out; the type keeps it out even if the
+        // category is ever changed.
+        t.isCorrection ||
         (gam3yaLinkedTxIdsSource?.call().contains(t.id) ?? false);
   }
 

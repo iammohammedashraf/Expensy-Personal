@@ -1167,5 +1167,8 @@
   "version_stateLatest": "Última versión",
   "version_stateUpdate": "Actualización disponible",
   "version_stateOutdated": "Desactualizada",
-  "version_stateUnknown": "Aún sin comprobar"
+  "version_stateUnknown": "Aún sin comprobar",
+  "correction_title": "Corrección de saldo",
+  "correction_deposit": "Depósito",
+  "correction_withdrawal": "Retiro"
 }

@@ -30,7 +30,7 @@ void main() {
 
   test('currency suffix, grouping and decimals', () {
     expect(formatAmount(123, 'EGP'), '123.00 EGP');
-    expect(formatAmount(-1234.56, 'EGP'), '-1,234.56 EGP');
+    expect(formatAmount(-1234.56, 'EGP'), '\u2066-1,234.56\u2069 EGP');
   });
 
   test('pending gam3ya is not net worth', () async {

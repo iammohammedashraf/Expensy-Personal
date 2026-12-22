@@ -73,6 +73,10 @@ TransactionRowData transactionRowData(
   bool hideAmount = false,
   String Function(String amount)? feeTag,
   String splitLabel = 'Split',
+  String correctionLabel = 'Balance correction',
+  String correctionDepositLabel = 'Deposit',
+  String correctionWithdrawalLabel = 'Withdrawal',
+  String? localeName,
 }) {
   final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
   final accCurrency = acc?.currency ?? app.settings.currency;
@@ -112,14 +116,24 @@ TransactionRowData transactionRowData(
               Color(app.categoryById(sp.categoryId)!.colorValue),
         ],
       ),
-    if (mainCat != null)
+    // A correction says which way the balance moved, not which category it
+    // would have been filed under: it is not income and not spending.
+    if (t.isCorrection)
+      TintedPill(
+          label: t.isCorrectionDeposit
+              ? correctionDepositLabel
+              : correctionWithdrawalLabel,
+          color: Ember.muted)
+    else if (mainCat != null)
       TintedPill(
           label: app.categoryDisplayName(mainCat.id, fallback: mainCat.name),
           color: Color(mainCat.colorValue)),
   ];
 
   return TransactionRowData(
-    title: t.description.isNotEmpty
+    title: t.isCorrection
+        ? correctionLabel
+        : t.description.isNotEmpty
         ? (t.isInvestment
             ? t.description
                 .replaceFirst(RegExp(r'^Certificate Principal:\s*'), '')
@@ -132,20 +146,27 @@ TransactionRowData transactionRowData(
     // the sheets.
     // One date shape across the build: the same short day and month the
     // detail card uses, in figures for Arabic.
-    timeText: hasRecordedTime(t.date)
-        ? emberDateTimeShort(t.date, Numerals.arabicIndic ? 'ar' : 'en')
-        : emberDateOnlyShort(t.date, Numerals.arabicIndic ? 'ar' : 'en'),
+    // One run, so the day stays with the month on an Arabic page instead of
+    // being lifted off the front of the line by bidi.
+    timeText: '\u2066'
+        '${hasRecordedTime(t.date) ? emberDateTimeShort(t.date, localeName ?? (Numerals.arabicIndic ? 'ar' : 'en')) : emberDateOnlyShort(t.date, localeName ?? (Numerals.arabicIndic ? 'ar' : 'en'))}'
+        '\u2069',
     // A deposit into a certificate moves money into another asset; it is not
     // spending, so it carries no sign and no expense colour.
     amountText: hideAmount
         ? kHiddenAmount
-        : (t.isInvestment
+        : (t.isInvestment || t.isCorrection
+            // Neither carries a sign: the figure is a size, and the row's chip
+            // says which way it went.
             ? formatAmount(t.amount, displayCurrency)
             : signedAmount(t.amount, displayCurrency, isIncome ? '+' : '-')),
     // Pending money is drawn muted: the row shows state, the detail card
     // carries the action that settles it.
-    amountColor:
-        !t.settled ? Ember.muted : (t.isInvestment ? Ember.transfer : null),
+    amountColor: !t.settled
+        ? Ember.muted
+        : (t.isCorrection
+            ? Ember.muted
+            : (t.isInvestment ? Ember.transfer : null)),
     isIncome: isIncome,
     isExpense: t.type == 'expense',
     isSplit: isSplit,
@@ -157,6 +178,7 @@ TransactionRowData transactionRowData(
     feeTab: fees.isEmpty
         ? null
         : FeeTab(
+            dense: true,
             label: (feeTag ?? (amount) => 'Fee $amount')(formatAmount(
                 feeTotal(fees),
                 fees.first.currency.isEmpty

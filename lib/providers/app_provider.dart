@@ -10,6 +10,9 @@ import 'package:uuid/uuid.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:excel/excel.dart' hide Border;
 import '../models/models.dart';
+import '../import/cashew_csv.dart';
+import '../import/import_draft.dart';
+import '../import/import_applier.dart';
 import 'aggregations.dart';
 import 'forecast.dart';
 import '../database/app_database.dart';
@@ -1533,6 +1536,12 @@ class AppProvider extends ChangeNotifier {
       final old = accountById(a.id);
       final balanceDelta = old != null ? (a.balance - old.balance) : null;
       await DBHelper.updateAccount(a, balanceDelta: balanceDelta);
+      // A balance he changed by hand is a movement of his money, so it posts a
+      // row of its own: a balance correction, written here rather than through
+      // addTransaction, which would move the balance a second time.
+      if (old != null && balanceDelta != null && balanceDelta.abs() >= 0.005) {
+        await _postBalanceCorrection(a.id, balanceDelta);
+      }
       accounts = await DBHelper.getAccounts();
       if (a.dontLinkToCard) {
         final linkedCards =
@@ -1678,6 +1687,22 @@ class AppProvider extends ChangeNotifier {
       updateHomeWidgets();
       recordNetWorthSnapshot();
     });
+  }
+
+  /// The row a manual balance edit leaves behind. It names itself from its
+  /// kind and its direction, so it reads the same in either language.
+  Future<void> _postBalanceCorrection(String accountId, double delta) async {
+    final t = AppTransaction(
+      id: const Uuid().v4(),
+      type: 'correction',
+      amount: delta.abs(),
+      description: '',
+      accountId: accountId,
+      categoryId: delta < 0 ? 'sys_withdraw' : 'sys_deposit',
+      date: DateTime.now(),
+    );
+    await DBHelper.insertTransaction(t);
+    _insertTransactionInMemory(t);
   }
 
   Future<void> _updateAccountBalance(String id, double delta) async {
@@ -2106,7 +2131,11 @@ class AppProvider extends ChangeNotifier {
         }
       }
     }
-    final sign = t.type == 'income' ? 1.0 : -1.0;
+    // A correction's direction is its category: a deposit added to the
+    // balance, a withdrawal took from it.
+    final sign = t.isCorrection
+        ? (t.isCorrectionDeposit ? 1.0 : -1.0)
+        : (t.type == 'income' ? 1.0 : -1.0);
     return (reverse ? -sign : sign) * amount;
   }
 
@@ -6856,6 +6885,45 @@ class AppProvider extends ChangeNotifier {
   // ── External Backups ──────────────────────────────────────────────────
   int lastExternalImportCount = 0;
 
+  // ── Import from another app (Cashew) ──────────────────────────────────
+  /// Picks a Cashew CSV export and returns its text, or null when nothing was
+  /// picked. Reading only: the draft is built next, and nothing is written.
+  Future<String?> pickCashewExportText() async {
+    final pickedFiles = await FilePickerPlatform.instance.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['csv'],
+    );
+    if (pickedFiles.isEmpty) return null;
+    final picked = pickedFiles.first;
+    final ext = picked.extension?.toLowerCase();
+    if (ext != null && ext != 'csv') {
+      throw const FormatException('Please select a .csv file.');
+    }
+    final path = picked.path;
+    if (path != null) return File(path).readAsString();
+    return decodeCashewBytes(await picked.readAsBytes());
+  }
+
+  /// Builds the review draft for a Cashew export. Nothing is written.
+  ImportDraft buildCashewDraft(String csvText) => CashewDraftBuilder.build(
+        export: parseCashewCsv(csvText),
+        accounts: accounts,
+        categories: categories,
+        history: transactions,
+        mainCurrency: settings.currency,
+      );
+
+  /// Writes an approved draft. Returns what was written.
+  Future<CashewImportResult> applyCashewDraft(ImportDraft draft) async {
+    return await _serializeMutation(() async {
+      final result =
+          await CashewImportApplier.apply(draft: draft, existingAccounts: accounts);
+      await load();
+      lastExternalImportCount = result.transactions;
+      return result;
+    });
+  }
+
   Future<bool> restoreExternalBackup(String source) async {
     final isJson = source == 'greenstash';
     final isCsv = source == 'trackwallet';
@@ -7595,7 +7663,11 @@ class AppProvider extends ChangeNotifier {
     await deleteTransaction(id);
     final ttid = await _trashPush(
         'transaction',
-        tx.description.isNotEmpty ? tx.description : formatAmount(tx.amount, tx.currency.isEmpty ? settings.currency : tx.currency),
+        tx.description.isNotEmpty
+            ? tx.description
+            : Numerals.plain(formatAmount(
+                tx.amount,
+                tx.currency.isEmpty ? settings.currency : tx.currency)),
         {
           'tx': tx.toMap(),
           'splits': [for (final x in txSplits) x.toMap()],

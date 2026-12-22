@@ -216,7 +216,7 @@ void main() {
     await _settle(tester);
   }
 
-  testWidgets('the time step: hour, then minute, with the period',
+  testWidgets('the time step hands the time to the framework picker',
       (tester) async {
     await _loadFonts();
     final app = await _seed();
@@ -224,13 +224,14 @@ void main() {
     addTearDown(() => Numerals.setLanguageCode('en'));
     size(tester, 390, 844);
     await openTimeStep(tester, app);
-    expect(find.byKey(const Key('dateTimePeriod')), findsOneWidget);
-    // 19:45 is a quarter to eight in the evening: the hour segment reads 07.
-    expect(find.text('07'), findsWidgets);
-    expect(find.text('PM'), findsOneWidget);
-    await _capture(tester, 'date-time-hour-step');
-    await tester.tap(find.byKey(const Key('dateTimeMinuteSegment')));
+    // The sheet's own dial is gone: the time line is a field that opens the
+    // framework's picker, themed by the app.
+    expect(find.byKey(const Key('dateTimeTimeField')), findsOneWidget);
+    expect(find.byKey(const Key('dateTimeDial')), findsNothing);
+    await _capture(tester, 'date-time-time-step');
+    await tester.tap(find.byKey(const Key('dateTimeTimeField')));
     await _settle(tester);
-    await _capture(tester, 'date-time-minute-step');
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    await _capture(tester, 'date-time-picker');
   });
 }

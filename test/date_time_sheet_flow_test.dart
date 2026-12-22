@@ -125,63 +125,31 @@ void main() {
     await tester.tap(find.byKey(const Key('dateTimeNext')));
     await tester.pumpAndSettle();
 
-    // Step two is the hour: the dial, the typed time above it, Next at the
-    // foot. Choosing an hour does not move the sheet on by itself.
-    expect(find.byKey(const Key('dateTimeDial')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeHourSegmentField')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeNext')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeDone')), findsNothing);
+    // Step two is the time, and it is the framework's own picker: the sheet
+    // no longer draws a dial of its own.
+    expect(find.byKey(const Key('dateTimeTimeField')), findsOneWidget);
+    expect(find.byKey(const Key('dateTimeDial')), findsNothing);
     await shoot(tester, 'date-sheet-time-step');
-
-    // Typing drives the dial, and the dial drives the typed value.
-    // Typing goes into the active segment itself - there is no second copy of
-    // the value on the sheet.
-    expect(find.byKey(const Key('dateTimeHourSegmentField')), findsOneWidget);
-    await tester.enterText(
-        find.byKey(const Key('dateTimeHourSegmentField')), '11');
+    await tester.tap(find.byKey(const Key('dateTimeTimeField')));
     await tester.pumpAndSettle();
-    expect(find.text('11'), findsWidgets);
-    // With the keyboard up the digits have to stay above it.
-    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    // Its own toggle switches the dial for two typed fields.
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
     await tester.pumpAndSettle();
-    final digits = tester.getRect(find.byKey(const Key('dateTimeHourSegment')));
-    expect(digits.bottom, lessThan(2556 / 3.0 - 300),
-        reason: 'the digits sit above the keyboard');
-    await shoot(tester, 'cashew-keyboard');
-    tester.view.resetViewInsets();
+    expect(find.byType(TextField), findsNWidgets(2));
+    await shoot(tester, 'date-sheet-time-typed');
+    // OK hands the time back; the sheet finishes and returns the day it showed.
+    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-
-    // The dial is a two-tap picker now: tapping lifts it and shows the hours,
-    // picking an hour hands over to the minutes in fives, picking a minute
-    // settles it back.
-    await shoot(tester, 'cashew-hour');
-    // The active field is the hour; tapping the minute segment switches it.
-    expect(find.byKey(const Key('dateTimeHourSegment')), findsOneWidget);
-    expect(find.byKey(const Key('dateTimeMinuteSegment')), findsOneWidget);
-    // Nine o'clock: left of centre on the face.
-    final dialRect = tester.getRect(find.byKey(const Key('dateTimeDial')));
-    await tester.tapAt(Offset(dialRect.left + 40, dialRect.center.dy));
-    await tester.pumpAndSettle();
-    // Next carries him to the minutes; choosing the hour stayed put.
-    await tester.tap(find.byKey(const Key('dateTimeNext')));
-    await tester.pumpAndSettle();
-    await shoot(tester, 'cashew-minute');
-    await tester.tapAt(Offset(
-        dialRect.center.dx + 70, dialRect.center.dy - 60));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
-    // What Done returns is what the segments show.
-    final minuteShown = tester
-        .widget<TextFormField>(find.byKey(const Key('dateTimeMinuteSegmentField')))
-        .controller!
-        .text;
-    await tester.tap(find.byKey(const Key('dateTimeDone')));
+    final done = find.byKey(const Key('dateTimeDone'));
+    expect(done, findsOneWidget);
+    await tester.tap(done);
     await tester.pumpAndSettle();
     expect(picked, isNotNull);
     expect(picked!.day, 15);
-    // The sheet is 12-hour: 11 typed into the hour with PM showing is 23, and
-    // the dial tap lands on 9 in the evening, which is 21.
-    expect(picked!.hour, 21);
-    expect(picked!.minute, int.parse(minuteShown));
+    expect(picked!.hour, 21,
+        reason: 'the time it opened with is the time it comes back with');
+    expect(picked!.minute, 30);
   });
+
 }
