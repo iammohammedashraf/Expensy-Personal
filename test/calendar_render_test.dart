@@ -65,6 +65,29 @@ Future<AppProvider> _seed() async {
 
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
+  // A loan and money he owes somebody, so the forward figure on the frame is
+  // a real one: a total of three parts, not three zeroes.
+  await app.addLoan(Loan(
+    id: 'loan_car',
+    name: 'Car loan',
+    principal: 24000,
+    currency: 'EGP',
+    startDate: today,
+    endDate: DateTime(today.year + 2, today.month, today.day),
+    accountId: 'acc_cib',
+    reminderDay: 5,
+  ));
+  await app.addLendedPerson(
+      LendedPerson(id: 'p_omar', name: 'Omar', colorValue: 0xFFE76F51));
+  await app.addLended(LendedMoney(
+    id: 'l_omar',
+    personId: 'p_omar',
+    amount: 1200,
+    type: 'borrowed',
+    accountId: 'acc_cib',
+    date: today,
+    dueDate: today.add(const Duration(days: 12)),
+  ));
   await app.addRecurring(RecurringPayment(
     id: 'rec_net',
     name: 'Internet',
@@ -109,7 +132,7 @@ Widget _app(AppProvider app, Widget child) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
     );

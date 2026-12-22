@@ -4799,9 +4799,19 @@ class AppProvider extends ChangeNotifier {
     var recurringTotal = 0.0;
     for (final r in recurring) {
       if (isRecurringPaused(r.id)) continue;
-      for (final d in r.upcomingPaymentDates) {
-        if (d.isBefore(today) || d.isAfter(end)) continue;
-        recurringTotal += r.amount;
+      // Walked from the next date rather than read from upcomingPaymentDates:
+      // an ongoing subscription has no end date, and that list is empty for
+      // it, so a subscription that bills every month would count as nothing.
+      var d = r.nextDate;
+      var guard = 0;
+      while (guard++ < 60 && !d.isAfter(end)) {
+        final dd = DateTime(d.year, d.month, d.day);
+        final ended = r.endDate != null &&
+            dd.isAfter(
+                DateTime(r.endDate!.year, r.endDate!.month, r.endDate!.day));
+        if (ended) break;
+        if (!dd.isBefore(today)) recurringTotal += r.amount;
+        d = r.advanceDateFrom(d);
       }
     }
 
