@@ -1303,20 +1303,11 @@ class _AccountSheetState extends State<_AccountSheet> {
                 ?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 16),
 
-        TextField(
-          textInputAction: TextInputAction.next,
-          controller: _nameCtrl,
-          decoration: InputDecoration(
-            labelText: l10n.accounts_accountName,
-            prefixIcon: const Icon(Icons.label_outline),
-            errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                ? l10n.error_required
-                : null,
-          ),
-        ),
-        const SizedBox(height: 14),
-
-        // ── Type cards ──────────────────────────────────────────────
+        // ── Kind ────────────────────────────────────────────────────
+        // The kind is the first decision, because it is the one that decides
+        // which fields the rest of the sheet asks for. It used to sit under
+        // the name, so the form asked what to call the account before it
+        // asked what the account is.
         Text(l10n.accounts_accountType,
             style: Theme.of(context)
                 .textTheme
@@ -1362,6 +1353,20 @@ class _AccountSheetState extends State<_AccountSheet> {
                 ),
               );
             }).toList()),
+        const SizedBox(height: 14),
+
+        // ── Name ────────────────────────────────────────────────────
+        TextField(
+          textInputAction: TextInputAction.next,
+          controller: _nameCtrl,
+          decoration: InputDecoration(
+            labelText: l10n.accounts_accountName,
+            prefixIcon: const Icon(Icons.label_outline),
+            errorText: _submitted && _nameCtrl.text.trim().isEmpty
+                ? l10n.error_required
+                : null,
+          ),
+        ),
         const SizedBox(height: 14),
 
         // ── Currency picker ─────────────────────────────────────────
@@ -1720,20 +1725,24 @@ class _AccountSheetState extends State<_AccountSheet> {
           value: _excludeFromTotal,
           onChanged: (v) => setState(() => _excludeFromTotal = v),
         ),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.accounts_setAside,
-              style:
-                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-          subtitle: Text(l10n.accounts_setAsideHint,
-              style: TextStyle(
-                  fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5))),
-          value: _setAside,
-          onChanged: (v) => setState(() {
-            _setAside = v;
-            _setAsideTouched = true;
-          }),
-        ),
+        // Putting money aside is what a savings account is for; on a wallet
+        // or a cash box it is a switch with nothing behind it. An account that
+        // already has it keeps the switch, so it can still be turned off.
+        if (_type == 'savings' || _setAside)
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.accounts_setAside,
+                style: const TextStyle(
+                    fontWeight: FontWeight.w600, fontSize: 14)),
+            subtitle: Text(l10n.accounts_setAsideHint,
+                style: TextStyle(
+                    fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5))),
+            value: _setAside,
+            onChanged: (v) => setState(() {
+              _setAside = v;
+              _setAsideTouched = true;
+            }),
+          ),
         const SizedBox(height: 14),
 
         // ── Color picker ────────────────────────────────────────────
