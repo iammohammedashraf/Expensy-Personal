@@ -157,13 +157,20 @@ class CashewCategoryMatcher {
       }
     }
 
-    // 2. The same words, filed before.
+    // 2. The same words, filed before. The row's own words are tried first and
+    //    on their own: Cashew writes its category names into the same row, and
+    //    a key that carries them can never equal a transaction he typed, which
+    //    left this step finding nothing and the guess below doing its work.
     final text = normalizeForMatch(row.searchText);
-    if (text.isEmpty) return CategoryMatch.none;
-    final learned = _learnedExact[text];
-    if (learned != null && _fitsType(learned, wanted)) {
-      return CategoryMatch(learned, 0.9, MatchSource.learnedText);
+    final own = normalizeForMatch('${row.title} ${row.note}');
+    for (final key in {text, own}) {
+      if (key.isEmpty) continue;
+      final learned = _learnedExact[key];
+      if (learned != null && _fitsType(learned, wanted)) {
+        return CategoryMatch(learned, 0.9, MatchSource.learnedText);
+      }
     }
+    if (text.isEmpty) return CategoryMatch.none;
 
     // 3. Term overlap with what he filed before, then with category names.
     final terms = _terms(text);

@@ -82,8 +82,8 @@ const _sample = '''
 $_header
 CIB,250.5,EGP,Groceries,"milk, bread and tea",2025-03-04 18:22:00.000,false,null,Food & Drinks,Grocery & Supermarkets,#1E5E3A,grocery.png,,,
 CIB,1200,EGP,Salary March,,2025-03-01 09:00:00.000,true,null,Salary,,#2E7D32,,,,,
-Cash,45,EGP,قهوة الصبح,,2025-03-05 08:30:00.000,false,null,Other,,#000000,,,,,
-CIB,15.99,USD,Netflix,,2025-03-06 21:00:00.000,false,null,Other,,#000000,,,,
+Cash,45,EGP,قهوة الصبح,,2025-03-05 08:30:00.000,false,null,Pets & Vet,,#000000,,,,,
+CIB,15.99,USD,Netflix,,2025-03-06 21:00:00.000,false,null,Gadgets & Repairs,,#000000,,,,
 ''';
 
 Future<AppProvider> _seed() async {
@@ -98,23 +98,6 @@ Future<AppProvider> _seed() async {
       balance: 12480,
       currency: 'EGP',
       colorValue: 0xFF1E88E5));
-  const cats = [
-    ['cw_food', 'Food & Drinks', 'الطعام والمطاعم', 'expense', ''],
-    ['cw_food_grocery', 'Grocery & Supermarkets', 'البقالة والسوبرماركت',
-      'expense', 'cw_food'],
-    ['cw_transport', 'Transportation', 'المواصلات', 'expense', ''],
-    ['cw_salary', 'Salary', 'الراتب', 'income', ''],
-  ];
-  for (final c in cats) {
-    await app.addCategory(AppCategory(
-      id: c[0],
-      name: c[1],
-      nameAr: c[2],
-      type: c[3],
-      colorValue: 0xFF1E5E3A,
-      parentId: c[4].isEmpty ? null : c[4],
-    ));
-  }
   return app;
 }
 
