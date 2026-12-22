@@ -1526,7 +1526,6 @@ class _EmberAccountPicker extends StatefulWidget {
     this.actionLabel,
     this.splitTotal,
     this.initialSplit,
-    this.splitFormat,
     this.plans,
     this.planId,
     this.planSubtitle,
