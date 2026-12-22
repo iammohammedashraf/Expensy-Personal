@@ -74,12 +74,14 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
     final days = r.nextDate.difference(DateTime.now()).inDays;
     final overdue = days < 0;
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final upcoming = r.upcomingPaymentDates;
 
     // Render Scaffold layout container.
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Ember.bg,
+        foregroundColor: Ember.text,
+        elevation: 0,
         title: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
@@ -196,10 +198,10 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
             child: Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: cs.surfaceContainer.withValues(alpha: isDark ? 0.5 : 0.7),
+                color: Ember.surface,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06),
+                  color: Ember.lineStrong,
                 ),
               ),
               child: Column(
@@ -296,10 +298,10 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
               decoration: BoxDecoration(
-                color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
+                color: Ember.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                  color: Ember.lineStrong,
                 ),
               ),
               child: Padding(
@@ -512,10 +514,10 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
                   decoration: BoxDecoration(
-                    color: cs.surfaceContainer.withValues(alpha: isDark ? 0.35 : 0.5),
+                    color: Ember.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
+                      color: Ember.line,
                     ),
                   ),
                   child: Center(

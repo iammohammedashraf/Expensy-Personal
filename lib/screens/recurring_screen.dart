@@ -457,7 +457,7 @@ class FilterCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final bg = selected
         ? color.withValues(alpha: 0.15)
-        : cs.surfaceContainerHigh.withValues(alpha: 0.5);
+        : Ember.surface;
     final fg = selected ? color : cs.onSurfaceVariant;
     final border = selected ? color.withValues(alpha: 0.5) : Colors.transparent;
 
@@ -610,20 +610,13 @@ class _RecurringCardState extends State<_RecurringCard> {
     final overdue = days < 0;
     final paused = app.isRecurringPaused(r.id);
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     // Render Container layout container.
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
+        color: Ember.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
-          width: 1,
-        ),
+        border: Border.all(color: Ember.lineStrong, width: 1),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -900,7 +893,7 @@ class _BulkBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: cs.surfaceContainer,
+        color: Ember.surfaceAlt,
         border: Border(top: BorderSide(color: hairlineBorderColor(cs))),
       ),
       child: Row(children: [

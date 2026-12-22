@@ -53,12 +53,13 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
     final progress = app.loanProgress(_loan);
     final cur = _loan.currency;
 
-    final df = AppDate('MMM dd, yyyy');
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final df = AppDate('d MMM yyyy');
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Ember.bg,
+        foregroundColor: Ember.text,
+        elevation: 0,
         title: Text(_loan.name),
         actions: [
           IconButton(
@@ -145,18 +146,18 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: EmberPage(
+        screenId: 'debts',
+        child: Column(
         children: [
           // Header Summary Card
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
               decoration: BoxDecoration(
-                color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                ),
+                color: Ember.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Ember.lineStrong),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -171,14 +172,14 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: cs.onSurface.withValues(alpha: 0.5),
+                            color: Ember.muted,
                           ),
                         ),
                         if (_loan.isSettled)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: kSuccessColor.withValues(alpha: 0.15),
+                              color: Ember.tint(Ember.ok, 0.18),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -186,7 +187,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                               style: const TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
-                                color: kSuccessColor,
+                                color: Ember.ok,
                               ),
                             ),
                           ),
@@ -197,7 +198,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                       formatAmount(remaining, cur),
                       size: 26,
                       weight: FontWeight.w900,
-                      color: remaining > 0 ? cs.primary : kSuccessColor,
+                      color: remaining > 0 ? Ember.accent : Ember.ok,
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -216,7 +217,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                     const SizedBox(height: 6),
                     LinearProgressCard(
                       value: progress,
-                      color: _loan.isSettled ? kSuccessColor : cs.primary,
+                      color: _loan.isSettled ? Ember.ok : Ember.accent,
                     ),
                   ],
                 ),
@@ -229,11 +230,9 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Container(
               decoration: BoxDecoration(
-                color: cs.surfaceContainer.withValues(alpha: isDark ? 0.35 : 0.55),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                ),
+                color: Ember.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Ember.lineStrong),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
@@ -313,10 +312,10 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
               children: [
                 Text(
                   l10n.loans_paymentHistory,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: cs.onSurface.withValues(alpha: 0.6),
+                    color: Ember.faint,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -330,10 +329,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                 ? Center(
                     child: Text(
                       l10n.loans_noPayments,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: cs.onSurface.withValues(alpha: 0.4),
-                      ),
+                      style: const TextStyle(
+                          fontSize: 13, color: Ember.faint),
                     ),
                   )
                 : ListView.builder(
@@ -346,11 +343,9 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
-                          color: cs.surfaceContainer.withValues(alpha: isDark ? 0.35 : 0.55),
+                          color: Ember.surface,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-                          ),
+                          border: Border.all(color: Ember.line),
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
@@ -480,6 +475,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                   ),
           ),
         ],
+        ),
       ),
       floatingActionButton: !_loan.isSettled
           ? FintechExtendedFab(
