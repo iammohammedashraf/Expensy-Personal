@@ -309,14 +309,27 @@ Future<T?> showGlassSheet<T>(
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 260),
     reverseTransitionDuration: const Duration(milliseconds: 200),
-    pageBuilder: (ctx, animation, secondary) => GlassBackdrop(
-      child: Padding(
-        // Every half-sheet lifts with the keyboard and settles back: the
-        // behaviour belongs to the scaffolding, not to each sheet.
-        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-        child: Builder(builder: builder),
-      ),
-    ),
+    pageBuilder: (ctx, animation, secondary) {
+      final mq = MediaQuery.of(ctx);
+      return GlassBackdrop(
+        child: Padding(
+          // Every half-sheet lifts with the keyboard and settles back: the
+          // behaviour belongs to the scaffolding, not to each sheet.
+          padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
+          // The lift has been applied here, so the sheet inside reads no
+          // keyboard inset of its own. Without this, a sheet that adds the
+          // inset again (and several did) lifted twice: it floated a keyboard
+          // above the keyboard, then dropped back as the inset animated, which
+          // is the jumping he filmed. One lift, in one place.
+          child: MediaQuery(
+            data: mq.copyWith(
+              viewInsets: mq.viewInsets.copyWith(bottom: 0),
+            ),
+            child: Builder(builder: builder),
+          ),
+        ),
+      );
+    },
     transitionsBuilder: (ctx, animation, secondary, child) => SlideTransition(
       position: Tween<Offset>(
               begin: const Offset(0, 1), end: Offset.zero)

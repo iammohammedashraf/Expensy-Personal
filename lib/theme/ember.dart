@@ -1094,20 +1094,24 @@ class _EmberTextSheetState extends State<_EmberTextSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final insets = MediaQuery.of(context).viewInsets.bottom;
-    final screen = MediaQuery.of(context).size;
     // A floating card, not a bottom-anchored panel: the app's own card gutter
     // on both sides, four corners of the same radius, and a ceiling at the
-    // screen so it never grows past it.
+    // space it was actually given. The keyboard lift is the scaffolding's job
+    // (showGlassSheet), so this sheet adds no inset of its own - it only has
+    // to fit what is left, hug its content, and sit on the keyboard.
     return Material(
       type: MaterialType.transparency,
-      child: Padding(
-      padding: EdgeInsets.fromLTRB(16, 24, 16, 16 + insets),
+      child: LayoutBuilder(builder: (context, box) {
+      final ceiling = box.maxHeight.isFinite
+          ? box.maxHeight - 24 - 16
+          : double.infinity;
+      return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
       child: Align(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxHeight: screen.height - 40 - insets,
+            maxHeight: ceiling,
             maxWidth: 520,
           ),
           child: Container(
@@ -1215,7 +1219,8 @@ class _EmberTextSheetState extends State<_EmberTextSheet> {
           ),
         ),
       ),
-      ),
+      );
+      }),
     );
   }
 }

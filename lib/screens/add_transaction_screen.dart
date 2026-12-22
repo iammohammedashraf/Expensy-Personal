@@ -1006,28 +1006,9 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         onTap: isLocked || _isSplit || _isNeutral ? null : pickCategory,
       ));
     }
-    // A transfer names itself FROM and TO; a description row would be a third
-    // name for the same movement.
-    if (!_isTransferMode) {
-      rows.add(EmberRow(
-        key: const Key('descRow'),
-        icon: Icons.title_rounded,
-        label: l10n.entry_row_description,
-        value: _descCtrl.text.trim().isEmpty
-            ? null
-            : _descCtrl.text.trim().replaceAll('\n', ' '),
-        accent: accent,
-        onTap: () async {
-          final v = await showEmberTextSheet(
-            context,
-            title: l10n.add_transaction_descriptionOptional,
-            initial: _descCtrl.text,
-            maxLines: 2,
-          );
-          if (v != null && mounted) setState(() => _descCtrl.text = v);
-        },
-      ));
-    }
+    // No Description row: what it held is already on the card above, and the
+    // list names an entry by its category. The controller stays, so a saved
+    // description is kept and written back when the entry is edited.
     rows.add(EmberRow(
       key: const Key('noteRow'),
       icon: Icons.sticky_note_2_outlined,
