@@ -87,10 +87,8 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  testWidgets('the time step opens the app time picker, and any minute lands',
-      (tester) async {
-    await _loadFonts();
-    Numerals.setLanguageCode('ar');
+  Future<void> run(WidgetTester tester, String lang) async {
+    Numerals.setLanguageCode(lang);
     addTearDown(() => Numerals.setLanguageCode('en'));
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
@@ -128,7 +126,7 @@ void main() {
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('ar'),
+          locale: Locale(lang),
           theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
           home: const AddTransactionScreen(initialType: 'expense'),
         ),
@@ -156,6 +154,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byType(TimePickerDialog), findsOneWidget);
+    await _capture(tester, 'entry-time-picker-ar');
 
     // The keyboard path: the picker's own toggle switches the dial for two
     // fields, and a minute that is not a multiple of five is typed there. The
@@ -172,6 +171,19 @@ void main() {
     }
     expect(find.text('07'), findsWidgets,
         reason: 'a typed minute lands in the picker');
+    await _capture(tester, 'entry-time-typed-$lang');
+  }
+
+  testWidgets('the time step opens the app time picker, and any minute lands',
+      (tester) async {
+    await _loadFonts();
+    await run(tester, 'ar');
+  });
+
+  testWidgets('the same picker in English, for the action order',
+      (tester) async {
+    await _loadFonts();
+    await run(tester, 'en');
     await _capture(tester, 'entry-time-typed-ar');
   });
 }
