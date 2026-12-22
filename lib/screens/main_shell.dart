@@ -16,6 +16,7 @@ import 'add_transaction_screen.dart';
 import '../utils/haptics.dart';
 import '../widgets/rounded_square_border.dart';
 import '../utils/nav_metrics.dart';
+import '../utils/nav_tabs.dart';
 
 // ── class MainShell ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for MainShell.
@@ -30,9 +31,9 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _index = 0;
 
-  // Fixed three-tab bar (Home, Transactions, More) since 1.8.0. Everything
-  // else is reachable from More.
-  static const List<String> tabs = ['home', 'transactions', 'more'];
+  // The bar's ids live in lib/utils/nav_tabs.dart, read here and by
+  // AppProvider.navTabIndexOf. Everything else is reachable from More.
+  static const List<String> tabs = kMainTabs;
 
   static Widget _screenFor(String id) {
     switch (id) {

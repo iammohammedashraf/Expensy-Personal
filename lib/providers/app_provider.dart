@@ -27,6 +27,7 @@ import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import 'package:home_widget/home_widget.dart';
 import '../services/credit_reminder_service.dart';
+import '../utils/nav_tabs.dart';
 import '../services/loan_reminder_service.dart';
 import '../services/certificate_reminder_service.dart';
 import '../services/backup_builder.dart';
@@ -7526,13 +7527,7 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Index of tab [id] in the user's current layout, or null when hidden.
-  int? navTabIndexOf(String id) {
-    // Fixed three-tab bar since 1.8.0: Home, Transactions, More. Ids not in
-    // the bar return null so callers push the screen instead.
-    const tabs = ['home', 'transactions', 'more'];
-    final i = tabs.indexOf(id);
-    return i < 0 ? null : i;
-  }
+  int? navTabIndexOf(String id) => mainTabIndex(id);
 
   /// Navigates the bottom nav to tab [id] when it is visible. Returns
   /// false when the tab is hidden so the caller can push the screen as a
