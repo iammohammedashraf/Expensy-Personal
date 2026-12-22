@@ -49,6 +49,11 @@ class TransferPairTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
+        // A fee under the amount makes the trailing column one line taller
+        // than the two-line tile allows, in Arabic especially, so the tile
+        // takes the three-line height when a fee is present and keeps the
+        // compact one when it is not.
+        isThreeLine: feeText != null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         leading: selectionMode
@@ -72,22 +77,18 @@ class TransferPairTile extends StatelessWidget {
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Wrap(spacing: 6, runSpacing: 3, children: [
+            // The time sits here rather than in the trailing column: the fee
+            // needs that line under the amount, and a row that carries one
+            // must read at the same size as the payment rows do.
+            Text(timeText, style: TextStyle(fontSize: 11, color: muted)),
             if (title.isNotEmpty)
               Text(title, style: TextStyle(fontSize: 11.5, color: muted)),
-            // The fee is named the way the screen names it: رسوم in Arabic,
-            // never the English word on an Arabic page.
-            if (feeText != null)
-              FeeTab(
-                  label: AppLocalizations.of(context)!
-                      .transactions_feeTag(feeText!)),
           ]),
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(timeText, style: TextStyle(fontSize: 10.5, color: muted)),
-            const SizedBox(height: 2),
             Text(outText,
                 style: TextStyle(
                     fontSize: 13.5,
@@ -99,6 +100,26 @@ class TransferPairTile extends StatelessWidget {
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       color: Ember.transfer.withValues(alpha: 0.8))),
+            // The fee, under the amount and flush with it: the same place the
+            // shared row puts it on a payment, so a transfer and an expense
+            // read alike. It is bounded and scaled rather than allowed to
+            // widen the column, so the two account names keep their room.
+            if (feeText != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 104),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerEnd,
+                    // Named the way the screen names it: رسوم in Arabic, never
+                    // the English word on an Arabic page.
+                    child: FeeTab(
+                        label: AppLocalizations.of(context)!
+                            .transactions_feeTag(feeText!)),
+                  ),
+                ),
+              ),
             if (hasNote)
               Icon(Icons.sticky_note_2_outlined, size: 12, color: muted),
           ],
