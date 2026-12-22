@@ -173,6 +173,10 @@ class GlassScrim extends StatelessWidget {
 /// Puts a [GlassScrim] under every pop-up route and takes it away again when
 /// the route closes.
 ///
+/// A sheet pushed this way is not inside a Material route. Its own content must
+/// therefore be wrapped in a transparent Material, below its own surface, or
+/// its fields have no Material ancestor and its ink paints nowhere.
+///
 /// It lives on the navigator rather than in each call site, so every sheet and
 /// every dialog in the app gets the same backdrop, including the ones written
 /// before this treatment existed.
@@ -325,14 +329,7 @@ Future<T?> showGlassSheet<T>(
             data: mq.copyWith(
               viewInsets: mq.viewInsets.copyWith(bottom: 0),
             ),
-            // A sheet pushed this way is not inside a Material route, so the
-            // sheet's own fields have no Material ancestor: text fields throw
-            // without one. The pane supplies it, transparently, so nothing
-            // about the surface changes.
-            child: Builder(
-                builder: (ctx) => Material(
-                    type: MaterialType.transparency,
-                    child: builder(ctx))),
+            child: Builder(builder: builder),
           ),
         ),
       );
