@@ -6,40 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../import/import_draft.dart';
+import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../utils/snackbar.dart';
-
-/// The screen's own words. English and Modern Standard Arabic, as the app's
-/// copy rule asks; his chat stays colloquial.
-class _Copy {
-  final bool ar;
-  const _Copy(this.ar);
-
-  String get title => ar ? 'مراجعة الاستيراد' : 'Review import';
-  String get banner => ar
-      ? 'لا يُحفظ شيء قبل الضغط على زر الاستيراد. راجع كل سطر وعدّل ما تريد.'
-      : 'Nothing is saved until you press Import. Check every line and change what you need.';
-  String get accountsTitle => ar ? 'الحسابات' : 'Accounts';
-  String get newAccount => ar ? 'حساب جديد' : 'New account';
-  String get existingAccount => ar ? 'موجود' : 'Already here';
-  String get all => ar ? 'الكل' : 'All';
-  String get needsYou => ar ? 'يحتاج قرارك' : 'Needs your call';
-  String get matched => ar ? 'مطابق' : 'Matched';
-  String get chooseCategory => ar ? 'اختر تصنيفًا' : 'Choose a category';
-  String get import => ar ? 'استيراد' : 'Import';
-  String get leftToDecide => ar ? 'سطرًا بلا تصنيف' : 'lines without a category';
-  String get nothingToImport =>
-      ar ? 'لا يوجد ما يُستورد' : 'There is nothing to import';
-  String get imported => ar ? 'تم الاستيراد' : 'Imported';
-  String get transactions => ar ? 'معاملة' : 'transactions';
-  String get rateNote => ar
-      ? 'بعض السطور بعملة أخرى. ستُحوَّل بسعر الصرف الحالي، وهو ما يفعله التطبيق دائمًا؛ السعر التاريخي غير متاح.'
-      : 'Some lines are in another currency. They will be converted at the current rate, which is what the app always does; a historical rate is not available.';
-  String get transfer => ar ? 'تحويل' : 'Transfer';
-  String get skip => ar ? 'استبعاد' : 'Leave out';
-  String get restore => ar ? 'إرجاع' : 'Bring back';
-}
 
 class ImportReviewScreen extends StatefulWidget {
   final ImportDraft draft;
@@ -59,7 +29,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final copy = _Copy(ar);
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
 
@@ -71,14 +41,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final foreign = _draft.foreignCurrencies;
 
     return Scaffold(
-      appBar: AppBar(title: Text(copy.title)),
+      appBar: AppBar(title: Text(l10n.cashew_reviewTitle)),
       body: Column(
         children: [
           Container(
             width: double.infinity,
             color: cs.secondaryContainer,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Text(copy.banner,
+            child: Text(l10n.cashew_reviewBanner,
                 style: TextStyle(fontSize: 12, color: cs.onSecondaryContainer)),
           ),
           if (foreign.isNotEmpty)
@@ -87,7 +57,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               color: cs.tertiaryContainer,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: Text(
-                '${copy.rateNote} ${foreign.entries.map((e) => '${e.key}: ${e.value}').join(' · ')}',
+                '${l10n.cashew_rateNote} ${foreign.entries.map((e) => '${e.key}: ${e.value}').join(' · ')}',
                 style: TextStyle(fontSize: 12, color: cs.onTertiaryContainer),
               ),
             ),
@@ -95,22 +65,22 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
               children: [
-                _accountsSection(copy, app),
+                _accountsSection(l10n, app),
                 const SizedBox(height: 16),
                 Wrap(spacing: 8, children: [
                   for (final f in _Filter.values)
                     ChoiceChip(
                       label: Text(switch (f) {
-                        _Filter.all => '${copy.all} (${_draft.included.length})',
-                        _Filter.needsYou => '${copy.needsYou} (${_draft.needsYou.length})',
-                        _Filter.matched => '${copy.matched} (${_draft.confident.length})',
+                        _Filter.all => '${l10n.cashew_all} (${_draft.included.length})',
+                        _Filter.needsYou => '${l10n.cashew_needsYou} (${_draft.needsYou.length})',
+                        _Filter.matched => '${l10n.cashew_matched} (${_draft.confident.length})',
                       }),
                       selected: _filter == f,
                       onSelected: (_) => setState(() => _filter = f),
                     ),
                 ]),
                 const SizedBox(height: 8),
-                for (final line in lines) _lineTile(copy, app, line),
+                for (final line in lines) _lineTile(l10n, app, line),
               ],
             ),
           ),
@@ -125,7 +95,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  '${_draft.needsYou.length} ${copy.leftToDecide}',
+                  '${_draft.needsYou.length} ${l10n.cashew_leftToDecide}',
                   style: TextStyle(fontSize: 12, color: cs.error),
                 ),
               ),
@@ -133,14 +103,15 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               width: double.infinity,
               height: 48,
               child: FilledButton(
-                onPressed: _draft.canImport && !_saving ? () => _import(copy) : null,
+                key: const Key('cashewImport'),
+                onPressed: _draft.canImport && !_saving ? () => _import() : null,
                 child: _saving
                     ? const SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2))
                     : Text(
-                        '${copy.import} ${_draft.included.length} ${copy.transactions}'),
+                        '${l10n.cashew_import} ${_draft.included.length} ${l10n.cashew_transactions}'),
               ),
             ),
           ]),
@@ -149,13 +120,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  Widget _accountsSection(_Copy copy, AppProvider app) {
+  Widget _accountsSection(AppLocalizations l10n, AppProvider app) {
     if (_draft.accounts.isEmpty) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(copy.accountsTitle,
+        Text(l10n.cashew_accountsTitle,
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
         const SizedBox(height: 6),
         for (var i = 0; i < _draft.accounts.length; i++)
@@ -166,7 +137,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             title: Text(_draft.accounts[i].name),
             subtitle: Text(
                 '${_draft.accounts[i].currency} · '
-                '${_draft.accounts[i].exists ? copy.existingAccount : copy.newAccount}'),
+                '${_draft.accounts[i].exists ? l10n.cashew_existingAccount : l10n.cashew_newAccount}'),
             onChanged: (v) {
               final next = List<DraftAccount>.from(_draft.accounts);
               next[i] = next[i].copyWith(include: v ?? true);
@@ -179,7 +150,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  Widget _lineTile(_Copy copy, AppProvider app, DraftLine line) {
+  Widget _lineTile(AppLocalizations l10n, AppProvider app, DraftLine line) {
     final cs = Theme.of(context).colorScheme;
     final category = app.categories.where((c) => c.id == line.categoryId).firstOrNull;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
@@ -234,14 +205,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           Row(children: [
             Expanded(
               child: InkWell(
-                onTap: () => _pickCategory(copy, line),
+                onTap: () => _pickCategory(line),
                 child: Text(
                   line.isTransfer
-                      ? copy.transfer
+                      ? l10n.cashew_transfer
                       : (name ??
                           (line.categoryId == 'sys_transfer'
-                              ? copy.transfer
-                              : copy.chooseCategory)),
+                              ? l10n.cashew_transfer
+                              : l10n.cashew_chooseCategory)),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -252,7 +223,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
             ),
             TextButton(
               onPressed: () => _toggleSkip(line),
-              child: Text(line.skipReason != null ? copy.restore : copy.skip,
+              child: Text(line.skipReason != null ? l10n.cashew_restore : l10n.cashew_skip,
                   style: const TextStyle(fontSize: 11)),
             ),
           ]),
@@ -264,8 +235,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   String _dateText(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  Future<void> _pickCategory(_Copy copy, DraftLine line) async {
+  Future<void> _pickCategory(DraftLine line) async {
     final app = context.read<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
     final options = app.categories
         .where((c) => !c.isSystem && c.type == line.type)
@@ -280,7 +252,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: Text(copy.chooseCategory,
+              child: Text(l10n.cashew_chooseCategory,
                   style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
             for (final c in options)
@@ -316,14 +288,16 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     setState(() => _draft = _draft.copyWith(lines: next));
   }
 
-  Future<void> _import(_Copy copy) async {
+  Future<void> _import() async {
     setState(() => _saving = true);
     try {
       final app = context.read<AppProvider>();
       final result = await app.applyCashewDraft(_draft);
       if (!mounted) return;
       showAppSnackbar(
-          context, '${copy.imported} ${result.transactions} ${copy.transactions}');
+          context,
+          '${AppLocalizations.of(context)!.cashew_imported} ${result.transactions} '
+          '${AppLocalizations.of(context)!.cashew_transactions}');
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;

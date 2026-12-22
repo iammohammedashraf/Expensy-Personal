@@ -1,3 +1,23 @@
+## Qirsh 1.21.4.0.123 "Years of Data"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**The books you already keep come across**
+
+- Backup gains an import for a Cashew export: pick the CSV and the app reads it into a draft - accounts, categories, amounts, dates and notes - without writing anything yet.
+
+**Nothing is saved until every line has a category**
+
+- The review screen puts every line in front of you: what matched, what needs your call, what is left out. Import stays closed while a single line has no category, so a guess never becomes a row in your ledger.
+
+**What you filed before teaches it**
+
+- A line whose words you have used before goes to the category you filed it under last time, so the matcher gets more of them right the longer you have used the app.
+
+**An account it has never seen is offered as a new one**
+
+- Accounts in the file this app does not have are listed as new, the ones it has are marked as here, and lines in another currency are counted for you with a note that they convert at today's rate.
+
 ## Qirsh 1.21.3.0.122 "The Dot Tells"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
