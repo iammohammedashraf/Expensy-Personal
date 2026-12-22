@@ -173,7 +173,8 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             // figure, before any plan is named.
             EmberAmountTile(
               key: const Key('instMonthTotal'),
-              label: l10n.card_instalmentsDueLabel,
+              // The month title is right above it; the figure needs no label.
+              label: null,
               amount: fmt(monthTotal),
               color: Ember.accent,
               size: 20,

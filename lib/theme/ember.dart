@@ -2916,7 +2916,10 @@ class EmberSurface extends StatelessWidget {
 /// words that say what it is. This is the small form of the entry screen's
 /// amount card, and the same idea: the colour belongs to the figure.
 class EmberAmountTile extends StatelessWidget {
-  final String label;
+  /// What the figure is. Null when the line above already says it - a month
+  /// title over its own total, for instance - so the same words are not
+  /// printed twice.
+  final String? label;
   final String amount;
   final Color color;
   final double size;
@@ -2927,7 +2930,7 @@ class EmberAmountTile extends StatelessWidget {
 
   const EmberAmountTile({
     super.key,
-    required this.label,
+    this.label,
     required this.amount,
     required this.color,
     this.size = 16,
@@ -2947,14 +2950,18 @@ class EmberAmountTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-                fontSize: 10.5, fontWeight: FontWeight.w600, color: Ember.muted),
-          ),
-          const SizedBox(height: 4),
+          if (label != null) ...[
+            Text(
+              label!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: Ember.muted),
+            ),
+            const SizedBox(height: 4),
+          ],
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
