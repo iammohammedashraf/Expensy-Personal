@@ -10,6 +10,9 @@ import 'package:uuid/uuid.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:excel/excel.dart' hide Border;
 import '../models/models.dart';
+import '../import/cashew_csv.dart';
+import '../import/import_draft.dart';
+import '../import/import_applier.dart';
 import 'aggregations.dart';
 import 'forecast.dart';
 import '../database/app_database.dart';
@@ -6855,6 +6858,45 @@ class AppProvider extends ChangeNotifier {
 
   // ── External Backups ──────────────────────────────────────────────────
   int lastExternalImportCount = 0;
+
+  // ── Import from another app (Cashew) ──────────────────────────────────
+  /// Picks a Cashew CSV export and returns its text, or null when nothing was
+  /// picked. Reading only: the draft is built next, and nothing is written.
+  Future<String?> pickCashewExportText() async {
+    final pickedFiles = await FilePickerPlatform.instance.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['csv'],
+    );
+    if (pickedFiles.isEmpty) return null;
+    final picked = pickedFiles.first;
+    final ext = picked.extension?.toLowerCase();
+    if (ext != null && ext != 'csv') {
+      throw const FormatException('Please select a .csv file.');
+    }
+    final path = picked.path;
+    if (path != null) return File(path).readAsString();
+    return decodeCashewBytes(await picked.readAsBytes());
+  }
+
+  /// Builds the review draft for a Cashew export. Nothing is written.
+  ImportDraft buildCashewDraft(String csvText) => CashewDraftBuilder.build(
+        export: parseCashewCsv(csvText),
+        accounts: accounts,
+        categories: categories,
+        history: transactions,
+        mainCurrency: settings.currency,
+      );
+
+  /// Writes an approved draft. Returns what was written.
+  Future<CashewImportResult> applyCashewDraft(ImportDraft draft) async {
+    return await _serializeMutation(() async {
+      final result =
+          await CashewImportApplier.apply(draft: draft, existingAccounts: accounts);
+      await load();
+      lastExternalImportCount = result.transactions;
+      return result;
+    });
+  }
 
   Future<bool> restoreExternalBackup(String source) async {
     final isJson = source == 'greenstash';

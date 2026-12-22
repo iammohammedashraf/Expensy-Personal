@@ -14,6 +14,8 @@ import '../utils/haptics.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
+import '../import/cashew_csv.dart';
+import 'import_review_screen.dart';
 
 // ── class BackupScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for BackupScreen.
@@ -236,6 +238,42 @@ class _BackupScreenState extends State<BackupScreen> {
         ],
       ),
     );
+  }
+
+  /// Cashew import: read the file, build the draft, and open the review
+  /// screen. Nothing is written from here - the review screen owns the
+  /// Import button, and it only offers it once every line has a category.
+  Future<void> _importCashew() async {
+    setState(() {
+      _restoring = true;
+      _msg = null;
+    });
+    try {
+      final app = context.read<AppProvider>();
+      final text = await app.pickCashewExportText();
+      if (text == null) return;
+      final draft = app.buildCashewDraft(text);
+      if (!mounted) return;
+      final done = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => ImportReviewScreen(draft: draft)),
+      );
+      if (mounted && done == true) {
+        _setMsg(l10nCountMessage(app));
+      }
+    } on CashewFormatException catch (e) {
+      if (mounted) _setMsg(e.message, ok: false);
+    } on FormatException catch (e) {
+      if (mounted) _setMsg(e.message, ok: false);
+    } catch (e) {
+      if (mounted) _setMsg('$e', ok: false);
+    } finally {
+      if (mounted) setState(() => _restoring = false);
+    }
+  }
+
+  String l10nCountMessage(AppProvider app) {
+    final l10n = AppLocalizations.of(context)!;
+    return l10n.backup_importedTransactions(Numerals.count(app.lastExternalImportCount));
   }
 
   // Helper method `_restoreExternal`: handles user action or computes derived UI state.
@@ -550,6 +588,16 @@ class _BackupScreenState extends State<BackupScreen> {
                       _restoring ? null : () => _restoreExternal('greenstash'),
                   icon: const Icon(Icons.savings),
                   label: Text(l10n.backup_importFromGreenStash),
+                  style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22))),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: _restoring ? null : _importCashew,
+                  icon: const Icon(Icons.table_view_outlined),
+                  label: const Text('Import from Cashew (.csv)'),
                   style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(44),
                       shape: RoundedRectangleBorder(
