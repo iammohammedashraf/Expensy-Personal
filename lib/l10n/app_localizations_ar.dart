@@ -6279,4 +6279,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get calendar_forwardDue => "المستحق في الثلاثين يومًا القادمة";
 
+  @override
+  String get payment_groupCashBank => 'نقد وبنك';
+
+  @override
+  String get payment_groupEwallets => 'محافظ إلكترونية';
+
+  @override
+  String get payment_groupSavings => 'مدخرات';
+
+  @override
+  String get payment_groupCardsPaylater => 'بطاقات ودفع آجل';
 }

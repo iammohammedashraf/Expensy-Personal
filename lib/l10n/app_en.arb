@@ -3668,5 +3668,9 @@
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
   "@card_instalmentsPlansCount": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
   "calendar_forwardDue": "Due in the next 30 days",
-  "@calendar_forwardDue": {"description": "What the next 30 days already owe, on the calendar."}
+  "@calendar_forwardDue": {"description": "What the next 30 days already owe, on the calendar."},
+  "payment_groupCashBank": "Cash & Bank",
+  "payment_groupEwallets": "E-wallets",
+  "payment_groupSavings": "Savings",
+  "payment_groupCardsPaylater": "Cards & Paylater"
 }

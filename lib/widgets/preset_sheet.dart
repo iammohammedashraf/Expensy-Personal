@@ -237,6 +237,22 @@ class _PresetSheetState extends State<PresetSheet> {
 
     return SheetShell(
       showHandle: true,
+      // The form is longer than a phone, so the button that finishes it stays
+      // pinned under the scroll instead of sitting at the end of it: a button
+      // a person has to scroll to find is a button they will not find.
+      pinnedBottom: Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: FilledButton(
+          key: const Key('presetSubmit'),
+          onPressed: () {
+            AppHaptics.tap(context, HapticStrength.light);
+            _submit();
+          },
+          style: sheetActionStyle(),
+          child: Text(
+              isEdit ? l10n.accounts_saveChanges : l10n.presets_createPreset),
+        ),
+      ),
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -449,21 +465,6 @@ class _PresetSheetState extends State<PresetSheet> {
                 },
               ),
             ],
-            const SizedBox(height: 20),
-
-            FilledButton(
-              onPressed: () {
-                AppHaptics.tap(context, HapticStrength.light);
-                _submit();
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: Ember.saveExpense,
-                foregroundColor: Ember.saveText,
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              ),
-              child: Text(isEdit ? l10n.accounts_saveChanges : l10n.presets_createPreset),
-            ),
       ],
     );
   }

@@ -10587,6 +10587,30 @@ abstract class AppLocalizations {
   /// What the next 30 days already owe, on the calendar.
   String get calendar_forwardDue;
 
+  /// No description provided for @payment_groupCashBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash & Bank'**
+  String get payment_groupCashBank;
+
+  /// No description provided for @payment_groupEwallets.
+  ///
+  /// In en, this message translates to:
+  /// **'E-wallets'**
+  String get payment_groupEwallets;
+
+  /// No description provided for @payment_groupSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get payment_groupSavings;
+
+  /// No description provided for @payment_groupCardsPaylater.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards & Paylater'**
+  String get payment_groupCardsPaylater;
+
 }
 
 class _AppLocalizationsDelegate

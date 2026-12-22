@@ -405,30 +405,53 @@ class AccountCardPicker extends StatelessWidget {
     required this.onSelected,
   });
 
+  /// Which of the four groups an account falls into, as a stable key. What the
+  /// header says is a translation; the key is only how a group is sorted and
+  /// looked up, so it stays out of the screen's language.
   static String _group(Account a) {
     switch (a.type) {
       case 'wallet':
-        return 'E-wallets';
+        return 'ewallets';
       case 'savings':
-        return 'Savings';
+        return 'savings';
       case 'credit':
       case 'paylater':
-        return 'Cards & Paylater';
+        return 'cardsPaylater';
       default:
-        return 'Cash & Bank';
+        return 'cashBank';
     }
   }
 
   static const _groupOrder = [
-    'Cash & Bank',
-    'E-wallets',
-    'Savings',
-    'Cards & Paylater'
+    'cashBank',
+    'ewallets',
+    'savings',
+    'cardsPaylater'
   ];
+
+  /// The header over a group, in the screen's language. These used to be the
+  /// English words themselves, which is why an Arabic sheet had CASH & BANK
+  /// written across it.
+  static String _groupLabel(String key, AppLocalizations l10n) {
+    switch (key) {
+      case 'ewallets':
+        return l10n.payment_groupEwallets;
+      case 'savings':
+        return l10n.payment_groupSavings;
+      case 'cardsPaylater':
+        return l10n.payment_groupCardsPaylater;
+      default:
+        return l10n.payment_groupCashBank;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    // Arabic joins its letters: the spacing that makes the Latin capitals read
+    // as a label pulls an Arabic word apart, so it is for the capitals only.
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final usable = excludePaylater
         ? accounts.where((a) => !a.isPaylater).toList()
         : accounts;
@@ -502,12 +525,13 @@ class AccountCardPicker extends StatelessWidget {
     }
     for (final g in order) {
       if (showHeaders) {
+        final header = _groupLabel(g, l10n);
         blocks.add(Padding(
           padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
-          child: Text(g.toUpperCase(),
+          child: Text(isArabic ? header : header.toUpperCase(),
               style: TextStyle(
                   fontSize: 10,
-                  letterSpacing: 0.8,
+                  letterSpacing: isArabic ? 0 : 0.8,
                   fontWeight: FontWeight.w700,
                   color: cs.onSurface.withValues(alpha: 0.45))),
         ));

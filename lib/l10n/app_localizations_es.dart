@@ -6264,4 +6264,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get calendar_forwardDue => "Due in the next 30 days";
 
+  @override
+  String get payment_groupCashBank => 'Cash & Bank';
+
+  @override
+  String get payment_groupEwallets => 'E-wallets';
+
+  @override
+  String get payment_groupSavings => 'Savings';
+
+  @override
+  String get payment_groupCardsPaylater => 'Cards & Paylater';
 }
