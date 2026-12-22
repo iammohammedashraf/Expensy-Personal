@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
-import '../widgets/fintech_components.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../l10n/app_localizations.dart';
