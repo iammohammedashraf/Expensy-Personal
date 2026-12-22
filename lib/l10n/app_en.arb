@@ -2728,6 +2728,14 @@
       }
     }
   },
+  "cardDetail_reconcile": "Reconcile balance",
+  "cardDetail_reconcileMatches": "Matches its transactions",
+  "cardDetail_reconcileStored": "Stored {stored}, transactions say {computed}",
+  "cardDetail_reconcileBodyStored": "Stored balance: {amount}",
+  "cardDetail_reconcileBodyFrom": "From {count} transaction(s): {amount}",
+  "cardDetail_reconcileBodyChange": "Change: {amount}",
+  "cardDetail_reconcileNote": "Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.",
+  "cardDetail_reconcileApply": "Apply",
   "cardDetail_linkedAccount": "Linked account",
   "cardDetail_expiry": "Expiry",
   "cardDetail_statementDate": "Statement date",

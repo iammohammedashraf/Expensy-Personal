@@ -381,35 +381,52 @@ class CardDetailScreen extends StatelessWidget {
                     dense: true,
                     leading: Icon(Icons.rule_rounded,
                         size: 20, color: off ? cs.error : null),
-                    title: const Text('Reconcile balance',
-                        style: TextStyle(fontSize: 13)),
+                    title: Text(l10n.cardDetail_reconcile,
+                        style: const TextStyle(fontSize: 13)),
                     subtitle: Text(
                         off
-                            ? 'Stored ${fmt(rp.current)}, transactions say ${fmt(rp.computed)}'
-                            : 'Matches its transactions',
+                            ? l10n.cardDetail_reconcileStored(
+                                fmt(rp.current), fmt(rp.computed))
+                            : l10n.cardDetail_reconcileMatches,
                         style: const TextStyle(fontSize: 11.5)),
                     trailing: off ? const Icon(Icons.chevron_right_rounded) : null,
                     onTap: !off
                         ? null
                         : () async {
+                            final delta = rp.computed - rp.current;
                             final ok = await showDialog<bool>(
                               context: ctx,
                               builder: (d) => AlertDialog(
-                                title: const Text('Reconcile balance'),
-                                content: Text(
-                                    'Stored balance: ${fmt(rp.current)}\n'
-                                    'From ${rp.txCount} transaction(s): ${fmt(rp.computed)}\n'
-                                    'Change: ${(rp.computed - rp.current) >= 0 ? '+' : ''}${fmt(rp.computed - rp.current)}\n'
-                                    '${l10n.card_reconcileRecorded(fmt(app.recordedManualEditsTotal(acc.id)), Numerals.count(app.recordedManualEditsCount(acc.id)))}\n\n'
-                                    'Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.'),
+                                title: Text(l10n.cardDetail_reconcile),
+                                // One line per fact, each built from its own
+                                // message: a sentence stitched from English
+                                // words and Arabic figures reads as one run of
+                                // nonsense on an Arabic screen.
+                                content: Text([
+                                  l10n.cardDetail_reconcileBodyStored(
+                                      fmt(rp.current)),
+                                  l10n.cardDetail_reconcileBodyFrom(
+                                      Numerals.count(rp.txCount),
+                                      fmt(rp.computed)),
+                                  l10n.cardDetail_reconcileBodyChange(
+                                      signedAmount(delta.abs(), currency,
+                                          delta >= 0 ? '+' : '-')),
+                                  l10n.card_reconcileRecorded(
+                                      fmt(app.recordedManualEditsTotal(acc.id)),
+                                      Numerals.count(
+                                          app.recordedManualEditsCount(acc.id))),
+                                ].join('\n') +
+                                    '\n\n' +
+                                    l10n.cardDetail_reconcileNote),
                                 actions: [
                                   TextButton(
                                       onPressed: () => Navigator.pop(d, false),
-                                      child: const Text('Cancel')),
+                                      child: Text(l10n.shared_widgets_cancel)),
                                   FilledButton(
                                       key: const Key('reconcileApply'),
                                       onPressed: () => Navigator.pop(d, true),
-                                      child: const Text('Apply')),
+                                      child:
+                                          Text(l10n.cardDetail_reconcileApply)),
                                 ],
                               ),
                             );
@@ -458,9 +475,17 @@ class CardDetailScreen extends StatelessWidget {
                   ),
                 ),
                 style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    textStyle: const TextStyle(fontSize: 12)),
-                child: Text(l10n.home_seeAll),
+                    visualDensity: VisualDensity.compact),
+                // The label carries the theme's own text style: a bare
+                // TextStyle in styleFrom drops the family, and a label with no
+                // family is drawn in whatever the platform falls back to.
+                child: Text(
+                  l10n.home_seeAll,
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelLarge
+                      ?.copyWith(fontSize: 12),
+                ),
               ),
           ]),
           const SizedBox(height: 6),

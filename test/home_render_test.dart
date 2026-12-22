@@ -16,8 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
-import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+
+import 'support/publish_ledger.dart';
 import 'package:expensy/screens/home_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
@@ -53,100 +54,8 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<AppProvider> _seed() async {
-  final app = AppProvider();
-  await app.load();
-  app.settings.currency = 'EGP';
-  app.settings.appFont = 'inter';
-  app.settings.userName = 'Mohamed Ashraf';
-
-  await app.addAccount(Account(
-      id: 'acc_cib',
-      name: 'CIB',
-      type: 'bank',
-      balance: 26400,
-      currency: 'EGP',
-      colorValue: 0xFF1E88E5));
-  await app.addAccount(Account(
-      id: 'acc_cash',
-      name: 'Cash',
-      type: 'cash',
-      balance: 4850,
-      currency: 'EGP',
-      colorValue: 0xFF43A047));
-  await app.addAccount(Account(
-    id: 'acc_card',
-    name: 'CIB Credit',
-    type: 'credit',
-    balance: -7420.5,
-    currency: 'EGP',
-    colorValue: 0xFF8E24AA,
-    creditLimit: 60000,
-    statementDay: 25,
-    dueDay: 10,
-  ));
-
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final catId = app.categories.isNotEmpty
-      ? app.categories
-          .firstWhere((c) => c.type != 'income',
-              orElse: () => app.categories.first)
-          .id
-      : 'sys_other';
-  await app.addTransaction(AppTransaction(
-    id: 'tx_1',
-    type: 'expense',
-    amount: 1840,
-    description: 'Groceries',
-    accountId: 'acc_cib',
-    categoryId: catId,
-    date: today.subtract(const Duration(days: 2)),
-  ));
-  await app.addTransaction(AppTransaction(
-    id: 'tx_2',
-    type: 'income',
-    amount: 21000,
-    description: 'Salary',
-    accountId: 'acc_cib',
-    categoryId: catId,
-    date: today.subtract(const Duration(days: 6)),
-  ));
-  await app.addRecurring(RecurringPayment(
-    id: 'rec_net',
-    name: 'Internet',
-    accountId: 'acc_cib',
-    categoryId: catId,
-    amount: 450,
-    freqVal: 1,
-    freqUnit: 'months',
-    startDate: today.subtract(const Duration(days: 200)),
-    nextDate: today,
-    paidPayments: 6,
-  ));
-  await app.addBudget(Budget(
-    id: 'b_food',
-    categoryId: catId,
-    amount: 4000,
-    period: 'monthly',
-    createdAt: today.subtract(const Duration(days: 60)),
-  ));
-  await app.addSavingsGoal(SavingsGoal(
-    id: 'g_trip',
-    name: 'Alexandria trip',
-    targetAmount: 8000,
-    currentAmount: 3200,
-    currency: 'EGP',
-    colorValue: 0xFF2E7D32,
-    createdAt: today.subtract(const Duration(days: 90)),
-  ));
-
-  await app.load();
-  app.settings.currency = 'EGP';
-  app.settings.appFont = 'inter';
-  app.settings.userName = 'Mohamed Ashraf';
-  return app;
-}
+Future<AppProvider> _seed() =>
+    seedPublishLedger(homeExtras: true);
 
 Widget _app(AppProvider app, Widget child, String lang) =>
     ChangeNotifierProvider<AppProvider>.value(

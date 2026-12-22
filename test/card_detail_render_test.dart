@@ -16,8 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
-import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+
+import 'support/publish_ledger.dart';
 import 'package:expensy/screens/card_detail_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/theme/ember.dart';
@@ -55,61 +56,7 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<AppProvider> _seed() async {
-  final app = AppProvider();
-  await app.load();
-  app.settings.currency = 'EGP';
-  app.settings.appFont = 'inter';
-
-  await app.addAccount(Account(
-    id: 'acc_card',
-    name: 'CIB Credit',
-    type: 'credit',
-    balance: -4200,
-    currency: 'EGP',
-    colorValue: 0xFF8E24AA,
-    creditLimit: 60000,
-    statementDay: 5,
-    dueDay: 20,
-    cardNumberLast4: '4417',
-    cardExpiry: '09/29',
-  ));
-
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  // A real spending category: the system transfer category would make both
-  // purchases transfers, and a transfer never reaches a card's statement.
-  final catId = app.categories
-      .firstWhere((c) => c.type == 'expense' && !c.isSystem,
-          orElse: () => app.categories.first)
-      .id;
-
-  // One purchase inside the closed statement and one after it, so the panel
-  // carries a statement balance and an unbilled figure.
-  await app.addTransaction(AppTransaction(
-    id: 'ctx_1',
-    type: 'expense',
-    amount: 800,
-    description: 'Groceries',
-    accountId: 'acc_card',
-    categoryId: catId,
-    date: today.subtract(const Duration(days: 10)),
-  ));
-  await app.addTransaction(AppTransaction(
-    id: 'ctx_2',
-    type: 'expense',
-    amount: 1200,
-    description: 'Fuel',
-    accountId: 'acc_card',
-    categoryId: catId,
-    date: today.subtract(const Duration(days: 2)),
-  ));
-
-  await app.load();
-  app.settings.currency = 'EGP';
-  app.settings.appFont = 'inter';
-  return app;
-}
+Future<AppProvider> _seed() => seedPublishLedger();
 
 Widget _app(AppProvider app, Widget child, Locale locale) =>
     ChangeNotifierProvider<AppProvider>.value(

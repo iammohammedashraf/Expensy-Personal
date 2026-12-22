@@ -16,8 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
-import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+
+import 'support/publish_ledger.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
@@ -54,40 +55,8 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<AppProvider> _seed() async {
-  final app = AppProvider();
-  await app.load();
-  app.settings.currency = 'EGP';
-  app.settings.appFont = 'inter';
-
-  await app.addAccount(Account(
-      id: 'acc_cib',
-      name: 'CIB',
-      type: 'bank',
-      balance: 26400,
-      currency: 'EGP',
-      colorValue: 0xFF1E88E5));
-  await app.addAccount(Account(
-      id: 'acc_cash',
-      name: 'Cash',
-      type: 'cash',
-      balance: 4850,
-      currency: 'EGP',
-      colorValue: 0xFF43A047));
-  await app.addAccount(Account(
-      id: 'acc_card',
-      name: 'CIB Card',
-      type: 'credit',
-      balance: -3200,
-      currency: 'EGP',
-      colorValue: 0xFF8E24AA,
-      creditLimit: 60000));
-
-  await app.load();
-  app.settings.currency = 'EGP';
-  app.settings.appFont = 'inter';
-  return app;
-}
+Future<AppProvider> _seed() =>
+    seedPublishLedger(homeExtras: false);
 
 Widget _app(AppProvider app, Widget child, String lang) =>
     ChangeNotifierProvider<AppProvider>.value(
