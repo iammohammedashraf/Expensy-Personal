@@ -555,39 +555,50 @@ class SettingsScreen extends StatelessWidget {
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 24),
                 child: Column(children: [
-                    ListTile(
-                      leading:
-                          Icon(Icons.info_outline_rounded, color: cs.primary),
-                      title: Text(l10n.settings_version,
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
-                      trailing: FutureBuilder<PackageInfo>(
-                        future: PackageInfo.fromPlatform(),
-                        builder: (context, snapshot) {
-                          final versionText = snapshot.hasData
-                              ? 'v$kAppVersion $kAppVersionName (${snapshot.data!.buildNumber})'
-                              : 'v...';
-                          // Render Container layout container.
-                          return Row(
+                    // A row rather than a ListTile: the dot and its word sit
+                    // beside the version chip, and a tile's trailing slot
+                    // cannot hold both without eating the tile.
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                          start: 16, end: 16, top: 12, bottom: 12),
+                      child: Row(children: [
+                        Icon(Icons.info_outline_rounded, color: cs.primary),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              Text(l10n.settings_version,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 4),
                               const VersionIndicator(),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                    color: cs.primaryContainer,
-                                    borderRadius: BorderRadius.circular(20)),
-                                child: Text(versionText,
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: cs.primary)),
-                              ),
                             ],
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        FutureBuilder<PackageInfo>(
+                          future: PackageInfo.fromPlatform(),
+                          builder: (context, snapshot) {
+                            final versionText = snapshot.hasData
+                                ? 'v$kAppVersion $kAppVersionName (${snapshot.data!.buildNumber})'
+                                : 'v...';
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                  color: cs.primaryContainer,
+                                  borderRadius: BorderRadius.circular(20)),
+                              child: Text(versionText,
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.primary)),
+                            );
+                          },
+                        ),
+                      ]),
                     ),
                     const Divider(height: 1, indent: 56),
                     ListTile(

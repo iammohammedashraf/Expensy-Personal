@@ -13,6 +13,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/app_version.dart';
 import 'package:expensy/widgets/version_indicator.dart';
 
@@ -82,7 +83,41 @@ void main() {
             key: _shotKey,
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Align(alignment: Alignment.topLeft, child: child),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: Ember.surfaceAlt,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Ember.line),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text('Version',
+                        style: const TextStyle(
+                            color: Ember.text,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 16),
+                    child,
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Ember.accent.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text('v$kAppVersion',
+                          style: const TextStyle(
+                              color: Ember.accentSoft,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700)),
+                    ),
+                  ]),
+                ),
+              ),
             ),
           ),
         ),
