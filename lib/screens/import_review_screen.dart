@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 
 import '../import/import_draft.dart';
 import '../l10n/app_localizations.dart';
-import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../utils/snackbar.dart';
 
@@ -28,7 +27,6 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
