@@ -1,3 +1,23 @@
+## Qirsh 1.21.3.0.122 "The Dot Tells"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**A dot beside the version**
+
+- On Home under the date, and beside the version number in Settings: a dot and one word that say where this build stands against the newest one the app has seen.
+
+**Green, amber, red**
+
+- Green and "Latest version" when this is the newest build, amber and "Update available" one build behind, red and "Outdated" two or more behind. The two versions are compared by their last number, the build number, so the answer does not rest on a releases list that never holds the build that is running.
+
+**Tap it to check now**
+
+- A tap on the dot asks the release feed at once, past the six-hour window, and opens the update card when there is something newer. Until now the only check was the automatic one, and there was no way to ask.
+
+**A failed check buys no silence**
+
+- The six hours used to start when the app asked, so a check that failed still bought six hours of quiet. The window now starts only when the feed answered: a failed check leaves the next one free to run at once.
+
 ## Qirsh 1.21.2.0.121 "Half Past"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

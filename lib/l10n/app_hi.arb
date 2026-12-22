@@ -1163,5 +1163,9 @@
   "entry_pill_repeat": "Repeat",
   "entry_row_extraFee": "Extra fee",
   "entry_row_description": "Description",
-  "entry_row_note": "Note"
+  "entry_row_note": "Note",
+  "version_stateLatest": "नवीनतम संस्करण",
+  "version_stateUpdate": "अपडेट उपलब्ध",
+  "version_stateOutdated": "पुराना",
+  "version_stateUnknown": "अभी जाँचा नहीं"
 }

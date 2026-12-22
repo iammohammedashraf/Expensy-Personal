@@ -247,5 +247,94 @@ void main() {
     final file = await svc.download(release);
     expect(await file.exists(), isTrue);
   });
-}
 
+  // ── The six-hour window, and the dot that reads it ──────────────────────
+  String nextBuild(int plus) {
+    final parts = kAppVersion.split('.');
+    parts[parts.length - 1] = '${int.parse(parts.last) + plus}';
+    return parts.join('.');
+  }
+
+  test('a check that got no answer buys no silence', () async {
+    final fixed = DateTime(2026, 12, 22, 2, 0);
+    final failing = serviceWith(
+        MockClient((_) async => http.Response('nope', 500)),
+        now: () => fixed);
+    final bad = await failing.check(manual: true);
+    expect(bad.error, isNotNull);
+    expect(await failing.shouldCheckAutomatically(), isTrue,
+        reason: 'the six hours must not start on a check that failed');
+
+    final unreachable = serviceWith(
+        MockClient((_) async => throw const SocketException('no route')),
+        now: () => fixed);
+    expect((await unreachable.check(manual: true)).error, isNotNull);
+    expect(await unreachable.shouldCheckAutomatically(), isTrue);
+  });
+
+  test('an answered check starts the six hours', () async {
+    final fixed = DateTime(2026, 12, 22, 2, 0);
+    final svc = serviceWith(
+        MockClient((_) async =>
+            http.Response(releaseJson(tag: 'v1.0.0.0.1'), 200)),
+        now: () => fixed);
+    await svc.check(manual: true);
+    expect(await svc.shouldCheckAutomatically(), isFalse);
+  });
+
+  test('the automatic check stays inside the window, the tap never does',
+      () async {
+    final fixed = DateTime(2026, 12, 22, 2, 0);
+    var calls = 0;
+    final svc = serviceWith(
+        MockClient((_) async {
+          calls++;
+          return http.Response(releaseJson(tag: 'v1.0.0.0.1'), 200);
+        }),
+        now: () => fixed);
+    await svc.check(manual: true);
+    expect(calls, 1);
+    await svc.check();
+    expect(calls, 1, reason: 'the automatic check is inside the window');
+    await svc.check(manual: true);
+    expect(calls, 2, reason: 'the tap asks the feed regardless of the window');
+  });
+
+  test('an answered check remembers the newest version it named', () async {
+    final svc = serviceWith(MockClient(
+        (_) async => http.Response(releaseJson(tag: 'v1.0.0.0.1'), 200)));
+    await svc.check(manual: true);
+    expect(await svc.newestVersionSeen(), '1.0.0.0.1');
+
+    final newer = serviceWith(MockClient(
+        (_) async => http.Response(releaseJson(tag: 'v$kAppVersion'), 200)));
+    expect((await newer.check(manual: true)).newestVersion, kAppVersion);
+    expect(await newer.newestVersionSeen(), kAppVersion,
+        reason: 'a release that is not newer still says which build is newest');
+  });
+
+  test('a failed check remembers nothing', () async {
+    final svc = serviceWith(
+        MockClient((_) async => http.Response('nope', 503)));
+    await svc.check(manual: true);
+    expect(await svc.newestVersionSeen(), isNull);
+  });
+
+  test('the dot counts builds from the last component alone', () {
+    expect(buildNumberOf('1.21.3.0.122'), 122);
+    expect(buildsBehind('1.21.2.0.121', '1.21.3.0.122'), 1);
+    expect(buildsBehind('1.21.3.0.122', '1.21.3.0.122'), 0);
+    expect(buildsBehind('1.21.1.0.120', '1.21.3.0.122'), 2);
+    expect(buildsBehind('1.21.3.0.122', '1.21.1.0.120'), 0,
+        reason: 'running ahead of the feed is not being behind it');
+  });
+
+  test('the three states follow from the newest version', () {
+    expect(versionStatusFor(null), VersionStatus.unknown);
+    expect(versionStatusFor('   '), VersionStatus.unknown);
+    expect(versionStatusFor(kAppVersion), VersionStatus.latest);
+    expect(versionStatusFor(nextBuild(1)), VersionStatus.oneBehind);
+    expect(versionStatusFor(nextBuild(2)), VersionStatus.outdated);
+    expect(versionStatusFor(nextBuild(7)), VersionStatus.outdated);
+  });
+}

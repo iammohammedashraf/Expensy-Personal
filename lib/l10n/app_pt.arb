@@ -1163,5 +1163,9 @@
   "entry_pill_repeat": "Repeat",
   "entry_row_extraFee": "Extra fee",
   "entry_row_description": "Description",
-  "entry_row_note": "Note"
+  "entry_row_note": "Note",
+  "version_stateLatest": "Versão mais recente",
+  "version_stateUpdate": "Atualização disponível",
+  "version_stateOutdated": "Desatualizada",
+  "version_stateUnknown": "Ainda não verificada"
 }

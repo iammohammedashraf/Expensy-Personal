@@ -11,6 +11,7 @@ import '../utils/notification_permissions.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_tints.dart';
 import '../widgets/shared_widgets.dart';
+import '../widgets/version_indicator.dart';
 import 'theming_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
@@ -566,17 +567,24 @@ class SettingsScreen extends StatelessWidget {
                               ? 'v$kAppVersion $kAppVersionName (${snapshot.data!.buildNumber})'
                               : 'v...';
                           // Render Container layout container.
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                                color: cs.primaryContainer,
-                                borderRadius: BorderRadius.circular(20)),
-                            child: Text(versionText,
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: cs.primary)),
+                          return Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const VersionIndicator(),
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                    color: cs.primaryContainer,
+                                    borderRadius: BorderRadius.circular(20)),
+                                child: Text(versionText,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: cs.primary)),
+                              ),
+                            ],
                           );
                         },
                       ),
