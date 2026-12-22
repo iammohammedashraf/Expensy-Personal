@@ -12,7 +12,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:expensy/l10n/app_localizations.dart';
-import 'package:expensy/services/update_service.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/app_version.dart';
 import 'package:expensy/widgets/version_indicator.dart';
