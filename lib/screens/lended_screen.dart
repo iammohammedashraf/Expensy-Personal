@@ -44,7 +44,6 @@ class LendedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
     String fmt(double v) => formatAmount(v, app.settings.currency);
 
     // Net balances across all people (mirrors the old flat-list totals).
@@ -87,26 +86,35 @@ class LendedScreen extends StatelessWidget {
       body: Column(children: [
         if (app.lendedPeople.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(children: [
-              FintechSummaryChip(
-                label: l10n.lended_theyOweMe,
-                value: fmt(theyOwe),
-                color: kSuccessColor,
-              ),
-              const SizedBox(width: 8),
-              FintechSummaryChip(
-                label: l10n.lended_iOweThem,
-                value: fmt(iOwe),
-                color: kDangerColor,
-              ),
-              const SizedBox(width: 8),
-              FintechSummaryChip(
-                label: l10n.lended_net,
-                value: fmt(theyOwe - iOwe),
-                color: (theyOwe - iOwe) >= 0 ? cs.primary : kDangerColor,
-              ),
-            ]),
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+            child: EmberCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(children: [
+                Expanded(
+                  child: _SummaryFigure(
+                    label: l10n.lended_theyOweMe,
+                    value: fmt(theyOwe),
+                    color: Ember.ok,
+                  ),
+                ),
+                Container(width: 1, height: 30, color: Ember.lineStrong),
+                Expanded(
+                  child: _SummaryFigure(
+                    label: l10n.lended_iOweThem,
+                    value: fmt(iOwe),
+                    color: Ember.bad,
+                  ),
+                ),
+                Container(width: 1, height: 30, color: Ember.lineStrong),
+                Expanded(
+                  child: _SummaryFigure(
+                    label: l10n.lended_net,
+                    value: fmt(theyOwe - iOwe),
+                    color: (theyOwe - iOwe) >= 0 ? Ember.ok : Ember.bad,
+                  ),
+                ),
+              ]),
+            ),
           ),
         Expanded(
             child: people.isEmpty
@@ -169,21 +177,26 @@ class _FolderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
     final total =
         members.fold<double>(0, (a, m) => a + app.personBalance(m.id));
     final color = total > 0
-        ? kSuccessColor
-        : (total < 0 ? kDangerColor : cs.onSurface.withValues(alpha: 0.6));
-    return Card(
+        ? Ember.ok
+        : (total < 0 ? Ember.bad : Ember.muted);
+    return Container(
       key: Key('debtFolder_$name'),
       margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Ember.lineStrong),
+      ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          leading: Icon(Icons.folder_rounded, color: cs.primary),
+          leading: const Icon(Icons.folder_rounded, color: Ember.accent),
           title: Text(name,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+              style: const TextStyle(
+                  color: Ember.text, fontWeight: FontWeight.w700)),
           subtitle: Text('${members.length} people'),
           trailing: EmberMoney(
                 fmt(total.abs()),
@@ -198,6 +211,36 @@ class _FolderCard extends StatelessWidget {
   }
 }
 
+/// One of the three figures above the list: its name, then the figure.
+class _SummaryFigure extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _SummaryFigure(
+      {required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+              fontSize: 10.5, fontWeight: FontWeight.w600, color: Ember.muted),
+        ),
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: EmberMoney(value, size: 14, weight: FontWeight.w800, color: color),
+        ),
+      ],
+    );
+  }
+}
+
 // ── Person card ────────────────────────────────────────────────────────────────
 class _PersonCard extends StatelessWidget {
   final LendedPerson person;
@@ -208,8 +251,6 @@ class _PersonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = Color(person.colorValue);
     final balance = app.personBalance(person.id);
     final entries = app.lendedFor(person.id);
@@ -217,10 +258,10 @@ class _PersonCard extends StatelessWidget {
     final overdue = app.personHasOverdue(person.id);
 
     final balColor = balance > 0
-        ? kSuccessColor
+        ? Ember.ok
         : balance < 0
-            ? kDangerColor
-            : cs.onSurface.withValues(alpha: 0.5);
+            ? Ember.bad
+            : Ember.muted;
     final balLabel = balance > 0
         ? l10n.lended_owesYou
         : balance < 0
@@ -230,16 +271,14 @@ class _PersonCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-        ),
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Ember.lineStrong),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           onTap: () => Navigator.push(context,
               ExpensyRoute(builder: (_) => LendedPersonScreen(person: person))),
           child: Padding(
@@ -268,20 +307,22 @@ class _PersonCard extends StatelessWidget {
                           child: Text(person.name,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w700, fontSize: 15))),
+                                  color: Ember.text,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15))),
                       if (overdue) ...[
                         const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                              color: cs.errorContainer,
+                              color: Ember.tint(Ember.bad, 0.18),
                               borderRadius: BorderRadius.circular(6)),
                           child: Text(l10n.lended_overdue,
-                              style: TextStyle(
+                              style: const TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.w700,
-                                  color: cs.onErrorContainer)),
+                                  color: Ember.bad)),
                         ),
                       ],
                     ]),
@@ -291,9 +332,8 @@ class _PersonCard extends StatelessWidget {
                           ? l10n.lended_noActiveRecords
                           : l10n.lended_activeRecords(
                               activeCount, Numerals.count(activeCount)),
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: cs.onSurface.withValues(alpha: 0.5)),
+                      style: const TextStyle(
+                          fontSize: 11, color: Ember.muted),
                     ),
                   ])),
               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -310,7 +350,7 @@ class _PersonCard extends StatelessWidget {
                         color: balColor)),
               ]),
               const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded, color: cs.onSurface.withValues(alpha: 0.4)),
+              const Icon(Icons.chevron_right_rounded, color: Ember.faint),
             ]),
           ),
         ),

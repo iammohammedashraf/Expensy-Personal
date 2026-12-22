@@ -34,16 +34,15 @@ class _LoansScreenState extends State<LoansScreen> {
   }
 
   Color _barColor(double pct) {
-    if (pct >= 0.8) return kSuccessColor; // Green
-    if (pct >= 0.4) return kWarningColor; // Orange
-    return kDangerColor; // Red
+    if (pct >= 0.8) return Ember.ok;
+    if (pct >= 0.4) return Ember.warn;
+    return Ember.bad;
   }
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final cur = app.settings.currency;
 
     final activeLoans = app.loans.where((l) => !l.isSettled).toList();
@@ -60,21 +59,26 @@ class _LoansScreenState extends State<LoansScreen> {
           // Summary row
           if (app.loans.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Row(
-                children: [
-                  FintechSummaryChip(
-                    label: l10n.loans_outstandingDebt,
-                    value: formatAmount(app.totalOutstandingLoanDebt, cur),
-                    color: const Color(0xFF4A148C),
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+              child: EmberCard(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(children: [
+                  Expanded(
+                    child: _LoanFigure(
+                      label: l10n.loans_outstandingDebt,
+                      value: formatAmount(app.totalOutstandingLoanDebt, cur),
+                      color: Ember.bad,
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                  FintechSummaryChip(
-                    label: l10n.loans_monthlyObligation,
-                    value: formatAmount(app.totalMonthlyLoanObligation, cur),
-                    color: cs.primary,
+                  Container(width: 1, height: 30, color: Ember.lineStrong),
+                  Expanded(
+                    child: _LoanFigure(
+                      label: l10n.loans_monthlyObligation,
+                      value: formatAmount(app.totalMonthlyLoanObligation, cur),
+                      color: Ember.accent,
+                    ),
                   ),
-                ],
+                ]),
               ),
             ),
           
@@ -105,10 +109,10 @@ class _LoansScreenState extends State<LoansScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
                           child: Text(
                             l10n.loans_settled,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: cs.onSurface.withValues(alpha: 0.4),
+                              color: Ember.faint,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -118,7 +122,7 @@ class _LoansScreenState extends State<LoansScreen> {
                               child: _LoanCard(
                                 loan: l,
                                 app: app,
-                                barColor: kSuccessColor,
+                                barColor: Ember.ok,
                                 onTap: () => Navigator.push(
                                   context,
                                   ExpensyRoute(builder: (_) => LoanDetailScreen(loan: l)),
@@ -143,6 +147,37 @@ class _LoansScreenState extends State<LoansScreen> {
   }
 }
 
+/// One of the two figures above the loans list.
+class _LoanFigure extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _LoanFigure(
+      {required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+              fontSize: 10.5, fontWeight: FontWeight.w600, color: Ember.muted),
+        ),
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child:
+              EmberMoney(value, size: 14, weight: FontWeight.w800, color: color),
+        ),
+      ],
+    );
+  }
+}
+
 class _LoanCard extends StatelessWidget {
   final Loan loan;
   final AppProvider app;
@@ -160,28 +195,25 @@ class _LoanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final cur = loan.currency;
     final l10n = AppLocalizations.of(context)!;
     final progress = app.loanProgress(loan);
     final remaining = app.loanRemaining(loan);
 
-    final df = AppDate('MMM dd, yyyy');
+    // The app's own date spelling, not a fixed English month order.
+    final df = AppDate('d MMM yyyy');
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-        ),
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Ember.lineStrong),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           onLongPress: onLongPress,
           child: Padding(
@@ -198,15 +230,16 @@ class _LoanCard extends StatelessWidget {
                       children: [
                         Text(
                           loan.name,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                          style: const TextStyle(
+                              color: Ember.text,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${df.format(loan.startDate)} - ${df.format(loan.endDate)}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: cs.onSurface.withValues(alpha: 0.5),
-                          ),
+                          style: const TextStyle(
+                              fontSize: 11, color: Ember.muted),
                         ),
                       ],
                     ),
@@ -218,16 +251,15 @@ class _LoanCard extends StatelessWidget {
                       EmberMoney(
                         formatAmount(loan.monthlyPayment, cur),
                         size: 15,
-                        color: cs.onSurface,
+                        color: Ember.text,
                         weight: FontWeight.w900,
                       ),
                       Text(
                         l10n.loans_monthlyPayment,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurface.withValues(alpha: 0.5),
-                        ),
+                        style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: Ember.muted),
                       ),
                     ],
                   ),
@@ -243,17 +275,14 @@ class _LoanCard extends StatelessWidget {
                     l10n.recurring_paidPayments(
                         Numerals.count(app.loanPaidCount(loan)),
                         Numerals.count(loan.durationMonths)),
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: cs.onSurface.withValues(alpha: 0.55),
-                    ),
+                    style: const TextStyle(fontSize: 11, color: Ember.muted),
                   ),
                   Text(
                     '${l10n.loans_remaining}: ${formatAmount(remaining, cur)}',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: remaining > 0 ? cs.primary : kSuccessColor,
+                      color: remaining > 0 ? Ember.accent : Ember.ok,
                     ),
                   ),
                 ],
@@ -268,17 +297,18 @@ class _LoanCard extends StatelessWidget {
                     if (loan.reminderEnabled)
                       Row(
                         children: [
-                          Icon(Icons.notifications_active_outlined, size: 12, color: cs.primary),
+                          const Icon(Icons.notifications_active_outlined,
+                              size: 12, color: Ember.accent),
                           const SizedBox(width: 4),
                           Text(
                             l10n.loans_dueDayTime(
                               Numerals.count(loan.reminderDay),
                               loan.reminderTime,
                             ),
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
-                              color: cs.primary,
+                              color: Ember.accent,
                             ),
                           ),
                         ],
@@ -319,7 +349,7 @@ class _LoanCard extends StatelessWidget {
                         _Btn(
                             icon: Icons.check_circle_outline,
                             label: l10n.recurring_pay,
-                            color: cs.primary,
+                            color: Ember.accent,
                             onTap: () async {
                               final paidCount = app.loanPayments
                                   .where((p) => p.loanId == loan.id)
