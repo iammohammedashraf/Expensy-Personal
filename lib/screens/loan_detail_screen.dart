@@ -240,7 +240,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
             child: Text(
               [
                 formatAmount(_loan.principal, cur),
-                l10n.loans_durationMonths(Numerals.count(_loan.durationMonths)),
+                l10n.loans_durationMonths(_loan.durationMonths),
                 if ((_loan.interestRate ?? 0) > 0)
                   Numerals.percent(_loan.interestRate!, decimals: 1),
                 if (_loan.accountId != null)
