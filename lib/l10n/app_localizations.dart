@@ -10584,6 +10584,9 @@ abstract class AppLocalizations {
   /// How many plans the screen is showing.
   String card_instalmentsPlansCount(int count, Object countText);
 
+  /// What the next 30 days already owe, on the calendar.
+  String get calendar_forwardDue;
+
 }
 
 class _AppLocalizationsDelegate

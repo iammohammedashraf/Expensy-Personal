@@ -171,6 +171,49 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
             ),
             const SizedBox(height: 12),
 
+            // ── What the month ahead already owes ───────────────────────────
+            // The calendar drew the due dates but never added them up, so the
+            // one question a forward view exists for had no answer.
+            Builder(builder: (context) {
+              final due = app.forwardDue(30);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: EmberSurface(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.calendar_forwardDue,
+                          style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: Ember.muted)),
+                      const SizedBox(height: 2),
+                      EmberMoney(
+                        formatAmount(due.total, cur),
+                        key: const Key('calendarForwardTotal'),
+                        size: 24,
+                        weight: FontWeight.w900,
+                        color: due.total > 0 ? Ember.accent : Ember.ok,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(spacing: 12, runSpacing: 4, children: [
+                        _ForwardPart(
+                            label: l10n.calendar_billsDue,
+                            amount: formatAmount(due.recurring, cur)),
+                        _ForwardPart(
+                            label: l10n.calendar_loansDue,
+                            amount: formatAmount(due.loans, cur)),
+                        _ForwardPart(
+                            label: l10n.calendar_lendedDue,
+                            amount: formatAmount(due.lended, cur)),
+                      ]),
+                    ],
+                  ),
+                ),
+              );
+            }),
+
             // ── Month Summary Strip ──────────────────────────────────────────
             Row(
               children: [
@@ -706,6 +749,23 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
         ),
       ),
     );
+  }
+}
+
+/// One part of the forward figure: what it is, then what it comes to.
+class _ForwardPart extends StatelessWidget {
+  final String label;
+  final String amount;
+  const _ForwardPart({required this.label, required this.amount});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(label,
+          style: const TextStyle(fontSize: 10.5, color: Ember.faint)),
+      const SizedBox(width: 5),
+      EmberMoney(amount, size: 11, weight: FontWeight.w700, color: Ember.muted),
+    ]);
   }
 }
 

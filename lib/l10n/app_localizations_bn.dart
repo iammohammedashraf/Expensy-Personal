@@ -6242,4 +6242,7 @@ class AppLocalizationsBn extends AppLocalizations {
     return '$_temp0';
   }
 
+  @override
+  String get calendar_forwardDue => "Due in the next 30 days";
+
 }

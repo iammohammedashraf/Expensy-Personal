@@ -6276,4 +6276,7 @@ class AppLocalizationsAr extends AppLocalizations {
     return '$_temp0';
   }
 
+  @override
+  String get calendar_forwardDue => "المستحق في الثلاثين يومًا القادمة";
+
 }

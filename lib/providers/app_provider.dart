@@ -4786,6 +4786,56 @@ class AppProvider extends ChangeNotifier {
         l.reminderDay == day.day).toList();
   }
 
+  /// What the next [days] days already owe him or ask of him: plans and
+  /// subscriptions, loan instalments, and money he owes people. Display only -
+  /// it adds up schedules the rest of the app already keeps, and changes
+  /// nothing about when anything counts.
+  ({double recurring, double loans, double lended, double total}) forwardDue(
+      int days) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final end = today.add(Duration(days: days));
+
+    var recurringTotal = 0.0;
+    for (final r in recurring) {
+      if (isRecurringPaused(r.id)) continue;
+      for (final d in r.upcomingPaymentDates) {
+        if (d.isBefore(today) || d.isAfter(end)) continue;
+        recurringTotal += r.amount;
+      }
+    }
+
+    var loansTotal = 0.0;
+    for (final l in loans) {
+      if (l.isSettled) continue;
+      var d = l.nextDueDate;
+      // Every instalment that falls inside the window, not only the next one.
+      while (!d.isAfter(end)) {
+        if (!d.isBefore(today)) loansTotal += l.monthlyPayment;
+        d = DateTime(d.year, d.month + 1, d.day);
+      }
+    }
+
+    var lendedTotal = 0.0;
+    for (final m in lended) {
+      if (m.isCleared) continue;
+      // Only what he owes people leaves his pocket; what he lent is incoming.
+      if (m.type != 'borrowed') continue;
+      final due = m.dueDate;
+      if (due == null) continue;
+      final d = DateTime(due.year, due.month, due.day);
+      if (d.isBefore(today) || d.isAfter(end)) continue;
+      lendedTotal += m.outstanding;
+    }
+
+    return (
+      recurring: recurringTotal,
+      loans: loansTotal,
+      lended: lendedTotal,
+      total: recurringTotal + loansTotal + lendedTotal,
+    );
+  }
+
   /// Unsettled lent money records expected to be repaid on [day].
   List<LendedMoney> lendedDueOnDay(DateTime day) {
     return lended.where((m) =>

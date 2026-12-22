@@ -2132,5 +2132,6 @@
   "debt_noTransaction": "بدون حركة",
   "debt_allWith": "كل الديون مع {name}",
   "card_instalmentsDueLabel": "المستحق هذا الشهر",
-  "card_instalmentsPlansCount": "{count, plural, zero{لا خطط} one{خطة واحدة} two{خطتان} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}"
+  "card_instalmentsPlansCount": "{count, plural, zero{لا خطط} one{خطة واحدة} two{خطتان} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}",
+  "calendar_forwardDue": "المستحق في الثلاثين يومًا القادمة"
 }

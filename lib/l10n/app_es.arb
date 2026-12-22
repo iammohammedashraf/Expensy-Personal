@@ -1183,5 +1183,6 @@
   "debt_noTransaction": "No transaction",
   "debt_allWith": "All debts with {name}",
   "card_instalmentsDueLabel": "Due this month",
-  "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}"
+  "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
+  "calendar_forwardDue": "Due in the next 30 days"
 }
