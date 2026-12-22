@@ -1,4 +1,4 @@
-## Qirsh 1.22.0.0.123 "Whole Ledger"
+## Qirsh 1.22.0.0.124 "Whole Ledger"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
 

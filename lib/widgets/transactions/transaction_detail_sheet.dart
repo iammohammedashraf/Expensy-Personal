@@ -78,12 +78,18 @@ class _TransactionDetailCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        t.description.isEmpty
-                            ? (mainCat != null
-                                ? app.categoryDisplayName(mainCat.id,
-                                    fallback: mainCat.name)
-                                : t.type)
-                            : t.description,
+                        // A correction is not an entry he wrote: it has no
+                        // description of its own, and its system category is
+                        // an internal name. The card names it the same way the
+                        // row does.
+                        t.isCorrection
+                            ? l10n.correction_title
+                            : t.description.isEmpty
+                                ? (mainCat != null
+                                    ? app.categoryDisplayName(mainCat.id,
+                                        fallback: mainCat.name)
+                                    : t.type)
+                                : t.description,
                         style: const TextStyle(
                             color: Ember.text,
                             fontSize: 17,
@@ -93,9 +99,16 @@ class _TransactionDetailCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        signedAmount(t.amount, currency, isIncome ? '+' : '-'),
+                        // A correction carries no sign, here or on its row:
+                        // the figure is a size and the direction is a word.
+                        t.isCorrection
+                            ? formatAmount(t.amount, currency)
+                            : signedAmount(
+                                t.amount, currency, isIncome ? '+' : '-'),
                         style: TextStyle(
-                            color: isIncome ? Ember.income : Ember.text,
+                            color: t.isCorrection
+                                ? Ember.muted
+                                : (isIncome ? Ember.income : Ember.text),
                             fontSize: 22,
                             fontWeight: FontWeight.w800),
                       ),
@@ -139,8 +152,15 @@ class _TransactionDetailCard extends StatelessWidget {
                   EmberRow(
                     icon: Icons.sell_outlined,
                     label: l10n.detail_category,
-                    value: app.categoryDisplayName(mainCat.id,
-                        fallback: mainCat.name),
+                    // The direction is the only thing a correction was filed
+                    // under, and it is a word in his language, not the
+                    // system category's internal name.
+                    value: t.isCorrection
+                        ? (t.isCorrectionDeposit
+                            ? l10n.correction_deposit
+                            : l10n.correction_withdrawal)
+                        : app.categoryDisplayName(mainCat.id,
+                            fallback: mainCat.name),
                     accent: Ember.accent,
                   ),
                 EmberRow(

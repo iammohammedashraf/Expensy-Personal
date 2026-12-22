@@ -39,7 +39,7 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
-  ReleaseNotes('1.22.0.0.123', 'Whole Ledger', Color(0xFFFF6F5E), [
+  ReleaseNotes('1.22.0.0.124', 'Whole Ledger', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.file_upload_outlined,
         'The books you already keep come across',
@@ -1581,7 +1581,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
-  '1.22.0.0.123': '2026-12-22',
+  '1.22.0.0.124': '2026-12-22',
   '1.21.3.0.122': '2026-12-22',
   '1.1.0.0': '2026-05-05',
   '1.2.0.0': '2026-10-03',
@@ -1693,7 +1693,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
-  '1.22.0.0.123': 'Whole Ledger',
+  '1.22.0.0.124': 'Whole Ledger',
   '1.21.3.0.122': 'The Dot Tells',
   '1.21.2.0.121': 'Half Past',
   '1.21.1.0.120': 'Every Line Holds',
@@ -1735,7 +1735,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
-  '1.22.0.0.123': 'دفتر كامل',
+  '1.22.0.0.124': 'دفتر كامل',
   '1.21.3.0.122': 'النقطة بتقول',
   '1.21.2.0.121': 'ونص',
   '1.21.1.0.120': 'كل سطر ماسك',
