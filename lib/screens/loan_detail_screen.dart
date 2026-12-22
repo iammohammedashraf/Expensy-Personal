@@ -447,7 +447,9 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
         ],
         ),
       ),
-      floatingActionButton: !_loan.isSettled
+      // One action, in one place: with nothing logged the empty state carries
+      // the button, so the floating one would only repeat it.
+      floatingActionButton: !_loan.isSettled && payments.isNotEmpty
           ? ExpandableFab(
               label: l10n.loans_logPayment,
               color: Ember.accent,
