@@ -154,6 +154,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
       ),
       body: EmberPage(
         screenId: 'debts',
+        glowColor: Ember.tint(Ember.accent, 0.08),
         child: Column(
         children: [
           // Header Summary Card
@@ -284,6 +285,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                     child: Padding(
                       padding: const EdgeInsets.only(top: 22),
                       child: EmberEmptyState(
+                        compact: true,
                         icon: Icons.receipt_long_outlined,
                         message: l10n.loans_noPayments,
                       ),

@@ -2983,6 +2983,9 @@ class EmberAmountTile extends StatelessWidget {
 /// The empty state, in the system's words: the icon in a well of the screen's
 /// colour, what is missing, and what to do about it.
 class EmberEmptyState extends StatelessWidget {
+  /// True when the state sits under a heading on a page rather than filling a
+  /// list: it takes only its own height instead of centring in the space.
+  final bool compact;
   final IconData icon;
   final String message;
   final String? subMessage;
@@ -2992,6 +2995,7 @@ class EmberEmptyState extends StatelessWidget {
   const EmberEmptyState({
     super.key,
     required this.icon,
+    this.compact = false,
     required this.message,
     this.subMessage,
     this.action,
@@ -3000,8 +3004,7 @@ class EmberEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
+    final body = Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -3041,7 +3044,7 @@ class EmberEmptyState extends StatelessWidget {
             ],
           ],
         ),
-      ),
-    );
+      );
+    return compact ? body : Center(child: body);
   }
 }
