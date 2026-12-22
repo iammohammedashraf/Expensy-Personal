@@ -39,6 +39,44 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.1.0.128', 'One Rule', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.fact_check_outlined,
+        'A skipped instalment is not a paid one',
+        'The loan page counted every instalment in the schedule as paid, so a plan with a skip read as further along than it was. The count follows money now, and a test keeps a skip sitting between two real payments.',
+        kind: ChangeKind.fix,
+        titleAr: 'القسط اللي عدّى مش قسط مدفوع',
+        detailAr:
+            'صفحة القرض كانت بتحسب كل قسط في الجدول مدفوع، فالخطة اللي فيها قسط عدّى كانت بتبان أقدم من حقيقتها. العدّ بقى على الفلوس اللي اتدفعت فعلًا، وفيه اختبار بيمسك الحالة دي.',
+    ),
+    ChangeItem(
+        Icons.trending_up_rounded,
+        'The month ahead counts every plan',
+        'A subscription with no end date was contributing zero to the calendar\'s forward total, because the walk over its dates gave up at the missing end. Every subscription now counts, and the three lines under the total say which way the money goes - money he owes reads "You owe people".',
+        kind: ChangeKind.fix,
+        titleAr: 'الشهر الجاي بيحسب كل حاجة',
+        detailAr:
+            'الاشتراك اللي مش ليه تاريخ نهاية كان بيتحسب صفر في كارت التقويم، فكل اشتراكاتك كانت غايبة عن الرقم اللي الكارت معمول عشانه. دلوقتي بيتحسب، والتلات سطور تحته بقوا يقولوا الفلوس رايحة فين: «إنت عليك لناس» بدل «مستحقات متوقع استردادها».',
+    ),
+    ChangeItem(
+        Icons.color_lens_outlined,
+        'One rule for the colour',
+        'Every page in debts and instalments now shares one reach for the haze behind it: strongest behind the hero, gone before the first screen ends, so a child page looks like the parent that opened it. The debt page\'s colour sits behind its amount instead of filling the block.',
+        kind: ChangeKind.change,
+        titleAr: 'قاعدة واحدة للون',
+        detailAr:
+            'كل صفحة في الديون والتقسيط بقى ليها نفس المدى للون اللي وراها: أقوى حاجة ورا الرقم الكبير، وبيخلص قبل آخر الشاشة الأولى، فالصفحة اللي جوه بتبقى شبه اللي فتحتها. وفي صفحة الدين اللون بقى ورا المبلغ بدل ما يملأ المستطيل.',
+    ),
+    ChangeItem(
+        Icons.receipt_long_outlined,
+        'The sheets agree with each other',
+        'The pay and skip sheets built their own summary line, and they already disagreed: one printed a hardcoded "Varies", another 0.00, for the same plan. The line is built in one place now, and the amount is the figure the sheet opens with.',
+        kind: ChangeKind.change,
+        titleAr: 'الشيتات بتقول نفس الكلام',
+        detailAr:
+            'شيتات الدفع والتخطي كان كل واحد بيبني سطر الملخص بنفسه، وكانوا أصلًا مختلفين: واحد بيكتب Varies بالإنجليزي والتاني بيكتب ٠.٠٠ لنفس الخطة. السطر بقى بيتكتب في مكان واحد، والمبلغ بقى هو العنوان اللي الشيت بيفتح بيه.',
+    ),
+  ]),
   ReleaseNotes('1.22.0.3.127', 'Nothing by Hand', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.credit_card_outlined,
@@ -1659,6 +1697,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.22.1.0.128': '2026-12-22',
   '1.22.0.3.127': '2026-12-22',
   '1.22.0.2.126': '2026-12-22',
   '1.22.0.1.125': '2026-12-22',
@@ -1746,6 +1785,7 @@ ReleaseNotes currentReleaseNotes() {
 /// name, then the list. A window is named for what it did, not for the build
 /// that happened to land last in it.
 const Map<String, String> kWindowNames = {
+  '1.22.1.0.128': 'One Rule',
   '1.22.0.3.127': 'Nothing by Hand',
   '1.1.0.0': 'Keel',
   '1.2.0.0': 'Molting',
@@ -1791,6 +1831,7 @@ const Map<String, String> kWindowNames = {
 
 /// The same names in Arabic, because the card speaks the interface language.
 const Map<String, String> kWindowNamesAr = {
+  '1.22.1.0.128': 'قاعدة واحدة',
   '1.22.0.3.127': 'الحرس',
   '1.1.0.0': 'القاعدة',
   '1.2.0.0': 'التجدد',

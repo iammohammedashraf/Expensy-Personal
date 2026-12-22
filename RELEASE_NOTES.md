@@ -1,3 +1,26 @@
+## Qirsh 1.22.1.0.128 "One Rule"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Fixed**
+
+- **A paid payment is one that carried money.** The loan page counted every instalment in the schedule as paid, so a plan with a skipped instalment read as further along than it was: a skip writes a zero payment and moves the date on. The count follows money only now, and a test pins it with a skip sitting between two real payments.
+- **An ongoing plan is not nothing.** A subscription with no end date contributed zero to the calendar's forward total, because the walk over its dates gave up at the missing end. Every subscription he has was quietly absent from the one figure that card exists to answer.
+- **The debt page speaks the app's language.** Its two section headings were hardcoded English on an Arabic screen, and so was the payment count beside one of them.
+- **A box where a glyph should be.** The zero-spend celebration carried an emoji the app's fonts cannot draw, so the phone printed a hollow box. The app ships no emoji font, and the string no longer carries one.
+- **One word for a variable amount.** Two screens printed a hardcoded English "Varies" for a plan whose amount changes and a third printed 0.00 for the same plan. All three now say the same localized word, because the summary line is built in one place.
+- **The haze no longer cuts the page.** The colour behind every screen ended on a straight horizontal line wherever the screen was wide, because its gradient reached zero outside its own box.
+
+**Changed**
+
+- **One month, one control, one total.** The plans screen states the month once, at the top, above the total it belongs to; the cards below are a breakdown of that month instead of repeating it once each. The tile keeps its label - "Due this month" - because a bare figure in a box does not say what it is.
+- **One haze rule.** A single reach for every page in the debts and instalments territory, strongest behind the hero and gone inside the first screen, so a child page looks like the parent that opened it.
+- **The colour comes from behind.** The debt page's hero was a full-bleed colour slab; the amount carries the colour now and the surface fades into the page around it.
+- **The amount leads the sheet.** The pay and skip sheets open with the amount as the figure and the plan's name under it, instead of both on one grey line.
+- **The forward total says which way the money goes.** The calendar's third line read "Expected Repayments", which sounds like money coming in when it is money he owes; it reads "You owe people" now, and the other two lines lost the "Due" they repeated under a card that already said it.
+- **The first action sits beside the sentence.** With no payments logged, the loan page carries its Log Payment button inside the empty state, and the floating one stays out of the way until there is a list.
+- **The add button is the module's colour.** The lended and loans lists still carried the default purple floating button.
+
 ## Qirsh 1.22.0.3.127 "Nothing by Hand"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
