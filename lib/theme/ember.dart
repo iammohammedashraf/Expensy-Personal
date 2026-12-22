@@ -60,11 +60,12 @@ class Ember {
   // through the card, so the black sits over red rather than over nothing.
   static const Color glow = Color(0x59FF5A45);
 
-  /// How far the page's colour reaches down the screen, in logical pixels.
-  /// One number for every screen: the colour is strongest behind the hero and
-  /// gone before the first screen ends, so a child screen looks like its
-  /// parent instead of each page inventing a wash.
-  static const double glowReach = 700;
+  /// How tall the haze box is, in logical pixels. The box starts 260 above the
+  /// top, and the fade is vertical so it reaches zero at the same height on
+  /// every screen width: zero lands around 510dp, inside the first screen.
+  /// The box must be taller than the fade, because a box edge that lands
+  /// mid-page draws a straight line across the ground.
+  static const double glowReach = 900;
 
   static const LinearGradient saveGradient = LinearGradient(
     colors: [Color(0xFFFF6E63), Color(0xFFFFB08A)],
@@ -283,15 +284,20 @@ class EmberPage extends StatelessWidget {
                         decoration: BoxDecoration(
                           // Three stops rather than two: a two-stop radial ends
                           // on a hard edge where the haze meets the ground.
-                          gradient: RadialGradient(
-                            center: const Alignment(0, -0.15),
-                            radius: 1.25,
+                          // Vertical, not radial: a radial's zero point moves
+                          // with the screen width, so on a wide screen the box
+                          // ends while the colour is still visible and cuts a
+                          // hard line across the page. A top-down fade reaches
+                          // zero at the same height everywhere.
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
                             colors: [
                               c,
                               c.withValues(alpha: 0.35),
                               const Color(0x00000000),
                             ],
-                            stops: const [0.0, 0.45, 0.82],
+                            stops: const [0.0, 0.45, 0.86],
                           ),
                         ),
                       );
