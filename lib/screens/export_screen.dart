@@ -263,7 +263,7 @@ class _ExportScreenState extends State<ExportScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.export_txCount(Numerals.count(count)),
+                          l10n.export_txCount(count, Numerals.count(count)),
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: cs.primary,

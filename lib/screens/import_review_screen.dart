@@ -95,7 +95,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  l10n.cashew_leftToDecide(
+                  l10n.cashew_leftToDecide(_draft.needsYou.length,
                       Numerals.count(_draft.needsYou.length)),
                   style: TextStyle(fontSize: 12, color: cs.error),
                 ),
@@ -111,7 +111,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(l10n.cashew_importButton(
+                    : Text(l10n.cashew_importButton(_draft.included.length,
                         Numerals.count(_draft.included.length))),
               ),
             ),
