@@ -143,7 +143,7 @@ void main() {
       // 1. the newest build: a still green dot and its word
       SharedPreferences.setMockInitialValues(
           {'update_newest_version': kAppVersion});
-      await show(tester, const VersionIndicator(), lang);
+      await show(tester, const VersionIndicator(key: ValueKey('latest')), lang);
       await _capture(tester,
           lang == 'en' ? 'version-dot-1-latest' : 'version-dot-1-latest-$lang');
       expect(find.byKey(const Key('versionIndicator_latest')), findsOneWidget);
@@ -151,7 +151,7 @@ void main() {
       // 2. one build behind: amber, and the dot moves
       SharedPreferences.setMockInitialValues(
           {'update_newest_version': newestVersion(1)});
-      await show(tester, const VersionIndicator(), lang);
+      await show(tester, const VersionIndicator(key: ValueKey('oneBehind')), lang);
       await _capture(tester,
           lang == 'en' ? 'version-dot-2-update' : 'version-dot-2-update-$lang');
       expect(find.byKey(const Key('versionIndicator_oneBehind')), findsOneWidget);
@@ -159,14 +159,14 @@ void main() {
       // 3. two or more behind: red
       SharedPreferences.setMockInitialValues(
           {'update_newest_version': newestVersion(3)});
-      await show(tester, const VersionIndicator(), lang);
+      await show(tester, const VersionIndicator(key: ValueKey('outdated')), lang);
       await _capture(tester,
           lang == 'en' ? 'version-dot-3-outdated' : 'version-dot-3-outdated-$lang');
       expect(find.byKey(const Key('versionIndicator_outdated')), findsOneWidget);
 
       // 4. nothing answered yet: the faint dot, and no claim made
       SharedPreferences.setMockInitialValues({});
-      await show(tester, const VersionIndicator(), lang);
+      await show(tester, const VersionIndicator(key: ValueKey('unknown')), lang);
       await _capture(tester,
           lang == 'en' ? 'version-dot-4-unknown' : 'version-dot-4-unknown-$lang');
       expect(find.byKey(const Key('versionIndicator_unknown')), findsOneWidget);
