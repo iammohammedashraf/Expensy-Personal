@@ -28,6 +28,15 @@ class Numerals {
   /// thousands and an ordinary dot before the decimals. The Arabic-specific
   /// marks U+066C and U+066B were tried and dropped - they are small, they
   /// misread, and the keyboard in his hand produces , and . anyway.
+  ///
+  /// Ruled on Dec 22, 2026, after he was shown the frames: Arabic-Indic digits
+  /// with the ordinary comma and dot, in the display formatter and in the
+  /// amount field, because the field and the keypad under it have to be one
+  /// numeral system and a separator the keypad cannot produce is worse than
+  /// one that is only typographically off. Not a default - a decision, and the
+  /// amount sweep carries it. Do not reopen it from the older note that said
+  /// the Arabic marks were the plan; that note is superseded. See
+  /// docs/DECISIONS.md.
   static const String arabicDecimal = '.';
   static const String arabicGroup = ',';
 
