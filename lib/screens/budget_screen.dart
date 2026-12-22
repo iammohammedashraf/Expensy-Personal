@@ -745,6 +745,23 @@ class _BudgetSheetState extends State<_BudgetSheet> {
     return SheetShell(
       showHandle: true,
       title: isEdit ? l10n.budget_editBudget : l10n.budget_setBudget,
+      // The form is longer than a phone once the keypad and the categories are
+      // on it, so the button that saves it stays pinned under the scroll
+      // instead of sitting at the end of it.
+      pinnedBottom: Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: FilledButton.icon(
+          key: const Key('budgetSubmit'),
+          onPressed: () {
+            AppHaptics.tap(context, HapticStrength.light);
+            _submit();
+          },
+          icon: Icon(isEdit ? Icons.save_outlined : Icons.add),
+          label:
+              Text(isEdit ? l10n.budget_saveChanges : l10n.budget_setBudget),
+          style: sheetActionStyle(),
+        ),
+      ),
       children: [
 
             // Amount
@@ -970,20 +987,6 @@ class _BudgetSheetState extends State<_BudgetSheet> {
               }),
               const SizedBox(height: 16),
             ],
-
-            FilledButton.icon(
-              onPressed: () { AppHaptics.tap(context, HapticStrength.light); _submit(); },
-              icon: Icon(isEdit ? Icons.save_outlined : Icons.add),
-              label: Text(isEdit ? l10n.budget_saveChanges : l10n.budget_setBudget),
-              style: FilledButton.styleFrom(
-                backgroundColor: Ember.saveExpense,
-                foregroundColor: Ember.saveText,
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28)),
-              ),
-            ),
-            const SizedBox(height: 4),
       ],
     );
   }

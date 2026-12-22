@@ -164,6 +164,13 @@ void main() {
       await _settle(tester);
       while (tester.takeException() != null) {}
 
+      final l10n =
+          AppLocalizations.of(tester.element(find.byType(BudgetScreen)))!;
+      // The save button is pinned under the scroll: it has to be on the first
+      // screen, not at the end of a scroll a person may never make.
+      expect(find.text(l10n.budget_saveChanges), findsOneWidget);
+      expect(find.byKey(const Key('budgetSubmit')), findsOneWidget);
+
       expect(find.byType(BackdropFilter), findsWidgets);
       await _capture(tester, 'glass-budget-${entry.key}');
     });
