@@ -227,7 +227,6 @@ class DebtDetailScreen extends StatelessWidget {
       context: context,
       showDragHandle: true,
       builder: (ctx) {
-        final cs = Theme.of(ctx).colorScheme;
         final l10n = AppLocalizations.of(ctx)!;
         final acc = app.accountById(p.accountId ?? live.accountId ?? '');
         return SafeArea(
@@ -311,7 +310,6 @@ class _DetailLine extends StatelessWidget {
   const _DetailLine({required this.label, required this.value});
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(children: [
