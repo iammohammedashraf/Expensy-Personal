@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import 'loans_screen.dart';
@@ -29,10 +29,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
   }
 
   void _openLogPaymentSheet(BuildContext context, {LoanPayment? existing}) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
+    showGlassSheet(
+      context,
       builder: (_) => _LogPaymentSheet(loan: _loan, existing: existing),
     );
   }
@@ -68,10 +66,8 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
             color: Ember.text,
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
-              showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-                context: context,
-                isScrollControlled: true,
+              showGlassSheet(
+      context,
                 builder: (_) => LoanSheet(existing: _loan),
               );
             },

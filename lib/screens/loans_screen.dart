@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../utils/record_time.dart';
-import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
@@ -8,6 +7,7 @@ import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import '../utils/notification_permissions.dart';
@@ -24,10 +24,8 @@ class LoansScreen extends StatefulWidget {
 
 class _LoansScreenState extends State<LoansScreen> {
   static void openSheet(BuildContext context, {Loan? existing}) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
+    showGlassSheet(
+      context,
       builder: (_) => LoanSheet(existing: existing),
     );
   }
@@ -834,10 +832,8 @@ class _LoanSheetState extends State<LoanSheet> {
 
 /// Opens the loan sheet from anywhere (the Debts hub has one + for everything).
 void openLoanSheet(BuildContext context, {Loan? existing}) {
-  showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-    context: context,
-    isScrollControlled: true,
+  showGlassSheet(
+      context,
     builder: (_) => LoanSheet(existing: existing),
   );
 }

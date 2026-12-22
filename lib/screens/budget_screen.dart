@@ -10,6 +10,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -25,10 +26,8 @@ class BudgetScreen extends StatefulWidget {
 
   // Helper method `_openSheet`: handles user action or computes derived UI state.
   static void _openSheet(BuildContext context, {Budget? existing}) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
+    showGlassSheet(
+      context,
       builder: (_) => _BudgetSheet(existing: existing),
     );
   }

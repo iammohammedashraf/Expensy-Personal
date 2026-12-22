@@ -8,15 +8,13 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/app_provider.dart';
 import '../shared_widgets.dart';
+import '../../theme/glass.dart';
 import '../../utils/numerals.dart';
 
 /// Opens the Select Period sheet. Applies the choice straight to settings.
 Future<void> showSelectPeriodSheet(BuildContext context) {
-  return showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
+  return showGlassSheet(
+      context,
     builder: (_) => const _SelectPeriodSheet(),
   );
 }

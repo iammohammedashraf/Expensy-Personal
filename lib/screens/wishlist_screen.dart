@@ -11,6 +11,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -385,10 +386,8 @@ class _WishCard extends StatelessWidget {
                       ),
                       onPressed: () {
                         AppHaptics.tap(context, HapticStrength.light);
-                        showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-                          context: context,
-                          isScrollControlled: true,
+                        showGlassSheet(
+      context,
                           builder: (_) => SavingsGoalSheet(
                             initialName: item.name,
                             initialTargetAmount: item.targetPrice,

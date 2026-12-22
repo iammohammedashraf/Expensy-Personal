@@ -3,13 +3,13 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/savings_goal_sheet.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -53,10 +53,8 @@ class SavingsGoalDetailScreen extends StatelessWidget {
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
               AppHaptics.tap(context);
-              showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-                context: context,
-                isScrollControlled: true,
+              showGlassSheet(
+      context,
                 builder: (_) => SavingsGoalSheet(existing: currentGoal),
               );
             },
@@ -299,10 +297,8 @@ class SavingsGoalDetailScreen extends StatelessWidget {
   void _showContributionSheet(BuildContext context, AppProvider app,
       SavingsGoal goal, bool isContribution) {
     AppHaptics.tap(context, HapticStrength.medium);
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
+    showGlassSheet(
+      context,
       builder: (_) => _ContributionSheet(
           goal: goal, isContribution: isContribution, app: app),
     );

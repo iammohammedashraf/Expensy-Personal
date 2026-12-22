@@ -8,6 +8,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -78,10 +79,8 @@ class AssetsScreen extends StatelessWidget {
   /// Opens the add/edit sheet. Public so Net Worth can offer the same entry
   /// point now that the Assets card is gone from the More hub.
   static void openAssetSheet(BuildContext ctx, {AssetItem? existing}) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: ctx,
-      isScrollControlled: true,
+    showGlassSheet(
+      ctx,
       builder: (_) => _AssetSheet(existing: existing),
     );
   }

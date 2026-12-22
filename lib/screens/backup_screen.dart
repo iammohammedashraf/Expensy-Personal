@@ -4,7 +4,6 @@
 // lib/screens/backup_screen.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
 import '../providers/app_provider.dart';
 import '../database/app_database.dart';
 import '../l10n/app_localizations.dart';
@@ -85,10 +84,8 @@ class _BackupScreenState extends State<BackupScreen> {
 
   // Helper method `_showSelectiveBackupSheet`: handles user action or computes derived UI state.
   void _showSelectiveBackupSheet() {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
+    showGlassSheet(
+      context,
       builder: (_) => const _SelectiveBackupSheet(),
     );
   }
@@ -121,10 +118,8 @@ class _BackupScreenState extends State<BackupScreen> {
     if (data == null || !mounted) return;
     final backupData = data;
     if (backupData['selective'] == true) {
-      showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-        context: context,
-        isScrollControlled: true,
+      showGlassSheet(
+      context,
         builder: (_) => _SelectiveRestoreSheet(
           data: backupData,
           onRestored: () => _setMsg(
@@ -163,10 +158,8 @@ class _BackupScreenState extends State<BackupScreen> {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () {
               Navigator.pop(ctx);
-              showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-                context: context,
-                isScrollControlled: true,
+              showGlassSheet(
+      context,
                 builder: (_) => _SelectiveRestoreSheet(
                   data: data,
                   onRestored: () => _setMsg(

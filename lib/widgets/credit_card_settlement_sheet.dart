@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -28,10 +29,8 @@ class CreditCardSettlementSheet extends StatefulWidget {
   });
 
   static Future<void> show(BuildContext context, Account cardAccount) {
-    return showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
+    return showGlassSheet(
+      context,
       builder: (_) => CreditCardSettlementSheet(cardAccount: cardAccount),
     );
   }

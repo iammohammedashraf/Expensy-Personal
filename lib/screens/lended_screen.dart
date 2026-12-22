@@ -1,12 +1,12 @@
 // lib/screens/lended_screen.dart
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../theme/ember_motion.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
@@ -162,10 +162,8 @@ class LendedScreen extends StatelessWidget {
   }
 
   static void openPersonSheet(BuildContext ctx, {LendedPerson? existing}) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: ctx,
-      isScrollControlled: true,
+    showGlassSheet(
+      ctx,
       builder: (_) => LendedPersonSheet(existing: existing),
     );
   }

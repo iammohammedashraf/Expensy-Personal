@@ -7,6 +7,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/savings_goal_sheet.dart';
@@ -149,10 +150,8 @@ class GoalsScreen extends StatelessWidget {
             label: l10n.budget_addGoal,
             icon: Icons.savings_rounded,
             color: tabRose,
-            onTap: () => showModalBottomSheet(
-              sheetAnimationStyle: kSheetMotion,
-              context: context,
-              isScrollControlled: true,
+            onTap: () => showGlassSheet(
+      context,
               builder: (_) => const SavingsGoalSheet(),
             ),
           ),

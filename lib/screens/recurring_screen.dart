@@ -11,6 +11,7 @@ import '../models/models.dart';
 import '../utils/recurring_schedule.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
@@ -424,10 +425,8 @@ class _RecurringScreenState extends State<RecurringScreen> {
 // Helper method `openRecurringSheet`: handles user action or computes derived UI state.
 void openRecurringSheet(BuildContext ctx,
     {RecurringPayment? existing, String defaultType = 'expense'}) {
-  showModalBottomSheet(
-    sheetAnimationStyle: kSheetMotion,
-    context: ctx,
-    isScrollControlled: true,
+  showGlassSheet(
+      ctx,
     builder: (_) =>
         _RecurringSheet(existing: existing, defaultType: defaultType),
   );

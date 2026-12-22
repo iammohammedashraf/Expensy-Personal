@@ -2,7 +2,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../utils/record_time.dart';
-import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -10,6 +9,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../services/lended_notification_service.dart';
@@ -187,20 +187,16 @@ class LendedPersonScreen extends StatelessWidget {
   }
 
   static void editEntry(BuildContext ctx, LendedPerson p) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: ctx,
-      isScrollControlled: true,
+    showGlassSheet(
+      ctx,
       builder: (_) => LendedPersonSheet(existing: p),
     );
   }
 
   static void openEntrySheet(BuildContext ctx, LendedPerson person,
       {LendedMoney? existing, String initialType = 'lent'}) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: ctx,
-      isScrollControlled: true,
+    showGlassSheet(
+      ctx,
       builder: (_) => _EntrySheet(
         person: person,
         existing: existing,

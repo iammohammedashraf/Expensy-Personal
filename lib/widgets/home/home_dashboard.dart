@@ -23,6 +23,7 @@ import '../../screens/recurring_screen.dart';
 import '../../screens/wishlist_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/ember.dart';
+import '../../theme/glass.dart';
 import '../../utils/haptics.dart';
 import '../presets_carousel.dart';
 import 'accounts_overview.dart';
@@ -778,11 +779,11 @@ class _Editor extends StatelessWidget {
 
   void _showGallery(
       BuildContext context, List<_Spec> hidden, List<HomeLayoutEntry> layout) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
+    showGlassSheet(
+      context,
+      builder: (ctx) => GlassPane(
+        base: Ember.surface,
+        child: SafeArea(
         child: ListView(
           shrinkWrap: true,
           children: [
@@ -809,6 +810,7 @@ class _Editor extends StatelessWidget {
                 },
               ),
           ],
+        ),
         ),
       ),
     );

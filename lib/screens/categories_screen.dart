@@ -1,10 +1,10 @@
 // lib/screens/categories_screen.dart
 import 'package:flutter/material.dart';
-import '../widgets/motion.dart';
 import '../widgets/category_icon_picker.dart';
 import '../utils/category_icon_catalog.dart';
 import 'transactions_screen.dart';
 import '../theme/app_theme.dart';
+import '../theme/glass.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -163,11 +163,8 @@ class CategoriesScreen extends StatelessWidget {
     String? initialParentId,
     String? initialType,
   }) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+    showGlassSheet(
+      context,
       builder: (_) => CategorySheet(
         existing: existing,
         initialParentId: initialParentId,
