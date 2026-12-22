@@ -3296,6 +3296,9 @@
     "description": "In-app updater"
   },
   "update_checking": "Checking for a newer build",
+  "correction_title": "Balance correction",
+  "correction_deposit": "Deposit",
+  "correction_withdrawal": "Withdrawal",
   "cashew_reviewTitle": "Review import",
   "cashew_reviewBanner": "Nothing is saved until you press Import. Check every line and change what you need.",
   "cashew_accountsTitle": "Accounts",

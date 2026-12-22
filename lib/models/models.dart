@@ -504,6 +504,16 @@ class AppTransaction {
   /// filed under the Gam3ya category is a real expense and counts.
   bool get isNeutralFlow => kNeutralFlowCategories.contains(categoryId);
 
+  /// A balance correction: the row a manual balance edit posts. It moves the
+  /// account's balance and nothing else - it is not income, not spending, not
+  /// a transfer - and its direction is its category: sys_deposit for money
+  /// added, sys_withdraw for money taken out.
+  bool get isCorrection => type == 'correction';
+
+  /// Money added to the account rather than taken out of it.
+  bool get isCorrectionDeposit =>
+      isCorrection && categoryId != 'sys_withdraw';
+
   bool get isInvestment =>
       categoryId == 'sys_investment' ||
       certificateId != null ||

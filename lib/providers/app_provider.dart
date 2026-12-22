@@ -1536,6 +1536,12 @@ class AppProvider extends ChangeNotifier {
       final old = accountById(a.id);
       final balanceDelta = old != null ? (a.balance - old.balance) : null;
       await DBHelper.updateAccount(a, balanceDelta: balanceDelta);
+      // A balance he changed by hand is a movement of his money, so it posts a
+      // row of its own: a balance correction, written here rather than through
+      // addTransaction, which would move the balance a second time.
+      if (old != null && balanceDelta != null && balanceDelta.abs() >= 0.005) {
+        await _postBalanceCorrection(a.id, balanceDelta);
+      }
       accounts = await DBHelper.getAccounts();
       if (a.dontLinkToCard) {
         final linkedCards =
@@ -1681,6 +1687,22 @@ class AppProvider extends ChangeNotifier {
       updateHomeWidgets();
       recordNetWorthSnapshot();
     });
+  }
+
+  /// The row a manual balance edit leaves behind. It names itself from its
+  /// kind and its direction, so it reads the same in either language.
+  Future<void> _postBalanceCorrection(String accountId, double delta) async {
+    final t = AppTransaction(
+      id: const Uuid().v4(),
+      type: 'correction',
+      amount: delta.abs(),
+      description: '',
+      accountId: accountId,
+      categoryId: delta < 0 ? 'sys_withdraw' : 'sys_deposit',
+      date: DateTime.now(),
+    );
+    await DBHelper.insertTransaction(t);
+    _insertTransactionInMemory(t);
   }
 
   Future<void> _updateAccountBalance(String id, double delta) async {
@@ -2109,7 +2131,11 @@ class AppProvider extends ChangeNotifier {
         }
       }
     }
-    final sign = t.type == 'income' ? 1.0 : -1.0;
+    // A correction's direction is its category: a deposit added to the
+    // balance, a withdrawal took from it.
+    final sign = t.isCorrection
+        ? (t.isCorrectionDeposit ? 1.0 : -1.0)
+        : (t.type == 'income' ? 1.0 : -1.0);
     return (reverse ? -sign : sign) * amount;
   }
 

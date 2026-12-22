@@ -273,6 +273,12 @@ class _TransactionDetailCard extends StatelessWidget {
                         if (context.mounted) Navigator.of(context).pop();
                       },
                     ),
+                  // A correction is read-only. Editing its amount would have to
+                  // move the balance again, and editing its category could turn
+                  // it into the income or expense row it must never be. To
+                  // change it he makes another balance edit, which posts its
+                  // own correction and leaves the history honest.
+                  if (!t.isCorrection)
                   EmberPill(
                     key: const Key('transactionDetailEdit'),
                     label: l10n.detail_edit,
@@ -284,7 +290,7 @@ class _TransactionDetailCard extends StatelessWidget {
                           builder: (_) => AddTransactionScreen(existing: t)));
                     },
                   ),
-                  if (!t.isTransfer)
+                  if (!t.isTransfer && !t.isCorrection)
                     EmberPill(
                       key: const Key('transactionDetailDuplicate'),
                       label: l10n.detail_duplicate,
