@@ -153,7 +153,7 @@ class _DataTile extends StatelessWidget {
     // The date, and a mark that says it leads somewhere. Without the mark it is
     // plain text with no target, so the only thing to tap on the card is the
     // module behind it.
-    Widget? whenLine(_TileWhen w) {
+    Widget whenLine(_TileWhen w) {
       final text = Text(
         w.late ? '${AppDate('d MMM').format(w.date)} · ${AppLocalizations.of(context)!.recurring_overdue}' : AppDate('d MMM').format(w.date),
         maxLines: 1,
