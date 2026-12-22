@@ -10,6 +10,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../services/lended_notification_service.dart';
@@ -197,10 +198,8 @@ class LendedPersonScreen extends StatelessWidget {
 
   static void openEntrySheet(BuildContext ctx, LendedPerson person,
       {LendedMoney? existing, String initialType = 'lent'}) {
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: ctx,
-      isScrollControlled: true,
+    showGlassSheet<void>(
+      ctx,
       builder: (_) => _EntrySheet(
         person: person,
         existing: existing,
@@ -916,10 +915,8 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
       : (l.notes.trim().isEmpty ? personName : '$personName · ${l.notes.trim()}');
   final accent = isLent ? Ember.income : Ember.accent;
 
-  await showModalBottomSheet<void>(
-    context: ctx,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+  await showGlassSheet<void>(
+    ctx,
     builder: (dialogCtx) => StatefulBuilder(
       builder: (dialogCtx, setLocal) {
         final typed = parseAmountText(
@@ -932,11 +929,9 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
               bottom: MediaQuery.of(dialogCtx).viewInsets.bottom),
           child: EmberPage(
             glowColor: isLent ? const Color(0x4035D6BE) : Ember.glow,
+            // The frosted pane behind this is the surface now; an opaque box
+            // here would paint over the blur the sheet sits on.
             child: Container(
-              decoration: const BoxDecoration(
-                color: Ember.surfaceSunken,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-              ),
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
