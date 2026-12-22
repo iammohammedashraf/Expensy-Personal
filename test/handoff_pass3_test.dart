@@ -7,6 +7,8 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/debts_loans_screen.dart';
+import 'package:expensy/screens/lended_screen.dart';
+import 'package:expensy/screens/loans_screen.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:flutter/material.dart';
@@ -131,8 +133,12 @@ void main() {
     await provider.addLoan(loan);
     await provider.skipLoanInstallment(loan, date: DateTime(2026, 10, 1, 8, 15));
     await provider.payLoanInstallment(loan, date: DateTime(2026, 10, 5));
+    // Two rows, one of them a skip: the schedule moved twice, but only one
+    // instalment was paid. This assertion used to say 2, which contradicted
+    // the name of the test and put "3 of 24 paid" on the card.
     expect(provider.loanPaymentsFor('loan-1').length, 2);
-    expect(provider.loanPaidCount(loan), 2);
+    expect(provider.loanScheduleIndex(loan), 2);
+    expect(provider.loanPaidCount(loan), 1);
     final skip =
         provider.loanPaymentsFor('loan-1').firstWhere((p) => p.isSkipped);
     expect(skip.date, DateTime(2026, 10, 1, 8, 15));
@@ -178,8 +184,10 @@ void main() {
     expect(find.text('Debts & Loans'), findsOneWidget);
     await tester.tap(find.byKey(const Key('debtsTab1')));
     await tester.pumpAndSettle();
-    // The loans tab shows loans; the people list is gone with its header.
-    expect(find.text('Lent Money'), findsNothing);
+    // The loans tab shows the loans list. "Lent Money" is the people tab's
+    // own label, so the assertion is about which list is drawn, not a word.
+    expect(find.byType(LoansScreen), findsOneWidget);
+    expect(find.byType(LendedScreen), findsNothing);
   });
 
   testWidgets('TintedPill renders its label', (tester) async {
