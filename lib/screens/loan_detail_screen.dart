@@ -287,6 +287,19 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                         compact: true,
                         icon: Icons.receipt_long_outlined,
                         message: l10n.loans_noPayments,
+                        // With nothing logged, the way to log the first one
+                        // belongs here, not at the end of an empty page.
+                        action: _loan.isSettled
+                            ? null
+                            : FilledButton.icon(
+                                key: const Key('loanEmptyLogPayment'),
+                                style: FilledButton.styleFrom(
+                                    backgroundColor: Ember.accent),
+                                onPressed: () =>
+                                    _openLogPaymentSheet(context),
+                                icon: const Icon(Icons.add_rounded, size: 18),
+                                label: Text(l10n.loans_logPayment),
+                              ),
                       ),
                     ),
                   )

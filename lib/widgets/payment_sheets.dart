@@ -107,6 +107,19 @@ class DateTimeFields extends StatelessWidget {
 
 /// Asks the user to confirm a Pay or Skip, with an editable date and time.
 /// Returns the chosen moment, or null when cancelled.
+/// The one line a pay/skip sheet shows above its fields: what is being paid
+/// and how much. Built here, once, so the sheets cannot drift apart as call
+/// sites change; a variable-amount plan says so instead of showing 0.00.
+String paymentSummaryLine(
+  String name,
+  double amount,
+  String currency,
+  String variesLabel,
+) =>
+    amount <= 0
+        ? '$name · $variesLabel'
+        : '$name · ${formatAmount(amount, currency)}';
+
 /// Mutable account / "no transaction" choice a pay sheet fills in.
 class PayChoice {
   String? accountId;

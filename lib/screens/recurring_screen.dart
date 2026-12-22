@@ -661,7 +661,7 @@ class _RecurringCardState extends State<_RecurringCard> {
                           style: const TextStyle(
                               fontWeight: FontWeight.w700, fontSize: 16)),
                       Text(
-                          '${r.amount <= 0 ? 'Varies' : formatAmount(r.amount, nativeCur)} · ${r.localizedFrequencyLabel(l10n)}',
+                          '${r.amount <= 0 ? l10n.recurring_amountVaries : formatAmount(r.amount, nativeCur)} · ${r.localizedFrequencyLabel(l10n)}',
                           style: TextStyle(
                               fontSize: 13,
                               color: cs.onSurface.withValues(alpha: 0.6))),
@@ -847,8 +847,12 @@ class _RecurringCardState extends State<_RecurringCard> {
                         final at = await showPaymentConfirmSheet(context,
                             skip: true,
                             initial: r.nextDate,
-                            summary:
-                                '${r.name} · ${r.amount <= 0 ? 'Varies' : formatAmount(r.amount, app0.accountById(r.accountId)?.currency ?? app0.settings.currency)}');
+                            summary: paymentSummaryLine(
+                                r.name,
+                                r.amount,
+                                app0.accountById(r.accountId)?.currency ??
+                                    app0.settings.currency,
+                                l10n.recurring_amountVaries));
                         if (at != null && context.mounted) {
                           await app0.skipNextRecurring(r, at: at);
                         }

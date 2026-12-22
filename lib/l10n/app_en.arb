@@ -522,10 +522,12 @@
       "count": {}
     }
   },
-  "calendar_zeroSpendDayTitle": "Zero-Spend Day! 🎉",
+  "calendar_zeroSpendDayTitle": "Zero-Spend Day!",
   "calendar_zeroSpendDayDesc": "Great job maintaining financial discipline with no expenses today.",
   "calendar_billsDue": "Bills & Subscriptions Due",
   "calendar_loansDue": "Loan Payments Due",
+  "calendar_forwardBills": "Bills & subscriptions",
+  "calendar_forwardLoans": "Loan payments",
   "calendar_lendedDue": "Expected Repayments",
   "calendar_dayTransactions": "Transactions ({count})",
   "@calendar_dayTransactions": {
@@ -1477,6 +1479,7 @@
   "recurring_endDate": "End Date",
   "recurring_totalValue": "Total Value",
   "recurring_notes": "Notes",
+  "recurring_amountVaries": "Varies",
   "recurring_upcomingPayments": "Upcoming Payments",
   "recurring_remainingCount": "{count} remaining",
   "@recurring_remainingCount": {
@@ -2253,7 +2256,7 @@
       }
     }
   },
-  "notif_goalReachedTitle": "🎉 Goal Reached",
+  "notif_goalReachedTitle": " Goal Reached",
   "notif_goalReachedBody": "You reached your goal of {amount} for {name}!",
   "@notif_goalReachedBody": {
     "placeholders": {

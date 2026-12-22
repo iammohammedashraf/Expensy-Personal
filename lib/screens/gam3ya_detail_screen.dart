@@ -401,8 +401,13 @@ class Gam3yaDetailScreen extends StatelessWidget {
                       final ok = await showPaymentConfirmSheet(context,
                           skip: true,
                           initial: g.dueDateForMonth(index),
-                          summary:
-                              '${g.name} · ${formatAmount(g.monthlyAmount, g.currency.isEmpty ? app.settings.currency : g.currency)}');
+                          summary: paymentSummaryLine(
+                              g.name,
+                              g.monthlyAmount,
+                              g.currency.isEmpty
+                                  ? app.settings.currency
+                                  : g.currency,
+                              l10n.recurring_amountVaries));
                       if (ok != null && context.mounted) {
                         await app.skipGam3yaMonth(g, index,
                             date: g.dueDateForMonth(index));

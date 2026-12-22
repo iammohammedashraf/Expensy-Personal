@@ -199,13 +199,14 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                       const SizedBox(height: 8),
                       Wrap(spacing: 12, runSpacing: 4, children: [
                         _ForwardPart(
-                            label: l10n.calendar_billsDue,
+                            label: l10n.calendar_forwardBills,
                             amount: formatAmount(due.recurring, cur)),
                         _ForwardPart(
-                            label: l10n.calendar_loansDue,
+                            label: l10n.calendar_forwardLoans,
                             amount: formatAmount(due.loans, cur)),
+                        // Money he owes people, not money coming to him.
                         _ForwardPart(
-                            label: l10n.calendar_lendedDue,
+                            label: l10n.home_youOwe,
                             amount: formatAmount(due.lended, cur)),
                       ]),
                     ],
