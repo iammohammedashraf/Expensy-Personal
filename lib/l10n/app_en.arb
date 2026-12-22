@@ -289,6 +289,7 @@
   "lended_person_noRecordsYet": "No records yet",
   "lended_person_tapPlusToLog": "Tap + to log money lent or borrowed",
   "lended_person_name": "Name",
+  "lended_person_folderOptional": "Folder (optional, e.g. Family Home)",
   "lended_person_notesOptional": "Notes (optional)",
   "lended_person_lent": "Lent",
   "lended_person_borrowed": "Borrowed",

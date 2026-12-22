@@ -414,9 +414,9 @@ class _LendedPersonSheetState extends State<LendedPersonSheet> {
             controller: _folderCtrl,
             textInputAction: TextInputAction.next,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Folder (optional, e.g. Family Home)',
-              prefixIcon: Icon(Icons.folder_outlined),
+            decoration: InputDecoration(
+              labelText: l10n.lended_person_folderOptional,
+              prefixIcon: const Icon(Icons.folder_outlined),
             ),
           ),
           Builder(builder: (ctx) {

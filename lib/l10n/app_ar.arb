@@ -143,6 +143,7 @@
   "lended_person_noRecordsYet": "لا توجد سجلات بعد",
   "lended_person_tapPlusToLog": "انقر على + لتسجيل الأموال التي أقرضتها أو اقترضتها",
   "lended_person_name": "الاسم",
+  "lended_person_folderOptional": "مجلد (اختياري، مثل: بيت العائلة)",
   "lended_person_notesOptional": "ملاحظات (اختياري)",
   "lended_person_lent": "أقرضت",
   "lended_person_borrowed": "اقترضت",
