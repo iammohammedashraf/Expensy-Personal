@@ -125,8 +125,14 @@ class Numerals {
   /// of the digits instead of drifting to the far end of an Arabic line. The
   /// isolate is invisible; it only tells the text layout that these characters
   /// belong together.
+  /// A sign and its number as one run, in either digit set.
+  ///
+  /// The isolate used to be added only for Arabic-Indic digits, so an Arabic
+  /// page showing Latin digits let bidi split the minus off the end of the
+  /// figure: "EGP 835.00-". The isolate is invisible in a Latin line and
+  /// decisive in an Arabic one, so it is always written.
   static String signedRun(String sign, String text) =>
-      _arabicIndic ? '\u2066$sign$text\u2069' : '$sign$text';
+      '\u2066$sign$text\u2069';
 
   /// A percent, such as "42%" or "٤٢٪".
   static String percent(num value, {int decimals = 0, bool showPlus = false}) {

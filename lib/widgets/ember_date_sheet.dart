@@ -8,7 +8,6 @@
 // the time is digital - the arrows, and any digit can be tapped and typed over.
 // Dragged up, the time area grows into a dial with two hands he can move, and
 // the digital value stays above it so what will be saved is never ambiguous.
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +15,7 @@ import 'package:flutter/services.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
+import 'ember_time_picker.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 
@@ -44,12 +44,6 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
   late int _hour;
   late int _minute;
 
-  /// Which of the two numbers the dial is setting. Tapping the hour or the
-  /// minute in the digital line switches it; choosing a number never moves it.
-  _DialMode _active = _DialMode.hour;
-
-  _DialMode get _dialMode => _active;
-
   /// The app is always 12-hour: the hour segment reads 1..12 and the period
   /// sits beside it. The stored hour stays 0..23, so the dial, the save and
   /// every other screen keep one number.
@@ -61,17 +55,6 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
 
   String get _hour12Text => _hour12.toString().padLeft(2, '0');
 
-  /// Flips the period without touching the hour on the face: 7 stays 7, the
-  /// morning becomes the evening, and the ring and the hand are redrawn from
-  /// the same numbers.
-  void _togglePeriod() {
-    AppHaptics.tap(context, HapticStrength.selection);
-    setState(() {
-      _hour = _isPm ? _hour - 12 : _hour + 12;
-      _syncTyped();
-    });
-  }
-
   /// 0 is the date step, 1 is the time step. He described a flow, not a
   /// draggable sheet: the date first, Next, then the time.
   int _step = 0;
@@ -82,21 +65,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
   late final TextEditingController _hourCtrl;
   late final TextEditingController _minuteCtrl;
 
-  /// Reads a typed segment into the same numbers the dial draws.
-  void _readSegment(_DialMode which, String raw) {
-    final n = int.tryParse(raw);
-    if (n == null) return;
-    setState(() {
-      if (which == _DialMode.hour) {
-        if (n > 12) return;
-        _hour = (n % 12) + (_isPm ? 12 : 0);
-      } else {
-        if (n > 59) return;
-        _minute = n;
-      }
-      _syncTyped();
-    });
-  }
+  String get _minuteText => _minute.toString().padLeft(2, '0');
 
   @override
   void initState() {
@@ -127,7 +96,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     final text = '${_hour.toString().padLeft(2, '0')}:'
         '${_minute.toString().padLeft(2, '0')}';
     final hh = _hour12Text;
-    final mm = _minute.toString().padLeft(2, '0');
+    final mm = _minuteText;
     if (_hourCtrl.text != hh) {
       _hourCtrl.value = TextEditingValue(
           text: hh, selection: TextSelection.collapsed(offset: hh.length));
@@ -373,10 +342,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                           accent: Ember.accent,
                           onTap: () {
                             AppHaptics.tap(context, HapticStrength.selection);
-                            setState(() {
-                              _step -= 1;
-                              _active = _DialMode.hour;
-                            });
+                            setState(() => _step -= 1);
                           },
                         ),
                       const Spacer(),
@@ -389,14 +355,7 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
                           accent: Ember.accent,
                           onTap: () {
                             AppHaptics.tap(context, HapticStrength.selection);
-                            setState(() {
-                              _step += 1;
-                              // The step and the field move together, so the
-                              // ring always matches the number he is setting.
-                              _active = _step == 2
-                                  ? _DialMode.minute
-                                  : _DialMode.hour;
-                            });
+                            setState(() => _step += 1);
                           },
                         )
                       else
@@ -419,426 +378,73 @@ class _EmberDateTimeSheetState extends State<_EmberDateTimeSheet> {
     );
   }
 
-  /// The time step: the typed time above the dial, the dial under it. Typing
-  /// and dragging write into the same two numbers, so whichever he touched
-  /// last is the one both show.
-  /// One number in the digital line, in the accent when it is the one the dial
-  /// is setting.
-  Widget _segment(String keyName, _DialMode which, String text) {
-    final active = _active == which;
-    return GestureDetector(
-      key: Key(keyName),
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        AppHaptics.tap(context, HapticStrength.selection);
-        setState(() => _active = which);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        decoration: BoxDecoration(
-          color: active ? Ember.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        // The active segment is the one he types into: one place for the
-        // value, not a display and a field saying the same thing twice.
-        child: active
-            ? SizedBox(
-                width: 46,
-                child: TextFormField(
-                  key: Key('${keyName}Field'),
-                  controller: which == _DialMode.hour ? _hourCtrl : _minuteCtrl,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.ltr,
-                  keyboardType: TextInputType.number,
-                  // No selection handles: the teardrop under the block was
-                  // the field's own handle, showing when nothing was selected.
-                  enableInteractiveSelection: false,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(2),
-                  ],
-                  style: TextStyle(
-                      color: Ember.bg,
-                      fontSize: 30,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                  onChanged: (v) => _readSegment(which, v),
-                ),
-              )
-            : Text(
-                Numerals.digits(text),
-                textDirection: TextDirection.ltr,
-                style: TextStyle(
-                    color: Ember.text,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5),
-              ),
-      ),
-    );
-  }
-
-  /// AM / PM, in the app's own language, beside the time. It is a control,
-  /// not a label: tapping it flips the period the hour belongs to.
-  Widget _periodPill(AppLocalizations l10n) {
-    return GestureDetector(
-      key: const Key('dateTimePeriod'),
-      behavior: HitTestBehavior.opaque,
-      onTap: _togglePeriod,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: Ember.tint(Ember.accent, 0.14),
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(color: Ember.tint(Ember.accent, 0.34)),
-        ),
-        child: Text(
-          _isPm ? l10n.picker_periodPm : l10n.picker_periodAm,
-          style: const TextStyle(
-            color: Ember.accent,
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
-    );
+  /// The time step: one line that shows the time and opens the app's time
+  /// picker. The picking itself is the framework picker - the same one the
+  /// Edit screen opens - so a minute like 07 is reachable by dragging or by
+  /// typing, and there is one mechanism for time in the whole app.
+  Future<void> _pickTime(AppLocalizations l10n) async {
+    final picked = await showEmberTimePicker(context,
+        initial: TimeOfDay(hour: _hour, minute: _minute));
+    if (picked == null || !mounted) return;
+    setState(() {
+      _hour = picked.hour;
+      _minute = picked.minute;
+      _syncTyped();
+    });
   }
 
   Widget _timeStep(BuildContext context, AppLocalizations l10n) {
+    final period = _isPm ? l10n.picker_periodPm : l10n.picker_periodAm;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The digital line is two segments: the hour and the minute. The one
-        // being set is the one in the accent block, and tapping the other
-        // switches to it - the reversible way to move between them.
-        Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // A slot on each side, so the period has its place before it is
-              // read and the hour and minute never shift when it changes.
-              const SizedBox(width: 52),
-              _segment('dateTimeHourSegment', _DialMode.hour, _hour12Text),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(':',
-                    style: TextStyle(
-                        color: Ember.muted,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800)),
-              ),
-              _segment('dateTimeMinuteSegment', _DialMode.minute,
-                  _minute.toString().padLeft(2, '0')),
-              SizedBox(
-                width: 52,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: _periodPill(l10n),
+        GestureDetector(
+          key: const Key('dateTimeTimeField'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _pickTime(l10n),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            decoration: BoxDecoration(
+              color: Ember.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Ember.tint(Ember.accent, 0.28)),
+            ),
+            child: Row(children: [
+              const Icon(Icons.schedule_rounded,
+                  size: 18, color: Ember.muted),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '$_hour12Text:$_minuteText',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                      color: Ember.text,
+                      fontSize: 30,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5),
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        const SizedBox(height: 4),
-        Center(
-          child: AnimatedScale(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            scale: 1.0,
-            // The two rings hold different numbers, so the change between them
-            // fades rather than swapping in one frame.
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              child: _AnalogDial(
-                key: ValueKey(_dialMode),
-              numeralStyle: TextStyle(
-                  fontFamily:
-                      Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                  fontFamilyFallback:
-                      Theme.of(context).textTheme.bodyMedium?.fontFamilyFallback),
-              hour: _hour,
-              minute: _minute,
-              mode: _dialMode,
-              onTapDial: () {},
-              onPickHour: (h) {
-                AppHaptics.tap(context, HapticStrength.selection);
-                setState(() {
-                  final pm = _hour >= 12;
-                  _hour = pm ? (h == 12 ? 12 : h) + 12 : (h == 12 ? 0 : h);
-                  _syncTyped();
-                });
-              },
-              onPickMinute: (m) {
-                AppHaptics.tap(context, HapticStrength.selection);
-                setState(() {
-                  _minute = m % 60;
-                  _syncTyped();
-                });
-              },
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Ember.tint(Ember.accent, 0.14),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: Ember.tint(Ember.accent, 0.34)),
+                ),
+                child: Text(
+                  period,
+                  style: const TextStyle(
+                      color: Ember.accent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800),
+                ),
               ),
-            ),
+            ]),
           ),
         ),
       ],
     );
   }
-}
-
-/// The dial. Two hands, both draggable: the short one sets the hour, the long
-/// one the minute. The angle follows the finger, so the hand he drags is the
-/// one he sees move.
-/// Which numbers the dial is showing.
-enum _DialMode { idle, hour, minute }
-
-class _AnalogDial extends StatefulWidget {
-  final TextStyle numeralStyle;
-  final int hour;
-  final int minute;
-  final _DialMode mode;
-  final VoidCallback onTapDial;
-  final void Function(int) onPickHour;
-  final void Function(int) onPickMinute;
-  const _AnalogDial({
-    super.key,
-    required this.numeralStyle,
-    required this.hour,
-    required this.minute,
-    required this.mode,
-    required this.onTapDial,
-    required this.onPickHour,
-    required this.onPickMinute,
-  });
-
-  @override
-  State<_AnalogDial> createState() => _AnalogDialState();
-}
-
-class _AnalogDialState extends State<_AnalogDial> {
-  /// The angle the finger is at while it is down, in degrees from twelve.
-  /// Null when nothing is being dragged, and then the handle sits on the
-  /// value. Keeping it means the handle follows the touch instead of jumping
-  /// from number to number as it passes them; the value it reports is the
-  /// nearest one, and on release the handle settles onto it.
-  double? _dragAngle;
-
-  double _angle(Offset local, Size size) {
-    final centre = Offset(size.width / 2, size.height / 2);
-    final v = local - centre;
-    var a = math.atan2(v.dx, -v.dy) * 180 / math.pi;
-    if (a < 0) a += 360;
-    return a;
-  }
-
-  int _valueFor(double angle) {
-    if (widget.mode == _DialMode.minute) {
-      return ((angle / 30).round() % 12) * 5;
-    }
-    final n = ((angle / 30).round()) % 12;
-    return n == 0 ? 12 : n;
-  }
-
-  void _apply(double angle) {
-    final v = _valueFor(angle);
-    if (widget.mode == _DialMode.minute) {
-      widget.onPickMinute(v % 60);
-    } else {
-      widget.onPickHour(v);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        width: 220,
-        height: 220,
-        child: LayoutBuilder(builder: (context, box) {
-          final size = Size(box.maxWidth, box.maxHeight);
-          return GestureDetector(
-            key: const Key('dateTimeDial'),
-            behavior: HitTestBehavior.opaque,
-            onTapUp: (d) {
-              if (widget.mode == _DialMode.idle) {
-                widget.onTapDial();
-                return;
-              }
-              _apply(_angle(d.localPosition, size));
-            },
-            onPanStart: (d) {
-              final a = _angle(d.localPosition, size);
-              setState(() => _dragAngle = a);
-              _apply(a);
-            },
-            onPanUpdate: (d) {
-              final a = _angle(d.localPosition, size);
-              setState(() => _dragAngle = a);
-              _apply(a);
-            },
-            onPanEnd: (_) => setState(() => _dragAngle = null),
-            child: CustomPaint(
-              size: size,
-              painter: _DialPainter(
-                numeralStyle: widget.numeralStyle,
-                hour: widget.hour,
-                minute: widget.minute,
-                mode: widget.mode,
-                dragAngle: _dragAngle,
-                accent: Ember.accent,
-                face: Ember.surface,
-                line: Ember.line,
-                text: Ember.text,
-                muted: Ember.muted,
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
-
-class _DialPainter extends CustomPainter {
-  final TextStyle numeralStyle;
-  final int hour;
-  final int minute;
-  final _DialMode mode;
-  final double? dragAngle;
-  final Color accent;
-  final Color face;
-  final Color line;
-  final Color text;
-  final Color muted;
-  _DialPainter({
-    required this.numeralStyle,
-    required this.hour,
-    required this.minute,
-    required this.mode,
-    this.dragAngle,
-    required this.accent,
-    required this.face,
-    required this.line,
-    required this.text,
-    required this.muted,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final centre = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 12;
-    final facePaint = Paint()..color = face;
-    // One colour for the choice: the ring, the active number and the hand are
-    // the same accent, so the face says one thing rather than three.
-    final ringPaint = Paint()
-      ..color = accent.withValues(alpha: 0.30)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    final tickPaint = Paint()
-      ..color = line
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-    canvas.drawCircle(centre, radius, facePaint);
-    canvas.drawCircle(centre, radius, ringPaint);
-
-    // The twelve marks, with the hour numerals on the four quarters so the dial
-    // is readable in either direction.
-    for (var i = 0; i < 12; i++) {
-      final a = i * 30 * math.pi / 180;
-      final outer = centre + Offset(math.sin(a) * radius, -math.cos(a) * radius);
-      final inner = centre +
-          Offset(math.sin(a) * (radius - 8), -math.cos(a) * (radius - 8));
-      canvas.drawLine(inner, outer, tickPaint);
-    }
-
-    // Idle, only the quarters are numbered, dim: a face with no numbers is a
-    // guess about where the hand is pointing. The hour ring shows all twelve;
-    // the minute ring shows them in fives, as he described.
-    if (mode == _DialMode.idle) {
-      for (final q in const [12, 3, 6, 9]) {
-        _number(canvas, centre, radius, q * 30, q, muted, 12, false);
-      }
-    } else if (mode == _DialMode.hour) {
-      for (var i = 1; i <= 12; i++) {
-        _number(
-            canvas, centre, radius, i * 30, i, text, 14, i % 12 == hour % 12);
-      }
-    } else {
-      for (var i = 1; i <= 12; i++) {
-        _number(
-            canvas, centre, radius, i * 30, i * 5, text, 13, i * 5 == minute);
-      }
-    }
-
-    Offset handPoint(double angleDeg, double length) {
-      final a = angleDeg * math.pi / 180;
-      return centre + Offset(math.sin(a) * length, -math.cos(a) * length);
-    }
-
-    final hourAngle = (hour % 12) * 30.0 + minute * 0.5;
-    final minuteAngle = minute * 6.0;
-
-    final hourPaint = Paint()
-      ..color = accent
-      ..strokeWidth = 5
-      ..strokeCap = StrokeCap.round;
-    final minutePaint = Paint()
-      ..color = accent
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-
-    // One hand at a time while choosing: the hour ring shows the hour hand,
-    // the minute ring the minute hand. Two full-strength hands over a ring of
-    // numbers read as two answers, and the long one covers a label.
-    final drawnHour =
-        mode == _DialMode.hour && dragAngle != null ? dragAngle! : hourAngle;
-    final drawnMinute =
-        mode == _DialMode.minute && dragAngle != null ? dragAngle! : minuteAngle;
-    if (mode != _DialMode.minute) {
-      canvas.drawLine(centre, handPoint(drawnHour, radius * 0.44), hourPaint);
-    }
-    if (mode != _DialMode.hour) {
-      canvas.drawLine(
-          centre, handPoint(drawnMinute, radius * 0.64), minutePaint);
-    }
-    // No handle on the end of the hand: a filled circle sitting on the
-    // number hid the value it was choosing. The hand itself is the pointer,
-    // and the pivot at the centre is the only other mark.
-    canvas.drawCircle(centre, 6, Paint()..color = accent);
-  }
-
-  /// One number on the face, the chosen one in the accent so the choice is
-  /// visible before it lands.
-  void _number(Canvas canvas, Offset centre, double radius, double angleDeg,
-      int label, Color color, double size, bool active) {
-    final a = angleDeg * math.pi / 180;
-    final at = centre +
-        Offset(math.sin(a) * (radius - 20), -math.cos(a) * (radius - 20));
-    final tp = TextPainter(
-      text: TextSpan(
-        text: Numerals.digits(label == 0 ? '60' : '$label'),
-        style: numeralStyle.copyWith(
-            color: active ? accent : color,
-            fontSize: size,
-            fontWeight: active ? FontWeight.w800 : FontWeight.w700),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
-  }
-
-  @override
-  bool shouldRepaint(_DialPainter old) =>
-      old.hour != hour ||
-      old.minute != minute ||
-      old.mode != mode ||
-      old.dragAngle != dragAngle;
 }

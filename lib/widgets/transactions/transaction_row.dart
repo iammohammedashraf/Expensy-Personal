@@ -73,6 +73,7 @@ TransactionRowData transactionRowData(
   bool hideAmount = false,
   String Function(String amount)? feeTag,
   String splitLabel = 'Split',
+  String? localeName,
 }) {
   final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
   final accCurrency = acc?.currency ?? app.settings.currency;
@@ -132,9 +133,11 @@ TransactionRowData transactionRowData(
     // the sheets.
     // One date shape across the build: the same short day and month the
     // detail card uses, in figures for Arabic.
-    timeText: hasRecordedTime(t.date)
-        ? emberDateTimeShort(t.date, Numerals.arabicIndic ? 'ar' : 'en')
-        : emberDateOnlyShort(t.date, Numerals.arabicIndic ? 'ar' : 'en'),
+    // One run, so the day stays with the month on an Arabic page instead of
+    // being lifted off the front of the line by bidi.
+    timeText: '\u2066'
+        '${hasRecordedTime(t.date) ? emberDateTimeShort(t.date, localeName ?? (Numerals.arabicIndic ? 'ar' : 'en')) : emberDateOnlyShort(t.date, localeName ?? (Numerals.arabicIndic ? 'ar' : 'en'))}'
+        '\u2069',
     // A deposit into a certificate moves money into another asset; it is not
     // spending, so it carries no sign and no expense colour.
     amountText: hideAmount
@@ -157,6 +160,7 @@ TransactionRowData transactionRowData(
     feeTab: fees.isEmpty
         ? null
         : FeeTab(
+            dense: true,
             label: (feeTag ?? (amount) => 'Fee $amount')(formatAmount(
                 feeTotal(fees),
                 fees.first.currency.isEmpty

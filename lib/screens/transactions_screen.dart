@@ -915,7 +915,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         fromName: acc(pr.out),
         toName: acc(pr.inn),
         title: transferUserTitle(pr.out),
-        timeText: AppDate('d MMM · h:mm a').format(pr.out.date),
+        // The whole line as one run in the app's own language: without it,
+        // bidi lifts the day off the front and strands it at the end
+        // ("Dec · 6:30 PM 22" instead of "22 Dec · 6:30 PM").
+        timeText: '\u2066'
+            '${emberDateTimeShort(pr.out.date, Localizations.localeOf(context).languageCode)}'
+            '\u2069',
         outText: formatAmount(pr.out.amount, outCur),
         inText: same ? null : formatAmount(pr.inn.amount, inCur),
         feeText: pr.fees.isEmpty
@@ -1171,6 +1176,7 @@ class _TxTile extends StatelessWidget {
     final row = TransactionRow(
       data: transactionRowData(app, t,
           fees: fees,
+          localeName: Localizations.localeOf(context).languageCode,
           feeTag: AppLocalizations.of(context)!.transactions_feeTag,
           splitLabel: AppLocalizations.of(context)!.chip_split),
       isSelected: isSelected,
