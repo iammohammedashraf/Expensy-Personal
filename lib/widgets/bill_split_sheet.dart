@@ -174,7 +174,9 @@ class _BillSplitSheetState extends State<_BillSplitSheet> {
                 final id = (await showEmberAccountSheet(context,
                     accounts: app.spendableAccounts,
                     selectedId: line.accountId,
-                    title: l10n.bill_paidInto))?.id;
+                    title: l10n.bill_paidInto,
+                    splitFormat: (v) =>
+                        formatAmount(v, app.settings.currency)))?.id;
                 if (id != null && mounted) {
                   _put(i, line.copyWith(accountId: id));
                 }

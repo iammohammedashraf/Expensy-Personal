@@ -83,7 +83,7 @@ Future<PickerPick?> showCategoryGridSheet(
   String? actionLabel,
   double? splitTotal,
   Map<String, double>? initialSplit,
-  String Function(double value)? splitFormat,
+  required String Function(double value) splitFormat,
   String? splitCurrency,
 }) {
   return showGlassSheet<PickerPick>(
@@ -104,14 +104,17 @@ class _EmberCategoryPicker extends StatefulWidget {
   final String? selectedId;
   final double? splitTotal;
   final Map<String, double>? initialSplit;
-  final String Function(double value)? splitFormat;
+
+  /// The app's own money formatter, required: a sheet that printed a figure
+  /// its own way was one caller away from Latin digits on an Arabic screen.
+  final String Function(double value) splitFormat;
   final String? splitCurrency;
   const _EmberCategoryPicker({
     required this.type,
     this.selectedId,
     this.splitTotal,
     this.initialSplit,
-    this.splitFormat,
+    required this.splitFormat,
     this.splitCurrency,
   });
 
@@ -144,8 +147,7 @@ class _EmberCategoryPickerState extends State<_EmberCategoryPicker> {
   double get _left => _total - _allocated;
   bool get _ready =>
       _picked.length >= 2 && _total > 0 && _left.abs() < 0.01;
-  String _fmt(double v) =>
-      (widget.splitFormat ?? (x) => x.toStringAsFixed(2))(v);
+  String _fmt(double v) => widget.splitFormat(v);
 
   Future<void> _choose(String id, String name) async {
     if (!_multiple) {

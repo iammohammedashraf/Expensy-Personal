@@ -269,6 +269,11 @@ void main() {
       // pinned by its limit and by the due line, which a debit never has.
       expect(find.byKey(const Key('cardDue_acc_debit')), findsNothing);
       if (lang == 'en') expect(find.text('LIMIT'), findsNothing);
+      // The kind chip is the app's word, not the stored token. Before this
+      // round the switch had no debit case and the card printed "DEBIT" in
+      // Latin on an Arabic screen, where the app already had خصم مباشر.
+      expect(find.text(l10n.card_kindDebit.toUpperCase()), findsOneWidget);
+      if (lang != 'en') expect(find.text('DEBIT'), findsNothing);
     });
   }
 }

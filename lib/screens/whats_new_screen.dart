@@ -39,6 +39,35 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.0.3.127', 'Nothing by Hand', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.credit_card_outlined,
+        'A card says what it is',
+        'A debit or prepaid card printed its stored token as its kind, so an Arabic card read DEBIT in Latin letters while the app already had the word for it. Both kinds are named now, and a test draws a debit card in Arabic to keep it that way.',
+        kind: ChangeKind.fix,
+        titleAr: 'الكارت بقى يقول هو إيه',
+        detailAr:
+            'كارت الخصم المباشر والمسبق الدفع كانوا بيطبعوا الكود المخزّن بتاعهم بدل اسمهم، فكارت عربي كان مكتوب عليه DEBIT بحروف إنجليزي والكلمة العربي موجودة أصلًا في التطبيق. الاتنين بقوا باسمهم، وفيه اختبار بيرسم كارت خصم بالعربي عشان يفضل كده.',
+    ),
+    ChangeItem(
+        Icons.event_outlined,
+        'Dates load where the app starts',
+        'The app relied on the screen it was drawing to supply its date symbols. Anything that formats a date away from a screen - the background worker, a notification, an export - had none, and Arabic failed there. The symbols are loaded once at startup, and again inside the background worker.',
+        kind: ChangeKind.change,
+        titleAr: 'التواريخ بتتحمّل من أول ما التطبيق يفتح',
+        detailAr:
+            'التطبيق كان معتمد على الشاشة اللي بيرسمها عشان تجيبله أسماء الشهور. أي حاجة بتكتب تاريخ برّه الشاشة - الشغل في الخلفية، الإشعار، التصدير - مكانش عندها حاجة، والعربي كان بيقع هناك. دلوقتي البيانات بتتحمّل مرة واحدة أول ما التطبيق يفتح، وكمان جوّه الشغل اللي في الخلفية.',
+    ),
+    ChangeItem(
+        Icons.payments_outlined,
+        'A sheet cannot print money its own way',
+        'Both picker sheets now require the app\'s money formatter. Before, a caller that forgot to pass one silently got a plain two-decimal number - the one way a figure could still reach an Arabic screen in Western digits.',
+        kind: ChangeKind.change,
+        titleAr: 'الشيت مش هيقدر يكتب المبلغ بطريقته',
+        detailAr:
+            'شيتات الاختيار بقوا لازم ياخدوا نفس تنسيق المبالغ بتاع التطبيق. قبل كده أي حد بينادي الشيت وينسى يمرّره كان بياخد رقم عادي بعلامتين عشري، وده كان آخر طريق يخلّي مبلغ يظهر بأرقام إنجليزي في شاشة عربي.',
+    ),
+  ]),
   ReleaseNotes('1.22.0.2.126', 'One Set', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.numbers_rounded,
@@ -1630,6 +1659,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.22.0.3.127': '2026-12-22',
   '1.22.0.2.126': '2026-12-22',
   '1.22.0.1.125': '2026-12-22',
   '1.22.0.0.124': '2026-12-22',
@@ -1716,6 +1746,7 @@ ReleaseNotes currentReleaseNotes() {
 /// name, then the list. A window is named for what it did, not for the build
 /// that happened to land last in it.
 const Map<String, String> kWindowNames = {
+  '1.22.0.3.127': 'Nothing by Hand',
   '1.1.0.0': 'Keel',
   '1.2.0.0': 'Molting',
   '1.10.4.0': 'Current',
@@ -1760,6 +1791,7 @@ const Map<String, String> kWindowNames = {
 
 /// The same names in Arabic, because the card speaks the interface language.
 const Map<String, String> kWindowNamesAr = {
+  '1.22.0.3.127': 'الحرس',
   '1.1.0.0': 'القاعدة',
   '1.2.0.0': 'التجدد',
   '1.10.4.0': 'التيار',

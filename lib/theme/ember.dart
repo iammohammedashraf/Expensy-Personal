@@ -1453,7 +1453,7 @@ Future<PickerPick?> showEmberAccountSheet(
   String? actionLabel,
   double? splitTotal,
   Map<String, double>? initialSplit,
-  String Function(double value)? splitFormat,
+  required String Function(double value) splitFormat,
   List<dynamic>? plans,
   String? planId,
   String Function(dynamic plan)? planSubtitle,
@@ -1500,7 +1500,11 @@ class _EmberAccountPicker extends StatefulWidget {
   final String? actionLabel;
   final double? splitTotal;
   final Map<String, double>? initialSplit;
-  final String Function(double value)? splitFormat;
+
+  /// The app's own money formatter, required for the same reason the category
+  /// picker requires it: a sheet that printed a figure its own way is one
+  /// caller away from Latin digits on an Arabic screen.
+  final String Function(double value) splitFormat;
 
   /// The instalment plans that bill a card. They are allocations of the card
   /// above them, not accounts of their own, so they are drawn inside it.
@@ -1513,6 +1517,7 @@ class _EmberAccountPicker extends StatefulWidget {
   final String Function(dynamic plan)? planSubtitle;
 
   const _EmberAccountPicker({
+    required this.splitFormat,
     required this.accounts,
     required this.selectedId,
     required this.title,
@@ -1570,7 +1575,7 @@ class _EmberAccountPickerState extends State<_EmberAccountPicker> {
 
   bool get _ready =>
       _markedCount >= 2 && _total > 0 && _left.abs() < 0.01;
-  String _fmt(double v) => (widget.splitFormat ?? (x) => x.toStringAsFixed(2))(v);
+  String _fmt(double v) => widget.splitFormat(v);
 
   void _toggleSplitRow(String id) {
     AppHaptics.tap(context, HapticStrength.selection);

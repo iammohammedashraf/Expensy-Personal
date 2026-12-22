@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 import '../database/app_database.dart';
 import 'recurring_payment_processor.dart';
+import '../utils/date_locale_init.dart';
 import 'auto_backup_service.dart';
 
 const String autoPayTaskKey = 'com.ma.expensy.autoPayTask';
@@ -15,6 +16,9 @@ const String autoPayTaskKey = 'com.ma.expensy.autoPayTask';
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
     try {
+      // This isolate starts with no widget tree and no localizations
+      // delegate: a date formatted here needs its symbols loaded first.
+      await initDateLocales();
       if (task == autoPayTaskKey) {
         String defaultCurrency = 'EGP';
         try {

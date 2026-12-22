@@ -175,6 +175,7 @@ void main() {
           accounts: app.spendableAccounts,
           selectedId: app.spendableAccounts[2].id,
           title: AppLocalizations.of(ctx)!.add_transaction_account,
+          splitFormat: (v) => formatAmount(v, app.settings.currency),
           subtitle: (a) => formatAmount(a.balance as double, a.currency as String),
         );
       }));
@@ -285,6 +286,7 @@ void main() {
           accounts: app.accounts.where((a) => !a.isGold).toList(),
           selectedId: 'card_credit',
           title: AppLocalizations.of(ctx)!.add_transaction_account,
+          splitFormat: (v) => formatAmount(v, app.settings.currency),
           plans: app.recurring,
           planSubtitle: (p) => formatAmount(
               (p.remainingAmount as double), app.settings.currency),
@@ -373,6 +375,7 @@ void main() {
           accounts: app.accounts.where((a) => !a.isGold).toList(),
           selectedId: null,
           title: AppLocalizations.of(ctx)!.add_transaction_account,
+          splitFormat: (v) => formatAmount(v, app.settings.currency),
           plans: app.recurring,
           planSubtitle: (p) => formatAmount(
               (p.remainingAmount as double), app.settings.currency),
@@ -415,7 +418,8 @@ void main() {
       final app = await _seed();
       Numerals.setArabicIndic(locale == 'ar');
       await tester.pumpWidget(_host(app, locale, (ctx) async {
-        await showCategoryGridSheet(ctx, type: 'expense', selectedId: 'cat_home');
+        await showCategoryGridSheet(ctx, type: 'expense', selectedId: 'cat_home',
+            splitFormat: (v) => formatAmount(v, app.settings.currency));
       }));
       await tester.tap(find.text('open'));
       await _settle(tester);

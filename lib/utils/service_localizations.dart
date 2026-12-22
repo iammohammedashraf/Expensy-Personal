@@ -12,6 +12,9 @@ class ServiceLocalizations {
 
   static String _languageCode = 'system';
 
+  /// Every language the app ships, in the order the picker lists them.
+  static const Set<String> supportedLanguageCodes = _supportedCodes;
+
   static const Set<String> _supportedCodes = {
     'ar',
     'bn',

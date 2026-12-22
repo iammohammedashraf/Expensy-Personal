@@ -38,6 +38,12 @@ import '../utils/numerals.dart';
         return l10n.accounts_paylater;
       case 'credit':
         return l10n.accounts_creditCard;
+      // A card kind the switch forgot printed its stored token: a Latin
+      // "DEBIT" on an Arabic card, where the app already has the word.
+      case 'debit':
+        return l10n.card_kindDebit;
+      case 'prepaid':
+        return l10n.card_kindPrepaid;
     }
     return acc.type;
   }

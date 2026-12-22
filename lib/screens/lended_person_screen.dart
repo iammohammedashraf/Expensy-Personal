@@ -1081,6 +1081,8 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                             accounts: accounts,
                             selectedId: payAccountId,
                             title: isLent ? 'Into' : 'From',
+                            splitFormat: (v) => formatAmount(
+                                v, app.settings.currency),
                           ))?.id;
                           if (id != null) setLocal(() => payAccountId = id);
                         },

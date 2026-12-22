@@ -891,6 +891,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         accounts: transferable,
         selectedId: isFrom ? _fromId : _toId,
         title: isFrom ? l10n.transfer_from : l10n.transfer_to,
+        splitFormat: (v) => formatAmount(v, app.settings.currency),
       ))?.id;
       if (id == null || !mounted) return;
       setState(() {

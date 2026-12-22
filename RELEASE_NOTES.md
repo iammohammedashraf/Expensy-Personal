@@ -1,3 +1,17 @@
+## Qirsh 1.22.0.3.127 "Nothing by Hand"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+**Fixed**
+
+- **A card's kind is the app's word.** The chip on a card's face printed its stored type token whenever the switch behind it had no case for that kind, and it had none for a debit or a prepaid card: an Arabic card read `DEBIT` in Latin letters while the app already carried خصم مباشر and مسبقة الدفع. Both kinds are named now, and the debit card frame in the gate asserts the app's word in both languages and that no raw `DEBIT` survives in Arabic.
+- **A sheet cannot print money its own way.** Both picker sheets took an optional money formatter and fell back to `toStringAsFixed(2)`, so a caller that forgot one put a plain Western figure on the screen - the last way a figure could still reach an Arabic screen in the wrong digits. The formatter is required now, and the two callers that had been leaning on the fallback pass one.
+
+**Changed**
+
+- **The date symbols are loaded where the app starts.** The app leaned on the Material localizations delegate for intl's date data, which covers anything drawn on a screen and nothing else. The background worker, a notification and an export all format dates with no tree, and Arabic throws there. `initDateLocales()` runs once in `main()` and again inside the Workmanager isolate; the date helper does not load data lazily.
+- **Two more source guards, in the shape of the count guard.** One fails the gate if `initializeDateFormatting` appears anywhere but the single file that owns it, so the loading cannot creep back into a formatter. The other fails if a file under `lib/services` builds a date formatter without naming its locale - off the tree there is no delegate, so the ambient locale is not a decision anybody made.
+
 ## Qirsh 1.22.0.2.126 "One Set"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

@@ -17,6 +17,7 @@ import 'services/quick_add_service.dart';
 import 'services/workmanager_service.dart';
 import 'services/auto_backup_service.dart';
 import 'utils/service_localizations.dart';
+import 'utils/date_locale_init.dart';
 
 /// Root navigator key so the "Quick Add Transaction" home screen widget can
 /// push [AddTransactionScreen] on top of whatever's currently showing,
@@ -34,6 +35,8 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 /// already the real app — no intermediate loading screen, no double icon flash.
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Before anything formats a date: see date_locale_init.dart.
+  await initDateLocales();
   GoogleFonts.config.allowRuntimeFetching = false;
   try {
     await NotificationBootstrap.init();

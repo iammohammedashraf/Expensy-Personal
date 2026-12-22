@@ -564,6 +564,7 @@ class _BulkEditSheetState extends State<BulkEditSheet> {
               context,
               type: type,
               selectedId: _category?.id,
+              splitFormat: (v) => formatAmount(v, app.settings.currency),
             );
             final id = picked?.id;
             if (id != null) {
