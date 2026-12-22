@@ -776,62 +776,6 @@ class _AccountCard extends StatelessWidget {
     );
   }
 
-  /// The one delete flow for an account: why it cannot be deleted, the
-  /// confirmation, then the undo. It is here rather than on the row because the
-  /// row no longer carries a destructive button - the account page does.
-  static Future<void> confirmDeleteAccount(
-      BuildContext context, Account acc) async {
-    final app = context.read<AppProvider>();
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-
-                        final blockReason =
-                            app.getAccountDeletionBlockReason(acc.id, l10n);
-                        if (blockReason != null) {
-                          showDialog(
-                            context: context,
-                            builder: (ctx) => AlertDialog(
-                              icon: Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: cs.error.withValues(alpha: 0.12),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(Icons.info_outline_rounded,
-                                    color: cs.error, size: 24),
-                              ),
-                              title: Text(l10n.accounts_cannotDeleteAccount,
-                                  textAlign: TextAlign.center),
-                              content:
-                                  Text(blockReason, textAlign: TextAlign.center),
-                              actionsAlignment: MainAxisAlignment.center,
-                              actions: [
-                                FilledButton(
-                                  style: FilledButton.styleFrom(
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(14)),
-                                  ),
-                                  onPressed: () => Navigator.pop(ctx),
-                                  child: Text(l10n.common_ok),
-                                ),
-                              ],
-                            ),
-                          );
-                          return;
-                        }
-                        if (!context.mounted) return;
-                        if (!await showDeleteConfirm(context, acc.name)) return;
-                        if (!context.mounted) return;
-                        final undo = await context
-                            .read<AppProvider>()
-                            .deleteAccountWithUndo(acc.id);
-                        if (context.mounted) {
-                          showAppSnackbar(context, l10n.common_accountDeleted,
-                              onUndo: undo);
-                        }
-  }
-
   Widget _regularStatsRow(BuildContext context, AppProvider app, ColorScheme cs,
       Color color, bool showConverted) {
     final l10n = AppLocalizations.of(context)!;
@@ -3679,4 +3623,60 @@ class _CardStackEdge extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The one delete flow for an account: why it cannot be deleted, the
+  /// confirmation, then the undo. It is here rather than on the row because the
+  /// row no longer carries a destructive button - the account page does.
+Future<void> confirmDeleteAccount(
+    BuildContext context, Account acc) async {
+    final app = context.read<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+
+                        final blockReason =
+                            app.getAccountDeletionBlockReason(acc.id, l10n);
+                        if (blockReason != null) {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              icon: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: cs.error.withValues(alpha: 0.12),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(Icons.info_outline_rounded,
+                                    color: cs.error, size: 24),
+                              ),
+                              title: Text(l10n.accounts_cannotDeleteAccount,
+                                  textAlign: TextAlign.center),
+                              content:
+                                  Text(blockReason, textAlign: TextAlign.center),
+                              actionsAlignment: MainAxisAlignment.center,
+                              actions: [
+                                FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14)),
+                                  ),
+                                  onPressed: () => Navigator.pop(ctx),
+                                  child: Text(l10n.common_ok),
+                                ),
+                              ],
+                            ),
+                          );
+                          return;
+                        }
+                        if (!context.mounted) return;
+                        if (!await showDeleteConfirm(context, acc.name)) return;
+                        if (!context.mounted) return;
+                        final undo = await context
+                            .read<AppProvider>()
+                            .deleteAccountWithUndo(acc.id);
+                        if (context.mounted) {
+                          showAppSnackbar(context, l10n.common_accountDeleted,
+                              onUndo: undo);
+                        }
 }

@@ -210,7 +210,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             icon: const Icon(Icons.delete_outline_rounded),
             color: Theme.of(context).colorScheme.error,
             onPressed: () async {
-              await AccountsScreen.confirmDeleteAccount(context, acc);
+              await confirmDeleteAccount(context, acc);
               if (context.mounted) Navigator.maybePop(context);
             },
           ),
