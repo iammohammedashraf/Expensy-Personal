@@ -131,6 +131,28 @@ Color glassFill(Color base) {
       tinted.withValues(alpha: sheetSkin.fill), TintTarget.sheet);
 }
 
+/// The same surface as [glassFill] with the skin's dark wash folded into it.
+///
+/// A pop-up built from a [glassDecoration] is one painted box, so it cannot
+/// stack a wash under a fill the way [GlassPane] does. Folding the two into one
+/// colour gives the same pixels: the wash takes the page down before the fill
+/// samples it, so the result is a fill of [SheetSkin.fill] over a page reduced
+/// to `(1 - scrim)` of itself, which is one colour at one alpha.
+Color glassFillWashed(Color base) {
+  final f = sheetSkin.fill;
+  final s = sheetSkin.scrim;
+  final fill = glassFill(base);
+  if (s <= 0) return fill;
+  final a = 1 - (1 - f) * (1 - s);
+  double channel(double v) => (v * f / a).clamp(0.0, 1.0);
+  return Color.from(
+    alpha: a,
+    red: channel(fill.r),
+    green: channel(fill.g),
+    blue: channel(fill.b),
+  );
+}
+
 /// The decoration for a pop-up surface: the translucent fill, the skin's
 /// corners, and the hairline when the skin draws one.
 BoxDecoration glassDecoration({
@@ -143,7 +165,7 @@ BoxDecoration glassDecoration({
       ? const BorderSide(color: Ember.lineStrong)
       : BorderSide.none;
   return BoxDecoration(
-    color: glassFill(base),
+    color: glassFillWashed(base),
     borderRadius: r,
     border: topOnly
         ? Border(top: line)
