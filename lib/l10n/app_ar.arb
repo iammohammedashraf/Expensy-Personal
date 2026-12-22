@@ -2167,5 +2167,6 @@
   "position_subtitle": "اللي في إيدك، واللي جاي، واللي فات",
   "position_bandNow": "الآن",
   "position_bandNext": "الجاي",
-  "position_bandPast": "اللي فات"
+  "position_bandPast": "اللي فات",
+  "backup_importFromCashew": "استيراد من كاشيو (‎.sql أو ‎.csv)"
 }

@@ -3678,5 +3678,6 @@
   "position_subtitle": "What you can spend, what comes next, and what came before",
   "position_bandNow": "NOW",
   "position_bandNext": "NEXT",
-  "position_bandPast": "PAST"
+  "position_bandPast": "PAST",
+  "backup_importFromCashew": "Import from Cashew (.sql or .csv)"
 }

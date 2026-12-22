@@ -590,7 +590,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 OutlinedButton.icon(
                   onPressed: _restoring ? null : _importCashew,
                   icon: const Icon(Icons.table_view_outlined),
-                  label: const Text('Import from Cashew (.csv)'),
+                  label: Text(l10n.backup_importFromCashew),
                   style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(44),
                       shape: RoundedRectangleBorder(
