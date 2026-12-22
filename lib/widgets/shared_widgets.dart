@@ -1307,7 +1307,12 @@ class _SheetShellState extends State<SheetShell> {
     final children = widget.children;
     final pinnedBottom = widget.pinnedBottom;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return Padding(
+    // The pane first: every sheet that draws through this shell sits on the
+    // frosted surface, so a shell sheet and a hand-built one are the same
+    // object on the same backdrop.
+    return GlassPane(
+      base: Ember.surface,
+      child: Padding(
       padding: EdgeInsetsDirectional.only(
         bottom: bottomInset + 16,
         start: 20,
@@ -1420,6 +1425,7 @@ class _SheetShellState extends State<SheetShell> {
               ),
           ],
         ),
+      ),
       ),
     );
   }

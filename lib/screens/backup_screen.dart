@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import '../utils/snackbar.dart';
 import '../utils/haptics.dart';
 import '../theme/app_theme.dart';
+import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
 import '../import/cashew_csv.dart';
@@ -141,10 +142,8 @@ class _BackupScreenState extends State<BackupScreen> {
   void _showRestoreModeSheet(BuildContext context, Map<String, dynamic> data) {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet(
- sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
+    showGlassSheet(
+      context,
       builder: (ctx) => SheetShell(
         showHandle: true,
         title: l10n.backup_chooseRestoreMode,
