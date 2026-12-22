@@ -134,6 +134,13 @@ class Numerals {
   static String signedRun(String sign, String text) =>
       '\u2066$sign$text\u2069';
 
+  /// The text without the bidi isolates the formatters add for the screen.
+  /// Use it wherever a formatted figure becomes stored data rather than a
+  /// picture - a label kept in the trash, an exported file - so an invisible
+  /// control never lands in his own records.
+  static String plain(String text) =>
+      text.replaceAll('\u2066', '').replaceAll('\u2069', '');
+
   /// A percent, such as "42%" or "٤٢٪".
   static String percent(num value, {int decimals = 0, bool showPlus = false}) {
     final text = '${showPlus && value >= 0 ? '+' : ''}${number(value, decimals: decimals)}';

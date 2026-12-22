@@ -7637,7 +7637,11 @@ class AppProvider extends ChangeNotifier {
     await deleteTransaction(id);
     final ttid = await _trashPush(
         'transaction',
-        tx.description.isNotEmpty ? tx.description : formatAmount(tx.amount, tx.currency.isEmpty ? settings.currency : tx.currency),
+        tx.description.isNotEmpty
+            ? tx.description
+            : Numerals.plain(formatAmount(
+                tx.amount,
+                tx.currency.isEmpty ? settings.currency : tx.currency)),
         {
           'tx': tx.toMap(),
           'splits': [for (final x in txSplits) x.toMap()],
