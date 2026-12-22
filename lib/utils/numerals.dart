@@ -188,6 +188,14 @@ class Numerals {
 /// date left as "18 December 2026" with Arabic digits is one mixed-direction
 /// string, and the reader gets its pieces out of order. Parsing is untouched,
 /// because a date read back as a key must stay Latin.
+/// A date in the app's own words.
+///
+/// Note for anything that formats a date outside a built widget tree - a
+/// background isolate, a notification, a bare test: this needs the locale's
+/// date symbols, and nothing in the app calls initializeDateFormatting. They
+/// arrive through the Material localizations delegate when the app builds, so
+/// code off the tree must call `initializeDateFormatting(locale)` itself or
+/// throw LocaleDataException for Arabic. Inside the app, this just works.
 class AppDate extends DateFormat {
   AppDate([String? newPattern, String? locale])
       : super(_displayPattern(newPattern), locale);
