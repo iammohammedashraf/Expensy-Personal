@@ -200,6 +200,14 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                       weight: FontWeight.w900,
                       color: remaining > 0 ? Ember.accent : Ember.ok,
                     ),
+                    const SizedBox(height: 3),
+                    // When the next one is, and what it costs: the two things
+                    // he opens this page to find.
+                    Text(
+                      '${l10n.recurring_nextDue(df.format(_loan.nextDueDate))}'
+                      ' · ${formatAmount(_loan.monthlyPayment, cur)}',
+                      style: const TextStyle(fontSize: 11.5, color: Ember.muted),
+                    ),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -225,85 +233,24 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
             ),
           ),
 
-          // Loan Metadata Stats Grid
+          // The facts that are not on the figure itself, on one line instead
+          // of a grid that handed the form back to him.
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Ember.surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Ember.lineStrong),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: DetailStatCell(l10n.loans_principal, formatAmount(_loan.principal, cur))),
-                        Expanded(
-                          child: DetailStatCell(
-                            l10n.loans_interestRate,
-                            _loan.interestRate != null && _loan.interestRate! > 0
-                                ? Numerals.percent(_loan.interestRate!, decimals: 2)
-                                : Numerals.percent(0),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Divider(height: 16, thickness: 0.5),
-                    Row(
-                      children: [
-                        Expanded(child: DetailStatCell(l10n.loans_duration, l10n.loans_durationMonths(_loan.durationMonths))),
-                        Expanded(child: DetailStatCell(l10n.loans_totalPayable, formatAmount(_loan.totalPayable, cur))),
-                      ],
-                    ),
-                    if (_loan.accountId != null) ...[
-                      const Divider(height: 16, thickness: 0.5),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DetailStatCell(
-                              l10n.recurring_linkedAccount,
-                              app.accountById(_loan.accountId!)?.name ?? l10n.recurring_deletedAccount,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    if (_loan.notes.trim().isNotEmpty) ...[
-                      const Divider(height: 16, thickness: 0.5),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.loans_notes,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                    color: cs.onSurface.withValues(alpha: 0.5),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _loan.notes,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+            padding: const EdgeInsets.fromLTRB(18, 2, 18, 6),
+            child: Text(
+              [
+                formatAmount(_loan.principal, cur),
+                l10n.loans_durationMonths(Numerals.count(_loan.durationMonths)),
+                if ((_loan.interestRate ?? 0) > 0)
+                  Numerals.percent(_loan.interestRate!, decimals: 1),
+                if (_loan.accountId != null)
+                  app.accountById(_loan.accountId!)?.name ??
+                      l10n.recurring_deletedAccount,
+              ].join(' · '),
+              style: const TextStyle(fontSize: 11.5, color: Ember.muted),
             ),
           ),
+
 
           // Payment History Header
           Padding(

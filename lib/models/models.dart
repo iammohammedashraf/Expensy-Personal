@@ -1674,6 +1674,18 @@ class Loan {
     this.interestTiming = 'amortized',
   }) : createdAt = createdAt ?? DateTime.now();
 
+  /// The next time this loan falls due, from its own reminder day. A loan
+  /// says when the next payment is, not the term it was signed for.
+  DateTime get nextDueDate {
+    final now = DateTime.now();
+    final day = reminderDay.clamp(1, 28);
+    var d = DateTime(now.year, now.month, day);
+    if (d.isBefore(DateTime(now.year, now.month, now.day))) {
+      d = DateTime(now.year, now.month + 1, day);
+    }
+    return d;
+  }
+
   /// Whole months between start and end, minimum 1, so a same-month
   /// loan never divides by zero.
   int get durationMonths {

@@ -146,17 +146,6 @@ class _LoansScreenState extends State<LoansScreen> {
   }
 }
 
-/// The next time this loan is due, from its own reminder day.
-DateTime _nextDue(Loan loan) {
-  final now = DateTime.now();
-  final day = loan.reminderDay.clamp(1, 28);
-  var d = DateTime(now.year, now.month, day);
-  if (d.isBefore(DateTime(now.year, now.month, now.day))) {
-    d = DateTime(now.year, now.month + 1, day);
-  }
-  return d;
-}
-
 class _LoanCard extends StatelessWidget {
   final Loan loan;
   final AppProvider app;
@@ -217,7 +206,7 @@ class _LoanCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           l10n.recurring_nextDue(
-                              df.format(_nextDue(loan))),
+                              df.format(loan.nextDueDate)),
                           style: const TextStyle(
                               fontSize: 11, color: Ember.muted),
                         ),
