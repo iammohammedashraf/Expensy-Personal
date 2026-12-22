@@ -26,7 +26,6 @@ class DateTimeFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     Widget field(
         {required Key key,
         required IconData icon,
