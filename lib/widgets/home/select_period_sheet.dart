@@ -3,7 +3,6 @@
 // year from a beginning date), Past Days, or a Date Range. The choice is
 // stored in settings and applies to Home and Insights together.
 import 'package:flutter/material.dart';
-import '../motion.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/app_provider.dart';
