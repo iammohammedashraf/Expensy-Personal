@@ -39,6 +39,62 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.1.1.129', 'Reachable', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.system_update_alt_rounded,
+        'The updater installs again',
+        'The downloaded file landed in a folder the app could not hand to Android\'s installer, so every update failed at the last step and the phone stayed on an older build. It lands where the installer can reach it now, and a test holds that folder to the app\'s own sharing rules.',
+        kind: ChangeKind.fix,
+        titleAr: 'التحديث بقى بيتثبّت تاني',
+        detailAr:
+            'الملف اللي كان بيتنزّل كان بيروح في مجلد التطبيق مش قادر يسلّمه لمثبّت أندرويد، فكل تحديث كان بيفشل في آخر خطوة والموبايل يفضل على نسخة قديمة. دلوقتي بينزل في المكان اللي المثبّت بيوصله، وفيه اختبار بيمسك المجلد ده على قواعد المشاركة بتاعة التطبيق.',
+    ),
+    ChangeItem(
+        Icons.notes_rounded,
+        'The release notes read as notes',
+        'The card printed the markers of the notes instead of the notes. It draws headings, bold, code and bullets properly now, and a body longer than the card scrolls inside it instead of running under the buttons.',
+        kind: ChangeKind.fix,
+        titleAr: 'ملاحظات الإصدار بقت تتقري',
+        detailAr:
+            'الكارت كان بيطبع علامات الملاحظات بدل الملاحظات نفسها. دلوقتي بيعرض العناوين والتغميق والكود والنقط صح، والملاحظات الطويلة بتتحرك جوّه الكارت بدل ما تخرج من تحت الزراير.',
+    ),
+    ChangeItem(
+        Icons.trending_up_rounded,
+        'The month ahead counts every plan',
+        'A subscription with no end date was contributing zero to the calendar\'s forward total. Every plan counts now, and the three lines under the total say which way the money goes - money he owes reads "You owe people".',
+        kind: ChangeKind.fix,
+        titleAr: 'الشهر الجاي بيحسب كل حاجة',
+        detailAr:
+            'الاشتراك اللي مش ليه تاريخ نهاية كان بيتحسب صفر في كارت التقويم. دلوقتي كل خطة بتتحسب، والتلات سطور تحت الرقم بقوا يقولوا الفلوس رايحة فين: «إنت عليك لناس» بدل «مستحقات متوقع استردادها».',
+    ),
+    ChangeItem(
+        Icons.fact_check_outlined,
+        'A skipped instalment is not a paid one',
+        'The loan page counted every instalment in the schedule as paid, so a plan with a skip read as further along than it was. The count follows money now.',
+        kind: ChangeKind.fix,
+        titleAr: 'القسط اللي عدّى مش قسط مدفوع',
+        detailAr:
+            'صفحة القرض كانت بتحسب كل قسط في الجدول مدفوع، فالخطة اللي فيها قسط عدّى كانت بتبان أقدم من حقيقتها. العدّ بقى على الفلوس اللي اتدفعت فعلًا.',
+    ),
+    ChangeItem(
+        Icons.calendar_month_outlined,
+        'One month, one control, one total',
+        'The plans screen states the month once, at the top, above the total it belongs to; the cards below are a breakdown of that month instead of repeating it once each.',
+        kind: ChangeKind.change,
+        titleAr: 'شهر واحد، تحكم واحد، رقم واحد',
+        detailAr:
+            'شاشة التقسيط بقت تقول الشهر مرة واحدة فوق، قبل الرقم اللي بيخصه، والكروت اللي تحتها بقت تفصيلة الشهر ده بدل ما كل كارت يكرر الشهر.',
+    ),
+    ChangeItem(
+        Icons.color_lens_outlined,
+        'One rule for the colour',
+        'Every page in debts and instalments shares one reach for the colour behind it: strongest behind the hero, gone before the first screen ends. The debt page\'s colour sits behind its amount instead of filling the block.',
+        kind: ChangeKind.change,
+        titleAr: 'قاعدة واحدة للون',
+        detailAr:
+            'كل صفحة في الديون والتقسيط بقى ليها نفس المدى للون اللي وراها: أقوى حاجة ورا الرقم الكبير، وبيخلص قبل آخر الشاشة الأولى. وفي صفحة الدين اللون بقى ورا المبلغ بدل ما يملأ المستطيل.',
+    ),
+  ]),
   ReleaseNotes('1.22.1.0.128', 'One Rule', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.fact_check_outlined,
@@ -1697,6 +1753,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.22.1.1.129': '2026-12-22',
   '1.22.1.0.128': '2026-12-22',
   '1.22.0.3.127': '2026-12-22',
   '1.22.0.2.126': '2026-12-22',
@@ -1785,6 +1842,7 @@ ReleaseNotes currentReleaseNotes() {
 /// name, then the list. A window is named for what it did, not for the build
 /// that happened to land last in it.
 const Map<String, String> kWindowNames = {
+  '1.22.1.1.129': 'Reachable',
   '1.22.1.0.128': 'One Rule',
   '1.22.0.3.127': 'Nothing by Hand',
   '1.1.0.0': 'Keel',
@@ -1831,6 +1889,7 @@ const Map<String, String> kWindowNames = {
 
 /// The same names in Arabic, because the card speaks the interface language.
 const Map<String, String> kWindowNamesAr = {
+  '1.22.1.1.129': 'الطريق',
   '1.22.1.0.128': 'قاعدة واحدة',
   '1.22.0.3.127': 'الحرس',
   '1.1.0.0': 'القاعدة',
