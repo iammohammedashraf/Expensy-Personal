@@ -64,17 +64,17 @@ class _LoansScreenState extends State<LoansScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(children: [
                   Expanded(
-                    child: _LoanFigure(
+                    child: EmberAmountTile(
                       label: l10n.loans_outstandingDebt,
-                      value: formatAmount(app.totalOutstandingLoanDebt, cur),
+                      amount: formatAmount(app.totalOutstandingLoanDebt, cur),
                       color: Ember.bad,
                     ),
                   ),
-                  Container(width: 1, height: 30, color: Ember.lineStrong),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: _LoanFigure(
+                    child: EmberAmountTile(
                       label: l10n.loans_monthlyObligation,
-                      value: formatAmount(app.totalMonthlyLoanObligation, cur),
+                      amount: formatAmount(app.totalMonthlyLoanObligation, cur),
                       color: Ember.accent,
                     ),
                   ),
@@ -84,7 +84,7 @@ class _LoansScreenState extends State<LoansScreen> {
           
           Expanded(
             child: app.loans.isEmpty
-                ? EmptyState(
+                ? EmberEmptyState(
                     icon: Icons.account_balance_outlined,
                     message: l10n.loans_noLoans,
                     subMessage: l10n.loans_noLoansSub,
@@ -147,35 +147,15 @@ class _LoansScreenState extends State<LoansScreen> {
   }
 }
 
-/// One of the two figures above the loans list.
-class _LoanFigure extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  const _LoanFigure(
-      {required this.label, required this.value, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-              fontSize: 10.5, fontWeight: FontWeight.w600, color: Ember.muted),
-        ),
-        const SizedBox(height: 3),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child:
-              EmberMoney(value, size: 14, weight: FontWeight.w800, color: color),
-        ),
-      ],
-    );
+/// The next time this loan is due, from its own reminder day.
+DateTime _nextDue(Loan loan) {
+  final now = DateTime.now();
+  final day = loan.reminderDay.clamp(1, 28);
+  var d = DateTime(now.year, now.month, day);
+  if (d.isBefore(DateTime(now.year, now.month, now.day))) {
+    d = DateTime(now.year, now.month + 1, day);
   }
+  return d;
 }
 
 class _LoanCard extends StatelessWidget {
@@ -237,7 +217,8 @@ class _LoanCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${df.format(loan.startDate)} - ${df.format(loan.endDate)}',
+                          l10n.recurring_nextDue(
+                              df.format(_nextDue(loan))),
                           style: const TextStyle(
                               fontSize: 11, color: Ember.muted),
                         ),

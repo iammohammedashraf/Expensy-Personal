@@ -7,6 +7,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/ember_motion.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import 'lended_person_screen.dart';
@@ -84,41 +85,38 @@ class LendedScreen extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
       body: Column(children: [
-        if (app.lendedPeople.isNotEmpty)
+        if (!embedded && app.lendedPeople.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-            child: EmberCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(children: [
-                Expanded(
-                  child: _SummaryFigure(
-                    label: l10n.lended_theyOweMe,
-                    value: fmt(theyOwe),
-                    color: Ember.ok,
-                  ),
+            child: Row(children: [
+              Expanded(
+                child: EmberAmountTile(
+                  label: l10n.lended_theyOweMe,
+                  amount: fmt(theyOwe),
+                  color: Ember.ok,
                 ),
-                Container(width: 1, height: 30, color: Ember.lineStrong),
-                Expanded(
-                  child: _SummaryFigure(
-                    label: l10n.lended_iOweThem,
-                    value: fmt(iOwe),
-                    color: Ember.bad,
-                  ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: EmberAmountTile(
+                  label: l10n.lended_iOweThem,
+                  amount: fmt(iOwe),
+                  color: Ember.bad,
                 ),
-                Container(width: 1, height: 30, color: Ember.lineStrong),
-                Expanded(
-                  child: _SummaryFigure(
-                    label: l10n.lended_net,
-                    value: fmt(theyOwe - iOwe),
-                    color: (theyOwe - iOwe) >= 0 ? Ember.ok : Ember.bad,
-                  ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: EmberAmountTile(
+                  label: l10n.lended_net,
+                  amount: fmt(theyOwe - iOwe),
+                  color: (theyOwe - iOwe) >= 0 ? Ember.ok : Ember.bad,
                 ),
-              ]),
-            ),
+              ),
+            ]),
           ),
         Expanded(
             child: people.isEmpty
-                ? EmptyState(
+                ? EmberEmptyState(
                     icon: Icons.handshake_outlined,
                     message: l10n.lended_noOneYet,
                     subMessage: l10n.lended_noOneYetSub)
@@ -211,36 +209,6 @@ class _FolderCard extends StatelessWidget {
   }
 }
 
-/// One of the three figures above the list: its name, then the figure.
-class _SummaryFigure extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  const _SummaryFigure(
-      {required this.label, required this.value, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-              fontSize: 10.5, fontWeight: FontWeight.w600, color: Ember.muted),
-        ),
-        const SizedBox(height: 3),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: EmberMoney(value, size: 14, weight: FontWeight.w800, color: color),
-        ),
-      ],
-    );
-  }
-}
-
 // ── Person card ────────────────────────────────────────────────────────────────
 class _PersonCard extends StatelessWidget {
   final LendedPerson person;
@@ -268,22 +236,15 @@ class _PersonCard extends StatelessWidget {
             ? l10n.lended_youOwe
             : l10n.lended_settledUp;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Ember.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Ember.lineStrong),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => Navigator.push(context,
-              ExpensyRoute(builder: (_) => LendedPersonScreen(person: person))),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(children: [
+    // A system card, so the tap ripple lives inside the surface and the
+    // border is the system's, not a near-copy of it.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: EmberCard(
+        padding: const EdgeInsets.all(14),
+        onTap: () => Navigator.push(
+            context, EmberMotion.page((_) => LendedPersonScreen(person: person))),
+        child: Row(children: [
               Container(
                 width: 46,
                 height: 46,
@@ -352,8 +313,6 @@ class _PersonCard extends StatelessWidget {
               const SizedBox(width: 4),
               const Icon(Icons.chevron_right_rounded, color: Ember.faint),
             ]),
-          ),
-        ),
       ),
     );
   }

@@ -2,6 +2,7 @@
 // system asks for reduced motion.
 import 'package:flutter/material.dart';
 import '../theme/ember.dart';
+import '../theme/ember_motion.dart';
 
 /// Fades and slides a child up slightly on first build. Use [index] to stagger.
 class FadeSlideIn extends StatelessWidget {
@@ -18,8 +19,8 @@ class FadeSlideIn extends StatelessWidget {
     final delay = (index.clamp(0, 8)) * 40;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 260 + delay),
-      curve: Curves.easeOutCubic,
+      duration: EmberMotion.base + Duration(milliseconds: delay),
+      curve: EmberMotion.standard,
       builder: (_, t, c) => Opacity(
         opacity: t,
         child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: c),
@@ -121,12 +122,8 @@ class _PressScaleState extends State<PressScale> {
 }
 
 /// Shared bottom-sheet motion: a softer rise and a quicker dismiss.
-final AnimationStyle kSheetMotion = AnimationStyle(
-  duration: const Duration(milliseconds: 380),
-  curve: Curves.easeOutCubic,
-  reverseDuration: const Duration(milliseconds: 220),
-  reverseCurve: Curves.easeInCubic,
-);
+/// The sheet's pace, owned by the motion system rather than here.
+final AnimationStyle kSheetMotion = EmberMotion.sheet;
 
 /// Eases the first few children of a screen's list in, one after another.
 List<Widget> staggerChildren(List<Widget> items) => [

@@ -2874,3 +2874,167 @@ class _EmberFloatCardState extends State<EmberFloatCard> {
     );
   }
 }
+
+/// The system's plain surface: the black card every block sits on. One place
+/// decides its colour, its radius and its border, so a screen cannot draw a
+/// near-copy of it with a slightly different tint.
+class EmberSurface extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
+  final double radius;
+
+  /// A tint under the surface, for a block whose subject has its own colour.
+  final Color? tint;
+
+  const EmberSurface({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+    this.margin,
+    this.radius = 18,
+    this.tint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: margin,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: tint == null ? Ember.surface : Ember.tint(tint!, 0.10),
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+            color: tint == null ? Ember.lineStrong : Ember.tint(tint!, 0.35)),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// A figure on a tile of its own colour: the number a block is about, with the
+/// words that say what it is. This is the small form of the entry screen's
+/// amount card, and the same idea: the colour belongs to the figure.
+class EmberAmountTile extends StatelessWidget {
+  final String label;
+  final String amount;
+  final Color color;
+  final double size;
+
+  /// The words under the figure, when the figure alone would be a number
+  /// without a meaning.
+  final String? caption;
+
+  const EmberAmountTile({
+    super.key,
+    required this.label,
+    required this.amount,
+    required this.color,
+    this.size = 16,
+    this.caption,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+      decoration: BoxDecoration(
+        color: Ember.tint(color, 0.12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Ember.tint(color, 0.38)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+                fontSize: 10.5, fontWeight: FontWeight.w600, color: Ember.muted),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: EmberMoney(amount, size: size, weight: FontWeight.w800, color: color),
+          ),
+          if (caption != null) ...[
+            const SizedBox(height: 2),
+            Text(caption!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10.5, color: Ember.muted)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The empty state, in the system's words: the icon in a well of the screen's
+/// colour, what is missing, and what to do about it.
+class EmberEmptyState extends StatelessWidget {
+  final IconData icon;
+  final String message;
+  final String? subMessage;
+  final Widget? action;
+  final Color accent;
+
+  const EmberEmptyState({
+    super.key,
+    required this.icon,
+    required this.message,
+    this.subMessage,
+    this.action,
+    this.accent = Ember.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 84,
+              height: 84,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Ember.tint(accent, 0.10),
+                border: Border.all(color: Ember.tint(accent, 0.22)),
+              ),
+              child: Icon(icon, size: 38, color: accent),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  color: Ember.text,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700),
+            ),
+            if (subMessage != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                subMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: Ember.muted, fontSize: 12.5, height: 1.35),
+              ),
+            ],
+            if (action != null) ...[
+              const SizedBox(height: 16),
+              action!,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

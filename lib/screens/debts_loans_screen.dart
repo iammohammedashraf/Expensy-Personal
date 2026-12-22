@@ -44,10 +44,15 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
         iOwe += l.outstanding;
       }
     }
-    final subtitle = app.lended.isEmpty
-        ? l10n.lended_noActiveRecords
-        : '${l10n.lended_theyOweMe}: ${formatAmount(owedToMe, currency)}'
-            ' · ${l10n.lended_youOwe}: ${formatAmount(iOwe, currency)}';
+    // How much of what he is owed is actually late: the one thing a list of
+    // names cannot tell him at a glance.
+    var late = 0.0;
+    for (final p in app.lendedPeople) {
+      if (app.personHasOverdue(p.id)) {
+        final bal = app.personBalance(p.id);
+        if (bal > 0) late += bal;
+      }
+    }
 
     const tabs = [
       (0, 'debtsTab0'),
@@ -91,9 +96,43 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
           children: [
             EmberHeader(
               title: l10n.home_debtsLoans,
-              subtitle: subtitle,
               onBack: () => Navigator.maybePop(context),
             ),
+            // The screen's first answer: where he stands with people as one
+            // figure, with the two halves beside it. The names come after.
+            if (app.lendedPeople.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 2, 14, 6),
+                child: Row(children: [
+                  Expanded(
+                    child: EmberAmountTile(
+                      label: l10n.lended_theyOweMe,
+                      amount: formatAmount(owedToMe, currency),
+                      color: Ember.ok,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: EmberAmountTile(
+                      label: l10n.lended_iOweThem,
+                      amount: formatAmount(iOwe, currency),
+                      color: Ember.bad,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: EmberAmountTile(
+                      key: const Key('debtsNetTile'),
+                      label: l10n.lended_net,
+                      amount: formatAmount(owedToMe - iOwe, currency),
+                      color: (owedToMe - iOwe) >= 0 ? Ember.ok : Ember.bad,
+                      caption: late > 0
+                          ? '${l10n.lended_overdue}: ${formatAmount(late, currency)}'
+                          : null,
+                    ),
+                  ),
+                ]),
+              ),
             SizedBox(
               height: 46,
               child: ListView(
