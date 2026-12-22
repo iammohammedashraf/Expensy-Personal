@@ -5,6 +5,8 @@ import 'package:expensy/screens/main_shell.dart';
 import 'package:expensy/screens/home_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/screens/more_screen.dart';
+import 'package:expensy/screens/position_screen.dart';
+import 'package:expensy/utils/nav_tabs.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:expensy/providers/app_provider.dart';
@@ -132,14 +134,16 @@ void main() {
       // Tab 0: Home is visible
       expect(find.byType(HomeScreen), findsOneWidget);
 
-      // Fixed three-tab bar since 1.8.0: Home, Transactions, More.
+      // Four tabs since the merge round: Home, Transactions, Position, More.
       final tabIcons = [
         Icons.receipt_long_outlined,          // 1: Transactions
-        Icons.more_horiz_outlined,             // 2: More
+        Icons.account_balance_outlined,        // 2: Position
+        Icons.more_horiz_outlined,             // 3: More
       ];
 
       final expectedTypes = [
         TransactionsScreen,
+        PositionScreen,
         MoreScreen,
       ];
 
@@ -156,6 +160,28 @@ void main() {
         // Verify screen widget is actually mounted and visible
         expect(find.byType(expectedTypes[i]), findsOneWidget);
       }
+    });
+  });
+
+  group('The tab list lives in one file', () {
+    test('the bar carries four ids, in bar order', () {
+      expect(kMainTabs, ['home', 'transactions', 'position', 'more']);
+      for (var i = 0; i < kMainTabs.length; i++) {
+        expect(mainTabIndex(kMainTabs[i]), i);
+      }
+      // A screen that is not a tab has no index, which is the signal a caller
+      // uses to push it as a route instead of switching the bar.
+      expect(mainTabIndex('budgets'), isNull);
+    });
+
+    test('goToTab lands on a tab and refuses what is not one', () {
+      final app = AppProvider();
+      expect(app.goToTab('more'), isTrue);
+      expect(app.tabIndexNotifier.value, mainTabIndex('more'));
+      expect(app.tabIndexNotifier.value, 3);
+      // Refused, and the bar does not move for it.
+      expect(app.goToTab('budgets'), isFalse);
+      expect(app.tabIndexNotifier.value, 3);
     });
   });
 }
