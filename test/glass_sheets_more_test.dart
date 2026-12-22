@@ -225,6 +225,17 @@ void main() {
       await _settle(tester);
       while (tester.takeException() != null) {}
 
+      // The form is longer than the phone, so its action button is at the end
+      // of the scroll rather than on the first screen. The frame shows the
+      // sheet where the button is, which is where a person has to go to use it.
+      for (var i = 0; i < 4; i++) {
+        await tester.dragFrom(const Offset(195, 500), const Offset(0, -400));
+        await _settle(tester);
+      }
+      final l10n =
+          AppLocalizations.of(tester.element(find.byType(PresetSheet)))!;
+      expect(find.text(l10n.presets_createPreset), findsOneWidget);
+
       expect(find.byType(BackdropFilter), findsWidgets);
       await _capture(tester, 'glass-preset-${entry.key}');
     });
