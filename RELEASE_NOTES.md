@@ -7,6 +7,42 @@ read, and an Arabic screen shows nothing rather than an English body mangled by
 the direction.
 -->
 
+## Qirsh 1.22.1.2.132 "Glass"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+Every pop-up in the app comes up on the same glass. The page behind it blurs and dims instead of being replaced, and the sheet itself is a dark pane laid over it: black enough to read on, with the page still faintly under it where a bright card sits behind. The sheet's action button takes the app's own accent in both languages, so a sheet belongs to the page behind it rather than to the theme's primary.
+
+**Changed**
+
+- **One surface for every sheet.** Twenty-one sheets that each painted their own block now open on the shared pane, in both languages, with the same blur and the same corners. Three keep their own surface: the certificates list, a certificate's page, and the accounts add/edit sheet, because each is wrapped in a theme of its own that paints an opaque box over the backdrop, and a sheet that comes up light on black would be worse than one left alone.
+- **The action button is the app's accent.** Every sheet that saves, applies or confirms draws its button in the app's own accent instead of the theme's lavender primary.
+- **Two buttons that could not be seen.** Create Preset and Save Changes sat at the end of forms longer than a phone, below the fold. Both are pinned under the scroll now, so the button that finishes a form is on the first screen.
+- **The account groups speak Arabic.** CASH & BANK and CARDS & PAYLATER were the English words themselves, used as lookup keys, so an Arabic sheet carried them in Latin. They read نقد وبنك, محافظ إلكترونية, مدخرات and بطاقات ودفع آجل, and the letter-spacing that makes the Latin capitals read as a label is off for Arabic, where it pulls the joins apart.
+
+**Fixed**
+
+- **Backups carry the app's name.** A backup was still called expensy_backup_..., the automatic ones expensy_auto_..., the snapshot taken before a restore expensy_prerestore_... and the selective export expensy_selective_backup_.... They are qirsh_... now, and so are the Excel export and the PDF report. Files already on your phone keep their names and still restore, and the automatic backup's retention counts both names so none is left stranded on the device.
+
+<!-- ar -->
+
+## قرش 1.22.1.2.132 «زجاج»
+
+بناء أندرويد شخصي (arm64 release APK). بيتثبّت فوق اللي قبله وبيحافظ على بياناتك. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, والحق الأصلي محفوظ.
+
+كل نافذة في التطبيق بقت بتطلع على نفس الزجاج. الصفحة اللي وراها بتبقى مموّهة وغمقانة بدل ما تتشال، والشيت نفسه لوح غامق عليها: أسود يكفي للقراية، والصفحة لسه باينة تحته خفيف لو فيه كارت فاتح وراه. وزرار الشيت بقى بلون التطبيق في اللغتين، فالشيت بقى تابع للصفحة اللي وراه مش للون الثيم.
+
+**اللي اتغيّر**
+
+- **سطح واحد لكل شيت.** واحد وعشرين شيت كان كل واحد بيرسم بلوكه بقوا بيفتحوا على السطح المشترك، في اللغتين، بنفس التمويه ونفس الأركان. وتلاتة فضلوا على سطحهم: قائمة الشهادات، وصفحة الشهادة، وشيت إضافة وتعديل الحساب، لأن كل واحد منهم ملفوف بثيم بيرسم صندوق معتم فوق الخلفية، وشيت بيطلع فاتح على أسود أسوأ من شيت اتساب زي ما هو.
+- **زرار الشيت بلون التطبيق.** كل شيت بيحفظ أو بيطبّق أو بيأكد بقى بيرسم زراره بلون التطبيق بدل اللون البنفسجي الافتراضي.
+- **زراير مكانتش بتتشاف.** إنشاء نموذج وحفظ التغييرات كانوا في آخر فورم أطول من الموبايل، تحت الشاشة. الاتنين بقوا مثبّتين تحت الاسكرول، فالزرار اللي بيخلص الفورم بقى في أول شاشة.
+- **مجموعات الحسابات بقت بالعربي.** CASH & BANK و CARDS & PAYLATER كانوا الكلمات الإنجليزي نفسها ومستخدمين كمفاتيح، فالشيت العربي كان شايلهم بحروف لاتيني. بقوا نقد وبنك، محافظ إلكترونية، مدخرات، وبطاقات ودفع آجل، والمسافة بين الحروف اللي بتناسب اللاتيني اتشالت من العربي لأنها بتفك الوصل.
+
+**اللي اتصلّح**
+
+- **الباك اب بقى باسم التطبيق.** الباك اب كان لسه اسمه expensy_backup_...، والاوتوماتيك expensy_auto_...، والنسخة اللي بتتعمل قبل الاسترجاع expensy_prerestore_...، والتصدير الانتقائي expensy_selective_backup_.... بقوا qirsh_... وكذلك تصدير الإكسل وتقرير الـ PDF. والملفات اللي على الموبايل فضلت باسمها ولسه بتترجع، والباك اب الاوتوماتيك لسه بيعدّ الاسمين فمفيش ملف بيتوه على الجهاز.
+
 ## Qirsh 1.22.1.2.131 "One Figure"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

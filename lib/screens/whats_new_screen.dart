@@ -39,6 +39,53 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.1.2.132', 'Glass', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.blur_on_rounded,
+        'Every sheet comes up on glass',
+        'The page behind a pop-up blurs and dims instead of being replaced, and the sheet is a dark pane over it: black enough to read on, with the page still faintly under it where a bright card sits behind. Twenty-one sheets that each painted their own block now share that one surface. Three keep their own, because each is wrapped in a theme that paints an opaque box over the backdrop.',
+        kind: ChangeKind.change,
+        titleAr: 'كل شيت بيطلع على زجاج',
+        detailAr:
+            'الصفحة اللي ورا أي نافذة بتبقى مموّهة وغمقانة بدل ما تتشال، والشيت بيطلع عليها لوح غامق: أسود يكفي للقراية، والصفحة لسه باينة تحته خفيف لو فيه كارت فاتح وراه. واحد وعشرين شيت كان كل واحد بيرسم بلوكه بقوا على السطح الواحد ده. وتلاتة فضلوا لوحدهم، لأن كل واحد منهم ملفوف بثيم بيرسم صندوق معتم فوق الخلفية.',
+    ),
+    ChangeItem(
+        Icons.touch_app_rounded,
+        'The button takes the app accent',
+        'Every sheet that saves, applies or confirms drew the theme\'s lavender primary. It draws the app\'s own accent now, in both languages, so a sheet belongs to the page behind it.',
+        kind: ChangeKind.change,
+        titleAr: 'الزرار بلون التطبيق',
+        detailAr:
+            'كل شيت بيحفظ أو بيطبّق أو بيأكد كان بيرسم اللون البنفسجي الافتراضي. بقى يرسم لون التطبيق نفسه، في اللغتين، فالشيت بقى تابع للصفحة اللي وراه.',
+    ),
+    ChangeItem(
+        Icons.vertical_align_bottom_rounded,
+        'The button you could not see',
+        'Create Preset and Save Changes sat at the end of forms longer than a phone, below the fold. Both are pinned under the scroll now, so the button that finishes a form is on the first screen.',
+        kind: ChangeKind.fix,
+        titleAr: 'الزرار اللي مكانش بيتشاف',
+        detailAr:
+            'إنشاء نموذج وحفظ التغييرات كانوا في آخر فورم أطول من الموبايل، تحت الشاشة. الاتنين بقوا مثبّتين تحت الاسكرول، فالزرار اللي بيخلص الفورم بقى في أول شاشة.',
+    ),
+    ChangeItem(
+        Icons.translate_rounded,
+        'The account groups speak Arabic',
+        'CASH & BANK and CARDS & PAYLATER were the English words themselves, used as lookup keys, so an Arabic sheet carried them in Latin. They read نقد وبنك, محافظ إلكترونية, مدخرات and بطاقات ودفع آجل, and the letter-spacing that suits Latin capitals is off for Arabic, where it pulls the joins apart.',
+        kind: ChangeKind.fix,
+        titleAr: 'مجموعات الحسابات بقت بالعربي',
+        detailAr:
+            'CASH & BANK و CARDS & PAYLATER كانوا الكلمات الإنجليزي نفسها ومستخدمين كمفاتيح، فالشيت العربي كان شايلهم بحروف لاتيني. بقوا نقد وبنك، محافظ إلكترونية، مدخرات، وبطاقات ودفع آجل، والمسافة بين الحروف اللي بتناسب اللاتيني اتشالت من العربي لأنها بتفك الوصل.',
+    ),
+    ChangeItem(
+        Icons.backup_rounded,
+        'Backups carry the app name',
+        'A backup was still called expensy_backup_..., the automatic ones expensy_auto_..., and the snapshot before a restore and the selective export carried the same old name, as did the Excel export and the PDF report. They are qirsh_... now. Files already on the phone keep their names and still restore, and the automatic backup keeps counting both names so none is stranded.',
+        kind: ChangeKind.fix,
+        titleAr: 'الباك اب بقى باسم التطبيق',
+        detailAr:
+            'الباك اب كان لسه اسمه expensy_backup_...، والاوتوماتيك expensy_auto_...، والنسخة اللي بتتعمل قبل الاسترجاع والتصدير الانتقائي كانوا شايلين نفس الاسم القديم، وكذلك تصدير الإكسل وتقرير الـ PDF. بقوا qirsh_... الملفات اللي على الموبايل فضلت باسمها ولسه بتترجع، والباك اب الاوتوماتيك لسه بيعدّ الاسمين فمفيش ملف بيتوه.',
+    ),
+  ]),
   ReleaseNotes('1.22.1.2.131', 'One Figure', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.account_balance_wallet_rounded,
@@ -1856,6 +1903,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.22.1.2.132': '2026-12-23',
   '1.22.1.2.131': '2026-12-22',
   '1.22.1.2.130': '2026-12-22',
   '1.22.1.1.129': '2026-12-22',
@@ -1947,6 +1995,7 @@ ReleaseNotes currentReleaseNotes() {
 /// name, then the list. A window is named for what it did, not for the build
 /// that happened to land last in it.
 const Map<String, String> kWindowNames = {
+  '1.22.1.2.132': 'Glass',
   '1.22.1.2.131': 'One Figure',
   '1.22.1.2.130': 'Own Language',
   '1.22.1.1.129': 'Reachable',
@@ -1996,6 +2045,7 @@ const Map<String, String> kWindowNames = {
 
 /// The same names in Arabic, because the card speaks the interface language.
 const Map<String, String> kWindowNamesAr = {
+  '1.22.1.2.132': 'زجاج',
   '1.22.1.2.131': 'رقم واحد',
   '1.22.1.2.130': 'بلسانه',
   '1.22.1.1.129': 'الطريق',
