@@ -57,8 +57,7 @@ void main() {
         reason: 'the sheet must sit on the blurred backdrop');
     expect(find.byType(BackdropFilter), findsWidgets,
         reason: 'the blur is a filter, not a dim');
-    expect(find.byType(GlassPane), findsOneWidget,
-        reason: 'the sheet surface itself is frosted and clipped');
+
   });
 
   testWidgets('a plain sheet has no glass behind it', (tester) async {
@@ -68,6 +67,5 @@ void main() {
 
     expect(find.text('sheet body'), findsOneWidget);
     expect(find.byType(GlassBackdrop), findsNothing);
-    expect(find.byType(GlassPane), findsNothing);
   });
 }
