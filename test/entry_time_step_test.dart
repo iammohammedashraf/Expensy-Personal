@@ -146,7 +146,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const Key('dateTimeTimeField')), findsOneWidget);
-    await _capture(tester, 'entry-time-step-ar');
+    await _capture(tester, 'entry-time-step-$lang');
 
     // The time line opens the app's picker.
     await tester.tap(find.byKey(const Key('dateTimeTimeField')));
@@ -154,7 +154,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byType(TimePickerDialog), findsOneWidget);
-    await _capture(tester, 'entry-time-picker-ar');
+    await _capture(tester, 'entry-time-picker-$lang');
 
     // The keyboard path: the picker's own toggle switches the dial for two
     // fields, and a minute that is not a multiple of five is typed there. The
@@ -184,6 +184,5 @@ void main() {
       (tester) async {
     await _loadFonts();
     await run(tester, 'en');
-    await _capture(tester, 'entry-time-typed-ar');
   });
 }
