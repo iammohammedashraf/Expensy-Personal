@@ -1168,5 +1168,8 @@
   "version_stateLatest": "সর্বশেষ সংস্করণ",
   "version_stateUpdate": "আপডেট পাওয়া যাচ্ছে",
   "version_stateOutdated": "পুরোনো",
-  "version_stateUnknown": "এখনও দেখা হয়নি"
+  "version_stateUnknown": "এখনও দেখা হয়নি",
+  "correction_title": "ব্যালেন্স সংশোধন",
+  "correction_deposit": "জমা",
+  "correction_withdrawal": "উত্তোলন"
 }

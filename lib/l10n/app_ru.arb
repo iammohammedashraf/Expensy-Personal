@@ -1167,5 +1167,8 @@
   "version_stateLatest": "Последняя версия",
   "version_stateUpdate": "Доступно обновление",
   "version_stateOutdated": "Устарела",
-  "version_stateUnknown": "Ещё не проверено"
+  "version_stateUnknown": "Ещё не проверено",
+  "correction_title": "Корректировка баланса",
+  "correction_deposit": "Пополнение",
+  "correction_withdrawal": "Снятие"
 }

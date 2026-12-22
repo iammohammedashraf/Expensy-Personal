@@ -1167,5 +1167,8 @@
   "version_stateLatest": "नवीनतम संस्करण",
   "version_stateUpdate": "अपडेट उपलब्ध",
   "version_stateOutdated": "पुराना",
-  "version_stateUnknown": "अभी जाँचा नहीं"
+  "version_stateUnknown": "अभी जाँचा नहीं",
+  "correction_title": "बैलेंस सुधार",
+  "correction_deposit": "जमा",
+  "correction_withdrawal": "निकासी"
 }
