@@ -88,14 +88,30 @@ class AppSettings {
   bool   hapticsEnabled;
   List<String> pinnedWidgetAccountIds;
 
+  /// One switch per reminder family, each guarding its own scheduler, and the
+  /// lead time the advance notice fires at. Five families schedule today; the
+  /// daily reminder and budget alerts have their own switches above.
+  bool   remindersCards;
+  bool   remindersLoans;
+  bool   remindersCertificates;
+  bool   remindersRecurring;
+  bool   remindersLended;
+  int    reminderLeadDays;
+
+  /// The app lock. These three never enter a backup payload: a four-digit PIN
+  /// hash in a JSON file is a few thousand guesses for whoever finds it, and a
+  /// restore that brought the lock back without its hash would lock him out of
+  /// his own data. They are per install, and a restore returns the app open.
+  bool   appLockEnabled;
+  int    appLockDelayMinutes;
+  String appLockPinHash;
+
+  /// Display: the size of figures and text, and the period the app opens on.
+  double textScale;
+  String defaultPeriod;   // 'last' | 'all' | 'thisMonth' | 'last30'
+
   /// Money the user never wants to spend; kept out of safe-to-spend.
   double minCashReserve;
-
-  /// Bottom-nav tab ids in display order. 'more' is always present.
-  List<String> navTabs;
-
-  /// Home dashboard section ids in display order; ids not listed are hidden.
-  List<String> homeSections;
 
   /// Customised Home dashboard: 'id:size' tokens in order (size s|m|l).
   /// Empty means the default layout.
@@ -135,14 +151,18 @@ class AppSettings {
     this.dailyReminderTime = '22:00',
     this.hapticsEnabled = true,
     this.pinnedWidgetAccountIds = const [],
+    this.remindersCards = true,
+    this.remindersLoans = true,
+    this.remindersCertificates = true,
+    this.remindersRecurring = true,
+    this.remindersLended = true,
+    this.reminderLeadDays = 2,
+    this.appLockEnabled = false,
+    this.appLockDelayMinutes = 5,
+    this.appLockPinHash = '',
+    this.textScale = 1.0,
+    this.defaultPeriod = 'last',
     this.minCashReserve = 0,
-    this.navTabs = const [
-      'home', 'transactions', 'recurring', 'accounts', 'budgets', 'more',
-    ],
-    this.homeSections = const [
-      'quickActions', 'cashFlow', 'safeToSpend', 'accounts', 'cards',
-      'presets', 'recentTx',
-    ],
     this.homeLayout = const [],
     this.periodType = 'all',
     this.periodCycleVal = 1,
@@ -165,9 +185,15 @@ class AppSettings {
     'dailyReminderTime': dailyReminderTime,
     'hapticsEnabled': hapticsEnabled,
     'pinnedWidgetAccountIds': pinnedWidgetAccountIds,
+    'remindersCards': remindersCards,
+    'remindersLoans': remindersLoans,
+    'remindersCertificates': remindersCertificates,
+    'remindersRecurring': remindersRecurring,
+    'remindersLended': remindersLended,
+    'reminderLeadDays': reminderLeadDays,
+    'textScale': textScale,
+    'defaultPeriod': defaultPeriod,
     'minCashReserve': minCashReserve,
-    'navTabs': navTabs,
-    'homeSections': homeSections,
     'homeLayout': homeLayout,
     'periodType': periodType,
     'periodCycleVal': periodCycleVal,
@@ -244,13 +270,15 @@ class AppSettings {
       dailyReminderTime: (j['dailyReminderTime'] as String?) ?? '22:00',
       hapticsEnabled: (j['hapticsEnabled'] as bool?) ?? true,
       pinnedWidgetAccountIds: (j['pinnedWidgetAccountIds'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      remindersCards: (j['remindersCards'] as bool?) ?? true,
+      remindersLoans: (j['remindersLoans'] as bool?) ?? true,
+      remindersCertificates: (j['remindersCertificates'] as bool?) ?? true,
+      remindersRecurring: (j['remindersRecurring'] as bool?) ?? true,
+      remindersLended: (j['remindersLended'] as bool?) ?? true,
+      reminderLeadDays: (j['reminderLeadDays'] as num?)?.toInt() ?? 2,
+      textScale: ((j['textScale'] as num?)?.toDouble() ?? 1.0).clamp(0.9, 1.3).toDouble(),
+      defaultPeriod: (j['defaultPeriod'] as String?) ?? 'last',
       minCashReserve: (j['minCashReserve'] as num?)?.toDouble() ?? 0.0,
-      navTabs: AppProvider.sanitizeNavTabs(
-          (j['navTabs'] as List<dynamic>?)?.map((e) => e.toString()).toList()),
-      homeSections: AppProvider.sanitizeHomeSections(
-          (j['homeSections'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .toList()),
       homeLayout: (j['homeLayout'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
@@ -897,11 +925,20 @@ class AppProvider extends ChangeNotifier {
       case 'dailyReminderEnabled': settings.dailyReminderEnabled = value as bool;   break;
       case 'dailyReminderTime':    settings.dailyReminderTime    = value as String; break;
       case 'hapticsEnabled': settings.hapticsEnabled = value as bool;   break;
+      case 'remindersCards': settings.remindersCards = value as bool; break;
+      case 'remindersLoans': settings.remindersLoans = value as bool; break;
+      case 'remindersCertificates': settings.remindersCertificates = value as bool; break;
+      case 'remindersRecurring': settings.remindersRecurring = value as bool; break;
+      case 'remindersLended': settings.remindersLended = value as bool; break;
+      case 'reminderLeadDays': settings.reminderLeadDays = (value as num).toInt().clamp(0, 14).toInt(); break;
+      case 'appLockEnabled': settings.appLockEnabled = value as bool; break;
+      case 'appLockDelayMinutes': settings.appLockDelayMinutes = (value as num).toInt(); break;
+      case 'appLockPinHash': settings.appLockPinHash = value as String; break;
+      case 'textScale': settings.textScale = (value as num).toDouble().clamp(0.9, 1.3).toDouble(); break;
+      case 'defaultPeriod': settings.defaultPeriod = value as String; break;
       case 'pinnedWidgetAccountIds': settings.pinnedWidgetAccountIds = value as List<String>; break;
       case 'minCashReserve': settings.minCashReserve = (value as num).toDouble(); break;
-      case 'navTabs': settings.navTabs = sanitizeNavTabs(value as List<String>); break;
       case 'homeLayout': settings.homeLayout = List<String>.from(value as List); break;
-      case 'homeSections': settings.homeSections = sanitizeHomeSections(value as List<String>); break;
     }
 
     _saveSettings();
@@ -7485,46 +7522,6 @@ class AppProvider extends ChangeNotifier {
     }
   }
   final ValueNotifier<int> tabIndexNotifier = ValueNotifier<int>(0);
-
-  /// Every tab id the bottom navigation can show.
-  static const kAllNavTabIds = [
-    'home', 'transactions', 'recurring', 'accounts', 'budgets',
-    'loans', 'instalments', 'gam3ya', 'debts', 'more',
-  ];
-
-  static const _defaultNavTabs = [
-    'home', 'transactions', 'recurring', 'accounts', 'budgets', 'more',
-  ];
-
-  /// Keeps known ids only, drops duplicates, and guarantees 'more' is
-  /// present (it is the only route back to every hidden module).
-  static List<String> sanitizeNavTabs(List<String>? tabs) {
-    if (tabs == null || tabs.isEmpty) return List.of(_defaultNavTabs);
-    final out = <String>[];
-    for (final t in tabs) {
-      if (kAllNavTabIds.contains(t) && !out.contains(t)) out.add(t);
-    }
-    if (!out.contains('more')) out.add('more');
-    return out.length < 2 ? List.of(_defaultNavTabs) : out;
-  }
-
-  /// Every home dashboard section id.
-  static const kAllHomeSectionIds = [
-    'quickActions', 'cashFlow', 'safeToSpend', 'accounts', 'cards',
-    'presets', 'recentTx',
-  ];
-
-  /// Keeps known section ids only and drops duplicates.
-  static List<String> sanitizeHomeSections(List<String>? sections) {
-    if (sections == null || sections.isEmpty) {
-      return List.of(kAllHomeSectionIds);
-    }
-    final out = <String>[];
-    for (final s in sections) {
-      if (kAllHomeSectionIds.contains(s) && !out.contains(s)) out.add(s);
-    }
-    return out.isEmpty ? List.of(kAllHomeSectionIds) : out;
-  }
 
   /// Index of tab [id] in the user's current layout, or null when hidden.
   int? navTabIndexOf(String id) => mainTabIndex(id);

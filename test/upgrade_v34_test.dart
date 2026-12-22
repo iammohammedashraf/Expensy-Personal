@@ -202,25 +202,5 @@ void main() {
       AppDatabase.setInstanceForTesting(null);
     });
 
-    test('nav tab and home section settings round trip through JSON', () {
-      final s = AppSettings(
-        navTabs: const ['home', 'gam3ya', 'debts', 'more'],
-        homeSections: const ['cashFlow', 'recentTx'],
-      );
-      final back = AppSettings.fromJson(s.toJson());
-      expect(back.navTabs, ['home', 'gam3ya', 'debts', 'more']);
-      expect(back.homeSections, ['cashFlow', 'recentTx']);
-    });
-
-    test('sanitizeNavTabs keeps more, drops junk, dedupes', () {
-      expect(AppProvider.sanitizeNavTabs(['home', 'home', 'junk', 'gam3ya']),
-          ['home', 'gam3ya', 'more']);
-      expect(AppProvider.sanitizeNavTabs(null),
-          ['home', 'transactions', 'recurring', 'accounts', 'budgets', 'more']);
-      expect(AppProvider.sanitizeHomeSections(['cashFlow', 'junk']),
-          ['cashFlow']);
-      expect(AppProvider.sanitizeHomeSections(null),
-          AppProvider.kAllHomeSectionIds);
-    });
   });
 }
