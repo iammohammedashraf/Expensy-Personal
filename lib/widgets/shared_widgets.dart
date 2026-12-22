@@ -2143,7 +2143,8 @@ class PaymentAccountSelector extends StatelessWidget {
   final bool excludePaylater;
   final void Function(String?) onAccount;
   final void Function(bool) onNoTransaction;
-  final String label;
+  /// Null means the app's own word for it, in the screen's language.
+  final String? label;
 
   const PaymentAccountSelector({
     super.key,
@@ -2153,24 +2154,24 @@ class PaymentAccountSelector extends StatelessWidget {
     required this.onAccount,
     required this.onNoTransaction,
     this.excludePaylater = false,
-    this.label = 'Account',
+    this.label,
   });
 
-  static Future<void> showHelp(BuildContext context) => showDialog<void>(
+  static Future<void> showHelp(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('No transaction'),
-          content: const Text(
-              'Only the debt, loan or plan is updated. No transaction is '
-              'created and no account balance changes. Use it when the money '
-              'moved outside this app or was already counted.'),
+          title: Text(l10n.payment_noTransactionTitle),
+          content: Text(l10n.payment_noTransactionBody),
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK')),
+                child: Text(l10n.common_ok)),
           ],
         ),
       );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2180,7 +2181,10 @@ class PaymentAccountSelector extends StatelessWidget {
       children: [
         Row(children: [
           Expanded(
-            child: Text(noTransaction ? 'No transaction' : label,
+            child: Text(
+                noTransaction
+                    ? AppLocalizations.of(context)!.payment_noTransactionTitle
+                    : (label ?? AppLocalizations.of(context)!.add_transaction_account),
                 style: const TextStyle(
                     fontSize: 12, fontWeight: FontWeight.bold)),
           ),

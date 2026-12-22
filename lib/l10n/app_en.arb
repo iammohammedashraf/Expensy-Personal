@@ -1288,6 +1288,8 @@
   },
   "accounts_cannotDeleteAccount": "Cannot Delete Account",
   "common_ok": "OK",
+  "payment_noTransactionTitle": "No transaction",
+  "payment_noTransactionBody": "Only the debt, loan or plan is updated. No transaction is created and no account balance changes. Use it when the money moved outside this app or was already counted.",
   "certificates_title": "Time Deposits & Certificates",
   "certificates_addCertificate": "Add Certificate",
   "certificates_editCertificate": "Edit Certificate",

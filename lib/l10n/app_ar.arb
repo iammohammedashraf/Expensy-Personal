@@ -866,6 +866,8 @@
   "accounts_dueOnDay": "الاستحقاق يوم {day}",
   "accounts_cannotDeleteAccount": "لا يمكن حذف الحساب",
   "common_ok": "موافق",
+  "payment_noTransactionTitle": "من غير حركة",
+  "payment_noTransactionBody": "الدين أو القرض أو الخطة بس هما اللي بيتحدّثوا. مفيش حركة بتتعمل ومفيش رصيد حساب بيتغيّر. استخدمها لما الفلوس تتحرك برّه التطبيق أو تكون محسوبة قبل كده.",
   "certificates_title": "الودائع لأجل والشهادات",
   "certificates_addCertificate": "إضافة شهادة",
   "certificates_editCertificate": "تعديل الشهادة",
