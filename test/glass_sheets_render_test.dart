@@ -4,6 +4,7 @@
 // theme is built, because the theme carries the surface colour and the corner
 // radius; the frames are the choice, and the test only guarantees each one
 // actually opened.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -241,6 +242,11 @@ Future<AppProvider> _seed([String lang = 'en']) async {
   // has to be set again here or an Arabic frame renders Latin digits.
   app.settings.languageCode = lang;
   ServiceLocalizations.setLanguageCode(lang);
+  // The provider re-applies the saved language when it loads, so the
+  // language goes where the app reads it, not only into the setter.
+  SharedPreferences.setMockInitialValues({
+    'settings': jsonEncode({'languageCode': lang}),
+  });
   Numerals.setLanguageCode(lang);
   return app;
 }
@@ -315,9 +321,19 @@ void main() {
         tester.view.devicePixelRatio = 3.0;
         tester.view.physicalSize = const Size(1170, 2532);
         ServiceLocalizations.setLanguageCode(lang);
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': lang}),
+        });
         Numerals.setLanguageCode(lang);
         addTearDown(() {
           ServiceLocalizations.setLanguageCode('en');
+          // The provider re-applies the saved language when it loads, so the
+          // language goes where the app reads it, not only into the setter.
+          SharedPreferences.setMockInitialValues({
+            'settings': jsonEncode({'languageCode': 'en'}),
+          });
           Numerals.setLanguageCode('en');
         });
 

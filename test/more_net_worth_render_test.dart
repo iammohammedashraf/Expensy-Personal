@@ -2,6 +2,7 @@
 // gives the headline and is drawn as money like every other figure. The frame
 // is the point - this is the last site the sweep touches, and it is checked by
 // eye before it ships, not after.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -141,6 +142,11 @@ void main() {
       Numerals.setLanguageCode(lang);
       addTearDown(() => Numerals.setLanguageCode('en'));
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;

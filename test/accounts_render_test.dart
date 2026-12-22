@@ -1,5 +1,6 @@
 // Draws the Accounts screen at phone size with real accounts and a card, and
 // keeps the pixels in build/screenshots.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -151,6 +152,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
       await _settle(tester);

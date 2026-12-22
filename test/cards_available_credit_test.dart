@@ -2,6 +2,7 @@
 // each card. That figure is the limit minus what the card carries, printed as
 // the app prints money, and the header's total is the sum of those figures -
 // not a second, separate calculation. Rendered in English and Arabic.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -224,6 +225,11 @@ void main() {
       Numerals.setLanguageCode(lang);
       addTearDown(() => Numerals.setLanguageCode('en'));
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;

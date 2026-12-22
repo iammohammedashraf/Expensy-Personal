@@ -1,5 +1,6 @@
 // Draws the account detail screen at phone size in both languages, with real
 // transactions behind it, and keeps the pixels in build/screenshots.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -178,6 +179,11 @@ void main() {
       expect(app.accountById('acc_cib')!.balance, 45560);
       // After the load: the provider aligns the language from settings.
       ServiceLocalizations.setLanguageCode(entry.key);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
       await tester.pumpWidget(
           _app(app, const AccountDetailScreen(accountId: 'acc_cib'), entry.value));
       await _settle(tester);

@@ -3,6 +3,7 @@
 // app puts it. These frames are how that change is seen before it ships: the
 // question is whether the figures still line up in their columns without the
 // tabular treatment they used to carry. English and Arabic.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -151,6 +152,11 @@ void main() {
       Numerals.setLanguageCode(lang);
       addTearDown(() => Numerals.setLanguageCode('en'));
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -162,6 +168,11 @@ void main() {
       final (app, cert) = await _seed();
       Numerals.setLanguageCode(lang);
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       await tester.pumpWidget(_app(app, const CertificatesScreen(), lang));
       await _settle(tester);
 

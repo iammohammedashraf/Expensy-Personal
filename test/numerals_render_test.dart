@@ -1,6 +1,7 @@
 // Draws the screens that carry the most figures, in both languages, so the
 // numeral pass is looked at rather than trusted: Home, the transactions list
 // and the entry card. Every figure here comes from the app's own widgets.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -181,6 +182,11 @@ void main() {
       (tester) async {
     await _loadFonts();
     ServiceLocalizations.setLanguageCode('ar');
+    // The provider re-applies the saved language when it loads, so the
+    // language goes where the app reads it, not only into the setter.
+    SharedPreferences.setMockInitialValues({
+      'settings': jsonEncode({'languageCode': 'ar'}),
+    });
     addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
     final percent = Numerals.percent(21.5, decimals: 1);
     final text = '$percent سنويًا';
@@ -218,6 +224,11 @@ void main() {
     // What the app itself does when it draws in a language: the numerals and
     // the date locale both follow it.
     ServiceLocalizations.setLanguageCode(arabic ? 'ar' : 'en');
+    // The provider re-applies the saved language when it loads, so the
+    // language goes where the app reads it, not only into the setter.
+    SharedPreferences.setMockInitialValues({
+      'settings': jsonEncode({'languageCode': arabic ? 'ar' : 'en'}),
+    });
     addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;

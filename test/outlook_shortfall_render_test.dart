@@ -1,6 +1,7 @@
 // Draws the Outlook screen with the shape of data that produced the wrong
 // figure: nothing due before payday, and 8,000 of circles due the week after.
 // The card must read zero and name 1 January, not a comfortable green number.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -278,6 +279,11 @@ void main() {
     // The real app sets this when the language changes; the harness has to do
     // it too, or the render is English numerals in Arabic words.
     ServiceLocalizations.setLanguageCode('ar');
+    // The provider re-applies the saved language when it loads, so the
+    // language goes where the app reads it, not only into the setter.
+    SharedPreferences.setMockInitialValues({
+      'settings': jsonEncode({'languageCode': 'ar'}),
+    });
     addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
     await tester.pumpWidget(_app(app, const OutlookScreen(), locale: 'ar'));
     await _settle(tester);
@@ -325,6 +331,11 @@ void main() {
     await _capture(tester, 'outlook-4-bar-en');
 
     ServiceLocalizations.setLanguageCode('ar');
+    // The provider re-applies the saved language when it loads, so the
+    // language goes where the app reads it, not only into the setter.
+    SharedPreferences.setMockInitialValues({
+      'settings': jsonEncode({'languageCode': 'ar'}),
+    });
     addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
     await tester.pumpWidget(_app(app, const OutlookScreen(), locale: 'ar'));
     await _settle(tester);

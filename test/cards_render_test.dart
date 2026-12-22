@@ -1,5 +1,6 @@
 // Draws the Cards tab at phone size with two cards, and keeps the pixels in
 // build/screenshots.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -162,8 +163,19 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      // The provider re-applies the saved language when it loads, so the
+      // language goes into the preferences the app reads, not into a setter
+      // that load() would overwrite. This is the phone's own order.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
       await _settle(tester);
@@ -207,6 +219,9 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       final app = AppProvider();
       await app.load();
       app.settings.currency = 'EGP';
@@ -234,6 +249,11 @@ void main() {
       app.settings.appFont = 'inter';
 
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
       await _settle(tester);

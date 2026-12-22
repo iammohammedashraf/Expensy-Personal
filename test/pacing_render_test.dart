@@ -1,6 +1,7 @@
 // The budget card with a bill already scheduled this month, drawn in both
 // languages. Before the pacing fix the card read "on track, safe to spend X a
 // day" with the bill ignored; the frame is the proof of the difference.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -172,6 +173,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       await tester.pumpWidget(_app(app, const BudgetScreen(), lang));
       await _settle(tester);

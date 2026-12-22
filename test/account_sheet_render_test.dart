@@ -1,6 +1,7 @@
 // Draws the account and card sheets with the keyboard up, in both languages:
 // the state a form actually breaks in, and the one a render without focus
 // never shows.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -145,6 +146,11 @@ void main() {
 
     final app = await _seed();
     ServiceLocalizations.setLanguageCode(lang);
+    // The provider re-applies the saved language when it loads, so the
+    // language goes where the app reads it, not only into the setter.
+    SharedPreferences.setMockInitialValues({
+      'settings': jsonEncode({'languageCode': lang}),
+    });
     await tester.pumpWidget(_app(app, const AccountsScreen(), locale));
     await _settle(tester);
 

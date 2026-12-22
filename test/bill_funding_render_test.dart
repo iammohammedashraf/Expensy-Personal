@@ -4,6 +4,7 @@
 // theme is built, because the theme carries the surface colour and the corner
 // radius; the frames are the choice, and the test only guarantees each one
 // actually opened.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -206,9 +207,19 @@ void main() {
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       Numerals.setLanguageCode(lang);
       addTearDown(() {
         ServiceLocalizations.setLanguageCode('en');
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
         Numerals.setLanguageCode('en');
       });
 
@@ -346,9 +357,19 @@ void main() {
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       Numerals.setLanguageCode(lang);
       addTearDown(() {
         ServiceLocalizations.setLanguageCode('en');
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
         Numerals.setLanguageCode('en');
       });
 
@@ -375,9 +396,19 @@ void main() {
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       Numerals.setLanguageCode(lang);
       addTearDown(() {
         ServiceLocalizations.setLanguageCode('en');
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
         Numerals.setLanguageCode('en');
       });
 
@@ -407,9 +438,19 @@ void main() {
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       Numerals.setLanguageCode(lang);
       addTearDown(() {
         ServiceLocalizations.setLanguageCode('en');
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
         Numerals.setLanguageCode('en');
       });
 
@@ -444,9 +485,19 @@ void main() {
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       Numerals.setLanguageCode(lang);
       addTearDown(() {
         ServiceLocalizations.setLanguageCode('en');
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
         Numerals.setLanguageCode('en');
       });
 
@@ -504,9 +555,19 @@ void main() {
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       Numerals.setLanguageCode(lang);
       addTearDown(() {
         ServiceLocalizations.setLanguageCode('en');
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
         Numerals.setLanguageCode('en');
       });
 
@@ -629,9 +690,19 @@ void main() {
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       Numerals.setLanguageCode(lang);
       addTearDown(() {
         ServiceLocalizations.setLanguageCode('en');
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
         Numerals.setLanguageCode('en');
       });
 
@@ -707,9 +778,19 @@ void main() {
       final app = await _seedBill();
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       Numerals.setLanguageCode(lang);
       addTearDown(() {
         ServiceLocalizations.setLanguageCode('en');
+        // The provider re-applies the saved language when it loads, so the
+        // language goes where the app reads it, not only into the setter.
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
         Numerals.setLanguageCode('en');
       });
 

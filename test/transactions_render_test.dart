@@ -2,6 +2,7 @@
 // surfaces it opens: a split payment's breakdown, a transfer's dialog and the
 // advanced filters. Every figure the frames show is asserted here first, so a
 // day's total that does not add up fails the test rather than the review.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -306,6 +307,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       for (final entry in const [
         [1080, 2400, 'ledger-1-360'],
@@ -395,6 +401,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
 
       final split = app.transactions.firstWhere((t) => t.id == 'tx_split');
@@ -435,6 +446,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
 
       await tester.pumpWidget(
@@ -469,6 +485,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
 
       await tester.pumpWidget(
@@ -502,6 +523,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
 
       await tester.pumpWidget(

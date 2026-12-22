@@ -1,6 +1,7 @@
 // Draws the transaction row for a payment the app wrote for a recurring plan,
 // next to an ordinary one, in both languages: the chip carries the fact now,
 // so the title is the plan's own name.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -162,6 +163,11 @@ void main() {
       // The app sets the service locale from settings at startup; a widget
       // test has to do the same or every category name resolves to English.
       ServiceLocalizations.setLanguageCode(locale);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': locale}),
+      });
       Numerals.setArabicIndic(locale == 'ar');
       await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
         value: app,

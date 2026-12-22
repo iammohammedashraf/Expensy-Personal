@@ -1,6 +1,7 @@
 // Draws the Gam3ya list and one circle's detail in both languages, with one
 // circle whose turn month is set and one whose turn month is not: the unset
 // case has to read as a circle that does not know yet, not as month zero.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -175,6 +176,11 @@ void main() {
     await db.insertGam3yaPayment(earlyPayment);
     await app.load();
     ServiceLocalizations.setLanguageCode('en');
+    // The provider re-applies the saved language when it loads, so the
+    // language goes where the app reads it, not only into the setter.
+    SharedPreferences.setMockInitialValues({
+      'settings': jsonEncode({'languageCode': 'en'}),
+    });
     await tester
         .pumpWidget(_app(app, const Gam3yaScreen(), const Locale('en')));
     await _settle(tester);
@@ -246,6 +252,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(entry.key);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
       await _settle(tester);
@@ -273,6 +284,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(entry.key);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
       await _settle(tester);
@@ -346,6 +362,11 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(entry.key);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
       await _settle(tester);
@@ -406,6 +427,11 @@ void main() {
       app.settings.currency = 'EGP';
       app.settings.appFont = 'inter';
       ServiceLocalizations.setLanguageCode(entry.key);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
       await _settle(tester);
@@ -423,6 +449,11 @@ void main() {
 
       final app = await _seed();
       ServiceLocalizations.setLanguageCode(entry.key);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': entry.key}),
+      });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(
           app, const Gam3yaDetailScreen(gam3yaId: 'gam_unset'), entry.value));

@@ -1,5 +1,6 @@
 // Draws Home at three phone widths, so a tile that overflows or truncates at
 // 360 or 400 shows up next to the 390 it was designed at.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -205,6 +206,11 @@ void main() {
       final app = await _seed();
       expect(app.accountById('acc_cib')!.balance, 45560);
       ServiceLocalizations.setLanguageCode(lang);
+      // The provider re-applies the saved language when it loads, so the
+      // language goes where the app reads it, not only into the setter.
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       for (final entry in const [
         [1080, 2400, 'home-1-360'],
