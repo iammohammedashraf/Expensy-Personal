@@ -77,10 +77,6 @@ class TransferPairTile extends StatelessWidget {
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Wrap(spacing: 6, runSpacing: 3, children: [
-            // The time sits here rather than in the trailing column: the fee
-            // needs that line under the amount, and a row that carries one
-            // must read at the same size as the payment rows do.
-            Text(timeText, style: TextStyle(fontSize: 11, color: muted)),
             if (title.isNotEmpty)
               Text(title, style: TextStyle(fontSize: 11.5, color: muted)),
           ]),
@@ -89,6 +85,7 @@ class TransferPairTile extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
+            Text(timeText, style: TextStyle(fontSize: 10.5, color: muted)),
             Text(outText,
                 style: TextStyle(
                     fontSize: 13.5,
@@ -107,16 +104,22 @@ class TransferPairTile extends StatelessWidget {
             if (feeText != null)
               Padding(
                 padding: const EdgeInsets.only(top: 1),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 104),
+                // Scaled to the line the column has left rather than given a
+                // line of its own: the time stays where every other row puts
+                // it, and the chip still reads under the amount.
+                child: SizedBox(
+                  height: 13,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerEnd,
                     // Named the way the screen names it: رسوم in Arabic, never
                     // the English word on an Arabic page.
-                    child: FeeTab(
-                        label: AppLocalizations.of(context)!
-                            .transactions_feeTag(feeText!)),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 104),
+                      child: FeeTab(
+                          label: AppLocalizations.of(context)!
+                              .transactions_feeTag(feeText!)),
+                    ),
                   ),
                 ),
               ),
