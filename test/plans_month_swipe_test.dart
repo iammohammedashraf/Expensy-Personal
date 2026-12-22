@@ -57,9 +57,12 @@ Future<AppProvider> _seed() async {
 }
 
 String _headline(WidgetTester tester) {
-  final text = find.descendant(
-      of: find.byKey(const Key('instScreenTotal')), matching: find.byType(Text));
-  return tester.widget<Text>(text.first).data ?? '';
+  // The figure is drawn as spans, so its text is read off the rendered line
+  // rather than off a Text widget's data.
+  final line = find.descendant(
+      of: find.byKey(const Key('instScreenTotal')),
+      matching: find.byType(RichText));
+  return tester.widget<RichText>(line.first).text.toPlainText();
 }
 
 void main() {
