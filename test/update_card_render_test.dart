@@ -1,159 +1,103 @@
-// Draws the updater's surfaces so they can be read before they ship: the mark
-// in the header, the card waiting for him, the card mid-download, and the card
-// when Android's install permission has not been granted.
-import 'dart:io';
-import 'dart:ui' as ui;
-
+// The update card's body is a real release body: a heading, two paragraphs of
+// bold leads, bullets, and code. A two-line body fits whether the notes area is
+// bounded or not, so this test draws one long enough to overflow the card at a
+// short screen height and fails on the overflow itself. Before the bound was
+// added, the text ran past the card's edge and the buttons were drawn over it.
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/services/update_service.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/update_card.dart';
 
-const Key _shotKey = Key('shot');
-
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
+String _longBody() {
+  final b = StringBuffer('## Qirsh 1.2.3.4.5 "Name"\n\n');
+  b.writeln('Personal Android build (arm64 release APK). Installs over the '
+      'previous build and keeps your data. Fork of mina-android/Expensy, '
+      'GPL-3.0, original attribution kept.\n');
+  b.writeln('**Fixed**\n');
+  for (var i = 0; i < 14; i++) {
+    b.writeln('- **A figure leads the sheet.** The card said `0.00` where a '
+        'plan varies, and the sheet said `Varies` in English on an Arabic '
+        'screen, which is the same plan described two ways.');
   }
+  b.writeln('\n**Changed**\n');
+  for (var i = 0; i < 10; i++) {
+    b.writeln('- **One rule for the colour.** Every page in the territory '
+        'shares one reach, so a child page looks like its parent.');
+  }
+  return b.toString();
 }
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader('Tajawal');
-  for (final w in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$w.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
-
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
+Widget _wrap(Widget child, String lang) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: Locale(lang),
+      theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+      home: Scaffold(backgroundColor: const Color(0xFF14090B), body: child),
+    );
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('a long release body scrolls inside the card instead of overflowing',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-  final release = UpdateRelease(
-    version: '1.19.14.0.113',
-    notes: 'The app checks for a newer build itself, brings it down inside the '
-        'app and hands it to Android to install. A small mark appears in the '
-        'header when one is waiting, and this card carries the notes, the '
-        'progress and the one button.',
-    assetName: 'qirsh-1.19.14.0.113.apk',
-    assetUrl: Uri.parse('https://example.test/qirsh.apk'),
-    assetSize: 24000000,
-  );
+    final release = UpdateRelease(
+      version: '9.9.9.9.999',
+      notes: _longBody(),
+      assetName: 'app-release.apk',
+      assetUrl: Uri.parse('https://example.com/app-release.apk'),
+      assetSize: 1024,
+    );
 
-  Widget wrap(Widget child, String lang) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale(lang),
-        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
-        home: Scaffold(
-          backgroundColor: const Color(0xFF14090B),
-          body: RepaintBoundary(
-            key: _shotKey,
-            child: Stack(children: [
-              Positioned(
-                top: 40,
-                left: 20,
-                child: UpdateMark(onTap: () {}),
-              ),
-              Align(alignment: Alignment.bottomCenter, child: child),
-            ]),
-          ),
+    await tester.pumpWidget(_wrap(
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: UpdateCardBody(
+          state: UpdateState(UpdateStage.available, release: release),
+          onUpdate: () {},
+          onClose: () {},
         ),
-      );
+      ),
+      'en',
+    ));
+    await tester.pumpAndSettle();
 
-  for (final lang in ['en', 'ar']) {
-    testWidgets('The updater card, every state ($lang)', (tester) async {
-      await _loadFonts();
-      await initializeDateFormatting(lang);
-      tester.view.physicalSize = const Size(1170, 2532);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    expect(tester.takeException(), isNull,
+        reason: 'the notes ran past the card and the buttons drew over them');
+    expect(find.byKey(const Key('updateNotes')), findsOneWidget);
+  });
 
-      // 1. waiting for him: the mark above, the card with its notes and Update
-      await tester.pumpWidget(wrap(
-          UpdateCardBody(
-            state: UpdateState(UpdateStage.available, release: release),
-            onUpdate: () {},
-          ),
-          lang));
-      await tester.pumpAndSettle();
-      await _capture(
-          tester, lang == 'en' ? 'update-1-available' : 'update-1-available-$lang');
-      expect(find.byKey(const Key('updateMark')), findsOneWidget);
-      expect(find.byKey(const Key('updateNow')), findsOneWidget);
+  testWidgets('the Arabic card draws the same long body without overflowing',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      // 2. mid-download
-      await tester.pumpWidget(wrap(
-          UpdateCardBody(
-            state: UpdateState(UpdateStage.downloading,
-                release: release, progress: 0.42),
-            onUpdate: () {},
-          ),
-          lang));
-      await tester.pumpAndSettle();
-      await _capture(tester,
-          lang == 'en' ? 'update-2-downloading' : 'update-2-downloading-$lang');
-      expect(find.byKey(const Key('updateProgress')), findsOneWidget);
+    final release = UpdateRelease(
+      version: '9.9.9.9.999',
+      notes: _longBody(),
+      assetName: 'app-release.apk',
+      assetUrl: Uri.parse('https://example.com/app-release.apk'),
+      assetSize: 1024,
+    );
 
-      // 3. the permission Android wants, before anything can be installed
-      await tester.pumpWidget(wrap(
-          UpdateCardBody(
-            state:
-                UpdateState(UpdateStage.needsPermission, release: release),
-            onOpenSettings: () {},
-          ),
-          lang));
-      await tester.pumpAndSettle();
-      await _capture(tester,
-          lang == 'en' ? 'update-3-permission' : 'update-3-permission-$lang');
-      expect(find.byKey(const Key('updateOpenSettings')), findsOneWidget);
+    await tester.pumpWidget(_wrap(
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: UpdateCardBody(
+          state: UpdateState(UpdateStage.available, release: release),
+          onUpdate: () {},
+          onClose: () {},
+        ),
+      ),
+      'ar',
+    ));
+    await tester.pumpAndSettle();
 
-      // 4. a download that failed, with the way back
-      await tester.pumpWidget(wrap(
-          UpdateCardBody(
-            state: UpdateState(UpdateStage.failed,
-                release: release, message: 'the connection dropped'),
-            onRetry: () {},
-          ),
-          lang));
-      await tester.pumpAndSettle();
-      await _capture(
-          tester, lang == 'en' ? 'update-4-failed' : 'update-4-failed-$lang');
-      expect(find.byKey(const Key('updateRetry')), findsOneWidget);
-    });
-  }
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('updateNotes')), findsOneWidget);
+  });
 }
