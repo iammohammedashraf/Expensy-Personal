@@ -52,11 +52,11 @@ class _VersionIndicatorState extends State<VersionIndicator>
     _pulseFor(_status);
   }
 
-  /// A dot that moves all the time stops being a signal. It pulses only when
-  /// there is something to do about it.
+  /// The dot glows and fades whenever it is saying something. The one state it
+  /// holds still in is the one where nothing has answered yet: there is no
+  /// answer to animate.
   void _pulseFor(VersionStatus status) {
-    final wanted =
-        status == VersionStatus.oneBehind || status == VersionStatus.outdated;
+    final wanted = status != VersionStatus.unknown;
     if (wanted && !_pulse.isAnimating) {
       _pulse.repeat(reverse: true);
     } else if (!wanted && _pulse.isAnimating) {
