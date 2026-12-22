@@ -2504,6 +2504,17 @@ enum EmberMoneyVariant { plain, hero }
 /// Arabic-Indic digits, which draw a zero as a dot.
 final RegExp _arabicDigits = RegExp(r'[\u0660-\u0669]');
 
+/// The action button on a sheet: the app's own accent, in both languages, so
+/// the sheet belongs to the page behind it rather than to the theme's default
+/// primary. One style for every sheet that saves, applies or confirms.
+ButtonStyle sheetActionStyle({Color? background, Color? foreground}) =>
+    FilledButton.styleFrom(
+      backgroundColor: background ?? Ember.saveExpense,
+      foregroundColor: foreground ?? Ember.saveText,
+      minimumSize: const Size.fromHeight(46),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    );
+
 class EmberMoney extends StatelessWidget {
   /// The app's own formatted amount, as [formatAmount] writes it:
   /// "2,480.00 EGP", "٢٬٤٨٠.٠٠ ج.م", "-1,234.56 EGP".

@@ -475,13 +475,7 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: cs.primary,
-                  foregroundColor: cs.onPrimary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
+                style: sheetActionStyle(),
                 onPressed: _isProcessing || eligibleSources.isEmpty
                     ? null
                     : () => _submitPayment(app, statement),

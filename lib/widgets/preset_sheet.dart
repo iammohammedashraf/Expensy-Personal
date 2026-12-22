@@ -456,6 +456,8 @@ class _PresetSheetState extends State<PresetSheet> {
                 _submit();
               },
               style: FilledButton.styleFrom(
+                backgroundColor: Ember.saveExpense,
+                foregroundColor: Ember.saveText,
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),

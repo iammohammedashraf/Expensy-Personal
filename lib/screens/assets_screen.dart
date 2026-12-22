@@ -389,6 +389,8 @@ class _AssetSheetState extends State<_AssetSheet> {
             FilledButton(
               onPressed: () { AppHaptics.tap(context, HapticStrength.light); _submit(); },
               style: FilledButton.styleFrom(
+                backgroundColor: Ember.saveExpense,
+                foregroundColor: Ember.saveText,
                   minimumSize: const Size.fromHeight(50),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(28))),

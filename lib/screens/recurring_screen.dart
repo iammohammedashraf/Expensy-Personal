@@ -1762,6 +1762,8 @@ class _RecurringSheetState extends State<_RecurringSheet> {
               ? l10n.accounts_saveChanges
               : l10n.recurring_addRecurringBtn),
           style: FilledButton.styleFrom(
+            backgroundColor: Ember.saveExpense,
+            foregroundColor: Ember.saveText,
               minimumSize: const Size.fromHeight(50),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(28))),

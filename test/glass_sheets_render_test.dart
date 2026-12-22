@@ -20,6 +20,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/widgets/home/select_period_sheet.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/publish_ledger.dart';
@@ -144,4 +145,59 @@ void main() {
       await _capture(tester, 'glass-period-${entry.key}');
     });
   }
+  // The app is black, and a frosted pane over a black page looks exactly like
+  // an opaque one. This draws the same sheet over something bright, so the
+  // frost has something to show through it: if the pane were opaque the block
+  // behind would vanish at the sheet's edge, and if it is glass the block is
+  // still there, softened and tinted.
+  testWidgets('The pane over a bright page (en)', (tester) async {
+    await _loadFonts();
+    await initializeDateFormatting('en');
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await seedPublishLedger();
+    ServiceLocalizations.setLanguageCode('en');
+
+    await tester.pumpWidget(_app(
+      app,
+      Builder(builder: (context) {
+        return Scaffold(
+          backgroundColor: const Color(0xFF120C0E),
+          body: Column(
+            children: [
+              Container(
+                height: 420,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFFFFC857), Color(0xFFFF6F5E)],
+                  ),
+                ),
+              ),
+              const Spacer(),
+              TextButton(
+                onPressed: () => showSelectPeriodSheet(context),
+                child: const Text('open'),
+              ),
+              const SizedBox(height: 200),
+            ],
+          ),
+        );
+      }),
+      const Locale('en'),
+    ));
+    await _settle(tester);
+    while (tester.takeException() != null) {}
+
+    await tester.tap(find.text('open'));
+    await _settle(tester);
+    while (tester.takeException() != null) {}
+
+    expect(find.text('Select Period'), findsOneWidget);
+    await _capture(tester, 'glass-over-bright');
+  });
 }

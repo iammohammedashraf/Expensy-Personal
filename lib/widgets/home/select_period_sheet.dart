@@ -282,6 +282,7 @@ class _SelectPeriodSheetState extends State<_SelectPeriodSheet> {
         SizedBox(
           width: double.infinity,
           child: FilledButton(
+            style: sheetActionStyle(),
             onPressed: _apply,
             child: Text(l10n.period_apply),
           ),

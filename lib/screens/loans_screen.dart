@@ -784,6 +784,7 @@ class _LoanSheetState extends State<LoanSheet> {
 
               // Save Button
               FilledButton(
+                style: sheetActionStyle(),
                 onPressed: () async {
                   if (!_formKey.currentState!.validate()) return;
 

@@ -976,6 +976,8 @@ class _BudgetSheetState extends State<_BudgetSheet> {
               icon: Icon(isEdit ? Icons.save_outlined : Icons.add),
               label: Text(isEdit ? l10n.budget_saveChanges : l10n.budget_setBudget),
               style: FilledButton.styleFrom(
+                backgroundColor: Ember.saveExpense,
+                foregroundColor: Ember.saveText,
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(28)),
