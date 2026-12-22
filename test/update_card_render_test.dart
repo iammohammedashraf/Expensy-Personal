@@ -98,6 +98,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('updateNotes')), findsOneWidget);
+    // No notes area at all: this build has no Arabic body, and an English one
+    // on an Arabic screen is mangled by bidi.
+    expect(find.byKey(const Key('updateNotes')), findsNothing,
+        reason: 'the Arabic card shows the version and the button, no body');
   });
 }
