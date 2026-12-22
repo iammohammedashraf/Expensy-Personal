@@ -1,6 +1,6 @@
-// The Transactions list in Arabic: a transfer row that carries an extra fee
-// and an expense row that carries one, so the two can be read side by side.
-// The fee must sit under the amount on both, not among the chips.
+// A hand-edited balance leaves a correction row in the Transactions list: it
+// names the direction as a word, carries no sign, is drawn read-only, and
+// deleting it puts the money back. Rendered in English and Arabic.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -189,6 +189,11 @@ void main() {
 
       // Deleting it puts the money back: the withdrawal returns what it took.
       await app.deleteTransaction(byAmount[250]!.id);
+      // A delete schedules the home-widget and net-worth writes on timers;
+      // let them fire here so the test does not end with them still pending.
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(app.accountById('cib')!.balance, before - 250 + 90 + 250);
     });
   }
