@@ -102,17 +102,15 @@ void main() {
       await app.load();
       app.settings.currency = 'EGP';
       app.settings.appFont = 'inter';
-      app.accounts = [
-        Account(
-          id: 'cib',
-          name: 'CIB',
-          type: 'bank',
-          balance: 1000,
-          currency: 'EGP',
-          colorValue: 0xFF42A5F5,
-          createdAt: DateTime(2026, 1, 1),
-        ),
-      ];
+      await app.addAccount(Account(
+        id: 'cib',
+        name: 'CIB',
+        type: 'bank',
+        balance: 1000,
+        currency: 'EGP',
+        colorValue: 0xFF42A5F5,
+        createdAt: DateTime(2026, 1, 1),
+      ));
       await app.addCategory(AppCategory(
         id: 'cat_food',
         name: 'Food',

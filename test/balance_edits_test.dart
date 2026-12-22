@@ -71,9 +71,13 @@ void main() {
       expect(e.accountId, 'a1');
       expect(provider.accountById('a1')!.balance, 1600);
 
-      // Nothing else was written: no transaction, so no category, so no
-      // income and no expense.
-      expect(provider.transactions, isEmpty);
+      // The edit leaves a balance correction behind - his rule, since a
+      // figure changed by hand is money moving - and nothing that counts as
+      // income or spending.
+      final corrections =
+          provider.transactions.where((t) => t.isCorrection).toList();
+      expect(corrections, hasLength(1));
+      expect(corrections.single.amount, 600);
       expect(await db.getBalanceEdits(), hasLength(1));
     });
 
@@ -211,8 +215,8 @@ void main() {
           reason: 'no category moves, because no category is involved');
       expect(budgetSpent(), beforeBudget,
           reason: 'a budget cannot see a balance edit');
-      expect(provider.transactions.length, beforeTxCount,
-          reason: 'no transaction is written for a balance edit');
+      expect(provider.transactions.length, beforeTxCount + 1,
+          reason: 'a balance edit writes its correction and nothing else');
     });
   });
 
