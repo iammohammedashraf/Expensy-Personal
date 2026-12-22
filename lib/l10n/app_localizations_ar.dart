@@ -6214,4 +6214,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get split_summaryPrefix => 'مقسوم';
+
+  @override
+  String get card_instalmentsThisMonth => "هذا الشهر، وفيه أقساط مستحقة";
+
+  @override
+  String get card_instalmentsNextMonthPaid => "الشهر القادم، وقد سُدِّد هذا الشهر";
+
+  @override
+  String get card_instalmentsPastMonth => "شهر سابق";
+
+  @override
+  String get card_instalmentsUpcomingMonth => "شهر قادم";
+
+  @override
+  String card_instalmentsDueInMonth(Object month) {
+    return "المستحق في $month";
+  }
+
+  @override
+  String card_instalmentsNoneInMonth(Object month) {
+    return "لا أقساط مستحقة في $month.";
+  }
+
+  @override
+  String get debt_due => "مستحق";
+
+  @override
+  String get debt_payment => "دفعة";
+
+  @override
+  String get debt_movedMoney => "حرّك رصيدًا";
+
+  @override
+  String get debt_noTransaction => "بدون حركة";
+
+  @override
+  String debt_allWith(Object name) {
+    return "كل الديون مع $name";
+  }
 }

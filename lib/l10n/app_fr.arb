@@ -1170,5 +1170,16 @@
   "version_stateUnknown": "Pas encore vérifié",
   "correction_title": "Correction de solde",
   "correction_deposit": "Dépôt",
-  "correction_withdrawal": "Retrait"
+  "correction_withdrawal": "Retrait",
+  "card_instalmentsThisMonth": "This month, with pending instalments",
+  "card_instalmentsNextMonthPaid": "Next month, all of this month is paid",
+  "card_instalmentsPastMonth": "Past month",
+  "card_instalmentsUpcomingMonth": "Upcoming month",
+  "card_instalmentsDueInMonth": "Due in {month}",
+  "card_instalmentsNoneInMonth": "No instalments fall in {month}.",
+  "debt_due": "Due",
+  "debt_payment": "Payment",
+  "debt_movedMoney": "Moved money",
+  "debt_noTransaction": "No transaction",
+  "debt_allWith": "All debts with {name}"
 }

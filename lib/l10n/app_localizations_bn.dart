@@ -6188,4 +6188,43 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get split_summaryPrefix => 'Split';
+
+  @override
+  String get card_instalmentsThisMonth => "This month, with pending instalments";
+
+  @override
+  String get card_instalmentsNextMonthPaid => "Next month, all of this month is paid";
+
+  @override
+  String get card_instalmentsPastMonth => "Past month";
+
+  @override
+  String get card_instalmentsUpcomingMonth => "Upcoming month";
+
+  @override
+  String card_instalmentsDueInMonth(Object month) {
+    return "Due in $month";
+  }
+
+  @override
+  String card_instalmentsNoneInMonth(Object month) {
+    return "No instalments fall in $month.";
+  }
+
+  @override
+  String get debt_due => "Due";
+
+  @override
+  String get debt_payment => "Payment";
+
+  @override
+  String get debt_movedMoney => "Moved money";
+
+  @override
+  String get debt_noTransaction => "No transaction";
+
+  @override
+  String debt_allWith(Object name) {
+    return "All debts with $name";
+  }
 }

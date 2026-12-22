@@ -1171,5 +1171,16 @@
   "version_stateUnknown": "এখনও দেখা হয়নি",
   "correction_title": "ব্যালেন্স সংশোধন",
   "correction_deposit": "জমা",
-  "correction_withdrawal": "উত্তোলন"
+  "correction_withdrawal": "উত্তোলন",
+  "card_instalmentsThisMonth": "This month, with pending instalments",
+  "card_instalmentsNextMonthPaid": "Next month, all of this month is paid",
+  "card_instalmentsPastMonth": "Past month",
+  "card_instalmentsUpcomingMonth": "Upcoming month",
+  "card_instalmentsDueInMonth": "Due in {month}",
+  "card_instalmentsNoneInMonth": "No instalments fall in {month}.",
+  "debt_due": "Due",
+  "debt_payment": "Payment",
+  "debt_movedMoney": "Moved money",
+  "debt_noTransaction": "No transaction",
+  "debt_allWith": "All debts with {name}"
 }

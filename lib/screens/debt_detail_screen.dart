@@ -34,22 +34,24 @@ class DebtDetailScreen extends StatelessWidget {
     final payments = app.paymentsFor(live.id);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          person?.name ?? (isLent ? l10n.lended_person_lent : l10n.lended_person_borrowed),
-          style: const TextStyle(fontWeight: FontWeight.w800),
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          if (person != null)
-            IconButton(
-              tooltip: 'Edit',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => LendedPersonScreen.editEntry(context, person),
-            ),
-        ],
-      ),
-      body: ListView(
+      body: EmberPage(
+        screenId: 'debts',
+        child: Column(children: [
+          EmberHeader(
+            title: person?.name ??
+                (isLent ? l10n.lended_person_lent : l10n.lended_person_borrowed),
+            onBack: () => Navigator.maybePop(context),
+            trailing: person == null
+                ? null
+                : IconButton(
+                    tooltip: l10n.recurring_edit,
+                    icon: const Icon(Icons.edit_outlined, color: Ember.text),
+                    onPressed: () =>
+                        LendedPersonScreen.editEntry(context, person),
+                  ),
+          ),
+          Expanded(
+            child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           // ── The debt itself ────────────────────────────────────────────
@@ -99,13 +101,16 @@ class DebtDetailScreen extends StatelessWidget {
               ),
                 const SizedBox(height: 12),
                 Row(children: [
-                  _Figure(label: 'Paid', value: fmt(live.paidAmount)),
+                  _Figure(
+                      label: l10n.loans_paid, value: fmt(live.paidAmount)),
                   const SizedBox(width: 24),
-                  _Figure(label: 'Outstanding', value: fmt(live.outstanding)),
+                  _Figure(
+                      label: l10n.insights_outstanding,
+                      value: fmt(live.outstanding)),
                   if (live.dueDate != null) ...[
                     const SizedBox(width: 24),
                     _Figure(
-                        label: 'Due',
+                        label: l10n.debt_due,
                         value: AppDate('d MMM').format(live.dueDate!)),
                   ],
                 ]),
@@ -141,7 +146,7 @@ class DebtDetailScreen extends StatelessWidget {
               TextButton.icon(
                 key: const Key('debtRecordPayment'),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('Record payment'),
+                label: Text(l10n.lended_payment_record),
                 onPressed: () => openDebtPaymentSheet(context, live),
               ),
           ]),
@@ -150,7 +155,7 @@ class DebtDetailScreen extends StatelessWidget {
           if (payments.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),
-              child: Text('No payments recorded yet.',
+              child: Text(l10n.loans_noPayments,
                   style: TextStyle(
                       fontSize: 12.5,
                       color: cs.onSurface.withValues(alpha: 0.5))),
@@ -162,7 +167,7 @@ class DebtDetailScreen extends StatelessWidget {
                 data: TransactionRowData(
                   title: p.notes.isNotEmpty
                       ? p.notes
-                      : (p.noTransaction ? 'Payment (no transaction)' : 'Payment'),
+                      : l10n.debt_payment,
                   timeText: AppDate('d MMM · h:mm a').format(p.date),
                   amountText: fmt(p.amount),
                   isIncome: false,
@@ -182,9 +187,10 @@ class DebtDetailScreen extends StatelessWidget {
                             .colorValue),
                       )
                     else
-                      TintedPill(label: 'No account', color: cs.outline),
+                      TintedPill(
+                          label: l10n.gam3ya_noAccount, color: cs.outline),
                     if (p.noTransaction)
-                      const FeeTab(label: 'No transaction'),
+                      FeeTab(label: l10n.debt_noTransaction),
                   ],
                   hasNote: p.notes.isNotEmpty,
                 ),
@@ -196,15 +202,20 @@ class DebtDetailScreen extends StatelessWidget {
           TextButton.icon(
             key: const Key('debtOpenPerson'),
             icon: const Icon(Icons.person_outline_rounded, size: 18),
-            label: Text(person == null ? 'Person' : 'All debts with ${person.name}'),
+            label: Text(person == null
+                ? l10n.lended_addPerson
+                : l10n.debt_allWith(person.name)),
             onPressed: person == null
                 ? null
                 : () => Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => LendedPersonScreen(person: person))),
           ),
-        ],
-      ),
-    );
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
   }
 
   /// One payment, in full. Editing a payment changes a debt's paid amount and
@@ -225,17 +236,24 @@ class DebtDetailScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Payment', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                Text(l10n.debt_payment,
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
-                _DetailLine(label: 'Amount', value: fmt(p.amount)),
                 _DetailLine(
-                    label: 'Date',
+                    label: l10n.lended_payment_amount, value: fmt(p.amount)),
+                _DetailLine(
+                    label: l10n.lended_payment_date,
                     value: dateWithOptionalTime(p.date,
                         datePattern: 'd MMM yyyy')),
-                _DetailLine(label: 'Account', value: acc?.name ?? 'None'),
                 _DetailLine(
-                    label: 'Moved money',
-                    value: p.noTransaction ? 'No' : 'Yes'),
+                    label: l10n.bulkEdit_account,
+                    value: acc?.name ?? l10n.common_none),
+                _DetailLine(
+                    label: l10n.debt_movedMoney,
+                    value: p.noTransaction
+                        ? l10n.common_none
+                        : (acc?.name ?? l10n.common_none)),
                 if (p.notes.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(p.notes,
@@ -256,7 +274,7 @@ class DebtDetailScreen extends StatelessWidget {
                             existing: live);
                       }
                     },
-                    child: const Text('Edit this debt'),
+                    child: Text(l10n.lended_person_editRecord),
                   ),
                 ),
               ],

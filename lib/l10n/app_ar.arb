@@ -2119,5 +2119,16 @@
   "picker_periodPm": "مساءً",
   "picker_pm": "م",
   "picker_done": "تم",
-  "split_summaryPrefix": "مقسوم"
+  "split_summaryPrefix": "مقسوم",
+  "card_instalmentsThisMonth": "هذا الشهر، وفيه أقساط مستحقة",
+  "card_instalmentsNextMonthPaid": "الشهر القادم، وقد سُدِّد هذا الشهر",
+  "card_instalmentsPastMonth": "شهر سابق",
+  "card_instalmentsUpcomingMonth": "شهر قادم",
+  "card_instalmentsDueInMonth": "المستحق في {month}",
+  "card_instalmentsNoneInMonth": "لا أقساط مستحقة في {month}.",
+  "debt_due": "مستحق",
+  "debt_payment": "دفعة",
+  "debt_movedMoney": "حرّك رصيدًا",
+  "debt_noTransaction": "بدون حركة",
+  "debt_allWith": "كل الديون مع {name}"
 }

@@ -55,7 +55,6 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
     final currency =
         card.currency.isEmpty ? app.settings.currency : card.currency;
@@ -83,17 +82,19 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
         0, (a, e) => a + e.key.amount * e.value.length);
     final monthLabel = AppDate('MMMM yyyy').format(month);
     final caption = month == curMonth
-        ? 'This month, with pending instalments'
+        ? l10n.card_instalmentsThisMonth
         : (month == DateTime(now.year, now.month + 1) && isAuto
-            ? 'Next month, all of this month is paid'
-            : (month.isBefore(curMonth) ? 'Past month' : 'Upcoming month'));
+            ? l10n.card_instalmentsNextMonthPaid
+            : (month.isBefore(curMonth)
+                ? l10n.card_instalmentsPastMonth
+                : l10n.card_instalmentsUpcomingMonth));
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHigh.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Ember.lineStrong),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,64 +103,65 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
           // carries only the action: the same fact is not printed twice.
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: TextButton.icon(
-              onPressed: () => showModalBottomSheet<void>(
- sheetAnimationStyle: kSheetMotion,
+            child: EmberPill(
+              key: const Key('instNewPlan'),
+              label: l10n.card_instalmentNewShort,
+              compact: true,
+              accent: Ember.accent,
+              onTap: () => showModalBottomSheet<void>(
+                sheetAnimationStyle: kSheetMotion,
                 context: context,
                 isScrollControlled: true,
                 showDragHandle: true,
                 builder: (_) => InstalmentPurchaseSheet(card: card),
               ),
-              icon: const Icon(Icons.add, size: 16),
-              label: Text(l10n.card_instalmentNewShort,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12)),
-              style: TextButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-              ),
             ),
           ),
           if (plans.isNotEmpty) ...[
             Row(children: [
-              IconButton(
+              _MonthArrow(
                 key: const Key('instMonthPrev'),
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.chevron_left_rounded),
-                onPressed: () => setState(
+                icon: Icons.chevron_left_rounded,
+                onTap: () => setState(
                     () => _month = DateTime(month.year, month.month - 1)),
               ),
               Expanded(
                 child: Column(children: [
                   Text(monthLabel,
                       style: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w800)),
+                          color: Ember.text,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 2),
                   Text(caption,
-                      style: TextStyle(
-                          fontSize: 11,
-                          decoration: TextDecoration.underline,
-                          color: cs.primary)),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 11, color: Ember.muted)),
                 ]),
               ),
-              IconButton(
+              _MonthArrow(
                 key: const Key('instMonthNext'),
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.chevron_right_rounded),
-                onPressed: () => setState(
+                icon: Icons.chevron_right_rounded,
+                onTap: () => setState(
                     () => _month = DateTime(month.year, month.month + 1)),
               ),
             ]),
             Container(
-              margin: const EdgeInsets.only(top: 4),
+              margin: const EdgeInsets.only(top: 6),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: cs.primary.withValues(alpha: 0.10),
+                color: Ember.tint(Ember.accent, 0.12),
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Ember.tint(Ember.accent, 0.35)),
               ),
               child: Row(children: [
-                Text('Due in $monthLabel',
-                    style: const TextStyle(fontSize: 12.5)),
+                Flexible(
+                  child: Text(l10n.card_instalmentsDueInMonth(monthLabel),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12.5, color: Ember.text)),
+                ),
                 const Spacer(),
                 EmberMoney(
                 fmt(monthTotal),
@@ -172,20 +174,15 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             if (dueRows.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text('No instalments fall in $monthLabel.',
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: cs.onSurface.withValues(alpha: 0.6))),
+                child: Text(l10n.card_instalmentsNoneInMonth(monthLabel),
+                    style: const TextStyle(fontSize: 12, color: Ember.muted)),
               ),
           ],
           if (plans.isEmpty)
             Text(
               l10n.card_instalmentsNone,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1.35,
-                color: cs.onSurface.withValues(alpha: 0.6),
-              ),
+              style: const TextStyle(
+                  fontSize: 12, height: 1.35, color: Ember.muted),
             )
           else
             for (final entry in dueRows)
@@ -215,6 +212,7 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
+                              color: Ember.text,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -227,10 +225,8 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                                     Numerals.count(plan.remainingPayments ?? 0),
                                     Numerals.count(plan.totalPayments ?? 0),
                                   ),
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: cs.onSurface.withValues(alpha: 0.6),
-                            ),
+                            style: const TextStyle(
+                                fontSize: 11.5, color: Ember.muted),
                           ),
                         ],
                       ),
@@ -242,17 +238,19 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                         Text(
                           l10n.card_instalmentMonthly(fmt(plan.amount)),
                           style: const TextStyle(
+                            color: Ember.text,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 2),
+                        // The day names its own month and says what it is,
+                        // in the app's own words and formatter.
                         Text(
-                          AppDate('d MMM').format(entry.value.first),
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: cs.onSurface.withValues(alpha: 0.6),
-                          ),
+                          l10n.transactions_due(
+                              AppDate('d MMM').format(entry.value.first)),
+                          style: const TextStyle(
+                              fontSize: 11, color: Ember.muted),
                         ),
                       ],
                     ),
@@ -262,6 +260,32 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
               );
               }),
         ],
+      ),
+    );
+  }
+}
+
+/// A month back or forward: a quiet round pill rather than a bare icon.
+class _MonthArrow extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _MonthArrow({super.key, required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Ember.surfaceAlt,
+          shape: BoxShape.circle,
+          border: Border.all(color: Ember.lineStrong),
+        ),
+        child: Icon(icon, size: 18, color: Ember.muted),
       ),
     );
   }

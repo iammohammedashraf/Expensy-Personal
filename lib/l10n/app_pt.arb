@@ -1170,5 +1170,16 @@
   "version_stateUnknown": "Ainda não verificada",
   "correction_title": "Correção de saldo",
   "correction_deposit": "Depósito",
-  "correction_withdrawal": "Saque"
+  "correction_withdrawal": "Saque",
+  "card_instalmentsThisMonth": "This month, with pending instalments",
+  "card_instalmentsNextMonthPaid": "Next month, all of this month is paid",
+  "card_instalmentsPastMonth": "Past month",
+  "card_instalmentsUpcomingMonth": "Upcoming month",
+  "card_instalmentsDueInMonth": "Due in {month}",
+  "card_instalmentsNoneInMonth": "No instalments fall in {month}.",
+  "debt_due": "Due",
+  "debt_payment": "Payment",
+  "debt_movedMoney": "Moved money",
+  "debt_noTransaction": "No transaction",
+  "debt_allWith": "All debts with {name}"
 }

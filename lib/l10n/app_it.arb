@@ -1170,5 +1170,16 @@
   "version_stateUnknown": "Non ancora verificata",
   "correction_title": "Correzione del saldo",
   "correction_deposit": "Deposito",
-  "correction_withdrawal": "Prelievo"
+  "correction_withdrawal": "Prelievo",
+  "card_instalmentsThisMonth": "This month, with pending instalments",
+  "card_instalmentsNextMonthPaid": "Next month, all of this month is paid",
+  "card_instalmentsPastMonth": "Past month",
+  "card_instalmentsUpcomingMonth": "Upcoming month",
+  "card_instalmentsDueInMonth": "Due in {month}",
+  "card_instalmentsNoneInMonth": "No instalments fall in {month}.",
+  "debt_due": "Due",
+  "debt_payment": "Payment",
+  "debt_movedMoney": "Moved money",
+  "debt_noTransaction": "No transaction",
+  "debt_allWith": "All debts with {name}"
 }

@@ -1170,5 +1170,16 @@
   "version_stateUnknown": "尚未检查",
   "correction_title": "余额更正",
   "correction_deposit": "存入",
-  "correction_withdrawal": "取出"
+  "correction_withdrawal": "取出",
+  "card_instalmentsThisMonth": "This month, with pending instalments",
+  "card_instalmentsNextMonthPaid": "Next month, all of this month is paid",
+  "card_instalmentsPastMonth": "Past month",
+  "card_instalmentsUpcomingMonth": "Upcoming month",
+  "card_instalmentsDueInMonth": "Due in {month}",
+  "card_instalmentsNoneInMonth": "No instalments fall in {month}.",
+  "debt_due": "Due",
+  "debt_payment": "Payment",
+  "debt_movedMoney": "Moved money",
+  "debt_noTransaction": "No transaction",
+  "debt_allWith": "All debts with {name}"
 }

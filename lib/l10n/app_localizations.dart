@@ -10544,6 +10544,40 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split'**
   String get split_summaryPrefix;
+
+  /// The month pager caption on the instalment plans block.
+  String get card_instalmentsThisMonth;
+
+  /// The month pager caption when the next month is shown and this one is paid.
+  String get card_instalmentsNextMonthPaid;
+
+  /// A month before the current one.
+  String get card_instalmentsPastMonth;
+
+  /// A month after the current one.
+  String get card_instalmentsUpcomingMonth;
+
+  /// What falls due in the month on screen.
+  String card_instalmentsDueInMonth(Object month);
+
+  /// No instalment falls in the month on screen.
+  String card_instalmentsNoneInMonth(Object month);
+
+  /// The debt page and its payment sheet.
+  String get debt_due;
+
+  /// The debt page and its payment sheet.
+  String get debt_payment;
+
+  /// The debt page and its payment sheet.
+  String get debt_movedMoney;
+
+  /// The debt page and its payment sheet.
+  String get debt_noTransaction;
+
+  /// The debt page and its payment sheet.
+  String debt_allWith(Object name);
+
 }
 
 class _AppLocalizationsDelegate
