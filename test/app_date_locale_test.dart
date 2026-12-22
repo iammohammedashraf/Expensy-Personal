@@ -3,6 +3,7 @@
 // right, the Latin month in that frame came from the test's own setup and not
 // from the app, and the ninety-odd screens that use AppDate need no sweep.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/numerals.dart';
@@ -11,7 +12,12 @@ import 'package:expensy/utils/service_localizations.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('AppDate spells the month in the language the app is in', () {
+  test('AppDate spells the month in the language the app is in', () async {
+    // The app gets these symbols from the Material localizations delegate when
+    // it builds; a bare test has to ask for them itself.
+    await initializeDateFormatting('ar');
+    await initializeDateFormatting('en');
+
     final march = DateTime(2026, 3, 1);
 
     ServiceLocalizations.setLanguageCode('en');
