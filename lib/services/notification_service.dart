@@ -18,6 +18,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/service_localizations.dart';
+import 'reminder_switches.dart';
 
 class NotificationService {
   // Singleton
@@ -110,6 +111,10 @@ class NotificationService {
     RecurringPayment r,
     String mainCurrency,
   ) async {
+    if (!ReminderSwitches.recurring) {
+      await cancelReminder(r.id);
+      return;
+    }
     if (!r.reminderEnabled) return;
     await _ensureInit();
 

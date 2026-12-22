@@ -21,6 +21,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../utils/service_localizations.dart';
+import 'reminder_switches.dart';
 
 class LendedNotificationService {
   // ── Singleton ────────────────────────────────────────────────────────────
@@ -117,6 +118,10 @@ class LendedNotificationService {
     String mainCurrency, {
     required String personName,
   }) async {
+    if (!ReminderSwitches.lended) {
+      await cancelLendedReminder(l.id);
+      return;
+    }
     if (!l.reminderEnabled || l.isSettled || l.dueDate == null) return;
     await _ensureInit();
 

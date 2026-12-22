@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import '../models/models.dart';
 import '../utils/service_localizations.dart';
 import 'date_scheduling.dart';
+import 'reminder_switches.dart';
 
 class CreditReminderService {
   static final CreditReminderService _instance = CreditReminderService._();
@@ -81,6 +82,10 @@ class CreditReminderService {
   }
 
   Future<void> scheduleReminder(Account acc) async {
+    if (!ReminderSwitches.cards) {
+      await cancelReminder(acc.id);
+      return;
+    }
     try {
       // Paylater accounts bill monthly just like credit cards.
       if (!acc.isCreditLike ||

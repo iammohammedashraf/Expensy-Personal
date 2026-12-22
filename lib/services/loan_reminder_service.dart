@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import '../models/models.dart';
 import '../utils/service_localizations.dart';
 import 'date_scheduling.dart';
+import 'reminder_switches.dart';
 
 class LoanReminderService {
   static final LoanReminderService _instance = LoanReminderService._();
@@ -73,6 +74,10 @@ class LoanReminderService {
   }
 
   Future<void> scheduleReminder(Loan l) async {
+    if (!ReminderSwitches.loans) {
+      await cancelReminder(l.id);
+      return;
+    }
     if (!l.reminderEnabled || l.isSettled) return;
     await _ensureInit();
     if (!_initialized || !(await hasPermission())) return;

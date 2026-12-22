@@ -4,6 +4,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import '../models/models.dart';
 import '../utils/service_localizations.dart';
+import 'reminder_switches.dart';
 
 class CertificateReminderService {
   static final CertificateReminderService _instance =
@@ -90,6 +91,7 @@ class CertificateReminderService {
 
   Future<void> scheduleReminder(Certificate c) async {
     await cancelReminder(c.id);
+    if (!ReminderSwitches.certificates) return;
     if (!c.reminderEnabled || c.isSettled) return;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);

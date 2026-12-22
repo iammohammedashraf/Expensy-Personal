@@ -43,6 +43,7 @@ import '../utils/service_localizations.dart';
 import '../theme/theme_tints.dart';
 import '../utils/transfer_pairs.dart';
 import '../utils/numerals.dart';
+import '../services/reminder_switches.dart';
 
 // Thrown when a cross-currency transaction or transfer is attempted before
 // live or cached exchange rates have loaded.
@@ -584,6 +585,7 @@ class AppProvider extends ChangeNotifier {
     await checkAndProcessAutoPay();
     await checkAndProcessGam3yaAutoPay();
     await checkAndProcessCertificates();
+    _applyReminderSwitches();
     try {
       await CertificateReminderService().rescheduleAllCertificates(certificates);
       // Monthly credit and loan reminders are one-shot schedules; re-arm
@@ -902,6 +904,13 @@ class AppProvider extends ChangeNotifier {
     final oldDailyEnabled = settings.dailyReminderEnabled;
     final oldDailyTime = settings.dailyReminderTime;
     final oldLang = settings.languageCode;
+    final oldReminders = (
+      cards: settings.remindersCards,
+      loans: settings.remindersLoans,
+      certificates: settings.remindersCertificates,
+      recurring: settings.remindersRecurring,
+      lended: settings.remindersLended,
+    );
 
     switch (key) {
       case 'currency':       settings.currency       = value as String; break;
@@ -956,6 +965,43 @@ class AppProvider extends ChangeNotifier {
         await _dailyNotif.cancelDailyReminder();
       }
     }
+
+    if (oldReminders.cards != settings.remindersCards ||
+        oldReminders.loans != settings.remindersLoans ||
+        oldReminders.certificates != settings.remindersCertificates ||
+        oldReminders.recurring != settings.remindersRecurring ||
+        oldReminders.lended != settings.remindersLended) {
+      await _rescheduleReminders();
+    }
+  }
+
+  /// Hands the family switches to the schedulers, then re-arms every family.
+  /// Each service cancels before it re-adds, so a family that just went off is
+  /// cleared and one that came back on is scheduled again.
+  void _applyReminderSwitches() {
+    final s = settings;
+    ReminderSwitches.apply(
+      cards: s.remindersCards,
+      loans: s.remindersLoans,
+      certificates: s.remindersCertificates,
+      recurring: s.remindersRecurring,
+      lended: s.remindersLended,
+    );
+  }
+
+  Future<void> _rescheduleReminders() async {
+    _applyReminderSwitches();
+    try {
+      await _notif.rescheduleAll(recurring, settings.currency);
+      await _lendedNotif.rescheduleAllLended(
+        lended,
+        settings.currency,
+        personNameOf: (id) => personById(id)?.name ?? '',
+      );
+      await _loanNotif.rescheduleAllLoans(loans);
+      await CreditReminderService().rescheduleAll(accounts);
+      await CertificateReminderService().rescheduleAllCertificates(certificates);
+    } catch (_) {}
   }
 
   Future<void> completeOnboarding({

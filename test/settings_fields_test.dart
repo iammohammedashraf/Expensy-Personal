@@ -4,6 +4,7 @@
 // travel in a payload.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/services/reminder_switches.dart';
 
 void main() {
   test('the new settings round trip through JSON', () {
@@ -52,6 +53,29 @@ void main() {
     final back = AppSettings.fromJson(hostile);
     expect(back.appLockEnabled, isFalse);
     expect(back.appLockPinHash, '');
+  });
+
+  test('the family switches default to on and follow the settings', () {
+    ReminderSwitches.reset();
+    expect(ReminderSwitches.cards, isTrue);
+    expect(ReminderSwitches.loans, isTrue);
+    expect(ReminderSwitches.certificates, isTrue);
+    expect(ReminderSwitches.recurring, isTrue);
+    expect(ReminderSwitches.lended, isTrue);
+
+    ReminderSwitches.apply(
+      cards: false,
+      loans: true,
+      certificates: false,
+      recurring: true,
+      lended: false,
+    );
+    expect(ReminderSwitches.cards, isFalse);
+    expect(ReminderSwitches.loans, isTrue);
+    expect(ReminderSwitches.certificates, isFalse);
+    expect(ReminderSwitches.recurring, isTrue);
+    expect(ReminderSwitches.lended, isFalse);
+    ReminderSwitches.reset();
   });
 
   test('the text scale is clamped on the way in', () {
