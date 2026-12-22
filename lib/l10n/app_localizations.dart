@@ -10515,6 +10515,18 @@ abstract class AppLocalizations {
   /// **'AM'**
   String get picker_am;
 
+  /// No description provided for @picker_periodAm.
+  ///
+  /// In en, this message translates to:
+  /// **'AM'**
+  String get picker_periodAm;
+
+  /// No description provided for @picker_periodPm.
+  ///
+  /// In en, this message translates to:
+  /// **'PM'**
+  String get picker_periodPm;
+
   /// No description provided for @picker_pm.
   ///
   /// In en, this message translates to:

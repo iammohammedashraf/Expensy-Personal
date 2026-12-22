@@ -21,12 +21,10 @@ jobs:
         with:
           ref: main
 
-      # What this build is, and which card it belongs to. The version and the
-      # build number come from pubspec.yaml (1.13.0+84 -> 1.13.0 and 84), the
-      # title from the heading in RELEASE_NOTES.md. The card is the newest one
-      # in .github/release-cards.json whose first build is at or below this
-      # build, so a new build joins the newest card until a card line is added.
-      - name: Which build this is, and which card it belongs to
+      # What this build is. The display version is the five-part number in
+      # app_version.dart, the build number comes from pubspec.yaml, and the
+      # title from the heading in RELEASE_NOTES.md.
+      - name: Which build this is
         id: release
         run: |
           # The display version is the five-part number in app_version.dart;
@@ -36,16 +34,6 @@ jobs:
           TITLE=$(sed -nE 's/^##[[:space:]]+Qirsh [0-9]+(\.[0-9]+)*[[:space:]]+"([^"]+)".*/\2/p' RELEASE_NOTES.md | head -1)
           if [ -z "$VERSION" ] || [ -z "$BUILD" ] || [ -z "$TITLE" ]; then
             echo "ERROR: could not read the version, the build number or the release title."
-            exit 1
-          fi
-          CARD=$(jq -r --argjson b "$BUILD" \
-            'map(select(.from_build <= $b)) | sort_by(.from_build) | last | .tag' \
-            .github/release-cards.json)
-          CARD_NAME=$(jq -r --arg t "$CARD" '.[] | select(.tag == $t) | .name' \
-            .github/release-cards.json)
-          NEWEST=$(jq -r 'sort_by(.from_build) | last | .tag' .github/release-cards.json)
-          if [ -z "$CARD" ] || [ "$CARD" = "null" ]; then
-            echo "ERROR: build $BUILD belongs to no card in .github/release-cards.json. Add the card before shipping."
             exit 1
           fi
           # The name is the version, because the version already ends with the
@@ -63,28 +51,14 @@ jobs:
               ;;
           esac
           ASSET="Qirsh-v${VERSION}.apk"
-          echo "Version $VERSION, build $BUILD, card $CARD_NAME ($CARD)"
+          echo "Version $VERSION, build $BUILD"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "title=$TITLE" >> "$GITHUB_OUTPUT"
-          echo "card=$CARD" >> "$GITHUB_OUTPUT"
-          echo "card_name=$CARD_NAME" >> "$GITHUB_OUTPUT"
           echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
-          # A card whose window is called Qirsh does not repeat it: the title is
-          # the app name and the version, nothing after it.
-          if [ "$CARD_NAME" = "Qirsh" ]; then
-            echo "title_line=Qirsh $VERSION" >> "$GITHUB_OUTPUT"
-          else
-            echo "title_line=Qirsh $VERSION - $CARD_NAME" >> "$GITHUB_OUTPUT"
-          fi
-          if [ "$CARD" = "$NEWEST" ]; then
-            echo "latest=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "latest=false" >> "$GITHUB_OUTPUT"
-          fi
 
-      # The release body carries this build's own section of the notes, so a
-      # card's release reads as its builds in order, one after another.
+      # The release body carries this build's own section of the notes, and
+      # only that section: the extractor stops at the next heading of any kind.
       - name: This build's notes
         run: |
           VERSION="${{ steps.release.outputs.version }}"

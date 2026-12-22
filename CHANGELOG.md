@@ -34,6 +34,10 @@ The account picker is rebuilt: the entry screen lists the accounts themselves, o
 
 The money model holds its links. A category that still has entries is moved rather than orphaned - a subcategory now asks where its entries go, exactly as a parent does, and the provider refuses the delete as a second layer. Deleting a person clears the link on the bills that named them and leaves the line and the name standing. Four deletes run children before parents: a circle before its contributions, a plan before its history, a lend record before its payments, and an account's entries before those entries' bill shares; the dead shallow account delete is gone and the cascade is the only one. The census walks all 42 links instead of 38 and is read once at startup into the count the Backup tile shows, only above zero. Fixed: a bill that carried another person's share could not be deleted at all - the share lines go with the bill, and undo and Trash bring them back with it.
 
+## 1.21.2.0.121 - Half Past
+
+The fee moves under the amount in the shared transaction row, so a transaction reads the same on every screen and the fee is a quiet tab beneath the figure it belongs to. The date sheet's dial becomes one colour: the hand loses its circle, the active number loses the dark block inside its accent, and the number, ring and hand share one accent. The time gains a period - an AM/PM control beside it, صباحاً and مساءً in Arabic - with the sheet showing twelve hours and storing the twenty-four hour value, the ring and hand following it. The transfer form loses its description row and its "Transfer fee (optional)" row: the fee has its place on the amount card, so the form is the amount with its fee and date, From, and To.
+
 ## Release map
 
 ```mermaid
