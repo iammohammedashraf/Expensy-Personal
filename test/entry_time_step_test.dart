@@ -2,7 +2,6 @@
 // with a minute that is not a multiple of five reached on the dial, and the
 // keyboard path for typing one.
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
