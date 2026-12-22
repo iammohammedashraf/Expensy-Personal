@@ -1,0 +1,31 @@
+// Does the app's own date helper spell its months in Arabic once the app is in
+// Arabic? This is the question behind the certificates frames: if AppDate is
+// right, the Latin month in that frame came from the test's own setup and not
+// from the app, and the ninety-odd screens that use AppDate need no sweep.
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/utils/service_localizations.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('AppDate spells the month in the language the app is in', () {
+    final march = DateTime(2026, 3, 1);
+
+    ServiceLocalizations.setLanguageCode('en');
+    expect(AppDate('d MMM yyyy').format(march), '1 Mar 2026');
+
+    ServiceLocalizations.setLanguageCode('ar');
+    final arabic = AppDate('d MMM yyyy').format(march);
+    expect(arabic, contains('مارس'));
+    expect(arabic, isNot(contains('Mar')));
+
+    // The same through the explicit helper the certificates screens now use,
+    // which does not depend on the locale being set before the widget builds.
+    expect(emberDateLong(march, 'ar'), '1 مارس 2026');
+    expect(emberDateLong(march, 'en'), '1 Mar 2026');
+
+    ServiceLocalizations.setLanguageCode('en');
+  });
+}
