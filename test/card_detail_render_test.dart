@@ -119,7 +119,7 @@ Widget _app(AppProvider app, Widget child, Locale locale) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: locale,
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
         home: RepaintBoundary(key: _shotKey, child: child),
       ),
     );
