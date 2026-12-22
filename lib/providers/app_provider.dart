@@ -6029,7 +6029,17 @@ class AppProvider extends ChangeNotifier {
         ..sort((a, b) => b.date.compareTo(a.date));
 
   /// Instalments done. Skipped ones count toward progress.
-  int loanPaidCount(Loan l) =>
+  /// How many instalments have actually been paid. A skipped instalment is
+  /// recorded as a zero payment so the schedule moves on, but it paid nothing:
+  /// counting it made the card say "3 of 24 paid" while the bar, which counts
+  /// money, had moved for two.
+  int loanPaidCount(Loan l) => loanPayments
+      .where((p) => p.loanId == l.id && p.amount > 0.005)
+      .length;
+
+  /// How many instalments of the schedule are behind him, paid or skipped.
+  /// The next payment is due at this index, so the two counts stay apart.
+  int loanScheduleIndex(Loan l) =>
       loanPayments.where((p) => p.loanId == l.id).length;
 
   double loanTotalPaid(Loan l) =>
