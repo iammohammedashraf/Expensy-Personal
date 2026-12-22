@@ -485,7 +485,7 @@ class _EntrySheetState extends State<_EntrySheet> {
     super.initState();
     final e = widget.existing;
     if (e != null) {
-      _amtCtrl.text = e.amount.toStringAsFixed(2);
+      _amtCtrl.text = Numerals.amount(e.amount);
       _notesCtrl.text = e.notes;
       _type = e.type;
       _accountId = e.accountId;
@@ -896,7 +896,7 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
   final app = ctx.read<AppProvider>();
   final l10n = AppLocalizations.of(ctx)!;
   final controller =
-      TextEditingController(text: l.outstanding.toStringAsFixed(2));
+      TextEditingController(text: Numerals.amount(l.outstanding));
   final noteController = TextEditingController();
   var date = DateTime.now();
   final accounts = app.spendableAccounts;
