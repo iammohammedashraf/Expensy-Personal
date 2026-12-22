@@ -432,26 +432,31 @@ class AccountCardPicker extends StatelessWidget {
   /// The header over a group, in the screen's language. These used to be the
   /// English words themselves, which is why an Arabic sheet had CASH & BANK
   /// written across it.
-  static String _groupLabel(String key, AppLocalizations l10n) {
+  ///
+  /// A picker given its own label can be drawn outside a localization scope,
+  /// which is how a few tests draw it, so the English word is the fallback
+  /// rather than a null check.
+  static String _groupLabel(String key, BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     switch (key) {
       case 'ewallets':
-        return l10n.payment_groupEwallets;
+        return l10n?.payment_groupEwallets ?? 'E-wallets';
       case 'savings':
-        return l10n.payment_groupSavings;
+        return l10n?.payment_groupSavings ?? 'Savings';
       case 'cardsPaylater':
-        return l10n.payment_groupCardsPaylater;
+        return l10n?.payment_groupCardsPaylater ?? 'Cards & Paylater';
       default:
-        return l10n.payment_groupCashBank;
+        return l10n?.payment_groupCashBank ?? 'Cash & Bank';
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
     // Arabic joins its letters: the spacing that makes the Latin capitals read
     // as a label pulls an Arabic word apart, so it is for the capitals only.
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final isArabic =
+        Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
     final usable = excludePaylater
         ? accounts.where((a) => !a.isPaylater).toList()
         : accounts;
@@ -525,7 +530,7 @@ class AccountCardPicker extends StatelessWidget {
     }
     for (final g in order) {
       if (showHeaders) {
-        final header = _groupLabel(g, l10n);
+        final header = _groupLabel(g, context);
         blocks.add(Padding(
           padding: const EdgeInsets.fromLTRB(2, 6, 2, 4),
           child: Text(isArabic ? header : header.toUpperCase(),
