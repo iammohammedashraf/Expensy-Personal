@@ -2856,6 +2856,58 @@ class AppProvider extends ChangeNotifier {
     return d == null ? null : DateTime(d.year, d.month, d.day);
   }
 
+  /// The period immediately before the current one, the same length, so a
+  /// screen can put the period before it beside the figure it is comparing
+  /// with. Null for All Time: there is nothing before all of it, and a screen
+  /// that has no comparison to draw should not draw an empty one.
+  static ({DateTime? from, DateTime? to})? previousPeriodRangeFor(
+      AppSettings st) {
+    final cur = periodRangeFor(st);
+    final from = cur.from;
+    if (from == null) return null;
+    final to = cur.to ?? DateTime.now();
+    final prevTo = from.subtract(const Duration(days: 1));
+    if (st.periodType == 'cycle') {
+      return (
+        from: _retreatPeriod(from, st.periodCycleVal, st.periodCycleUnit),
+        to: prevTo,
+      );
+    }
+    // A plain window steps back by its own length, so a month is compared
+    // with the month before it and 30 days with the 30 before those.
+    final days = to.difference(from).inDays;
+    return (from: prevTo.subtract(Duration(days: days)), to: prevTo);
+  }
+
+  /// One cycle back: the mirror of [_advancePeriod], which clamps a step to
+  /// at least one and so cannot be asked for a negative one.
+  static DateTime _retreatPeriod(DateTime from, int val, String unit) {
+    final v = val < 1 ? 1 : val;
+    switch (unit) {
+      case 'weeks':
+        return from.subtract(Duration(days: 7 * v));
+      case 'years':
+        return _clampDay(from.year - v, from.month, from.day);
+      case 'months':
+      default:
+        final total = from.month - 1 - v;
+        return _clampDay(
+            from.year + (total / 12).floor(), total % 12 + 1, from.day);
+    }
+  }
+
+  /// A date with the day pulled back to the last day that exists in the
+  /// month, so 31 March minus one month is 28 or 29 February.
+  static DateTime _clampDay(int year, int month, int day) {
+    var d = day;
+    while (d > 28) {
+      final probe = DateTime(year, month, d);
+      if (probe.month == month) break;
+      d--;
+    }
+    return DateTime(year, month, d);
+  }
+
   static DateTime _advancePeriod(DateTime from, int val, String unit) {
     final v = val < 1 ? 1 : val;
     switch (unit) {

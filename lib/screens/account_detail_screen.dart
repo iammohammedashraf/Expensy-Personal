@@ -103,7 +103,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     };
 
     // Movements that changed this balance without a transaction row. Without
-    // them the tiles below report zero against a balance that is not zero.
+    // them the figure below reports zero against a balance that is not zero.
     final movements = app
         .accountMovements(acc.id)
         .where((m) =>
@@ -111,28 +111,26 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             (to == null || !m.date.isAfter(to.add(const Duration(days: 1)))))
         .toList();
 
-    double inSum = 0;
-    double outSum = 0;
-    double moved = 0;
-    for (final t in txs) {
-      if (t.isTransfer) {
-        moved += t.amount;
-      } else if (FinancialAggregations.isExcludedFromTotals(t)) {
-        continue;
-      } else if (t.type == 'income') {
-        inSum += app.txShareForAccount(t, acc.id);
-      } else if (t.type == 'expense') {
-        outSum += app.txShareForAccount(t, acc.id);
-      }
-    }
-    for (final m in movements) {
-      if (m.amount > 0) {
-        inSum += m.amount;
-      } else {
-        outSum += m.absAmount;
-      }
-    }
-    final periodCount = txs.length + movements.length;
+    final sums = _sumsFor(app, acc, from, to);
+    final inSum = sums.income;
+    final outSum = sums.expense;
+    final moved = sums.moved;
+    final net = inSum - outSum;
+
+    // The period before this one, so the figure above has a scale beside it.
+    // All Time has nothing before it and shows no comparison.
+    final prevRange = AppProvider.previousPeriodRangeFor(app.settings);
+    final prevFrom = prevRange?.from;
+    final prevTo = prevRange?.to;
+    final prevSums = (prevFrom == null || prevTo == null)
+        ? null
+        : _sumsFor(app, acc, prevFrom, prevTo);
+    final prevNet =
+        prevSums == null ? null : prevSums.income - prevSums.expense;
+    final prevLabel = (prevFrom == null || prevTo == null)
+        ? null
+        : '${AppDate('d MMM').format(prevFrom)} - '
+            '${AppDate('d MMM').format(prevTo)}';
     bool isDw(AppTransaction t) =>
         t.categoryId == 'sys_deposit' || t.categoryId == 'sys_withdraw';
     final shown = txs.where((t) {
@@ -328,36 +326,165 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           ),
           const SizedBox(height: 14),
 
-          // ── Period + in/out summary ─────────────────────────────────
-          Material(
-            color: Ember.surfaceAlt.withValues(alpha: 0.55),
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () {
-                AppHaptics.tap(context);
-                showSelectPeriodSheet(context);
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                child: Row(
+          // ── What the period did to this account ─────────────────────
+          // One figure answers the screen's question - what this account did
+          // to the period - with the period before it beside it for scale.
+          // Income, spending and transfers sit under it as one thin line, and
+          // the transaction count moved down to the history header, where it
+          // counts the list instead of competing with the figure.
+          Container(
+            key: const ValueKey('accNetPanel'),
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
+            decoration: BoxDecoration(
+              color: Ember.surfaceAlt.withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Ember.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Icon(Icons.filter_alt_outlined, size: 16, color: cs.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      periodLabel(context, app),
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w800),
+                    Expanded(
+                      child: Text(
+                        l10n.accountDetail_netThisPeriod,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
+                          color: Ember.muted,
+                        ),
+                      ),
                     ),
-                    const Spacer(),
-                    Icon(Icons.expand_more_rounded,
-                        size: 18, color: Ember.muted),
+                    // The period is still the shared one - Home and Insights
+                    // read the same setting - but it sits on the figure it
+                    // changes instead of standing as a second filter row.
+                    _PeriodPill(
+                      label: periodLabel(context, app),
+                      onTap: () {
+                        AppHaptics.tap(context);
+                        showSelectPeriodSheet(context);
+                      },
+                    ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: hideBalance
+                            ? const Text(
+                                '• • •',
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
+                                  color: Ember.text,
+                                ),
+                              )
+                            : EmberMoney(
+                                formatAmount(net, acc.currency),
+                                size: 25,
+                                color:
+                                    net >= 0 ? kSuccessColor : kDangerColor,
+                                weight: FontWeight.w900,
+                              ),
+                      ),
+                    ),
+                    if (prevNet != null) ...[
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.accountDetail_beforeThat,
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Ember.faint,
+                            ),
+                          ),
+                          if (prevLabel != null)
+                            Text(
+                              prevLabel,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: Ember.faint,
+                              ),
+                            ),
+                          const SizedBox(height: 2),
+                          hideBalance
+                              ? Text(
+                                  '• • •',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: Ember.muted,
+                                  ),
+                                )
+                              : EmberMoney(
+                                  formatAmount(prevNet, acc.currency),
+                                  size: 12.5,
+                                  color: Ember.muted,
+                                  weight: FontWeight.w800,
+                                ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 10),
+                // The three figures the tiles used to carry, on one line under
+                // the answer they belong to.
+                Text.rich(
+                  TextSpan(
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.35,
+                      fontWeight: FontWeight.w600,
+                      color: Ember.muted,
+                    ),
+                    children: [
+                      TextSpan(text: '${l10n.accounts_income} '),
+                      TextSpan(
+                        text: hideBalance
+                            ? '• • •'
+                            : formatAmount(inSum, acc.currency),
+                        style: const TextStyle(
+                            color: kSuccessColor, fontWeight: FontWeight.w800),
+                      ),
+                      TextSpan(text: '   ·   ${l10n.accounts_expense} '),
+                      TextSpan(
+                        text: hideBalance
+                            ? '• • •'
+                            : formatAmount(outSum, acc.currency),
+                        style: const TextStyle(
+                            color: kDangerColor, fontWeight: FontWeight.w800),
+                      ),
+                      if (moved > 0) ...[
+                        TextSpan(text: '   ·   ${l10n.accountDetail_transfers} '),
+                        TextSpan(
+                          text: hideBalance
+                              ? '• • •'
+                              : formatAmount(moved, acc.currency),
+                          style: const TextStyle(
+                              color: Ember.text, fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 10),
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
@@ -398,54 +525,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 icon: const Icon(Icons.north_east_rounded, size: 18),
                 label: Text(l10n.accountDetail_addExpense,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(
-              child: _StatTile(
-                label: l10n.accounts_income,
-                value: hideBalance ? '• • •' : formatAmount(inSum, acc.currency),
-                color: kSuccessColor,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _StatTile(
-                label: l10n.accounts_expense,
-                value:
-                    hideBalance ? '• • •' : formatAmount(outSum, acc.currency),
-                color: kDangerColor,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _StatTile(
-                label: l10n.accountDetail_net,
-                value: hideBalance
-                    ? '• • •'
-                    : formatAmount(inSum - outSum, acc.currency),
-                color: inSum - outSum >= 0 ? kSuccessColor : kDangerColor,
-              ),
-            ),
-          ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: _StatTile(
-                label: l10n.accountDetail_transfers,
-                value:
-                    hideBalance ? '• • •' : formatAmount(moved, acc.currency),
-                color: cs.secondary,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _StatTile(
-                label: l10n.accounts_txs,
-                value: Numerals.count(periodCount),
-                color: cs.primary,
               ),
             ),
           ]),
@@ -569,40 +648,74 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
 
           // ── History ─────────────────────────────────────────────────
           const SizedBox(height: 18),
-          _SectionLabel(text: l10n.accountDetail_transactions),
-          Wrap(
-            spacing: 8,
-            runSpacing: 2,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              for (final f in const ['all', 'income', 'expense', 'dw'])
-                ChoiceChip(
-                  key: ValueKey('accFilter_$f'),
-                  showCheckmark: false,
-                  backgroundColor: Ember.surface,
-                  selectedColor: Ember.accent.withValues(alpha: 0.18),
-                  side: BorderSide(
-                      color: _filter == f
-                          ? Ember.accent.withValues(alpha: 0.55)
-                          : Ember.line),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                  labelStyle:
-                      Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: _filter == f ? Ember.accent : Ember.muted,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
+                  child: Text(
+                    l10n.accountDetail_transactions,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 14),
                   ),
-                  label: Text(f == 'all'
-                      ? l10n.accountDetail_filterAll
-                      : f == 'income'
-                          ? l10n.accounts_income
-                          : f == 'expense'
-                              ? l10n.accounts_expense
-                              : l10n.accountDetail_filterDw),
-                  selected: _filter == f,
-                  onSelected: (_) => setState(() => _filter = f),
                 ),
+              ),
+              // The count of what the list is showing, where the list is,
+              // instead of a tile competing with the period's figure.
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 2, bottom: 9),
+                child: Text(
+                  Numerals.count(shown.length),
+                  key: const ValueKey('accCount'),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Ember.muted,
+                  ),
+                ),
+              ),
             ],
+          ),
+          // One row of filters. Four chips wrapped onto a second line, and a
+          // wrapped row reads as two groups of controls; the row scrolls
+          // instead, so it stays one control at any width and any language.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final f in const ['all', 'income', 'expense', 'dw']) ...[
+                  if (f != 'all') const SizedBox(width: 8),
+                  ChoiceChip(
+                    key: ValueKey('accFilter_$f'),
+                    showCheckmark: false,
+                    backgroundColor: Ember.surface,
+                    selectedColor: Ember.accent.withValues(alpha: 0.18),
+                    side: BorderSide(
+                        color: _filter == f
+                            ? Ember.accent.withValues(alpha: 0.55)
+                            : Ember.line),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                    labelStyle:
+                        Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: _filter == f ? Ember.accent : Ember.muted,
+                    ),
+                    label: Text(f == 'all'
+                        ? l10n.accountDetail_filterAll
+                        : f == 'income'
+                            ? l10n.accounts_income
+                            : f == 'expense'
+                                ? l10n.accounts_expense
+                                : l10n.accountDetail_filterDw),
+                    selected: _filter == f,
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+                ],
+              ],
+            ),
           ),
           const SizedBox(height: 8),
           TextField(
@@ -637,6 +750,43 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         ),
       ),
     );
+  }
+
+  /// What the account did inside one period: money in, money out, and what
+  /// was only moved between its own pockets. The period on screen and the one
+  /// before it go through the same arithmetic, so the two figures are
+  /// comparable.
+  ({double income, double expense, double moved}) _sumsFor(
+      AppProvider app, Account acc, DateTime? from, DateTime? to) {
+    bool inRange(DateTime d) =>
+        (from == null || !d.isBefore(from)) &&
+        (to == null || !d.isAfter(to.add(const Duration(days: 1))));
+    double income = 0;
+    double expense = 0;
+    double moved = 0;
+    for (final t in app.transactions) {
+      if (!inRange(t.date)) continue;
+      // A split payment is attributed by its parts, not by its main account.
+      if (!app.txTouchesAccount(t, acc.id)) continue;
+      if (t.isTransfer) {
+        moved += t.amount;
+      } else if (FinancialAggregations.isExcludedFromTotals(t)) {
+        continue;
+      } else if (t.type == 'income') {
+        income += app.txShareForAccount(t, acc.id);
+      } else if (t.type == 'expense') {
+        expense += app.txShareForAccount(t, acc.id);
+      }
+    }
+    for (final m in app.accountMovements(acc.id)) {
+      if (!inRange(m.date)) continue;
+      if (m.amount > 0) {
+        income += m.amount;
+      } else {
+        expense += m.absAmount;
+      }
+    }
+    return (income: income, expense: expense, moved: moved);
   }
 
   String _typeLabel(Account acc, AppLocalizations l10n) {
@@ -770,46 +920,45 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-class _StatTile extends StatelessWidget {
+class _PeriodPill extends StatelessWidget {
   final String label;
-  final String value;
-  final Color color;
-  const _StatTile(
-      {required this.label, required this.value, required this.color});
+  final VoidCallback onTap;
+  const _PeriodPill({required this.label, required this.onTap});
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Ember.surfaceAlt.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Ember.line),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: Ember.muted,
-            ),
+    return Material(
+      color: Ember.surface,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        key: const ValueKey('accPeriod'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(10, 5, 6, 5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Ember.line),
           ),
-          const SizedBox(height: 3),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w900, color: color),
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.event_outlined, size: 13, color: Ember.muted),
+              const SizedBox(width: 5),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 132),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 11, fontWeight: FontWeight.w700),
+                ),
+              ),
+              Icon(Icons.expand_more_rounded, size: 16, color: Ember.muted),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

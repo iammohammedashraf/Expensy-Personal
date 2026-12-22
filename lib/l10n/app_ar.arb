@@ -1919,6 +1919,8 @@
   "gam3ya_editPayoutTitle": "تعديل سجل القبض",
   "gam3ya_markUnreceived": "إلغاء القبض",
   "accountDetail_net": "الصافي",
+  "accountDetail_netThisPeriod": "صافي الفترة",
+  "accountDetail_beforeThat": "الفترة اللي قبلها",
   "accountDetail_transfers": "التحويلات",
   "accountDetail_linkedItems": "الجمعيات والقروض والمتكرر المرتبطة",
   "accountDetail_filterAll": "الكل",

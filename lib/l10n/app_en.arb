@@ -3079,6 +3079,8 @@
   "gam3ya_editPayoutTitle": "Edit payout log",
   "gam3ya_markUnreceived": "Mark unreceived (undo)",
   "accountDetail_net": "Net",
+  "accountDetail_netThisPeriod": "Net this period",
+  "accountDetail_beforeThat": "Before that",
   "accountDetail_transfers": "Transfers",
   "accountDetail_linkedItems": "Linked gam3ya, loans & recurring",
   "accountDetail_filterAll": "All",
