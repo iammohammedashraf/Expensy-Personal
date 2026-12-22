@@ -1,3 +1,31 @@
+## Qirsh 1.22.1.2.130 "Own Language"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+This is the first build since 1.22.0.0.124 that installs from the app itself. It carries the debts and instalments round, the updater fix, and the card and sheet fixes that came out of reading them.
+
+**Fixed**
+
+- **The updater installs again.** The downloaded APK landed in a folder the FileProvider that hands it to Android's installer has no root for, so every install since the updater shipped failed with "Failed to find configured root that contains ..." and the phone stayed on an older build. It lands in the app's files directory now, which the provider already declares, and a previous download is cleared before a new one starts. A guard test reads the download folder and the provider's roots and fails when the folder has no root behind it.
+- **The update card speaks the screen's language, or says nothing.** It printed the release's Markdown as plain text, so the first thing anybody read about a build was `**Fixed**` and backticks; it now draws the heading, the bold leads, the code and the bullets. On an Arabic screen a build with no Arabic notes shows the version and the button and no body, because an English body on an Arabic screen is mangled by bidi and reads as a broken app.
+- **The release notes scroll.** A body longer than the card ran past its edge with the buttons drawn over it. It scrolls inside a bound now, and two render tests draw a body long enough to overflow, in both languages.
+- **The payment sheet speaks the screen's language.** Its account row said "Account" and its help dialog was English from the title to the button. Both read in the app's language now.
+- **A paid payment is one that carried money.** The loan page counted every instalment in the schedule as paid, so a plan with a skip read as further along than it was. The count follows money only, pinned by a test with a skip between two real payments.
+- **An ongoing plan is not nothing.** A subscription with no end date contributed zero to the calendar's forward total. Every subscription counts now.
+- **The debt page speaks the app's language.** Its two section headings were hardcoded English on an Arabic screen, and so was the payment count beside one of them.
+- **A box where a glyph should be.** The zero-spend celebration carried an emoji the app's fonts cannot draw. The app ships no emoji font, and the string carries none.
+- **One word for a variable amount.** Two screens printed a hardcoded English "Varies" and a third printed 0.00 for the same plan. The summary line is built in one place now.
+- **The haze no longer cuts the page.** The colour behind every screen ended on a straight horizontal line wherever the screen was wide, because its gradient reached zero outside its own box.
+
+**Changed**
+
+- **One month, one control, one total.** The plans screen states the month once, at the top, above the total it belongs to; the cards below are a breakdown of that month. The tile keeps its label - "Due this month".
+- **One haze rule.** A single reach for every page in the debts and instalments territory, strongest behind the hero and gone inside the first screen. The debt page's colour sits behind its amount instead of filling the block.
+- **The forward total says which way the money goes.** "You owe people" replaces "Expected Repayments", and the other two lines lost the "Due" their own title already said. The card takes the full width of the screen instead of hugging its text.
+- **The amount leads the sheet.** The pay and skip sheets open with the amount as the figure and the plan's name under it.
+- **The first action sits beside the sentence.** With no payments logged, the loan page carries its Log Payment button inside the empty state.
+- **The add button is the module's colour.** The lended and loans lists still carried the default purple.
+
 ## Qirsh 1.22.1.1.129 "Reachable"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

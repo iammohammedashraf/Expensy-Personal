@@ -39,6 +39,62 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.1.2.130', 'Own Language', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.system_update_alt_rounded,
+        'The updater installs again',
+        'The downloaded file landed in a folder the app could not hand to Android\'s installer, so every update failed at the last step and the phone stayed on an older build. It lands where the installer can reach it now, and a test holds that folder to the app\'s own sharing rules.',
+        kind: ChangeKind.fix,
+        titleAr: 'التحديث بقى بيتثبّت تاني',
+        detailAr:
+            'الملف اللي كان بيتنزّل كان بيروح في مجلد التطبيق مش قادر يسلّمه لمثبّت أندرويد، فكل تحديث كان بيفشل في آخر خطوة والموبايل يفضل على نسخة قديمة. دلوقتي بينزل في المكان اللي المثبّت بيوصله، وفيه اختبار بيمسك المجلد ده على قواعد المشاركة بتاعة التطبيق.',
+    ),
+    ChangeItem(
+        Icons.notes_rounded,
+        'The card speaks the screen\'s language',
+        'The notes printed their Markdown as plain text, and on an Arabic screen an English body was mangled by the direction. The card draws headings, bold and bullets properly, scrolls a long body inside itself, and shows no body at all when it has nothing in the screen\'s language to say.',
+        kind: ChangeKind.fix,
+        titleAr: 'الكارت بيتكلم لغة الشاشة',
+        detailAr:
+            'الملاحظات كانت بتطبع علامات الماركداون كنص، وعلى شاشة عربي النص الإنجليزي كان بيتلخبط بسبب اتجاه الكتابة. دلوقتي الكارت بيعرض العناوين والتغميق والنقط صح، والملاحظات الطويلة بتتحرك جوّه، ولو مفيش حاجة بلغة الشاشة مايعرضش نص خالص.',
+    ),
+    ChangeItem(
+        Icons.trending_up_rounded,
+        'The month ahead counts every plan',
+        'A subscription with no end date was contributing zero to the calendar\'s forward total. Every plan counts now, the card takes the full width, and its lines say which way the money goes - money he owes reads "You owe people".',
+        kind: ChangeKind.fix,
+        titleAr: 'الشهر الجاي بيحسب كل حاجة',
+        detailAr:
+            'الاشتراك اللي مش ليه تاريخ نهاية كان بيتحسب صفر في كارت التقويم. دلوقتي كل خطة بتتحسب، والكارت بقى واخد العرض كله، وسطوره بتقول الفلوس رايحة فين: «إنت عليك لناس» بدل «مستحقات متوقع استردادها».',
+    ),
+    ChangeItem(
+        Icons.fact_check_outlined,
+        'A skipped instalment is not a paid one',
+        'The loan page counted every instalment in the schedule as paid, so a plan with a skip read as further along than it was. The count follows money now, and the Log Payment button sits inside the empty state when nothing is logged.',
+        kind: ChangeKind.fix,
+        titleAr: 'القسط اللي عدّى مش قسط مدفوع',
+        detailAr:
+            'صفحة القرض كانت بتحسب كل قسط في الجدول مدفوع، فالخطة اللي فيها قسط عدّى كانت بتبان أقدم من حقيقتها. العدّ بقى على الفلوس اللي اتدفعت فعلًا، وزر تسجيل الدفعة بقى جوّه الحالة الفاضية لو مفيش دفعات.',
+    ),
+    ChangeItem(
+        Icons.receipt_long_outlined,
+        'The sheets say the same thing',
+        'The pay and skip sheets each built their own summary line and already disagreed: one said "Varies" in English, another 0.00, for the same plan. The line is built in one place, the amount leads the sheet, and its account row and help read in the app\'s language.',
+        kind: ChangeKind.change,
+        titleAr: 'الشيتات بتقول نفس الكلام',
+        detailAr:
+            'شيتات الدفع والتخطي كان كل واحد بيبني سطر الملخص بنفسه وكانوا مختلفين: واحد بيقول Varies بالإنجليزي والتاني ٠.٠٠ لنفس الخطة. السطر بقى في مكان واحد، والمبلغ بقى هو العنوان، وسطر الحساب والمساعدة بقوا بلغة التطبيق.',
+    ),
+    ChangeItem(
+        Icons.calendar_month_outlined,
+        'One month, one control, one total',
+        'The plans screen states the month once, at the top, above the total it belongs to; the cards below are a breakdown of that month. The colour behind every page in debts and instalments follows one rule now, and the debt page\'s colour sits behind its amount.',
+        kind: ChangeKind.change,
+        titleAr: 'شهر واحد، تحكم واحد، رقم واحد',
+        detailAr:
+            'شاشة التقسيط بقت تقول الشهر مرة واحدة فوق قبل الرقم اللي بيخصه، والكروت اللي تحتها تفصيلة الشهر ده. واللون ورا كل صفحة في الديون والتقسيط بقى على قاعدة واحدة، واللون في صفحة الدين بقى ورا المبلغ.',
+    ),
+  ]),
   ReleaseNotes('1.22.1.1.129', 'Reachable', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.system_update_alt_rounded,
@@ -1753,6 +1809,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.22.1.2.130': '2026-12-22',
   '1.22.1.1.129': '2026-12-22',
   '1.22.1.0.128': '2026-12-22',
   '1.22.0.3.127': '2026-12-22',
@@ -1842,6 +1899,7 @@ ReleaseNotes currentReleaseNotes() {
 /// name, then the list. A window is named for what it did, not for the build
 /// that happened to land last in it.
 const Map<String, String> kWindowNames = {
+  '1.22.1.2.130': 'Own Language',
   '1.22.1.1.129': 'Reachable',
   '1.22.1.0.128': 'One Rule',
   '1.22.0.3.127': 'Nothing by Hand',
@@ -1889,6 +1947,7 @@ const Map<String, String> kWindowNames = {
 
 /// The same names in Arabic, because the card speaks the interface language.
 const Map<String, String> kWindowNamesAr = {
+  '1.22.1.2.130': 'بلسانه',
   '1.22.1.1.129': 'الطريق',
   '1.22.1.0.128': 'قاعدة واحدة',
   '1.22.0.3.127': 'الحرس',
