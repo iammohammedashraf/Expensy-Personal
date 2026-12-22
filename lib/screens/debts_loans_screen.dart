@@ -87,7 +87,6 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
         screenId: 'debts',
         // The colour sits behind the content rather than washing over it: a
         // saturated band across the top made every figure on it fight.
-        glowColor: Ember.tint(Ember.accent, 0.10),
         child: Column(
           children: [
             EmberHeader(

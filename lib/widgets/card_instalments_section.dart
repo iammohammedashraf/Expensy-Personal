@@ -42,7 +42,13 @@ DateTime defaultInstalmentMonth(List<RecurringPayment> plans, DateTime now) {
 
 class CardInstalmentsSection extends StatefulWidget {
   final Account card;
-  const CardInstalmentsSection({super.key, required this.card});
+
+  /// The month the block describes. When the screen above owns the month
+  /// control it passes it in here, and the block drops its own pager and its
+  /// own month title: the month is stated once, at the top of the screen.
+  final DateTime? month;
+
+  const CardInstalmentsSection({super.key, required this.card, this.month});
 
   @override
   State<CardInstalmentsSection> createState() => _CardInstalmentsSectionState();
@@ -101,7 +107,9 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
     final now = DateTime.now();
     final curMonth = DateTime(now.year, now.month);
     final offset = _monthOffset ?? _autoOffset;
-    final month = DateTime(curMonth.year, curMonth.month + offset);
+    final owned = widget.month == null;
+    final month = widget.month ??
+        DateTime(curMonth.year, curMonth.month + offset);
     final dueRows = <MapEntry<RecurringPayment, List<DateTime>>>[
       for (final p in plans)
         if (planDatesInMonth(p, month).isNotEmpty)
@@ -141,6 +149,7 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             // The month is a title he swipes, not two arrows that read like a
             // form control: the strip itself moves and the month under his
             // finger is the one the figures below describe.
+            if (owned)
             SizedBox(
               height: 32,
               child: PageView.builder(
@@ -173,8 +182,9 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             // figure, before any plan is named.
             EmberAmountTile(
               key: const Key('instMonthTotal'),
-              // The month title is right above it; the figure needs no label.
-              label: null,
+              // The month is right above it; the label only has to say what
+              // the figure is, not which month it belongs to.
+              label: l10n.card_instalmentsDueLabel,
               amount: fmt(monthTotal),
               color: Ember.accent,
               size: 20,

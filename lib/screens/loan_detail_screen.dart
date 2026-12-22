@@ -154,7 +154,6 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
       ),
       body: EmberPage(
         screenId: 'debts',
-        glowColor: Ember.tint(Ember.accent, 0.08),
         child: Column(
         children: [
           // Header Summary Card

@@ -120,7 +120,7 @@ class DebtDetailScreen extends StatelessWidget {
 
           if (live.notes.isNotEmpty) ...[
             const SizedBox(height: 16),
-            _SectionLabel(text: 'Notes'),
+            _SectionLabel(text: l10n.recurring_notes),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
@@ -140,7 +140,9 @@ class DebtDetailScreen extends StatelessWidget {
 
           const SizedBox(height: 16),
           Row(children: [
-            _SectionLabel(text: 'Payments (${payments.length})'),
+            _SectionLabel(
+                text:
+                    '${l10n.recurring_payments} (${Numerals.count(payments.length)})'),
             const Spacer(),
             if (person != null)
               TextButton.icon(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
+import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../widgets/card_instalments_section.dart';
 import '../theme/ember.dart';
@@ -12,8 +13,46 @@ import '../theme/app_theme.dart';
 import 'accounts_screen.dart';
 import '../utils/numerals.dart';
 
-class CardInstalmentsScreen extends StatelessWidget {
+class CardInstalmentsScreen extends StatefulWidget {
   const CardInstalmentsScreen({super.key});
+
+  @override
+  State<CardInstalmentsScreen> createState() => _CardInstalmentsScreenState();
+}
+
+class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
+  // The month lives here, once, above the total: the cards below are a
+  // breakdown of this month, not one month each.
+  int _monthOffset = 0;
+  late final PageController _pager;
+  static const int _baseIndex = 12;
+  static const int _monthPages = 60;
+
+  @override
+  void initState() {
+    super.initState();
+    final app = context.read<AppProvider>();
+    final cards = app.accounts.where((a) => a.isCreditLike).toList();
+    final allPlans = <RecurringPayment>[];
+    for (final card in cards) {
+      allPlans.addAll(app.recurring.where((r) =>
+          r.accountId == card.id &&
+          r.recurringType == 'installment' &&
+          r.paymentType == 'expense' &&
+          !r.isInstallmentEnded));
+    }
+    final now = DateTime.now();
+    final cur = DateTime(now.year, now.month);
+    final auto = defaultInstalmentMonth(allPlans, now);
+    _monthOffset = (auto.year - cur.year) * 12 + (auto.month - cur.month);
+    _pager = PageController(initialPage: _baseIndex + _monthOffset);
+  }
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,10 +63,12 @@ class CardInstalmentsScreen extends StatelessWidget {
     // section for all credit-like accounts).
     final cards = app.accounts.where((a) => a.isCreditLike).toList();
 
-    // What the screen is for: how many plans are running and what they cost
-    // this month. Both figures come from the plans themselves.
     final now = DateTime.now();
-    final thisMonth = DateTime(now.year, now.month);
+    final curMonth = DateTime(now.year, now.month);
+    final month = DateTime(curMonth.year, curMonth.month + _monthOffset);
+
+    // What the screen is for: how many plans are running and what this month
+    // costs him. Both figures come from the plans themselves.
     var activePlans = 0;
     var monthTotal = 0.0;
     for (final card in cards) {
@@ -41,91 +82,126 @@ class CardInstalmentsScreen extends StatelessWidget {
       for (final plan in plans) {
         activePlans++;
         monthTotal += app.convertToMain(
-            plan.amount * planDatesInMonth(plan, thisMonth).length, currency);
+            plan.amount * planDatesInMonth(plan, month).length, currency);
       }
     }
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            EmberHeader(
-              title: l10n.card_instalments,
-              onBack: () => Navigator.maybePop(context),
-            ),
-            // The screen's answer, as the headline: what this month costs him
-            // across every plan, with how many plans that is under it. The
-            // cards below are the breakdown, not a second answer.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.card_instalmentsDueLabel,
-                    style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: Ember.muted),
-                  ),
-                  const SizedBox(height: 2),
-                  EmberMoney(
-                    formatAmount(monthTotal, app.settings.currency),
-                    key: const Key('instScreenTotal'),
-                    size: 30,
-                    weight: FontWeight.w900,
-                    color: Ember.accent,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.card_instalmentsPlansCount(
-                        activePlans, Numerals.count(activePlans)),
-                    style: const TextStyle(fontSize: 11.5, color: Ember.muted),
-                  ),
-                ],
+    return EmberPage(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              EmberHeader(
+                title: l10n.card_instalments,
+                onBack: () => Navigator.maybePop(context),
               ),
-            ),
-            Expanded(
-              child: cards.isEmpty
-                  ? EmberEmptyState(
-                      icon: Icons.credit_score_outlined,
-                      message: l10n.card_instalmentsNoCards,
-                      action: FilledButton.icon(
-                        onPressed: () =>
-                            AccountsScreen.openSheet(context, isCard: true),
-                        icon: const Icon(Icons.add_card_rounded, size: 18),
-                        label: Text(l10n.card_instalmentsAddCard),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                      itemCount: cards.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 12),
-                      itemBuilder: (_, i) => FadeSlideIn(
-                        index: i,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding:
-                                  const EdgeInsetsDirectional.only(start: 4, bottom: 6),
-                              child: Text(
-                                cards[i].name,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: cs.onSurface.withValues(alpha: 0.65),
-                                ),
-                              ),
-                            ),
-                            CardInstalmentsSection(card: cards[i]),
-                          ],
+              // The month, once, above the total it belongs to.
+              SizedBox(
+                height: 32,
+                child: PageView.builder(
+                  key: const Key('instScreenMonthPager'),
+                  controller: _pager,
+                  itemCount: _monthPages,
+                  onPageChanged: (i) => setState(() {
+                    _monthOffset = i - _baseIndex;
+                  }),
+                  itemBuilder: (_, i) {
+                    final m =
+                        DateTime(curMonth.year, curMonth.month + (i - _baseIndex));
+                    final selected = i - _baseIndex == _monthOffset;
+                    return Center(
+                      child: Text(
+                        AppDate('MMMM yyyy').format(m),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: selected ? Ember.text : Ember.faint,
+                          fontSize: selected ? 15.5 : 13.5,
+                          fontWeight:
+                              selected ? FontWeight.w800 : FontWeight.w600,
                         ),
                       ),
+                    );
+                  },
+                ),
+              ),
+              // The screen's answer, as the headline: what this month costs
+              // him across every plan, with how many plans that is under it.
+              // The cards below are the breakdown, not a second answer.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.card_instalmentsDueLabel,
+                      style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: Ember.muted),
                     ),
-            ),
-          ],
+                    const SizedBox(height: 2),
+                    EmberMoney(
+                      formatAmount(monthTotal, app.settings.currency),
+                      key: const Key('instScreenTotal'),
+                      size: 30,
+                      weight: FontWeight.w900,
+                      color: Ember.accent,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.card_instalmentsPlansCount(
+                          activePlans, Numerals.count(activePlans)),
+                      style:
+                          const TextStyle(fontSize: 11.5, color: Ember.muted),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: cards.isEmpty
+                    ? EmberEmptyState(
+                        icon: Icons.credit_score_outlined,
+                        message: l10n.card_instalmentsNoCards,
+                        action: FilledButton.icon(
+                          onPressed: () =>
+                              AccountsScreen.openSheet(context, isCard: true),
+                          icon: const Icon(Icons.add_card_rounded, size: 18),
+                          label: Text(l10n.card_instalmentsAddCard),
+                        ),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                        itemCount: cards.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        itemBuilder: (_, i) => FadeSlideIn(
+                          index: i,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                    start: 4, bottom: 6),
+                                child: Text(
+                                  cards[i].name,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: cs.onSurface.withValues(alpha: 0.65),
+                                  ),
+                                ),
+                              ),
+                              CardInstalmentsSection(
+                                  card: cards[i], month: month),
+                            ],
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

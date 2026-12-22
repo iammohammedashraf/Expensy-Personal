@@ -60,6 +60,12 @@ class Ember {
   // through the card, so the black sits over red rather than over nothing.
   static const Color glow = Color(0x59FF5A45);
 
+  /// How far the page's colour reaches down the screen, in logical pixels.
+  /// One number for every screen: the colour is strongest behind the hero and
+  /// gone before the first screen ends, so a child screen looks like its
+  /// parent instead of each page inventing a wash.
+  static const double glowReach = 700;
+
   static const LinearGradient saveGradient = LinearGradient(
     colors: [Color(0xFFFF6E63), Color(0xFFFFB08A)],
     begin: AlignmentDirectional.centerStart,
@@ -263,7 +269,7 @@ class EmberPage extends StatelessWidget {
                 top: -260,
                 left: -80,
                 right: -80,
-                height: 1000,
+                height: Ember.glowReach,
                 child: IgnorePointer(
                   // The haze changes hue when the page's own state changes,
                   // and it fades from one to the next instead of snapping.
