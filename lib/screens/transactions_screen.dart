@@ -921,8 +921,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         timeText: '\u2066'
             '${emberDateTimeShort(pr.out.date, Localizations.localeOf(context).languageCode)}'
             '\u2069',
-        outText: formatAmount(pr.out.amount, outCur),
-        inText: same ? null : formatAmount(pr.inn.amount, inCur),
+        // The figure and its currency are one left-to-right run, the same
+        // shape the shared row draws: without it, Arabic bidi puts the
+        // currency in front of a figure that carries no sign to anchor it, and
+        // two rows in one list would disagree about which side it goes on.
+        outText: Numerals.signedRun('', formatAmount(pr.out.amount, outCur)),
+        inText: same
+            ? null
+            : Numerals.signedRun('', formatAmount(pr.inn.amount, inCur)),
         feeText: pr.fees.isEmpty
             ? null
             : formatAmount(pr.feeAmount, app.txCurrency(pr.fee!)),
