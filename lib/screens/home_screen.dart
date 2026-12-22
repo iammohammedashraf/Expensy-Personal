@@ -12,6 +12,7 @@ import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import '../theme/ember.dart';
 import '../widgets/update_banner.dart';
+import '../widgets/version_indicator.dart';
 import '../widgets/home/home_dashboard.dart';
 
 // ── class HomeScreen ──────────────────────────────────────────────────────────
@@ -91,6 +92,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Ember.muted,
                           ),
                         ),
+                        const SizedBox(height: 5),
+                        const VersionIndicator(),
                       ],
                     ),
                   ),

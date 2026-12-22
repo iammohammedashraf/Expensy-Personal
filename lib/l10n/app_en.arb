@@ -3296,6 +3296,10 @@
     "description": "In-app updater"
   },
   "update_checking": "Checking for a newer build",
+  "version_stateLatest": "Latest version",
+  "version_stateUpdate": "Update available",
+  "version_stateOutdated": "Outdated",
+  "version_stateUnknown": "Not checked yet",
   "@update_checking": {
     "description": "In-app updater"
   },

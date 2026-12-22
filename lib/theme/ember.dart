@@ -42,6 +42,13 @@ class Ember {
   static const Color transferSoft = Color(0xFF9F7BF0);
   static const Color danger = Color(0xFFFF5C5C);
 
+  // The version dot's three answers: this is the newest, one build behind,
+  // two or more behind. Greener than the income teal, so the dot does not read
+  // as a money figure.
+  static const Color ok = Color(0xFF3FCF8E);
+  static const Color warn = Color(0xFFF2B23A);
+  static const Color bad = Color(0xFFFF5C5C);
+
   // The one Save button, a deep solid of the direction's hue.
   static const Color saveExpense = Color(0xFFE9543F);
   static const Color saveIncome = Color(0xFF2FBFAE);

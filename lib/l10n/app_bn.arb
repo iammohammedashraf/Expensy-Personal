@@ -1164,5 +1164,9 @@
   "entry_pill_repeat": "Repeat",
   "entry_row_extraFee": "Extra fee",
   "entry_row_description": "Description",
-  "entry_row_note": "Note"
+  "entry_row_note": "Note",
+  "version_stateLatest": "সর্বশেষ সংস্করণ",
+  "version_stateUpdate": "আপডেট পাওয়া যাচ্ছে",
+  "version_stateOutdated": "পুরোনো",
+  "version_stateUnknown": "এখনও দেখা হয়নি"
 }

@@ -39,6 +39,44 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.21.3.0.122', 'The Dot Tells', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.circle,
+        'A dot beside the version',
+        'It sits on Home under the date, and beside the version number in Settings. A dot and one word: where this build stands against the newest one the app has seen, without opening anything.',
+        kind: ChangeKind.feature,
+        titleAr: 'نقطة جنب النسخة',
+        detailAr:
+            'قاعدة في الرئيسية تحت التاريخ، وجنب رقم النسخة في الإعدادات. نقطة وكلمة واحدة: النسخة اللي انت عليها واقفة فين بالنسبة لأحدث نسخة شافها التطبيق، من غير ما تفتح حاجة.',
+    ),
+    ChangeItem(
+        Icons.palette_outlined,
+        'Green, amber, red',
+        'Green and "Latest version" when this is the newest build, amber and "Update available" one build behind, red and "Outdated" two or more behind. The two versions are compared by their last number, the build number, so the answer does not depend on a list that never holds the build that is running.',
+        kind: ChangeKind.change,
+        titleAr: 'أخضر، عَنبري، أحمر',
+        detailAr:
+            'أخضر و«آخر نسخة» لو دي أحدث نسخة، وعَنبري و«فيه تحديث» لو ناقصة بناء واحد، وأحمر و«قديمة» لو ناقصة اتنين أو أكتر. المقارنة بين النسختين بآخر رقم فيهم، رقم البناء، فالإجابة مش معتمدة على قائمة عمرها ما هتحتوي النسخة اللي شغالة.',
+    ),
+    ChangeItem(
+        Icons.refresh_rounded,
+        'Tap it to check now',
+        'A tap on the dot asks the release feed at once, past the six-hour window, and opens the update card when there is something newer. Before this, the only check was the automatic one, and there was no way to ask.',
+        kind: ChangeKind.feature,
+        titleAr: 'دوس عليها تشيّك حالاً',
+        detailAr:
+            'دوسة على النقطة بتسأل النسخ على طول، من غير ما تستنى الست ساعات، وبتفتح كارت التحديث لو فيه أحدث. قبل كده كان فيه الشيك التلقائي بس، ومكانش فيه طريقة تسأل بيها.',
+    ),
+    ChangeItem(
+        Icons.timer_off_outlined,
+        'A failed check buys no silence',
+        'The six hours used to start when the app asked, so a check that failed still bought six hours of quiet. Now the window starts only when the feed answered: a failed check leaves the next one free to run at once.',
+        kind: ChangeKind.fix,
+        titleAr: 'الشيك اللي بيفشل مابقاش يسكّت التطبيق',
+        detailAr:
+            'الست ساعات كانت بتبدأ وقت ما التطبيق يسأل، فالشيك اللي يفشل كان برضه بيشتري ست ساعات سكوت. دلوقتي النافذة بتبدأ لما الرد ييجي: الشيك اللي فشل بيسيب اللي بعده يجري على طول.',
+    ),
+  ]),
   ReleaseNotes('1.21.2.0.121', 'Half Past', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.receipt_rounded,
@@ -1487,6 +1525,7 @@ String windowKeyOf(String version) {
 /// that shipped on the same day is one entry, carrying that day's last
 /// version number, with the builds that made it up named inside.
 const Map<String, String> kShipDates = {
+  '1.21.3.0.122': '2026-12-22',
   '1.1.0.0': '2026-05-05',
   '1.2.0.0': '2026-10-03',
   '1.3.0.0': 'undated',
@@ -1597,6 +1636,7 @@ const Map<String, String> kWindowNames = {
   '1.19.12.0.111': 'Hearth',
   '1.19.13.0.112': 'Hearth',
   '1.19.14.0.113': 'Hearth',
+  '1.21.3.0.122': 'The Dot Tells',
   '1.21.2.0.121': 'Half Past',
   '1.21.1.0.120': 'Every Line Holds',
   '1.21.0.0.119': 'One Line',
@@ -1637,6 +1677,7 @@ const Map<String, String> kWindowNamesAr = {
   '1.19.12.0.111': 'هيرث',
   '1.19.13.0.112': 'هيرث',
   '1.19.14.0.113': 'هيرث',
+  '1.21.3.0.122': 'النقطة بتقول',
   '1.21.2.0.121': 'ونص',
   '1.21.1.0.120': 'كل سطر ماسك',
   '1.21.0.0.119': 'سطر واحد',

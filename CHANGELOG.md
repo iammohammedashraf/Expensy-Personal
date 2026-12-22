@@ -38,6 +38,10 @@ The money model holds its links. A category that still has entries is moved rath
 
 The fee moves under the amount in the shared transaction row, so a transaction reads the same on every screen and the fee is a quiet tab beneath the figure it belongs to. The date sheet's dial becomes one colour: the hand loses its circle, the active number loses the dark block inside its accent, and the number, ring and hand share one accent. The time gains a period - an AM/PM control beside it, صباحاً and مساءً in Arabic - with the sheet showing twelve hours and storing the twenty-four hour value, the ring and hand following it. The transfer form loses its description row and its "Transfer fee (optional)" row: the fee has its place on the amount card, so the form is the amount with its fee and date, From, and To.
 
+## 1.21.3.0.122 - The Dot Tells
+
+A dot and a word beside the version say where this build stands: on Home under the date, and beside the version number in Settings. Green and "Latest version" when this is the newest build, amber and "Update available" one build behind, red and "Outdated" two or more behind, compared by the build number at the end of each version rather than by a releases list that never holds the running build. The dot pulses while there is something to do about it and holds still when there is not. Tapping it asks the feed at once, past the six-hour window, and opens the update card when something newer exists; before this the app had only the automatic check and no way to ask. The six-hour window now starts when the feed answers instead of when the app asks, so a check that failed no longer buys six hours of silence.
+
 ## Release map
 
 ```mermaid

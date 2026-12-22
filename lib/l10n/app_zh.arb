@@ -1163,5 +1163,9 @@
   "entry_pill_repeat": "Repeat",
   "entry_row_extraFee": "Extra fee",
   "entry_row_description": "Description",
-  "entry_row_note": "Note"
+  "entry_row_note": "Note",
+  "version_stateLatest": "最新版本",
+  "version_stateUpdate": "有可用更新",
+  "version_stateOutdated": "已过期",
+  "version_stateUnknown": "尚未检查"
 }

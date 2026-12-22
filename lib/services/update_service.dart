@@ -54,7 +54,8 @@ class UpdateRelease {
 class UpdateCheck {
   final UpdateRelease? release; // null when there is nothing newer
   final String? error; // a readable reason the check could not run
-  const UpdateCheck({this.release, this.error});
+  final String? newestVersion; // the newest build the feed named, update or not
+  const UpdateCheck({this.release, this.error, this.newestVersion});
   bool get hasUpdate => release != null;
 }
 
@@ -104,6 +105,48 @@ int compareVersions(String a, String b) {
 
 /// The running version, as the app itself knows it.
 String get runningVersion => kAppVersion;
+
+/// The build number a version carries: its last component, so
+/// "1.21.3.0.122" is build 122.
+int buildNumberOf(String version) {
+  final parts = version.trim().split('.');
+  return int.tryParse(parts.last.trim()) ?? 0;
+}
+
+/// How many builds the running app is behind the newest one the feed named.
+/// Read from the two version strings directly: the releases list can never
+/// answer this, because it never holds the build that is running.
+int buildsBehind(String running, String newest) {
+  final behind = buildNumberOf(newest) - buildNumberOf(running);
+  return behind > 0 ? behind : 0;
+}
+
+/// Where this build stands against the newest one the feed named.
+enum VersionStatus {
+  /// No answer has named a newest build yet.
+  unknown,
+
+  /// This is the newest build.
+  latest,
+
+  /// One build behind.
+  oneBehind,
+
+  /// Two builds behind or more.
+  outdated,
+}
+
+VersionStatus versionStatusFor(String? newest, {String running = kAppVersion}) {
+  if (newest == null || newest.trim().isEmpty) return VersionStatus.unknown;
+  switch (buildsBehind(running, newest)) {
+    case 0:
+      return VersionStatus.latest;
+    case 1:
+      return VersionStatus.oneBehind;
+    default:
+      return VersionStatus.outdated;
+  }
+}
 
 /// Where the updater stands. The card is drawn from this and nothing else.
 enum UpdateStage {
@@ -193,6 +236,21 @@ class UpdateService {
     await prefs.setInt(_lastCheckKey, now().millisecondsSinceEpoch);
   }
 
+  /// The newest version the feed has ever named, kept so the dot beside the
+  /// version can say where this build stands without asking again.
+  static const String _newestKey = 'update_newest_version';
+
+  Future<String?> newestVersionSeen() async {
+    final prefs = await SharedPreferences.getInstance();
+    final v = prefs.getString(_newestKey);
+    return (v == null || v.trim().isEmpty) ? null : v.trim();
+  }
+
+  Future<void> _rememberNewest(String version) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_newestKey, version.trim());
+  }
+
   /// Ask the API. Never throws: a failure comes back as [UpdateCheck.error] so
   /// the card can say what happened instead of the app dying on launch.
   Future<UpdateCheck> check({bool manual = false}) async {
@@ -200,7 +258,6 @@ class UpdateService {
     if (!manual && !await shouldCheckAutomatically()) {
       return const UpdateCheck();
     }
-    await _stampCheck();
     try {
       final res = await client.get(
         Uri.parse(kUpdateApi),
@@ -212,6 +269,9 @@ class UpdateService {
       if (res.statusCode != 200) {
         return UpdateCheck(error: 'the release feed answered ${res.statusCode}');
       }
+      // The window starts when the feed answered, not when the ask went out. A
+      // check that failed has bought no silence: the next one may run at once.
+      await _stampCheck();
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       final assets = (json['assets'] as List<dynamic>? ?? [])
           .whereType<Map<String, dynamic>>()
@@ -222,10 +282,11 @@ class UpdateService {
       // his app.
       final version = versionFromAssets(assets);
       if (version == null) return const UpdateCheck();
+      await _rememberNewest(version);
       final apk = downloadAsset(assets);
       if (apk == null) return const UpdateCheck();
       if (compareVersions(version, runningVersion) <= 0) {
-        return const UpdateCheck();
+        return UpdateCheck(newestVersion: version);
       }
       return UpdateCheck(
         release: UpdateRelease(
