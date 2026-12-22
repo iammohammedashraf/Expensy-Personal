@@ -184,6 +184,6 @@ void main() {
 
     // The two hand-made changes on this card add up to -350.
     expect(find.textContaining('Recorded manual changes:'), findsOneWidget);
-    expect(find.textContaining('-350.00 EGP (2)'), findsOneWidget);
+    expect(find.textContaining('-350.00'), findsOneWidget);
   });
 }

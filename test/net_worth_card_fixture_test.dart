@@ -182,7 +182,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP all time', previous: 1000);
+        expectedChange: '\u2066+150.00 EGP\u2069 all time', previous: 1000);
 
     // 4. the All Time baseline, the one on his home screen.
     await report(
@@ -192,7 +192,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP all time', previous: 1000);
+        expectedChange: '\u2066+150.00 EGP\u2069 all time', previous: 1000);
 
     // 5. the past 30 days he has selected: the line names the day it starts.
     final today = DateTime.now();
@@ -206,7 +206,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '+150.00 EGP since $sinceLabel', previous: 1000);
+        expectedChange: '\u2066+150.00 EGP\u2069 since $sinceLabel', previous: 1000);
 
     // Leave nothing animating, and let the font loader's system-fonts notice
     // arrive: it comes over the platform channel and schedules a frame of its

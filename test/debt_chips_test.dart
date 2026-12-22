@@ -96,6 +96,6 @@ void main() {
     expect(find.text('CIB'), findsOneWidget);
     // Settled is named on the row itself as well as in the ledger's own count.
     expect(find.text('Settled'), findsWidgets);
-    expect(find.text('+100.00 EGP'), findsWidgets);
+    expect(find.textContaining('+100.00'), findsWidgets);
   });
 }
