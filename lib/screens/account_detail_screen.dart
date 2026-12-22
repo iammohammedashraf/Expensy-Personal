@@ -131,6 +131,15 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         ? null
         : '${AppDate('d MMM').format(prevFrom)} - '
             '${AppDate('d MMM').format(prevTo)}';
+    // A figure without its unit, for the summary line under the panel's own
+    // figure: the unit is already on the line above, and repeating it three
+    // times wrapped the line and left a currency alone on its own row.
+    String bare(double v) {
+      final text = formatAmount(v, acc.currency);
+      final cut = text.lastIndexOf(' ');
+      return cut < 0 ? text : text.substring(0, cut);
+    }
+
     bool isDw(AppTransaction t) =>
         t.categoryId == 'sys_deposit' || t.categoryId == 'sys_withdraw';
     final shown = txs.where((t) {
@@ -455,26 +464,20 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     children: [
                       TextSpan(text: '${l10n.accounts_income} '),
                       TextSpan(
-                        text: hideBalance
-                            ? '• • •'
-                            : formatAmount(inSum, acc.currency),
+                        text: hideBalance ? '• • •' : bare(inSum),
                         style: const TextStyle(
                             color: kSuccessColor, fontWeight: FontWeight.w800),
                       ),
                       TextSpan(text: '   ·   ${l10n.accounts_expense} '),
                       TextSpan(
-                        text: hideBalance
-                            ? '• • •'
-                            : formatAmount(outSum, acc.currency),
+                        text: hideBalance ? '• • •' : bare(outSum),
                         style: const TextStyle(
                             color: kDangerColor, fontWeight: FontWeight.w800),
                       ),
                       if (moved > 0) ...[
                         TextSpan(text: '   ·   ${l10n.accountDetail_transfers} '),
                         TextSpan(
-                          text: hideBalance
-                              ? '• • •'
-                              : formatAmount(moved, acc.currency),
+                          text: hideBalance ? '• • •' : bare(moved),
                           style: const TextStyle(
                               color: Ember.text, fontWeight: FontWeight.w800),
                         ),
@@ -689,6 +692,11 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   ChoiceChip(
                     key: ValueKey('accFilter_$f'),
                     showCheckmark: false,
+                    // Four chips on one line: the density and the label padding
+                    // are what let the longest of them fit in both languages.
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                     backgroundColor: Ember.surface,
                     selectedColor: Ember.accent.withValues(alpha: 0.18),
                     side: BorderSide(

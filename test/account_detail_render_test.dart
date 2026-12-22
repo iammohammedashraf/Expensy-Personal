@@ -84,9 +84,12 @@ Future<AppProvider> _seed() async {
 
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  final catId = app.categories.isNotEmpty
-      ? app.categories.first.id
-      : 'cat_other';
+  // A real spending category: the first one in the list is the system
+  // transfer category, and every row seeded with it would draw as a transfer.
+  final catId = app.categories
+      .firstWhere((c) => c.type == 'expense' && !c.isSystem,
+          orElse: () => app.categories.first)
+      .id;
   final salaryCat = app.categories
       .firstWhere((c) => c.type == 'income',
           orElse: () => app.categories.first)

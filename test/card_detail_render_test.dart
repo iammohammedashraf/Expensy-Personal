@@ -77,7 +77,12 @@ Future<AppProvider> _seed() async {
 
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
-  final catId = app.categories.isNotEmpty ? app.categories.first.id : 'cat_other';
+  // A real spending category: the system transfer category would make both
+  // purchases transfers, and a transfer never reaches a card's statement.
+  final catId = app.categories
+      .firstWhere((c) => c.type == 'expense' && !c.isSystem,
+          orElse: () => app.categories.first)
+      .id;
 
   // One purchase inside the closed statement and one after it, so the panel
   // carries a statement balance and an unbilled figure.
