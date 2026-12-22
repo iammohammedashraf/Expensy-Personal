@@ -59,12 +59,14 @@ class DebtDetailScreen extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
-              gradient: LinearGradient(
-                // A light sweep, not a reading direction: physical in both languages.
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [color.withValues(alpha: 0.85), color],
+              // The colour sits behind the figure and fades into the page's
+              // own surface, instead of filling the block as a saturated slab.
+              gradient: RadialGradient(
+                center: const Alignment(-0.7, -1.0),
+                radius: 1.5,
+                colors: [color.withValues(alpha: 0.32), Ember.surface],
               ),
+              border: Border.all(color: Ember.lineStrong),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,7 +76,7 @@ class DebtDetailScreen extends StatelessWidget {
                       isLent
                           ? Icons.arrow_upward_rounded
                           : Icons.arrow_downward_rounded,
-                      color: Colors.white,
+                      color: color,
                       size: 20),
                   const SizedBox(width: 8),
                   Text(
@@ -84,20 +86,19 @@ class DebtDetailScreen extends StatelessWidget {
                         fontSize: 10,
                         letterSpacing: 1.1,
                         fontWeight: FontWeight.w700,
-                        color: Colors.white.withValues(alpha: 0.85)),
+                        color: color),
                   ),
                   const Spacer(),
                   Text(dateWithOptionalTime(live.date),
-                      style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.white.withValues(alpha: 0.8))),
+                      style: const TextStyle(
+                          fontSize: 11, color: Ember.muted)),
                 ]),
                 const SizedBox(height: 12),
                 EmberMoney(
                 fmt(live.amount),
                 size: 28,
                 weight: FontWeight.w900,
-                color: Colors.white,
+                color: Ember.text,
               ),
                 const SizedBox(height: 12),
                 Row(children: [
@@ -125,16 +126,13 @@ class DebtDetailScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: cs.surfaceContainer.withValues(alpha: 0.55),
+                color: Ember.surface,
                 borderRadius: BorderRadius.circular(16),
-                border:
-                    Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
+                border: Border.all(color: Ember.line),
               ),
               child: Text(live.notes,
-                  style: TextStyle(
-                      fontSize: 13,
-                      height: 1.4,
-                      color: cs.onSurface.withValues(alpha: 0.8))),
+                  style: const TextStyle(
+                      fontSize: 13, height: 1.4, color: Ember.text)),
             ),
           ],
 
@@ -158,9 +156,8 @@ class DebtDetailScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),
               child: Text(l10n.loans_noPayments,
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      color: cs.onSurface.withValues(alpha: 0.5))),
+                  style: const TextStyle(
+                      fontSize: 12.5, color: Ember.faint)),
             )
           else
             for (final p in payments)
@@ -261,9 +258,8 @@ class DebtDetailScreen extends StatelessWidget {
                 if (p.notes.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(p.notes,
-                      style: TextStyle(
-                          fontSize: 12.5,
-                          color: cs.onSurface.withValues(alpha: 0.75))),
+                      style: const TextStyle(
+                          fontSize: 12.5, color: Ember.muted)),
                 ],
                 const SizedBox(height: 14),
                 SizedBox(
@@ -298,13 +294,13 @@ class _Figure extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(label,
-          style: TextStyle(
+          style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: Colors.white.withValues(alpha: 0.75))),
+              color: Ember.muted)),
       Text(value,
           style: const TextStyle(
-              fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
+              fontSize: 14, fontWeight: FontWeight.w800, color: Ember.text)),
     ]);
   }
 }
@@ -321,8 +317,7 @@ class _DetailLine extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Text(label,
-              style: TextStyle(
-                  fontSize: 13, color: cs.onSurface.withValues(alpha: 0.6))),
+              style: const TextStyle(fontSize: 13, color: Ember.muted)),
         ),
         Text(value,
             style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
