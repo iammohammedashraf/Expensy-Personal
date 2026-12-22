@@ -39,7 +39,10 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
     id: 'acc_card',
     name: 'CIB Credit',
     type: 'credit',
-    balance: -7420.5,
+    // The card opens empty and its purchases are the balance: a card whose
+    // figure no row explains shows a reconcile line that says its own history
+    // does not add up.
+    balance: 0,
     currency: 'EGP',
     colorValue: 0xFF8E24AA,
     creditLimit: 60000,
@@ -81,30 +84,27 @@ Future<AppProvider> seedPublishLedger({bool homeExtras = false}) async {
     date: today.subtract(const Duration(days: 6)),
   ));
 
-  // Two rows on the card that cancel out: a purchase and the payment that
-  // settled it. The card page needs a history to draw its recent list, and the
-  // card's debt has to stay the figure Home already shows, so the pair nets to
-  // zero.
-  final transferCat = app.categories
-      .firstWhere((c) => c.type == 'transfer', orElse: () => app.categories.first)
-      .id;
+  // The card's 7,420.50 is these two purchases: one inside the closed
+  // statement, one after it, so the card page has a statement balance, an
+  // unbilled figure and a recent list, and its reconcile line finds that the
+  // rows do add up to the balance.
   await app.addTransaction(AppTransaction(
     id: 'ctx_1',
     type: 'expense',
-    amount: 1200,
+    amount: 5000,
+    description: 'Laptop',
+    accountId: 'acc_card',
+    categoryId: catId,
+    date: today.subtract(const Duration(days: 40)),
+  ));
+  await app.addTransaction(AppTransaction(
+    id: 'ctx_2',
+    type: 'expense',
+    amount: 2420.5,
     description: 'Fuel',
     accountId: 'acc_card',
     categoryId: catId,
     date: today.subtract(const Duration(days: 2)),
-  ));
-  await app.addTransaction(AppTransaction(
-    id: 'ctx_2',
-    type: 'income',
-    amount: 1200,
-    description: 'Card payment',
-    accountId: 'acc_card',
-    categoryId: transferCat,
-    date: today.subtract(const Duration(days: 1)),
   ));
 
   if (homeExtras) {
