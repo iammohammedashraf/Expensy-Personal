@@ -776,37 +776,59 @@ class _AccountCard extends StatelessWidget {
     );
   }
 
+  /// What the account did this month, as one signed figure. The balance is
+  /// already the row's main number, so two lifetime columns beside it told him
+  /// nothing twice; the month's movement is the thing a row can add.
   Widget _regularStatsRow(BuildContext context, AppProvider app, ColorScheme cs,
       Color color, bool showConverted) {
     final l10n = AppLocalizations.of(context)!;
-    final displayBalance = app.getEffectiveBalance(acc);
-    return Row(children: [
-      _Stat(
-        label: l10n.accounts_balance,
-        value: _amt(app, displayBalance, acc.currency),
-        subValue: showConverted && !app.settings.hideBalance
-            ? '≈ ${formatAmount(app.convertToMain(displayBalance, acc.currency), app.settings.currency)}'
-            : null,
-        subIsMoney: true,
-        color: color,
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, 1);
+    final end = DateTime(now.year, now.month + 1, 1);
+    double sum(String type) => app
+        .getAccountTransactions(acc.id)
+        .where((t) =>
+            t.type == type &&
+            !t.date.isBefore(start) &&
+            t.date.isBefore(end) &&
+            !app.isExcludedFromReporting(t))
+        .fold(0.0, (s, t) => s + app.txShareForAccount(t, acc.id));
+
+    final net = sum('income') - sum('expense');
+    final moved = net.abs() >= 0.005;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          Text(
+            l10n.accounts_movedThisMonth,
+            style: const TextStyle(fontSize: 11.5, color: Ember.muted),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              moved
+                  ? (app.settings.hideBalance
+                      ? '• • •'
+                      : signedAmount(
+                          net.abs(), acc.currency, net > 0 ? '+' : '-'))
+                  : l10n.accounts_noMovementThisMonth,
+              key: const Key('accountMonthMove'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: moved
+                    ? (net > 0 ? kSuccessColor : kDangerColor)
+                    : Ember.faint,
+              ),
+            ),
+          ),
+        ],
       ),
-      _Divider(),
-      _Stat(
-          label: l10n.accounts_income,
-          value: app.settings.hideBalance
-              ? _amt(app, 0, acc.currency)
-              : signedAmount(
-                  app.getAccountIncome(acc.id), acc.currency, '+'),
-          color: kSuccessColor),
-      _Divider(),
-      _Stat(
-          label: l10n.accounts_expense,
-          value: app.settings.hideBalance
-              ? _amt(app, 0, acc.currency)
-              : signedAmount(
-                  app.getAccountExpense(acc.id), acc.currency, '-'),
-          color: kDangerColor),
-    ]);
+    );
   }
 
   Widget _goldStatsRow(BuildContext context, AppProvider app, ColorScheme cs,

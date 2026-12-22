@@ -103,6 +103,8 @@
   "accounts_goldCaps": "ذهب",
   "accounts_balance": "الرصيد",
   "accounts_income": "الدخل",
+  "accounts_movedThisMonth": "الحركة الشهر ده",
+  "accounts_noMovementThisMonth": "مفيش حركة على الحساب ده الشهر ده",
   "accounts_expense": "المصروفات",
   "accounts_txs": "المعاملات",
   "accounts_value": "القيمة",

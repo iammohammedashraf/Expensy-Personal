@@ -216,6 +216,8 @@
   "accounts_goldCaps": "GOLD",
   "accounts_balance": "Balance",
   "accounts_income": "Income",
+  "accounts_movedThisMonth": "Moved this month",
+  "accounts_noMovementThisMonth": "Nothing moved in this account this month",
   "accounts_expense": "Expense",
   "accounts_txs": "Txs",
   "accounts_value": "Value",
