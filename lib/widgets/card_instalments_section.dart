@@ -12,6 +12,7 @@ import '../providers/app_provider.dart';
 import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/ember_motion.dart';
 import 'shared_widgets.dart' show CategoryChipPicker;
 import '../utils/numerals.dart';
 
@@ -48,9 +49,44 @@ class CardInstalmentsSection extends StatefulWidget {
 }
 
 class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
-  DateTime? _month; // null = automatic (current while pending, else next)
+  /// Which month is on screen, as an offset from this month. Null means the
+  /// month the block opens on: this one while anything is still pending.
+  int? _monthOffset;
+
+  /// The month the block opens on when he has not swiped: 0 unless everything
+  /// this month is already paid, in which case the next month with something
+  /// in it.
+  int _autoOffset = 0;
+
+  late final PageController _pager;
+  static const int _baseIndex = 12;
+  static const int _monthPages = 60;
 
   Account get card => widget.card;
+
+  List<RecurringPayment> _plansFor(AppProvider app) => app.recurring
+      .where((r) =>
+          r.accountId == card.id &&
+          r.recurringType == 'installment' &&
+          r.paymentType == 'expense' &&
+          !r.isInstallmentEnded)
+      .toList();
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    final auto = defaultInstalmentMonth(_plansFor(context.read<AppProvider>()), now);
+    final cur = DateTime(now.year, now.month);
+    _autoOffset = (auto.year - cur.year) * 12 + (auto.month - cur.month);
+    _pager = PageController(initialPage: _baseIndex + _autoOffset);
+  }
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,19 +96,12 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
         card.currency.isEmpty ? app.settings.currency : card.currency;
     String fmt(double v) => formatAmount(v, currency);
 
-    final plans = app.recurring
-        .where((r) =>
-            r.accountId == card.id &&
-            r.recurringType == 'installment' &&
-            r.paymentType == 'expense' &&
-            !r.isInstallmentEnded)
-        .toList();
+    final plans = _plansFor(app);
 
     final now = DateTime.now();
-    final auto = defaultInstalmentMonth(plans, now);
-    final month = _month ?? auto;
-    final isAuto = _month == null;
     final curMonth = DateTime(now.year, now.month);
+    final offset = _monthOffset ?? _autoOffset;
+    final month = DateTime(curMonth.year, curMonth.month + offset);
     final dueRows = <MapEntry<RecurringPayment, List<DateTime>>>[
       for (final p in plans)
         if (planDatesInMonth(p, month).isNotEmpty)
@@ -81,13 +110,6 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
     final monthTotal = dueRows.fold<double>(
         0, (a, e) => a + e.key.amount * e.value.length);
     final monthLabel = AppDate('MMMM yyyy').format(month);
-    final caption = month == curMonth
-        ? l10n.card_instalmentsThisMonth
-        : (month == DateTime(now.year, now.month + 1) && isAuto
-            ? l10n.card_instalmentsNextMonthPaid
-            : (month.isBefore(curMonth)
-                ? l10n.card_instalmentsPastMonth
-                : l10n.card_instalmentsUpcomingMonth));
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
@@ -99,8 +121,6 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The screen above already says "Instalment plans", so the block
-          // carries only the action: the same fact is not printed twice.
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: EmberPill(
@@ -118,58 +138,45 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             ),
           ),
           if (plans.isNotEmpty) ...[
-            Row(children: [
-              _MonthArrow(
-                key: const Key('instMonthPrev'),
-                icon: Icons.chevron_left_rounded,
-                onTap: () => setState(
-                    () => _month = DateTime(month.year, month.month - 1)),
-              ),
-              Expanded(
-                child: Column(children: [
-                  Text(monthLabel,
-                      style: const TextStyle(
-                          color: Ember.text,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 2),
-                  Text(caption,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 11, color: Ember.muted)),
-                ]),
-              ),
-              _MonthArrow(
-                key: const Key('instMonthNext'),
-                icon: Icons.chevron_right_rounded,
-                onTap: () => setState(
-                    () => _month = DateTime(month.year, month.month + 1)),
-              ),
-            ]),
-            Container(
-              margin: const EdgeInsets.only(top: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Ember.tint(Ember.accent, 0.12),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Ember.tint(Ember.accent, 0.35)),
-              ),
-              child: Row(children: [
-                Flexible(
-                  child: Text(l10n.card_instalmentsDueInMonth(monthLabel),
+            // The month is a title he swipes, not two arrows that read like a
+            // form control: the strip itself moves and the month under his
+            // finger is the one the figures below describe.
+            SizedBox(
+              height: 32,
+              child: PageView.builder(
+                key: const Key('instMonthPager'),
+                controller: _pager,
+                itemCount: _monthPages,
+                onPageChanged: (i) => setState(() {
+                  _monthOffset = i - _baseIndex;
+                }),
+                itemBuilder: (_, i) {
+                  final m = DateTime(curMonth.year, curMonth.month + (i - _baseIndex));
+                  final selected = i - _baseIndex == offset;
+                  return Center(
+                    child: Text(
+                      AppDate('MMMM yyyy').format(m),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 12.5, color: Ember.text)),
-                ),
-                const Spacer(),
-                EmberMoney(
-                fmt(monthTotal),
-                key: const Key('instMonthTotal'),
-                size: 14,
-                weight: FontWeight.w800,
+                      style: TextStyle(
+                        color: selected ? Ember.text : Ember.faint,
+                        fontSize: selected ? 15.5 : 13.5,
+                        fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                    ),
+                  );
+                },
               ),
-              ]),
+            ),
+            const SizedBox(height: 8),
+            // The block's first answer: what this month costs him, in one
+            // figure, before any plan is named.
+            EmberAmountTile(
+              key: const Key('instMonthTotal'),
+              label: l10n.card_instalmentsDueInMonth(monthLabel),
+              amount: fmt(monthTotal),
+              color: Ember.accent,
+              size: 20,
             ),
             if (dueRows.isEmpty)
               Padding(
@@ -188,104 +195,83 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             for (final entry in dueRows)
               Builder(builder: (_) {
                 final plan = entry.key;
+                final total = plan.totalPayments ?? 0;
+                final left = plan.remainingPayments ?? 0;
+                final paid = total - left;
+                final progress = total <= 0 ? 0.0 : (paid / total).clamp(0.0, 1.0);
                 return Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => RecurringDetailScreen(
-                        recurring: plan,
-                        fmt: fmt,
-                      ),
+                  padding: const EdgeInsets.only(top: 12),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => Navigator.push(
+                      context,
+                      EmberMotion.page((_) => RecurringDetailScreen(
+                            recurring: plan,
+                            fmt: fmt,
+                          )),
                     ),
-                  ),
-                  child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            plan.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Ember.text,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Expanded(
+                            child: Text(
+                              plan.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Ember.text,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            plan.endDate == null
-                                ? l10n.card_noEndDate
-                                : l10n.card_instalmentLeft(
-                                    Numerals.count(plan.remainingPayments ?? 0),
-                                    Numerals.count(plan.totalPayments ?? 0),
-                                  ),
-                            style: const TextStyle(
-                                fontSize: 11.5, color: Ember.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          l10n.card_instalmentMonthly(fmt(plan.amount)),
-                          style: const TextStyle(
+                          const SizedBox(width: 8),
+                          // What is still owed on the plan, not only what this
+                          // month takes.
+                          EmberMoney(
+                            fmt(plan.remainingAmount),
+                            size: 13,
+                            weight: FontWeight.w800,
                             color: Ember.text,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
+                          ),
+                        ]),
+                        const SizedBox(height: 6),
+                        // What is left, in payments and in money, as one bar.
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(3),
+                          child: Container(
+                            height: 5,
+                            color: Ember.surfaceAlt,
+                            child: FractionallySizedBox(
+                              alignment: AlignmentDirectional.centerStart,
+                              widthFactor: progress,
+                              child: Container(color: Ember.accent),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        // The day names its own month and says what it is,
-                        // in the app's own words and formatter.
-                        Text(
-                          l10n.transactions_due(
-                              AppDate('d MMM').format(entry.value.first)),
-                          style: const TextStyle(
-                              fontSize: 11, color: Ember.muted),
-                        ),
+                        const SizedBox(height: 5),
+                        Row(children: [
+                          Text(
+                            l10n.card_instalmentLeft(
+                                Numerals.count(left), Numerals.count(total)),
+                            style: const TextStyle(
+                                fontSize: 11, color: Ember.muted),
+                          ),
+                          const Spacer(),
+                          Text(
+                            l10n.transactions_due(
+                                AppDate('d MMM').format(entry.value.first)),
+                            style: const TextStyle(
+                                fontSize: 11, color: Ember.muted),
+                          ),
+                        ]),
                       ],
                     ),
-                  ],
                   ),
-                ),
-              );
+                );
               }),
         ],
-      ),
-    );
-  }
-}
-
-/// A month back or forward: a quiet round pill rather than a bare icon.
-class _MonthArrow extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  const _MonthArrow({super.key, required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        width: 30,
-        height: 30,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: Ember.surfaceAlt,
-          shape: BoxShape.circle,
-          border: Border.all(color: Ember.lineStrong),
-        ),
-        child: Icon(icon, size: 18, color: Ember.muted),
       ),
     );
   }

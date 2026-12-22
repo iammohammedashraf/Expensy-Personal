@@ -238,12 +238,9 @@ void main() {
       await open(tester, (_) => const DebtsLoansScreen(), lang: lang);
       await _capture(tester, 'debts-1-all$suffix');
 
-      // The tabs are pinned by key: their labels are still hardcoded English,
-      // which is one of the things this pass has to fix.
+      // Two tabs since the revamp: the people list, then the loans.
       for (final tab in [
-        [1, 'debts-2-owed-to-me'],
-        [2, 'debts-3-i-owe'],
-        [3, 'debts-4-loans'],
+        [1, 'debts-2-loans'],
       ]) {
         await tester.tap(find.byKey(Key('debtsTab${tab[0]}')));
         await _settle(tester);

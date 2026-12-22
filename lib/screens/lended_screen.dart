@@ -60,11 +60,14 @@ class LendedScreen extends StatelessWidget {
 
     // Sort: people with an overdue balance first, then by |balance| desc,
     // then alphabetically for settled/zero-balance people.
+    // A person with nothing outstanding is not a debt: they leave the list
+    // rather than sitting in it at zero, which is what made it feel wrong.
     final people = [
       for (final p in app.lendedPeople)
-        if (filter == 0 ||
-            (filter == 1 && app.personBalance(p.id) > 0) ||
-            (filter == 2 && app.personBalance(p.id) < 0))
+        if ((app.personBalance(p.id).abs() > 0.005) &&
+            (filter == 0 ||
+                (filter == 1 && app.personBalance(p.id) > 0) ||
+                (filter == 2 && app.personBalance(p.id) < 0)))
           p
     ];
     people.sort((a, b) {

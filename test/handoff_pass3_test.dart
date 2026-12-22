@@ -165,17 +165,20 @@ void main() {
     expect(result, DateTime(2026, 11, 30, 10, 0));
   });
 
-  testWidgets('Debts & Loans is one hub with All / Owed to me / I owe / Loans tabs',
+  // Two tabs, not four: "owed to me" and "I owe" are the two figures above
+  // the tabs now, so a tab for each was a filter for what the screen had
+  // already said. The names below are the app's own, not English literals.
+  testWidgets('Debts & Loans is one hub with a people tab and a loans tab',
       (tester) async {
     await tester.pumpWidget(harness(const DebtsLoansScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('All'), findsOneWidget);
-    expect(find.text('Owed to me'), findsOneWidget);
-    expect(find.text('I owe'), findsOneWidget);
-    expect(find.text('Loans & instalments'), findsOneWidget);
+    expect(find.byKey(const Key('debtsTab0')), findsOneWidget);
+    expect(find.byKey(const Key('debtsTab1')), findsOneWidget);
+    expect(find.byKey(const Key('debtsTab2')), findsNothing);
     expect(find.text('Debts & Loans'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('debtsTab3')));
+    await tester.tap(find.byKey(const Key('debtsTab1')));
     await tester.pumpAndSettle();
+    // The loans tab shows loans; the people list is gone with its header.
     expect(find.text('Lent Money'), findsNothing);
   });
 

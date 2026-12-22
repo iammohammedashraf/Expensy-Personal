@@ -54,18 +54,11 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
       }
     }
 
-    const tabs = [
-      (0, 'debtsTab0'),
-      (1, 'debtsTab1'),
-      (2, 'debtsTab2'),
-      (3, 'debtsTab3'),
-    ];
-    final labels = [
-      l10n.transactions_all,
-      l10n.lended_theyOweMe,
-      l10n.lended_youOwe,
-      l10n.loans_title,
-    ];
+    // Two tabs, not four. "Owed to me" and "I owe" are answered by the two
+    // figures above them, so a tab for each was a filter for something the
+    // screen had already said out loud.
+    const tabs = [(0, 'debtsTab0'), (1, 'debtsTab1')];
+    final labels = [l10n.lended_lentMoney, l10n.loans_title];
 
     return Scaffold(
       floatingActionButtonLocation: NavAwareFabLocation(
@@ -157,12 +150,10 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
             Expanded(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                child: _tab == 3
+                child: _tab == 1
                     ? const LoansScreen(key: ValueKey('loans'), embedded: true)
-                    : LendedScreen(
-                        key: ValueKey('people$_tab'),
-                        embedded: true,
-                        filter: _tab),
+                    : const LendedScreen(
+                        key: ValueKey('people'), embedded: true),
               ),
             ),
           ],
