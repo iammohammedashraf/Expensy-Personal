@@ -166,7 +166,9 @@ void main() {
           .where((m) => m.size > 20)
           .toList();
       expect(hero, isNotEmpty);
-      expect(hero.first.text, contains('EGP'));
+      // The unit is the app's own word for the currency, which in Arabic is
+      // ج.م - the figure beside it is in Arabic-Indic digits there.
+      expect(hero.first.text, contains(Numerals.currency('EGP')));
       await _capture(tester, 'more-net-worth-$lang');
     });
   }
