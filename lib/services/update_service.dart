@@ -200,6 +200,8 @@ class UpdateState {
 class UpdateService {
   final http.Client client;
   final DateTime Function() now;
+  /// Where a download lands. Named for the seam rather than the directory: it
+  /// is the app's files directory now, and a test injects its own.
   final Future<Directory> Function() cacheDir;
   final MethodChannel channel;
 
@@ -210,24 +212,37 @@ class UpdateService {
     MethodChannel? channel,
   })  : client = client ?? http.Client(),
         now = now ?? DateTime.now,
-        cacheDir = cacheDir ?? _defaultCacheDir,
+        cacheDir = cacheDir ?? _defaultDownloadDir,
         channel = channel ?? const MethodChannel('qirsh/updater');
 
-  /// The folder the APK lands in, inside the app's cache directory.
+  /// The folder the APK lands in, inside the app's own files directory.
   ///
-  /// FileProvider maps `cache-path` to exactly that directory (see
+  /// FileProvider maps `files-path` to exactly that directory (see
   /// android/app/src/main/res/xml/updater_paths.xml), so the installer can be
-  /// handed the file. Dart's `Directory.systemTemp` is the *code* cache on
-  /// Android, and the provider has no root for it: the installer refuses the
-  /// file with "Failed to find configured root that contains ...". The download
-  /// moves to the cache dir rather than the provider being widened to reach a
-  /// directory we never needed to share.
+  /// handed the file. Two directories are wrong here and both were tried:
+  /// Dart's `Directory.systemTemp` is the *code* cache on Android, which no
+  /// root covers, and the installer refuses the file with "Failed to find
+  /// configured root that contains ..."; the cache directory is shareable but
+  /// the system may reclaim it between the download and his tap. The files
+  /// directory is neither reclaimed nor outside the provider, so nothing is
+  /// widened to reach it.
   static const String updateFolderName = 'qirsh-update';
 
-  static Future<Directory> _defaultCacheDir() async {
-    final base = await getTemporaryDirectory();
+  static Future<Directory> _defaultDownloadDir() async {
+    final base = await getApplicationSupportDirectory();
     final dir = Directory('${base.path}/$updateFolderName');
     if (!await dir.exists()) await dir.create(recursive: true);
+    // A previous download is stale by definition, and an APK left in the app's
+    // files directory is there until something removes it.
+    await for (final entry in dir.list()) {
+      if (entry is File && entry.path.toLowerCase().endsWith('.apk')) {
+        try {
+          await entry.delete();
+        } catch (_) {
+          // A file we cannot remove is not a reason to refuse the download.
+        }
+      }
+    }
     return dir;
   }
 

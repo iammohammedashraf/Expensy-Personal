@@ -41,23 +41,38 @@ void main() {
     final roots = _declaredRoots();
     expect(
       roots,
-      contains('cache-path:${UpdateService.updateFolderName}/'),
+      contains('files-path:${UpdateService.updateFolderName}/'),
       reason: 'the APK is shared through this provider; a folder with no root '
           'is a failed install on the device',
     );
   });
 
-  test('the download is taken from the cache dir, not the code cache', () {
+  test('the download is taken from the files dir, which the system does not reclaim', () {
     final code = _code(File('lib/services/update_service.dart').readAsStringSync());
     expect(
-      code.contains('getTemporaryDirectory()'),
+      code.contains('getApplicationSupportDirectory()'),
       isTrue,
-      reason: 'getTemporaryDirectory is the app cache dir, which cache-path maps to',
+      reason: 'the files directory is what files-path maps to, and the system '
+          'does not clear it between the download and the install tap',
+    );
+    expect(
+      code.contains('getTemporaryDirectory()'),
+      isFalse,
+      reason: 'the cache directory can be reclaimed before he taps install',
     );
     expect(
       code.contains('Directory.systemTemp'),
       isFalse,
       reason: 'systemTemp is code_cache on Android and the provider has no root for it',
+    );
+  });
+
+  test('a previous download is removed before a new one starts', () {
+    final code = _code(File('lib/services/update_service.dart').readAsStringSync());
+    expect(
+      code.contains("endsWith('.apk')") && code.contains('await entry.delete()'),
+      isTrue,
+      reason: 'an APK left in the files directory stays until something removes it',
     );
   });
 
