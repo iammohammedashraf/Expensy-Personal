@@ -55,16 +55,21 @@ Future<void> _loadFonts() async {
   }
 }
 
-Widget _app(AppProvider app, Widget child, Locale locale) =>
-    ChangeNotifierProvider<AppProvider>.value(
-      value: app,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: locale,
-        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
-        home: RepaintBoundary(key: _shotKey, child: child),
+/// The boundary wraps the whole app, not one route inside it: a sheet lives in
+/// the navigator above the first route, so a boundary around the first route
+/// alone would photograph the page and not the sheet.
+Widget _app(AppProvider app, Widget child, Locale locale) => RepaintBoundary(
+      key: _shotKey,
+      child: ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale,
+          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          home: child,
+        ),
       ),
     );
 
@@ -131,6 +136,10 @@ void main() {
 
       // The pane is a Material, so the sheet's own tiles keep their ink; and
       // the page behind it is still there, blurred, rather than replaced.
+      final l10n =
+          AppLocalizations.of(tester.element(find.byType(AccountDetailScreen)))!;
+      // The sheet is open, not just tapped: its own title is on screen.
+      expect(find.text(l10n.period_selectPeriod), findsOneWidget);
       expect(find.byType(BackdropFilter), findsWidgets);
       await _capture(tester, 'glass-period-${entry.key}');
     });
