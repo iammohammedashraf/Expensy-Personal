@@ -48,6 +48,7 @@ class _LoansScreenState extends State<LoansScreen> {
     final settledLoans = app.loans.where((l) => l.isSettled).toList();
 
     return Scaffold(
+      backgroundColor: widget.embedded ? Colors.transparent : null,
       appBar: widget.embedded
           ? null
           : AppBar(

@@ -81,6 +81,9 @@ class LendedScreen extends StatelessWidget {
     });
 
     return Scaffold(
+      // Embedded in the module, the page ground is the module's: an opaque
+      // scaffold here cut the page's colour off in a hard band.
+      backgroundColor: embedded ? Colors.transparent : null,
       appBar: embedded
           ? null
           : AppBar(
