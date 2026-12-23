@@ -31,12 +31,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.2.2.137';
-const String kChangelogBuild = '137';
-const String kChangelogWork = 'same-row';
-const String kChangelogVersionName = 'Same Row';
+const String kChangelogVersion = '1.22.2.3.138';
+const String kChangelogBuild = '138';
+const String kChangelogWork = 'in-place';
+const String kChangelogVersionName = 'In Place';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'in-place': ChangelogWork('in-place', 'In Place', 'في مكانه', '1.22.2.3.138'),
   'one-figure': ChangelogWork('one-figure', 'One Figure', 'رقم واحد', '1.22.1.2.131'),
   'own-language': ChangelogWork('own-language', 'Own Language', 'بلسانه', '1.22.1.2.130'),
   'reachable': ChangelogWork('reachable', 'Reachable', 'الطريق', '1.22.1.1.129'),
@@ -92,6 +93,14 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.2.3.138', '2026-12-23', 'in-place', <ChangelogLine>[
+    ChangelogLine('Added', 'The month grid says what is due, in colour', 'A day carries a dot for each kind of thing due on it, coloured like the rows that answer it - a commitment, a transfer, an instalment, a circle - and two lines of the same kind draw one dot, not two. Money coming in is not a commitment, so it draws none, and today keeps its own ring', 'شبكة الشهر بتقول إيه اللي عليه، بالألوان', 'اليوم بقى عليه نقطة لكل نوع من اللي عليه، بنفس ألوان السطور اللي بتجاوبه — التزام، تحويل، قسط، جمعية — ولو فيه سطرين من نفس النوع على اليوم بيتعملهم نقطة واحدة مش اتنين. الفلوس اللي داخلة مش التزام فمش بترسم نقطة، والنهارده بيفضل له إطاره', null),
+    ChangelogLine('Added', 'The press lift', 'Rows, cards, chips, list tiles and pills come forward under a finger, on every screen, from one widget; the press scale the app already had is folded into it', 'الرفعة تحت الصباع', 'السطور والكروت والتشيبس وسطور القوايم والحبايات بقوا بيطلعوا لفوق تحت الصباع، في كل الشاشات، من ودجت واحدة؛ مقياس الضغط اللي كان في التطبيق اتطوى جوّاها', null),
+    ChangelogLine('Changed', 'The day sheet reads in order', 'What is due on the day first, then the day\'s own transactions in one fixed order - expenses, income, then transfers - with each transfer drawn once and its fee inside it, so a transfer no longer reads as two lines and its fee no longer as a third', 'شيت اليوم بقى بيتقري بالترتيب', 'اللي عليه أول، وبعده حركات اليوم بترتيب واحد ثابت — مصاريف، دخل، وبعدين تحويلات — والتحويل بيترسم مرة واحدة ومصاريفه جوّه، فالتحويل مش بقى بيتقري سطرين ومصاريفه مش سطر تالت', null),
+    ChangelogLine('Changed', 'The day\'s figure counts each transaction once', 'A movement between his own accounts is not spending, and a fee is counted inside the payment that carried it', 'رقم اليوم بيحسب كل حركة مرة واحدة', 'النقلة بين حساباته مش مصاريف، والمصاريف بتتحسب جوّه الدفعة اللي شالتها', null),
+    ChangelogLine('Changed', 'Dates follow the interface language', 'The sheet titles and the dated rows go through the interface language, so Arabic reads «٢٢ ديسمبر» and never "Dec ٢٢"', 'التواريخ بتمشي على لغة الواجهة', 'عناوين الشيتات والسطور اللي عليها تاريخ بيمروا على لغة الواجهة، فالعربي بيقرا «٢٢ ديسمبر» ومش "Dec ٢٢"', null),
+    ChangelogLine('Fixed', 'The frame that shows a press no longer taps', 'The render test that catches the surface mid-press was delivering the tap as well, so it photographed the sheet the tap opened; the frame cancels its gesture now and draws the pressed row', 'الفريم اللي بيصوّر الضغطة مش بيضغط', 'تست الرسم اللي بيمسك السطح وهو مضغوط كان كمان بيوصّل الضغطة، فبيصوّر الشيت اللي الضغطة فتحته؛ الفريم بقى بيلغي الضغطة ويرسم السطر المضغوط', null),
+  ]),
   ChangelogEntry('1.22.2.2.137', '2026-12-23', 'same-row', <ChangelogLine>[
     ChangelogLine('Fixed', 'A transfer row is the height of a payment row', 'The row grew to make room for its fee, so a ledger with transfers had two row heights; the fee sits inside the row now, and a test holds the two heights equal in both languages', 'سطر التحويل بقى بنفس طول سطر الدفع', 'السطر كان بيكبر عشان ياخد مكان المصاريف بتاعته، فدفتر فيه تحويلات كان فيه طولين للسطر؛ المصاريف بقت جوّه السطر، وتست بيتأكد إن الطولين زي بعض في اللغتين', null),
     ChangelogLine('Fixed', 'A transfer opens its card', 'Tapping one offered to delete it and nothing else; it opens the same detail card every other row opens, with the fee and the two accounts on it', 'التحويل بقى بيفتح كارت التفاصيل', 'كان لما تدوس عليه بيعرضلك تمسحه وخلاص؛ بقى بيفتح نفس كارت التفاصيل اللي أي سطر تاني بيفتحه، وفيه المصاريف والحسابين', null),
