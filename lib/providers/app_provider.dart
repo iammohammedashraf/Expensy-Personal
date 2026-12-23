@@ -5484,6 +5484,7 @@ class AppProvider extends ChangeNotifier {
             date: g.dueDateForMonth(i),
             amount: amount,
             kind: ForecastItemKind.recurring,
+            source: ForecastSource.gam3ya,
           ));
         }
       }
@@ -5499,6 +5500,7 @@ class AppProvider extends ChangeNotifier {
             date: due,
             amount: pot,
             kind: ForecastItemKind.income,
+            source: ForecastSource.gam3ya,
           ));
         }
       }
@@ -5513,6 +5515,7 @@ class AppProvider extends ChangeNotifier {
           l.currency.isNotEmpty ? l.currency : settings.currency,
         ),
         kind: ForecastItemKind.loan,
+        source: ForecastSource.person,
       ));
     }
     return out;

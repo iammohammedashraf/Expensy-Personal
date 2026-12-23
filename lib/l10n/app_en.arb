@@ -3687,6 +3687,8 @@
   "position_partBills": "Bills",
   "position_partInstalments": "Instalments",
   "position_partLoans": "Loans",
+  "position_partOwed": "Owed to people",
+  "position_partSavings": "Savings and circles",
   "position_spent": "Spent",
   "position_income": "Income",
   "position_biggestExpense": "Biggest expense",

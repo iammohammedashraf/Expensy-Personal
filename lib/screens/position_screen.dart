@@ -14,6 +14,7 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../utils/nav_metrics.dart';
 import '../utils/numerals.dart';
+import '../utils/position_parts.dart';
 import 'analysis_screen.dart';
 import 'card_instalments_screen.dart';
 import 'debts_loans_screen.dart';
@@ -213,14 +214,9 @@ class _NextBand extends StatelessWidget {
         .where((i) => !i.date.isBefore(start) && !i.date.isAfter(end))
         .toList();
 
-    double sum(bool Function(ForecastItemKind) pick) => due
-        .where((i) => pick(i.kind))
-        .fold<double>(0, (a, i) => a + i.amount);
-
-    final bills = sum((k) => k == ForecastItemKind.recurring || k == ForecastItemKind.card);
-    final installments = sum((k) => k == ForecastItemKind.installment);
-    final loans = sum((k) => k == ForecastItemKind.loan);
-    final total = bills + installments + loans;
+    // Grouped by where each line came from, so a bank loan and money borrowed
+    // from a person are two parts even though they share a money kind.
+    final parts = partitionDue(due);
     final firstFive = due.take(5).toList();
 
     return Column(
@@ -230,7 +226,7 @@ class _NextBand extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.position_due30(formatAmount(total, currency)),
+                l10n.position_due30(formatAmount(parts.total, currency)),
                 style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
@@ -245,7 +241,7 @@ class _NextBand extends StatelessWidget {
               _Row(
                 icon: Icons.receipt_long_outlined,
                 label: l10n.position_partBills,
-                value: formatAmount(bills, currency),
+                value: formatAmount(parts.bills, currency),
                 onTap: () => Navigator.of(context)
                     .push(ExpensyRoute(builder: (_) => const RecurringScreen())),
               ),
@@ -253,7 +249,7 @@ class _NextBand extends StatelessWidget {
               _Row(
                 icon: Icons.credit_score_outlined,
                 label: l10n.position_partInstalments,
-                value: formatAmount(installments, currency),
+                value: formatAmount(parts.instalments, currency),
                 onTap: () => Navigator.of(context).push(
                     ExpensyRoute(builder: (_) => const CardInstalmentsScreen())),
               ),
@@ -261,10 +257,19 @@ class _NextBand extends StatelessWidget {
               _Row(
                 icon: Icons.account_balance_outlined,
                 label: l10n.position_partLoans,
-                value: formatAmount(loans, currency),
+                value: formatAmount(parts.loans, currency),
                 onTap: () => Navigator.of(context).push(
                     ExpensyRoute(builder: (_) => const DebtsLoansScreen(initialTab: 3))),
               ),
+              const _RowDivider(),
+              _Row(
+                icon: Icons.handshake_outlined,
+                label: l10n.position_partOwed,
+                value: formatAmount(parts.owedToPeople, currency),
+                onTap: () => Navigator.of(context).push(
+                    ExpensyRoute(builder: (_) => const DebtsLoansScreen(initialTab: 2))),
+              ),
+
             ],
           ),
         ),

@@ -12,6 +12,12 @@ import '../models/models.dart';
 /// What a single scheduled line in a forecast month represents.
 enum ForecastItemKind { income, recurring, installment, loan, card, savings }
 
+/// Where a forecast line came from. Nothing is computed from it: it exists so
+/// the screen can group the same lines the way a person reads them (a bill, an
+/// instalment, a loan, money owed to a person, savings) without inventing a
+/// seventh money kind and without moving a figure.
+enum ForecastSource { recurring, installment, loan, card, savings, gam3ya, person }
+
 /// One dated line of a forecast month.
 class ForecastItem {
   final String label;
@@ -19,11 +25,16 @@ class ForecastItem {
   final double amount; // always positive; [kind] decides the direction
   final ForecastItemKind kind;
 
+  /// Which part of his money this line belongs to. Required on purpose: a
+  /// default would let a creation site keep a wrong grouping by omission.
+  final ForecastSource source;
+
   const ForecastItem({
     required this.label,
     required this.date,
     required this.amount,
     required this.kind,
+    required this.source,
   });
 
   bool get isIncome => kind == ForecastItemKind.income;
@@ -255,6 +266,9 @@ List<ForecastItem> expandMonth(
             : (r.isInstallment
                 ? ForecastItemKind.installment
                 : ForecastItemKind.recurring),
+        source: r.isInstallment
+            ? ForecastSource.installment
+            : ForecastSource.recurring,
       ));
     }
   }
@@ -270,6 +284,7 @@ List<ForecastItem> expandMonth(
         date: d,
         amount: amount,
         kind: ForecastItemKind.loan,
+        source: ForecastSource.loan,
       ));
     }
   }
@@ -286,6 +301,7 @@ List<ForecastItem> expandMonth(
       date: due,
       amount: amount,
       kind: ForecastItemKind.card,
+      source: ForecastSource.card,
     ));
   }
 
@@ -300,6 +316,7 @@ List<ForecastItem> expandMonth(
       date: due,
       amount: amount,
       kind: ForecastItemKind.savings,
+      source: ForecastSource.savings,
     ));
   }
 

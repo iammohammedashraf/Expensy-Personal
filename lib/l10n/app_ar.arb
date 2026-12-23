@@ -2176,6 +2176,8 @@
   "position_partBills": "الفواتير",
   "position_partInstalments": "الأقساط",
   "position_partLoans": "القروض",
+  "position_partOwed": "اللي عليك للناس",
+  "position_partSavings": "الادخار والجمعيات",
   "position_spent": "المصروف",
   "position_income": "الدخل",
   "position_biggestExpense": "أكبر مصروف",
