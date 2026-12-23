@@ -153,23 +153,26 @@ class CashewCategoryMatcher {
       }
       final alias = _cashewAliases[key];
       if (alias != null && _fitsType(alias, wanted)) {
-        return CategoryMatch(alias, 0.97, MatchSource.alias);
+        // A default Cashew name is a hint, not a decision: "Other" could be
+        // anything, so an alias is always shown for review rather than filed.
+        return CategoryMatch(alias, 0.8, MatchSource.alias);
       }
     }
 
-    // 2. The same words, filed before. The row's own words are tried first and
-    //    on their own: Cashew writes its category names into the same row, and
-    //    a key that carries them can never equal a transaction he typed, which
-    //    left this step finding nothing and the guess below doing its work.
-    final text = normalizeForMatch(row.searchText);
-    final own = normalizeForMatch('${row.title} ${row.note}');
-    for (final key in {text, own}) {
-      if (key.isEmpty) continue;
-      final learned = _learnedExact[key];
+    // 2. The same words, filed before. His own title and note first: the
+    //    category name Cashew had is often the only thing that differs, and
+    //    letting it into the key would hide an exact hit.
+    final texts = <String>[
+      normalizeForMatch('${row.title} ${row.note}'),
+      normalizeForMatch(row.searchText),
+    ].where((t) => t.isNotEmpty).toList();
+    for (final text in texts) {
+      final learned = _learnedExact[text];
       if (learned != null && _fitsType(learned, wanted)) {
         return CategoryMatch(learned, 0.9, MatchSource.learnedText);
       }
     }
+    final text = texts.isEmpty ? '' : texts.first;
     if (text.isEmpty) return CategoryMatch.none;
 
     // 3. Term overlap with what he filed before, then with category names.
@@ -234,10 +237,13 @@ class DraftAccount {
 }
 
 /// One transaction the import would write.
+///
+/// The Cashew row is read-only; anything the user changes in the review screen
+/// (by hand or in bulk) lands in an override here, so the row the file gave us
+/// and the row that will be filed stay separate and the difference is visible.
 class DraftLine {
   final int index;
   final CashewRow row;
-  final String type;
   final String? categoryId;
   final double score;
   final MatchSource source;
@@ -252,21 +258,63 @@ class DraftLine {
   /// The transfer group this line belongs to, when Cashew had it as a transfer.
   final String? transferPairId;
 
+  final String? accountNameOverride;
+  final String? titleOverride;
+  final String? noteOverride;
+  final double? amountOverride;
+  final DateTime? dateOverride;
+  final String? currencyOverride;
+  final String? typeOverride;
+
+  /// The fee this transfer carries, read off the difference between its two
+  /// legs. Set on the outgoing leg only.
+  final double transferFee;
+
+  /// A manual balance correction from Cashew: money moved, nothing spent. It
+  /// changes the account's balance and writes no transaction.
+  final bool isBalanceEdit;
+
   const DraftLine({
     required this.index,
     required this.row,
-    required this.type,
     required this.categoryId,
     required this.score,
     required this.source,
     required this.needsReview,
     this.skipReason,
     this.transferPairId,
+    this.accountNameOverride,
+    this.titleOverride,
+    this.noteOverride,
+    this.amountOverride,
+    this.dateOverride,
+    this.currencyOverride,
+    this.typeOverride,
+    this.transferFee = 0,
+    this.isBalanceEdit = false,
   });
+
+  String get type => typeOverride ?? (row.isIncome ? 'income' : 'expense');
+  String get accountName => accountNameOverride ?? row.accountName;
+  String get title => titleOverride ?? row.title;
+  String get note => noteOverride ?? row.note;
+  double get amount => amountOverride ?? row.amount;
+  DateTime get date => dateOverride ?? row.date;
+  String get currency => currencyOverride ?? row.currency;
 
   bool get isTransfer => transferPairId != null;
   bool get isResolved => skipReason != null || categoryId != null;
   bool get isConfident => categoryId != null && !needsReview;
+
+  /// The text a list row shows: what the user typed, else the note, else the
+  /// category Cashew had.
+  String get displayText {
+    final t = title.trim();
+    if (t.isNotEmpty) return t;
+    final n = note.trim();
+    if (n.isNotEmpty) return n;
+    return row.categoryName;
+  }
 
   DraftLine copyWith({
     String? categoryId,
@@ -274,11 +322,17 @@ class DraftLine {
     bool? needsReview,
     String? skipReason,
     bool clearSkip = false,
+    String? accountNameOverride,
+    String? titleOverride,
+    String? noteOverride,
+    double? amountOverride,
+    DateTime? dateOverride,
+    String? currencyOverride,
+    String? typeOverride,
   }) =>
       DraftLine(
         index: index,
         row: row,
-        type: type,
         categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
         score: categoryId != null && categoryId != this.categoryId ? 1.0 : score,
         source: categoryId != null && categoryId != this.categoryId
@@ -287,6 +341,15 @@ class DraftLine {
         needsReview: needsReview ?? this.needsReview,
         skipReason: clearSkip ? null : (skipReason ?? this.skipReason),
         transferPairId: transferPairId,
+        accountNameOverride: accountNameOverride ?? this.accountNameOverride,
+        titleOverride: titleOverride ?? this.titleOverride,
+        noteOverride: noteOverride ?? this.noteOverride,
+        amountOverride: amountOverride ?? this.amountOverride,
+        dateOverride: dateOverride ?? this.dateOverride,
+        currencyOverride: currencyOverride ?? this.currencyOverride,
+        typeOverride: typeOverride ?? this.typeOverride,
+        transferFee: transferFee,
+        isBalanceEdit: isBalanceEdit,
       );
 }
 
@@ -317,17 +380,31 @@ class ImportDraft {
         mainCurrency: mainCurrency,
       );
 
-  List<DraftLine> get included =>
-      lines.where((l) => l.skipReason == null && l.categoryId != null).toList();
+  List<DraftLine> get included => lines
+      .where((l) =>
+          l.skipReason == null && (l.categoryId != null || l.isBalanceEdit))
+      .toList();
 
-  List<DraftLine> get needsYou =>
-      lines.where((l) => l.skipReason == null && l.categoryId == null).toList();
+  List<DraftLine> get needsYou => lines
+      .where((l) =>
+          l.skipReason == null && l.categoryId == null && !l.isBalanceEdit)
+      .toList();
+
+  /// Balance corrections, shown apart from the spending: they move money
+  /// between what he already had, they are not income and not expense.
+  List<DraftLine> get balanceEdits =>
+      included.where((l) => l.isBalanceEdit).toList();
 
   List<DraftLine> get unsure => lines
       .where((l) => l.skipReason == null && l.categoryId != null && l.needsReview)
       .toList();
 
   List<DraftLine> get confident => lines.where((l) => l.isConfident).toList();
+
+  /// Everything the user should look at: the lines with no category, and the
+  /// lines the matcher only guessed at. A guess is never filed as if it were a
+  /// match - it sits here until it is confirmed or changed.
+  List<DraftLine> get needsAttention => [...needsYou, ...unsure];
 
   List<DraftLine> get skipped =>
       lines.where((l) => l.skipReason != null).toList();
@@ -337,7 +414,7 @@ class ImportDraft {
   Map<String, int> get foreignCurrencies {
     final out = <String, int>{};
     for (final l in included) {
-      final c = l.row.currency;
+      final c = l.currency;
       if (c.isEmpty || c == mainCurrency) continue;
       out[c] = (out[c] ?? 0) + 1;
     }
@@ -347,8 +424,8 @@ class ImportDraft {
   bool get canImport => needsYou.isEmpty && included.isNotEmpty;
 
   double get includedTotal => included
-      .where((l) => !l.isTransfer)
-      .fold(0.0, (sum, l) => sum + (l.type == 'income' ? l.row.amount : -l.row.amount));
+      .where((l) => !l.isTransfer && !l.isBalanceEdit)
+      .fold(0.0, (sum, l) => sum + (l.type == 'income' ? l.amount : -l.amount));
 }
 
 /// Builds the draft from a parsed export and the app's current state.
@@ -394,7 +471,7 @@ class CashewDraftBuilder {
         lines.add(DraftLine(
           index: i,
           row: row,
-          type: type,
+          typeOverride: type,
           categoryId: null,
           score: 0,
           source: MatchSource.none,
@@ -407,16 +484,37 @@ class CashewDraftBuilder {
       if (pairId != null) {
         // Both halves of a transfer are written as a pair; the review screen
         // shows them as one line. A category is not asked for: the app has
-        // its own transfer category.
+        // its own transfer category. The fee rides on the outgoing leg, and a
+        // pair whose difference is too big to be a fee is flagged instead of
+        // having a number invented for it.
+        final fee = export.transferFees[pairId] ?? 0;
+        final unconfirmed = export.unconfirmedFeePairs.contains(pairId);
         lines.add(DraftLine(
           index: i,
           row: row,
-          type: type,
+          typeOverride: type,
           categoryId: 'sys_transfer',
           score: 1.0,
           source: MatchSource.exactName,
-          needsReview: false,
+          needsReview: unconfirmed,
           transferPairId: pairId,
+          transferFee: !row.isIncome ? fee : 0,
+        ));
+        continue;
+      }
+
+      if (row.isBalanceCorrection) {
+        // Cashew's own balance correction, on its own: money moved without
+        // being spent. It becomes a balance edit, never an expense.
+        lines.add(DraftLine(
+          index: i,
+          row: row,
+          typeOverride: type,
+          categoryId: null,
+          score: 1.0,
+          source: MatchSource.exactName,
+          needsReview: false,
+          isBalanceEdit: true,
         ));
         continue;
       }
@@ -426,7 +524,7 @@ class CashewDraftBuilder {
       lines.add(DraftLine(
         index: i,
         row: row,
-        type: type,
+        typeOverride: type,
         categoryId: match.categoryId,
         score: match.score,
         source: match.source,
@@ -441,4 +539,93 @@ class CashewDraftBuilder {
       mainCurrency: mainCurrency,
     );
   }
+}
+
+/// A change the user made to a set of lines at once. Only the fields that are
+/// set are applied; everything else on the line stays as it was, so a bulk edit
+/// of the category cannot quietly move an account.
+class BulkEdit {
+  final String? categoryId;
+  final String? accountName;
+  final String? type;
+  final DateTime? date;
+  final double? amount;
+  final String? title;
+  final String? note;
+  final String? currency;
+
+  const BulkEdit({
+    this.categoryId,
+    this.accountName,
+    this.type,
+    this.date,
+    this.amount,
+    this.title,
+    this.note,
+    this.currency,
+  });
+
+  bool get isEmpty =>
+      categoryId == null &&
+      accountName == null &&
+      type == null &&
+      date == null &&
+      amount == null &&
+      title == null &&
+      note == null &&
+      currency == null;
+}
+
+/// Applies [edit] to [line].
+///
+/// Changing a line's direction can leave its category pointing the wrong way,
+/// so a category that no longer fits the new direction is cleared and the line
+/// goes back to "needs your call" rather than being filed under something that
+/// does not belong there.
+DraftLine applyBulkEdit(
+  DraftLine line,
+  BulkEdit edit, {
+  required List<AppCategory> categories,
+}) {
+  var next = line;
+  final type = edit.type ?? next.type;
+
+  if (edit.type != null) {
+    next = next.copyWith(typeOverride: edit.type);
+  }
+  if (edit.accountName != null) {
+    next = next.copyWith(accountNameOverride: edit.accountName);
+  }
+  if (edit.date != null) next = next.copyWith(dateOverride: edit.date);
+  if (edit.amount != null) next = next.copyWith(amountOverride: edit.amount);
+  if (edit.title != null) next = next.copyWith(titleOverride: edit.title);
+  if (edit.note != null) next = next.copyWith(noteOverride: edit.note);
+  if (edit.currency != null) {
+    next = next.copyWith(currencyOverride: edit.currency!.toUpperCase());
+  }
+  if (edit.categoryId != null) {
+    final fits = categories
+        .where((c) => c.id == edit.categoryId && c.type == type)
+        .isNotEmpty;
+    if (fits) {
+      next = next.copyWith(
+        categoryId: edit.categoryId,
+        needsReview: false,
+        clearSkip: true,
+      );
+    }
+  }
+
+  // Whatever the edit did, a category that does not match the line's direction
+  // is not allowed to stay.
+  final current = next.categoryId;
+  if (current != null && !next.isTransfer) {
+    final fits = categories
+        .where((c) => c.id == current && c.type == next.type)
+        .isNotEmpty;
+    if (!fits) {
+      next = next.copyWith(clearCategory: true, needsReview: true);
+    }
+  }
+  return next;
 }

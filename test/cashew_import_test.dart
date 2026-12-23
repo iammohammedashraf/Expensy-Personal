@@ -200,4 +200,74 @@ void main() {
       expect(skipped.canImport, isFalse); // nothing left to write
     });
   });
+
+  group('bulk editing a selection', () {
+    DraftLine oneLine() => _draftFor(_csv([
+          'CIB,75,EGP,حاجة,,2025-05-02 08:00:00.000,false,null,Other,,,,,,',
+        ])).lines.single;
+
+    test('only the fields that were switched on change', () {
+      final line = oneLine();
+      final edited = applyBulkEdit(
+        line,
+        const BulkEdit(amount: 99.5, note: 'from the bank'),
+        categories: _categories,
+      );
+      expect(edited.amount, 99.5);
+      expect(edited.note, 'from the bank');
+      expect(edited.accountName, line.accountName);
+      expect(edited.date, line.date);
+      expect(edited.type, 'expense');
+      expect(edited.title, line.title);
+    });
+
+    test('a category that fits the direction is taken and confirmed', () {
+      final edited = applyBulkEdit(
+        oneLine(),
+        const BulkEdit(categoryId: 'cw_food'),
+        categories: _categories,
+      );
+      expect(edited.categoryId, 'cw_food');
+      expect(edited.needsReview, isFalse);
+      expect(edited.skipReason, isNull);
+    });
+
+    test('flipping the direction drops a category that no longer fits', () {
+      final matched = applyBulkEdit(
+        oneLine(),
+        const BulkEdit(categoryId: 'cw_food'),
+        categories: _categories,
+      );
+      final flipped = applyBulkEdit(
+        matched,
+        const BulkEdit(type: 'income'),
+        categories: _categories,
+      );
+      expect(flipped.type, 'income');
+      expect(flipped.categoryId, isNull);
+      expect(flipped.needsReview, isTrue);
+    });
+
+    test('an income category cannot be put on an expense line', () {
+      final edited = applyBulkEdit(
+        oneLine(),
+        const BulkEdit(categoryId: 'cw_income_salary'),
+        categories: _categories,
+      );
+      expect(edited.categoryId, isNull);
+      expect(edited.needsReview, isTrue);
+    });
+
+    test('the draft total follows the edited amount', () {
+      final draft = _draftFor(_csv([
+        'CIB,75,EGP,حاجة,,2025-05-02 08:00:00.000,false,null,Other,,,,,,',
+      ]));
+      final line = draft.lines.single;
+      final fixed = draft.copyWith(lines: [
+        applyBulkEdit(line, const BulkEdit(amount: 10, categoryId: 'cw_food'),
+            categories: _categories),
+      ]);
+      expect(fixed.includedTotal, -10);
+    });
+  });
 }

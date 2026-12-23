@@ -11,6 +11,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:excel/excel.dart' hide Border;
 import '../models/models.dart';
 import '../import/cashew_csv.dart';
+import '../import/cashew_db.dart';
 import '../import/import_draft.dart';
 import '../import/import_applier.dart';
 import 'aggregations.dart';
@@ -2234,11 +2235,7 @@ class AppProvider extends ChangeNotifier {
         }
       }
     }
-    // A correction's direction is its category: a deposit added to the
-    // balance, a withdrawal took from it.
-    final sign = t.isCorrection
-        ? (t.isCorrectionDeposit ? 1.0 : -1.0)
-        : (t.type == 'income' ? 1.0 : -1.0);
+    final sign = t.type == 'income' ? 1.0 : -1.0;
     return (reverse ? -sign : sign) * amount;
   }
 
@@ -7120,27 +7117,39 @@ class AppProvider extends ChangeNotifier {
   int lastExternalImportCount = 0;
 
   // ── Import from another app (Cashew) ──────────────────────────────────
-  /// Picks a Cashew CSV export and returns its text, or null when nothing was
-  /// picked. Reading only: the draft is built next, and nothing is written.
-  Future<String?> pickCashewExportText() async {
+  /// Picks a Cashew file and reads it: the database Cashew exports
+  /// ("Export data file", a .sql SQLite file) when that is what he picked,
+  /// otherwise its CSV. Reading only - the draft comes next, and nothing is
+  /// written until he approves it.
+  Future<CashewExport?> pickCashewExport() async {
     final pickedFiles = await FilePickerPlatform.instance.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['csv'],
+      allowedExtensions: ['sql', 'sqlite', 'db', 'csv'],
     );
     if (pickedFiles.isEmpty) return null;
     final picked = pickedFiles.first;
     final ext = picked.extension?.toLowerCase();
-    if (ext != null && ext != 'csv') {
-      throw const FormatException('Please select a .csv file.');
-    }
     final path = picked.path;
-    if (path != null) return File(path).readAsString();
-    return decodeCashewBytes(await picked.readAsBytes());
+    if (ext == 'sql' || ext == 'sqlite' || ext == 'db') {
+      if (path == null) {
+        throw const CashewFormatException(
+            CashewFileProblem.cannotOpen, 'no path for the picked file');
+      }
+      return parseCashewDb(path);
+    }
+    if (ext != null && ext != 'csv') {
+      throw CashewFormatException(
+          CashewFileProblem.wrongFileType, 'extension $ext');
+    }
+    final text = path != null
+        ? await File(path).readAsString()
+        : decodeCashewBytes(await picked.readAsBytes());
+    return parseCashewCsv(text);
   }
 
   /// Builds the review draft for a Cashew export. Nothing is written.
-  ImportDraft buildCashewDraft(String csvText) => CashewDraftBuilder.build(
-        export: parseCashewCsv(csvText),
+  ImportDraft buildCashewDraft(CashewExport export) => CashewDraftBuilder.build(
+        export: export,
         accounts: accounts,
         categories: categories,
         history: transactions,
@@ -7852,11 +7861,7 @@ class AppProvider extends ChangeNotifier {
     await deleteTransaction(id);
     final ttid = await _trashPush(
         'transaction',
-        tx.description.isNotEmpty
-            ? tx.description
-            : Numerals.plain(formatAmount(
-                tx.amount,
-                tx.currency.isEmpty ? settings.currency : tx.currency)),
+        tx.description.isNotEmpty ? tx.description : formatAmount(tx.amount, tx.currency.isEmpty ? settings.currency : tx.currency),
         {
           'tx': tx.toMap(),
           'splits': [for (final x in txSplits) x.toMap()],

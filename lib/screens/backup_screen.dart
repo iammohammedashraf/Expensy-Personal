@@ -243,9 +243,9 @@ class _BackupScreenState extends State<BackupScreen> {
     });
     try {
       final app = context.read<AppProvider>();
-      final text = await app.pickCashewExportText();
-      if (text == null) return;
-      final draft = app.buildCashewDraft(text);
+      final export = await app.pickCashewExport();
+      if (export == null) return;
+      final draft = app.buildCashewDraft(export);
       if (!mounted) return;
       final done = await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => ImportReviewScreen(draft: draft)),
@@ -254,13 +254,33 @@ class _BackupScreenState extends State<BackupScreen> {
         _setMsg(l10nCountMessage(app));
       }
     } on CashewFormatException catch (e) {
-      if (mounted) _setMsg(e.message, ok: false);
+      if (mounted) {
+        _setMsg(
+            _cashewProblemText(AppLocalizations.of(context)!, e.problem),
+            ok: false);
+      }
     } on FormatException catch (e) {
       if (mounted) _setMsg(e.message, ok: false);
     } catch (e) {
       if (mounted) _setMsg('$e', ok: false);
     } finally {
       if (mounted) setState(() => _restoring = false);
+    }
+  }
+
+  /// The importer's refusals, in the app's language.
+  String _cashewProblemText(AppLocalizations l10n, CashewFileProblem problem) {
+    switch (problem) {
+      case CashewFileProblem.empty:
+        return l10n.cashewImport_fileEmpty;
+      case CashewFileProblem.notACashewExport:
+        return l10n.cashewImport_notACashewFile;
+      case CashewFileProblem.missingTable:
+        return l10n.cashewImport_missingTable;
+      case CashewFileProblem.cannotOpen:
+        return l10n.cashewImport_cannotOpen;
+      case CashewFileProblem.wrongFileType:
+        return l10n.cashewImport_wrongFileType;
     }
   }
 

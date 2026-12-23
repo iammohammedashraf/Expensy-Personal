@@ -39,6 +39,12 @@ class CashewRow {
   /// The subcategory name, empty when the entry sits on a parent.
   final String subCategoryName;
 
+  /// True when Cashew filed this row under its balance-correction category
+  /// (category_fk '0'). Such a row is not spending and not income: it moves an
+  /// account's balance. A pair of them is a transfer; a single one is a manual
+  /// balance correction.
+  final bool isBalanceCorrection;
+
   const CashewRow({
     required this.accountName,
     required this.amount,
@@ -50,7 +56,22 @@ class CashewRow {
     required this.specialType,
     required this.categoryName,
     required this.subCategoryName,
+    this.isBalanceCorrection = false,
   });
+
+  CashewRow copyWith({bool? isBalanceCorrection}) => CashewRow(
+        accountName: accountName,
+        amount: amount,
+        currency: currency,
+        title: title,
+        note: note,
+        date: date,
+        isIncome: isIncome,
+        specialType: specialType,
+        categoryName: categoryName,
+        subCategoryName: subCategoryName,
+        isBalanceCorrection: isBalanceCorrection ?? this.isBalanceCorrection,
+      );
 
   /// The words a category matcher may read: the title first, then the note,
   /// then whatever category names Cashew had. Title before note because the
@@ -75,11 +96,26 @@ class CashewExport {
   /// not in this map.
   final Map<int, String> transferPairs;
 
+  /// The fee each transfer pair carries, keyed by pair id: the difference
+  /// between the two legs, when that difference is small enough to be a fee.
+  final Map<String, double> transferFees;
+
+  /// Pairs whose two legs differ by more than a fee can: the difference is
+  /// shown, never filed.
+  final Set<String> unconfirmedFeePairs;
+
+  /// Rows Cashew had not marked paid. They are not history yet and are not
+  /// part of the import.
+  final int notPaidCount;
+
   const CashewExport({
     required this.rows,
     required this.accountNames,
     required this.currencies,
     required this.transferPairs,
+    this.transferFees = const {},
+    this.unconfirmedFeePairs = const {},
+    this.notPaidCount = 0,
   });
 
   static const CashewExport empty = CashewExport(
@@ -90,12 +126,34 @@ class CashewExport {
   );
 }
 
-/// Thrown when the picked file is not a Cashew CSV export.
+/// What is wrong with the file the user picked. The screen turns this into a
+/// sentence in the app's language; the exception itself carries no copy.
+enum CashewFileProblem {
+  /// Nothing was in the file.
+  empty,
+
+  /// The file is not a Cashew export at all.
+  notACashewExport,
+
+  /// A Cashew database missing a table the importer needs.
+  missingTable,
+
+  /// The picked file could not be opened from where it sits.
+  cannotOpen,
+
+  /// The extension is none of the ones this flow reads.
+  wrongFileType,
+}
+
+/// Thrown when the picked file cannot be read as a Cashew export.
 class CashewFormatException implements Exception {
-  final String message;
-  const CashewFormatException(this.message);
+  final CashewFileProblem problem;
+
+  /// For the log, never for the user: the screen localises [problem].
+  final String detail;
+  const CashewFormatException(this.problem, [this.detail = '']);
   @override
-  String toString() => message;
+  String toString() => 'CashewFormatException(${problem.name}) $detail';
 }
 
 /// Parses Cashew's CSV export.
@@ -110,7 +168,7 @@ CashewExport parseCashewCsv(String input) {
   if (text.startsWith('\uFEFF')) text = text.substring(1);
   final records = _splitCsv(text);
   if (records.isEmpty) {
-    throw const CashewFormatException('The file is empty.');
+    throw const CashewFormatException(CashewFileProblem.empty);
   }
 
   int headerIndex = -1;
@@ -125,8 +183,8 @@ CashewExport parseCashewCsv(String input) {
   }
   if (headerIndex == -1) {
     throw const CashewFormatException(
-      'This does not look like a Cashew export: no account and amount '
-      'columns were found in the first rows.',
+      CashewFileProblem.notACashewExport,
+      'no account/amount columns in the first rows',
     );
   }
 
@@ -173,6 +231,7 @@ CashewExport parseCashewCsv(String input) {
     }
     if (currency.isNotEmpty) currencies.add(currency);
 
+    final isCorrection = _transferLabels.contains(category.toLowerCase());
     final row = CashewRow(
       accountName: account,
       amount: amount.abs(),
@@ -184,6 +243,7 @@ CashewExport parseCashewCsv(String input) {
       specialType: _cleanSpecialType(at(iType)),
       categoryName: category,
       subCategoryName: sub,
+      isBalanceCorrection: isCorrection,
     );
     if (_looksLikeTransferLeg(row)) rawTransfer[rows.length] = true;
     rows.add(row);
