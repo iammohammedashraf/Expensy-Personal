@@ -141,8 +141,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
       return cut < 0 ? text : text.substring(0, cut);
     }
 
-    bool isDw(AppTransaction t) =>
-        t.categoryId == 'sys_deposit' || t.categoryId == 'sys_withdraw';
     final shown = txs.where((t) {
       // A fee row is never a row of its own, whatever the filter: the payment
       // that carried it shows a fee tab instead.
@@ -150,17 +148,16 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           transactionIds: feeTxIds, transferGroupIds: feeGroupIds)) {
         return false;
       }
-      switch (_filter) {
-        case 'income':
-          return t.type == 'income' && !t.isTransfer;
-        case 'expense':
-          return t.type == 'expense' && !t.isTransfer;
-        case 'dw':
-          return isDw(t);
+      if (_filter != 'all' && !accountRowMatchesFilter(t, _filter)) {
+        return false;
       }
       // The second leg and the fee row of a paired transfer are drawn as part
-      // of the pair, not as separate entries.
-      if (_filter == 'all' && hiddenIds.contains(t.id)) return false;
+      // of the pair, not as separate entries - in every view that can show a
+      // transfer, so the same transfer is never one row here and two there.
+      if ((_filter == 'all' || _filter == 'dw') &&
+          hiddenIds.contains(t.id)) {
+        return false;
+      }
       return true;
     }).where((t) {
       if (_query.trim().isEmpty) return true;
@@ -170,6 +167,13 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           (app.categoryById(t.categoryId)?.name.toLowerCase().contains(q) ??
               false);
     }).toList();
+
+    // What each day came to on this account. Computed from every row of the
+    // day, including the transfer leg and the fee the list folds into another
+    // row, so the header is the account's real movement and not the sum of the
+    // rows that happen to be drawn.
+    final dayTotals = AccountPeriodMath.dayNet(
+        app, acc, txs, (d) => AppDate('EEEE, d MMMM').format(d));
 
     final linkedGam3yas =
         app.gam3yas.where((g) => g.accountId == acc.id).toList();
@@ -498,10 +502,12 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                         style: const TextStyle(
                             color: kDangerColor, fontWeight: FontWeight.w800),
                       ),
-                      if (moved > 0) ...[
+                      if (moved != 0) ...[
                         TextSpan(text: '   ·   ${l10n.accountDetail_transfers} '),
                         TextSpan(
-                          text: hideBalance ? '• • •' : bare(moved),
+                          text: hideBalance
+                              ? '• • •'
+                              : (moved > 0 ? '+' : '') + bare(moved),
                           style: const TextStyle(
                               color: Ember.text, fontWeight: FontWeight.w800),
                         ),
@@ -777,6 +783,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             )
           else
             ..._buildHistory(context, app, l10n, shown, acc, hideBalance, pairs,
+                dayTotals,
                 feesByTx, groupFeeTotal, groupFeeRow),
         ]),
         ),
@@ -795,13 +802,17 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         (to == null || !d.isAfter(to.add(const Duration(days: 1))));
     double income = 0;
     double expense = 0;
-    double moved = 0;
+    final touching = <AppTransaction>[];
     for (final t in app.transactions) {
       if (!inRange(t.date)) continue;
       // A split payment is attributed by its parts, not by its main account.
       if (!app.txTouchesAccount(t, acc.id)) continue;
+      touching.add(t);
       if (t.isTransfer) {
-        moved += t.amount;
+        // Counted once per transfer by AccountPeriodMath below, not here: a
+        // transfer to this account's own debit card puts both legs on this
+        // account, and summing them added the same money twice.
+        continue;
       } else if (FinancialAggregations.isExcludedFromTotals(t)) {
         continue;
       } else if (t.type == 'income') {
@@ -810,6 +821,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         expense += app.txShareForAccount(t, acc.id);
       }
     }
+    final moved = AccountPeriodMath.transfersMoved(app, acc, touching);
     for (final m in app.accountMovements(acc.id)) {
       if (!inRange(m.date)) continue;
       if (m.amount > 0) {
@@ -849,6 +861,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     Account acc,
     bool hideBalance,
     Map<String, TransferPair> pairs,
+    Map<String, double> dayTotals,
     Map<String, List<AppTransaction>> feesByTx,
     Map<String, double> groupFeeTotal,
     Map<String, AppTransaction> groupFeeRow,
@@ -920,15 +933,37 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         dividerIndent: 66,
         header: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-          child: Text(
-            day,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.3,
-              color: Ember.muted,
+          child: Row(children: [
+            Expanded(
+              child: Text(
+                day,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                  color: Ember.muted,
+                ),
+              ),
             ),
-          ),
+            // The day's total, beside its date: what the day did to this
+            // account, signed, so a day of spending and a day of moving money
+            // read at a glance without adding the rows up by hand.
+            Builder(builder: (_) {
+              final total = dayTotals[day] ?? 0;
+              if (total == 0) return const SizedBox.shrink();
+              final text = formatAmount(total.abs(), acc.currency);
+              return Text(
+                (total > 0 ? '+' : '−') + text,
+                key: const Key('accDayTotal'),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.2,
+                  color: total > 0 ? kSuccessColor : kDangerColor,
+                ),
+              );
+            }),
+          ]),
         ),
         children: dayRows[day]!,
       ));
@@ -1162,4 +1197,66 @@ class _MovementRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The two figures the account page computes itself: what the period moved by
+/// transfer, and what each day came to. Top-level so a test can hold them
+/// without building the screen.
+class AccountPeriodMath {
+  AccountPeriodMath._();
+
+  /// The net a period's transfers moved on [acc]. One figure per transfer: the
+  /// legs are summed by their group, because a transfer to this account's own
+  /// debit card puts both legs on this account and adding them separately
+  /// counted the same money twice. A transfer out reads negative, one in
+  /// positive, so the figure can never overstate the movement.
+  static double transfersMoved(
+      AppProvider app, Account acc, Iterable<AppTransaction> txs) {
+    final byGroup = <String, double>{};
+    for (final t in txs) {
+      if (!t.isTransfer) continue;
+      final group =
+          (t.transferGroupId ?? '').isEmpty ? t.id : t.transferGroupId!;
+      final signed = t.type == 'income' ? t.amount : -t.amount;
+      byGroup[group] = (byGroup[group] ?? 0) + signed;
+    }
+    return byGroup.values.fold(0.0, (a, b) => a + b);
+  }
+
+  /// What each day did to [acc], keyed by [label]'s day string: income and
+  /// transfer legs in, spending and transfer legs out, fees included. Every
+  /// row of the day counts, so the figure is the account's real movement even
+  /// when the list folds two rows into one.
+  static Map<String, double> dayNet(
+      AppProvider app,
+      Account acc,
+      Iterable<AppTransaction> txs,
+      String Function(DateTime) label) {
+    final out = <String, double>{};
+    for (final t in txs) {
+      final share = app.txShareForAccount(t, acc.id);
+      final signed = t.type == 'income' ? share : -share;
+      final key = label(t.date);
+      out[key] = (out[key] ?? 0) + signed;
+    }
+    return out;
+  }
+}
+
+/// Which rows each chip on the account page shows. The four chips are a
+/// partition: All, Income, Expense, and Money in / out - the last being what
+/// moved without being either, which is what a transfer is. Top-level so a
+/// test can hold the rule without building the screen.
+bool accountRowMatchesFilter(AppTransaction t, String filter) {
+  switch (filter) {
+    case 'income':
+      return t.type == 'income' && !t.isTransfer;
+    case 'expense':
+      return t.type == 'expense' && !t.isTransfer;
+    case 'dw':
+      return t.isTransfer ||
+          t.categoryId == 'sys_deposit' ||
+          t.categoryId == 'sys_withdraw';
+  }
+  return true;
 }
