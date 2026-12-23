@@ -9,7 +9,6 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
-import 'insights_screen.dart';
 import 'statistics_screen.dart';
 import 'wrapped_screen.dart';
 import 'yearly_analysis_screen.dart';
@@ -22,10 +21,9 @@ class AnalysisScreen extends StatefulWidget {
   const AnalysisScreen({super.key, this.initialTab = monthTab});
 
   static const int monthTab = 0;
-  static const int trendsTab = 1;
-  static const int yearTab = 2;
-  static const int wrappedTab = 3;
-  static const int tabCount = 4;
+  static const int yearTab = 1;
+  static const int wrappedTab = 2;
+  static const int tabCount = 3;
 
   @override
   State<AnalysisScreen> createState() => _AnalysisScreenState();
@@ -73,7 +71,6 @@ class _AnalysisScreenState extends State<AnalysisScreen>
               const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
           tabs: [
             Tab(text: l10n.analysis_tabMonth),
-            Tab(text: l10n.analysis_tabTrends),
             Tab(text: l10n.analysis_tabYear),
             Tab(text: l10n.analysis_tabWrapped),
           ],
@@ -89,7 +86,6 @@ class _AnalysisScreenState extends State<AnalysisScreen>
               controller: _tabs,
               children: const [
                 StatisticsScreen(embedded: true),
-                InsightsScreen(embedded: true),
                 YearlyAnalysisScreen(embedded: true),
                 WrappedScreen(embedded: true),
               ],

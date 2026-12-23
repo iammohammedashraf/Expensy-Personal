@@ -13,6 +13,7 @@ import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/numerals.dart';
 import 'accounts_screen.dart';
+import 'insights_screen.dart';
 import 'assets_screen.dart';
 import 'card_instalments_screen.dart';
 import 'certificates_screen.dart';
@@ -236,6 +237,50 @@ Future<void> showDaySheet(
         if (items.isEmpty && txs.isEmpty)
           _SRow(label: l10n.position_nothingThatDay, value: ''),
       ],
+    ),
+  );
+}
+
+// ── 5. Trends ──────────────────────────────────────────────────────────────
+/// What the Analysis screen's Trends tab used to draw, in the place the round
+/// moved it to. The body is the same widget on the same engine: nothing is
+/// recomputed, it is only hosted here instead of inside a tab.
+Future<void> showTrendsSheet(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  return showGlassSheet(
+    context,
+    builder: (_) => FractionallySizedBox(
+      heightFactor: 0.94,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Ember.surfaceAlt,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: Ember.lineStrong)),
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.analysis_tabTrends,
+                        style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: Ember.text)),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Ember.muted),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Expanded(child: InsightsScreen(embedded: true)),
+          ],
+        ),
+      ),
     ),
   );
 }

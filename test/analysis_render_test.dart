@@ -21,6 +21,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/analysis_screen.dart';
+import 'package:expensy/screens/position_screen.dart';
 import 'package:expensy/screens/more_screen.dart';
 import 'package:expensy/screens/net_worth_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
@@ -259,9 +260,16 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'analysis-1-this-month');
 
+    // Trends is not a tab any more: it is the row in المركز's Past band and
+    // the sheet that row opens.
+    await tester.pumpWidget(_app(app, const PositionScreen()));
+    await _settle(tester, waitForIsolate: true);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+    await _settle(tester, waitForIsolate: true);
+    await _capture(tester, 'position-past-band');
     await tester.tap(find.text('Trends'));
     await _settle(tester, waitForIsolate: true);
-    await _capture(tester, 'analysis-2-trends');
+    await _capture(tester, 'position-trends-sheet');
 
     await tester.tap(find.text('Year by year'));
     await _settle(tester);

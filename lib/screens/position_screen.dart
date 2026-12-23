@@ -568,6 +568,15 @@ class _PastBand extends StatelessWidget {
         const SizedBox(height: 10),
         _Card(
           child: _Row(
+            icon: Icons.trending_up_rounded,
+            label: l10n.analysis_tabTrends,
+            value: '',
+            onTap: () => showTrendsSheet(context),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _Card(
+          child: _Row(
             icon: Icons.insights_outlined,
             label: l10n.position_fullAnalysis,
             value: '${day(d.periodStart)} – ${day(d.periodEnd)}',

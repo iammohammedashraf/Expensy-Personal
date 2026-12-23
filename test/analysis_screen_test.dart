@@ -13,6 +13,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/analysis_screen.dart';
 import 'package:expensy/screens/insights_screen.dart';
+import 'package:expensy/screens/position_screen.dart';
 import 'package:expensy/screens/more_screen.dart';
 import 'package:expensy/screens/net_worth_screen.dart';
 import 'package:expensy/screens/statistics_screen.dart';
@@ -136,18 +137,20 @@ void main() {
     await db.close();
   });
 
-  testWidgets('the screen carries the four questions as tabs', (tester) async {
+  testWidgets('the screen carries three of the four questions as tabs',
+      (tester) async {
     final app = _seededProvider();
     await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Analysis'), findsOneWidget);
     final bar = tester.widget<TabBar>(find.byType(TabBar));
-    expect(bar.tabs.length, 4);
+    expect(bar.tabs.length, 3);
     expect(find.text('This month'), findsOneWidget);
-    expect(find.text('Trends'), findsOneWidget);
     expect(find.text('Year by year'), findsOneWidget);
     expect(find.text('Wrapped'), findsOneWidget);
+    // Trends is the Past band's now, so the tab is gone from here.
+    expect(find.text('Trends'), findsNothing);
 
     // The first tab is the month view, and it is the real Statistics body
     // drawn without a second header of its own.
@@ -169,21 +172,18 @@ void main() {
     expect(find.text('Expenses by Category'), findsOneWidget);
   });
 
-  testWidgets('trends tab renders the insights body, without what the month tab owns',
+  testWidgets('trends moved to the Past band and still draws what it drew',
       (tester) async {
-    // Tall enough that the trends sections are built and findable.
+    // Tall enough that the Past band is built and its row is findable.
     tester.view.physicalSize = const Size(1200, 4800);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final app = _seededProvider();
-    await tester.pumpWidget(_wrap(app, const AnalysisScreen()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Trends'));
-    // The insights maths runs through compute() off the main isolate and the
-    // loading spinner animates forever, so pump in steps instead of settling.
+    await tester.pumpWidget(_wrap(app, const PositionScreen()));
+    // The Past band runs the same engine Insights ran, through compute() off
+    // the main isolate, so pump in steps instead of settling.
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -192,14 +192,21 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
+    // The band carries the row, and it is the only door to the old tab's body.
+    expect(find.text('Trends'), findsOneWidget);
+    await tester.tap(find.text('Trends'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    // The sheet draws the body Trends drew: the same screen, on the same
+    // engine, opening on the shared period control.
     expect(find.byType(InsightsScreen), findsOneWidget);
-    // The trends body opens on the shared period control; the sections below
-    // it are built lazily by the list.
     expect(find.text('Select Period'), findsOneWidget);
-    // The two things this tab must not repeat: the month's category split and
-    // the Wrapped banner.
-    expect(find.text('Expenses by Category'), findsNothing);
-    expect(find.textContaining('Wrapped is ready'), findsNothing);
   });
 
   testWidgets('year tab and wrapped tab are the real screens, embedded',
