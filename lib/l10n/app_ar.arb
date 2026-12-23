@@ -378,7 +378,7 @@
   "more_categories": "الفئات",
   "more_categoriesSub": "{count, plural, zero{لا فئات} one{فئة واحدة} two{فئتان} few{{countText} فئات} many{{countText} فئة} other{{countText} فئة}}",
   "more_hubDebts": "الديون",
-  "more_hubInstalments": "خطط التقسيط",
+  "more_hubInstalments": "التقسيط",
   "@more_categoriesSub": {
     "placeholders": {
       "count": {
