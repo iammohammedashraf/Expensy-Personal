@@ -36,7 +36,6 @@ Future<ByteData> _fontBytes(String path) async {
   }
 }
 
-Future<void> _loadFonts() async {
 /// The version chip reads PackageInfo, which no widget test can answer, so the
 /// frame used to show the placeholder "v..." instead of the app's version. The
 /// mock is filled from the app's own constants and the build number in
@@ -54,6 +53,7 @@ void _mockPackageInfo() {
   );
 }
 
+Future<void> _loadFonts() async {
   final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
   await inter.load();
 
@@ -279,17 +279,6 @@ void main() {
     await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -640));
     await _settle(tester);
     await _capture(tester, 'more-hub-analytics');
-
-    // The seam: the settings rows now live under the cards on this same page.
-    // Four stops down the one scroll, so the frame shows where the cards end
-    // and the settings list begins rather than the top of the page only.
-    final position =
-        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
-    for (final frac in [0.5, 0.68, 0.85, 1.0]) {
-      position.jumpTo(position.maxScrollExtent * frac);
-      await _settle(tester);
-      await _capture(tester, 'more-seam-${(frac * 100).round()}');
-    }
 
     // Net Worth, with the add-asset entry: the app bar action at the top, then
     // the labelled button in the quick-nav row.
