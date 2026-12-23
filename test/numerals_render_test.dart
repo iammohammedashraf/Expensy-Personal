@@ -247,6 +247,10 @@ void main() {
   testWidgets('Numerals: Home in Arabic', (tester) async {
     await _loadFonts();
     await open(tester, const HomeScreen(), arabic: true);
+    // The frame is for reading; this is for failing. A real screen, in
+    // Arabic, carries Arabic-Indic digits and no Latin one in its figures.
+    expect(find.textContaining(RegExp(r'[\u0660-\u0669]')), findsWidgets,
+        reason: 'an Arabic Home drew no Arabic-Indic digit at all');
     await _capture(tester, 'numerals-2-home-ar');
   });
 
