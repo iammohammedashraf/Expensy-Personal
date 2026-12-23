@@ -5086,9 +5086,16 @@ class AppProvider extends ChangeNotifier {
   /// Cash he can actually spend: the liquid accounts he has not flagged as
   /// set aside. A forecast that opens with reserved money predicts a month he
   /// does not have.
+  ///
+  /// An account below zero is money owed, not money held: it takes its debt
+  /// off this figure instead of being left out of it. Only adding the positive
+  /// balances meant an overdraft cost him nothing here, so every figure read
+  /// off this one - Available, what is safe to spend, the forecast's opening
+  /// balance and every month after it - behaved as though the debt was not
+  /// there.
   double get availableCashNow => accounts
       .where((a) =>
-          a.balance > 0 &&
+          a.balance != 0 &&
           !a.isGold &&
           !a.isDebit &&
           !a.isCredit &&
