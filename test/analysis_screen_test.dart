@@ -194,6 +194,10 @@ void main() {
 
     // The band carries the row, and it is the only door to the old tab's body.
     expect(find.text('Trends'), findsOneWidget);
+    // The row is built but sits below the fold: a tap at its centre would land
+    // outside the screen and open nothing.
+    await tester.ensureVisible(find.text('Trends'));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Trends'));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));

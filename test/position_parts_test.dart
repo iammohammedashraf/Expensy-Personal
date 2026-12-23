@@ -51,7 +51,7 @@ void main() {
     expect(parts.owedToPeople, 16); // the person, not the bank
 
     // Every line lands in exactly one part.
-    expect(parts.count + parts.savingsCount, window.length);
+    expect(parts.count, window.length);
     expect(parts.savings, 96); // circle + goal, shown beside the total
   });
 

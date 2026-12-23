@@ -274,7 +274,7 @@ Future<void> showTrendsSheet(BuildContext context) {
   final l10n = AppLocalizations.of(context)!;
   return showGlassSheet(
     context,
-    builder: (_) => FractionallySizedBox(
+    builder: (sheetContext) => FractionallySizedBox(
       heightFactor: 0.94,
       child: Container(
         decoration: const BoxDecoration(
@@ -297,7 +297,7 @@ Future<void> showTrendsSheet(BuildContext context) {
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded, color: Ember.muted),
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(sheetContext).pop(),
                   ),
                 ],
               ),

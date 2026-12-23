@@ -266,11 +266,14 @@ void main() {
     await _settle(tester, waitForIsolate: true);
     await _capture(tester, 'position-now-band');
     // The Worth sheet: the four rows net worth subtracts, the two subtotals,
-    // and the circles group that sits outside the sum.
+    // and the circles group that sits outside the sum. The tree is torn down
+    // between the sheet and the band below it, so the sheet's route cannot
+    // outlive the frame it belongs to.
     await tester.tap(find.text('Net worth').first);
     await _settle(tester, waitForIsolate: true);
     await _capture(tester, 'position-worth-sheet');
-    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_app(app, const PositionScreen()));
     await _settle(tester, waitForIsolate: true);
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
     await _settle(tester, waitForIsolate: true);
@@ -280,8 +283,9 @@ void main() {
     await _capture(tester, 'position-trends-sheet');
 
     // The Trends sheet was drawn over the Position screen: the tabs below
-    // belong to Analysis, so draw it again rather than tap into a tree that is
-    // no longer on the stage.
+    // belong to Analysis, so tear the tree down and draw it rather than tap
+    // into a tree that is no longer on the stage.
+    await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_app(app, const AnalysisScreen()));
     await _settle(tester);
     await tester.tap(find.text('Year by year'));

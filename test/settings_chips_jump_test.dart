@@ -14,7 +14,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/screens/more_screen.dart';
 import 'package:expensy/screens/settings_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
@@ -22,7 +21,10 @@ import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/publish_ledger.dart';
 
-Widget _app(AppProvider app, Locale locale) =>
+/// The settings body on its own, in a scroll: the chips are at its top and the
+/// rows they name are several screens down the same scroll. The tools grid that
+/// sits above the body on the More screen is not part of what this proves.
+Widget _appBody(AppProvider app, Locale locale) =>
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: MaterialApp(
@@ -31,7 +33,9 @@ Widget _app(AppProvider app, Locale locale) =>
         supportedLocales: AppLocalizations.supportedLocales,
         locale: locale,
         theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
-        home: const MoreScreen(),
+        home: const Scaffold(
+          body: SingleChildScrollView(child: SettingsBody()),
+        ),
       ),
     );
 
@@ -80,38 +84,21 @@ void main() {
       app.settings.languageCode = lang;
       ServiceLocalizations.setLanguageCode(lang);
       Numerals.setLanguageCode(lang);
-      await tester.pumpWidget(_app(app, Locale(lang)));
+      await tester.pumpWidget(_appBody(app, Locale(lang)));
       await _settle(tester);
 
-      final l10n = AppLocalizations.of(tester.element(find.byType(MoreScreen)))!;
-      final viewport = tester.getRect(find.byType(CustomScrollView));
-      final scrollable = find
-          .descendant(
-              of: find.byType(CustomScrollView),
-              matching: find.byType(Scrollable))
-          .first;
-      // The chips live in the settings body; the tools grid above it uses the
-      // same icons, so the chip has to be found inside the body.
-      final currencyChip = find
-          .descendant(
-              of: find.byType(SettingsBody),
-              matching: find.byIcon(Icons.payments_outlined))
-          .first;
-      final themeChip = find
-          .descendant(
-              of: find.byType(SettingsBody),
-              matching: find.byIcon(Icons.brightness_6_outlined))
-          .first;
+      final l10n = AppLocalizations.of(tester.element(find.byType(SettingsBody)))!;
+      final viewport = tester.getRect(find.byType(SingleChildScrollView));
       final currencyRow = find.text(l10n.settings_defaultCurrency);
       final themeRow = find.text(l10n.settings_theme);
+      final currencyChip = find.byIcon(Icons.payments_outlined).first;
+      final themeChip = find.byIcon(Icons.brightness_6_outlined).first;
 
-      // Bring the chips into view, and only the chips: the rows they name are
-      // further down the same scroll.
-      await tester.scrollUntilVisible(currencyChip, 200, scrollable: scrollable);
-      await _settle(tester);
+      // The strip is at the top of the body and the row it names is not on
+      // screen, or the jump would prove nothing.
       expect(currencyRow.hitTestable(), findsNothing,
           reason: 'the currency row has to be out of sight before the chip is '
-              'tapped, or this test is not testing a jump');
+              'tapped');
 
       // Down: the currency chip.
       await tester.tap(currencyChip);
@@ -128,7 +115,11 @@ void main() {
           reason: 'the jump stopped half a screen away from the row it names');
 
       // Back up: the theme chip, from where the currency jump left the page.
-      await tester.scrollUntilVisible(themeChip, -200, scrollable: scrollable);
+      // The strip lives at the top of the body, so the page goes back there
+      // first; the proof is that the theme row is the row in view now and the
+      // currency row is not.
+      await tester.drag(
+          find.byType(SingleChildScrollView), const Offset(0, 4000));
       await _settle(tester);
       await tester.tap(themeChip);
       await _settle(tester);
@@ -139,6 +130,9 @@ void main() {
           reason: 'the jump back up left the row above the viewport');
       expect(back.bottom, lessThanOrEqualTo(viewport.bottom),
           reason: 'the jump back up left the row below the viewport');
+      expect(currencyRow.hitTestable(), findsNothing,
+          reason: 'the page is still down at the currency row after the theme '
+              'chip');
     });
   }
 }

@@ -12,7 +12,8 @@ import 'package:expensy/utils/app_version.dart';
 /// A mock written as a literal, and not a pubspec read: `startsWith('version:')`
 /// is how every one of these files finds the build number, and it is not a
 /// version of its own.
-final RegExp _literalMock = RegExp(r'''(^|[^'"\w])(version|buildNumber):\s*''');
+final RegExp _literalMock =
+    RegExp(r'''^\s*(version|buildNumber):\s*['"]''', multiLine: true);
 
 void main() {
   test('the literal check sees a mock and not a pubspec read', () {
@@ -48,6 +49,9 @@ void main() {
     for (final entity in Directory('test').listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
       final text = entity.readAsStringSync();
+      // This file carries the samples the rule test feeds the check, so it is
+      // not a frame and cannot mock a build.
+      if (entity.path.endsWith('version_truth_test.dart')) continue;
       if (!text.contains('PackageInfo.setMockInitialValues')) continue;
       if (literal.hasMatch(text)) offenders.add(entity.path);
     }

@@ -36,7 +36,11 @@ void main() {
   test('a negative figure keeps its sign in front of the digits', () {
     Numerals.setLanguageCode('ar');
     final figure = formatAmount(-1234.5, 'EGP');
-    expect(figure.startsWith('-١,٢٣٤.٥٠'), isTrue, reason: 'got "$figure"');
+    // The sign and the figure are one left-to-right run inside a bidi
+    // isolate, so the minus stays in front of the digits on an Arabic line.
+    expect(figure.contains('-١,٢٣٤.٥٠'), isTrue, reason: 'got "$figure"');
+    expect(figure.indexOf('-'), lessThan(figure.indexOf('١')),
+        reason: 'the minus drifted behind the digits: "$figure"');
   });
 
   testWidgets('an Arabic screen draws the figure in Arabic-Indic digits',
