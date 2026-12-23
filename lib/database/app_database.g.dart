@@ -13371,8 +13371,7 @@ class $BalanceEditsTable extends BalanceEdits
       'created_at', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
   @override
-  List<GeneratedColumn> get $columns =>
-      [
+  List<GeneratedColumn> get $columns => [
         id,
         accountId,
         oldBalance,
@@ -13492,6 +13491,10 @@ class BalanceEditEntry extends DataClass
   final double newBalance;
   final double delta;
   final String source;
+
+  /// The entry this edit wrote, when it wrote one. Null for a hand edit
+  /// logged before build 123 and for a gold repricing, which moves the value
+  /// of the gold but not money he moved, so it writes no row.
   final String? transactionId;
   final String? note;
   final String createdAt;
@@ -20860,6 +20863,7 @@ typedef $$BalanceEditsTableCreateCompanionBuilder = BalanceEditsCompanion
   required double newBalance,
   required double delta,
   required String source,
+  Value<String?> transactionId,
   Value<String?> note,
   required String createdAt,
   Value<int> rowid,
@@ -20872,6 +20876,7 @@ typedef $$BalanceEditsTableUpdateCompanionBuilder = BalanceEditsCompanion
   Value<double> newBalance,
   Value<double> delta,
   Value<String> source,
+  Value<String?> transactionId,
   Value<String?> note,
   Value<String> createdAt,
   Value<int> rowid,
@@ -21021,6 +21026,7 @@ class $$BalanceEditsTableTableManager extends RootTableManager<
             Value<double> newBalance = const Value.absent(),
             Value<double> delta = const Value.absent(),
             Value<String> source = const Value.absent(),
+            Value<String?> transactionId = const Value.absent(),
             Value<String?> note = const Value.absent(),
             Value<String> createdAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -21032,6 +21038,7 @@ class $$BalanceEditsTableTableManager extends RootTableManager<
             newBalance: newBalance,
             delta: delta,
             source: source,
+            transactionId: transactionId,
             note: note,
             createdAt: createdAt,
             rowid: rowid,
@@ -21043,6 +21050,7 @@ class $$BalanceEditsTableTableManager extends RootTableManager<
             required double newBalance,
             required double delta,
             required String source,
+            Value<String?> transactionId = const Value.absent(),
             Value<String?> note = const Value.absent(),
             required String createdAt,
             Value<int> rowid = const Value.absent(),
@@ -21054,6 +21062,7 @@ class $$BalanceEditsTableTableManager extends RootTableManager<
             newBalance: newBalance,
             delta: delta,
             source: source,
+            transactionId: transactionId,
             note: note,
             createdAt: createdAt,
             rowid: rowid,
