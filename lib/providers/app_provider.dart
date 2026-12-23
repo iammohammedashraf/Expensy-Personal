@@ -1535,16 +1535,26 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> updateAccount(Account a) async {
+  Future<void> updateAccount(Account a, {String balanceSource = 'edit'}) async {
     await _serializeMutation(() async {
       final old = accountById(a.id);
       final balanceDelta = old != null ? (a.balance - old.balance) : null;
-      await DBHelper.updateAccount(a, balanceDelta: balanceDelta);
       // A balance he changed by hand is a movement of his money, so it posts a
       // row of its own: a balance correction, written here rather than through
-      // addTransaction, which would move the balance a second time.
-      if (old != null && balanceDelta != null && balanceDelta.abs() >= 0.005) {
-        await _postBalanceCorrection(a.id, balanceDelta);
+      // addTransaction, which would move the balance a second time. A gold
+      // repricing is the one exception: the price moved, he did not, so it is
+      // logged and gets no row.
+      final postsRow = balanceSource != 'gold' &&
+          old != null &&
+          balanceDelta != null &&
+          balanceDelta.abs() >= 0.005;
+      final correctionId = postsRow ? const Uuid().v4() : null;
+      await DBHelper.updateAccount(a,
+          balanceDelta: balanceDelta,
+          balanceSource: balanceSource,
+          balanceTransactionId: correctionId);
+      if (correctionId != null) {
+        await _postBalanceCorrection(a.id, balanceDelta!, id: correctionId);
       }
       accounts = await DBHelper.getAccounts();
       if (a.dontLinkToCard) {
@@ -1695,9 +1705,10 @@ class AppProvider extends ChangeNotifier {
 
   /// The row a manual balance edit leaves behind. It names itself from its
   /// kind and its direction, so it reads the same in either language.
-  Future<void> _postBalanceCorrection(String accountId, double delta) async {
+  Future<void> _postBalanceCorrection(String accountId, double delta,
+      {String? id}) async {
     final t = AppTransaction(
-      id: const Uuid().v4(),
+      id: id ?? const Uuid().v4(),
       type: 'correction',
       amount: delta.abs(),
       description: '',
@@ -1862,9 +1873,13 @@ class AppProvider extends ChangeNotifier {
     if (delta.abs() < 0.005) return;
     await _serializeMutation(() async {
       // Recorded in the same transaction as the change, so the correction is
-      // never a balance that moved with nothing to explain it.
+      // never a balance that moved with nothing to explain it. It posts a row
+      // too: a reconcile is his decision, and every decision that moves a
+      // balance by hand shows up as a correction he can open and delete.
+      final correctionId = const Uuid().v4();
       await DBHelper.applyManualBalanceDelta(accountId, delta,
-          source: 'reconcile');
+          source: 'reconcile', transactionId: correctionId);
+      await _postBalanceCorrection(accountId, delta, id: correctionId);
       _patchAccountBalance(accountId, delta);
       balanceEdits = await DBHelper.getBalanceEdits();
       notifyListeners();
@@ -3182,6 +3197,12 @@ class AppProvider extends ChangeNotifier {
       splits = splits.where((s) => s.transactionId != id).toList();
       _splitsByTxId.remove(id);
       transactions = transactions.where((tx) => tx.id != id).toList();
+      // A hand edit's record row named this entry, so the row went with it in
+      // the same transaction: drop it here too rather than leave the page
+      // listing an edit whose entry is gone.
+      if (balanceEdits.any((e) => e.transactionId == id)) {
+        balanceEdits = await DBHelper.getBalanceEdits();
+      }
       notifyListeners();
       updateHomeWidgets();
       recordNetWorthSnapshot();
@@ -7786,6 +7807,7 @@ class AppProvider extends ChangeNotifier {
     // the share rows, the inflow a paid part wrote and the receivable an owed
     // part wrote, exactly as the bill was first entered.
     final txShares = billSharesFor(id);
+    final txEdits = balanceEdits.where((e) => e.transactionId == id).toList();
     await deleteTransaction(id);
     final ttid = await _trashPush(
         'transaction',
@@ -7822,6 +7844,14 @@ class AppProvider extends ChangeNotifier {
       }
       for (final p in gam3yaRows) {
         await DBHelper.insertGam3yaPayment(p);
+      }
+      // The record of a hand edit is part of what the undo restores, so the
+      // page goes back to listing the edit it lists before the delete.
+      for (final e in txEdits) {
+        await DBHelper.restoreBalanceEdit(e);
+      }
+      if (txEdits.isNotEmpty) {
+        balanceEdits = await DBHelper.getBalanceEdits();
       }
       if (gam3yaRows.isNotEmpty || feeTxs.isNotEmpty) {
         gam3yaPayments = await DBHelper.getGam3yaPayments();

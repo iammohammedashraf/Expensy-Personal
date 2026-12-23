@@ -118,8 +118,12 @@ void main() {
       expect(edits.single.newBalance, -300);
       expect(edits.single.delta, -1250);
       expect(provider.accountById('a1')!.balance, -300);
-      expect(provider.transactions, hasLength(1),
-          reason: 'reconcile adds and removes no transaction');
+      final rows = provider.transactions;
+      expect(rows.where((t) => t.type == 'expense'), hasLength(1),
+          reason: 'reconcile adds no income and no expense');
+      expect(rows.where((t) => t.isCorrection), hasLength(1),
+          reason: 'it writes the correction it is linked to, and nothing else');
+      expect(rows, hasLength(2));
     });
 
     test('a gold repricing is recorded as gold and never as his edit',
