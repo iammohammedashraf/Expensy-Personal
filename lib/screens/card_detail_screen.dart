@@ -422,6 +422,12 @@ class CardDetailScreen extends StatelessWidget {
                                   l10n.cardDetail_reconcileBodyChange(
                                       signedAmount(delta.abs(), currency,
                                           delta >= 0 ? '+' : '-')),
+                                  // What the tap actually does, in the same
+                                  // shape whatever the numbers are: set the
+                                  // balance to what the ledger says, and write
+                                  // the difference down.
+                                  l10n.cardDetail_reconcileWillSet(
+                                      fmt(rp.computed)),
                                   l10n.card_reconcileRecorded(
                                       fmt(app.recordedManualEditsTotal(acc.id)),
                                       Numerals.count(

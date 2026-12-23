@@ -1632,6 +1632,10 @@
   "cardDetail_reconcileBodyFrom": "من {count} معاملة",
   "cardDetail_reconcileBodyChange": "الفرق: {amount}",
   "cardDetail_reconcileNote": "رصيد البطاقة فقط هو الذي يتغير. لا تُضاف معاملة ولا تُحذف. ولو أدخلت رصيداً افتتاحياً عند إنشاء البطاقة فسيُحذف أيضاً.",
+  "cardDetail_reconcileWillSet": "المطابقة هتخلّي الرصيد {amount} وتسجّل الفرق.",
+  "@cardDetail_reconcileWillSet": {
+    "placeholders": { "amount": { "type": "Object" } }
+  },
   "cardDetail_reconcileApply": "تطبيق",
   "cardDetail_linkedAccount": "الحساب المرتبط",
   "cardDetail_expiry": "تاريخ الانتهاء",

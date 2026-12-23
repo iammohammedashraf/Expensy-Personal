@@ -2736,6 +2736,10 @@
   "cardDetail_reconcileBodyFrom": "From {count} transaction(s)",
   "cardDetail_reconcileBodyChange": "Change: {amount}",
   "cardDetail_reconcileNote": "Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.",
+  "cardDetail_reconcileWillSet": "Reconcile will set the balance to {amount} and record the difference.",
+  "@cardDetail_reconcileWillSet": {
+    "placeholders": { "amount": { "type": "Object" } }
+  },
   "cardDetail_reconcileApply": "Apply",
   "cardDetail_linkedAccount": "Linked account",
   "cardDetail_expiry": "Expiry",
