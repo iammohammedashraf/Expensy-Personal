@@ -464,12 +464,20 @@ class EmberHeader extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onBack;
   final Widget? trailing;
+
+  /// Centres the title on the screen's axis, for the screens whose own header
+  /// block is centred under it. The centring is on the full width, not on the
+  /// space left between the back arrow and the trailing action, so a screen
+  /// with an action and one without put their titles in the same place.
+  final bool centerTitle;
+
   const EmberHeader({
     super.key,
     required this.title,
     this.subtitle,
     this.onBack,
     this.trailing,
+    this.centerTitle = false,
   });
 
   @override
@@ -479,6 +487,67 @@ class EmberHeader extends StatelessWidget {
     // already been taken - so a screen that guards its own top is not padded
     // twice.
     final topInset = MediaQuery.paddingOf(context).top;
+    if (centerTitle) {
+      // A stack, not an Expanded: the title is centred on the whole width, so
+      // the back arrow on one screen and an action on another cannot move it.
+      // The 56dp each side is the width the buttons need, so a long title
+      // truncates symmetrically instead of running under them.
+      return Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(8, 6 + topInset, 8, 6),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 48),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Ember.text,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(subtitle!,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Ember.muted,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w500)),
+                  ],
+                ],
+              ),
+            ),
+            Row(
+              children: [
+                if (onBack != null)
+                  IconButton(
+                    onPressed: onBack,
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                    color: Ember.text,
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  )
+                else
+                  const SizedBox(width: 48),
+                const Spacer(),
+                if (trailing != null) trailing! else const SizedBox(width: 48),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(8, 6 + topInset, 12, 6),
       child: Row(

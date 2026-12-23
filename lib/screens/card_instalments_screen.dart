@@ -93,8 +93,12 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
           bottom: false,
           child: Column(
             children: [
+              // Centred, because the block under it is: the month, the figure
+              // and the plan count all sit on the screen's axis, so a title
+              // pinned to the leading edge was the one thing off it.
               EmberHeader(
                 title: l10n.card_instalments,
+                centerTitle: true,
                 onBack: () => Navigator.maybePop(context),
               ),
               // The month, once, above the total it belongs to.
@@ -133,10 +137,11 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
                       l10n.card_instalmentsDueLabel,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -154,6 +159,7 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
                     Text(
                       l10n.card_instalmentsPlansCount(
                           activePlans, Numerals.count(activePlans)),
+                      textAlign: TextAlign.center,
                       style:
                           const TextStyle(fontSize: 11.5, color: Ember.muted),
                     ),

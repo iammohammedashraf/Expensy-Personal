@@ -18,6 +18,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/card_instalments_screen.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:expensy/theme/app_theme.dart';
 
 const Key _shotKey = Key('shot');
@@ -169,7 +170,8 @@ void main() {
   for (final lang in const ['en', 'ar']) {
     testWidgets('Instalment plans at phone size ($lang)', (tester) async {
       await _loadFonts();
-      tester.view.physicalSize = const Size(1170, 2532);
+      // 360dp, the width the centred header has to hold at.
+      tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -177,6 +179,17 @@ void main() {
       final app = await _seed(lang: lang);
       await tester.pumpWidget(_app(app, const CardInstalmentsScreen(), lang: lang));
       await _settle(tester);
+
+      // The title sits on the screen's axis, not on the axis of the space left
+      // between the back arrow and anything on the trailing edge. Asserted
+      // rather than eyeballed, because a one-pixel shift is invisible in a
+      // frame and obvious on a phone.
+      final title = find
+          .descendant(
+              of: find.byType(EmberHeader), matching: find.byType(Text))
+          .first;
+      expect((tester.getCenter(title).dx - 180).abs(), lessThan(1.0));
+
       await _capture(
           tester, lang == 'en' ? 'instalments-1-plans' : 'instalments-2-plans-ar');
     });
