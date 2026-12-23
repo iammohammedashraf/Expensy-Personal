@@ -1570,6 +1570,7 @@ class AppDatabase extends _$AppDatabase {
     ['gam3ya_payments', 'transaction_id', 'transactions', 'id'],
     ['gam3ya_payments', 'account_id', 'accounts', 'id'],
     ['balance_edits', 'account_id', 'accounts', 'id'],
+    ['balance_edits', 'transaction_id', 'transactions', 'id'],
     ['wishlist', 'goal_id', 'savings_goals', 'id'],
     ['savings_goals', 'wishlist_item_id', 'wishlist', 'id'],
     ['transaction_presets', 'to_account_id', 'accounts', 'id'],
@@ -2278,6 +2279,9 @@ class AppDatabase extends _$AppDatabase {
       _ensureDefault(row, 'delta',
           ((row['new_balance'] as num?) ?? 0) - ((row['old_balance'] as num?) ?? 0));
       row.putIfAbsent('note', () => null);
+      // A backup written before the link existed has none, and the row comes
+      // back unlinked rather than pointing at an entry it does not carry.
+      row.putIfAbsent('transaction_id', () => null);
     }
 
     for (final row in _rows(data, 'loan_payments')) {
