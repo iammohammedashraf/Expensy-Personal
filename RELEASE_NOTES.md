@@ -7,6 +7,50 @@ read, and an Arabic screen shows nothing rather than an English body mangled by
 the direction.
 -->
 
+## Qirsh 1.22.2.1.135 "One Ledger"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+Your ledger can come in from Cashew now, and it cannot come in twice. The import reads Cashew's own data file or its CSV, puts every line in front of you before anything is filed, and stamps what it writes, so a second run of the same file knows it has seen those rows.
+
+**New**
+
+- **The import.** Pick Cashew's data file or its CSV. Accounts that already exist are matched by name, new ones are listed as new, and every line lands on one review screen with its account, category, date and amount. Nothing is written until Import is pressed.
+- **The lines you are unsure about are yours.** The screen separates what it matched, what needs your call and what it left out, and a category you pick once applies to the whole selection.
+- **Bulk edit.** Category, account, direction, date and time, amount, description, note and currency, applied to the selection: the same surface a single row gets, because a bulk edit is only worth having if it can do what the row can.
+- **Transfers stay one movement.** Cashew's own link pairs the two halves, so a transfer does not read as an expense and an income that never met.
+- **A balance edit is a correction.** Cashew's balance lines arrive as correction rows of the shape the app writes when you change a balance by hand, so they show in the account's history and deleting one is the undo.
+- **It cannot double.** Every import is a batch, and every row carries the batch's stamp and a fingerprint. Run the same file twice and the app offers to replace the batch it already wrote or to cancel; it will not add a second copy of anything.
+- **The first import is adopted, not re-imported.** Rows from build 131, written before batches existed, are recognised by account, date, amount and direction, and stamped in place: no value is touched and no row is added.
+- **Removing a batch keeps your edits.** A row you have changed since it came in stays, loses its stamp, and the app tells you how many it kept.
+
+**Fixed**
+
+- **The Past band follows an edit.** It reloaded on how many rows the ledger held, so an amount edited in place, a split changed, a category renamed or exchange rates arriving after the first paint left it on the old figures while the Trends sheet was already right. It reloads on the rows themselves now, which is the test the sheet always used.
+
+<!-- ar -->
+
+## قرش 1.22.2.1.135 «دفتر واحد»
+
+بناء أندرويد شخصي (arm64 release APK). بيتثبّت فوق اللي قبله وبيحافظ على بياناتك. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, والحق الأصلي محفوظ.
+
+دفترك بقى يقدر يدخل من كاشيو، وما ينفعش يدخل مرتين. الاستيراد بيقرا ملف بيانات كاشيو نفسه أو الـ CSV بتاعه، وبيحط كل سطر قدامك قبل ما يتسجل أي حاجة، وبيختم اللي بيكتبه، فلو شغّلت نفس الملف تاني التطبيق عارف إنه شاف السطور دي.
+
+**جديد**
+
+- **الاستيراد.** اختار ملف بيانات كاشيو أو الـ CSV. الحسابات الموجودة بتتطابق بالاسم، والجديدة بتتكتب جديدة، وكل سطر بيوصل على شاشة مراجعة واحدة بحسابه وتصنيفه وتاريخه ومبلغه. ومفيش حاجة بتتكتب قبل ما تدوس استيراد.
+- **السطور اللي مش متأكد منها بتبقى لك.** الشاشة بتفصل المطابق، واللي محتاج قرارك، واللي اتستبعد، وتصنيف بتختاره مرة بيتطبق على التحديد كله.
+- **تعديل جماعي.** التصنيف، والحساب، والنوع، والتاريخ والوقت، والمبلغ، والوصف، والملاحظة، والعملة، بيتطبقوا على التحديد: نفس السطح اللي السطر الواحد بياخده، لأن التعديل الجماعي ما يستاهلش إلا لو بيعمل اللي السطر بيعمله.
+- **التحويلات فضلت حركة واحدة.** رابط كاشيو نفسه بيزوّج الرجلين، فالتحويل ما بقاش يتقرا مصروف ودخل ما اتقابلوش.
+- **تعديل الرصيد بقى تصحيح.** سطور رصيد كاشيو بتيجي تصحيحات بنفس شكل اللي التطبيق بيكتبه لما تغيّر رصيد بإيدك، فبتظهر في سجل الحساب ومسحها هو التراجع.
+- **ما ينفعش يتضاعف.** كل استيراد بقى دفعة، وكل سطر شايل ختم الدفعة وبصمة. شغّل نفس الملف تاني والتطبيق بيقولك تستبدل الدفعة اللي اتكتبت أو تلغي؛ وما بيضيفش نسخة تانية من أي حاجة.
+- **أول استيراد بيتبنّى، مش بيتستورد تاني.** سطور بناء 131، اللي اتكتبت قبل ما الدفعات توجد، بتتعرف بالحساب والتاريخ والمبلغ والاتجاه، وبتتختم في مكانها: مفيش قيمة بتتلمس ومفيش سطر بيتضاف.
+- **مسح الدفعة بيحافظ على تعديلاتك.** السطر اللي غيّرته بعد ما دخل بيفضل، وبيشيل ختمه، والتطبيق بيقولك حافظ على كام سطر.
+
+**اللي اتصلّح**
+
+- **شريط اللي فات بقى يتابع التعديل.** كان بيعيد التحميل على عدد السطور، فتعديل مبلغ في مكانه، أو تغيير تقسيمة، أو إعادة تسمية تصنيف، أو أسعار صرف بتوصل بعد أول رسم، كانت بتسيبه على الأرقام القديمة وشيت الاتجاهات أصلاً صح. بقى بيعيد التحميل على السطور نفسها، وهو الاختبار اللي الشيت كان بيستخدمه من الأول.
+
 ## Qirsh 1.22.2.0.134 "One Door"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.

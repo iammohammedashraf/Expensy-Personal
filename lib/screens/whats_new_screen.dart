@@ -39,6 +39,53 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.2.1.135', 'One Ledger', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.upload_file_rounded,
+        'Your ledger comes in from Cashew',
+        'Pick Cashew\'s data file or its CSV. The accounts you already have are matched by name, the new ones are listed as new, and every line waits on one review screen with its account, category, date and amount. Nothing is written until you press Import.',
+        kind: ChangeKind.feature,
+        titleAr: 'دفترك بيدخل من كاشيو',
+        detailAr:
+            'اختار ملف بيانات كاشيو أو الـ CSV بتاعه. الحسابات اللي عندك بتتطابق بالاسم، والجديدة بتتكتب جديدة، وكل سطر بيستنى على شاشة مراجعة واحدة بحسابه وتصنيفه وتاريخه ومبلغه. ومفيش حاجة بتتكتب قبل ما تدوس استيراد.',
+    ),
+    ChangeItem(
+        Icons.checklist_rounded,
+        'The lines you are unsure about are yours',
+        'The screen separates what it matched, what needs your call and what it left out. A category you pick once applies to the whole selection, and a balance line from Cashew arrives as a correction, so it is in the account history and deleting it is the undo.',
+        kind: ChangeKind.feature,
+        titleAr: 'السطور اللي مش متأكد منها بتبقى لك',
+        detailAr:
+            'الشاشة بتفصل المطابق، واللي محتاج قرارك، واللي اتستبعد. وتصنيف بتختاره مرة بيتطبق على التحديد كله، وسطر الرصيد من كاشيو بييجي تصحيح، فبيظهر في سجل الحساب ومسحه هو التراجع.',
+    ),
+    ChangeItem(
+        Icons.edit_note_rounded,
+        'Change a whole selection at once',
+        'Category, account, direction, date and time, amount, description, note and currency, applied to everything you selected: the same surface a single row gets.',
+        kind: ChangeKind.feature,
+        titleAr: 'غيّر التحديد كله مرة واحدة',
+        detailAr:
+            'التصنيف، والحساب، والنوع، والتاريخ والوقت، والمبلغ، والوصف، والملاحظة، والعملة، بيتطبقوا على كل اللي حددته: نفس السطح اللي السطر الواحد بياخده.',
+    ),
+    ChangeItem(
+        Icons.fingerprint_rounded,
+        'It cannot come in twice',
+        'Every import is a batch and every row carries its stamp and a fingerprint. Running the same file again offers to replace what it already wrote or to cancel, and the rows from your first import are adopted in place rather than added again.',
+        kind: ChangeKind.feature,
+        titleAr: 'ما ينفعش يدخل مرتين',
+        detailAr:
+            'كل استيراد بقى دفعة وكل سطر شايل ختمها وبصمتها. تشغّل نفس الملف تاني بيقولك تستبدل اللي اتكتب أو تلغي، وسطور أول استيراد بتتبنّى في مكانها بدل ما تتضاف تاني.',
+    ),
+    ChangeItem(
+        Icons.sync_rounded,
+        'The Past band follows an edit',
+        'It reloaded on how many rows the ledger held, so an amount edited in place, a split changed or rates arriving after the first paint left it on the old figure while the Trends sheet was already right. It reloads on the rows themselves now.',
+        kind: ChangeKind.fix,
+        titleAr: 'شريط اللي فات بقى يتابع التعديل',
+        detailAr:
+            'كان بيعيد التحميل على عدد السطور، فتعديل مبلغ في مكانه أو تقسيمة اتغيرت أو أسعار بتوصل بعد أول رسم كانت بتسيبه على الرقم القديم وشيت الاتجاهات أصلاً صح. بقى بيعيد التحميل على السطور نفسها.',
+    ),
+  ], headlineAr: 'دفتر واحد'),
   ReleaseNotes('1.22.2.0.134', 'One Door', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.explore_rounded,
