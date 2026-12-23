@@ -164,6 +164,25 @@ void main() {
       expect(delegate.crossAxisCount, 2);
       expect(delegate.mainAxisExtent, 58);
 
+      // A card whose count is zero draws no subtitle: the card already says
+      // what it is, and "0 plans" reads like a typo. In Arabic the leading
+      // zero also draws as a dot at 10.5px, so it reads as stray punctuation.
+      // Only the card's own detail line: the card's sub is the one Text on the
+      // hub drawn at 10.5, so the settings rows below cannot make this pass or
+      // fail by accident.
+      final subs = tester
+          .widgetList<Text>(find.byType(Text))
+          .where((t) => t.style?.fontSize == 10.5)
+          .map((t) => t.data ?? '')
+          .toList();
+      expect(subs.any((t) => t.startsWith('0 ') || t.startsWith('٠')),
+          isFalse,
+          reason: 'a zero count drew a subtitle: '
+              '${subs.where((t) => t.startsWith('0 ') || t.startsWith('٠')).toList()}');
+      // The counts that are not zero still draw theirs.
+      expect(subs.any((t) => t.contains(lang == 'en' ? '2 accounts' : 'حسابات')),
+          isTrue);
+
       await _capture(tester, 'more-hub-cards-$lang');
     });
   }
