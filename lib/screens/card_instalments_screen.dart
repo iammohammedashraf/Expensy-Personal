@@ -93,7 +93,7 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
           currency: currency, toMain: app.convertToMain);
       remainingTotal += t.remaining;
       if (t.lastPayment != null &&
-          (lastPayment == null || t.lastPayment!.isAfter(lastPayment!))) {
+          (lastPayment == null || t.lastPayment!.isAfter(lastPayment))) {
         lastPayment = t.lastPayment;
       }
     }
