@@ -253,6 +253,17 @@ void main() {
       await _settle(tester);
       await _capture(tester, 'position-calendar-$lang');
 
+      // A frame with a finger on a card: the press response is motion, so it
+      // has to be caught while the finger is down and after the animation has
+      // run - one pump only starts it.
+      final hold = await tester.startGesture(
+          tester.getCenter(find.byKey(ValueKey('posDay-${_today.day}'))));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 220));
+      await _capture(tester, 'position-press-$lang');
+      await hold.up();
+      await _settle(tester);
+
       // Tap the day the seeded transactions sit on, so the frame is the sheet
       // he gets from the grid.
       final sheetDay = _today.day - 1;
