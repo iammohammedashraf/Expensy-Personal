@@ -306,6 +306,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountsOverview_owned => 'المملوك';
 
   @override
+  String accountsOverview_cardsNotCounted(String amount) {
+    return 'الكروت مش جوّه الرقم ده - عليها $amount';
+  }
+
+  @override
   String accountsOverview_counted(String counted, String total) {
     return '$counted من $total محسوب';
   }
@@ -377,6 +382,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accounts_income => 'الدخل';
+
+  @override
+  String get accounts_movedThisMonth => 'الحركة الشهر ده';
+
+  @override
+  String get accounts_noMovementThisMonth => 'مفيش حركة على الحساب ده الشهر ده';
 
   @override
   String get accounts_expense => 'المصروفات';
@@ -511,6 +522,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lended_person_name => 'الاسم';
 
   @override
+  String get lended_person_folderOptional => 'مجلد (اختياري، مثل: بيت العائلة)';
+
+  @override
   String get lended_person_notesOptional => 'ملاحظات (اختياري)';
 
   @override
@@ -637,6 +651,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transactions_today => 'اليوم';
+
+  @override
+  String get transactions_dayNet => 'صافي';
 
   @override
   String get transactions_yesterday => 'أمس';
@@ -1012,7 +1029,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get calendar_zeroSpendDayTitle => 'يوم بلا إنفاق! 🎉';
+  String get calendar_zeroSpendDayTitle => 'يوم بلا إنفاق!';
 
   @override
   String get calendar_zeroSpendDayDesc =>
@@ -1023,6 +1040,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get calendar_loansDue => 'أقساط القروض المستحقة';
+
+  @override
+  String get calendar_forwardBills => 'الفواتير والاشتراكات';
+
+  @override
+  String get calendar_forwardLoans => 'أقساط القروض';
 
   @override
   String get calendar_lendedDue => 'المستحقات المتوقع استردادها';
@@ -1325,12 +1348,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get more_categories => 'الفئات';
 
   @override
-  String more_categoriesSub(num count) {
+  String more_categoriesSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count فئات',
+      other: '$countText فئة',
+      many: '$countText فئة',
+      few: '$countText فئات',
+      two: 'فئتان',
       one: 'فئة واحدة',
+      zero: 'لا فئات',
     );
     return '$_temp0';
   }
@@ -1483,12 +1510,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lended_noActiveRecords => 'لا توجد سجلات نشطة';
 
   @override
-  String lended_activeRecords(num count) {
+  String lended_activeRecords(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count سجلات نشطة',
+      other: '$countText سجل نشط',
+      many: '$countText سجلًا نشطًا',
+      few: '$countText سجلات نشطة',
+      two: 'سجلان نشطان',
       one: 'سجل نشط واحد',
+      zero: 'لا سجلات نشطة',
     );
     return '$_temp0';
   }
@@ -1595,11 +1626,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get export_to => 'إلى';
 
   @override
-  String export_txCount(num count) {
+  String export_txCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count معاملات في النطاق',
+      other: '$countText معاملات في النطاق',
       one: 'معاملة واحدة في النطاق',
     );
     return '$_temp0';
@@ -2748,11 +2779,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_targetSaved => 'المستهدف / المدخر';
 
   @override
-  String transactions_selectedCount(num count) {
+  String transactions_selectedCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم تحديد $count',
+      other: 'تم تحديد $countText',
       one: 'تم تحديد ١',
     );
     return '$_temp0';
@@ -2994,6 +3025,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get common_ok => 'موافق';
+
+  @override
+  String get payment_noTransactionTitle => 'من غير حركة';
+
+  @override
+  String get payment_noTransactionBody =>
+      'الدين أو القرض أو الخطة بس هما اللي بيتحدّثوا. مفيش حركة بتتعمل ومفيش رصيد حساب بيتغيّر. استخدمها لما الفلوس تتحرك برّه التطبيق أو تكون محسوبة قبل كده.';
 
   @override
   String get certificates_title => 'الودائع لأجل والشهادات';
@@ -3378,6 +3416,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recurring_notes => 'ملاحظات';
 
   @override
+  String get recurring_amountVaries => 'متغيّر';
+
+  @override
   String get recurring_upcomingPayments => 'الدفعات القادمة';
 
   @override
@@ -3424,6 +3465,15 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get transactions_dateRangeAny => 'أي فترة';
+
+  @override
+  String get transactions_dateRange => 'الفترة';
+
+  @override
+  String get transactions_dateRangeClear => 'مسح الفترة';
 
   @override
   String transactions_entriesCount(int count, String countText) {
@@ -4377,7 +4427,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notif_goalReachedTitle => '🎉 تم تحقيق الهدف';
+  String get notif_goalReachedTitle => ' تم تحقيق الهدف';
 
   @override
   String notif_goalReachedBody(String amount, String name) {
@@ -4913,6 +4963,49 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get cardDetail_reconcile => 'مطابقة الرصيد';
+
+  @override
+  String get cardDetail_reconcileMatches => 'مطابق لمعاملاته';
+
+  @override
+  String cardDetail_reconcileStored(Object amount) {
+    return 'المخزون $amount';
+  }
+
+  @override
+  String cardDetail_reconcileComputed(Object amount) {
+    return 'والمعاملات تقول $amount';
+  }
+
+  @override
+  String cardDetail_reconcileBodyStored(Object amount) {
+    return 'الرصيد المخزون: $amount';
+  }
+
+  @override
+  String cardDetail_reconcileBodyFrom(Object count) {
+    return 'من $count معاملة';
+  }
+
+  @override
+  String cardDetail_reconcileBodyChange(Object amount) {
+    return 'الفرق: $amount';
+  }
+
+  @override
+  String get cardDetail_reconcileNote =>
+      'رصيد البطاقة فقط هو الذي يتغير. لا تُضاف معاملة ولا تُحذف. ولو أدخلت رصيداً افتتاحياً عند إنشاء البطاقة فسيُحذف أيضاً.';
+
+  @override
+  String cardDetail_reconcileWillSet(Object amount) {
+    return 'المطابقة هتخلّي الرصيد $amount وتسجّل الفرق.';
+  }
+
+  @override
+  String get cardDetail_reconcileApply => 'تطبيق';
+
+  @override
   String get cardDetail_linkedAccount => 'الحساب المرتبط';
 
   @override
@@ -5419,6 +5512,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get payConfirm_payTitle => 'تأكيد الدفع';
 
   @override
+  String get payConfirm_amount => 'المبلغ';
+
+  @override
+  String get payConfirm_amountReceived => 'المبلغ المستلم';
+
+  @override
+  String get payConfirm_confirmDeposit => 'تأكيد الإيداع';
+
+  @override
   String get payConfirm_skipTitle => 'تأكيد التخطي';
 
   @override
@@ -5521,6 +5623,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountDetail_net => 'الصافي';
 
   @override
+  String get accountDetail_netThisPeriod => 'صافي الفترة';
+
+  @override
+  String get accountDetail_beforeThat => 'الفترة اللي قبلها';
+
+  @override
+  String get accountDetail_dayMovement => 'حركة';
+
+  @override
   String get accountDetail_transfers => 'التحويلات';
 
   @override
@@ -5557,7 +5668,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get analysis_title => 'التحليل';
 
   @override
-  String get analysis_subtitle => 'هذا الشهر والاتجاهات وسنة بسنة والملخص';
+  String get analysis_subtitle => 'هذا الشهر وسنة والملخص';
 
   @override
   String get analysis_tabMonth => 'هذا الشهر';
@@ -5661,6 +5772,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get accounts_totalBalanceSub =>
       'الكاش والبنك ناقص أرصدة الكروت، بدون الحسابات اللي استبعدتها من الإجمالي';
+
+  @override
+  String accounts_cardsCountedHere(String amount) {
+    return 'محسوب جوّاه: $amount على الكروت';
+  }
 
   @override
   String accounts_countLabel(int count, String countText) {
@@ -5816,6 +5932,222 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get update_checking => 'بيشوف فيه نسخة أحدث';
+
+  @override
+  String get correction_title => 'تصحيح رصيد';
+
+  @override
+  String get correction_deposit => 'إيداع';
+
+  @override
+  String get correction_withdrawal => 'سحب';
+
+  @override
+  String get cashew_reviewTitle => 'مراجعة الاستيراد';
+
+  @override
+  String get cashew_reviewBanner =>
+      'لا يُحفظ شيء قبل الضغط على زر الاستيراد. راجع كل سطر وعدّل ما تريد.';
+
+  @override
+  String get cashew_accountsTitle => 'الحسابات';
+
+  @override
+  String get cashew_newAccount => 'حساب جديد';
+
+  @override
+  String get cashew_existingAccount => 'موجود';
+
+  @override
+  String get cashew_all => 'الكل';
+
+  @override
+  String get cashew_needsYou => 'يحتاج قرارك';
+
+  @override
+  String get cashew_matched => 'مطابق';
+
+  @override
+  String get cashew_chooseCategory => 'اختر تصنيفًا';
+
+  @override
+  String cashew_leftToDecide(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText سطر بلا تصنيف',
+      many: '$countText سطرًا بلا تصنيف',
+      few: '$countText أسطر بلا تصنيف',
+      two: 'سطرين بلا تصنيف',
+      one: 'سطر واحد بلا تصنيف',
+      zero: 'لا سطور بلا تصنيف',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cashew_importButton(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'استيراد $countText معاملة',
+      many: 'استيراد $countText معاملة',
+      few: 'استيراد $countText معاملات',
+      two: 'استيراد معاملتين',
+      one: 'استيراد معاملة واحدة',
+      zero: 'استيراد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cashew_importedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم استيراد $count معاملة',
+      many: 'تم استيراد $count معاملة',
+      few: 'تم استيراد $count معاملات',
+      two: 'تم استيراد معاملتين',
+      one: 'تم استيراد معاملة واحدة',
+      zero: 'لم يُستورد شيء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_rateNote =>
+      'بعض السطور بعملة أخرى. ستُحوَّل بسعر الصرف الحالي، وهو ما يفعله التطبيق دائمًا؛ السعر التاريخي غير متاح.';
+
+  @override
+  String get cashew_transfer => 'تحويل';
+
+  @override
+  String get cashew_skip => 'استبعاد';
+
+  @override
+  String get cashew_restore => 'إرجاع';
+
+  @override
+  String get cashewImport_fileEmpty => 'هذا الملف فارغ.';
+
+  @override
+  String get cashewImport_notACashewFile =>
+      'هذا الملف ليس تصديرًا من كاشيو. اختر الملف الذي يكتبه كاشيو من الاستيراد والتصدير.';
+
+  @override
+  String get cashewImport_missingTable =>
+      'ملف بيانات كاشيو هذا ينقصه جدول يحتاجه الاستيراد. صدّره من كاشيو مرة أخرى.';
+
+  @override
+  String get cashewImport_cannotOpen =>
+      'تعذّر فتح الملف من مكانه. صدّره مرة أخرى واختره من التنزيلات.';
+
+  @override
+  String get cashewImport_wrongFileType =>
+      'اختر الملف الذي يصدّره كاشيو: ملف البيانات (‎.sql) أو ملف الـCSV (‎.csv).';
+
+  @override
+  String get cashew_skipped => 'مستبعد';
+
+  @override
+  String cashew_notPaid(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText سطر غير مدفوع لم يُستورد',
+      many: '$countText سطرًا غير مدفوع لم يُستورد',
+      few: '$countText أسطر غير مدفوعة لم تُستورد',
+      two: 'سطران غير مدفوعين لم يُستوردا',
+      one: 'سطر واحد غير مدفوع لم يُستورد',
+      zero: 'لا أسطر غير مدفوعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_selected => 'محدد';
+
+  @override
+  String get cashew_selectAll => 'تحديد الكل';
+
+  @override
+  String get cashew_clear => 'إلغاء التحديد';
+
+  @override
+  String get cashew_edit => 'تعديل';
+
+  @override
+  String get cashew_confirm => 'تأكيد المقترح';
+
+  @override
+  String cashew_suggestions(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText مقترح لم تؤكدها',
+      many: '$countText مقترحًا لم تؤكدها',
+      few: '$countText مقترحات لم تؤكدها',
+      two: 'مقترحان لم تؤكدهما',
+      one: 'مقترح واحد لم تؤكده',
+      zero: 'لا مقترحات غير مؤكدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_bulkTitle => 'تعديل المحدد';
+
+  @override
+  String get cashew_fieldCategory => 'التصنيف';
+
+  @override
+  String get cashew_fieldAccount => 'الحساب';
+
+  @override
+  String get cashew_fieldDirection => 'النوع';
+
+  @override
+  String get cashew_expense => 'مصروف';
+
+  @override
+  String get cashew_income => 'دخل';
+
+  @override
+  String get cashew_fieldDate => 'التاريخ';
+
+  @override
+  String get cashew_fieldTime => 'الوقت';
+
+  @override
+  String get cashew_fieldAmount => 'المبلغ';
+
+  @override
+  String get cashew_fieldDescription => 'الوصف';
+
+  @override
+  String get cashew_fieldNote => 'ملاحظة';
+
+  @override
+  String get cashew_fieldCurrency => 'العملة';
+
+  @override
+  String get cashew_apply => 'تطبيق';
+
+  @override
+  String get cashew_keep => 'بدون تغيير';
+
+  @override
+  String get version_stateLatest => 'آخر نسخة';
+
+  @override
+  String get version_stateUpdate => 'فيه تحديث';
+
+  @override
+  String get version_stateOutdated => 'قديمة';
+
+  @override
+  String get version_stateUnknown => 'لسه متشيكش';
 
   @override
   String get accounts_cardsOwed => 'أرصدة الكروت';
@@ -6225,49 +6557,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get split_summaryPrefix => 'مقسوم';
 
   @override
-  String get card_instalmentsThisMonth => "هذا الشهر، وفيه أقساط مستحقة";
+  String get card_instalmentsThisMonth => 'هذا الشهر، وفيه أقساط مستحقة';
 
   @override
-  String get card_instalmentsNextMonthPaid => "الشهر القادم، وقد سُدِّد هذا الشهر";
+  String get card_instalmentsNextMonthPaid =>
+      'الشهر القادم، وقد سُدِّد هذا الشهر';
 
   @override
-  String get card_instalmentsPastMonth => "شهر سابق";
+  String get card_instalmentsPastMonth => 'شهر سابق';
 
   @override
-  String get card_instalmentsUpcomingMonth => "شهر قادم";
+  String get card_instalmentsUpcomingMonth => 'شهر قادم';
 
   @override
-  String card_instalmentsDueInMonth(Object month) {
-    return "المستحق في $month";
+  String card_instalmentsDueInMonth(String month) {
+    return 'المستحق في $month';
   }
 
   @override
-  String card_instalmentsNoneInMonth(Object month) {
-    return "لا أقساط مستحقة في $month.";
+  String card_instalmentsNoneInMonth(String month) {
+    return 'لا أقساط مستحقة في $month.';
   }
 
   @override
-  String get debt_due => "مستحق";
+  String get debt_due => 'مستحق';
 
   @override
-  String get debt_payment => "دفعة";
+  String get debt_payment => 'دفعة';
 
   @override
-  String get debt_movedMoney => "حرّك رصيدًا";
+  String get debt_movedMoney => 'حرّك رصيدًا';
 
   @override
-  String get debt_noTransaction => "بدون حركة";
+  String get debt_noTransaction => 'بدون حركة';
 
   @override
-  String debt_allWith(Object name) {
-    return "كل الديون مع $name";
+  String debt_allWith(String name) {
+    return 'كل الديون مع $name';
   }
 
   @override
-  String get card_instalmentsDueLabel => "المستحق هذا الشهر";
+  String get card_instalmentsDueLabel => 'المستحق هذا الشهر';
 
   @override
-  String card_instalmentsPlansCount(int count, Object countText) {
+  String card_instalmentsPlansCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -6282,7 +6615,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get calendar_forwardDue => "المستحق في الثلاثين يومًا القادمة";
+  String get calendar_forwardDue => 'المستحق في الثلاثين يومًا القادمة';
 
   @override
   String get payment_groupCashBank => 'نقد وبنك';
@@ -6295,4 +6628,444 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payment_groupCardsPaylater => 'بطاقات ودفع آجل';
+
+  @override
+  String get position_empty =>
+      'لسه مفيش بيانات. أول ما تسجل معاملة أو حساب، المركز بيبدأ يتحسب.';
+
+  @override
+  String get position_safeToSpend => 'تقدر تصرف';
+
+  @override
+  String position_nowLines(Object available, Object committed, Object days) {
+    return 'متاح $available · محجوز $committed · قبل نهاية المهلة $days يوم';
+  }
+
+  @override
+  String position_shortfall(Object amount) {
+    return 'ناقص $amount قبل نهاية الخطة';
+  }
+
+  @override
+  String get position_netWorth => 'صافي الثروة';
+
+  @override
+  String get position_reserve => 'الاحتياطي';
+
+  @override
+  String position_due30(Object amount) {
+    return '$amount مستحق في ٣٠ يوم';
+  }
+
+  @override
+  String position_due30Sub(Object count) {
+    return '$count التزام';
+  }
+
+  @override
+  String get position_partBills => 'الفواتير';
+
+  @override
+  String get position_partInstalments => 'الأقساط';
+
+  @override
+  String get position_partLoans => 'القروض';
+
+  @override
+  String get position_partOwed => 'اللي عليك للناس';
+
+  @override
+  String get position_partSavings => 'الادخار والجمعيات';
+
+  @override
+  String get position_spent => 'المصروف';
+
+  @override
+  String get position_income => 'الدخل';
+
+  @override
+  String get position_biggestExpense => 'أكبر مصروف';
+
+  @override
+  String get position_fullAnalysis => 'التحليل الكامل';
+
+  @override
+  String get position_available => 'المتاح';
+
+  @override
+  String get position_committed => 'المحجوز';
+
+  @override
+  String position_until(Object date) {
+    return 'قبل $date';
+  }
+
+  @override
+  String get position_lowest => 'أقل نقطة';
+
+  @override
+  String position_assumedNoPayout(Object name) {
+    return '$name: الجمعية مش محسوب إنها بتدفع';
+  }
+
+  @override
+  String position_leftOutNoTurn(Object name) {
+    return '$name: مفيش شهر دور، فاتستبعدت';
+  }
+
+  @override
+  String get position_cash => 'الكاش';
+
+  @override
+  String get position_gold => 'الدهب';
+
+  @override
+  String get position_assets => 'الأصول';
+
+  @override
+  String get position_certificates => 'الشهادات';
+
+  @override
+  String get position_lent => 'فلوس ليك عند الناس';
+
+  @override
+  String get position_cards => 'البطاقات';
+
+  @override
+  String get position_loans => 'القروض';
+
+  @override
+  String get position_instalments => 'الأقساط';
+
+  @override
+  String get position_circles => 'الجمعيات';
+
+  @override
+  String get position_savingsGoals => 'مدخرات الأهداف';
+
+  @override
+  String get position_totalAssets => 'إجمالي الأصول';
+
+  @override
+  String get position_borrowed => 'فلوس عليك لناس';
+
+  @override
+  String get position_totalLiabilities => 'إجمالي الالتزامات';
+
+  @override
+  String get position_circlesNotCounted =>
+      'الجمعيات (مش محسوبة في صافي الثروة)';
+
+  @override
+  String get position_addAsset => 'إضافة أصل';
+
+  @override
+  String position_itemsCount(Object count) {
+    return '$count بند';
+  }
+
+  @override
+  String get position_variable => 'المتوقع للمعيشة';
+
+  @override
+  String get position_nothingThatDay => 'مفيش حاجة اليوم ده';
+
+  @override
+  String get position_tab => 'المركز';
+
+  @override
+  String get position_title => 'المركز المالي';
+
+  @override
+  String get position_subtitle => 'اللي في إيدك، واللي جاي، واللي فات';
+
+  @override
+  String get position_bandNow => 'الآن';
+
+  @override
+  String get position_bandNext => 'الجاي';
+
+  @override
+  String get position_bandPast => 'اللي فات';
+
+  @override
+  String get backup_importFromCashew => 'استيراد من كاشيو (‎.sql أو ‎.csv)';
+
+  @override
+  String get settings_sectionDisplay => 'العرض';
+
+  @override
+  String get settings_sectionTransactions => 'المعاملات';
+
+  @override
+  String get settings_sectionData => 'البيانات والنسخ الاحتياطي';
+
+  @override
+  String get settings_sectionSecurity => 'الأمان';
+
+  @override
+  String get settings_reminders => 'التنبيهات';
+
+  @override
+  String get settings_remindersCards => 'البطاقات';
+
+  @override
+  String get settings_remindersCardsSub => 'تذكير قبل ميعاد سداد البطاقة';
+
+  @override
+  String get settings_remindersLoans => 'القروض';
+
+  @override
+  String get settings_remindersLoansSub => 'تذكير قبل قسط القرض';
+
+  @override
+  String get settings_remindersCertificates => 'الشهادات';
+
+  @override
+  String get settings_remindersCertificatesSub => 'تذكير عند استحقاق العائد';
+
+  @override
+  String get settings_remindersRecurring => 'الدفعات المتكررة';
+
+  @override
+  String get settings_remindersRecurringSub =>
+      'تذكير عند استحقاق أي دفعة متكررة';
+
+  @override
+  String get settings_remindersLended => 'الفلوس اللي ليك وعليك';
+
+  @override
+  String get settings_remindersLendedSub => 'تذكير عند استحقاق السداد';
+
+  @override
+  String get settings_reminderLead => 'التذكير قبلها';
+
+  @override
+  String settings_reminderLeadDays(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبلها بـ $countText أيام',
+      one: 'قبلها بيوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_testNotification => 'إشعار تجريبي';
+
+  @override
+  String get settings_testNotificationSub =>
+      'يتأكد إن الإشعارات شغالة على الموبايل';
+
+  @override
+  String get settings_testNotificationSent => 'اتبعت إشعار دلوقتي';
+
+  @override
+  String get settings_testNotificationBlocked =>
+      'الإشعارات مقفولة من إعدادات الموبايل';
+
+  @override
+  String get settings_dataCounts => 'بياناتك';
+
+  @override
+  String settings_dataCountsLine(String tx, String accounts, String cats) {
+    return '$tx معاملة · $accounts حساب · $cats فئة';
+  }
+
+  @override
+  String get settings_suggestCategory => 'اقتراح الفئة من الملاحظة';
+
+  @override
+  String get settings_suggestCategorySub => 'من سجلك أنت، على الجهاز';
+
+  @override
+  String get settings_appLock => 'قفل التطبيق';
+
+  @override
+  String get settings_appLockSub => 'رقم سري عند فتح التطبيق';
+
+  @override
+  String get settings_appLockDelay => 'يقفل بعد';
+
+  @override
+  String settings_appLockDelayMinutes(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText دقائق',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_pinSet => 'تعيين رقم سري';
+
+  @override
+  String get settings_pinChange => 'تغيير الرقم السري';
+
+  @override
+  String get settings_pinTitle => 'الرقم السري';
+
+  @override
+  String get settings_pinConfirm => 'أكد الرقم السري';
+
+  @override
+  String get settings_pinWrong => 'الرقم السري غلط';
+
+  @override
+  String get settings_textSize => 'حجم الخط';
+
+  @override
+  String get settings_textSizeSub => 'حجم الأرقام والكلام في التطبيق';
+
+  @override
+  String get settings_textSizePreview => '١٢,٣٤٥.٦٧ ج.م';
+
+  @override
+  String get settings_defaultPeriod => 'الفترة الافتراضية';
+
+  @override
+  String get settings_defaultPeriodSub => 'الفترة اللي التطبيق يفتح عليها';
+
+  @override
+  String settings_ratesUpdated(String when) {
+    return 'الأسعار محدّثة $when';
+  }
+
+  @override
+  String get settings_ratesRefresh => 'تحديث الأسعار';
+
+  @override
+  String get settings_ratesNever => 'لسه ما اتحدّثتش';
+
+  @override
+  String get settings_backupState => 'النسخ التلقائي';
+
+  @override
+  String get settings_backupStateOff => 'مقفول';
+
+  @override
+  String settings_backupStateOn(String when) {
+    return 'شغال · آخر نسخة $when';
+  }
+
+  @override
+  String get settings_ageToday => 'النهارده';
+
+  @override
+  String get settings_ageYesterday => 'امبارح';
+
+  @override
+  String settings_ageDays(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText أيام',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_backupStaleNudge => 'نبّهني لو النسخة بقالها';
+
+  @override
+  String get settings_trashRetention => 'مدة الاحتفاظ في السلة';
+
+  @override
+  String settings_trashRetentionDays(int count) {
+    return '$count يوم';
+  }
+
+  @override
+  String get settings_keepFor => 'الاحتفاظ';
+
+  @override
+  String get settings_trashAuto => 'مسح العناصر القديمة تلقائياً';
+
+  @override
+  String get settings_trashAutoSub =>
+      'العناصر الأقدم من المدة اللي تحت بتتمسح نهائياً';
+
+  @override
+  String get cashew_alreadyImportedTitle => 'هذا الملف سبق استيراده';
+
+  @override
+  String cashew_alreadyImportedBody(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كتب $countText سطرًا.',
+      one: 'كتب سطرًا واحدًا.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cashew_batchEditedRows(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText سطرًا منها عدّلتها بعد الاستيراد.',
+      one: 'سطر واحد منها عدّلته بعد الاستيراد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_batchFoundTitle =>
+      'سطور من هذا الملف موجودة في سجلك بالفعل';
+
+  @override
+  String get cashew_batchFoundBody =>
+      'اعتمدها لتُسجَّل كاستيراد واحد، أو استبدلها بهذا الاستيراد. لا يتغيّر شيء قبل أن تختار.';
+
+  @override
+  String get cashew_batchIdentical => 'مطابقة';
+
+  @override
+  String get cashew_batchOtherCategory => 'مسجّلة تحت تصنيف آخر';
+
+  @override
+  String get cashew_batchOtherAmount => 'بمبلغ مختلف';
+
+  @override
+  String get cashew_adopt => 'اعتماد هذه السطور';
+
+  @override
+  String get cashew_replace => 'استبدالها بهذا الاستيراد';
+
+  @override
+  String get cashew_cancel => 'إلغاء';
+
+  @override
+  String cashew_adopted(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اعتُمدت $countText سطرًا.',
+      one: 'اعتُمد سطر واحد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_batchesTitle => 'الاستيرادات المحفوظة';
+
+  @override
+  String get cashew_batchesUnnamed => 'استيراد من كاشيو';
+
+  @override
+  String get cashew_batchRemove => 'حذف هذا الاستيراد';
+
+  @override
+  String get cashew_batchRemoveBody =>
+      'تُحذف السطور التي كتبها هذا الاستيراد وتُعكس أرصدتها. أما السطور التي عدّلتها بعده فتبقى.';
+
+  @override
+  String cashew_batchRemoved(Object kept, Object removed) {
+    return 'حُذف $removed، وبقي $kept سطرًا عدّلته.';
+  }
 }

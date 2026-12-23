@@ -116,7 +116,6 @@
   "accounts_cash": "نقدي",
   "accounts_savings": "مدخرات",
   "accounts_paylater": "بطاقة دفع آجل",
-
   "card_kindCredit": "ائتمان",
   "card_kindDebit": "خصم مباشر",
   "card_kindPrepaid": "مسبقة الدفع",
@@ -378,7 +377,16 @@
   "more_assetsSub": "{count, plural, =1{أصل واحد} other{{count} أصول}}",
   "more_categories": "الفئات",
   "more_categoriesSub": "{count, plural, zero{لا فئات} one{فئة واحدة} two{فئتان} few{{countText} فئات} many{{countText} فئة} other{{countText} فئة}}",
-  "@more_categoriesSub": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@more_categoriesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "more_exportTransactions": "تصدير المعاملات",
   "more_exportTransactionsSub": "حفظ كـ Excel (.xlsx)",
   "more_backupRestore": "النسخ الاحتياطي والاستعادة",
@@ -1024,7 +1032,7 @@
   "transactions_transfers": "التحويلات",
   "transactions_selectedItemsCount": "{count, plural, =1{تم تحديد عنصر واحد} other{تم تحديد {countText} عناصر}}",
   "transactions_dateRangeAny": "أي فترة",
-    "transactions_dateRange": "الفترة",
+  "transactions_dateRange": "الفترة",
   "transactions_dateRangeClear": "مسح الفترة",
   "transactions_entriesCount": "{count, plural, =1{سجل واحد} other{{countText} سجلات}}",
   "transactions_dayEntries": "{count, plural, =0{مفيش سجلات} =1{سجل واحد} =2{سجلين} few{{countText} سجلات} many{{countText} سجلاً} other{{countText} سجل}}",
@@ -1642,7 +1650,11 @@
   "cardDetail_reconcileNote": "رصيد البطاقة فقط هو الذي يتغير. لا تُضاف معاملة ولا تُحذف. ولو أدخلت رصيداً افتتاحياً عند إنشاء البطاقة فسيُحذف أيضاً.",
   "cardDetail_reconcileWillSet": "المطابقة هتخلّي الرصيد {amount} وتسجّل الفرق.",
   "@cardDetail_reconcileWillSet": {
-    "placeholders": { "amount": { "type": "Object" } }
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
   },
   "cardDetail_reconcileApply": "تطبيق",
   "cardDetail_linkedAccount": "الحساب المرتبط",
@@ -1650,7 +1662,11 @@
   "cardDetail_statementDate": "تاريخ كشف الحساب",
   "cardDetail_nextStatement": "الكشف القادم {date}",
   "@cardDetail_nextStatement": {
-    "placeholders": { "date": { "type": "Object" } }
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
   },
   "cardDetail_dueDate": "تاريخ الاستحقاق",
   "cardDetail_recentTransactions": "أحدث المعاملات",
@@ -2050,14 +2066,32 @@
   "cashewImport_wrongFileType": "اختر الملف الذي يصدّره كاشيو: ملف البيانات (‎.sql) أو ملف الـCSV (‎.csv).",
   "cashew_skipped": "مستبعد",
   "cashew_notPaid": "{count, plural, zero{لا أسطر غير مدفوعة} one{سطر واحد غير مدفوع لم يُستورد} two{سطران غير مدفوعين لم يُستوردا} few{{countText} أسطر غير مدفوعة لم تُستورد} many{{countText} سطرًا غير مدفوع لم يُستورد} other{{countText} سطر غير مدفوع لم يُستورد}}",
-  "@cashew_notPaid": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@cashew_notPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cashew_selected": "محدد",
   "cashew_selectAll": "تحديد الكل",
   "cashew_clear": "إلغاء التحديد",
   "cashew_edit": "تعديل",
   "cashew_confirm": "تأكيد المقترح",
   "cashew_suggestions": "{count, plural, zero{لا مقترحات غير مؤكدة} one{مقترح واحد لم تؤكده} two{مقترحان لم تؤكدهما} few{{countText} مقترحات لم تؤكدها} many{{countText} مقترحًا لم تؤكدها} other{{countText} مقترح لم تؤكدها}}",
-  "@cashew_suggestions": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@cashew_suggestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cashew_bulkTitle": "تعديل المحدد",
   "cashew_fieldCategory": "التصنيف",
   "cashew_fieldAccount": "الحساب",
@@ -2312,5 +2346,52 @@
   "settings_trashRetentionDays": "{count} يوم",
   "settings_keepFor": "الاحتفاظ",
   "settings_trashAuto": "مسح العناصر القديمة تلقائياً",
-  "settings_trashAutoSub": "العناصر الأقدم من المدة اللي تحت بتتمسح نهائياً"
+  "settings_trashAutoSub": "العناصر الأقدم من المدة اللي تحت بتتمسح نهائياً",
+  "cashew_alreadyImportedTitle": "هذا الملف سبق استيراده",
+  "cashew_alreadyImportedBody": "{count, plural, one{كتب سطرًا واحدًا.} other{كتب {countText} سطرًا.}}",
+  "@cashew_alreadyImportedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "cashew_batchEditedRows": "{count, plural, one{سطر واحد منها عدّلته بعد الاستيراد.} other{{countText} سطرًا منها عدّلتها بعد الاستيراد.}}",
+  "@cashew_batchEditedRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "cashew_batchFoundTitle": "سطور من هذا الملف موجودة في سجلك بالفعل",
+  "cashew_batchFoundBody": "اعتمدها لتُسجَّل كاستيراد واحد، أو استبدلها بهذا الاستيراد. لا يتغيّر شيء قبل أن تختار.",
+  "cashew_batchIdentical": "مطابقة",
+  "cashew_batchOtherCategory": "مسجّلة تحت تصنيف آخر",
+  "cashew_batchOtherAmount": "بمبلغ مختلف",
+  "cashew_adopt": "اعتماد هذه السطور",
+  "cashew_replace": "استبدالها بهذا الاستيراد",
+  "cashew_cancel": "إلغاء",
+  "cashew_adopted": "{count, plural, one{اعتُمد سطر واحد.} other{اعتُمدت {countText} سطرًا.}}",
+  "@cashew_adopted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "cashew_batchesTitle": "الاستيرادات المحفوظة",
+  "cashew_batchesUnnamed": "استيراد من كاشيو",
+  "cashew_batchRemove": "حذف هذا الاستيراد",
+  "cashew_batchRemoveBody": "تُحذف السطور التي كتبها هذا الاستيراد وتُعكس أرصدتها. أما السطور التي عدّلتها بعده فتبقى.",
+  "cashew_batchRemoved": "حُذف {removed}، وبقي {kept} سطرًا عدّلته."
 }

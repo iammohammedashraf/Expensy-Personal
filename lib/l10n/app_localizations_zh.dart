@@ -303,6 +303,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountsOverview_owned => 'Owned';
 
   @override
+  String accountsOverview_cardsNotCounted(String amount) {
+    return 'Cards are not in this figure - they owe $amount';
+  }
+
+  @override
   String accountsOverview_counted(String counted, String total) {
     return '$counted of $total counted';
   }
@@ -374,6 +379,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accounts_income => '收入';
+
+  @override
+  String get accounts_movedThisMonth => 'Moved this month';
+
+  @override
+  String get accounts_noMovementThisMonth =>
+      'Nothing moved in this account this month';
 
   @override
   String get accounts_expense => '费用';
@@ -504,6 +516,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lended_person_name => '姓名';
 
   @override
+  String get lended_person_folderOptional =>
+      'Folder (optional, e.g. Family Home)';
+
+  @override
   String get lended_person_notesOptional => '注释（可选）';
 
   @override
@@ -629,6 +645,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transactions_today => '今天';
+
+  @override
+  String get transactions_dayNet => 'Net';
 
   @override
   String get transactions_yesterday => '昨天';
@@ -996,7 +1015,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get calendar_zeroSpendDayTitle => '零支出日达成！ 🎉';
+  String get calendar_zeroSpendDayTitle => '零支出日达成！';
 
   @override
   String get calendar_zeroSpendDayDesc => '非常棒的自律表现，今天没有任何支出。';
@@ -1006,6 +1025,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendar_loansDue => '到期贷款还款';
+
+  @override
+  String get calendar_forwardBills => '账单与订阅';
+
+  @override
+  String get calendar_forwardLoans => '贷款还款';
 
   @override
   String get calendar_lendedDue => '预计收到的还款';
@@ -1304,7 +1329,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get more_categories => '类别';
 
   @override
-  String more_categoriesSub(num count) {
+  String more_categoriesSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -1460,7 +1485,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lended_noActiveRecords => '没有活动记录';
 
   @override
-  String lended_activeRecords(num count) {
+  String lended_activeRecords(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -1569,7 +1594,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get export_to => '到';
 
   @override
-  String export_txCount(num count) {
+  String export_txCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -2552,8 +2577,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creditCard_stillToBeBilledShort => 'Still to be billed';
 
   @override
-  String get creditCard_availableAfterInstalments =>
-      'Available';
+  String get creditCard_availableAfterInstalments => 'Available';
 
   @override
   String get creditCard_nothingDueNow => 'Nothing due now';
@@ -2680,7 +2704,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accounts_targetSaved => '目标 / 已存';
 
   @override
-  String transactions_selectedCount(num count) {
+  String transactions_selectedCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -2908,6 +2932,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get common_ok => '确定';
+
+  @override
+  String get payment_noTransactionTitle => 'No transaction';
+
+  @override
+  String get payment_noTransactionBody =>
+      'Only the debt, loan or plan is updated. No transaction is created and no account balance changes. Use it when the money moved outside this app or was already counted.';
 
   @override
   String get certificates_title => '定期存款与大额存单';
@@ -3278,6 +3309,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recurring_notes => '备注';
 
   @override
+  String get recurring_amountVaries => '不定额';
+
+  @override
   String get recurring_upcomingPayments => '待付期次';
 
   @override
@@ -3322,6 +3356,15 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get transactions_dateRangeAny => 'Any period';
+
+  @override
+  String get transactions_dateRange => 'Period';
+
+  @override
+  String get transactions_dateRangeClear => 'Clear period';
 
   @override
   String transactions_entriesCount(int count, String countText) {
@@ -4245,7 +4288,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notif_goalReachedTitle => '🎉 目标已达成';
+  String get notif_goalReachedTitle => ' 目标已达成';
 
   @override
   String notif_goalReachedBody(String amount, String name) {
@@ -4781,6 +4824,49 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get cardDetail_reconcile => 'Reconcile balance';
+
+  @override
+  String get cardDetail_reconcileMatches => 'Matches its transactions';
+
+  @override
+  String cardDetail_reconcileStored(Object amount) {
+    return 'Stored $amount';
+  }
+
+  @override
+  String cardDetail_reconcileComputed(Object amount) {
+    return 'Transactions say $amount';
+  }
+
+  @override
+  String cardDetail_reconcileBodyStored(Object amount) {
+    return 'Stored balance: $amount';
+  }
+
+  @override
+  String cardDetail_reconcileBodyFrom(Object count) {
+    return 'From $count transaction(s)';
+  }
+
+  @override
+  String cardDetail_reconcileBodyChange(Object amount) {
+    return 'Change: $amount';
+  }
+
+  @override
+  String get cardDetail_reconcileNote =>
+      'Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.';
+
+  @override
+  String cardDetail_reconcileWillSet(Object amount) {
+    return 'Reconcile will set the balance to $amount and record the difference.';
+  }
+
+  @override
+  String get cardDetail_reconcileApply => 'Apply';
+
+  @override
   String get cardDetail_linkedAccount => 'Linked account';
 
   @override
@@ -5274,6 +5360,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get payConfirm_payTitle => 'Confirm payment';
 
   @override
+  String get payConfirm_amount => 'Amount';
+
+  @override
+  String get payConfirm_amountReceived => 'Amount received';
+
+  @override
+  String get payConfirm_confirmDeposit => 'Confirm deposit';
+
+  @override
   String get payConfirm_skipTitle => 'Confirm skip';
 
   @override
@@ -5376,6 +5471,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountDetail_net => 'Net';
 
   @override
+  String get accountDetail_netThisPeriod => 'Net this period';
+
+  @override
+  String get accountDetail_beforeThat => 'Before that';
+
+  @override
+  String get accountDetail_dayMovement => 'Movement';
+
+  @override
   String get accountDetail_transfers => 'Transfers';
 
   @override
@@ -5385,7 +5489,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accountDetail_filterAll => 'All';
 
   @override
-  String get accountDetail_filterDw => 'Deposits / withdrawals';
+  String get accountDetail_filterDw => 'Money in / out';
 
   @override
   String get accountDetail_search => 'Search transactions';
@@ -5412,7 +5516,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get analysis_title => 'Analysis';
 
   @override
-  String get analysis_subtitle => 'This month, trends, year by year, Wrapped';
+  String get analysis_subtitle => 'This month, year, Wrapped';
 
   @override
   String get analysis_tabMonth => 'This month';
@@ -5510,6 +5614,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get accounts_totalBalanceSub =>
       'Cash and bank minus card balances, excluding the accounts you left out of totals';
+
+  @override
+  String accounts_cardsCountedHere(String amount) {
+    return 'Already counted: $amount owed on cards';
+  }
 
   @override
   String accounts_countLabel(int count, String countText) {
@@ -5653,6 +5762,202 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get update_checking => 'Checking for a newer build';
+
+  @override
+  String get correction_title => '余额更正';
+
+  @override
+  String get correction_deposit => '存入';
+
+  @override
+  String get correction_withdrawal => '取出';
+
+  @override
+  String get cashew_reviewTitle => 'Review import';
+
+  @override
+  String get cashew_reviewBanner =>
+      'Nothing is saved until you press Import. Check every line and change what you need.';
+
+  @override
+  String get cashew_accountsTitle => 'Accounts';
+
+  @override
+  String get cashew_newAccount => 'New account';
+
+  @override
+  String get cashew_existingAccount => 'Already here';
+
+  @override
+  String get cashew_all => 'All';
+
+  @override
+  String get cashew_needsYou => 'Needs your call';
+
+  @override
+  String get cashew_matched => 'Matched';
+
+  @override
+  String get cashew_chooseCategory => 'Choose a category';
+
+  @override
+  String cashew_leftToDecide(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText lines without a category',
+      one: '1 line without a category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cashew_importButton(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $countText transactions',
+      one: 'Import 1 transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cashew_importedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imported $count transactions',
+      one: 'Imported 1 transaction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_rateNote =>
+      'Some lines are in another currency. They will be converted at the current rate, which is what the app always does; a historical rate is not available.';
+
+  @override
+  String get cashew_transfer => 'Transfer';
+
+  @override
+  String get cashew_skip => 'Leave out';
+
+  @override
+  String get cashew_restore => 'Bring back';
+
+  @override
+  String get cashewImport_fileEmpty => 'That file is empty.';
+
+  @override
+  String get cashewImport_notACashewFile =>
+      'That file is not a Cashew export. Pick the file Cashew writes from Import and Export.';
+
+  @override
+  String get cashewImport_missingTable =>
+      'That Cashew data file is missing a table the import needs. Export it again from Cashew.';
+
+  @override
+  String get cashewImport_cannotOpen =>
+      'The file could not be opened from where it sits. Export it again and pick it from Downloads.';
+
+  @override
+  String get cashewImport_wrongFileType =>
+      'Pick the file Cashew exports: its data file (.sql) or its CSV (.csv).';
+
+  @override
+  String get cashew_skipped => 'Left out';
+
+  @override
+  String cashew_notPaid(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText rows are not paid yet and are not part of this import',
+      one: '1 row is not paid yet and is not part of this import',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_selected => 'selected';
+
+  @override
+  String get cashew_selectAll => 'Select all';
+
+  @override
+  String get cashew_clear => 'Clear';
+
+  @override
+  String get cashew_edit => 'Edit';
+
+  @override
+  String get cashew_confirm => 'Confirm the suggestion';
+
+  @override
+  String cashew_suggestions(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText suggestions you have not confirmed',
+      one: '1 suggestion you have not confirmed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_bulkTitle => 'Edit the selection';
+
+  @override
+  String get cashew_fieldCategory => 'Category';
+
+  @override
+  String get cashew_fieldAccount => 'Account';
+
+  @override
+  String get cashew_fieldDirection => 'Direction';
+
+  @override
+  String get cashew_expense => 'Expense';
+
+  @override
+  String get cashew_income => 'Income';
+
+  @override
+  String get cashew_fieldDate => 'Date';
+
+  @override
+  String get cashew_fieldTime => 'Time';
+
+  @override
+  String get cashew_fieldAmount => 'Amount';
+
+  @override
+  String get cashew_fieldDescription => 'Description';
+
+  @override
+  String get cashew_fieldNote => 'Note';
+
+  @override
+  String get cashew_fieldCurrency => 'Currency';
+
+  @override
+  String get cashew_apply => 'Apply';
+
+  @override
+  String get cashew_keep => 'Leave as is';
+
+  @override
+  String get version_stateLatest => '最新版本';
+
+  @override
+  String get version_stateUpdate => '有可用更新';
+
+  @override
+  String get version_stateOutdated => '已过期';
+
+  @override
+  String get version_stateUnknown => '尚未检查';
 
   @override
   String get accounts_cardsOwed => 'Card balances';
@@ -6062,49 +6367,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get split_summaryPrefix => 'Split';
 
   @override
-  String get card_instalmentsThisMonth => "This month, with pending instalments";
+  String get card_instalmentsThisMonth =>
+      'This month, with pending instalments';
 
   @override
-  String get card_instalmentsNextMonthPaid => "Next month, all of this month is paid";
+  String get card_instalmentsNextMonthPaid =>
+      'Next month, all of this month is paid';
 
   @override
-  String get card_instalmentsPastMonth => "Past month";
+  String get card_instalmentsPastMonth => 'Past month';
 
   @override
-  String get card_instalmentsUpcomingMonth => "Upcoming month";
+  String get card_instalmentsUpcomingMonth => 'Upcoming month';
 
   @override
-  String card_instalmentsDueInMonth(Object month) {
-    return "Due in $month";
+  String card_instalmentsDueInMonth(String month) {
+    return 'Due in $month';
   }
 
   @override
-  String card_instalmentsNoneInMonth(Object month) {
-    return "No instalments fall in $month.";
+  String card_instalmentsNoneInMonth(String month) {
+    return 'No instalments fall in $month.';
   }
 
   @override
-  String get debt_due => "Due";
+  String get debt_due => 'Due';
 
   @override
-  String get debt_payment => "Payment";
+  String get debt_payment => 'Payment';
 
   @override
-  String get debt_movedMoney => "Moved money";
+  String get debt_movedMoney => 'Moved money';
 
   @override
-  String get debt_noTransaction => "No transaction";
+  String get debt_noTransaction => 'No transaction';
 
   @override
-  String debt_allWith(Object name) {
-    return "All debts with $name";
+  String debt_allWith(String name) {
+    return 'All debts with $name';
   }
 
   @override
-  String get card_instalmentsDueLabel => "Due this month";
+  String get card_instalmentsDueLabel => 'Due this month';
 
   @override
-  String card_instalmentsPlansCount(int count, Object countText) {
+  String card_instalmentsPlansCount(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -6115,7 +6422,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get calendar_forwardDue => "Due in the next 30 days";
+  String get calendar_forwardDue => 'Due in the next 30 days';
 
   @override
   String get payment_groupCashBank => 'Cash & Bank';
@@ -6128,4 +6435,446 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get payment_groupCardsPaylater => 'Cards & Paylater';
+
+  @override
+  String get position_empty =>
+      'Nothing to show yet. Once you record a transaction or an account, Position starts filling in.';
+
+  @override
+  String get position_safeToSpend => 'Safe to spend';
+
+  @override
+  String position_nowLines(Object available, Object committed, Object days) {
+    return '$available available · $committed claimed · $days days to the end of the window';
+  }
+
+  @override
+  String position_shortfall(Object amount) {
+    return '$amount short before the plan ends';
+  }
+
+  @override
+  String get position_netWorth => 'Net worth';
+
+  @override
+  String get position_reserve => 'Reserve';
+
+  @override
+  String position_due30(Object amount) {
+    return '$amount due in 30 days';
+  }
+
+  @override
+  String position_due30Sub(Object count) {
+    return '$count commitments';
+  }
+
+  @override
+  String get position_partBills => 'Bills';
+
+  @override
+  String get position_partInstalments => 'Instalments';
+
+  @override
+  String get position_partLoans => 'Loans';
+
+  @override
+  String get position_partOwed => 'Owed to people';
+
+  @override
+  String get position_partSavings => 'Savings and circles';
+
+  @override
+  String get position_spent => 'Spent';
+
+  @override
+  String get position_income => 'Income';
+
+  @override
+  String get position_biggestExpense => 'Biggest expense';
+
+  @override
+  String get position_fullAnalysis => 'Full analysis';
+
+  @override
+  String get position_available => 'Available';
+
+  @override
+  String get position_committed => 'Committed';
+
+  @override
+  String position_until(Object date) {
+    return 'before $date';
+  }
+
+  @override
+  String get position_lowest => 'Lowest point';
+
+  @override
+  String position_assumedNoPayout(Object name) {
+    return '$name: the circle is assumed not to pay out';
+  }
+
+  @override
+  String position_leftOutNoTurn(Object name) {
+    return '$name: no turn month, so it is left out';
+  }
+
+  @override
+  String get position_cash => 'Cash';
+
+  @override
+  String get position_gold => 'Gold';
+
+  @override
+  String get position_assets => 'Assets';
+
+  @override
+  String get position_certificates => 'Certificates';
+
+  @override
+  String get position_lent => 'Money lent out';
+
+  @override
+  String get position_cards => 'Cards';
+
+  @override
+  String get position_loans => 'Loans';
+
+  @override
+  String get position_instalments => 'Instalments';
+
+  @override
+  String get position_circles => 'Circles';
+
+  @override
+  String get position_savingsGoals => 'Savings goals';
+
+  @override
+  String get position_totalAssets => 'Total assets';
+
+  @override
+  String get position_borrowed => 'Borrowed from people';
+
+  @override
+  String get position_totalLiabilities => 'Total liabilities';
+
+  @override
+  String get position_circlesNotCounted => 'Circles (not counted in net worth)';
+
+  @override
+  String get position_addAsset => 'Add an asset';
+
+  @override
+  String position_itemsCount(Object count) {
+    return '$count items';
+  }
+
+  @override
+  String get position_variable => 'Living estimate';
+
+  @override
+  String get position_nothingThatDay => 'Nothing on this day';
+
+  @override
+  String get position_tab => 'Position';
+
+  @override
+  String get position_title => 'Position';
+
+  @override
+  String get position_subtitle =>
+      'What you can spend, what comes next, and what came before';
+
+  @override
+  String get position_bandNow => 'NOW';
+
+  @override
+  String get position_bandNext => 'NEXT';
+
+  @override
+  String get position_bandPast => 'PAST';
+
+  @override
+  String get backup_importFromCashew => 'Import from Cashew (.sql or .csv)';
+
+  @override
+  String get settings_sectionDisplay => 'Display';
+
+  @override
+  String get settings_sectionTransactions => 'Transactions';
+
+  @override
+  String get settings_sectionData => 'Data & backup';
+
+  @override
+  String get settings_sectionSecurity => 'Security';
+
+  @override
+  String get settings_reminders => 'Reminders';
+
+  @override
+  String get settings_remindersCards => 'Cards';
+
+  @override
+  String get settings_remindersCardsSub => 'Before a card bill is due';
+
+  @override
+  String get settings_remindersLoans => 'Loans';
+
+  @override
+  String get settings_remindersLoansSub => 'Before a loan instalment';
+
+  @override
+  String get settings_remindersCertificates => 'Certificates';
+
+  @override
+  String get settings_remindersCertificatesSub => 'When a payout is due';
+
+  @override
+  String get settings_remindersRecurring => 'Recurring payments';
+
+  @override
+  String get settings_remindersRecurringSub =>
+      'When a recurring payment is due';
+
+  @override
+  String get settings_remindersLended => 'Money lent and borrowed';
+
+  @override
+  String get settings_remindersLendedSub => 'When a repayment is due';
+
+  @override
+  String get settings_reminderLead => 'Remind me';
+
+  @override
+  String settings_reminderLeadDays(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_testNotification => 'Test notification';
+
+  @override
+  String get settings_testNotificationSub =>
+      'Checks that notifications work on this phone';
+
+  @override
+  String get settings_testNotificationSent => 'Sent just now';
+
+  @override
+  String get settings_testNotificationBlocked =>
+      'Notifications are off in the phone settings';
+
+  @override
+  String get settings_dataCounts => 'Your data';
+
+  @override
+  String settings_dataCountsLine(String tx, String accounts, String cats) {
+    return '$tx transactions · $accounts accounts · $cats categories';
+  }
+
+  @override
+  String get settings_suggestCategory => 'Suggest a category from the note';
+
+  @override
+  String get settings_suggestCategorySub =>
+      'From your own history, on the device';
+
+  @override
+  String get settings_appLock => 'App lock';
+
+  @override
+  String get settings_appLockSub => 'A PIN when the app opens';
+
+  @override
+  String get settings_appLockDelay => 'Lock after';
+
+  @override
+  String settings_appLockDelayMinutes(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_pinSet => 'Set a PIN';
+
+  @override
+  String get settings_pinChange => 'Change PIN';
+
+  @override
+  String get settings_pinTitle => 'PIN';
+
+  @override
+  String get settings_pinConfirm => 'Confirm the PIN';
+
+  @override
+  String get settings_pinWrong => 'Wrong PIN';
+
+  @override
+  String get settings_textSize => 'Text size';
+
+  @override
+  String get settings_textSizeSub => 'The size of figures and text in the app';
+
+  @override
+  String get settings_textSizePreview => '12,345.67 EGP';
+
+  @override
+  String get settings_defaultPeriod => 'Default period';
+
+  @override
+  String get settings_defaultPeriodSub => 'The period the app opens on';
+
+  @override
+  String settings_ratesUpdated(String when) {
+    return 'Rates updated $when';
+  }
+
+  @override
+  String get settings_ratesRefresh => 'Refresh rates';
+
+  @override
+  String get settings_ratesNever => 'Not fetched yet';
+
+  @override
+  String get settings_backupState => 'Auto backup';
+
+  @override
+  String get settings_backupStateOff => 'Off';
+
+  @override
+  String settings_backupStateOn(String when) {
+    return 'On · last copy $when';
+  }
+
+  @override
+  String get settings_ageToday => 'today';
+
+  @override
+  String get settings_ageYesterday => 'yesterday';
+
+  @override
+  String settings_ageDays(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_backupStaleNudge =>
+      'Nudge me when the last copy is older than';
+
+  @override
+  String get settings_trashRetention => 'Trash retention';
+
+  @override
+  String settings_trashRetentionDays(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get settings_keepFor => 'Keep for';
+
+  @override
+  String get settings_trashAuto => 'Auto-delete old items';
+
+  @override
+  String get settings_trashAutoSub =>
+      'Items older than the period below are removed for good';
+
+  @override
+  String get cashew_alreadyImportedTitle => 'This file was already imported';
+
+  @override
+  String cashew_alreadyImportedBody(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'It wrote $countText rows.',
+      one: 'It wrote 1 row.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cashew_batchEditedRows(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText of those rows you have edited since.',
+      one: '1 of those rows you have edited since.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_batchFoundTitle =>
+      'Rows from this file are already in your ledger';
+
+  @override
+  String get cashew_batchFoundBody =>
+      'Adopt them to mark them as one import, or replace them with this import. Nothing changes until you choose.';
+
+  @override
+  String get cashew_batchIdentical => 'Identical';
+
+  @override
+  String get cashew_batchOtherCategory => 'Filed under another category';
+
+  @override
+  String get cashew_batchOtherAmount => 'Different amount';
+
+  @override
+  String get cashew_adopt => 'Adopt these rows';
+
+  @override
+  String get cashew_replace => 'Replace with this import';
+
+  @override
+  String get cashew_cancel => 'Cancel';
+
+  @override
+  String cashew_adopted(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adopted $countText rows.',
+      one: 'Adopted 1 row.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_batchesTitle => 'Imported batches';
+
+  @override
+  String get cashew_batchesUnnamed => 'Cashew import';
+
+  @override
+  String get cashew_batchRemove => 'Remove this import';
+
+  @override
+  String get cashew_batchRemoveBody =>
+      'The rows this import wrote are removed and their balances reversed. Rows you have edited since are kept.';
+
+  @override
+  String cashew_batchRemoved(Object kept, Object removed) {
+    return 'Removed $removed, kept $kept rows you had edited.';
+  }
 }

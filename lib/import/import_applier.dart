@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../database/db_helper.dart';
 import '../models/models.dart';
+import 'import_batches.dart';
 import 'import_draft.dart';
 
 class CashewImportResult {
@@ -28,6 +29,7 @@ class CashewImportApplier {
   static Future<CashewImportResult> apply({
     required ImportDraft draft,
     required List<Account> existingAccounts,
+    required String batchId,
   }) async {
     const uuid = Uuid();
     final accountsByName = {
@@ -75,8 +77,21 @@ class CashewImportApplier {
       final isIncome = line.type == 'income';
 
       if (line.isBalanceEdit) {
-        // A correction moves the balance and writes no transaction, which is
-        // what the app's own Balance changes log records.
+        // A balance correction is a row of its own, the same shape the app
+        // writes when he edits a balance by hand (type 'correction', filed
+        // under deposit or withdraw): the ledger shows it, and a batch removal
+        // can reverse it per row. The balance itself moves once, through the
+        // delta below.
+        newTransactions.add(AppTransaction(
+          id: uuid.v4(),
+          type: 'correction',
+          amount: amount,
+          description: '',
+          accountId: accountId,
+          categoryId: isIncome ? 'sys_deposit' : 'sys_withdraw',
+          date: line.date,
+          note: '',
+        ));
         deltas[accountId] =
             (deltas[accountId] ?? 0) + (isIncome ? amount : -amount);
         continue;
@@ -139,6 +154,17 @@ class CashewImportApplier {
         feeGroupId: 'xfee:${parent.id}',
       ));
       deltas[accountId] = (deltas[accountId] ?? 0) - line.transferFee;
+    }
+
+    // Every row carries the batch that wrote it and its own content hash, so a
+    // second import can recognise this one and a removal can tell his edits
+    // from what the import wrote.
+    for (var i = 0; i < newTransactions.length; i++) {
+      final t = newTransactions[i];
+      newTransactions[i] = t.copyWith(
+        importBatchId: batchId,
+        importRowHash: rowFingerprint(t),
+      );
     }
 
     if (newTransactions.isEmpty && newAccounts.isEmpty) {

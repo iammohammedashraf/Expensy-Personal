@@ -14,6 +14,8 @@ import '../import/cashew_csv.dart';
 import '../import/cashew_db.dart';
 import '../import/import_draft.dart';
 import '../import/import_applier.dart';
+import '../import/import_batches.dart';
+import '../import/import_batch_service.dart';
 import 'aggregations.dart';
 import 'forecast.dart';
 import '../database/app_database.dart';
@@ -7157,13 +7159,101 @@ class AppProvider extends ChangeNotifier {
       );
 
   /// Writes an approved draft. Returns what was written.
-  Future<CashewImportResult> applyCashewDraft(ImportDraft draft) async {
+  Future<CashewImportResult> applyCashewDraft(ImportDraft draft,
+      {String fileName = ''}) async {
     return await _serializeMutation(() async {
-      final result =
-          await CashewImportApplier.apply(draft: draft, existingAccounts: accounts);
+      final batchId = newId();
+      final fingerprint = draftFingerprint(draft);
+      final result = await CashewImportApplier.apply(
+        draft: draft,
+        existingAccounts: accounts,
+        batchId: batchId,
+      );
+      // The batch is recorded even when it wrote nothing, so a file that was
+      // all rows he left out is still recognised next time.
+      await DBHelper.insertImportBatch(ImportBatch(
+        id: batchId,
+        source: 'cashew',
+        fingerprint: fingerprint,
+        importedAt: DateTime.now(),
+        rowCount: result.transactions,
+        fileName: fileName,
+      ));
       await load();
       lastExternalImportCount = result.transactions;
       return result;
+    });
+  }
+
+  /// The batch this draft would repeat, if the same file has been imported
+  /// before. Null when nothing matches.
+  Future<ImportBatch?> findImportBatchFor(ImportDraft draft) =>
+      DBHelper.findImportBatch(draftFingerprint(draft));
+
+  /// Every import the app remembers, newest first.
+  Future<List<ImportBatch>> importBatches() => DBHelper.getImportBatches();
+
+  /// How many rows of [batchId] he has edited since it was imported.
+  Future<int> editedRowsInBatch(String batchId) async {
+    final rows = await DBHelper.transactionsForBatch(batchId);
+    return rows
+        .where((t) =>
+            (t.importRowHash ?? '').isNotEmpty &&
+            rowFingerprint(t) != t.importRowHash)
+        .length;
+  }
+
+  /// Removes a batch, keeping and unstamping the rows he has edited.
+  Future<BatchRemoval> removeImportBatch(String batchId) async {
+    return await _serializeMutation(() async {
+      final result = await ImportBatchService.removeBatch(batchId);
+      await load();
+      return result;
+    });
+  }
+
+  /// Looks for the rows of [draft] among the ledger's unstamped transactions.
+  /// His 131 import left no stamps, so this is the only way to find it.
+  Future<AdoptionScan> scanForAdoption(ImportDraft draft) async {
+    return ImportBatchService.scan(
+      draft: draft,
+      unstamped: await DBHelper.unstampedTransactions(),
+      accounts: accounts,
+    );
+  }
+
+  /// Marks the rows a scan found as one import. Writes no transaction.
+  Future<int> adoptImportBatch(ImportDraft draft, AdoptionScan scan,
+      {String fileName = ''}) async {
+    return await _serializeMutation(() async {
+      final adopted = await ImportBatchService.adopt(
+        scan: scan,
+        batchId: newId(),
+        draft: draft,
+        fileName: fileName,
+      );
+      await load();
+      return adopted;
+    });
+  }
+
+  /// Removes the rows a scan matched, reversing each one's balance, so the
+  /// replacement can be written without leaving the old copy beside it.
+  Future<int> removeScannedRows(AdoptionScan scan) async {
+    return await _serializeMutation(() async {
+      var removed = 0;
+      for (final row in scan.matchable) {
+        final delta = row.type == 'income'
+            ? row.amount
+            : (row.type == 'correction'
+                ? (row.categoryId == 'sys_withdraw' ? -row.amount : row.amount)
+                : -row.amount);
+        await DBHelper.applyDeleteTransactionWithBalance(
+            row.id, row.accountId, -delta);
+        removed++;
+      }
+      await load();
+      return removed;
     });
   }
 

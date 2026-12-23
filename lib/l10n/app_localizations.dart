@@ -88,7 +88,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -96,7 +97,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -626,6 +629,12 @@ abstract class AppLocalizations {
   /// **'Owned'**
   String get accountsOverview_owned;
 
+  /// No description provided for @accountsOverview_cardsNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards are not in this figure - they owe {amount}'**
+  String accountsOverview_cardsNotCounted(String amount);
+
   /// No description provided for @accountsOverview_counted.
   ///
   /// In en, this message translates to:
@@ -751,6 +760,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Income'**
   String get accounts_income;
+
+  /// No description provided for @accounts_movedThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved this month'**
+  String get accounts_movedThisMonth;
+
+  /// No description provided for @accounts_noMovementThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing moved in this account this month'**
+  String get accounts_noMovementThisMonth;
 
   /// No description provided for @accounts_expense.
   ///
@@ -992,6 +1013,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get lended_person_name;
 
+  /// No description provided for @lended_person_folderOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder (optional, e.g. Family Home)'**
+  String get lended_person_folderOptional;
+
   /// No description provided for @lended_person_notesOptional.
   ///
   /// In en, this message translates to:
@@ -1213,6 +1240,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get transactions_today;
+
+  /// The word before a day header's figure in the transactions list: it is what came in minus what went out, not the account movement.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get transactions_dayNet;
 
   /// No description provided for @transactions_yesterday.
   ///
@@ -1823,7 +1856,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendar_zeroSpendDayTitle.
   ///
   /// In en, this message translates to:
-  /// **'Zero-Spend Day! 🎉'**
+  /// **'Zero-Spend Day!'**
   String get calendar_zeroSpendDayTitle;
 
   /// No description provided for @calendar_zeroSpendDayDesc.
@@ -1843,6 +1876,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loan Payments Due'**
   String get calendar_loansDue;
+
+  /// No description provided for @calendar_forwardBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills & subscriptions'**
+  String get calendar_forwardBills;
+
+  /// No description provided for @calendar_forwardLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan payments'**
+  String get calendar_forwardLoans;
 
   /// No description provided for @calendar_lendedDue.
   ///
@@ -2339,8 +2384,8 @@ abstract class AppLocalizations {
   /// No description provided for @more_categoriesSub.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 category} other{{count} categories}}'**
-  String more_categoriesSub(num count);
+  /// **'{count, plural, =1{1 category} other{{countText} categories}}'**
+  String more_categoriesSub(int count, String countText);
 
   /// No description provided for @more_exportTransactions.
   ///
@@ -2621,8 +2666,8 @@ abstract class AppLocalizations {
   /// No description provided for @lended_activeRecords.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 active record} other{{count} active records}}'**
-  String lended_activeRecords(num count);
+  /// **'{count, plural, =1{1 active record} other{{countText} active records}}'**
+  String lended_activeRecords(int count, String countText);
 
   /// No description provided for @lended_editPerson.
   ///
@@ -2801,8 +2846,8 @@ abstract class AppLocalizations {
   /// No description provided for @export_txCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 transaction in range} other{{count} transactions in range}}'**
-  String export_txCount(num count);
+  /// **'{count, plural, =1{1 transaction in range} other{{countText} transactions in range}}'**
+  String export_txCount(int count, String countText);
 
   /// No description provided for @export_saved.
   ///
@@ -4679,7 +4724,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditCard_availableCredit.
   ///
   /// In en, this message translates to:
-  /// **'Available'**
+  /// **'Credit available'**
   String get creditCard_availableCredit;
 
   /// No description provided for @creditCard_limit.
@@ -4709,7 +4754,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditCard_availableAfterInstalments.
   ///
   /// In en, this message translates to:
-  /// **'Available after instalments'**
+  /// **'Available'**
   String get creditCard_availableAfterInstalments;
 
   /// No description provided for @creditCard_nothingDueNow.
@@ -4955,8 +5000,8 @@ abstract class AppLocalizations {
   /// No description provided for @transactions_selectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 selected} other{{count} selected}}'**
-  String transactions_selectedCount(num count);
+  /// **'{count, plural, =1{1 selected} other{{countText} selected}}'**
+  String transactions_selectedCount(int count, String countText);
 
   /// No description provided for @transactions_changeCategory.
   ///
@@ -5377,6 +5422,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get common_ok;
+
+  /// No description provided for @payment_noTransactionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No transaction'**
+  String get payment_noTransactionTitle;
+
+  /// No description provided for @payment_noTransactionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the debt, loan or plan is updated. No transaction is created and no account balance changes. Use it when the money moved outside this app or was already counted.'**
+  String get payment_noTransactionBody;
 
   /// No description provided for @certificates_title.
   ///
@@ -6062,6 +6119,12 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get recurring_notes;
 
+  /// No description provided for @recurring_amountVaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Varies'**
+  String get recurring_amountVaries;
+
   /// No description provided for @recurring_upcomingPayments.
   ///
   /// In en, this message translates to:
@@ -6127,6 +6190,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 item selected} other{{countText} items selected}}'**
   String transactions_selectedItemsCount(int count, String countText);
+
+  /// No description provided for @transactions_dateRangeAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any period'**
+  String get transactions_dateRangeAny;
+
+  /// No description provided for @transactions_dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get transactions_dateRange;
+
+  /// No description provided for @transactions_dateRangeClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear period'**
+  String get transactions_dateRangeClear;
 
   /// No description provided for @transactions_entriesCount.
   ///
@@ -7679,7 +7760,7 @@ abstract class AppLocalizations {
   /// No description provided for @notif_goalReachedTitle.
   ///
   /// In en, this message translates to:
-  /// **'🎉 Goal Reached'**
+  /// **' Goal Reached'**
   String get notif_goalReachedTitle;
 
   /// No description provided for @notif_goalReachedBody.
@@ -8541,6 +8622,66 @@ abstract class AppLocalizations {
   /// **'Total cost {amount}'**
   String card_instalmentTotalCost(String amount);
 
+  /// No description provided for @cardDetail_reconcile.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile balance'**
+  String get cardDetail_reconcile;
+
+  /// No description provided for @cardDetail_reconcileMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches its transactions'**
+  String get cardDetail_reconcileMatches;
+
+  /// No description provided for @cardDetail_reconcileStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored {amount}'**
+  String cardDetail_reconcileStored(Object amount);
+
+  /// No description provided for @cardDetail_reconcileComputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions say {amount}'**
+  String cardDetail_reconcileComputed(Object amount);
+
+  /// No description provided for @cardDetail_reconcileBodyStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored balance: {amount}'**
+  String cardDetail_reconcileBodyStored(Object amount);
+
+  /// No description provided for @cardDetail_reconcileBodyFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {count} transaction(s)'**
+  String cardDetail_reconcileBodyFrom(Object count);
+
+  /// No description provided for @cardDetail_reconcileBodyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change: {amount}'**
+  String cardDetail_reconcileBodyChange(Object amount);
+
+  /// No description provided for @cardDetail_reconcileNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.'**
+  String get cardDetail_reconcileNote;
+
+  /// No description provided for @cardDetail_reconcileWillSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile will set the balance to {amount} and record the difference.'**
+  String cardDetail_reconcileWillSet(Object amount);
+
+  /// No description provided for @cardDetail_reconcileApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get cardDetail_reconcileApply;
+
   /// No description provided for @cardDetail_linkedAccount.
   ///
   /// In en, this message translates to:
@@ -8559,6 +8700,10 @@ abstract class AppLocalizations {
   /// **'Statement date'**
   String get cardDetail_statementDate;
 
+  /// The next statement date, shown while the card owes nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Next statement {date}'**
   String cardDetail_nextStatement(Object date);
 
   /// No description provided for @cardDetail_dueDate.
@@ -9269,6 +9414,24 @@ abstract class AppLocalizations {
   /// **'Confirm payment'**
   String get payConfirm_payTitle;
 
+  /// No description provided for @payConfirm_amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get payConfirm_amount;
+
+  /// No description provided for @payConfirm_amountReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received'**
+  String get payConfirm_amountReceived;
+
+  /// No description provided for @payConfirm_confirmDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm deposit'**
+  String get payConfirm_confirmDeposit;
+
   /// No description provided for @payConfirm_skipTitle.
   ///
   /// In en, this message translates to:
@@ -9467,6 +9630,24 @@ abstract class AppLocalizations {
   /// **'Net'**
   String get accountDetail_net;
 
+  /// No description provided for @accountDetail_netThisPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Net this period'**
+  String get accountDetail_netThisPeriod;
+
+  /// No description provided for @accountDetail_beforeThat.
+  ///
+  /// In en, this message translates to:
+  /// **'Before that'**
+  String get accountDetail_beforeThat;
+
+  /// Before a day header's figure on the account page: what the day did to this account's balance, transfers and corrections included.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement'**
+  String get accountDetail_dayMovement;
+
   /// No description provided for @accountDetail_transfers.
   ///
   /// In en, this message translates to:
@@ -9488,7 +9669,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDetail_filterDw.
   ///
   /// In en, this message translates to:
-  /// **'Deposits / withdrawals'**
+  /// **'Money in / out'**
   String get accountDetail_filterDw;
 
   /// No description provided for @accountDetail_search.
@@ -9536,7 +9717,7 @@ abstract class AppLocalizations {
   /// No description provided for @analysis_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'This month, trends, year by year, Wrapped'**
+  /// **'This month, year, Wrapped'**
   String get analysis_subtitle;
 
   /// No description provided for @analysis_tabMonth.
@@ -9671,6 +9852,12 @@ abstract class AppLocalizations {
   /// **'Cash and bank minus card balances, excluding the accounts you left out of totals'**
   String get accounts_totalBalanceSub;
 
+  /// No description provided for @accounts_cardsCountedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Already counted: {amount} owed on cards'**
+  String accounts_cardsCountedHere(String amount);
+
   /// No description provided for @accounts_countLabel.
   ///
   /// In en, this message translates to:
@@ -9692,7 +9879,7 @@ abstract class AppLocalizations {
   /// Cards tab hero, the right figure
   ///
   /// In en, this message translates to:
-  /// **'Available'**
+  /// **'Credit available'**
   String get accounts_cardsAvailableLabel;
 
   /// Cards tab, under the two figures
@@ -9844,6 +10031,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking for a newer build'**
   String get update_checking;
+
+  /// No description provided for @correction_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance correction'**
+  String get correction_title;
+
+  /// No description provided for @correction_deposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get correction_deposit;
+
+  /// No description provided for @correction_withdrawal.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawal'**
+  String get correction_withdrawal;
+
+  /// No description provided for @cashew_reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review import'**
+  String get cashew_reviewTitle;
+
+  /// No description provided for @cashew_reviewBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved until you press Import. Check every line and change what you need.'**
+  String get cashew_reviewBanner;
+
+  /// No description provided for @cashew_accountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get cashew_accountsTitle;
+
+  /// No description provided for @cashew_newAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New account'**
+  String get cashew_newAccount;
+
+  /// No description provided for @cashew_existingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already here'**
+  String get cashew_existingAccount;
+
+  /// No description provided for @cashew_all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get cashew_all;
+
+  /// No description provided for @cashew_needsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your call'**
+  String get cashew_needsYou;
+
+  /// No description provided for @cashew_matched.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get cashew_matched;
+
+  /// No description provided for @cashew_chooseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get cashew_chooseCategory;
+
+  /// No description provided for @cashew_leftToDecide.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 line without a category} other{{countText} lines without a category}}'**
+  String cashew_leftToDecide(int count, String countText);
+
+  /// No description provided for @cashew_importButton.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Import 1 transaction} other{Import {countText} transactions}}'**
+  String cashew_importButton(int count, String countText);
+
+  /// No description provided for @cashew_importedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Imported 1 transaction} other{Imported {count} transactions}}'**
+  String cashew_importedCount(num count);
+
+  /// No description provided for @cashew_rateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some lines are in another currency. They will be converted at the current rate, which is what the app always does; a historical rate is not available.'**
+  String get cashew_rateNote;
+
+  /// No description provided for @cashew_transfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get cashew_transfer;
+
+  /// No description provided for @cashew_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get cashew_skip;
+
+  /// No description provided for @cashew_restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back'**
+  String get cashew_restore;
+
+  /// No description provided for @cashewImport_fileEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is empty.'**
+  String get cashewImport_fileEmpty;
+
+  /// No description provided for @cashewImport_notACashewFile.
+  ///
+  /// In en, this message translates to:
+  /// **'That file is not a Cashew export. Pick the file Cashew writes from Import and Export.'**
+  String get cashewImport_notACashewFile;
+
+  /// No description provided for @cashewImport_missingTable.
+  ///
+  /// In en, this message translates to:
+  /// **'That Cashew data file is missing a table the import needs. Export it again from Cashew.'**
+  String get cashewImport_missingTable;
+
+  /// No description provided for @cashewImport_cannotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened from where it sits. Export it again and pick it from Downloads.'**
+  String get cashewImport_cannotOpen;
+
+  /// No description provided for @cashewImport_wrongFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the file Cashew exports: its data file (.sql) or its CSV (.csv).'**
+  String get cashewImport_wrongFileType;
+
+  /// No description provided for @cashew_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out'**
+  String get cashew_skipped;
+
+  /// No description provided for @cashew_notPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row is not paid yet and is not part of this import} other{{countText} rows are not paid yet and are not part of this import}}'**
+  String cashew_notPaid(int count, String countText);
+
+  /// No description provided for @cashew_selected.
+  ///
+  /// In en, this message translates to:
+  /// **'selected'**
+  String get cashew_selected;
+
+  /// No description provided for @cashew_selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get cashew_selectAll;
+
+  /// No description provided for @cashew_clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get cashew_clear;
+
+  /// No description provided for @cashew_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get cashew_edit;
+
+  /// No description provided for @cashew_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the suggestion'**
+  String get cashew_confirm;
+
+  /// No description provided for @cashew_suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 suggestion you have not confirmed} other{{countText} suggestions you have not confirmed}}'**
+  String cashew_suggestions(int count, String countText);
+
+  /// No description provided for @cashew_bulkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the selection'**
+  String get cashew_bulkTitle;
+
+  /// No description provided for @cashew_fieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get cashew_fieldCategory;
+
+  /// No description provided for @cashew_fieldAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get cashew_fieldAccount;
+
+  /// No description provided for @cashew_fieldDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get cashew_fieldDirection;
+
+  /// No description provided for @cashew_expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get cashew_expense;
+
+  /// No description provided for @cashew_income.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get cashew_income;
+
+  /// No description provided for @cashew_fieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get cashew_fieldDate;
+
+  /// No description provided for @cashew_fieldTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get cashew_fieldTime;
+
+  /// No description provided for @cashew_fieldAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get cashew_fieldAmount;
+
+  /// No description provided for @cashew_fieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get cashew_fieldDescription;
+
+  /// No description provided for @cashew_fieldNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get cashew_fieldNote;
+
+  /// No description provided for @cashew_fieldCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get cashew_fieldCurrency;
+
+  /// No description provided for @cashew_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get cashew_apply;
+
+  /// No description provided for @cashew_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave as is'**
+  String get cashew_keep;
+
+  /// No description provided for @version_stateLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest version'**
+  String get version_stateLatest;
+
+  /// No description provided for @version_stateUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get version_stateUpdate;
+
+  /// No description provided for @version_stateOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdated'**
+  String get version_stateOutdated;
+
+  /// No description provided for @version_stateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get version_stateUnknown;
 
   /// Cards tab hero
   ///
@@ -10547,46 +11034,88 @@ abstract class AppLocalizations {
   /// **'Split'**
   String get split_summaryPrefix;
 
-  /// The month pager caption on the instalment plans block.
+  /// The instalment plans block's month pager caption.
+  ///
+  /// In en, this message translates to:
+  /// **'This month, with pending instalments'**
   String get card_instalmentsThisMonth;
 
-  /// The month pager caption when the next month is shown and this one is paid.
+  /// The instalment plans block's month pager caption.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month, all of this month is paid'**
   String get card_instalmentsNextMonthPaid;
 
-  /// A month before the current one.
+  /// The instalment plans block's month pager caption.
+  ///
+  /// In en, this message translates to:
+  /// **'Past month'**
   String get card_instalmentsPastMonth;
 
-  /// A month after the current one.
+  /// The instalment plans block's month pager caption.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming month'**
   String get card_instalmentsUpcomingMonth;
 
-  /// What falls due in the month on screen.
-  String card_instalmentsDueInMonth(Object month);
+  /// No description provided for @card_instalmentsDueInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {month}'**
+  String card_instalmentsDueInMonth(String month);
 
-  /// No instalment falls in the month on screen.
-  String card_instalmentsNoneInMonth(Object month);
+  /// No description provided for @card_instalmentsNoneInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No instalments fall in {month}.'**
+  String card_instalmentsNoneInMonth(String month);
 
   /// The debt page and its payment sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
   String get debt_due;
 
   /// The debt page and its payment sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
   String get debt_payment;
 
   /// The debt page and its payment sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved money'**
   String get debt_movedMoney;
 
   /// The debt page and its payment sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'No transaction'**
   String get debt_noTransaction;
 
-  /// The debt page and its payment sheet.
-  String debt_allWith(Object name);
+  /// No description provided for @debt_allWith.
+  ///
+  /// In en, this message translates to:
+  /// **'All debts with {name}'**
+  String debt_allWith(String name);
 
   /// The label over the plans screen's month figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Due this month'**
   String get card_instalmentsDueLabel;
 
-  /// How many plans the screen is showing.
-  String card_instalmentsPlansCount(int count, Object countText);
+  /// No description provided for @card_instalmentsPlansCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 plan} other{{countText} plans}}'**
+  String card_instalmentsPlansCount(int count, String countText);
 
   /// What the next 30 days already owe, on the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in the next 30 days'**
   String get calendar_forwardDue;
 
   /// No description provided for @payment_groupCashBank.
@@ -10613,6 +11142,719 @@ abstract class AppLocalizations {
   /// **'Cards & Paylater'**
   String get payment_groupCardsPaylater;
 
+  /// No description provided for @position_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show yet. Once you record a transaction or an account, Position starts filling in.'**
+  String get position_empty;
+
+  /// No description provided for @position_safeToSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe to spend'**
+  String get position_safeToSpend;
+
+  /// No description provided for @position_nowLines.
+  ///
+  /// In en, this message translates to:
+  /// **'{available} available · {committed} claimed · {days} days to the end of the window'**
+  String position_nowLines(Object available, Object committed, Object days);
+
+  /// No description provided for @position_shortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} short before the plan ends'**
+  String position_shortfall(Object amount);
+
+  /// No description provided for @position_netWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth'**
+  String get position_netWorth;
+
+  /// No description provided for @position_reserve.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve'**
+  String get position_reserve;
+
+  /// No description provided for @position_due30.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due in 30 days'**
+  String position_due30(Object amount);
+
+  /// No description provided for @position_due30Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} commitments'**
+  String position_due30Sub(Object count);
+
+  /// No description provided for @position_partBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get position_partBills;
+
+  /// No description provided for @position_partInstalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments'**
+  String get position_partInstalments;
+
+  /// No description provided for @position_partLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get position_partLoans;
+
+  /// No description provided for @position_partOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed to people'**
+  String get position_partOwed;
+
+  /// No description provided for @position_partSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings and circles'**
+  String get position_partSavings;
+
+  /// No description provided for @position_spent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get position_spent;
+
+  /// No description provided for @position_income.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get position_income;
+
+  /// No description provided for @position_biggestExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest expense'**
+  String get position_biggestExpense;
+
+  /// No description provided for @position_fullAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Full analysis'**
+  String get position_fullAnalysis;
+
+  /// No description provided for @position_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get position_available;
+
+  /// No description provided for @position_committed.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed'**
+  String get position_committed;
+
+  /// No description provided for @position_until.
+  ///
+  /// In en, this message translates to:
+  /// **'before {date}'**
+  String position_until(Object date);
+
+  /// No description provided for @position_lowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest point'**
+  String get position_lowest;
+
+  /// No description provided for @position_assumedNoPayout.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: the circle is assumed not to pay out'**
+  String position_assumedNoPayout(Object name);
+
+  /// No description provided for @position_leftOutNoTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: no turn month, so it is left out'**
+  String position_leftOutNoTurn(Object name);
+
+  /// No description provided for @position_cash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get position_cash;
+
+  /// No description provided for @position_gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get position_gold;
+
+  /// No description provided for @position_assets.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets'**
+  String get position_assets;
+
+  /// No description provided for @position_certificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get position_certificates;
+
+  /// No description provided for @position_lent.
+  ///
+  /// In en, this message translates to:
+  /// **'Money lent out'**
+  String get position_lent;
+
+  /// No description provided for @position_cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get position_cards;
+
+  /// No description provided for @position_loans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get position_loans;
+
+  /// No description provided for @position_instalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments'**
+  String get position_instalments;
+
+  /// No description provided for @position_circles.
+  ///
+  /// In en, this message translates to:
+  /// **'Circles'**
+  String get position_circles;
+
+  /// No description provided for @position_savingsGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get position_savingsGoals;
+
+  /// No description provided for @position_totalAssets.
+  ///
+  /// In en, this message translates to:
+  /// **'Total assets'**
+  String get position_totalAssets;
+
+  /// No description provided for @position_borrowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowed from people'**
+  String get position_borrowed;
+
+  /// No description provided for @position_totalLiabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Total liabilities'**
+  String get position_totalLiabilities;
+
+  /// No description provided for @position_circlesNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Circles (not counted in net worth)'**
+  String get position_circlesNotCounted;
+
+  /// No description provided for @position_addAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an asset'**
+  String get position_addAsset;
+
+  /// No description provided for @position_itemsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String position_itemsCount(Object count);
+
+  /// No description provided for @position_variable.
+  ///
+  /// In en, this message translates to:
+  /// **'Living estimate'**
+  String get position_variable;
+
+  /// No description provided for @position_nothingThatDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this day'**
+  String get position_nothingThatDay;
+
+  /// No description provided for @position_tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get position_tab;
+
+  /// No description provided for @position_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get position_title;
+
+  /// No description provided for @position_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can spend, what comes next, and what came before'**
+  String get position_subtitle;
+
+  /// No description provided for @position_bandNow.
+  ///
+  /// In en, this message translates to:
+  /// **'NOW'**
+  String get position_bandNow;
+
+  /// No description provided for @position_bandNext.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get position_bandNext;
+
+  /// No description provided for @position_bandPast.
+  ///
+  /// In en, this message translates to:
+  /// **'PAST'**
+  String get position_bandPast;
+
+  /// No description provided for @backup_importFromCashew.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Cashew (.sql or .csv)'**
+  String get backup_importFromCashew;
+
+  /// No description provided for @settings_sectionDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get settings_sectionDisplay;
+
+  /// No description provided for @settings_sectionTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get settings_sectionTransactions;
+
+  /// No description provided for @settings_sectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & backup'**
+  String get settings_sectionData;
+
+  /// No description provided for @settings_sectionSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settings_sectionSecurity;
+
+  /// No description provided for @settings_reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settings_reminders;
+
+  /// No description provided for @settings_remindersCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get settings_remindersCards;
+
+  /// No description provided for @settings_remindersCardsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Before a card bill is due'**
+  String get settings_remindersCardsSub;
+
+  /// No description provided for @settings_remindersLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get settings_remindersLoans;
+
+  /// No description provided for @settings_remindersLoansSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Before a loan instalment'**
+  String get settings_remindersLoansSub;
+
+  /// No description provided for @settings_remindersCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get settings_remindersCertificates;
+
+  /// No description provided for @settings_remindersCertificatesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'When a payout is due'**
+  String get settings_remindersCertificatesSub;
+
+  /// No description provided for @settings_remindersRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring payments'**
+  String get settings_remindersRecurring;
+
+  /// No description provided for @settings_remindersRecurringSub.
+  ///
+  /// In en, this message translates to:
+  /// **'When a recurring payment is due'**
+  String get settings_remindersRecurringSub;
+
+  /// No description provided for @settings_remindersLended.
+  ///
+  /// In en, this message translates to:
+  /// **'Money lent and borrowed'**
+  String get settings_remindersLended;
+
+  /// No description provided for @settings_remindersLendedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'When a repayment is due'**
+  String get settings_remindersLendedSub;
+
+  /// No description provided for @settings_reminderLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get settings_reminderLead;
+
+  /// No description provided for @settings_reminderLeadDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day before} other{{countText} days before}}'**
+  String settings_reminderLeadDays(int count, String countText);
+
+  /// No description provided for @settings_testNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Test notification'**
+  String get settings_testNotification;
+
+  /// No description provided for @settings_testNotificationSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks that notifications work on this phone'**
+  String get settings_testNotificationSub;
+
+  /// No description provided for @settings_testNotificationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent just now'**
+  String get settings_testNotificationSent;
+
+  /// No description provided for @settings_testNotificationBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off in the phone settings'**
+  String get settings_testNotificationBlocked;
+
+  /// No description provided for @settings_dataCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get settings_dataCounts;
+
+  /// No description provided for @settings_dataCountsLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{tx} transactions · {accounts} accounts · {cats} categories'**
+  String settings_dataCountsLine(String tx, String accounts, String cats);
+
+  /// No description provided for @settings_suggestCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a category from the note'**
+  String get settings_suggestCategory;
+
+  /// No description provided for @settings_suggestCategorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'From your own history, on the device'**
+  String get settings_suggestCategorySub;
+
+  /// No description provided for @settings_appLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get settings_appLock;
+
+  /// No description provided for @settings_appLockSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A PIN when the app opens'**
+  String get settings_appLockSub;
+
+  /// No description provided for @settings_appLockDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after'**
+  String get settings_appLockDelay;
+
+  /// No description provided for @settings_appLockDelayMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{countText} minutes}}'**
+  String settings_appLockDelayMinutes(int count, String countText);
+
+  /// No description provided for @settings_pinSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a PIN'**
+  String get settings_pinSet;
+
+  /// No description provided for @settings_pinChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get settings_pinChange;
+
+  /// No description provided for @settings_pinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get settings_pinTitle;
+
+  /// No description provided for @settings_pinConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the PIN'**
+  String get settings_pinConfirm;
+
+  /// No description provided for @settings_pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN'**
+  String get settings_pinWrong;
+
+  /// No description provided for @settings_textSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settings_textSize;
+
+  /// No description provided for @settings_textSizeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The size of figures and text in the app'**
+  String get settings_textSizeSub;
+
+  /// No description provided for @settings_textSizePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'12,345.67 EGP'**
+  String get settings_textSizePreview;
+
+  /// No description provided for @settings_defaultPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Default period'**
+  String get settings_defaultPeriod;
+
+  /// No description provided for @settings_defaultPeriodSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The period the app opens on'**
+  String get settings_defaultPeriodSub;
+
+  /// No description provided for @settings_ratesUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Rates updated {when}'**
+  String settings_ratesUpdated(String when);
+
+  /// No description provided for @settings_ratesRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh rates'**
+  String get settings_ratesRefresh;
+
+  /// No description provided for @settings_ratesNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not fetched yet'**
+  String get settings_ratesNever;
+
+  /// No description provided for @settings_backupState.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto backup'**
+  String get settings_backupState;
+
+  /// No description provided for @settings_backupStateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settings_backupStateOff;
+
+  /// No description provided for @settings_backupStateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On · last copy {when}'**
+  String settings_backupStateOn(String when);
+
+  /// No description provided for @settings_ageToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get settings_ageToday;
+
+  /// No description provided for @settings_ageYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get settings_ageYesterday;
+
+  /// No description provided for @settings_ageDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{countText} days}}'**
+  String settings_ageDays(int count, String countText);
+
+  /// No description provided for @settings_backupStaleNudge.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudge me when the last copy is older than'**
+  String get settings_backupStaleNudge;
+
+  /// No description provided for @settings_trashRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash retention'**
+  String get settings_trashRetention;
+
+  /// No description provided for @settings_trashRetentionDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String settings_trashRetentionDays(int count);
+
+  /// No description provided for @settings_keepFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep for'**
+  String get settings_keepFor;
+
+  /// No description provided for @settings_trashAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-delete old items'**
+  String get settings_trashAuto;
+
+  /// No description provided for @settings_trashAutoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Items older than the period below are removed for good'**
+  String get settings_trashAutoSub;
+
+  /// No description provided for @cashew_alreadyImportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was already imported'**
+  String get cashew_alreadyImportedTitle;
+
+  /// No description provided for @cashew_alreadyImportedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{It wrote 1 row.} other{It wrote {countText} rows.}}'**
+  String cashew_alreadyImportedBody(int count, String countText);
+
+  /// No description provided for @cashew_batchEditedRows.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 of those rows you have edited since.} other{{countText} of those rows you have edited since.}}'**
+  String cashew_batchEditedRows(int count, String countText);
+
+  /// No description provided for @cashew_batchFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows from this file are already in your ledger'**
+  String get cashew_batchFoundTitle;
+
+  /// No description provided for @cashew_batchFoundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopt them to mark them as one import, or replace them with this import. Nothing changes until you choose.'**
+  String get cashew_batchFoundBody;
+
+  /// No description provided for @cashew_batchIdentical.
+  ///
+  /// In en, this message translates to:
+  /// **'Identical'**
+  String get cashew_batchIdentical;
+
+  /// No description provided for @cashew_batchOtherCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Filed under another category'**
+  String get cashew_batchOtherCategory;
+
+  /// No description provided for @cashew_batchOtherAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Different amount'**
+  String get cashew_batchOtherAmount;
+
+  /// No description provided for @cashew_adopt.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopt these rows'**
+  String get cashew_adopt;
+
+  /// No description provided for @cashew_replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace with this import'**
+  String get cashew_replace;
+
+  /// No description provided for @cashew_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cashew_cancel;
+
+  /// No description provided for @cashew_adopted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Adopted 1 row.} other{Adopted {countText} rows.}}'**
+  String cashew_adopted(int count, String countText);
+
+  /// No description provided for @cashew_batchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported batches'**
+  String get cashew_batchesTitle;
+
+  /// No description provided for @cashew_batchesUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashew import'**
+  String get cashew_batchesUnnamed;
+
+  /// No description provided for @cashew_batchRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this import'**
+  String get cashew_batchRemove;
+
+  /// No description provided for @cashew_batchRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The rows this import wrote are removed and their balances reversed. Rows you have edited since are kept.'**
+  String get cashew_batchRemoveBody;
+
+  /// No description provided for @cashew_batchRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {removed}, kept {kept} rows you had edited.'**
+  String cashew_batchRemoved(Object kept, Object removed);
 }
 
 class _AppLocalizationsDelegate

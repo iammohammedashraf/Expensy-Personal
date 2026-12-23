@@ -481,8 +481,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       if (!mounted) return;
       showAppSnackbar(
           context,
-          l10n.cashew_importedCount(
-              result.transactions, Numerals.count(result.transactions)));
+          l10n.cashew_importedCount(result.transactions));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;

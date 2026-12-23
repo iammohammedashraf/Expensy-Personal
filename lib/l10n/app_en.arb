@@ -3,15 +3,54 @@
   "home_liabilitiesCaption": "liabilities",
   "home_personalDebtsLoans": "Personal debts & loans",
   "creditCard_dayCount": "{count, plural, one{{days} day} other{{days} days}}",
-  "@creditCard_dayCount": {"placeholders": {"count": {"type": "int"}, "days": {"type": "String"}}},
+  "@creditCard_dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "creditCard_overdueDays": "Overdue ({days})",
-  "@creditCard_overdueDays": {"placeholders": {"days": {"type": "String"}}},
+  "@creditCard_overdueDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "accountDetail_addExpense": "Add expense",
   "accountDetail_addIncome": "Add income",
   "home_netWithGoals": "Assets {assets} + goals {saved}",
-  "@home_netWithGoals": {"placeholders": {"assets": {"type": "String"}, "saved": {"type": "String"}}},
+  "@home_netWithGoals": {
+    "placeholders": {
+      "assets": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      }
+    }
+  },
   "home_netComposition": "Assets {assets} + goals {saved} − {debtLabel} {debts}",
-  "@home_netComposition": {"placeholders": {"assets": {"type": "String"}, "saved": {"type": "String"}, "debtLabel": {"type": "String"}, "debts": {"type": "String"}}},
+  "@home_netComposition": {
+    "placeholders": {
+      "assets": {
+        "type": "String"
+      },
+      "saved": {
+        "type": "String"
+      },
+      "debtLabel": {
+        "type": "String"
+      },
+      "debts": {
+        "type": "String"
+      }
+    }
+  },
   "@@locale": "en",
   "appTitle": "Qirsh",
   "settings_title": "Settings",
@@ -156,7 +195,13 @@
   "accountsOverview_subtitle": "What you can spend, and what you set aside",
   "accountsOverview_owned": "Owned",
   "accountsOverview_cardsNotCounted": "Cards are not in this figure - they owe {amount}",
-  "@accountsOverview_cardsNotCounted": {"placeholders": {"amount": {"type": "String"}}},
+  "@accountsOverview_cardsNotCounted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "accountsOverview_counted": "{counted} of {total} counted",
   "@accountsOverview_counted": {
     "placeholders": {
@@ -234,7 +279,6 @@
   "accounts_cash": "Cash",
   "accounts_savings": "Savings",
   "accounts_paylater": "Paylater card",
-
   "card_kindCredit": "Credit",
   "@card_kindCredit": {
     "description": "The card kind in the card form: the plain word, not 'Credit Card'."
@@ -665,7 +709,16 @@
   "more_assetsSub": "{count, plural, =1{1 item} other{{count} items}}",
   "more_categories": "Categories",
   "more_categoriesSub": "{count, plural, =1{1 category} other{{countText} categories}}",
-  "@more_categoriesSub": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@more_categoriesSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "more_exportTransactions": "Export Transactions",
   "more_exportTransactionsSub": "Save as Excel (.xlsx)",
   "more_backupRestore": "Backup & Restore",
@@ -740,7 +793,16 @@
   "lended_settledUp": "Settled up",
   "lended_noActiveRecords": "No active records",
   "lended_activeRecords": "{count, plural, =1{1 active record} other{{countText} active records}}",
-  "@lended_activeRecords": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@lended_activeRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "lended_editPerson": "Edit Person",
   "lended_addPerson": "Add Person",
   "lended_name": "Name",
@@ -771,7 +833,16 @@
   "export_from": "From",
   "export_to": "To",
   "export_txCount": "{count, plural, =1{1 transaction in range} other{{countText} transactions in range}}",
-  "@export_txCount": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@export_txCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "export_saved": "Saved: {path}",
   "export_complete": "Export complete",
   "export_exporting": "Exporting...",
@@ -1185,7 +1256,16 @@
   "accounts_remind2DaysBeforeDesc": "Get an advance heads-up 2 days before due date",
   "accounts_targetSaved": "Target / Saved",
   "transactions_selectedCount": "{count, plural, =1{1 selected} other{{countText} selected}}",
-  "@transactions_selectedCount": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@transactions_selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_changeCategory": "Change Category",
   "transactions_deleteSelected": "Delete Selected",
   "transactions_advancedFilters": "Advanced Filters",
@@ -1538,7 +1618,7 @@
     }
   },
   "transactions_dateRangeAny": "Any period",
-    "transactions_dateRange": "Period",
+  "transactions_dateRange": "Period",
   "transactions_dateRangeClear": "Clear period",
   "transactions_entriesCount": "{count, plural, =1{1 entry} other{{countText} entries}}",
   "@transactions_entriesCount": {
@@ -2746,7 +2826,11 @@
   "cardDetail_reconcileNote": "Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.",
   "cardDetail_reconcileWillSet": "Reconcile will set the balance to {amount} and record the difference.",
   "@cardDetail_reconcileWillSet": {
-    "placeholders": { "amount": { "type": "Object" } }
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
   },
   "cardDetail_reconcileApply": "Apply",
   "cardDetail_linkedAccount": "Linked account",
@@ -2755,7 +2839,11 @@
   "cardDetail_nextStatement": "Next statement {date}",
   "@cardDetail_nextStatement": {
     "description": "The next statement date, shown while the card owes nothing.",
-    "placeholders": { "date": { "type": "Object" } }
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
   },
   "cardDetail_dueDate": "Due date",
   "cardDetail_recentTransactions": "Recent transactions",
@@ -3217,7 +3305,13 @@
   },
   "accounts_totalBalanceSub": "Cash and bank minus card balances, excluding the accounts you left out of totals",
   "accounts_cardsCountedHere": "Already counted: {amount} owed on cards",
-  "@accounts_cardsCountedHere": {"placeholders": {"amount": {"type": "String"}}},
+  "@accounts_cardsCountedHere": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_countLabel": "{count, plural, =1{1 account} other{{countText} accounts}}",
   "@accounts_countLabel": {
     "placeholders": {
@@ -3260,8 +3354,12 @@
   "@accounts_cardDueLine": {
     "description": "On a credit card's face: when the money is due and how much",
     "placeholders": {
-      "day": {"type": "String"},
-      "amount": {"type": "String"}
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "accounts_dueDayLabel": "Due day",
@@ -3359,9 +3457,27 @@
   "cashew_matched": "Matched",
   "cashew_chooseCategory": "Choose a category",
   "cashew_leftToDecide": "{count, plural, one{1 line without a category} other{{countText} lines without a category}}",
-  "@cashew_leftToDecide": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@cashew_leftToDecide": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cashew_importButton": "{count, plural, one{Import 1 transaction} other{Import {countText} transactions}}",
-  "@cashew_importButton": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@cashew_importButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cashew_importedCount": "{count, plural, one{Imported 1 transaction} other{Imported {count} transactions}}",
   "cashew_rateNote": "Some lines are in another currency. They will be converted at the current rate, which is what the app always does; a historical rate is not available.",
   "cashew_transfer": "Transfer",
@@ -3374,14 +3490,32 @@
   "cashewImport_wrongFileType": "Pick the file Cashew exports: its data file (.sql) or its CSV (.csv).",
   "cashew_skipped": "Left out",
   "cashew_notPaid": "{count, plural, =1{1 row is not paid yet and is not part of this import} other{{countText} rows are not paid yet and are not part of this import}}",
-  "@cashew_notPaid": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@cashew_notPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cashew_selected": "selected",
   "cashew_selectAll": "Select all",
   "cashew_clear": "Clear",
   "cashew_edit": "Edit",
   "cashew_confirm": "Confirm the suggestion",
   "cashew_suggestions": "{count, plural, =1{1 suggestion you have not confirmed} other{{countText} suggestions you have not confirmed}}",
-  "@cashew_suggestions": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@cashew_suggestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cashew_bulkTitle": "Edit the selection",
   "cashew_fieldCategory": "Category",
   "cashew_fieldAccount": "Account",
@@ -3577,8 +3711,12 @@
   "home_netAfterDebts": "Assets {assets} − {debtLabel} {amount}",
   "@home_netAfterDebts": {
     "placeholders": {
-      "assets": {"type": "String"},
-      "debtLabel": {"type": "String"},
+      "assets": {
+        "type": "String"
+      },
+      "debtLabel": {
+        "type": "String"
+      },
       "amount": {
         "type": "String"
       }
@@ -3692,33 +3830,80 @@
   "picker_done": "Done",
   "split_summaryPrefix": "Split",
   "card_instalmentsThisMonth": "This month, with pending instalments",
-  "@card_instalmentsThisMonth": {"description": "The instalment plans block's month pager caption."},
+  "@card_instalmentsThisMonth": {
+    "description": "The instalment plans block's month pager caption."
+  },
   "card_instalmentsNextMonthPaid": "Next month, all of this month is paid",
-  "@card_instalmentsNextMonthPaid": {"description": "The instalment plans block's month pager caption."},
+  "@card_instalmentsNextMonthPaid": {
+    "description": "The instalment plans block's month pager caption."
+  },
   "card_instalmentsPastMonth": "Past month",
-  "@card_instalmentsPastMonth": {"description": "The instalment plans block's month pager caption."},
+  "@card_instalmentsPastMonth": {
+    "description": "The instalment plans block's month pager caption."
+  },
   "card_instalmentsUpcomingMonth": "Upcoming month",
-  "@card_instalmentsUpcomingMonth": {"description": "The instalment plans block's month pager caption."},
+  "@card_instalmentsUpcomingMonth": {
+    "description": "The instalment plans block's month pager caption."
+  },
   "card_instalmentsDueInMonth": "Due in {month}",
-  "@card_instalmentsDueInMonth": {"placeholders": {"month": {"type": "String"}}},
+  "@card_instalmentsDueInMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "card_instalmentsNoneInMonth": "No instalments fall in {month}.",
-  "@card_instalmentsNoneInMonth": {"placeholders": {"month": {"type": "String"}}},
+  "@card_instalmentsNoneInMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "debt_due": "Due",
-  "@debt_due": {"description": "The debt page and its payment sheet."},
+  "@debt_due": {
+    "description": "The debt page and its payment sheet."
+  },
   "debt_payment": "Payment",
-  "@debt_payment": {"description": "The debt page and its payment sheet."},
+  "@debt_payment": {
+    "description": "The debt page and its payment sheet."
+  },
   "debt_movedMoney": "Moved money",
-  "@debt_movedMoney": {"description": "The debt page and its payment sheet."},
+  "@debt_movedMoney": {
+    "description": "The debt page and its payment sheet."
+  },
   "debt_noTransaction": "No transaction",
-  "@debt_noTransaction": {"description": "The debt page and its payment sheet."},
+  "@debt_noTransaction": {
+    "description": "The debt page and its payment sheet."
+  },
   "debt_allWith": "All debts with {name}",
-  "@debt_allWith": {"placeholders": {"name": {"type": "String"}}},
+  "@debt_allWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "card_instalmentsDueLabel": "Due this month",
-  "@card_instalmentsDueLabel": {"description": "The label over the plans screen's month figure."},
+  "@card_instalmentsDueLabel": {
+    "description": "The label over the plans screen's month figure."
+  },
   "card_instalmentsPlansCount": "{count, plural, one{1 plan} other{{countText} plans}}",
-  "@card_instalmentsPlansCount": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@card_instalmentsPlansCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "calendar_forwardDue": "Due in the next 30 days",
-  "@calendar_forwardDue": {"description": "What the next 30 days already owe, on the calendar."},
+  "@calendar_forwardDue": {
+    "description": "What the next 30 days already owe, on the calendar."
+  },
   "payment_groupCashBank": "Cash & Bank",
   "payment_groupEwallets": "E-wallets",
   "payment_groupSavings": "Savings",
@@ -3788,21 +3973,51 @@
   "settings_remindersLendedSub": "When a repayment is due",
   "settings_reminderLead": "Remind me",
   "settings_reminderLeadDays": "{count, plural, =1{1 day before} other{{countText} days before}}",
-  "@settings_reminderLeadDays": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@settings_reminderLeadDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "settings_testNotification": "Test notification",
   "settings_testNotificationSub": "Checks that notifications work on this phone",
   "settings_testNotificationSent": "Sent just now",
   "settings_testNotificationBlocked": "Notifications are off in the phone settings",
   "settings_dataCounts": "Your data",
   "settings_dataCountsLine": "{tx} transactions · {accounts} accounts · {cats} categories",
-  "@settings_dataCountsLine": {"placeholders": {"tx": {"type": "String"}, "accounts": {"type": "String"}, "cats": {"type": "String"}}},
+  "@settings_dataCountsLine": {
+    "placeholders": {
+      "tx": {
+        "type": "String"
+      },
+      "accounts": {
+        "type": "String"
+      },
+      "cats": {
+        "type": "String"
+      }
+    }
+  },
   "settings_suggestCategory": "Suggest a category from the note",
   "settings_suggestCategorySub": "From your own history, on the device",
   "settings_appLock": "App lock",
   "settings_appLockSub": "A PIN when the app opens",
   "settings_appLockDelay": "Lock after",
   "settings_appLockDelayMinutes": "{count, plural, =1{1 minute} other{{countText} minutes}}",
-  "@settings_appLockDelayMinutes": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@settings_appLockDelayMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "settings_pinSet": "Set a PIN",
   "settings_pinChange": "Change PIN",
   "settings_pinTitle": "PIN",
@@ -3814,22 +4029,96 @@
   "settings_defaultPeriod": "Default period",
   "settings_defaultPeriodSub": "The period the app opens on",
   "settings_ratesUpdated": "Rates updated {when}",
-  "@settings_ratesUpdated": {"placeholders": {"when": {"type": "String"}}},
+  "@settings_ratesUpdated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "settings_ratesRefresh": "Refresh rates",
   "settings_ratesNever": "Not fetched yet",
   "settings_backupState": "Auto backup",
   "settings_backupStateOff": "Off",
   "settings_backupStateOn": "On · last copy {when}",
-  "@settings_backupStateOn": {"placeholders": {"when": {"type": "String"}}},
+  "@settings_backupStateOn": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "settings_ageToday": "today",
   "settings_ageYesterday": "yesterday",
   "settings_ageDays": "{count, plural, =1{1 day} other{{countText} days}}",
-  "@settings_ageDays": {"placeholders": {"count": {"type": "int"}, "countText": {"type": "String"}}},
+  "@settings_ageDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "settings_backupStaleNudge": "Nudge me when the last copy is older than",
   "settings_trashRetention": "Trash retention",
   "settings_trashRetentionDays": "{count} days",
-  "@settings_trashRetentionDays": {"placeholders": {"count": {"type": "int"}}},
+  "@settings_trashRetentionDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settings_keepFor": "Keep for",
   "settings_trashAuto": "Auto-delete old items",
-  "settings_trashAutoSub": "Items older than the period below are removed for good"
+  "settings_trashAutoSub": "Items older than the period below are removed for good",
+  "cashew_alreadyImportedTitle": "This file was already imported",
+  "cashew_alreadyImportedBody": "{count, plural, one{It wrote 1 row.} other{It wrote {countText} rows.}}",
+  "@cashew_alreadyImportedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "cashew_batchEditedRows": "{count, plural, one{1 of those rows you have edited since.} other{{countText} of those rows you have edited since.}}",
+  "@cashew_batchEditedRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "cashew_batchFoundTitle": "Rows from this file are already in your ledger",
+  "cashew_batchFoundBody": "Adopt them to mark them as one import, or replace them with this import. Nothing changes until you choose.",
+  "cashew_batchIdentical": "Identical",
+  "cashew_batchOtherCategory": "Filed under another category",
+  "cashew_batchOtherAmount": "Different amount",
+  "cashew_adopt": "Adopt these rows",
+  "cashew_replace": "Replace with this import",
+  "cashew_cancel": "Cancel",
+  "cashew_adopted": "{count, plural, one{Adopted 1 row.} other{Adopted {countText} rows.}}",
+  "@cashew_adopted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "cashew_batchesTitle": "Imported batches",
+  "cashew_batchesUnnamed": "Cashew import",
+  "cashew_batchRemove": "Remove this import",
+  "cashew_batchRemoveBody": "The rows this import wrote are removed and their balances reversed. Rows you have edited since are kept.",
+  "cashew_batchRemoved": "Removed {removed}, kept {kept} rows you had edited."
 }
