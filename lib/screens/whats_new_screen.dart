@@ -42,8 +42,8 @@ const List<ReleaseNotes> kReleaseNotes = [
   ReleaseNotes('1.22.2.0.134', 'One Door', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.explore_rounded,
-        'المركز, in three bands',
-        'A fourth tab between المعاملات and المزيد. Now: safe to spend with the two lines that explain it, the shortfall when the plan goes under, net worth as a row and the reserve. Next: what is due in thirty days with its parts, the next five dues and the next three months. Past: the period\'s spending and income, the change against the window before it, the biggest expense and the top six categories.',
+        'Position, in three bands',
+        'A fourth tab between Transactions and More. Now: safe to spend with the two lines that explain it, the shortfall when the plan goes under, net worth as a row and the reserve. Next: what is due in thirty days with its parts, the next five dues and the next three months. Past: the period\'s spending and income, the change against the window before it, the biggest expense and the top six categories.',
         kind: ChangeKind.feature,
         titleAr: 'المركز، على تلات شرايط',
         detailAr:
@@ -78,7 +78,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ),
     ChangeItem(
         Icons.swap_horiz_rounded,
-        'Trends is a sheet in المركز',
+        'Trends is a sheet in Position',
         'Analysis goes from four tabs to three: this month, year by year, Wrapped. The Trends body is the same widget on the same engine, hosted by the Past band, so nothing is recomputed. The tile on Home that opened Trends opens the Past band.',
         kind: ChangeKind.change,
         titleAr: 'الاتجاهات بقت شيت في المركز',
@@ -88,7 +88,7 @@ const List<ReleaseNotes> kReleaseNotes = [
     ChangeItem(
         Icons.settings_rounded,
         'More is one door',
-        'The gear, the subtitle, the net-worth hero and the Settings card are gone; the four sections are one grid under الأدوات. The settings body is four sections with the theme, language and currency chips on top, drawn by More and nowhere else.',
+        'The gear, the subtitle, the net-worth hero and the Settings card are gone; the four sections are one grid under Tools. The settings body is four sections with the theme, language and currency chips on top, drawn by More and nowhere else.',
         kind: ChangeKind.change,
         titleAr: 'المزيد بقى باب واحد',
         detailAr:

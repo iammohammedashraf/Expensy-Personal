@@ -3122,7 +3122,7 @@
   "lended_payment_flipToBorrowed": "The extra amount turns this into money you borrowed",
   "netWorth_gam3yaPendingNote": "pending payout, not counted in net worth",
   "analysis_title": "Analysis",
-  "analysis_subtitle": "This month, trends, year by year, Wrapped",
+  "analysis_subtitle": "This month, year, Wrapped",
   "analysis_tabMonth": "This month",
   "analysis_tabTrends": "Trends",
   "analysis_tabYear": "Year by year",

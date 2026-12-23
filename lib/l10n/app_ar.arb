@@ -1961,7 +1961,7 @@
   "lended_payment_flipToBorrowed": "المبلغ الزائد سيتحول إلى مبلغ اقترضته",
   "netWorth_gam3yaPendingNote": "بانتظار القبض، غير محسوب في صافي الثروة",
   "analysis_title": "التحليل",
-  "analysis_subtitle": "هذا الشهر والاتجاهات وسنة بسنة والملخص",
+  "analysis_subtitle": "هذا الشهر وسنة والملخص",
   "analysis_tabMonth": "هذا الشهر",
   "analysis_tabTrends": "الاتجاهات",
   "analysis_tabYear": "سنة بسنة",
