@@ -69,6 +69,14 @@ void main() {
       expect(correction.accountId, 'a1');
       expect(correction.isCorrectionDeposit, isTrue,
           reason: 'the money went up, so the entry says so');
+
+      // And read it back through drift's own query rather than the raw SELECT
+      // the app uses, so the generated table, its data class and its map are
+      // exercised: the generated file is maintained by hand until build_runner
+      // runs again, and this is what proves the hand-written column works.
+      final viaDrift = await db.select(db.balanceEdits).get();
+      expect(viaDrift.single.transactionId, correction.id,
+          reason: 'drift reads the column back with the row it names');
     });
 
     test('a downward edit points at a withdrawal, not a deposit', () async {
