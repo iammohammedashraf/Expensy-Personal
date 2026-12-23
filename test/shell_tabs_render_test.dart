@@ -21,6 +21,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/main_shell.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/app_version.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/publish_ledger.dart';
@@ -117,6 +118,11 @@ void main() {
 
       SharedPreferences.setMockInitialValues({
         'settings': jsonEncode({'languageCode': entry.key}),
+        // The What's new card opens an opaque route over the shell on the first
+        // run of a version, which takes the bar off the stage. Silenced here so
+        // the frame is the shell and not the card.
+        'whats_new_silenced_version': kAppVersion,
+        'whats_new_installed': true,
       });
       ServiceLocalizations.setLanguageCode(entry.key);
       final app = await seedPublishLedger(homeExtras: true);
