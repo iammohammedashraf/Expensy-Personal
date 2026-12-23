@@ -184,6 +184,10 @@
   "transactions_noTransactions": "مفيش معاملات",
   "transactions_tapPlusToAddOne": "دوس على + تضيف واحدة",
   "transactions_today": "اليوم",
+  "transactions_dayNet": "صافي",
+  "@transactions_dayNet": {
+    "description": "The word before a day header's figure in the transactions list: it is what came in minus what went out, not the account movement."
+  },
   "transactions_yesterday": "أمس",
   "transactions_lentTo": "قرض لـ{name}",
   "transactions_borrowedFrom": "اقترضت من {name}",

@@ -369,6 +369,10 @@
   "transactions_noTransactions": "No transactions",
   "transactions_tapPlusToAddOne": "Tap + to add one",
   "transactions_today": "Today",
+  "transactions_dayNet": "Net",
+  "@transactions_dayNet": {
+    "description": "The word before a day header's figure in the transactions list: it is what came in minus what went out, not the account movement."
+  },
   "transactions_yesterday": "Yesterday",
   "transactions_lentTo": "Lent to {name}",
   "@transactions_lentTo": {

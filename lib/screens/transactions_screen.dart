@@ -722,7 +722,25 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                     // is more than one row to add up.
                                     if (items.length > 1 ||
                                         !_dayOpen(key, date))
-                                    EmberMoney(
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        // The account page's day header answers
+                                        // what the day did to the account. This
+                                        // one answers what came in minus what
+                                        // went out, so it says so: two headers
+                                        // that look alike should not disagree
+                                        // without a word between them.
+                                        Text(
+                                          l10n.transactions_dayNet,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: Ember.faint,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        EmberMoney(
                                       signedAmount(
                                           dayTotal.abs(),
                                           app.settings.currency,
@@ -740,6 +758,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                                                   ? Ember.accent
                                                   : cs.onSurface.withValues(
                                                       alpha: 0.5))),
+                                        ),
+                                      ],
                                     ),
                                     if (date.isAfter(DateTime.now()))
                                       Icon(

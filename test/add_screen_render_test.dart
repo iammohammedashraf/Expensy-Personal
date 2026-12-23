@@ -252,7 +252,9 @@ Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(lang),
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          // The app is dark: a frame drawn light is a frame of a screen he does not
+          // have, and this harness's dialog frame was read as a light dialog.
+          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
           home: home,
         ),
       ),
