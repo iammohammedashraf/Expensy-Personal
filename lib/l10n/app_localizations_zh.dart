@@ -1339,6 +1339,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get more_hubDebts => 'Debts';
+
+  @override
+  String get more_hubInstalments => 'Instalments';
+
+  @override
   String get more_exportTransactions => '出口交易';
 
   @override
@@ -5089,6 +5095,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String more_circlesSub(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText circles',
+      one: '1 circle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String more_plansSub(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText plans',
+      one: '1 plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String more_recurringSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6422,6 +6450,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String card_instalmentsRemainingOf(
+      String amount, num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText plans',
+      one: '1 plan',
+    );
+    return '$amount left across $_temp0';
+  }
+
+  @override
+  String card_instalmentsRemainingLine(
+      String remaining, String total, String month) {
+    return '$remaining of $total left · last payment $month';
+  }
+
+  @override
   String get calendar_forwardDue => 'Due in the next 30 days';
 
   @override
@@ -6465,8 +6511,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String position_due30Sub(Object count) {
-    return '$count commitments';
+  String position_due30Sub(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText commitments',
+      one: '1 commitment',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6566,8 +6618,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get position_addAsset => 'Add an asset';
 
   @override
-  String position_itemsCount(Object count) {
-    return '$count items';
+  String position_itemsCount(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText items',
+      one: '1 item',
+    );
+    return '$_temp0';
   }
 
   @override

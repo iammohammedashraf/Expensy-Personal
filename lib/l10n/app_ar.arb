@@ -378,7 +378,7 @@
   "more_categories": "الفئات",
   "more_categoriesSub": "{count, plural, zero{لا فئات} one{فئة واحدة} two{فئتان} few{{countText} فئات} many{{countText} فئة} other{{countText} فئة}}",
   "more_hubDebts": "الديون",
-  "more_hubInstalments": "التقسيط",
+  "more_hubInstalments": "الأقساط",
   "@more_categoriesSub": {
     "placeholders": {
       "count": {
@@ -1771,8 +1771,8 @@
   },
   "more_cards": "البطاقات",
   "more_cardsSub": "{count, plural, =1{بطاقة واحدة} other{{countText} بطاقات}}",
-  "more_circlesSub": "{count, plural, =1{جمعية واحدة} other{{countText} جمعيات}}",
-  "more_plansSub": "{count, plural, =1{خطة واحدة} other{{countText} خطط}}",
+  "more_circlesSub": "{count, plural, =1{جمعية واحدة} =2{جمعيتين} few{{countText} جمعيات} many{{countText} جمعية} other{{countText} جمعية}}",
+  "more_plansSub": "{count, plural, =1{خطة واحدة} =2{خطتين} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}",
   "@more_cardsSub": {
     "placeholders": {
       "count": {
@@ -2244,7 +2244,7 @@
   "debt_allWith": "كل الديون مع {name}",
   "card_instalmentsDueLabel": "المستحق هذا الشهر",
   "card_instalmentsPlansCount": "{count, plural, zero{لا خطط} one{خطة واحدة} two{خطتان} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}",
-  "card_instalmentsRemainingOf": "فاضل {amount} · {plans}",
+  "card_instalmentsRemainingOf": "فاضل {amount} على {count, plural, =1{خطة واحدة} =2{خطتين} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}",
   "card_instalmentsRemainingLine": "فاضل {remaining} من {total} · آخر قسط {month}",
   "calendar_forwardDue": "المستحق في الثلاثين يومًا القادمة",
   "payment_groupCashBank": "نقد وبنك",
@@ -2258,7 +2258,7 @@
   "position_netWorth": "صافي الثروة",
   "position_reserve": "الاحتياطي",
   "position_due30": "{amount} مستحق في ٣٠ يوم",
-  "position_due30Sub": "{count} التزام",
+  "position_due30Sub": "{count, plural, =1{التزام واحد} =2{التزامين} few{{countText} التزامات} many{{countText} التزام} other{{countText} التزام}}",
   "position_partBills": "الفواتير",
   "position_partInstalments": "الأقساط",
   "position_partLoans": "القروض",
@@ -2289,7 +2289,7 @@
   "position_totalLiabilities": "إجمالي الالتزامات",
   "position_circlesNotCounted": "الجمعيات (مش محسوبة في صافي الثروة)",
   "position_addAsset": "إضافة أصل",
-  "position_itemsCount": "{count} بند",
+  "position_itemsCount": "{count, plural, =1{بند واحد} =2{بندين} few{{countText} بنود} many{{countText} بند} other{{countText} بند}}",
   "position_variable": "المتوقع للمعيشة",
   "position_nothingThatDay": "مفيش حاجة اليوم ده",
   "position_tab": "المركز",

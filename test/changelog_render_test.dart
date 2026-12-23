@@ -1,5 +1,5 @@
 // Draws Settings > Changelog, so the history can be read as it ships: one card
-// per night's work, named once, with everything that landed in it.
+// per piece of work, named once, carrying every line the work ever wrote.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:expensy/changelog/record.dart';
+import 'package:expensy/generated/changelog.g.dart';
 import 'package:expensy/screens/changelog_screen.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 import 'package:expensy/utils/app_version.dart';
@@ -44,21 +46,25 @@ void main() {
   // places the same name is written. This fails when they drift: a build whose
   // RELEASE_NOTES.md section is for another version, or names it differently
   // from the card, stops here rather than shipping two stories.
-  test('the newest card and the release notes agree on version and name', () {
-    final notes = File('RELEASE_NOTES.md').readAsStringSync();
-    final heading = RegExp(r'^## Qirsh ([0-9.]+) "([^"]+)"',
-            multiLine: true)
-        .firstMatch(notes);
-    expect(heading, isNotNull, reason: 'RELEASE_NOTES.md opens with no release');
-    expect(heading!.group(1), kAppVersion,
-        reason: 'the newest release notes are for another version');
-    expect(heading.group(2), changelogCards().first.headline,
-        reason: 'the card and the release notes name this release differently');
+  test('the running build is the newest entry, and its card names it', () {
+    // The record is the source now, not RELEASE_NOTES.md: the newest entry is
+    // the build the app is running, and the card for it carries the work's name
+    // in both languages.
+    expect(kChangelog.first.version, kAppVersion,
+        reason: 'the newest entry in the record is not the running build');
+    expect(kChangelogWorks[kChangelog.first.work]!.en, kAppVersionName,
+        reason: 'the running build work and the app own name disagree');
+    final card = changelogCards().first;
+    expect(card.version, buildsOfWork(kChangelog.first.work).first.version,
+        reason: 'the newest card is not the newest build of its work');
+    expect(card.headline, kAppVersionName);
+    expect(card.headlineAr, kChangelogWorks[kChangelog.first.work]!.ar);
   });
 
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('the history is one card per night, named once', (tester) async {
+  testWidgets('the history is one card per piece of work, named once',
+      (tester) async {
     SharedPreferences.setMockInitialValues({});
     await _loadFonts();
     tester.view.devicePixelRatio = 3.0;
@@ -73,10 +79,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // One card for the newest night, and it carries the whole night's name.
+    // One card for the newest piece of work, carrying that work's newest build.
     final cards = changelogCards();
-    expect(cards.first.version, kReleaseNotes.first.version);
-    expect(cards.first.headline, 'One Ledger');
+    expect(cards.length, workCards().length);
+    expect(cards.first.version, kChangelog.first.version);
+    expect(cards.first.headline, kAppVersionName);
     expect(find.text('v${cards.first.version}'), findsOneWidget);
 
     final boundary =

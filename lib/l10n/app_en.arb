@@ -3904,8 +3904,7 @@
       }
     }
   },
-  "card_instalmentsRemainingOf": "{amount} left across {plans}",
-  "@card_instalmentsRemainingOf": {"placeholders": {"amount": {"type": "String"}, "plans": {"type": "String"}}},
+  "card_instalmentsRemainingOf": "{amount} left across {count, plural, =1{1 plan} other{{countText} plans}}",
   "card_instalmentsRemainingLine": "{remaining} of {total} left · last payment {month}",
   "@card_instalmentsRemainingLine": {"placeholders": {"remaining": {"type": "String"}, "total": {"type": "String"}, "month": {"type": "String"}}},
   "calendar_forwardDue": "Due in the next 30 days",
@@ -3923,7 +3922,7 @@
   "position_netWorth": "Net worth",
   "position_reserve": "Reserve",
   "position_due30": "{amount} due in 30 days",
-  "position_due30Sub": "{count} commitments",
+  "position_due30Sub": "{count, plural, =1{1 commitment} other{{countText} commitments}}",
   "position_partBills": "Bills",
   "position_partInstalments": "Instalments",
   "position_partLoans": "Loans",
@@ -3954,7 +3953,7 @@
   "position_totalLiabilities": "Total liabilities",
   "position_circlesNotCounted": "Circles (not counted in net worth)",
   "position_addAsset": "Add an asset",
-  "position_itemsCount": "{count} items",
+  "position_itemsCount": "{count, plural, =1{1 item} other{{countText} items}}",
   "position_variable": "Living estimate",
   "position_nothingThatDay": "Nothing on this day",
   "position_tab": "Position",
