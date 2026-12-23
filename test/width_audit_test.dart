@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/utils/app_version.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/home_screen.dart';
@@ -218,11 +219,19 @@ void main() {
   });
 
   testWidgets('every touched screen at 360 and 400', (tester) async {
+    // The frames name their own build through the version chip, so the mock
+    // comes from the app's constants and pubspec.yaml, never from a literal
+    // that goes stale.
     PackageInfo.setMockInitialValues(
-      appName: 'Expensy',
-      packageName: 'com.ma.expensy',
-      version: '1.10.22',
-      buildNumber: '67',
+      appName: 'Qirsh',
+      packageName: 'com.egyqirsh',
+      version: kAppVersion,
+      buildNumber: File('pubspec.yaml')
+          .readAsLinesSync()
+          .firstWhere((l) => l.startsWith('version:'))
+          .split('+')
+          .last
+          .trim(),
       buildSignature: '',
     );
     await _loadFonts();
