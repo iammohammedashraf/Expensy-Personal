@@ -98,6 +98,42 @@ void main() {
         reason: 'the accounts page total has always summed the signed balances');
   });
 
+  test('the sheet splits the debt into cards and overdrawn accounts',
+      () async {
+    // A card, a paylater plan and an overdrawn bank. The two rows have to sum
+    // to the group total the sheet draws above them, and the split must not
+    // move the total or the headline.
+    final app = await base();
+    await app.addAccount(bank('main', 2000));
+    await app.addAccount(Account(
+        id: 'visa',
+        name: 'Visa',
+        type: 'credit',
+        balance: -1000,
+        creditLimit: 5000,
+        currency: 'EGP',
+        colorValue: 0xFFE53935));
+    await app.addAccount(Account(
+        id: 'bnpl',
+        name: 'BNPL',
+        type: 'paylater',
+        balance: -200,
+        currency: 'EGP',
+        colorValue: 0xFF8E24AA));
+    await app.addAccount(bank('overdrawn', -500));
+    await app.load();
+
+    expect(app.totalCardDebtAccounts, closeTo(1200, 0.01));
+    expect(app.totalOverdrawnAccounts, closeTo(500, 0.01),
+        reason: 'the bank account, under its own name');
+    expect(app.totalCardDebtAccounts + app.totalOverdrawnAccounts,
+        closeTo(app.totalDebtAccounts, 0.01),
+        reason: 'two rows, one total');
+    expect(app.totalDebtAccounts, closeTo(1700, 0.01));
+    expect(app.liveNetWorth, closeTo(300, 0.01),
+        reason: '2000 in cash against 1700 owed: the split moves nothing');
+  });
+
   test('an overdraft on an account left out of totals moves nothing', () async {
     final app = await base();
     await app.addAccount(bank('main', 2000));

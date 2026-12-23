@@ -1280,10 +1280,27 @@ class AppProvider extends ChangeNotifier {
       // it out of an account, not out of their net worth.
       totalSaved;
 
+  /// Every account below zero, the one set the debt figures are cut from.
+  Iterable<Account> get _accountsBelowZero => accounts.where((a) =>
+      a.balance < 0 && !a.excludeFromTotal && !a.excludeFromBankTotal);
+
   /// Credit card debt and overdraft accounts (accounts with negative balances) converted to main currency.
-  double get totalDebtAccounts => accounts
-      .where((a) =>
-          a.balance < 0 && !a.excludeFromTotal && !a.excludeFromBankTotal)
+  double get totalDebtAccounts => _accountsBelowZero
+      .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
+
+  /// The part of [totalDebtAccounts] that sits on cards and paylater accounts.
+  /// With [totalOverdrawnAccounts] it is a partition of that total, not a
+  /// second reading of it, so the two rows on the Worth sheet add up to the
+  /// group total above them.
+  double get totalCardDebtAccounts => _accountsBelowZero
+      .where((a) => a.isCard || a.isPaylater)
+      .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
+
+  /// The rest of [totalDebtAccounts]: an account below zero that is not a
+  /// card. An overdrawn bank account is a debt with a different name, and it
+  /// used to be shown under Cards.
+  double get totalOverdrawnAccounts => _accountsBelowZero
+      .where((a) => !(a.isCard || a.isPaylater))
       .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
 
   /// Unsettled money borrowed from others (payables) converted to main currency.

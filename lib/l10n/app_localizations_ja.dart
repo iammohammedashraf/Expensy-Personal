@@ -6626,6 +6626,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get position_lent => 'Money lent out';
 
   @override
+  String get position_overdrawnAccounts => 'Overdrawn accounts';
+
+  @override
   String get position_cards => 'Cards';
 
   @override

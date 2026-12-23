@@ -11384,6 +11384,12 @@ abstract class AppLocalizations {
   /// **'Money lent out'**
   String get position_lent;
 
+  /// No description provided for @position_overdrawnAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdrawn accounts'**
+  String get position_overdrawnAccounts;
+
   /// No description provided for @position_cards.
   ///
   /// In en, this message translates to:

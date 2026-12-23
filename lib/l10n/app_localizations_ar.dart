@@ -6815,6 +6815,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get position_lent => 'فلوس ليك عند الناس';
 
   @override
+  String get position_overdrawnAccounts => 'حسابات مكشوفة';
+
+  @override
   String get position_cards => 'البطاقات';
 
   @override
