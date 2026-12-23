@@ -2387,6 +2387,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 category} other{{countText} categories}}'**
   String more_categoriesSub(int count, String countText);
 
+  /// No description provided for @more_hubDebts.
+  ///
+  /// In en, this message translates to:
+  /// **'Debts'**
+  String get more_hubDebts;
+
+  /// No description provided for @more_hubInstalments.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments'**
+  String get more_hubInstalments;
+
   /// No description provided for @more_exportTransactions.
   ///
   /// In en, this message translates to:
@@ -9024,6 +9036,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 card} other{{countText} cards}}'**
   String more_cardsSub(int count, String countText);
 
+  /// No description provided for @more_circlesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 circle} other{{countText} circles}}'**
+  String more_circlesSub(num count, Object countText);
+
+  /// No description provided for @more_plansSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 plan} other{{countText} plans}}'**
+  String more_plansSub(num count, Object countText);
+
   /// No description provided for @more_recurringSub.
   ///
   /// In en, this message translates to:
@@ -11111,6 +11135,19 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 plan} other{{countText} plans}}'**
   String card_instalmentsPlansCount(int count, String countText);
+
+  /// No description provided for @card_instalmentsRemainingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left across {plans}'**
+  String card_instalmentsRemainingOf(String amount, String plans);
+
+  /// No description provided for @card_instalmentsRemainingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} of {total} left · last payment {month}'**
+  String card_instalmentsRemainingLine(
+      String remaining, String total, String month);
 
   /// What the next 30 days already owe, on the calendar.
   ///

@@ -203,6 +203,10 @@ the-record:
   en: The Record
   ar: السجل
   opened: 1.22.2.1.136
+one-ledger:
+  en: One Ledger
+  ar: دفتر واحد
+  opened: 1.22.2.1.135
 -->
 
 ## [1.22.2.1.136] - 2026-12-23 · the-record
@@ -220,6 +224,27 @@ the-record:
 
 ### Fixed
 - **The release body carries its Arabic half.** The extractor stopped at the first heading and every Arabic half opens with one, so only English was ever published and an Arabic screen showed nothing.
+
+
+## [1.22.2.1.135] - 2026-12-23 · one-ledger
+
+### Added
+- **The import.** Pick Cashew's data file or its CSV. Accounts that already exist are matched by name, new ones are listed as new, and every line lands on one review screen with its account, category, date and amount. Nothing is written until Import is pressed.
+- **The lines you are unsure about are yours.** The screen separates what it matched, what needs your call and what it left out, and a category you pick once applies to the whole selection.
+- **Bulk edit.** Category, account, direction, date and time, amount, description, note and currency, applied to the selection: the same surface a single row gets, because a bulk edit is only worth having if it can do what the row can.
+- **Transfers stay one movement.** Cashew's own link pairs the two halves, so a transfer does not read as an expense and an income that never met.
+- **A balance edit is a correction.** Cashew's balance lines arrive as correction rows of the shape the app writes when you change a balance by hand, so they show in the account's history and deleting one is the undo.
+- **It cannot double.** Every import is a batch, and every row carries the batch's stamp and a fingerprint. Run the same file twice and the app offers to replace the batch it already wrote or to cancel; it will not add a second copy of anything.
+- **The first import is adopted, not re-imported.** Rows from build 131, written before batches existed, are recognised by account, date, amount and direction, and stamped in place: no value is touched and no row is added.
+- **The hub reads as one row per tool.** More's nine tools are short rows now: an icon, the name and the one number that matters, two to a row at half the height they were. Circles count circles, plans count open plans, and Analysis says the period it opens on.
+- **Instalments say what is left and when they end.** The month's figure carries the whole picture beside it, what is still to be paid across every plan, and each card says what is left of what its plans started at and the month of the last payment. A card with nothing open shows no line at all.
+- **Removing a batch keeps your edits.** A row you have changed since it came in stays, loses its stamp, and the app tells you how many it kept.
+
+### Fixed
+- **The card page has one available figure.** The top figure was the statement's own available, which left out what the running plans will still take, while a row underneath showed the true one, so the same card offered two answers. The top figure is what he can still spend now - the limit less the statement, the unbilled and what the plans will still take, floored at zero - and the still-to-be-billed amount explains it in the sentence under it instead of competing with it.
+- **The instalments title sits on the block's axis.** The title was centred on the space left between the back arrow and the far edge, so the month, the figure and the plan count sat on an axis of their own. Both are on the screen's axis now, and a long title truncates evenly on both sides.
+- **Arabic stops borrowing the English code.** The settings chip said EGP while every figure on the same screen said ج.م; it says ج.م now. The instalments remaining line no longer puts a nominative count after a preposition, so "فاضل ٢٨,٥٠٠.٠٠ ج.م · خطتان" reads in every plural form the language has.
+- **The Past band follows an edit.** It reloaded on how many rows the ledger held, so an amount edited in place, a split changed, a category renamed or exchange rates arriving after the first paint left it on the old figures while the Trends sheet was already right. It reloads on the rows themselves now, which is the test the sheet always used.
 
 
 ## [1.22.2.0.134] - 2026-12-23 · one-door
@@ -852,6 +877,7 @@ the-record:
 
 
 
+
 <!-- ar -->
 # Changelog
 
@@ -1058,6 +1084,10 @@ the-record:
   en: The Record
   ar: السجل
   opened: 1.22.2.1.136
+one-ledger:
+  en: One Ledger
+  ar: دفتر واحد
+  opened: 1.22.2.1.135
 -->
 
 ## [1.22.2.1.136] - 2026-12-23 · the-record
@@ -1075,6 +1105,27 @@ the-record:
 
 ### اتصلح
 - **بودي الإصدار بقى شايل نصفه العربي.** المستخرج كان بيقف عند أول عنوان وكل نصف عربي بيفتح بعنوان، فماكانش بيتنشر غير الإنجليزي، والشاشة العربي كانت بتعرض ولا حاجة.
+
+
+## [1.22.2.1.135] - 2026-12-23 · one-ledger
+
+### جديد
+- **الاستيراد.** اختار ملف بيانات كاشيو أو الـ CSV. الحسابات الموجودة بتتطابق بالاسم، والجديدة بتتكتب جديدة، وكل سطر بيوصل على شاشة مراجعة واحدة بحسابه وتصنيفه وتاريخه ومبلغه. ومفيش حاجة بتتكتب قبل ما تدوس استيراد.
+- **السطور اللي مش متأكد منها بتبقى لك.** الشاشة بتفصل المطابق، واللي محتاج قرارك، واللي اتستبعد، وتصنيف بتختاره مرة بيتطبق على التحديد كله.
+- **تعديل جماعي.** التصنيف، والحساب، والنوع، والتاريخ والوقت، والمبلغ، والوصف، والملاحظة، والعملة، بيتطبقوا على التحديد: نفس السطح اللي السطر الواحد بياخده، لأن التعديل الجماعي ما يستاهلش إلا لو بيعمل اللي السطر بيعمله.
+- **التحويلات فضلت حركة واحدة.** رابط كاشيو نفسه بيزوّج الرجلين، فالتحويل ما بقاش يتقرا مصروف ودخل ما اتقابلوش.
+- **تعديل الرصيد بقى تصحيح.** سطور رصيد كاشيو بتيجي تصحيحات بنفس شكل اللي التطبيق بيكتبه لما تغيّر رصيد بإيدك، فبتظهر في سجل الحساب ومسحها هو التراجع.
+- **ما ينفعش يتضاعف.** كل استيراد بقى دفعة، وكل سطر شايل ختم الدفعة وبصمة. شغّل نفس الملف تاني والتطبيق بيقولك تستبدل الدفعة اللي اتكتبت أو تلغي؛ وما بيضيفش نسخة تانية من أي حاجة.
+- **أول استيراد بيتبنّى، مش بيتستورد تاني.** سطور بناء 131، اللي اتكتبت قبل ما الدفعات توجد، بتتعرف بالحساب والتاريخ والمبلغ والاتجاه، وبتتختم في مكانها: مفيش قيمة بتتلمس ومفيش سطر بيتضاف.
+- **المزيد بقى سطر واحد لكل أداة.** أدوات المزيد التسعة بقت سطور قصيرة: أيقونة والاسم والرقم الوحيد اللي يهم، اتنين في السطر بنص الطول اللي كانوا عليه. الجمعيات بتعد الجمعيات، والخطط بتعد الخطط المفتوحة، والتحليل بيقول الفترة اللي بيفتح عليها.
+- **التقسيط بقى بيقول فاضل إيه وبيخلص إمتى.** رقم الشهر بقى جنبه الصورة الكاملة، اللي لسه متبقي على كل الخطط، وكل بطاقة بتقول فاضل إيه من اللي خططها بدأت بيه وشهر آخر قسط. والبطاقة اللي مفيش عليها حاجة مفتوحة مابتعرضش سطر خالص.
+- **مسح الدفعة بيحافظ على تعديلاتك.** السطر اللي غيّرته بعد ما دخل بيفضل، وبيشيل ختمه، والتطبيق بيقولك حافظ على كام سطر.
+
+### اتصلح
+- **صفحة البطاقة بقى لها رقم متاح واحد.** الرقم اللي فوق كان المتاح بتاع الكشف، اللي مابيحسبش اللي الخطط الجارية لسه هتاخده، والسطر اللي تحته كان بيوري الرقم الصح، فالبطاقة الواحدة كانت بتدي إجابتين. الرقم اللي فوق بقى الفلوس اللي يقدر يصرفها دلوقتي - الحد ناقص الكشف وغير المفوتر واللي الخطط لسه هتاخده، وأرضية على صفر - والمبلغ اللي لسه هيتفوتر بيشرحه في الجملة اللي تحته بدل ما ينافسه.
+- **عنوان التقسيط بقى على محور البلوك.** العنوان كان متوسّط في المساحة اللي بين سهم الرجوع والطرف التاني، فالشهر والرقم وعدد الخطط كانوا على محور تاني. الاتنين بقوا على محور الشاشة، والعنوان الطويل بيتقص من الناحيتين بالتساوي.
+- **العربي بقى ما بيستلفش كود العملة من الإنجليزي.** شيب الإعدادات كان بيقول EGP وكل رقم على نفس الشاشة بيقول ج.م؛ بقى بيقول ج.م. وسطر المتبقي في التقسيط ما بقاش يحط عدد مرفوع بعد حرف جر، فـ«فاضل ٢٨,٥٠٠.٠٠ ج.م · خطتان» بيتقرا صح مع كل صيغ الجمع.
+- **شريط اللي فات بقى يتابع التعديل.** كان بيعيد التحميل على عدد السطور، فتعديل مبلغ في مكانه، أو تغيير تقسيمة، أو إعادة تسمية تصنيف، أو أسعار صرف بتوصل بعد أول رسم، كانت بتسيبه على الأرقام القديمة وشيت الاتجاهات أصلاً صح. بقى بيعيد التحميل على السطور نفسها، وهو الاختبار اللي الشيت كان بيستخدمه من الأول.
 
 
 ## [1.22.2.0.134] - 2026-12-23 · one-door

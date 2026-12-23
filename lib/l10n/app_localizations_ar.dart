@@ -1363,6 +1363,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get more_hubDebts => 'الديون';
+
+  @override
+  String get more_hubInstalments => 'التقسيط';
+
+  @override
   String get more_exportTransactions => 'تصدير المعاملات';
 
   @override
@@ -5236,6 +5242,28 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String more_circlesSub(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText جمعيات',
+      one: 'جمعية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String more_plansSub(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText خطط',
+      one: 'خطة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String more_recurringSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6612,6 +6640,17 @@ class AppLocalizationsAr extends AppLocalizations {
       zero: 'لا خطط',
     );
     return '$_temp0';
+  }
+
+  @override
+  String card_instalmentsRemainingOf(String amount, String plans) {
+    return 'فاضل $amount · $plans';
+  }
+
+  @override
+  String card_instalmentsRemainingLine(
+      String remaining, String total, String month) {
+    return 'فاضل $remaining من $total · آخر قسط $month';
   }
 
   @override

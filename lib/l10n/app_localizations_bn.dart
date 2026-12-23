@@ -1362,6 +1362,12 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String get more_hubDebts => 'Debts';
+
+  @override
+  String get more_hubInstalments => 'Instalments';
+
+  @override
   String get more_exportTransactions => 'লেনদেন রপ্তানি';
 
   @override
@@ -5222,6 +5228,28 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String more_circlesSub(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText circles',
+      one: '1 circle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String more_plansSub(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText plans',
+      one: '1 plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String more_recurringSub(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6552,6 +6580,17 @@ class AppLocalizationsBn extends AppLocalizations {
       one: '1 plan',
     );
     return '$_temp0';
+  }
+
+  @override
+  String card_instalmentsRemainingOf(String amount, String plans) {
+    return '$amount left across $plans';
+  }
+
+  @override
+  String card_instalmentsRemainingLine(
+      String remaining, String total, String month) {
+    return '$remaining of $total left · last payment $month';
   }
 
   @override
