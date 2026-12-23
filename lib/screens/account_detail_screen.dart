@@ -1255,7 +1255,12 @@ class AccountPeriodMath {
     var income = 0.0;
     var expense = 0.0;
     var balanceChanges = 0.0;
-    for (final t in txs) {
+    // Only the rows whose money moved on this account. A row can be listed
+    // here because it was recorded through this account while its money moved
+    // in the account that holds the balance: it is context, and no figure on
+    // this page counts it.
+    final counted = [for (final t in txs) if (movesBalance(app, acc, t)) t];
+    for (final t in counted) {
       if (t.isTransfer) {
         // Counted once per transfer by movedMoney, not here: a transfer to
         // this account's own debit card puts both legs on this account, and
@@ -1282,9 +1287,23 @@ class AccountPeriodMath {
     return (
       income: income,
       expense: expense,
-      moved: movedMoney(app, acc, txs),
+      moved: movedMoney(app, acc, counted),
       balanceChanges: balanceChanges
     );
+  }
+
+  /// Whether [t] moved the balance this account holds. A row is listed on the
+  /// account it was recorded through as well as the one that holds the balance,
+  /// and the two are not always the same account: a payment entered on a debit
+  /// card sits on the card's page while its money moved in the linked bank. The
+  /// page may list it, but a figure that counted it would add up to something
+  /// the balance never saw.
+  static bool movesBalance(AppProvider app, Account acc, AppTransaction t) {
+    final parts = app.getAccountSplits(t.id);
+    if (parts.isNotEmpty) {
+      return parts.any((p) => app.balanceAccountIdFor(p.accountId) == acc.id);
+    }
+    return app.balanceAccountIdFor(t.accountId) == acc.id;
   }
 
   /// Every row in [txs] that moved the balance without being income or
@@ -1321,6 +1340,9 @@ class AccountPeriodMath {
       String Function(DateTime) label) {
     final out = <String, double>{};
     for (final t in txs) {
+      // The same rule the period figures keep: a row counts on this account
+      // only if its money moved here.
+      if (!movesBalance(app, acc, t)) continue;
       final share = app.txShareForAccount(t, acc.id);
       // A correction's direction is its category, not its type: the row that a
       // hand edit to the balance posts is type 'correction', so reading the
@@ -1346,9 +1368,13 @@ bool accountRowMatchesFilter(AppTransaction t, String filter) {
     case 'expense':
       return t.type == 'expense' && !t.isTransfer;
     case 'dw':
-      return t.isTransfer ||
-          t.categoryId == 'sys_deposit' ||
-          t.categoryId == 'sys_withdraw';
+      // The chip and the period's figure carry one name, so they carry one
+      // set: a correction has its own section and its own figure, and is not
+      // money in or out.
+      return !t.isCorrection &&
+          (t.isTransfer ||
+              t.categoryId == 'sys_deposit' ||
+              t.categoryId == 'sys_withdraw');
   }
   return true;
 }

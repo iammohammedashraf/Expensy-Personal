@@ -107,6 +107,17 @@ void main() {
     expect(accountRowMatchesFilter(transfer, 'dw'), isTrue,
         reason: 'a transfer is money in or out');
     expect(accountRowMatchesFilter(deposit, 'dw'), isTrue);
+    // The chip and the period's moved figure carry one name, so they carry one
+    // set: a correction is in the period's Balance changes, not here.
+    final correction = AppTransaction(
+        id: 'c',
+        type: 'correction',
+        amount: 5,
+        description: 'c',
+        accountId: 'cib',
+        categoryId: 'sys_deposit',
+        date: DateTime(2026, 12, 22));
+    expect(accountRowMatchesFilter(correction, 'dw'), isFalse);
     expect(accountRowMatchesFilter(transfer, 'income'), isFalse);
     expect(accountRowMatchesFilter(transfer, 'expense'), isFalse);
     expect(accountRowMatchesFilter(income, 'income'), isTrue);
@@ -223,6 +234,31 @@ void main() {
     expect(sums.income - sums.expense + sums.moved + sums.balanceChanges,
         closeTo(headerSum, 0.001),
         reason: 'every row is in exactly one of the four figures');
+  });
+
+  test('a row recorded through a card counts on the account that paid', () {
+    // A payment entered on the debit card is stored against the bank that
+    // holds the card's balance, with the card kept as the account it was made
+    // through. The card's page lists it; its money never moved there.
+    final row = AppTransaction(
+        id: 'r',
+        type: 'expense',
+        amount: 40,
+        description: 'r',
+        accountId: 'cib',
+        paidViaAccountId: 'cib_card',
+        categoryId: 'cat_food',
+        date: DateTime(2026, 12, 22));
+
+    expect(AccountPeriodMath.movesBalance(app, bank, row), isTrue);
+    expect(AccountPeriodMath.movesBalance(app, card, row), isFalse,
+        reason: 'the card holds no balance of its own');
+
+    final label = (DateTime d) => '${d.year}-${d.month}-${d.day}';
+    expect(AccountPeriodMath.dayNet(app, card, [row], label), isEmpty,
+        reason: 'a row the balance never saw is not a day figure');
+    expect(AccountPeriodMath.dayNet(app, bank, [row], label)['2026-12-22'],
+        closeTo(-40, 0.001));
   });
 
   test('a day with nothing on it has no figure', () {
