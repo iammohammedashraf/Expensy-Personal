@@ -30,7 +30,9 @@ void main() {
 
   test('no frame mocks a version of its own', () {
     final offenders = <String>[];
-    final literal = RegExp(r"(version|buildNumber):\s*'");
+    // A hardcoded version starts with a digit. Reading pubspec.yaml does not:
+    // `startsWith('version:')` puts a quote where the value would be.
+    final literal = RegExp(r"(version|buildNumber):\s*'[0-9]");
     for (final entity in Directory('test').listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
       final text = entity.readAsStringSync();
