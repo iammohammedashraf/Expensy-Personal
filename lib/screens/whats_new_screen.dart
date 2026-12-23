@@ -85,6 +85,33 @@ const List<ReleaseNotes> kReleaseNotes = [
         detailAr:
             'كان بيعيد التحميل على عدد السطور، فتعديل مبلغ في مكانه أو تقسيمة اتغيرت أو أسعار بتوصل بعد أول رسم كانت بتسيبه على الرقم القديم وشيت الاتجاهات أصلاً صح. بقى بيعيد التحميل على السطور نفسها.',
     ),
+    ChangeItem(
+        Icons.view_agenda_rounded,
+        'More is one short row per tool',
+        'The hub\'s nine tools are short rows now: an icon, the name and the one number that matters, two to a row at half the height they were. Circles count circles, plans count open plans, and Analysis says the period it opens on.',
+        kind: ChangeKind.change,
+        titleAr: 'المزيد بقى سطر قصير لكل أداة',
+        detailAr:
+            'أدوات المزيد التسعة بقت سطور قصيرة: أيقونة والاسم والرقم الوحيد اللي يهم، اتنين في السطر بنص الطول اللي كانوا عليه. الجمعيات بتعد الجمعيات، والخطط بتعد الخطط المفتوحة، والتحليل بيقول الفترة اللي بيفتح عليها.',
+    ),
+    ChangeItem(
+        Icons.event_repeat_rounded,
+        'Instalments say what is left and when they end',
+        'The month\'s figure carries the whole picture beside it, what is still to be paid across every plan, and each card says what is left of what its plans started at and the month of the last payment. A card with nothing open shows no line, and the title now sits on the same axis as the month and the figure.',
+        kind: ChangeKind.feature,
+        titleAr: 'التقسيط بقى بيقول فاضل إيه وبيخلص إمتى',
+        detailAr:
+            'رقم الشهر بقى جنبه الصورة الكاملة، اللي لسه متبقي على كل الخطط، وكل بطاقة بتقول فاضل إيه من اللي خططها بدأت بيه وشهر آخر قسط. والبطاقة اللي مفيش عليها حاجة مفتوحة مابتعرضش سطر، والعنوان بقى على نفس محور الشهر والرقم.',
+    ),
+    ChangeItem(
+        Icons.account_balance_wallet_rounded,
+        'The card page has one available figure',
+        'The top figure was the statement\'s own available, which left out what the running plans will still take, while a row underneath showed the true one, so the same card offered two answers. The top figure is what he can still spend now, and the still-to-be-billed amount explains it in the sentence under it instead of competing with it.',
+        kind: ChangeKind.fix,
+        titleAr: 'صفحة البطاقة بقى لها رقم متاح واحد',
+        detailAr:
+            'الرقم اللي فوق كان المتاح بتاع الكشف، اللي مابيحسبش اللي الخطط الجارية لسه هتاخده، والسطر اللي تحته كان بيوري الرقم الصح، فالبطاقة الواحدة كانت بتدي إجابتين. الرقم اللي فوق بقى الفلوس اللي يقدر يصرفها دلوقتي، والمبلغ اللي لسه هيتفوتر بيشرحه في الجملة اللي تحته بدل ما ينافسه.',
+    ),
   ], headlineAr: 'دفتر واحد'),
   ReleaseNotes('1.22.2.0.134', 'One Door', Color(0xFFFF6F5E), [
     ChangeItem(
