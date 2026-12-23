@@ -199,6 +199,42 @@ void main() {
     expect(bank.balance, 1000);
   });
 
+  test('a correction that lowers the balance carries sys_withdraw, and a removal puts it back',
+      () async {
+    await db.insertAccount(Account(
+      id: 'acc_bank',
+      name: 'Bank',
+      type: 'bank',
+      balance: 1000,
+      currency: 'EGP',
+      colorValue: 0xFF1E88E5,
+    ));
+    // A Cashew balance correction that takes 60 out: income=0 on the row.
+    final draft = _draft(_csv([
+      'Bank,60,EGP,,,2025-04-02 09:00:00.000,false,null,'
+          'Balance Correction,,,,,,',
+    ]));
+    expect(draft.balanceEdits.single.type, 'expense');
+
+    await CashewImportApplier.apply(
+      draft: draft,
+      existingAccounts: await db.getAccounts(),
+      batchId: 'b_withdraw',
+    );
+
+    final row = (await db.getTransactions()).single;
+    expect(row.type, 'correction');
+    expect(row.categoryId, 'sys_withdraw');
+    expect(row.isCorrectionDeposit, isFalse);
+    var bank = (await db.getAccounts()).firstWhere((a) => a.id == 'acc_bank');
+    expect(bank.balance, 940);
+
+    final removal = await ImportBatchService.removeBatch('b_withdraw');
+    expect(removal.removed, 1);
+    bank = (await db.getAccounts()).firstWhere((a) => a.id == 'acc_bank');
+    expect(bank.balance, 1000);
+  });
+
   test('a removal reverses the balance of the rows it takes', () async {
     await db.insertAccount(Account(
       id: 'acc_bank',
