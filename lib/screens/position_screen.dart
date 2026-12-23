@@ -19,7 +19,7 @@ import 'analysis_screen.dart';
 import 'card_instalments_screen.dart';
 import 'debts_loans_screen.dart';
 import 'insights_screen.dart';
-import 'net_worth_screen.dart';
+import 'position_sheets.dart';
 import 'recurring_screen.dart';
 import 'transactions_screen.dart';
 
@@ -99,7 +99,10 @@ class _PositionScreenState extends State<PositionScreen> {
             // ── الآن ──────────────────────────────────────────────────
             _BandHeading(title: l10n.position_bandNow),
             const SizedBox(height: 10),
-            _Card(
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showSafeToSpendSheet(context, plan, cur),
+              child: _Card(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -140,6 +143,7 @@ class _PositionScreenState extends State<PositionScreen> {
                   ],
                 ],
               ),
+              ),
             ),
             const SizedBox(height: 10),
             _Card(
@@ -149,7 +153,7 @@ class _PositionScreenState extends State<PositionScreen> {
                     icon: Icons.account_balance_wallet_outlined,
                     label: l10n.position_netWorth,
                     value: formatAmount(app.liveNetWorth, cur),
-                    onTap: () => _push(context, const NetWorthScreen()),
+                    onTap: () => showWorthSheet(context),
                   ),
                   const _RowDivider(),
                   _Row(
@@ -185,9 +189,6 @@ class _PositionScreenState extends State<PositionScreen> {
     );
   }
 
-  void _push(BuildContext context, Widget screen) {
-    Navigator.of(context).push(ExpensyRoute(builder: (_) => screen));
-  }
 }
 
 // ── The Next band ──────────────────────────────────────────────────────────
@@ -221,7 +222,13 @@ class _NextBand extends StatelessWidget {
 
     return Column(
       children: [
-        _Card(
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => showForwardListSheet(context,
+              title: l10n.position_due30(formatAmount(parts.total, currency)),
+              items: due,
+              currency: currency),
+          child: _Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -272,6 +279,7 @@ class _NextBand extends StatelessWidget {
 
             ],
           ),
+          ),
         ),
         const SizedBox(height: 10),
         if (firstFive.isNotEmpty)
@@ -285,6 +293,17 @@ class _NextBand extends StatelessWidget {
                     label: firstFive[i].label,
                     value: '${day(firstFive[i].date)} · '
                         '${formatAmount(firstFive[i].amount, currency)}',
+                    onTap: () {
+                      final d = firstFive[i].date;
+                      showDaySheet(context,
+                          day: d,
+                          items: due
+                              .where((it) =>
+                                  it.date.year == d.year &&
+                                  it.date.month == d.month &&
+                                  it.date.day == d.day)
+                              .toList());
+                    },
                   ),
                 ],
               ],
@@ -301,6 +320,7 @@ class _NextBand extends StatelessWidget {
                   label: Numerals.digits(
                       DateFormat('MMMM').format(months[i].month)),
                   value: formatAmount(months[i].safeToSpend, currency),
+                  onTap: () => showMonthSheet(context, months[i], currency),
                 ),
               ],
             ],

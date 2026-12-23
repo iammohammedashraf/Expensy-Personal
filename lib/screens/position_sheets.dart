@@ -1,0 +1,378 @@
+// note: The five sheets the Position screen opens. Each one is a list of what
+// a figure is made of, and every row inside opens the object it names. They are
+// drawn as glass panes, the same way every other sheet in the app is.
+// lib/screens/position_sheets.dart
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../l10n/app_localizations.dart';
+import '../providers/app_provider.dart';
+import '../providers/forecast.dart';
+import '../theme/app_theme.dart';
+import '../theme/ember.dart';
+import '../theme/glass.dart';
+import '../utils/numerals.dart';
+import 'accounts_screen.dart';
+import 'assets_screen.dart';
+import 'card_instalments_screen.dart';
+import 'certificates_screen.dart';
+import 'debts_loans_screen.dart';
+import 'gam3ya_screen.dart';
+
+String _day(DateTime d) => Numerals.digits(DateFormat('d MMM').format(d));
+
+// ── 1. Safe to spend ───────────────────────────────────────────────────────
+Future<void> showSafeToSpendSheet(
+    BuildContext context, CashFlowPlan plan, String currency) {
+  final l10n = AppLocalizations.of(context)!;
+  return showGlassSheet(
+    context,
+    builder: (_) => _SheetShell(
+      title: l10n.position_safeToSpend,
+      headline: formatAmount(plan.safeToSpend, currency),
+      children: [
+        _SRow(
+          label: l10n.position_available,
+          value: formatAmount(plan.availableNow, currency),
+        ),
+        _SRow(
+          label: l10n.position_committed,
+          value: formatAmount(plan.committed, currency),
+          subtitle: l10n.position_until(_day(plan.paydayWindowEnd)),
+        ),
+        _SRow(
+          label: l10n.position_reserve,
+          value: formatAmount(plan.minReserve, currency),
+        ),
+        _SRow(
+          label: l10n.position_lowest,
+          value: formatAmount(plan.lowest, currency),
+          subtitle: _day(plan.lowestDate),
+        ),
+        if (plan.obligations.isNotEmpty) ...[
+          const _SHeading(),
+          for (final i in plan.obligations)
+            _SRow(
+              label: i.label,
+              value: formatAmount(i.amount, currency),
+              subtitle: _day(i.date),
+            ),
+        ],
+        if (plan.assumedNoPayout.isNotEmpty) ...[
+          const _SHeading(),
+          for (final name in plan.assumedNoPayout)
+            _SRow(label: l10n.position_assumedNoPayout(name), value: ''),
+        ],
+        if (plan.leftOutNoTurn.isNotEmpty)
+          for (final name in plan.leftOutNoTurn)
+            _SRow(label: l10n.position_leftOutNoTurn(name), value: ''),
+      ],
+    ),
+  );
+}
+
+// ── 2. Worth ───────────────────────────────────────────────────────────────
+Future<void> showWorthSheet(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  final app = context.read<AppProvider>();
+  final cur = app.settings.currency;
+  void push(Widget screen) => Navigator.of(context)
+      .push(ExpensyRoute(builder: (_) => screen));
+
+  return showGlassSheet(
+    context,
+    builder: (_) => _SheetShell(
+      title: l10n.position_netWorth,
+      headline: formatAmount(app.liveNetWorth, cur),
+      children: [
+        _SRow(
+          label: l10n.position_cash,
+          value: formatAmount(app.totalLiquidAccountsValue, cur),
+          onTap: () => push(const AccountsScreen()),
+        ),
+        _SRow(
+          label: l10n.position_gold,
+          value: formatAmount(app.totalGoldValue, cur),
+          onTap: () => push(const AccountsScreen()),
+        ),
+        _SRow(
+          label: l10n.position_assets,
+          value: formatAmount(app.totalAssetsValue, cur),
+          onTap: () => push(const AssetsScreen()),
+        ),
+        _SRow(
+          label: l10n.position_certificates,
+          value: formatAmount(app.totalCertificatesValue, cur),
+          onTap: () => push(const CertificatesScreen()),
+        ),
+        _SRow(
+          label: l10n.position_lent,
+          value: formatAmount(app.totalLentMoneyValue, cur),
+          onTap: () => push(const DebtsLoansScreen(initialTab: 1)),
+        ),
+        const _SHeading(),
+        _SRow(
+          label: l10n.position_cards,
+          value: formatAmount(app.totalDebtAccounts, cur),
+          onTap: () => push(const AccountsScreen()),
+        ),
+        _SRow(
+          label: l10n.position_loans,
+          value: formatAmount(app.totalOutstandingLoanDebt, cur),
+          onTap: () => push(const DebtsLoansScreen(initialTab: 3)),
+        ),
+        _SRow(
+          label: l10n.position_instalments,
+          value: formatAmount(app.totalInstalmentCommitments, cur),
+          onTap: () => push(const CardInstalmentsScreen()),
+        ),
+        _SRow(
+          label: l10n.position_circles,
+          value: formatAmount(app.totalGam, cur),
+          onTap: () => push(const Gam3yaScreen()),
+        ),
+        const _SHeading(),
+        _SRow(
+          label: l10n.position_addAsset,
+          value: '',
+          onTap: () => AssetsScreen.openAssetSheet(context),
+        ),
+      ],
+    ),
+  );
+}
+
+// ── 3. A set of lines: the forward list, a month, a day ────────────────────
+Future<void> showForwardListSheet(
+  BuildContext context, {
+  required String title,
+  required List<ForecastItem> items,
+  required String currency,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  return showGlassSheet(
+    context,
+    builder: (_) => _SheetShell(
+      title: title,
+      headline: formatAmount(
+          items.fold<double>(0, (a, i) => a + i.amount), currency),
+      children: [
+        _SRow(label: l10n.position_itemsCount(Numerals.count(items.length)),
+            value: ''),
+        const _SHeading(),
+        for (final i in items)
+          _SRow(
+            label: i.label,
+            value: formatAmount(i.amount, currency),
+            subtitle: _day(i.date),
+          ),
+      ],
+    ),
+  );
+}
+
+Future<void> showMonthSheet(
+    BuildContext context, ForecastMonth month, String currency) {
+  final l10n = AppLocalizations.of(context)!;
+  return showGlassSheet(
+    context,
+    builder: (_) => _SheetShell(
+      title: Numerals.digits(DateFormat('MMMM yyyy').format(month.month)),
+      headline: formatAmount(month.safeToSpend, currency),
+      children: [
+        _SRow(
+            label: l10n.position_income,
+            value: formatAmount(month.income, currency)),
+        _SRow(
+            label: l10n.position_committed,
+            value: formatAmount(month.commitments, currency)),
+        _SRow(
+            label: l10n.position_variable,
+            value: formatAmount(month.variableEstimate, currency)),
+        const _SHeading(),
+        for (final i in month.items)
+          _SRow(
+            label: i.label,
+            value: formatAmount(i.amount, currency),
+            subtitle: _day(i.date),
+          ),
+      ],
+    ),
+  );
+}
+
+Future<void> showDaySheet(
+  BuildContext context, {
+  required DateTime day,
+  required List<ForecastItem> items,
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  final app = context.read<AppProvider>();
+  final cur = app.settings.currency;
+  final start = DateTime(day.year, day.month, day.day);
+  final end = start.add(const Duration(days: 1));
+  final txs = app.transactions
+      .where((t) => !t.date.isBefore(start) && t.date.isBefore(end))
+      .toList();
+
+  return showGlassSheet(
+    context,
+    builder: (_) => _SheetShell(
+      title: _day(day),
+      headline: '',
+      children: [
+        for (final i in items)
+          _SRow(
+            label: i.label,
+            value: formatAmount(i.amount, cur),
+          ),
+        if (items.isNotEmpty && txs.isNotEmpty) const _SHeading(),
+        for (final t in txs)
+          _SRow(
+            label: app.categoryDisplayName(t.categoryId,
+                fallback: t.categoryId),
+            value: formatAmount(t.amount, cur),
+          ),
+        if (items.isEmpty && txs.isEmpty)
+          _SRow(label: l10n.position_nothingThatDay, value: ''),
+      ],
+    ),
+  );
+}
+
+// ── The shell and its rows ─────────────────────────────────────────────────
+class _SheetShell extends StatelessWidget {
+  const _SheetShell({
+    required this.title,
+    required this.headline,
+    required this.children,
+  });
+
+  final String title;
+  final String headline;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      initialChildSize: 0.72,
+      minChildSize: 0.4,
+      maxChildSize: 0.94,
+      expand: false,
+      builder: (context, controller) => Container(
+        decoration: const BoxDecoration(
+          color: Ember.surfaceAlt,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(top: BorderSide(color: Ember.lineStrong)),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Ember.lineStrong,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: Ember.text)),
+                  if (headline.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(headline,
+                        style: const TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: Ember.text,
+                            letterSpacing: -0.6)),
+                  ],
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                controller: controller,
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+                children: children,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SHeading extends StatelessWidget {
+  const _SHeading();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Divider(height: 18, color: Ember.line);
+}
+
+class _SRow extends StatelessWidget {
+  const _SRow({
+    required this.label,
+    required this.value,
+    this.subtitle,
+    this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final String? subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 9),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Ember.text)),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Text(subtitle!,
+                      style:
+                          const TextStyle(fontSize: 11, color: Ember.faint)),
+              ],
+            ),
+          ),
+          if (value.isNotEmpty)
+            Text(value,
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Ember.text)),
+          if (onTap != null) ...[
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded,
+                size: 16, color: Ember.faint),
+          ],
+        ],
+      ),
+    );
+    if (onTap == null) return body;
+    return GestureDetector(
+        behavior: HitTestBehavior.opaque, onTap: onTap, child: body);
+  }
+}
