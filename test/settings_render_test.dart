@@ -18,6 +18,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/settings_screen.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/app_version.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -119,10 +120,15 @@ void main() {
 
   testWidgets('Settings at phone size', (tester) async {
     PackageInfo.setMockInitialValues(
-      appName: 'Expensy',
-      packageName: 'com.ma.expensy',
-      version: '1.10.15',
-      buildNumber: '60',
+      appName: 'Qirsh',
+      packageName: 'com.egyqirsh',
+      version: kAppVersion,
+      buildNumber: File('pubspec.yaml')
+          .readAsLinesSync()
+          .firstWhere((l) => l.startsWith('version:'))
+          .split('+')
+          .last
+          .trim(),
       buildSignature: '',
     );
     await _loadFonts();

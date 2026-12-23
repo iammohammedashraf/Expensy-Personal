@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +18,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/app_version.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/screens/settings_screen.dart';
 
@@ -28,6 +30,24 @@ Future<ByteData> _fontBytes(String path) async {
   } catch (_) {
     return ByteData.view(File(path).readAsBytesSync().buffer);
   }
+}
+
+
+/// The version chip reads PackageInfo, which no widget test can answer, so the
+/// frame used to show the placeholder "v..." instead of the app's version. The
+/// mock is filled from the app's own constants and the build number in
+/// pubspec.yaml, so it cannot go stale the way a hardcoded one does.
+void _mockPackageInfo() {
+  final line = File('pubspec.yaml')
+      .readAsLinesSync()
+      .firstWhere((l) => l.startsWith('version:'));
+  PackageInfo.setMockInitialValues(
+    appName: 'Qirsh',
+    packageName: 'com.egyqirsh',
+    version: kAppVersion,
+    buildNumber: line.split('+').last.trim(),
+    buildSignature: '',
+  );
 }
 
 Future<void> _loadFonts() async {
@@ -144,6 +164,7 @@ void main() {
 
   for (final locale in const ['en', 'ar']) {
     testWidgets('the settings screen draws in $locale', (tester) async {
+      _mockPackageInfo();
       await _loadFonts();
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
