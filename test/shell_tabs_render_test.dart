@@ -123,10 +123,32 @@ void main() {
 
       await tester.pumpWidget(_app(app, entry.value));
       await _settle(tester);
-      while (tester.takeException() != null) {}
+      // Drain what the shell's four screens throw on the way up, but keep the
+      // first one: if the bar never drew, that message is the reason.
+      Object? firstError;
+      for (var e = tester.takeException(); e != null; e = tester.takeException()) {
+        firstError ??= e;
+      }
 
-      // The bar itself: four destinations, none of them hidden.
-      expect(find.byType(NavigationDestination), findsNWidgets(4));
+      // The bar itself: four destinations, none of them hidden. Found by the
+      // icons the bar draws for each id, which is how the navbar test reads the
+      // bar; the destination widgets themselves sit inside the bar's own
+      // builder and are not matched by type here.
+      expect(find.byType(NavigationBar), findsOneWidget,
+          reason: 'the shell did not draw its bar. First error: $firstError');
+      for (final icon in [
+        Icons.home_outlined,
+        Icons.receipt_long_outlined,
+        Icons.account_balance_outlined,
+        Icons.more_horiz_outlined,
+      ]) {
+        expect(
+            find.descendant(
+              of: find.byType(NavigationBar),
+              matching: find.byIcon(icon),
+            ),
+            findsOneWidget);
+      }
       await _capture(tester, 'shell-home-${entry.key}');
 
       // The new tab, opened from the bar like a person would open it.
