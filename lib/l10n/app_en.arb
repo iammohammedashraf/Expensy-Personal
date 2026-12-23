@@ -3103,6 +3103,10 @@
   "accountDetail_net": "Net",
   "accountDetail_netThisPeriod": "Net this period",
   "accountDetail_beforeThat": "Before that",
+  "accountDetail_dayMovement": "Movement",
+  "@accountDetail_dayMovement": {
+    "description": "Before a day header's figure on the account page: what the day did to this account's balance, transfers and corrections included."
+  },
   "accountDetail_transfers": "Transfers",
   "accountDetail_linkedItems": "Linked gam3ya, loans & recurring",
   "accountDetail_filterAll": "All",

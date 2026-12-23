@@ -1942,6 +1942,10 @@
   "accountDetail_net": "الصافي",
   "accountDetail_netThisPeriod": "صافي الفترة",
   "accountDetail_beforeThat": "الفترة اللي قبلها",
+  "accountDetail_dayMovement": "حركة",
+  "@accountDetail_dayMovement": {
+    "description": "Before a day header's figure on the account page: what the day did to this account's balance, transfers and corrections included."
+  },
   "accountDetail_transfers": "التحويلات",
   "accountDetail_linkedItems": "الجمعيات والقروض والمتكرر المرتبطة",
   "accountDetail_filterAll": "الكل",

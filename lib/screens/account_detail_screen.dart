@@ -978,16 +978,32 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               final total = dayTotals[day] ?? 0;
               if (total == 0) return const SizedBox.shrink();
               final text = formatAmount(total.abs(), acc.currency);
-              return Text(
-                (total > 0 ? '+' : '−') + text,
-                key: const Key('accDayTotal'),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.2,
-                  color: total > 0 ? kSuccessColor : kDangerColor,
+              // The transactions list's day header answers what came in minus
+              // what went out. This one answers what the day did to the
+              // balance, transfers and corrections included, so it says which
+              // of the two it is: two headers over figures that can differ
+              // must not carry the same word.
+              return Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(
+                  l10n.accountDetail_dayMovement,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Ember.muted,
+                  ),
                 ),
-              );
+                const SizedBox(width: 6),
+                Text(
+                  (total > 0 ? '+' : '−') + text,
+                  key: const Key('accDayTotal'),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.2,
+                    color: total > 0 ? kSuccessColor : kDangerColor,
+                  ),
+                ),
+              ]);
             }),
           ]),
         ),
