@@ -100,7 +100,8 @@ void main() {
     expect(appVersion, contains('kAppBuild = ${latest.build}'));
 
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains('version: 1.22.1+${latest.build}'));
+    final three = latest.version.split('.').take(3).join('.');
+    expect(pubspec, contains('version: $three+${latest.build}'));
 
     final gradle = File('android/app/build.gradle').readAsStringSync();
     expect(gradle, contains('versionName = "${latest.version}"'));

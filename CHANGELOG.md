@@ -187,7 +187,80 @@ new-look:
   en: New Look
   ar: New Look
   opened: 1.3.0.0.32
+glass:
+  en: Glass
+  ar: زجاج
+  opened: 1.22.1.2.132
+counted-once:
+  en: Counted Once
+  ar: مرة واحدة
+  opened: 1.22.1.3.133
+one-door:
+  en: One Door
+  ar: باب واحد
+  opened: 1.22.2.0.134
+the-record:
+  en: The Record
+  ar: السجل
+  opened: 1.22.2.1.135
 -->
+
+## [1.22.2.1.135] - 2026-12-23 · the-record
+
+### Added
+- **The record.** CHANGELOG.md holds one entry per build, dated, in both languages, and it is the only place a change is written.
+- **The gate reads the record.** The build runs the generator with --check and stops when the four version places or the app's generated record disagree with it.
+- **The generated code is verified.** The build regenerates the database layer and the localizations and fails, naming the files, when they do not match their sources.
+
+### Changed
+- **What's new reads the record.** One entry per build, and the card groups by the piece of work rather than by the day or the headline, so a work that grew across builds is one card stamped with its newest number.
+- **The baseline is written on every launch.** A fresh install, a silenced version and a card that never drew all record where the person was, so a card can no longer cover two versions at once.
+- **One release per version.** Each version gets its own tag, made with its first build and never moved, and later builds of it land as assets on that release.
+- **About prints the number once**, in the short form, with the build counter read as a counter instead of a fifth part of the version.
+
+### Fixed
+- **The release body carries its Arabic half.** The extractor stopped at the first heading and every Arabic half opens with one, so only English was ever published and an Arabic screen showed nothing.
+
+
+## [1.22.2.0.134] - 2026-12-23 · one-door
+
+### Added
+- **A fourth tab.** Position sits in the bar between Transactions and More, and it is where the app answers where you stand.
+- **Position, in three bands.** Now: safe to spend with the two lines that explain it, the shortfall when the plan goes under, net worth as a row and the reserve. Next: what is due in thirty days with its parts, the next five dues and the next three months. Past: the period's spending and income, the change against the window before it, the biggest expense and the top six categories, each opening its own rows, and a row into the full analysis.
+- **The thirty-day total says its parts.** Bills, instalments, loans and what he owes people, four parts that sum to the headline. Every line it counted before is in one of the four and savings goals stay outside it, so the headline figure does not move.
+- **Five sheets.** Safe to spend's arithmetic, with every committed amount and its date, the reserve, the lowest point and the circles the plan leaves out; Worth, with a door on every row and add-an-asset; the forward list, from the thirty-day total; a month's projection, itemized; and a day, with the lines due and the transactions recorded. A row that names an object opens it, and a row that only names a figure does not pretend to.
+- **A month grid.** One cell per day, a dot on every day something is due, today outlined, and a cell opens that day's sheet. The week starts on Saturday.
+- **Every figure opens its rows.** Spent opens the transactions list on the period's expenses and income on its income. The list shows the period as a chip under the header with a clear, because a filter the reader cannot see is a filter they will read as missing money, and it counts as one active filter so the badge agrees with the list. The filter sheet gains a period row beside the amount range: both ends picked together, an any-period state when nothing is set, a clear, and a place in the active-filter strip and in reset-all.
+- **Trends is a sheet in Position.** Analysis goes from four tabs to three: this month, year by year, Wrapped. The Trends body is the same widget on the same engine, hosted by the Past band, so nothing is recomputed and no money code moved. The tile on Home that opened Trends opens the Past band.
+
+### Changed
+- **More is one door.** The gear, the "N tools" subtitle, the net-worth hero and the Settings card are gone from More; its four sections are one grid under Tools, and the three cards whose rows now live in Settings are gone from it. The settings body is drawn by More and nowhere else, so no tree can hold two settings screens.
+- **The settings body is four sections, with the three chips on top.** Theme, language and currency jump to their row, then Display, Transactions, Data & backup and About. Haptics moves into Display, currency and categories into Transactions, the display name into About, and trash into Data beside the new backup and export rows and a count line. Out: the dynamic-colour switch, the What's new row and the developer dialog. The privacy row is a line under About instead of a row with no action.
+- **The net-worth doors lead to the composition.** Home's net-worth card, the net-worth history tile and the net-worth shortcut inside Accounts open the Position screen with the Worth sheet already up. More drops the outlook, net worth and calendar cards, because their doors are in the tab now.
+
+### Fixed
+- **The Cashew import button speaks the screen's language.** It was a hardcoded English label in an otherwise localised screen, so an Arabic phone showed it in English.
+- **The band labels keep their joins in Arabic.** The letter-spacing that makes NOW and NEXT read as labels pulled the Arabic word apart, so it is off in Arabic, as it is on the account group headers.
+
+## [1.22.1.3.133] - 2026-12-23 · counted-once
+
+### Fixed
+- **The duplicate warning means it.** It fired on any two payments that cost the same, whatever they were for, and the dialog then listed three lines that said only the amount and the date. It compares the account, the card the money left on, the amount in its own currency, the direction, two calendar days and the words now. Two coffees on consecutive days are not one payment any more, and a payment made on a debit card is caught when it is entered twice instead of never being caught at all. Each row in the dialog carries the words, the category, the account when it is not the one you are saving on, and the time.
+- **Money in / out finds them.** A transfer carries its own category, so the chip matched nothing while the summary above it counted 3,831.50 of transfers. The four chips cover everything exactly once, and each day header carries what that day did to the account, signed, so a day of spending and a day of moving money read without adding the rows up by hand.
+- **A transfer counts once.** That 3,831.50 was the same money counted twice: a transfer onto a card that belongs to the account puts both legs on that account. One figure per transfer now, signed, summed by its group.
+- **A hand edit is in the history, and names its entry.** A manual balance edit and a reconcile both write one row and name the transaction they wrote, so the row opens it, the chevron only appears when there is something to open, and deleting the correction is the undo. Gold repricing writes none. The period line stops calling a balance change income: money in and out come from transactions, and loans landing, savings contributions and corrections are their own figure, Balance changes.
+- **The card page has a name for each figure.** What the issuer still allows is Credit available, and Available is what is left after the instalments, on the card page, the cards header and the account pickers. A card that owes nothing says when the next statement is instead of counting down to a payment that does not exist, and the instalments tile names the month it shows.
+
+## [1.22.1.2.132] - 2026-12-23 · glass
+
+### Changed
+- **One surface for every sheet.** Twenty-one sheets that each painted their own block now open on the shared pane, in both languages, with the same blur and the same corners. Three keep their own surface: the certificates list, a certificate's page, and the accounts add/edit sheet, because each is wrapped in a theme of its own that paints an opaque box over the backdrop, and a sheet that comes up light on black would be worse than one left alone.
+- **The action button is the app's accent.** Every sheet that saves, applies or confirms draws its button in the app's own accent instead of the theme's lavender primary.
+- **Two buttons that could not be seen.** Create Preset and Save Changes sat at the end of forms longer than a phone, below the fold. Both are pinned under the scroll now, so the button that finishes a form is on the first screen.
+- **The account groups speak Arabic.** CASH & BANK and CARDS & PAYLATER were the English words themselves, used as lookup keys, so an Arabic sheet carried them in Latin. They read نقد وبنك, محافظ إلكترونية, مدخرات and بطاقات ودفع آجل, and the letter-spacing that makes the Latin capitals read as a label is off for Arabic, where it pulls the joins apart.
+
+### Fixed
+- **Backups carry the app's name.** A backup was still called expensy_backup_..., the automatic ones expensy_auto_..., the snapshot taken before a restore expensy_prerestore_... and the selective export expensy_selective_backup_.... They are qirsh_... now, and so are the Excel export and the PDF report. Files already on your phone keep their names and still restore, and the automatic backup's retention counts both names so none is left stranded on the device.
 
 ## [1.22.1.2.131] - 2026-12-22 · one-figure
 
@@ -776,6 +849,9 @@ new-look:
 - **Advanced filters.** Colour dots on accounts, Min and Max EGP, a Debts & Lending group, and Balance Correction kept separate.
 - **Gam3ya, instalments, your categories.** Gam3ya circles, card instalment plans, and your own category scheme, all offline.
 
+
+
+
 <!-- ar -->
 # Changelog
 
@@ -966,7 +1042,80 @@ new-look:
   en: New Look
   ar: New Look
   opened: 1.3.0.0.32
+glass:
+  en: Glass
+  ar: زجاج
+  opened: 1.22.1.2.132
+counted-once:
+  en: Counted Once
+  ar: مرة واحدة
+  opened: 1.22.1.3.133
+one-door:
+  en: One Door
+  ar: باب واحد
+  opened: 1.22.2.0.134
+the-record:
+  en: The Record
+  ar: السجل
+  opened: 1.22.2.1.135
 -->
+
+## [1.22.2.1.135] - 2026-12-23 · the-record
+
+### جديد
+- **السجل.** CHANGELOG.md فيه مدخل لكل بناء، بتاريخه، بلغتين، وهو المكان الوحيد اللي بيتكتب فيه التغيير.
+- **الـgate بيقرا السجل.** البناء بيشغّل المولّد بالفحص وبيقف لما الأربع حتت اللي فيها الرقم أو السجل المتولّد جوه التطبيق يختلفوا معاه.
+- **الكود المتولّد بيتحقق.** البناء بيعيد توليد طبقة قاعدة البيانات والترجمات وبيقف، وبيسمّي الملفات، لما ما يطابقوش مصادرهم.
+
+### اتغير
+- **«ما الجديد» بيقرا السجل.** مدخل لكل بناء، والكارت بيجمع بالشغل نفسه بدل اليوم أو العنوان، فالشغل اللي كبر على بنايات هو كارت واحد بختم أحدث رقم فيه.
+- **الأساس بيتكتب في كل فتحة.** أول تثبيت، والنسخة اللي اتسكتت، والكارت اللي ما اترسمش، كلهم بيسجلوا الشخص كان فين، فمستحيل كارت يغطي نسختين مرة واحدة.
+- **إصدار لكل نسخة.** كل نسخة ليها تاجها، بيتعمل مع أول بناء فيها ومش بيتحرك، وبناياتها الجديدة بتنزل أصول على نفس الإصدار.
+- **About بيطبع الرقم مرة واحدة**، بالشكل القصير، وعدّاد البناء بيتقرا عدّاد مش خامس جزء من النسخة.
+
+### اتصلح
+- **بودي الإصدار بقى شايل نصفه العربي.** المستخرج كان بيقف عند أول عنوان وكل نصف عربي بيفتح بعنوان، فماكانش بيتنشر غير الإنجليزي، والشاشة العربي كانت بتعرض ولا حاجة.
+
+
+## [1.22.2.0.134] - 2026-12-23 · one-door
+
+### جديد
+- **تاب رابع.** المركز قعد في الشريط بين المعاملات والمزيد، وهو مكان إجابة التطبيق عن «أنا واقف فين».
+- **المركز، على تلات شرايط.** دلوقتي: الآمن للصرف بالسطرين اللي بيشرحوه، والعجز لما الخطة تنزل تحت، وصافي الثروة كسطر، والاحتياطي. الجاي: اللي مستحق في تلاتين يوم بمكوّناته، وخمس استحقاقات جاية، وتلات شهور جاية. اللي فات: صرف الفترة ودخلها، والتغيّر مقابل الفترة اللي قبلها، وأكبر مصروف، وأكبر ست فئات، كل واحد بيفتح سطوره، وسطر للتحليل الكامل.
+- **إجمالي التلاتين يوم بقى بيقول مكوّناته.** فواتير، وأقساط، وقروض، واللي هو مدين بيه لناس: أربع حتت مجموعهم هو العنوان. وكل سطر كان داخل فيه موجود في واحدة من الأربعة، ومدخرات الأهداف فضلت برّه، فالعنوان ما اتحركش.
+- **خمس شيتات.** حساب الآمن للصرف، وكل مبلغ محجوز بتاريخه، والاحتياطي، وأوطى نقطة، والدواير اللي الخطة بتستبعدها؛ والثروة، وعلى كل سطر باب وزرار إضافة أصل؛ وقايمة الالتزامات الجاية، من إجمالي التلاتين يوم؛ وتوقّع شهر، مفصّل؛ ويوم، بالسطور المستحقة والمعاملات المسجّلة. والسطر اللي بيسّمّي حاجة بيفتحها، والسطر اللي بيسّمّي رقم بس ما بيدّعيش.
+- **شبكة الشهر.** خانة لكل يوم، ونقطة على كل يوم عليه حاجة مستحقة، والنهاردة متحوّط، والخانة بتفتح شيت اليوم. والأسبوع بيبدأ السبت.
+- **كل رقم بيفتح سطوره.** المصروف بيفتح قايمة المعاملات على مصاريف الفترة، والدخل على دخلها. والقايمة بتوري الفترة كشريحة تحت الهيدر بزرار مسح، لأن فلتر القاري مش شايفه بيقراه فلتر ناقص فلوس، وبيتحسب كفلتر واحد شغّال فالشريحة تتفق مع القايمة. وشيت الفلتر بقى فيه سطر فترة جنب مدى المبلغ: الطرفين بيتختاروا مع بعض، وحالة «أي فترة» لما مفيش حاجة، ومسح، ومكان في شريط الفلاتر الشغّالة وفي مسح الكل.
+- **الاتجاهات بقت شيت في المركز.** التحليل بقى تلات تابات بدل أربعة: الشهر ده، سنة بسنة، والتغليف. وجسم الاتجاهات هو نفس الويدجت على نفس المحرك، مضيفه شريط اللي فات، فمفيش حاجة بتتحسب تاني ومفيش كود فلوس اتحرك. والبلاطة في الرئيسية اللي كانت بتفتح الاتجاهات بقت بتفتح شريط اللي فات.
+
+### اتغير
+- **المزيد بقى باب واحد.** الجير، وسطر «N أدوات»، وهيرو صافي الثروة، وكارت الإعدادات اتشالوا من المزيد؛ أقسامه الأربعة بقوا شبكة واحدة تحت الأدوات، والتلات كروت اللي سطورهم بقت في الإعدادات اتشالوا منه. وجسم الإعدادات بيترسم في المزيد وبس، فمفيش شجرة بتحمل شاشتين إعدادات.
+- **جسم الإعدادات أربع أقسام، والتلات شرائح فوق.** الثيم واللغة والعملة بينطّوا لسطرهم، وبعدهم العرض، والمعاملات، والبيانات والنسخ الاحتياطي، وحول. الاهتزاز راح للعرض، والعملة والفئات راحوا للمعاملات، واسمك راح لحول، وسلة المهملات راحت للبيانات جنب سطور الباك اب والتصدير الجديدة وسطر عدّ. وخرج: سويتش اللون الديناميكي، وسطر «الجديد في»، ونافذة المطوّر. وسطر الخصوصية بقى سطر تحت حول بدل سطر من غير فعل.
+- **أبواب صافي الثروة بقت بتوصل للتكوين.** كارت صافي الثروة في الرئيسية، وبلاطة تاريخه، والاختصار جوه الحسابات، بيفتحوا شاشة المركز وشيت الثروة مفتوح. والمزيد شال كروت النظرة المستقبلية وصافي الثروة والتقويم، لأن أبوابهم بقت في التاب.
+
+### اتصلح
+- **زرار استيراد كاشيو بقى بلغة الشاشة.** كان ليبل إنجليزي مكتوب في شاشة متعرّبة بالكامل، فالموبايل العربي كان بيوريه بالإنجليزي.
+- **عناوين الشرايط بقت محافظة على وصلاتها في العربي.** المسافة بين الحروف اللي بتخلي NOW وNEXT يتقروا كعنوان كانت بتفك الكلمة العربي، فاتشالت من العربي زي ما اتشالت من عناوين مجموعات الحسابات.
+
+## [1.22.1.3.133] - 2026-12-23 · counted-once
+
+### اتصلح
+- **تحذير التكرار بقى بيفرّق.** كان بيطلع على أي معاملتين بنفس المبلغ مهما كانوا، والنافذة بعدها كانت بتوري تلات سطور مش مكتوب فيهم غير المبلغ والتاريخ. بقى بيقارن الحساب، والكارت اللي الفلوس خرجت منه، والمبلغ بعملته، والاتجاه، ويومين ميلاديين، والكلام. قهوتين في يومين ورا بعض مش معاملة واحدة خلاص، والمعاملة على كارت الدفع بقت بتتكشف لو اتسجلت مرتين بدل ما كانت تفوت خالص. وكل سطر في النافذة بقى شايل الكلام، والفئة، والحساب لو مش اللي بتسجل عليه، والوقت.
+- **داخل / خارج بقى بيلاقيهم.** التحويل ليه فئة خاصة، فالشريط ما كانش بيلاقي حاجة والسطر اللي فوقه بيعد ٣٬٨٣١٫٥٠ تحويلات. الأربع شرائح بقوا بيغطوا كل حاجة مرة واحدة، وكل عنوان يوم بقى شايل اللي اليوم عمله في الحساب، بإشارته، فيوم صرف ويوم تحويل بيتقروا من غير ما تجمع السطور بإيدك.
+- **التحويل بيتحسب مرة واحدة.** الـ ٣٬٨٣١٫٥٠ دول كانوا نفس الفلوس محسوبة مرتين: التحويل على كارت تابع للحساب بيخلي الرجلين على نفس الحساب. بقى رقم واحد لكل تحويل، بإشارته، مجموع بالمجموعة.
+- **تعديل الإيد في السجل وباسم معاملته.** تعديل الرصيد بإيدك والمطابقة بقوا بيكتبوا سطر واحد وبيسموا المعاملة اللي كتبوها، فالسطر بيفتحها، والسهم ما بيظهرش غير لما يكون فيه حاجة تتفتح، ومسح التصحيح هو التراجع. وإعادة تسعير الدهب ما بتكتبش حاجة. وسطر الفترة بقى ما بيسمّيش تغيير الرصيد دخل: الداخل والخارج من المعاملات بس، والقروض اللي بتنزل والمدخرات والتصحيحات بقوا رقم لوحدهم، تغييرات الرصيد.
+- **صفحة الكارت بقى لكل رقم اسم.** المتاح من الحد هو اللي المُصدر لسه بيسمح بيه، و«المتاح» هو اللي فاضل بعد الأقساط، في صفحة الكارت وهيدر الكروت واختيار الحساب. والكارت اللي مش عليه حاجة بيقول الكشف الجاي إمتى بدل ما يعدّ لدفعة مش موجودة، وبلاطة الأقساط بقت بتسمّي الشهر اللي بتوريه.
+
+## [1.22.1.2.132] - 2026-12-23 · glass
+
+### اتغير
+- **سطح واحد لكل شيت.** واحد وعشرين شيت كان كل واحد بيرسم بلوكه بقوا بيفتحوا على السطح المشترك، في اللغتين، بنفس التمويه ونفس الأركان. وتلاتة فضلوا على سطحهم: قائمة الشهادات، وصفحة الشهادة، وشيت إضافة وتعديل الحساب، لأن كل واحد منهم ملفوف بثيم بيرسم صندوق معتم فوق الخلفية، وشيت بيطلع فاتح على أسود أسوأ من شيت اتساب زي ما هو.
+- **زرار الشيت بلون التطبيق.** كل شيت بيحفظ أو بيطبّق أو بيأكد بقى بيرسم زراره بلون التطبيق بدل اللون البنفسجي الافتراضي.
+- **زراير مكانتش بتتشاف.** إنشاء نموذج وحفظ التغييرات كانوا في آخر فورم أطول من الموبايل، تحت الشاشة. الاتنين بقوا مثبّتين تحت الاسكرول، فالزرار اللي بيخلص الفورم بقى في أول شاشة.
+- **مجموعات الحسابات بقت بالعربي.** CASH & BANK و CARDS & PAYLATER كانوا الكلمات الإنجليزي نفسها ومستخدمين كمفاتيح، فالشيت العربي كان شايلهم بحروف لاتيني. بقوا نقد وبنك، محافظ إلكترونية، مدخرات، وبطاقات ودفع آجل، والمسافة بين الحروف اللي بتناسب اللاتيني اتشالت من العربي لأنها بتفك الوصل.
+
+### اتصلح
+- **الباك اب بقى باسم التطبيق.** الباك اب كان لسه اسمه expensy_backup_...، والاوتوماتيك expensy_auto_...، والنسخة اللي بتتعمل قبل الاسترجاع expensy_prerestore_...، والتصدير الانتقائي expensy_selective_backup_.... بقوا qirsh_... وكذلك تصدير الإكسل وتقرير الـ PDF. والملفات اللي على الموبايل فضلت باسمها ولسه بتترجع، والباك اب الاوتوماتيك لسه بيعدّ الاسمين فمفيش ملف بيتوه على الجهاز.
 
 ## [1.22.1.2.131] - 2026-12-22 · one-figure
 
