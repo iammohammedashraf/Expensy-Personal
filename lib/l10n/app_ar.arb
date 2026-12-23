@@ -936,7 +936,7 @@
   "backup_importFromTrackWallet": "الاستيراد من TrackWallet (.csv)",
   "backup_importedTransactions": "تم استيراد {count} معاملة بنجاح!",
   "onboarding_restoreTrackWallet": "الاستيراد من TrackWallet (.csv)",
-  "transfer_categoryLocked": "تحويلات بين الحسابات - فئة مغلقة تُطبّق تلقائيًا على كل تحويل",
+  "transfer_categoryLocked": "تحويل بين الحسابات - فئة مغلقة تُطبّق تلقائيًا على كل تحويل",
   "loans_noLoans": "لا توجد قروض مسجلة بعد",
   "loans_noLoansSub": "اضغط على + لتتبع القروض العقارية أو الشخصية أو الأقساط",
   "certificates_noCertificatesSub": "اضغط على + لتتبع الشهادات البنكية والودائع الثابتة",

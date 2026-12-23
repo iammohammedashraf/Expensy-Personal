@@ -3206,7 +3206,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transfer_categoryLocked =>
-      'تحويلات بين الحسابات - فئة مغلقة تُطبّق تلقائيًا على كل تحويل';
+      'تحويل بين الحسابات - فئة مغلقة تُطبّق تلقائيًا على كل تحويل';
 
   @override
   String get loans_noLoans => 'لا توجد قروض مسجلة بعد';

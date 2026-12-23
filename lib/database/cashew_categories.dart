@@ -94,7 +94,7 @@ const List<CashewCat> kSystemCategories = [
       0xFF8E6E53, 'People'),
   // The transfer category is the app's own, one row, locked: it is applied to
   // every transfer between accounts and can never be picked or swapped by hand.
-  CashewCat('sys_transfer', 'Transfers between accounts', 'تحويلات بين الحسابات',
+  CashewCat('sys_transfer', 'Transfers between accounts', 'تحويل بين الحسابات',
       'transfer', 0xFF4CAF50, 'Exchange'),
   CashewCat('sys_investment', 'Investment', 'استثمار', 'investment',
       0xFF2196F3, 'Money'),

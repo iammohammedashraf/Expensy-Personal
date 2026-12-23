@@ -428,7 +428,7 @@ void main() {
       // language, so it cannot be picked by hand or swapped on a transfer.
       expect(find.text(app.categoryDisplayName('sys_transfer')), findsNothing);
       expect(find.text('Transfers between accounts'), findsNothing);
-      expect(find.text('تحويلات بين الحسابات'), findsNothing);
+      expect(find.text('تحويل بين الحسابات'), findsNothing);
       await _capture(tester, 'pickers-$locale-category');
     });
 

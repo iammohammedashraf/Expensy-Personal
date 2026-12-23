@@ -385,7 +385,7 @@ class AppDatabase extends _$AppDatabase {
       (
         'sys_transfer',
         'Transfers between accounts',
-        'تحويلات بين الحسابات',
+        'تحويل بين الحسابات',
         'transfer',
         0xFF4CAF50
       ),
@@ -2001,7 +2001,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _nameTransferCategory() async {
     await customUpdate(
       "UPDATE categories SET name = 'Transfers between accounts', "
-      "name_ar = 'تحويلات بين الحسابات' WHERE id = 'sys_transfer'",
+      "name_ar = 'تحويل بين الحسابات' WHERE id = 'sys_transfer'",
     );
     final tables = await customSelect(
       "SELECT name FROM sqlite_master WHERE type='table' "
@@ -2018,7 +2018,7 @@ class AppDatabase extends _$AppDatabase {
     ];
     await customUpdate(
       "DELETE FROM categories WHERE id != 'sys_transfer' "
-      "AND (trim(name_ar) = 'تحويلات بين الحسابات' "
+      "AND (trim(name_ar) IN ('تحويل بين الحسابات', 'تحويلات بين الحسابات') "
       "OR trim(name) = 'Transfers between accounts') "
       "${unused.isEmpty ? '' : 'AND ${unused.join(' AND ')}'}",
     );

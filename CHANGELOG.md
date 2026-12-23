@@ -218,7 +218,7 @@ same-row:
 ### Fixed
 - **A transfer row is the height of a payment row.** The row grew to make room for its fee, so a ledger with transfers had two row heights; the fee sits inside the row now, and a test holds the two heights equal in both languages.
 - **A transfer opens its card.** Tapping one offered to delete it and nothing else; it opens the same detail card every other row opens, with the fee and the two accounts on it.
-- **The transfer category has a name.** The locked system row was seeded without an Arabic name, so an Arabic screen showed "Transfer"; it reads «تحويلات بين الحسابات», it carries a lock, and rows written before this build are healed on the next launch.
+- **The transfer category has a name.** The locked system row was seeded without an Arabic name, so an Arabic screen showed "Transfer"; it reads «تحويل بين الحسابات», it carries a lock, and rows written before this build are healed on the next launch.
 
 ## [1.22.2.1.136] - 2026-12-23 · the-record
 
@@ -1110,7 +1110,7 @@ same-row:
 ### اتصلح
 - **سطر التحويل بقى بنفس طول سطر الدفع.** السطر كان بيكبر عشان ياخد مكان المصاريف بتاعته، فدفتر فيه تحويلات كان فيه طولين للسطر؛ المصاريف بقت جوّه السطر، وتست بيتأكد إن الطولين زي بعض في اللغتين.
 - **التحويل بقى بيفتح كارت التفاصيل.** كان لما تدوس عليه بيعرضلك تمسحه وخلاص؛ بقى بيفتح نفس كارت التفاصيل اللي أي سطر تاني بيفتحه، وفيه المصاريف والحسابين.
-- **تصنيف التحويل بقى له اسم.** السطر المقفول كان متزرع من غير اسم عربي، فالشاشة العربي كانت بتعرض "Transfer"؛ بقى «تحويلات بين الحسابات»، وعليه قفل، والسطور اللي اتكتبت قبل البناء ده بتتصلّح أول ما التطبيق يفتح.
+- **تصنيف التحويل بقى له اسم.** السطر المقفول كان متزرع من غير اسم عربي، فالشاشة العربي كانت بتعرض "Transfer"؛ بقى «تحويل بين الحسابات»، وعليه قفل، والسطور اللي اتكتبت قبل البناء ده بتتصلّح أول ما التطبيق يفتح.
 
 ## [1.22.2.1.136] - 2026-12-23 · the-record
 
