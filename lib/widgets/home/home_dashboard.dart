@@ -17,7 +17,7 @@ import '../../screens/debts_loans_screen.dart';
 import '../../screens/gam3ya_screen.dart';
 import '../../screens/analysis_screen.dart';
 import '../../screens/loan_detail_screen.dart';
-import '../../screens/net_worth_screen.dart';
+import '../../screens/position_screen.dart';
 import '../../screens/recurring_detail_screen.dart';
 import '../../screens/recurring_screen.dart';
 import '../../screens/wishlist_screen.dart';
@@ -604,7 +604,7 @@ List<_Spec> _buildSpecs() {
       return tile(c, size, Icons.show_chart_rounded, 'Net worth history',
           (app, fmt) {
         return const _TileData('Open', 'Trend over time');
-      }, const NetWorthScreen());
+      }, const PositionScreen(open: PositionOpen.worth));
     }),
     _Spec('quickLog', 'Quick log', Icons.bolt_rounded, _fullOnly, HomeSize.l,
         (c, s) => const PresetsCarousel()),

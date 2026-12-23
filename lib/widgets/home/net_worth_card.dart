@@ -9,7 +9,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/aggregations.dart';
 import '../../providers/app_provider.dart';
-import '../../screens/net_worth_screen.dart';
+import '../../screens/position_screen.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/ember.dart';
 import '../../utils/haptics.dart';
@@ -90,7 +90,9 @@ class NetWorthCard extends StatelessWidget {
         AppHaptics.tap(context, HapticStrength.light);
         Navigator.push(
           context,
-          ExpensyRoute(builder: (_) => const NetWorthScreen()),
+          ExpensyRoute(
+              builder: (_) =>
+                  const PositionScreen(open: PositionOpen.worth)),
         );
       },
       child: Column(

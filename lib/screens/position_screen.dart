@@ -23,8 +23,14 @@ import 'position_sheets.dart';
 import 'recurring_screen.dart';
 import 'transactions_screen.dart';
 
+/// What the screen should open to when another screen sends him here. The
+/// bands are one scroll, so only the worth sheet and the Past band need a
+/// target; everything else just lands at the top.
+enum PositionOpen { none, worth, past }
+
 class PositionScreen extends StatefulWidget {
-  const PositionScreen({super.key});
+  final PositionOpen open;
+  const PositionScreen({super.key, this.open = PositionOpen.none});
 
   @override
   State<PositionScreen> createState() => _PositionScreenState();
@@ -34,6 +40,27 @@ class _PositionScreenState extends State<PositionScreen> {
   InsightsData? _past;
   bool _loading = true;
   String? _signature;
+  final _kPast = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.open == PositionOpen.none) return;
+    // After the first frame, so the sheet has a context and the band has a
+    // size to scroll to.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.open == PositionOpen.worth) {
+        showWorthSheet(context);
+      } else {
+        final target = _kPast.currentContext;
+        if (target != null) {
+          Scrollable.ensureVisible(target,
+              duration: const Duration(milliseconds: 260), alignment: 0.05);
+        }
+      }
+    });
+  }
 
   /// The Past band runs on the same engine Insights runs on, with the payload
   /// built by the same function, so the two can never disagree about a period.
@@ -173,7 +200,10 @@ class _PositionScreenState extends State<PositionScreen> {
             const SizedBox(height: 30),
 
             // ── اللي فات ──────────────────────────────────────────────
-            _BandHeading(title: l10n.position_bandPast),
+            KeyedSubtree(
+              key: _kPast,
+              child: _BandHeading(title: l10n.position_bandPast),
+            ),
             const SizedBox(height: 10),
             _PastBand(
               data: _past,

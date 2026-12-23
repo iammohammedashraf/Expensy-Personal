@@ -12,12 +12,9 @@ import '../utils/haptics.dart';
 import '../widgets/fintech_components.dart';
 import 'accounts_screen.dart';
 import 'recurring_screen.dart';
-import 'net_worth_screen.dart';
 import 'card_instalments_screen.dart';
 import 'gam3ya_screen.dart';
-import 'outlook_screen.dart';
 import 'analysis_screen.dart';
-import 'financial_calendar_screen.dart';
 import 'budget_screen.dart';
 import 'goals_screen.dart';
 
@@ -79,13 +76,6 @@ class MoreScreen extends StatelessWidget {
             screen: const RecurringScreen(),
           ),
           _Item(
-            icon: Icons.insights_outlined,
-            label: l10n.outlook_title,
-            sub: l10n.outlook_subtitle,
-            color: const Color(0xFF006874),
-            screen: const OutlookScreen(),
-          ),
-          _Item(
             icon: Icons.handshake_outlined,
             label: l10n.home_debtsLoans,
             sub: l10n.more_activeCount(Numerals.count(lendedLen + loansLen)),
@@ -120,30 +110,12 @@ class MoreScreen extends StatelessWidget {
             color: const Color(0xFF2E7D32),
             screen: const GoalsScreen(),
           ),
-          // The Position round removes the three cards below (outlook,
-          // net worth, calendar): their doors move into the المركز tab.
-          // They stay here until that tab is more than a stub, so nothing
-          // goes dark before its replacement exists.
           _Item(
             icon: Icons.analytics_outlined,
             label: l10n.analysis_title,
             sub: l10n.analysis_subtitle,
             color: kAssetsColor,
             screen: const AnalysisScreen(),
-          ),
-          _Item(
-            icon: Icons.account_balance_rounded,
-            label: l10n.netWorth_title,
-            sub: l10n.netWorth_subtitle,
-            color: kCertificateColor,
-            screen: const NetWorthScreen(),
-          ),
-          _Item(
-            icon: Icons.calendar_today_rounded,
-            label: l10n.calendar_title,
-            sub: l10n.calendar_subtitle,
-            color: kWarningColor,
-            screen: const FinancialCalendarScreen(),
           ),
         ],
       ),

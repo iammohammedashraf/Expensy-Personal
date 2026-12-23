@@ -9,7 +9,7 @@ import '../models/models.dart';
 import '../utils/account_names.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
-import 'net_worth_screen.dart';
+import 'position_screen.dart';
 import 'account_detail_screen.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
@@ -178,8 +178,11 @@ class _AccountsScreenState extends State<AccountsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             onTap: () {
               AppHaptics.tap(context, HapticStrength.light);
-              Navigator.push(context,
-                  ExpensyRoute(builder: (_) => const NetWorthScreen()));
+              Navigator.push(
+                  context,
+                  ExpensyRoute(
+                      builder: (_) =>
+                          const PositionScreen(open: PositionOpen.worth)));
             },
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
