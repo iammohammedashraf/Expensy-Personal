@@ -396,8 +396,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     });
   }
 
-  Future<bool?> _showDuplicateWarningDialog(List<AppTransaction> dupes) {
+  /// [entryAccountId] is the account the entry is being saved on, so a row's
+  /// account is only named when it is not that one.
+  Future<bool?> _showDuplicateWarningDialog(List<AppTransaction> dupes,
+      {String? entryAccountId}) {
     final l10n = AppLocalizations.of(context)!;
+    final app = context.read<AppProvider>();
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -419,17 +423,48 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             children: [
               Text(l10n.add_transaction_similarExists(dupes.length, Numerals.count(dupes.length))),
               const SizedBox(height: 8),
-              ...dupes.take(3).map((d) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(
+              // Each row has to be enough to recognise the payment, or the
+              // only honest answer is "save anyway": the words first, then the
+              // category, then the account when it is not the one being saved
+              // on. The time separates two payments on the same day that are
+              // otherwise the same size.
+              ...dupes.take(3).map((d) {
+                final paidWith = d.paidViaAccountId ?? d.accountId;
+                final accountName = app.accountById(paidWith)?.name ?? '';
+                final categoryName = app.categoryDisplayName(d.categoryId);
+                final meta = [
+                  if (categoryName.isNotEmpty) categoryName,
+                  if (accountName.isNotEmpty && paidWith != entryAccountId)
+                    accountName,
+                ].join(' · ');
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         l10n.add_transaction_duplicateItem(
-                          formatAmount(d.amount, context.read<AppProvider>().txCurrency(d)),
-                          AppDate('d MMM').format(d.date),
+                          formatAmount(d.amount, app.txCurrency(d)),
+                          AppDate('d MMM · h:mm a').format(d.date),
                           d.description.isNotEmpty ? ' — ${d.description}' : '',
                         ),
                         style: const TextStyle(fontSize: 13),
                       ),
-                  )),
+                      if (meta.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 14),
+                          child: Text(
+                            meta,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              }),
             ]),
         actions: [
           Row(
@@ -630,7 +665,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final dupes =
         app.findPossibleDuplicates(targetTx, excludeId: widget.existing?.id);
     if (dupes.isNotEmpty && !_dupeWarningDismissed) {
-      final proceed = await _showDuplicateWarningDialog(dupes);
+      final proceed = await _showDuplicateWarningDialog(dupes,
+          entryAccountId: _accountId);
       if (proceed != true) return;
       _dupeWarningDismissed = true;
     }
