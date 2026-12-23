@@ -486,6 +486,16 @@ class AppTransaction {
   /// keeps its Pay button until it is paid, wherever its row is drawn.
   final bool settled;
 
+  /// The import that wrote this row, when an import wrote it. Null on every
+  /// row he entered himself, and on the rows an import wrote before batches
+  /// existed. It is what lets a second import recognise the first instead of
+  /// doubling it, and what lets him remove a whole import in one action.
+  final String? importBatchId;
+
+  /// The row's own content when it was written, so a removal can tell a row he
+  /// has since edited from one he has not touched.
+  final String? importRowHash;
+
   bool get isTransfer =>
       (transferGroupId != null && transferGroupId!.isNotEmpty) ||
       categoryId == 'sys_transfer' ||
@@ -535,6 +545,8 @@ class AppTransaction {
     this.feeGroupId,
     this.recurringId,
     this.settled = true,
+    this.importBatchId,
+    this.importRowHash,
   });
 
   Map<String, dynamic> toMap() => {
@@ -553,6 +565,8 @@ class AppTransaction {
         'fee_group_id': feeGroupId,
         'recurring_id': recurringId,
         'settled': settled ? 1 : 0,
+        'import_batch_id': importBatchId,
+        'import_row_hash': importRowHash,
       };
 
   static AppTransaction fromMap(Map<String, dynamic> m) => AppTransaction(
@@ -572,6 +586,8 @@ class AppTransaction {
         certificateId: m['certificate_id'] as String?,
         feeGroupId: m['fee_group_id'] as String?,
         recurringId: m['recurring_id'] as String?,
+        importBatchId: m['import_batch_id'] as String?,
+        importRowHash: m['import_row_hash'] as String?,
         settled: m['settled'] == null
             ? true
             : (m['settled'] is int
@@ -597,6 +613,8 @@ class AppTransaction {
     String? feeGroupId,
     String? recurringId,
     bool? settled,
+    String? importBatchId,
+    String? importRowHash,
   }) =>
       AppTransaction(
         id: id ?? this.id,
@@ -614,6 +632,8 @@ class AppTransaction {
         feeGroupId: feeGroupId ?? this.feeGroupId,
         recurringId: recurringId ?? this.recurringId,
         settled: settled ?? this.settled,
+        importBatchId: importBatchId ?? this.importBatchId,
+        importRowHash: importRowHash ?? this.importRowHash,
         paidViaAccountId: clearPaidViaAccountId
             ? null
             : (paidViaAccountId ?? this.paidViaAccountId),

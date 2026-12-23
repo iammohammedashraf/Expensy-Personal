@@ -1,6 +1,7 @@
 // lib/database/db_helper.dart
 import 'app_database.dart';
 import '../models/models.dart';
+import '../import/import_batches.dart';
 
 /// Static facade providing zero-breakage backward compatibility across the app
 /// by delegating all CRUD and aggregate operations directly to [AppDatabase.instance]
@@ -363,6 +364,32 @@ class DBHelper {
   static Future<void> deleteAccountSplitsForTransaction(
           String transactionId) =>
       AppDatabase.instance.deleteAccountSplitsForTransaction(transactionId);
+
+  // ── Import batches ────────────────────────────────────────────────────
+  static Future<void> insertImportBatch(ImportBatch b) =>
+      AppDatabase.instance.insertImportBatch(b);
+
+  static Future<List<ImportBatch>> getImportBatches() =>
+      AppDatabase.instance.getImportBatches();
+
+  static Future<ImportBatch?> findImportBatch(String fingerprint) =>
+      AppDatabase.instance.findImportBatch(fingerprint);
+
+  static Future<List<AppTransaction>> transactionsForBatch(String batchId) =>
+      AppDatabase.instance.transactionsForBatch(batchId);
+
+  static Future<List<AppTransaction>> unstampedTransactions() =>
+      AppDatabase.instance.unstampedTransactions();
+
+  static Future<void> stampTransactions(
+          List<String> ids, String batchId, Map<String, String> rowHashes) =>
+      AppDatabase.instance.stampTransactions(ids, batchId, rowHashes);
+
+  static Future<void> clearBatchStamp(String id) =>
+      AppDatabase.instance.clearBatchStamp(id);
+
+  static Future<void> deleteImportBatch(String id) =>
+      AppDatabase.instance.deleteImportBatch(id);
 
   // ── Backup / Restore ──────────────────────────────────────────────────
   static Future<Map<String, dynamic>> exportAll() =>

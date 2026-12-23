@@ -21,6 +21,7 @@ import 'goals_screen.dart';
 import 'debts_loans_screen.dart';
 import 'settings_screen.dart';
 import '../utils/numerals.dart';
+import '../widgets/home/select_period_sheet.dart';
 
 // ── class MoreScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for MoreScreen.
@@ -77,7 +78,7 @@ class MoreScreen extends StatelessWidget {
           ),
           _Item(
             icon: Icons.handshake_outlined,
-            label: l10n.home_debtsLoans,
+            label: l10n.more_hubDebts,
             sub: l10n.more_activeCount(Numerals.count(lendedLen + loansLen)),
             color: const Color(0xFFE65140),
             screen: const DebtsLoansScreen(),
@@ -85,14 +86,25 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.groups_2_outlined,
             label: l10n.gam3ya_title,
-            sub: l10n.gam3ya_subtitle,
+            sub: l10n.more_circlesSub(
+                app.gam3yas.length, Numerals.count(app.gam3yas.length)),
             color: const Color(0xFF00695C),
             screen: const Gam3yaScreen(),
           ),
           _Item(
             icon: Icons.credit_score_outlined,
-            label: l10n.card_instalments,
-            sub: l10n.card_instalmentNew,
+            label: l10n.more_hubInstalments,
+            sub: l10n.more_plansSub(
+                app.recurring
+                    .where((r) =>
+                        r.recurringType == 'installment' &&
+                        !r.isInstallmentEnded)
+                    .length,
+                Numerals.count(app.recurring
+                    .where((r) =>
+                        r.recurringType == 'installment' &&
+                        !r.isInstallmentEnded)
+                    .length)),
             color: const Color(0xFF7D5260),
             screen: const CardInstalmentsScreen(),
           ),
@@ -113,7 +125,7 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.analytics_outlined,
             label: l10n.analysis_title,
-            sub: l10n.analysis_subtitle,
+            sub: periodLabel(context, app),
             color: kAssetsColor,
             screen: const AnalysisScreen(),
           ),
@@ -165,9 +177,12 @@ class MoreScreen extends StatelessWidget {
                       sliver: SliverGrid(
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                          childAspectRatio: 1.36,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          // A fixed row height, not an aspect ratio: the row
+                          // is half the height it was, and no card can grow a
+                          // line and push its neighbour down.
+                          mainAxisExtent: 58,
                         ),
                         delegate: SliverChildBuilderDelegate(
                           (context, index) => _buildCard(context, section.items[index], isDark),
@@ -196,71 +211,92 @@ class MoreScreen extends StatelessWidget {
     );
   }
 
+  /// One card: a small icon tile, the name and its detail beside it, and the
+  /// entry arrow on the trailing edge. One line, fixed height, mirrored in
+  /// Arabic by the ambient Directionality.
   Widget _buildCard(BuildContext context, _Item item, bool isDark) {
     final cs = Theme.of(context).colorScheme;
-    // Render Container layout container.
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Container(
       decoration: BoxDecoration(
         color: cs.surfaceContainer.withValues(alpha: isDark ? 0.45 : 0.65),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.05),
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           onTap: () {
             AppHaptics.tap(context, HapticStrength.selection);
             item.beforeOpen?.call(context);
             Navigator.push(context, ExpensyRoute(builder: (_) => item.screen));
           },
           child: Padding(
-            padding: const EdgeInsets.all(13),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
+            padding: const EdgeInsetsDirectional.fromSTEB(9, 8, 8, 8),
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: item.color.withValues(alpha: isDark ? 0.2 : 0.12),
-                        borderRadius: BorderRadius.circular(13),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: item.color.withValues(alpha: isDark ? 0.2 : 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(item.icon, color: item.color, size: 17),
+                ),
+                const SizedBox(width: 9),
+                // The text column takes what is left, so the arrow can never
+                // be pushed off the card however long the count gets.
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                          height: 1.15,
+                        ),
                       ),
-                      child: Icon(item.icon, color: item.color, size: 20),
-                    ),
-                    const Spacer(),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 18,
-                      color: cs.onSurface.withValues(alpha: 0.3),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                      // The line is reserved even when it is empty, so a card
+                      // without a detail sits on the same baseline as the one
+                      // beside it instead of the grid going ragged.
+                      SizedBox(
+                        height: 14,
+                        child: item.sub.isEmpty
+                            ? null
+                            : Text(
+                                item.sub,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  height: 1.1,
+                                  color:
+                                      cs.onSurface.withValues(alpha: 0.55),
+                                ),
+                              ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  item.sub,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: cs.onSurface.withValues(alpha: 0.55),
-                  ),
+                const SizedBox(width: 4),
+                Icon(
+                  isRtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  size: 16,
+                  color: cs.onSurface.withValues(alpha: 0.3),
                 ),
               ],
             ),

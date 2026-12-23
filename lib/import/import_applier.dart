@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../database/db_helper.dart';
 import '../models/models.dart';
+import 'import_batches.dart';
 import 'import_draft.dart';
 
 class CashewImportResult {
@@ -28,6 +29,7 @@ class CashewImportApplier {
   static Future<CashewImportResult> apply({
     required ImportDraft draft,
     required List<Account> existingAccounts,
+    required String batchId,
   }) async {
     const uuid = Uuid();
     final accountsByName = {
@@ -69,10 +71,31 @@ class CashewImportApplier {
     final transferGroupByPair = <String, String>{};
 
     for (final line in draft.included) {
-      final accountId = accountIdByFile[line.row.accountName];
+      final accountId = accountIdByFile[line.accountName];
       if (accountId == null) continue; // its account was unticked
-      final amount = line.row.amount;
+      final amount = line.amount;
       final isIncome = line.type == 'income';
+
+      if (line.isBalanceEdit) {
+        // A balance correction is a row of its own, the same shape the app
+        // writes when he edits a balance by hand (type 'correction', filed
+        // under deposit or withdraw): the ledger shows it, and a batch removal
+        // can reverse it per row. The balance itself moves once, through the
+        // delta below.
+        newTransactions.add(AppTransaction(
+          id: uuid.v4(),
+          type: 'correction',
+          amount: amount,
+          description: '',
+          accountId: accountId,
+          categoryId: isIncome ? 'sys_deposit' : 'sys_withdraw',
+          date: line.date,
+          note: '',
+        ));
+        deltas[accountId] =
+            (deltas[accountId] ?? 0) + (isIncome ? amount : -amount);
+        continue;
+      }
 
       String? transferGroupId;
       String description;
@@ -81,11 +104,9 @@ class CashewImportApplier {
             transferGroupByPair.putIfAbsent(line.transferPairId!, () => uuid.v4());
         description = isIncome ? 'Transfer in' : 'Transfer out';
       } else {
-        description = line.row.title.trim().isNotEmpty
-            ? line.row.title.trim()
-            : (line.row.note.trim().isNotEmpty
-                ? line.row.note.trim()
-                : line.row.categoryName);
+        description = line.title.trim().isNotEmpty
+            ? line.title.trim()
+            : (line.note.trim().isNotEmpty ? line.note.trim() : line.row.categoryName);
       }
 
       final account = accountById[accountId]!;
@@ -96,16 +117,54 @@ class CashewImportApplier {
         description: description,
         accountId: accountId,
         categoryId: line.categoryId!,
-        date: line.row.date,
-        note: line.row.note,
-        currency: line.row.currency.isEmpty ||
-                line.row.currency == account.currency
+        date: line.date,
+        note: line.note,
+        currency: line.currency.isEmpty ||
+                line.currency == account.currency
             ? ''
             : line.row.currency,
         transferGroupId: transferGroupId,
       ));
       deltas[accountId] =
           (deltas[accountId] ?? 0) + (isIncome ? amount : -amount);
+    }
+
+    // A transfer's fee belongs to the transfer, not to a row of its own: it is
+    // written as an expense linked to the outgoing leg by its fee group, which
+    // is how the app already folds a fee under its transfer.
+    for (final line in draft.included) {
+      if (line.transferFee <= 0 || line.transferPairId == null) continue;
+      final accountId = accountIdByFile[line.accountName];
+      if (accountId == null) continue;
+      final group = transferGroupByPair[line.transferPairId!];
+      final parent = newTransactions
+          .where((t) =>
+              t.transferGroupId == group && t.type == 'expense')
+          .firstOrNull;
+      if (parent == null) continue;
+      newTransactions.add(AppTransaction(
+        id: uuid.v4(),
+        type: 'expense',
+        amount: line.transferFee,
+        description: '',
+        accountId: accountId,
+        categoryId: 'sys_transfer_fee',
+        date: line.date,
+        note: '',
+        feeGroupId: 'xfee:${parent.id}',
+      ));
+      deltas[accountId] = (deltas[accountId] ?? 0) - line.transferFee;
+    }
+
+    // Every row carries the batch that wrote it and its own content hash, so a
+    // second import can recognise this one and a removal can tell his edits
+    // from what the import wrote.
+    for (var i = 0; i < newTransactions.length; i++) {
+      final t = newTransactions[i];
+      newTransactions[i] = t.copyWith(
+        importBatchId: batchId,
+        importRowHash: rowFingerprint(t),
+      );
     }
 
     if (newTransactions.isEmpty && newAccounts.isEmpty) {

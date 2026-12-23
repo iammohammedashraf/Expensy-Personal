@@ -71,6 +71,9 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
     // costs him. Both figures come from the plans themselves.
     var activePlans = 0;
     var monthTotal = 0.0;
+    var remainingTotal = 0.0;
+    DateTime? lastPayment;
+    String fmt(double v) => formatAmount(v, app.settings.currency);
     for (final card in cards) {
       final currency =
           card.currency.isEmpty ? app.settings.currency : card.currency;
@@ -84,6 +87,15 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
         monthTotal += app.convertToMain(
             plan.amount * planDatesInMonth(plan, month).length, currency);
       }
+      // The same function the card below uses, so the header and the card
+      // cannot disagree about what is left.
+      final t = planTotals(plans,
+          currency: currency, toMain: app.convertToMain);
+      remainingTotal += t.remaining;
+      if (t.lastPayment != null &&
+          (lastPayment == null || t.lastPayment!.isAfter(lastPayment))) {
+        lastPayment = t.lastPayment;
+      }
     }
 
     return EmberPage(
@@ -93,8 +105,12 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
           bottom: false,
           child: Column(
             children: [
+              // Centred, because the block under it is: the month, the figure
+              // and the plan count all sit on the screen's axis, so a title
+              // pinned to the leading edge was the one thing off it.
               EmberHeader(
                 title: l10n.card_instalments,
+                centerTitle: true,
                 onBack: () => Navigator.maybePop(context),
               ),
               // The month, once, above the total it belongs to.
@@ -133,10 +149,11 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 2, 20, 10),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
                       l10n.card_instalmentsDueLabel,
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -154,9 +171,28 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
                     Text(
                       l10n.card_instalmentsPlansCount(
                           activePlans, Numerals.count(activePlans)),
+                      textAlign: TextAlign.center,
                       style:
                           const TextStyle(fontSize: 11.5, color: Ember.muted),
                     ),
+                    // The month against the whole picture: what is left across
+                    // every plan, so a small month cannot read as nearly done.
+                    if (remainingTotal > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l10n.card_instalmentsRemainingOf(
+                              fmt(remainingTotal),
+                              l10n.card_instalmentsPlansCount(activePlans,
+                                  Numerals.count(activePlans))),
+                          key: const Key('instHeaderRemaining'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: Ember.muted),
+                        ),
+                      ),
                   ],
                 ),
               ),

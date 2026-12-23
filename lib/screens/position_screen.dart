@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
+import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../providers/forecast.dart';
 import '../theme/app_theme.dart';
@@ -39,8 +40,20 @@ class PositionScreen extends StatefulWidget {
 class _PositionScreenState extends State<PositionScreen> {
   InsightsData? _past;
   bool _loading = true;
-  String? _signature;
   final _kPast = GlobalKey();
+
+  // What the band last drew from. Identity, not a count: an amount edited in
+  // place, a split changed, rates arriving after the first paint, a category
+  // renamed or an account toggled out of the totals all move a figure without
+  // changing how many rows there are, and a count would leave the band on old
+  // numbers while the Trends sheet, which tests identity, was already right.
+  // This is the same test InsightsScreen makes.
+  List<AppTransaction>? _lastTxs;
+  List<TransactionSplit>? _lastSplits;
+  Map<String, double>? _lastRates;
+  String? _lastCurrency;
+  String? _lastPeriodKey;
+  List<AppCategory>? _lastCategories;
 
   @override
   void initState() {
@@ -83,13 +96,24 @@ class _PositionScreenState extends State<PositionScreen> {
     final app = context.watch<AppProvider>();
     final cur = app.settings.currency;
 
-    // Reload the period figures when the ledger or the period moves. The
-    // signature is the cheap part; the engine runs off the frame.
+    // Reload the period figures when anything they are made of moves. The
+    // comparison is the cheap part; the engine runs off the frame.
     final range = app.periodRange;
-    final sig = '${app.transactions.length}|${app.settings.periodType}|'
-        '${range.from}|${range.to}|${app.settings.currency}';
-    if (sig != _signature) {
-      _signature = sig;
+    final periodKey = '${app.settings.periodType}|'
+        '${range.from?.toIso8601String() ?? ''}|'
+        '${range.to?.toIso8601String() ?? ''}';
+    if (!identical(_lastTxs, app.transactions) ||
+        !identical(_lastSplits, app.splits) ||
+        !identical(_lastRates, app.exchangeRates) ||
+        _lastCurrency != app.settings.currency ||
+        _lastPeriodKey != periodKey ||
+        !identical(_lastCategories, app.categories)) {
+      _lastTxs = app.transactions;
+      _lastSplits = app.splits;
+      _lastRates = app.exchangeRates;
+      _lastCurrency = app.settings.currency;
+      _lastPeriodKey = periodKey;
+      _lastCategories = app.categories;
       Future.microtask(_loadPast);
     }
 

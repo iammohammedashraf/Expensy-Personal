@@ -16,6 +16,8 @@ import '../theme/glass.dart';
 import '../widgets/shared_widgets.dart';
 import '../utils/numerals.dart';
 import '../import/cashew_csv.dart';
+import '../import/import_batches.dart';
+import '../widgets/import_batch_sheet.dart';
 import 'import_review_screen.dart';
 
 // ── class BackupScreen ──────────────────────────────────────────────────────────
@@ -243,9 +245,38 @@ class _BackupScreenState extends State<BackupScreen> {
     });
     try {
       final app = context.read<AppProvider>();
-      final text = await app.pickCashewExportText();
-      if (text == null) return;
-      final draft = app.buildCashewDraft(text);
+      final export = await app.pickCashewExport();
+      if (export == null) return;
+      final draft = app.buildCashewDraft(export);
+      if (!mounted) return;
+
+      // Before anything is written: has this file been imported already, and
+      // are its rows already in the ledger from an import that left no stamp?
+      final existing = await app.findImportBatchFor(draft);
+      if (existing != null) {
+        final edited = await app.editedRowsInBatch(existing.id);
+        if (!mounted) return;
+        final choice = await showAlreadyImportedSheet(context,
+            batch: existing, editedRows: edited);
+        if (choice == ImportBatchChoice.cancel) return;
+        await app.removeImportBatch(existing.id);
+      } else {
+        final scan = await app.scanForAdoption(draft);
+        if (!scan.foundNothing) {
+          if (!mounted) return;
+          final choice = await showAdoptionSheet(context, scan: scan);
+          if (choice == ImportBatchChoice.cancel) return;
+          if (choice == ImportBatchChoice.adopt) {
+            final adopted = await app.adoptImportBatch(draft, scan);
+            if (mounted) {
+              _setMsg(AppLocalizations.of(context)!
+                  .cashew_adopted(adopted, Numerals.count(adopted)));
+            }
+            return;
+          }
+          await app.removeScannedRows(scan);
+        }
+      }
       if (!mounted) return;
       final done = await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => ImportReviewScreen(draft: draft)),
@@ -254,13 +285,95 @@ class _BackupScreenState extends State<BackupScreen> {
         _setMsg(l10nCountMessage(app));
       }
     } on CashewFormatException catch (e) {
-      if (mounted) _setMsg(e.message, ok: false);
+      if (mounted) {
+        _setMsg(
+            _cashewProblemText(AppLocalizations.of(context)!, e.problem),
+            ok: false);
+      }
     } on FormatException catch (e) {
       if (mounted) _setMsg(e.message, ok: false);
     } catch (e) {
       if (mounted) _setMsg('$e', ok: false);
     } finally {
       if (mounted) setState(() => _restoring = false);
+    }
+  }
+
+  /// The imports this app remembers, each removable as one action. A removal
+  /// takes only the rows that still match what the import wrote; a row he has
+  /// edited since is kept, and the count says so.
+  Widget _importBatchesSection() {
+    final app = context.read<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return FutureBuilder<List<ImportBatch>>(
+      future: app.importBatches(),
+      builder: (context, snapshot) {
+        final batches = snapshot.data ?? const <ImportBatch>[];
+        if (batches.isEmpty) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l10n.cashew_batchesTitle,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  letterSpacing: 1,
+                  color: cs.onSurface.withValues(alpha: 0.6))),
+          const SizedBox(height: 8),
+          for (final b in batches)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.inventory_2_outlined, size: 18),
+              title: Text(
+                  '${b.fileName.isEmpty ? l10n.cashew_batchesUnnamed : b.fileName} · '
+                  '${Numerals.count(b.rowCount)}',
+                  style: const TextStyle(fontSize: 13)),
+              subtitle: Text(AppDate('d MMM yyyy, HH:mm').format(b.importedAt),
+                  style: const TextStyle(fontSize: 11)),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline, size: 18),
+                tooltip: l10n.cashew_batchRemove,
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(l10n.cashew_batchRemove),
+                      content: Text(l10n.cashew_batchRemoveBody),
+                      actions: [
+                        TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: Text(l10n.cashew_cancel)),
+                        FilledButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: Text(l10n.cashew_batchRemove)),
+                      ],
+                    ),
+                  );
+                  if (ok != true) return;
+                  final result = await app.removeImportBatch(b.id);
+                  if (!mounted) return;
+                  _setMsg(l10n.cashew_batchRemoved(
+                      result.removed, result.keptEdited));
+                  setState(() {});
+                },
+              ),
+            ),
+        ]);
+      },
+    );
+  }
+
+  /// The importer's refusals, in the app's language.
+  String _cashewProblemText(AppLocalizations l10n, CashewFileProblem problem) {
+    switch (problem) {
+      case CashewFileProblem.empty:
+        return l10n.cashewImport_fileEmpty;
+      case CashewFileProblem.notACashewExport:
+        return l10n.cashewImport_notACashewFile;
+      case CashewFileProblem.missingTable:
+        return l10n.cashewImport_missingTable;
+      case CashewFileProblem.cannotOpen:
+        return l10n.cashewImport_cannotOpen;
+      case CashewFileProblem.wrongFileType:
+        return l10n.cashewImport_wrongFileType;
     }
   }
 
@@ -611,6 +724,7 @@ class _BackupScreenState extends State<BackupScreen> {
             ),
           ),
           const SizedBox(height: 24),
+          _importBatchesSection(),
 
           // ── What's included ────────────────────────────────────────────
           Row(children: [

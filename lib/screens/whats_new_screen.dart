@@ -39,6 +39,80 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.2.1.135', 'One Ledger', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.upload_file_rounded,
+        'Your ledger comes in from Cashew',
+        'Pick Cashew\'s data file or its CSV. The accounts you already have are matched by name, the new ones are listed as new, and every line waits on one review screen with its account, category, date and amount. Nothing is written until you press Import.',
+        kind: ChangeKind.feature,
+        titleAr: 'دفترك بيدخل من كاشيو',
+        detailAr:
+            'اختار ملف بيانات كاشيو أو الـ CSV بتاعه. الحسابات اللي عندك بتتطابق بالاسم، والجديدة بتتكتب جديدة، وكل سطر بيستنى على شاشة مراجعة واحدة بحسابه وتصنيفه وتاريخه ومبلغه. ومفيش حاجة بتتكتب قبل ما تدوس استيراد.',
+    ),
+    ChangeItem(
+        Icons.checklist_rounded,
+        'The lines you are unsure about are yours',
+        'The screen separates what it matched, what needs your call and what it left out. A category you pick once applies to the whole selection, and a balance line from Cashew arrives as a correction, so it is in the account history and deleting it is the undo.',
+        kind: ChangeKind.feature,
+        titleAr: 'السطور اللي مش متأكد منها بتبقى لك',
+        detailAr:
+            'الشاشة بتفصل المطابق، واللي محتاج قرارك، واللي اتستبعد. وتصنيف بتختاره مرة بيتطبق على التحديد كله، وسطر الرصيد من كاشيو بييجي تصحيح، فبيظهر في سجل الحساب ومسحه هو التراجع.',
+    ),
+    ChangeItem(
+        Icons.edit_note_rounded,
+        'Change a whole selection at once',
+        'Category, account, direction, date and time, amount, description, note and currency, applied to everything you selected: the same surface a single row gets.',
+        kind: ChangeKind.feature,
+        titleAr: 'غيّر التحديد كله مرة واحدة',
+        detailAr:
+            'التصنيف، والحساب، والنوع، والتاريخ والوقت، والمبلغ، والوصف، والملاحظة، والعملة، بيتطبقوا على كل اللي حددته: نفس السطح اللي السطر الواحد بياخده.',
+    ),
+    ChangeItem(
+        Icons.fingerprint_rounded,
+        'It cannot come in twice',
+        'Every import is a batch and every row carries its stamp and a fingerprint. Running the same file again offers to replace what it already wrote or to cancel, and the rows from your first import are adopted in place rather than added again.',
+        kind: ChangeKind.feature,
+        titleAr: 'ما ينفعش يدخل مرتين',
+        detailAr:
+            'كل استيراد بقى دفعة وكل سطر شايل ختمها وبصمتها. تشغّل نفس الملف تاني بيقولك تستبدل اللي اتكتب أو تلغي، وسطور أول استيراد بتتبنّى في مكانها بدل ما تتضاف تاني.',
+    ),
+    ChangeItem(
+        Icons.sync_rounded,
+        'The Past band follows an edit',
+        'It reloaded on how many rows the ledger held, so an amount edited in place, a split changed or rates arriving after the first paint left it on the old figure while the Trends sheet was already right. It reloads on the rows themselves now.',
+        kind: ChangeKind.fix,
+        titleAr: 'شريط اللي فات بقى يتابع التعديل',
+        detailAr:
+            'كان بيعيد التحميل على عدد السطور، فتعديل مبلغ في مكانه أو تقسيمة اتغيرت أو أسعار بتوصل بعد أول رسم كانت بتسيبه على الرقم القديم وشيت الاتجاهات أصلاً صح. بقى بيعيد التحميل على السطور نفسها.',
+    ),
+    ChangeItem(
+        Icons.view_agenda_rounded,
+        'More is one short row per tool',
+        'The hub\'s nine tools are short rows now: an icon, the name and the one number that matters, two to a row at half the height they were. Circles count circles, plans count open plans, and Analysis says the period it opens on.',
+        kind: ChangeKind.change,
+        titleAr: 'المزيد بقى سطر قصير لكل أداة',
+        detailAr:
+            'أدوات المزيد التسعة بقت سطور قصيرة: أيقونة والاسم والرقم الوحيد اللي يهم، اتنين في السطر بنص الطول اللي كانوا عليه. الجمعيات بتعد الجمعيات، والخطط بتعد الخطط المفتوحة، والتحليل بيقول الفترة اللي بيفتح عليها.',
+    ),
+    ChangeItem(
+        Icons.event_repeat_rounded,
+        'Instalments say what is left and when they end',
+        'The month\'s figure carries the whole picture beside it, what is still to be paid across every plan, and each card says what is left of what its plans started at and the month of the last payment. A card with nothing open shows no line, and the title now sits on the same axis as the month and the figure.',
+        kind: ChangeKind.feature,
+        titleAr: 'التقسيط بقى بيقول فاضل إيه وبيخلص إمتى',
+        detailAr:
+            'رقم الشهر بقى جنبه الصورة الكاملة، اللي لسه متبقي على كل الخطط، وكل بطاقة بتقول فاضل إيه من اللي خططها بدأت بيه وشهر آخر قسط. والبطاقة اللي مفيش عليها حاجة مفتوحة مابتعرضش سطر، والعنوان بقى على نفس محور الشهر والرقم.',
+    ),
+    ChangeItem(
+        Icons.account_balance_wallet_rounded,
+        'The card page has one available figure',
+        'The top figure was the statement\'s own available, which left out what the running plans will still take, while a row underneath showed the true one, so the same card offered two answers. The top figure is what he can still spend now, and the still-to-be-billed amount explains it in the sentence under it instead of competing with it.',
+        kind: ChangeKind.fix,
+        titleAr: 'صفحة البطاقة بقى لها رقم متاح واحد',
+        detailAr:
+            'الرقم اللي فوق كان المتاح بتاع الكشف، اللي مابيحسبش اللي الخطط الجارية لسه هتاخده، والسطر اللي تحته كان بيوري الرقم الصح، فالبطاقة الواحدة كانت بتدي إجابتين. الرقم اللي فوق بقى الفلوس اللي يقدر يصرفها دلوقتي، والمبلغ اللي لسه هيتفوتر بيشرحه في الجملة اللي تحته بدل ما ينافسه.',
+    ),
+  ], headlineAr: 'دفتر واحد'),
   ReleaseNotes('1.22.2.0.134', 'One Door', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.explore_rounded,

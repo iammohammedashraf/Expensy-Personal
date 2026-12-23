@@ -69,7 +69,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                         ? l10n.settings_light
                         : l10n.settings_dark,
                 language: _langName(context, s.languageCode),
-                currency: s.currency,
+                currency: Numerals.currency(s.currency),
                 onTheme: () => _jump(_kTheme),
                 onLanguage: () => _jump(_kLanguage),
                 onCurrency: () => _jump(_kCurrency),

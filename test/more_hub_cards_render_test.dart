@@ -1,8 +1,8 @@
-// Draws the import review screen with a Cashew-shaped export in it, so the
-// screen he will trust with years of data can be read before it ships: rows the
-// matcher is sure of, rows that need his call, an account that does not exist
-// yet, a currency that is not the main one, and the Import button disabled
-// because two lines still have no category.
+// The More hub's cards: a short rectangle with the icon, the name and its
+// detail on one line, and the entry arrow at the trailing edge. Two frames at
+// 360dp, English and Arabic, because the card mirrors and the long names are
+// what break it.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -12,17 +12,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
-import 'package:expensy/import/cashew_csv.dart';
-import 'package:expensy/import/import_draft.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/screens/import_review_screen.dart';
+import 'package:expensy/screens/more_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/utils/service_localizations.dart';
 
 const Key _shotKey = Key('shot');
 
@@ -35,13 +36,17 @@ Future<ByteData> _fontBytes(String path) async {
 }
 
 Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
+  final inter = FontLoader('Inter')
+    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
   await inter.load();
   final tajawal = FontLoader(kArabicFontFamily);
   for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
     tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
   }
   await tajawal.load();
+  final marks = FontLoader(kArabicMarksFontFamily)
+    ..addFont(_fontBytes('assets/fonts/NotoSansArabic.ttf'));
+  await marks.load();
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root != null) {
     final icons = File(
@@ -53,6 +58,19 @@ Future<void> _loadFonts() async {
     }
   }
 }
+
+Widget _app(AppProvider app, Widget child, String lang) =>
+    ChangeNotifierProvider<AppProvider>.value(
+      value: app,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale(lang),
+        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+        home: RepaintBoundary(key: _shotKey, child: child),
+      ),
+    );
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
@@ -73,31 +91,31 @@ Future<void> _capture(WidgetTester tester, String name) async {
   expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
 }
 
-const _header = 'account,amount,currency,title,note,date,income,type,'
-    'category name,subcategory name,color,icon,emoji,budget,objective';
-
-/// A small Cashew export shaped like the real one: two lines the matcher knows,
-/// one it does not, one in another currency, and a second account.
-const _sample = '''
-$_header
-CIB,250.5,EGP,Groceries,"milk, bread and tea",2025-03-04 18:22:00.000,false,null,Food & Drinks,Grocery & Supermarkets,#1E5E3A,grocery.png,,,
-CIB,1200,EGP,Salary March,,2025-03-01 09:00:00.000,true,null,Salary,,#2E7D32,,,,,
-Cash,45,EGP,قهوة الصبح,,2025-03-05 08:30:00.000,false,null,Pets & Vet,,#000000,,,,,
-CIB,15.99,USD,Netflix,,2025-03-06 21:00:00.000,false,null,Streaming,,#000000,,,,
-''';
-
 Future<AppProvider> _seed() async {
   final app = AppProvider();
   await app.load();
   app.settings.currency = 'EGP';
   app.settings.appFont = 'inter';
   await app.addAccount(Account(
-      id: 'acc_cib',
+      id: 'cib',
       name: 'CIB',
       type: 'bank',
-      balance: 12480,
+      balance: 128400.50,
       currency: 'EGP',
-      colorValue: 0xFF1E88E5));
+      colorValue: 0xFF42A5F5));
+  await app.addAccount(Account(
+    id: 'card',
+    name: 'CIB Credit',
+    type: 'credit',
+    balance: -18420.75,
+    currency: 'EGP',
+    colorValue: 0xFF8E24AA,
+    creditLimit: 60000,
+    dueDay: 10,
+  ));
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
   return app;
 }
 
@@ -113,54 +131,40 @@ void main() {
 
   tearDown(() async {
     await db.close();
+    AppDatabase.setInstanceForTesting(null);
   });
 
   for (final lang in ['en', 'ar']) {
-    testWidgets('The import review screen, a Cashew export in it ($lang)',
-        (tester) async {
+    testWidgets('the hub cards are one short row each ($lang)', (tester) async {
       await _loadFonts();
-      tester.view.physicalSize = const Size(1170, 2532);
+      await initializeDateFormatting(lang);
+      Numerals.setLanguageCode(lang);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      ServiceLocalizations.setLanguageCode(lang);
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+
+      // A 360dp phone: the width the card has to work in.
+      tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      final draft = CashewDraftBuilder.build(
-        export: parseCashewCsv(_sample),
-        accounts: app.accounts,
-        categories: app.categories,
-        history: const [],
-        mainCurrency: 'EGP',
-      );
-      // Two lines the matcher could not place at all, so Import is not offered
-      // yet. (A line it places with a low score lands in `unsure` instead and
-      // also needs his eye, but it already has a category.)
-      expect(draft.needsYou, hasLength(2));
-      expect(draft.canImport, isFalse);
-
-      await tester.pumpWidget(MultiProvider(
-        providers: [ChangeNotifierProvider<AppProvider>.value(value: app)],
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: Locale(lang),
-          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
-          home: RepaintBoundary(
-            key: _shotKey,
-            child: ImportReviewScreen(draft: draft),
-          ),
-        ),
-      ));
+      await tester.pumpWidget(_app(app, const MoreScreen(), lang));
       await _settle(tester);
-      await _capture(tester,
-          lang == 'en' ? 'cashew-review-en' : 'cashew-review-ar');
 
-      final button = tester.widget<FilledButton>(
-          find.byKey(const Key('cashewImport')));
-      expect(button.onPressed, isNull,
-          reason: 'two lines have no category, so Import must not be offered');
-      expect(find.textContaining('2'), findsWidgets);
+      // The grid's row height is fixed, not an aspect ratio: that is what
+      // stops one card growing and pushing its neighbour down.
+      final grid = tester.widget<SliverGrid>(find.byType(SliverGrid).first);
+      final delegate =
+          grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+      expect(delegate.crossAxisCount, 2);
+      expect(delegate.mainAxisExtent, 58);
+
+      await _capture(tester, 'more-hub-cards-$lang');
     });
   }
 }

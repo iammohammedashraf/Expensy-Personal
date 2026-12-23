@@ -11,6 +11,7 @@ import 'package:sqflite/sqflite.dart' as sqflite show getDatabasesPath;
 import 'package:collection/collection.dart';
 import 'package:uuid/uuid.dart';
 import '../models/models.dart';
+import '../import/import_batches.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -75,7 +76,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 46;
+  static const int currentSchemaVersion = 47;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -84,6 +85,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          await _ensureImportSchema();
           await customStatement(
               'CREATE UNIQUE INDEX IF NOT EXISTS idx_nws_date ON net_worth_snapshots(date);');
           await customStatement(
@@ -109,6 +111,7 @@ class AppDatabase extends _$AppDatabase {
           await _insertDefaultCategories();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 47) await _ensureImportSchema();
           if (from < 21) {
             await m.createTable(transactionPresets);
             await m.createTable(transactionSplits);
@@ -736,6 +739,19 @@ class AppDatabase extends _$AppDatabase {
         }
         for (final tx in newTransactions) {
           await insertMap('transactions', tx.toMap());
+          // The stamp columns are not in the Drift table definition, so
+          // insertMap's column filter drops them; they are written here.
+          if (tx.importBatchId != null || tx.importRowHash != null) {
+            await customUpdate(
+              'UPDATE transactions SET import_batch_id = ?, '
+              'import_row_hash = ? WHERE id = ?',
+              variables: [
+                Variable<String>(tx.importBatchId ?? ''),
+                Variable<String>(tx.importRowHash ?? ''),
+                Variable<String>(tx.id),
+              ],
+            );
+          }
         }
         for (final entry in accountBalanceDeltas.entries) {
           if (entry.value != 0) {
@@ -1635,6 +1651,103 @@ class AppDatabase extends _$AppDatabase {
       insertMap('net_worth_snapshots', snap.toMap());
 
   // ── Backup / Export / Import ──────────────────────────────────────────────
+  /// The import batch a row belongs to, and the hash of the row's content when
+  /// it was written. Additive and nullable, so every existing row is untouched
+  /// and a backup taken before this schema restores with both empty.
+  ///
+  /// Written as raw statements rather than Drift columns so the change needs no
+  /// code generation and reads the same on a fresh install and an upgrade.
+  static const List<String> _importSchemaStatements = [
+    'ALTER TABLE transactions ADD COLUMN import_batch_id TEXT',
+    'ALTER TABLE transactions ADD COLUMN import_row_hash TEXT',
+    'CREATE TABLE IF NOT EXISTS import_batches ('
+        'id TEXT PRIMARY KEY, source TEXT NOT NULL, fingerprint TEXT NOT NULL, '
+        "imported_at TEXT NOT NULL, row_count INTEGER NOT NULL DEFAULT 0, "
+        "file_name TEXT NOT NULL DEFAULT '')",
+    'CREATE INDEX IF NOT EXISTS idx_tx_import_batch '
+        'ON transactions(import_batch_id)',
+  ];
+
+  /// Idempotent: a column that already exists is not an error here, because
+  /// this runs both on a fresh database and on an upgrade from any version.
+  Future<void> _ensureImportSchema() async {
+    for (final statement in _importSchemaStatements) {
+      try {
+        await customStatement(statement);
+      } catch (_) {
+        // already there
+      }
+    }
+  }
+
+  // ── Import batches ────────────────────────────────────────────────────
+  Future<void> insertImportBatch(ImportBatch batch) async =>
+      insertMap('import_batches', batch.toMap());
+
+  Future<List<ImportBatch>> getImportBatches() async {
+    final rows = await customSelect(
+        'SELECT * FROM import_batches ORDER BY imported_at DESC').get();
+    return rows.map((r) => ImportBatch.fromMap(r.data)).toList();
+  }
+
+  Future<ImportBatch?> findImportBatch(String fingerprint) async {
+    final rows = await customSelect(
+      'SELECT * FROM import_batches WHERE fingerprint = ? LIMIT 1',
+      variables: [Variable<String>(fingerprint)],
+    ).get();
+    if (rows.isEmpty) return null;
+    return ImportBatch.fromMap(rows.first.data);
+  }
+
+  Future<List<AppTransaction>> transactionsForBatch(String batchId) async {
+    final rows = await customSelect(
+      'SELECT * FROM transactions WHERE import_batch_id = ? ORDER BY date DESC',
+      variables: [Variable<String>(batchId)],
+    ).get();
+    return rows.map((r) => AppTransaction.fromMap(r.data)).toList();
+  }
+
+  /// Rows in the ledger that no import wrote, newest first. The adoption scan
+  /// reads these: his 131 import left no stamps, so the only way to find it is
+  /// by content.
+  Future<List<AppTransaction>> unstampedTransactions() async {
+    final rows = await customSelect(
+      'SELECT * FROM transactions WHERE import_batch_id IS NULL '
+      'ORDER BY date DESC',
+    ).get();
+    return rows.map((r) => AppTransaction.fromMap(r.data)).toList();
+  }
+
+  Future<void> stampTransactions(List<String> ids, String batchId,
+      Map<String, String> rowHashes) async {
+    await transaction(() async {
+      for (final id in ids) {
+        await customUpdate(
+          'UPDATE transactions SET import_batch_id = ?, import_row_hash = ? '
+          'WHERE id = ?',
+          variables: [
+            Variable<String>(batchId),
+            Variable<String>(rowHashes[id] ?? ''),
+            Variable<String>(id),
+          ],
+        );
+      }
+    });
+  }
+
+  Future<void> clearBatchStamp(String id) async {
+    await customUpdate(
+      'UPDATE transactions SET import_batch_id = NULL, import_row_hash = NULL '
+      'WHERE id = ?',
+      variables: [Variable<String>(id)],
+    );
+  }
+
+  Future<void> deleteImportBatch(String id) async {
+    await customUpdate('DELETE FROM import_batches WHERE id = ?',
+        variables: [Variable<String>(id)]);
+  }
+
   static const List<String> backupTables = [
     'accounts',
     'categories',
@@ -1660,6 +1773,7 @@ class AppDatabase extends _$AppDatabase {
     'lended_payments',
     'trash_items',
     'balance_edits',
+    'import_batches',
   ];
 
   /// Executes idempotent data-integrity repairs.
@@ -1911,6 +2025,7 @@ class AppDatabase extends _$AppDatabase {
       // restore must still empty them, or pre-restore rows survive next to the
       // restored data.
       for (final t in const [
+        'import_batches',
         'gam3yas',
         'gam3ya_payments',
         'lended_payments',
