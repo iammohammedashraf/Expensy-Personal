@@ -202,10 +202,10 @@ one-door:
 the-record:
   en: The Record
   ar: السجل
-  opened: 1.22.2.1.135
+  opened: 1.22.2.1.136
 -->
 
-## [1.22.2.1.135] - 2026-12-23 · the-record
+## [1.22.2.1.136] - 2026-12-23 · the-record
 
 ### Added
 - **The record.** CHANGELOG.md holds one entry per build, dated, in both languages, and it is the only place a change is written.
@@ -1057,10 +1057,10 @@ one-door:
 the-record:
   en: The Record
   ar: السجل
-  opened: 1.22.2.1.135
+  opened: 1.22.2.1.136
 -->
 
-## [1.22.2.1.135] - 2026-12-23 · the-record
+## [1.22.2.1.136] - 2026-12-23 · the-record
 
 ### جديد
 - **السجل.** CHANGELOG.md فيه مدخل لكل بناء، بتاريخه، بلغتين، وهو المكان الوحيد اللي بيتكتب فيه التغيير.

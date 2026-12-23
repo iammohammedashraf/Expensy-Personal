@@ -31,8 +31,8 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.2.1.135';
-const String kChangelogBuild = '135';
+const String kChangelogVersion = '1.22.2.1.136';
+const String kChangelogBuild = '136';
 const String kChangelogWork = 'the-record';
 const String kChangelogVersionName = 'The Record';
 
@@ -86,11 +86,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
   'glass': ChangelogWork('glass', 'Glass', 'زجاج', '1.22.1.2.132'),
   'counted-once': ChangelogWork('counted-once', 'Counted Once', 'مرة واحدة', '1.22.1.3.133'),
   'one-door': ChangelogWork('one-door', 'One Door', 'باب واحد', '1.22.2.0.134'),
-  'the-record': ChangelogWork('the-record', 'The Record', 'السجل', '1.22.2.1.135'),
+  'the-record': ChangelogWork('the-record', 'The Record', 'السجل', '1.22.2.1.136'),
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
-  ChangelogEntry('1.22.2.1.135', '2026-12-23', 'the-record', <ChangelogLine>[
+  ChangelogEntry('1.22.2.1.136', '2026-12-23', 'the-record', <ChangelogLine>[
     ChangelogLine('Added', 'The record', 'CHANGELOG.md holds one entry per build, dated, in both languages, and it is the only place a change is written', 'السجل', 'CHANGELOG.md فيه مدخل لكل بناء، بتاريخه، بلغتين، وهو المكان الوحيد اللي بيتكتب فيه التغيير', null),
     ChangelogLine('Added', 'The gate reads the record', 'The build runs the generator with --check and stops when the four version places or the app\'s generated record disagree with it', 'الـgate بيقرا السجل', 'البناء بيشغّل المولّد بالفحص وبيقف لما الأربع حتت اللي فيها الرقم أو السجل المتولّد جوه التطبيق يختلفوا معاه', null),
     ChangelogLine('Added', 'The generated code is verified', 'The build regenerates the database layer and the localizations and fails, naming the files, when they do not match their sources', 'الكود المتولّد بيتحقق', 'البناء بيعيد توليد طبقة قاعدة البيانات والترجمات وبيقف، وبيسمّي الملفات، لما ما يطابقوش مصادرهم', null),
