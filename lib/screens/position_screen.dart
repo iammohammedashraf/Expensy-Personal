@@ -1,18 +1,77 @@
-// note: The Position screen, the app's fourth tab. This patch mounts the
-// shell only: the header and the three band headings. The bands read from the
-// provider in the patches that follow; nothing here computes a figure.
+// note: The Position screen, the app's fourth tab: what he holds now, what is
+// coming next, and what the period already did. Every figure is read from the
+// provider or from the insights engine; this file lays them out and gives each
+// row a door. Nothing here computes money.
 // lib/screens/position_screen.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
+import '../providers/app_provider.dart';
+import '../providers/forecast.dart';
+import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../utils/nav_metrics.dart';
+import '../utils/numerals.dart';
+import 'analysis_screen.dart';
+import 'card_instalments_screen.dart';
+import 'debts_loans_screen.dart';
+import 'insights_screen.dart';
+import 'net_worth_screen.dart';
+import 'recurring_screen.dart';
+import 'transactions_screen.dart';
 
-class PositionScreen extends StatelessWidget {
+class PositionScreen extends StatefulWidget {
   const PositionScreen({super.key});
+
+  @override
+  State<PositionScreen> createState() => _PositionScreenState();
+}
+
+class _PositionScreenState extends State<PositionScreen> {
+  InsightsData? _past;
+  bool _loading = true;
+  String? _signature;
+
+  /// The Past band runs on the same engine Insights runs on, with the payload
+  /// built by the same function, so the two can never disagree about a period.
+  Future<void> _loadPast() async {
+    final app = context.read<AppProvider>();
+    final payload = buildInsightsPayload(app);
+    final data = await compute(computeInsights, payload);
+    if (!mounted) return;
+    setState(() {
+      _past = data;
+      _loading = false;
+    });
+  }
+
+  String _day(DateTime d) => Numerals.digits(DateFormat('d MMM').format(d));
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final app = context.watch<AppProvider>();
+    final cur = app.settings.currency;
+
+    // Reload the period figures when the ledger or the period moves. The
+    // signature is the cheap part; the engine runs off the frame.
+    final range = app.periodRange;
+    final sig = '${app.transactions.length}|${app.settings.periodType}|'
+        '${range.from}|${range.to}|${app.settings.currency}';
+    if (sig != _signature) {
+      _signature = sig;
+      Future.microtask(_loadPast);
+    }
+
+    if (app.transactions.isEmpty && app.accounts.isEmpty) {
+      return _EmptyState(title: l10n.position_title, body: l10n.position_empty);
+    }
+
+    final plan = app.buildCashFlowPlanView();
+    final months = app.buildOutlook(months: 3);
+
     return Scaffold(
       backgroundColor: Ember.bg,
       body: SafeArea(
@@ -35,20 +94,339 @@ class PositionScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 12.5, color: Ember.muted),
             ),
             const SizedBox(height: 26),
+
+            // ── الآن ──────────────────────────────────────────────────
             _BandHeading(title: l10n.position_bandNow),
+            const SizedBox(height: 10),
+            _Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.position_safeToSpend,
+                    style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Ember.muted),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    formatAmount(plan.safeToSpend, cur),
+                    style: const TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w800,
+                        color: Ember.text,
+                        letterSpacing: -0.8),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.position_nowLines(
+                        formatAmount(plan.availableNow, cur),
+                        formatAmount(plan.committed, cur),
+                        Numerals.count(plan.daysLeft)),
+                    style: const TextStyle(fontSize: 12, color: Ember.muted),
+                  ),
+                  if (plan.hasShortfall) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.position_shortfall(
+                          formatAmount(plan.shortfall, cur)),
+                      style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Ember.warn),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            _Card(
+              child: Column(
+                children: [
+                  _Row(
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: l10n.position_netWorth,
+                    value: formatAmount(app.liveNetWorth, cur),
+                    onTap: () => _push(context, const NetWorthScreen()),
+                  ),
+                  const _RowDivider(),
+                  _Row(
+                    icon: Icons.savings_outlined,
+                    label: l10n.position_reserve,
+                    value: formatAmount(plan.minReserve, cur),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 30),
+
+            // ── الجاي ─────────────────────────────────────────────────
             _BandHeading(title: l10n.position_bandNext),
+            const SizedBox(height: 10),
+            _NextBand(plan: plan, months: months, currency: cur, day: _day),
             const SizedBox(height: 30),
+
+            // ── اللي فات ──────────────────────────────────────────────
             _BandHeading(title: l10n.position_bandPast),
+            const SizedBox(height: 10),
+            _PastBand(
+              data: _past,
+              loading: _loading,
+              currency: cur,
+              app: app,
+              day: _day,
+            ),
+            const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
+
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push(ExpensyRoute(builder: (_) => screen));
+  }
 }
 
-/// One band's label. It carries the name only; the band's figures arrive with
-/// the patch that reads them.
+// ── The Next band ──────────────────────────────────────────────────────────
+class _NextBand extends StatelessWidget {
+  const _NextBand({
+    required this.plan,
+    required this.months,
+    required this.currency,
+    required this.day,
+  });
+
+  final CashFlowPlan plan;
+  final List<ForecastMonth> months;
+  final String currency;
+  final String Function(DateTime) day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final today = DateTime.now();
+    final start = DateTime(today.year, today.month, today.day);
+    final end = start.add(const Duration(days: 30));
+    final due = plan.upcoming
+        .where((i) => !i.date.isBefore(start) && !i.date.isAfter(end))
+        .toList();
+
+    double sum(bool Function(ForecastItemKind) pick) => due
+        .where((i) => pick(i.kind))
+        .fold<double>(0, (a, i) => a + i.amount);
+
+    final bills = sum((k) => k == ForecastItemKind.recurring || k == ForecastItemKind.card);
+    final installments = sum((k) => k == ForecastItemKind.installment);
+    final loans = sum((k) => k == ForecastItemKind.loan);
+    final total = bills + installments + loans;
+    final firstFive = due.take(5).toList();
+
+    return Column(
+      children: [
+        _Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.position_due30(formatAmount(total, currency)),
+                style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Ember.text),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.position_due30Sub(Numerals.count(due.length)),
+                style: const TextStyle(fontSize: 11.5, color: Ember.muted),
+              ),
+              const SizedBox(height: 12),
+              _Row(
+                icon: Icons.receipt_long_outlined,
+                label: l10n.position_partBills,
+                value: formatAmount(bills, currency),
+                onTap: () => Navigator.of(context)
+                    .push(ExpensyRoute(builder: (_) => const RecurringScreen())),
+              ),
+              const _RowDivider(),
+              _Row(
+                icon: Icons.credit_score_outlined,
+                label: l10n.position_partInstalments,
+                value: formatAmount(installments, currency),
+                onTap: () => Navigator.of(context).push(
+                    ExpensyRoute(builder: (_) => const CardInstalmentsScreen())),
+              ),
+              const _RowDivider(),
+              _Row(
+                icon: Icons.account_balance_outlined,
+                label: l10n.position_partLoans,
+                value: formatAmount(loans, currency),
+                onTap: () => Navigator.of(context).push(
+                    ExpensyRoute(builder: (_) => const DebtsLoansScreen(initialTab: 3))),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (firstFive.isNotEmpty)
+          _Card(
+            child: Column(
+              children: [
+                for (var i = 0; i < firstFive.length; i++) ...[
+                  if (i > 0) const _RowDivider(),
+                  _Row(
+                    icon: Icons.event_outlined,
+                    label: firstFive[i].label,
+                    value: '${day(firstFive[i].date)} · '
+                        '${formatAmount(firstFive[i].amount, currency)}',
+                  ),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: 10),
+        _Card(
+          child: Column(
+            children: [
+              for (var i = 0; i < months.length; i++) ...[
+                if (i > 0) const _RowDivider(),
+                _Row(
+                  icon: Icons.calendar_month_outlined,
+                  label: Numerals.digits(
+                      DateFormat('MMMM').format(months[i].month)),
+                  value: formatAmount(months[i].safeToSpend, currency),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── The Past band ──────────────────────────────────────────────────────────
+class _PastBand extends StatelessWidget {
+  const _PastBand({
+    required this.data,
+    required this.loading,
+    required this.currency,
+    required this.app,
+    required this.day,
+  });
+
+  final InsightsData? data;
+  final bool loading;
+  final String currency;
+  final AppProvider app;
+  final String Function(DateTime) day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final d = data;
+    if (d == null || loading) {
+      return const _Card(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+          child: Text('…', style: TextStyle(color: Ember.muted)),
+        ),
+      );
+    }
+
+    final change = d.pctChange;
+    final changeText = change == 0
+        ? ''
+        : (change > 0 ? '▲ ' : '▼ ') +
+            Numerals.digits(change.abs().toStringAsFixed(0)) +
+            '%';
+
+    return Column(
+      children: [
+        _Card(
+          child: Column(
+            children: [
+              _Row(
+                icon: Icons.south_west_rounded,
+                label: l10n.position_spent,
+                value: formatAmount(d.thisExp, currency),
+                trailing: changeText.isEmpty
+                    ? null
+                    : Text(changeText,
+                        style: const TextStyle(
+                            fontSize: 11.5, color: Ember.muted)),
+                onTap: () => Navigator.of(context).push(ExpensyRoute(
+                    builder: (_) => TransactionsScreen(
+                        initialType: 'expense',
+                        initialFrom: d.periodStart,
+                        initialTo: d.periodEnd))),
+              ),
+              const _RowDivider(),
+              _Row(
+                icon: Icons.north_east_rounded,
+                label: l10n.position_income,
+                value: formatAmount(d.thisInc, currency),
+                onTap: () => Navigator.of(context).push(ExpensyRoute(
+                    builder: (_) => TransactionsScreen(
+                        initialType: 'income',
+                        initialFrom: d.periodStart,
+                        initialTo: d.periodEnd))),
+              ),
+              if (d.biggestTx != null) ...[
+                const _RowDivider(),
+                _Row(
+                  icon: Icons.local_fire_department_outlined,
+                  label: l10n.position_biggestExpense,
+                  value: formatAmount(d.biggestAmt, currency),
+                  onTap: () => Navigator.of(context).push(ExpensyRoute(
+                      builder: (_) => TransactionsScreen(
+                          initialType: 'expense',
+                          initialFrom: d.periodStart,
+                          initialTo: d.periodEnd))),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (d.topCats.isNotEmpty)
+          _Card(
+            child: Column(
+              children: [
+                for (var i = 0; i < d.topCats.length && i < 6; i++) ...[
+                  if (i > 0) const _RowDivider(),
+                  _Row(
+                    icon: Icons.label_outline_rounded,
+                    label: app.categoryDisplayName(d.topCats[i].key,
+                        fallback: d.topCats[i].key),
+                    value: formatAmount(d.topCats[i].value, currency),
+                    onTap: () => Navigator.of(context).push(ExpensyRoute(
+                        builder: (_) => TransactionsScreen(
+                            initialCategoryId: d.topCats[i].key,
+                            initialFrom: d.periodStart,
+                            initialTo: d.periodEnd))),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: 10),
+        _Card(
+          child: _Row(
+            icon: Icons.insights_outlined,
+            label: l10n.position_fullAnalysis,
+            value: '${day(d.periodStart)} – ${day(d.periodEnd)}',
+            onTap: () => Navigator.of(context)
+                .push(ExpensyRoute(builder: (_) => const AnalysisScreen())),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Shared pieces ──────────────────────────────────────────────────────────
 class _BandHeading extends StatelessWidget {
   final String title;
   const _BandHeading({required this.title});
@@ -66,6 +444,144 @@ class _BandHeading extends StatelessWidget {
           fontWeight: FontWeight.w800,
           letterSpacing: isArabic ? 0 : 0.8,
           color: Ember.accent),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  final Widget child;
+  const _Card({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+      decoration: BoxDecoration(
+        color: Ember.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Ember.line),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _RowDivider extends StatelessWidget {
+  const _RowDivider();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Divider(height: 1, color: Ember.line);
+}
+
+/// One row: an icon, what it is, what it reads, and what it opens. A row with
+/// no [onTap] is a figure that has no list of its own yet, and it does not
+/// pretend otherwise.
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: Ember.muted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Ember.text),
+                ),
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, color: Ember.faint),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            value,
+            style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: Ember.text),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+          if (onTap != null) ...[
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded,
+                size: 16, color: Ember.faint),
+          ],
+        ],
+      ),
+    );
+
+    if (onTap == null) return body;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: body,
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Ember.bg,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: Ember.text),
+              ),
+              const SizedBox(height: 12),
+              Text(body,
+                  style: const TextStyle(fontSize: 13, color: Ember.muted)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

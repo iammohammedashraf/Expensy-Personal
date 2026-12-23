@@ -301,6 +301,36 @@ InsightsData computeInsights(InsightsPayload p) {
   );
 }
 
+/// The payload the insights engine runs on, built from one provider snapshot.
+/// Insights and the Position screen's Past band both build it here, so the two
+/// can never disagree about what a period contains.
+InsightsPayload buildInsightsPayload(AppProvider app) {
+  final allTxs = app.transactions;
+  return InsightsPayload(
+    txs: allTxs,
+    splitsByTxId: {
+      for (final t in allTxs)
+        if (app.isTransactionSplit(t.id)) t.id: app.getSplits(t.id),
+    },
+    mainCurrency: app.settings.currency,
+    rates: app.exchangeRates,
+    accountCurrencies: {for (var a in app.accounts) a.id: a.currency},
+    excludedAccountIds: {
+      for (var a in app.accounts)
+        if (a.excludeFromTotal) a.id
+    },
+    now: DateTime.now(),
+    parentByCatId: {
+      for (var c in app.categories)
+        if (c.isSubcategory) c.id: c.parentId!,
+    },
+    periodFrom: app.periodRange.from,
+    periodTo: app.periodRange.to,
+    interest: app.loanInterestItems(),
+    gam3yaLinkedTxIds: app.gam3yaLinkedTransactionIds,
+  );
+}
+
 // ── class InsightsScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for InsightsScreen.
 class InsightsScreen extends StatefulWidget {
@@ -332,31 +362,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     setState(() => _isLoading = true);
     final app = context.read<AppProvider>();
     
-    final allTxs = app.transactions; 
-
-    final payload = InsightsPayload(
-      txs: allTxs,
-      splitsByTxId: {
-        for (final t in allTxs)
-          if (app.isTransactionSplit(t.id)) t.id: app.getSplits(t.id),
-      },
-      mainCurrency: app.settings.currency,
-      rates: app.exchangeRates,
-      accountCurrencies: { for (var a in app.accounts) a.id: a.currency },
-      excludedAccountIds: {
-        for (var a in app.accounts)
-          if (a.excludeFromTotal) a.id
-      },
-      now: DateTime.now(),
-      parentByCatId: {
-        for (var c in app.categories)
-          if (c.isSubcategory) c.id: c.parentId!,
-      },
-      periodFrom: app.periodRange.from,
-      periodTo: app.periodRange.to,
-      interest: app.loanInterestItems(),
-      gam3yaLinkedTxIds: app.gam3yaLinkedTransactionIds,
-    );
+    final payload = buildInsightsPayload(app);
 
     final data = await compute(computeInsights, payload);
     
