@@ -466,28 +466,44 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 );
               }),
             ]),
+        // The two actions are stacked rather than side by side: side by side
+        // they split the dialog's width in half, and the affirmative label is
+        // the longer of the two in both languages, so it wrapped inside the
+        // button that means "I am sure". Full width each, one line each.
         actions: [
-          Row(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(l10n.add_transaction_goBack),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  // The app's own warning colour, not the theme's lavender
+                  // primary: this is the one filled button in the app that
+                  // would otherwise be the only lavender thing on a dark
+                  // screen, and it is the button he presses when he means it.
+                  backgroundColor: kWarningColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  l10n.add_transaction_saveAnyway,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(l10n.add_transaction_saveAnyway),
+              const SizedBox(height: 4),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  l10n.add_transaction_goBack,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

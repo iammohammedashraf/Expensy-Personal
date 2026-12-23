@@ -163,19 +163,39 @@ class _BalanceEditRow extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
-                // Old, new and the date are one left-to-right token. Read
-                // right-to-left they would reverse, and a row would say the
-                // balance went the other way.
-                Text(
-                  '$range · ${AppDate('yyyy-MM-dd').format(edit.createdAt)}',
-                  textDirection: TextDirection.ltr,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: cs.onSurface.withValues(alpha: 0.45),
+                Row(children: [
+                  // Old and new are one left-to-right token: read right-to-left
+                  // they would reverse, and a row would say the balance went
+                  // the other way.
+                  Flexible(
+                    child: Text(
+                      range,
+                      textDirection: TextDirection.ltr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurface.withValues(alpha: 0.45),
+                      ),
+                    ),
                   ),
-                ),
+                  Text(' · ',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurface.withValues(alpha: 0.45),
+                      )),
+                  // The date reads the way every other date on this screen
+                  // reads. It was the database string, so one row said
+                  // 2026-12-23 while the rows beside it said 23 Dec.
+                  Text(
+                    AppDate('d MMM').format(edit.createdAt),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: cs.onSurface.withValues(alpha: 0.45),
+                    ),
+                  ),
+                ]),
               ],
             ),
           ),
