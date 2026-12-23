@@ -131,4 +131,52 @@ void main() {
     expect(out['name'], 'Qirsh 1.22.1.2 · One Figure');
     expect(out['asset'], 'Qirsh-v1.22.1.2.132.apk');
   });
+
+  test('a bold lead-in keeps its own punctuation, in both languages', () {
+    const comma = '''
+# Changelog
+
+<!-- works
+one-figure:
+  en: One Figure
+  ar: رقم واحد
+  opened: 1.22.0.0
+-->
+
+## [1.22.1.2.132] - 2026-12-22 · one-figure
+
+### Changed
+- **About prints the number once**, in the short form, with the counter read as a counter.
+
+<!-- ar -->
+# سجل التغيير
+
+<!-- works
+one-figure:
+  en: One Figure
+  ar: رقم واحد
+  opened: 1.22.0.0
+-->
+
+## [1.22.1.2.132] - 2026-12-22 · one-figure
+
+### اتغير
+- **About بيطبع الرقم مرة واحدة**، بالشكل القصير، والعدّاد بيتقرا عدّاد.
+''';
+    final record = tool.parseRecord(comma);
+    tool.validate(record);
+    final line = record.latest.lines.first;
+    expect(line.title, 'About prints the number once');
+    expect(line.detail, startsWith('in the short form'));
+    expect(line.detail, isNot(startsWith(',')));
+    expect(line.sep, ', ');
+    expect(line.titleAr, 'About بيطبع الرقم مرة واحدة');
+    expect(line.detailAr, startsWith('بالشكل القصير'));
+    expect(line.sepAr, '، ');
+
+    final body = tool.generateReleaseBody(record, record.latest);
+    expect(body, contains('- About prints the number once, in the short form'));
+    expect(body, isNot(contains('once. ,')));
+    expect(body, isNot(contains('واحدة ،')));
+  });
 }

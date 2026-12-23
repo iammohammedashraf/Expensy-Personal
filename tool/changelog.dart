@@ -44,13 +44,22 @@ class Work {
 }
 
 class Line {
-  Line(this.kind, this.title, this.detail, this.titleAr, this.detailAr, this.work);
+  Line(this.kind, this.title, this.detail, this.titleAr, this.detailAr,
+      this.work, this.sep, this.sepAr);
   final String kind;
   final String title;
   final String detail;
   final String titleAr;
   final String detailAr;
   final String? work;
+
+  /// What joins the bold lead-in to its sentence in the source: ', ', '. ' or
+  /// ' '. The record writes "**A thing**, and what it does", and the release
+  /// body has to read that way too - not "A thing. , and what it does".
+  final String sep;
+
+  /// The same join in the Arabic half, which writes its own comma.
+  final String sepAr;
 }
 
 class Entry {
@@ -154,17 +163,34 @@ Record parseRecord(String text) {
         throw ChangelogException('$kSource: a line under $kind does not start with "- ".');
       }
       text = text.substring(2).trim();
-      final bold = RegExp(r'^\*\*(.+?)\*\*\s*');
+      final bold = RegExp(r'^\*\*(.+?)\*\*(\s*)');
       final m = bold.firstMatch(text);
       String title;
       String detail;
+      String sep;
       if (m != null) {
         title = m.group(1)!.trim();
-        if (title.endsWith('.')) title = title.substring(0, title.length - 1);
-        detail = text.substring(m.end).trim();
+        final endedWithStop = title.endsWith('.');
+        if (endedWithStop) title = title.substring(0, title.length - 1);
+        var rest = text.substring(m.end).trimLeft();
+        // The punctuation after the lead-in belongs between the lead-in and
+        // the sentence, wherever it was written: inside the bold, or after it.
+        if (rest.startsWith(',') || rest.startsWith('،')) {
+          sep = '${rest[0]} ';
+          rest = rest.substring(1).trimLeft();
+        } else if (rest.startsWith('.')) {
+          sep = '. ';
+          rest = rest.substring(1).trimLeft();
+        } else if (endedWithStop) {
+          sep = '. ';
+        } else {
+          sep = ' ';
+        }
+        detail = rest;
       } else {
         title = text;
         detail = '';
+        sep = '';
       }
       if (title.isEmpty) {
         throw ChangelogException('$kSource: an empty line under $kind.');
@@ -174,7 +200,7 @@ Record parseRecord(String text) {
         throw ChangelogException(
             '$kSource: a line points at work "$work", which the works table has not got.');
       }
-      current!.lines.add(Line(kind!, title, detail, '', '', work));
+      current!.lines.add(Line(kind!, title, detail, '', '', work, sep, sep));
     }
 
     for (final raw in body.split('\n')) {
@@ -256,7 +282,7 @@ Record parseRecord(String text) {
             '$kSource: ${e.version} line ${j + 1} is under ${line.kind} in English and ${arLine.kind} in Arabic.');
       }
       merged.add(Line(line.kind, line.title, line.detail, arLine.title,
-          arLine.detail, line.work));
+          arLine.detail, line.work, line.sep, arLine.sep));
     }
     enEntries[i] = Entry(e.version, e.date, e.work, merged);
   }
@@ -388,7 +414,8 @@ String generateReleaseBody(Record record, Entry e) {
       for (final l in lines) {
         final title = ar && l.titleAr.isNotEmpty ? l.titleAr : l.title;
         final detail = ar && l.detailAr.isNotEmpty ? l.detailAr : l.detail;
-        b.writeln('- $title${detail.isEmpty ? '' : '. $detail'}');
+        final sep = ar && l.titleAr.isNotEmpty ? l.sepAr : l.sep;
+        b.writeln('- $title${detail.isEmpty ? '' : '$sep$detail'}');
       }
       b.writeln();
     }
