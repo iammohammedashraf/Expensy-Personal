@@ -2250,7 +2250,11 @@ class AppProvider extends ChangeNotifier {
         }
       }
     }
-    final sign = t.type == 'income' ? 1.0 : -1.0;
+    // A correction's direction is its category: a deposit added to the
+    // balance, a withdrawal took from it.
+    final sign = t.isCorrection
+        ? (t.isCorrectionDeposit ? 1.0 : -1.0)
+        : (t.type == 'income' ? 1.0 : -1.0);
     return (reverse ? -sign : sign) * amount;
   }
 
@@ -7027,7 +7031,10 @@ class AppProvider extends ChangeNotifier {
       'transactions',
       'transaction_splits',
       'transaction_account_splits',
-      'transaction_presets'
+      'transaction_presets',
+      // A batch is only meaningful with the rows it stamped, so it is backed
+      // up and restored with them.
+      'import_batches'
     ],
     'categories': ['categories'],
     'recurring': ['recurring_payments', 'recurring_history'],
