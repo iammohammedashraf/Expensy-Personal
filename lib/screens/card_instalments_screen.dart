@@ -181,10 +181,12 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          l10n.card_instalmentsRemainingOf(
-                              fmt(remainingTotal),
-                              l10n.card_instalmentsPlansCount(activePlans,
-                                  Numerals.count(activePlans))),
+                          // The count is this line's own plural, not a
+                          // borrowed one: the Arabic sentence puts a
+                          // preposition before it and a nominative count
+                          // cannot follow one.
+                          l10n.card_instalmentsRemainingOf(fmt(remainingTotal),
+                              activePlans, Numerals.count(activePlans)),
                           key: const Key('instHeaderRemaining'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(

@@ -5246,7 +5246,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText جمعيات',
+      other: '$countText جمعية',
+      many: '$countText جمعية',
+      few: '$countText جمعيات',
+      two: 'جمعيتين',
       one: 'جمعية واحدة',
     );
     return '$_temp0';
@@ -5257,7 +5260,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countText خطط',
+      other: '$countText خطة',
+      many: '$countText خطة',
+      few: '$countText خطط',
+      two: 'خطتين',
       one: 'خطة واحدة',
     );
     return '$_temp0';
@@ -6643,8 +6649,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String card_instalmentsRemainingOf(String amount, String plans) {
-    return 'فاضل $amount · $plans';
+  String card_instalmentsRemainingOf(
+      String amount, num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText خطة',
+      many: '$countText خطة',
+      few: '$countText خطط',
+      two: 'خطتين',
+      one: 'خطة واحدة',
+    );
+    return 'فاضل $amount على $_temp0';
   }
 
   @override
@@ -6697,8 +6713,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String position_due30Sub(Object count) {
-    return '$count التزام';
+  String position_due30Sub(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText التزام',
+      many: '$countText التزام',
+      few: '$countText التزامات',
+      two: 'التزامين',
+      one: 'التزام واحد',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6799,8 +6824,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get position_addAsset => 'إضافة أصل';
 
   @override
-  String position_itemsCount(Object count) {
-    return '$count بند';
+  String position_itemsCount(num count, Object countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText بند',
+      many: '$countText بند',
+      few: '$countText بنود',
+      two: 'بندين',
+      one: 'بند واحد',
+    );
+    return '$_temp0';
   }
 
   @override

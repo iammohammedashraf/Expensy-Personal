@@ -11139,8 +11139,9 @@ abstract class AppLocalizations {
   /// No description provided for @card_instalmentsRemainingOf.
   ///
   /// In en, this message translates to:
-  /// **'{amount} left across {plans}'**
-  String card_instalmentsRemainingOf(String amount, String plans);
+  /// **'{amount} left across {count, plural, =1{1 plan} other{{countText} plans}}'**
+  String card_instalmentsRemainingOf(
+      String amount, num count, Object countText);
 
   /// No description provided for @card_instalmentsRemainingLine.
   ///
@@ -11224,8 +11225,8 @@ abstract class AppLocalizations {
   /// No description provided for @position_due30Sub.
   ///
   /// In en, this message translates to:
-  /// **'{count} commitments'**
-  String position_due30Sub(Object count);
+  /// **'{count, plural, =1{1 commitment} other{{countText} commitments}}'**
+  String position_due30Sub(num count, Object countText);
 
   /// No description provided for @position_partBills.
   ///
@@ -11410,8 +11411,8 @@ abstract class AppLocalizations {
   /// No description provided for @position_itemsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} items'**
-  String position_itemsCount(Object count);
+  /// **'{count, plural, =1{1 item} other{{countText} items}}'**
+  String position_itemsCount(num count, Object countText);
 
   /// No description provided for @position_variable.
   ///

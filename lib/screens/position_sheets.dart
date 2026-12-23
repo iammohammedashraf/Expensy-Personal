@@ -183,7 +183,9 @@ Future<void> showForwardListSheet(
       headline: formatAmount(
           items.fold<double>(0, (a, i) => a + i.amount), currency),
       children: [
-        _SRow(label: l10n.position_itemsCount(Numerals.count(items.length)),
+        _SRow(
+            label: l10n.position_itemsCount(
+                items.length, Numerals.count(items.length)),
             value: ''),
         const _SHeading(),
         for (final i in items)

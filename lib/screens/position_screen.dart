@@ -295,7 +295,8 @@ class _NextBand extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                l10n.position_due30Sub(Numerals.count(due.length)),
+                l10n.position_due30Sub(
+                    due.length, Numerals.count(due.length)),
                 style: const TextStyle(fontSize: 11.5, color: Ember.muted),
               ),
               const SizedBox(height: 12),
