@@ -276,6 +276,14 @@ class MoreScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                  // The settings rows themselves, embedded here while the
+                  // merge lands in pieces: the gear still opens them alone.
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(16, 26, 16, 0),
+                      child: SettingsBody(),
+                    ),
+                  ),
                   const SliverToBoxAdapter(
                     child: SizedBox(height: 140),
                   ),

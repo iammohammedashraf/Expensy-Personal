@@ -27,20 +27,12 @@ class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
-  // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
-    final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final s = app.settings;
     final l10n = AppLocalizations.of(context)!;
-
-    // Render Scaffold layout container. Settings is a destination of its own,
-    // so it takes the ground colour picked for it on the theming screen.
     return Scaffold(
       // Settings follows the app's own light or dark surface rather than the
-      // Ember ground, so the tint is mixed into that colour and the
-      // screen stays legible in either mode.
+      // Ember ground, so the tint is mixed into that colour and the screen
+      // stays legible in either mode.
       backgroundColor: ThemeTints.applyScreen(
           Theme.of(context).scaffoldBackgroundColor, 'settings'),
       appBar: AppBar(
@@ -48,10 +40,34 @@ class SettingsScreen extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: SafeArea(
-          bottom: true,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 60),
-            children: [
+        bottom: true,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 60),
+          child: const SettingsBody(),
+        ),
+      ),
+    );
+  }
+}
+
+// ── class SettingsBody ──────────────────────────────────────────────────────
+// The settings rows themselves, without a Scaffold or a scroll of their own, so
+// the merged More screen can draw them under the index and a pushed route can
+// still show them alone while the merge lands in pieces.
+class SettingsBody extends StatelessWidget {
+  const SettingsBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.watch<AppProvider>();
+    final cs = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = app.settings;
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
               // ── Appearance ────────────────────────────────────────────────
               SectionHeader(title: l10n.settings_appearance),
               _SectionCard(
@@ -725,8 +741,7 @@ class SettingsScreen extends StatelessWidget {
                       },
                     ),
                   ])),
-            ],
-          )),
+      ],
     );
   }
 
