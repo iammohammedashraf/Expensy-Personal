@@ -36,7 +36,6 @@ Future<ByteData> _fontBytes(String path) async {
   }
 }
 
-Future<void> _loadFonts() async {
 /// The version chip reads PackageInfo, which no widget test can answer, so the
 /// frame used to show the placeholder "v..." instead of the app's version. The
 /// mock is filled from the app's own constants and the build number in
@@ -54,6 +53,7 @@ void _mockPackageInfo() {
   );
 }
 
+Future<void> _loadFonts() async {
   final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
   await inter.load();
 
