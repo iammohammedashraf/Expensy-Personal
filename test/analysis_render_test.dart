@@ -260,6 +260,17 @@ void main() {
     await _settle(tester);
     await _capture(tester, 'more-hub-analytics');
 
+    // The seam: the settings rows now live under the cards on this same page.
+    // Four stops down the one scroll, so the frame shows where the cards end
+    // and the settings list begins rather than the top of the page only.
+    final position =
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    for (final frac in [0.5, 0.68, 0.85, 1.0]) {
+      position.jumpTo(position.maxScrollExtent * frac);
+      await _settle(tester);
+      await _capture(tester, 'more-seam-${(frac * 100).round()}');
+    }
+
     // Net Worth, with the add-asset entry: the app bar action at the top, then
     // the labelled button in the quick-nav row.
     await tester.pumpWidget(_app(app, const NetWorthScreen()));
