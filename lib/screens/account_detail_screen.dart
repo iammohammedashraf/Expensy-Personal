@@ -116,7 +116,10 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     final inSum = sums.income;
     final outSum = sums.expense;
     final moved = sums.moved;
-    final net = inSum - outSum;
+    final balanceChanges = sums.balanceChanges;
+    // What the balance did over the period: what came in, minus what went out,
+    // plus what moved it without being either.
+    final net = inSum - outSum + balanceChanges;
 
     // The period before this one, so the figure above has a scale beside it.
     // All Time has nothing before it and shows no comparison.
@@ -126,8 +129,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     final prevSums = (prevFrom == null || prevTo == null)
         ? null
         : _sumsFor(app, acc, prevFrom, prevTo);
-    final prevNet =
-        prevSums == null ? null : prevSums.income - prevSums.expense;
+    final prevNet = prevSums == null
+        ? null
+        : prevSums.income - prevSums.expense + prevSums.balanceChanges;
     final prevLabel = (prevFrom == null || prevTo == null)
         ? null
         : '${AppDate('d MMM').format(prevFrom)} - '
@@ -506,6 +510,15 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                               color: Ember.text, fontWeight: FontWeight.w800),
                         ),
                       ],
+                      if (balanceChanges.abs() >= 0.005) ...[
+                        TextSpan(
+                            text: '   ·   ${l10n.balanceChanges_title} '),
+                        TextSpan(
+                          text: hideBalance ? '• • •' : bare(balanceChanges),
+                          style: const TextStyle(
+                              color: Ember.text, fontWeight: FontWeight.w800),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -784,24 +797,34 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     );
   }
 
-  /// What the account did inside one period: money in, money out, and what
-  /// was only moved between its own pockets. The period on screen and the one
-  /// before it go through the same arithmetic, so the two figures are
-  /// comparable.
-  ({double income, double expense, double moved}) _sumsFor(
-      AppProvider app, Account acc, DateTime? from, DateTime? to) {
+  /// What the account did inside one period: money in, money out, what was
+  /// only moved between its own pockets, and what moved the balance without
+  /// being either. The period on screen and the one before it go through the
+  /// same arithmetic, so the two figures are comparable.
+  ///
+  /// A hand edit, a reconcile, a loan landing in the account and a savings
+  /// contribution are all balance changes, not spending: counting them as
+  /// income or expense told him he had earned money he had only moved.
+  ({double income, double expense, double moved, double balanceChanges})
+      _sumsFor(AppProvider app, Account acc, DateTime? from, DateTime? to) {
     bool inRange(DateTime d) =>
         (from == null || !d.isBefore(from)) &&
         (to == null || !d.isAfter(to.add(const Duration(days: 1))));
     double income = 0;
     double expense = 0;
     double moved = 0;
+    double balanceChanges = 0;
     for (final t in app.transactions) {
       if (!inRange(t.date)) continue;
       // A split payment is attributed by its parts, not by its main account.
       if (!app.txTouchesAccount(t, acc.id)) continue;
       if (t.isTransfer) {
         moved += t.amount;
+      } else if (t.isCorrection) {
+        // The sign comes from the same place the engine takes it: a
+        // correction's direction is its category, not its type.
+        final share = app.txShareForAccount(t, acc.id);
+        balanceChanges += t.isCorrectionDeposit ? share : -share;
       } else if (FinancialAggregations.isExcludedFromTotals(t)) {
         continue;
       } else if (t.type == 'income') {
@@ -812,13 +835,14 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     }
     for (final m in app.accountMovements(acc.id)) {
       if (!inRange(m.date)) continue;
-      if (m.amount > 0) {
-        income += m.amount;
-      } else {
-        expense += m.absAmount;
-      }
+      balanceChanges += m.amount;
     }
-    return (income: income, expense: expense, moved: moved);
+    return (
+      income: income,
+      expense: expense,
+      moved: moved,
+      balanceChanges: balanceChanges
+    );
   }
 
   String _typeLabel(Account acc, AppLocalizations l10n) {
