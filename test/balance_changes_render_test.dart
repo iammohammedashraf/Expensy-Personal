@@ -125,7 +125,7 @@ void main() {
     await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a1')));
     await settle(tester);
 
-    expect(find.text('Balance changes'), findsOneWidget);
+    expect(find.text('Hand edits'), findsOneWidget);
     expect(find.text('Not spending'), findsOneWidget);
     expect(find.text('Edited by hand'), findsNWidgets(2));
     // Old to new, in the account's own currency.
@@ -143,6 +143,38 @@ void main() {
     expect(newer.dy, lessThan(older.dy));
   });
 
+  testWidgets('the section is a log of hand edits, the figure is the period',
+      (tester) async {
+    // Two names for two things: the log below is all time and carries gold
+    // repricings, the figure above is the period's corrections and the
+    // movements that are not rows. A reader who adds the log up must not
+    // expect the figure.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    provider.transactions = [
+      AppTransaction(
+          id: 'cor1',
+          type: 'correction',
+          amount: 600,
+          description: '',
+          accountId: 'a1',
+          categoryId: 'sys_deposit',
+          date: DateTime.now()),
+    ];
+
+    await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a1')));
+    await settle(tester);
+
+    expect(find.text('Hand edits'), findsOneWidget,
+        reason: 'the log says what it is');
+    expect(find.textContaining('Balance changes', findRichText: true),
+        findsOneWidget,
+        reason: 'the period figure keeps its name');
+  });
+
   testWidgets('an account with no hand-made change shows no such section',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -152,7 +184,7 @@ void main() {
 
     await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a2')));
     await settle(tester);
-    expect(find.text('Balance changes'), findsNothing);
+    expect(find.text('Hand edits'), findsNothing);
   });
 
   testWidgets('the card page shows its own changes, and the reconcile dialog '
@@ -171,7 +203,7 @@ void main() {
     final preExisting = tester.takeException();
     expect(preExisting.toString(), contains('ListTile background color'));
 
-    expect(find.text('Balance changes'), findsOneWidget);
+    expect(find.text('Hand edits'), findsOneWidget);
     expect(find.text('Reconciled with transactions'), findsOneWidget);
 
     await tester.scrollUntilVisible(

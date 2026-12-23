@@ -2151,6 +2151,7 @@
   "home_netUnchangedAllTime": "مفيش تغيير في صافي الثروة من الأول",
   "home_netAfterDebts": "أصول {assets} ناقص {amount} {debtLabel}",
   "balanceChanges_title": "تغييرات الرصيد",
+  "balanceChanges_handEditsTitle": "تعديلات يدوية",
   "balanceChanges_notSpending": "مش مصروف",
   "balanceChanges_sourceEdit": "تعديل يدوي",
   "balanceChanges_sourceReconcile": "تسوية مع الحركات",

@@ -10578,6 +10578,12 @@ abstract class AppLocalizations {
   /// **'Balance changes'**
   String get balanceChanges_title;
 
+  /// No description provided for @balanceChanges_handEditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand edits'**
+  String get balanceChanges_handEditsTitle;
+
   /// No description provided for @balanceChanges_notSpending.
   ///
   /// In en, this message translates to:

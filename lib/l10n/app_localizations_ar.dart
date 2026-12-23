@@ -6347,6 +6347,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get balanceChanges_title => 'تغييرات الرصيد';
 
   @override
+  String get balanceChanges_handEditsTitle => 'تعديلات يدوية';
+
+  @override
   String get balanceChanges_notSpending => 'مش مصروف';
 
   @override

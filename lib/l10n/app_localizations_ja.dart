@@ -6167,6 +6167,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get balanceChanges_title => 'Balance changes';
 
   @override
+  String get balanceChanges_handEditsTitle => 'Hand edits';
+
+  @override
   String get balanceChanges_notSpending => 'Not spending';
 
   @override

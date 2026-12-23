@@ -3738,6 +3738,7 @@
     }
   },
   "balanceChanges_title": "Balance changes",
+  "balanceChanges_handEditsTitle": "Hand edits",
   "balanceChanges_notSpending": "Not spending",
   "balanceChanges_sourceEdit": "Edited by hand",
   "balanceChanges_sourceReconcile": "Reconciled with transactions",
