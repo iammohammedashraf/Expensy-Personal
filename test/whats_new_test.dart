@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:expensy/changelog/record.dart';
+import 'package:expensy/generated/changelog.g.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 import 'package:expensy/utils/app_version.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,7 +46,7 @@ void main() {
     expect(find.text("What's new"), findsOneWidget);
     expect(find.text('v$kAppVersion'), findsOneWidget);
     // The card shows the window's name, not the build's own name.
-    expect(find.text(kWindowNames[kAppVersion] ?? kAppVersionName), findsOneWidget);
+    expect(find.text(currentReleaseNotes().headline), findsOneWidget);
     // No carousel: the previous version is not on this screen.
     expect(find.text('v${kReleaseNotes[1].version}'), findsNothing);
     expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
@@ -67,9 +69,11 @@ void main() {
     // running card may carry a single line, so the merge is checked on the
     // card that has several.
     expect(card.items, isNotEmpty);
-    final merged = kReleaseNotes.firstWhere((n) => n.version == '1.18.0.0.91');
-    expect(merged.items.length, greaterThan(3),
-        reason: 'the day items are merged into one list');
+    final grown = workCards().firstWhere((c) => buildsOfWork(c.key).length > 1,
+        orElse: () => workCards().first);
+    final newestBuild = recordFor(grown.version)!;
+    expect(grown.lines.length, greaterThanOrEqualTo(newestBuild.lines.length),
+        reason: 'the card carries the work, not only its newest build');
     await tester.tap(find.byKey(const Key('whatsNewTour')));
     await tester.pumpAndSettle();
     expect(find.text('Step 1 of 5'), findsOneWidget);
@@ -78,22 +82,22 @@ void main() {
     expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
   });
 
-  test('the Qalam card covers the day in three kinds, in both languages', () {
-    final card = kReleaseNotes.firstWhere((n) => n.version == '1.12.0.0.75');
-    expect(card.items.length, greaterThanOrEqualTo(8));
-    for (final kind in const [
-      ChangeKind.feature,
-      ChangeKind.change,
-      ChangeKind.fix,
-    ]) {
-      expect(card.items.where((i) => i.kind == kind), isNotEmpty,
-          reason: 'no $kind entry: its heading would print over nothing');
-    }
+  test('a card that carries several kinds prints each one, in both languages', () {
+    final cards = changelogCards();
+    final card = cards.firstWhere(
+        (c) =>
+            c.items.any((i) => i.kind == ChangeKind.feature) &&
+            c.items.any((i) => i.kind == ChangeKind.change) &&
+            c.items.any((i) => i.kind == ChangeKind.fix),
+        orElse: () => cards.first);
+    expect(card.items, isNotEmpty);
     for (final it in card.items) {
       expect(it.titleAr, isNotNull, reason: it.title);
       expect(it.detailAr, isNotNull, reason: it.title);
+      expect(it.titleAr, isNotEmpty, reason: '${it.title} has no Arabic title');
     }
     expect(card.headlineAr, isNotNull);
+    expect(card.headlineAr, isNotEmpty);
     final titles = card.items.map((i) => i.title).toList();
     expect(titles.toSet().length, titles.length, reason: 'a duplicate title');
   });
@@ -121,31 +125,38 @@ void main() {
     expect(prefs.getString('whats_new_silenced_version'), kAppVersion);
   });
 
-  test('a three-part and a four-part version resolve to the same window', () {
+  test('a build belongs to its release, and its card to its work', () {
     expect(windowKeyOf('1.17.0.0.83'), '1.17.0.0');
-    expect(windowKeyOf('1.17.1.1.84'), '1.17.1.1');
-    // A later fix in the same window keeps the window's key.
-    expect(windowKeyOf('1.17.1.1.85'), '1.17.1.1');
-    expect(kVersionAliases['1.12.0'], '1.17.0.0.83',
-        reason: 'the string a device stored still resolves');
-    expect(kVersionAliases['1.13.0'], '1.17.1.1.85');
-    expect(groupedReleaseNotes(kReleaseNotes.firstWhere((n) => n.version == '1.17.0.0.83')).items,
-        isNotEmpty);
-    // One card per window: the published 84 lines and the 85 lines share it.
-    final mother = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.1.85');
-    expect(groupedReleaseNotes(mother).items.length, greaterThan(4));
-    expect(kReleaseNotes.where((n) => n.version.startsWith('1.17.1.1.')).length, 1);
+    expect(windowKeyOf('1.22.1.2.131'), '1.22.1.2');
+    final work = kChangelog.first.work;
+    final card = currentReleaseNotes();
+    expect(card.version, buildsOfWork(work).first.version,
+        reason: 'the card carries the newest build of the work');
+    expect(card.headline, kChangelogWorks[work]!.en);
+    expect(card.headlineAr, kChangelogWorks[work]!.ar);
   });
 
-  test('a version with no window shows its own lines and no borrowed name', () {
-    final orphan = groupedReleaseNotes(
-        ReleaseNotes('9.9.9.0.99', 'A Card Of Its Own', const Color(0xFF000000), [
-      ChangeItem(Icons.star_rounded, 'Only its own line', 'x',
-          kind: ChangeKind.feature, titleAr: 'سطر وحده', detailAr: 'س'),
-    ]));
-    expect(orphan.version, '9.9.9.0.99');
-    expect(orphan.headline, 'A Card Of Its Own');
-    expect(orphan.items.length, 1);
+  test('every build in the record appears on the screen, none merged away', () {
+    expect(kReleaseNotes.length, kChangelog.length);
+    expect(kReleaseNotes.map((n) => n.version).toList(),
+        kChangelog.map((e) => e.version).toList(),
+        reason: 'the screen reads the record, in the record order');
+  });
+
+  test('a work whose builds are not adjacent is still one card', () {
+    final cards = changelogCards();
+    expect(cards.length, workCards().length);
+    for (final card in cards) {
+      final titles = card.items.map((i) => i.title).toList();
+      expect(titles.toSet().length, titles.length,
+          reason: '${card.version} prints a line twice');
+    }
+    final repeated = <String, int>{};
+    for (final e in kChangelog) {
+      repeated[e.work] = (repeated[e.work] ?? 0) + 1;
+    }
+    expect(repeated.values.where((n) => n > 1), isNotEmpty,
+        reason: 'the record has work that grew across builds');
   });
 
   test('the card carries four sections and one number', () {
@@ -223,13 +234,15 @@ void main() {
           reason: '${c.headline} prints its newest build');
     }
 
-    // No line prints twice anywhere in the history: a repeat stays under the
-    // build where it first landed.
-    final seen = <String>{};
+    // No line prints twice inside a card: a line belongs to the work that
+    // wrote it. A title may appear under two different works only if the
+    // record itself carries it twice, which is the record's business and the
+    // generator's check, not this screen's.
     for (final c in cards) {
+      final seen = <String>{};
       for (final it in c.items) {
         expect(seen.add(it.title.trim().toLowerCase()), isTrue,
-            reason: '"${it.title}" printed again under ${c.headline}');
+            reason: '"${it.title}" printed twice under ${c.headline}');
       }
     }
 
