@@ -209,3 +209,43 @@ jobs:
             gh api "repos/$REPO/releases/tags/$TAG" \
               --jq '.assets[] | "- \(.name) (\(.size) bytes)"'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # The link people already have. `qirsh` is a pointer, not a release of
+      # its own: it carries the newest build's two assets and the newest body,
+      # and it is re-pointed on every publish, so the address that was handed
+      # out for weeks can never serve an old build beside the current one.
+      - name: The qirsh pointer carries the newest build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NAME: ${{ steps.release.outputs.name }}
+          ASSET: ${{ steps.release.outputs.asset }}
+          BODY: ${{ runner.temp }}/notes.md
+        run: |
+          set -euo pipefail
+          POINTER=qirsh
+
+          gh release view "$POINTER" --repo "$REPO" --json assets \
+            --jq '.assets[].name' | while read -r asset; do
+              case "$asset" in
+                "$ASSET"|app-release.apk) ;;
+                *)
+                  echo "Removing $asset from $POINTER: it belongs to an older build."
+                  gh release delete-asset "$POINTER" "$asset" --repo "$REPO" --yes
+                  ;;
+              esac
+            done
+
+          gh release upload "$POINTER" \
+            "$RUNNER_TEMP/assets/$ASSET" \
+            "$RUNNER_TEMP/assets/app-release.apk" \
+            --repo "$REPO" --clobber
+          gh api -X PATCH "repos/$REPO/releases/tags/$POINTER" \
+            -f name="$NAME" -F body=@"$BODY" > /dev/null
+
+          {
+            echo "### $POINTER now carries"
+            echo ""
+            gh api "repos/$REPO/releases/tags/$POINTER" \
+              --jq '.name, (.assets[] | "- \(.name) (\(.size) bytes)")'
+          } >> "$GITHUB_STEP_SUMMARY"
