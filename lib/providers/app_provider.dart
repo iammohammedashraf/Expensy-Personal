@@ -950,12 +950,16 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Display balance for account/card pickers in forms:
-  /// - Credit cards with a positive [creditLimit] return [Account.availableCredit].
+  /// - Credit cards with a positive [creditLimit] return what is left after
+  ///   the instalments already committed to them, which is the figure the card
+  ///   page calls "Available". The issuer's own room is that page's other
+  ///   figure and is not what a picker is asking about.
   /// - Debit cards mirror their parent linked bank account balance.
   /// - All other accounts return their stored [Account.balance].
   double getPickerDisplayBalance(Account acc) {
     if (acc.isCredit && (acc.creditLimit ?? 0) > 0) {
-      return acc.availableCredit;
+      final left = acc.availableCredit - cardCommitment(acc.id).stillToBeBilled;
+      return left < 0 ? 0 : left;
     }
     return getEffectiveBalance(acc);
   }

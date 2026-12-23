@@ -4923,6 +4923,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get cardDetail_statementDate => 'Statement date';
 
   @override
+  String cardDetail_nextStatement(Object date) {
+    return 'Next statement $date';
+  }
+
+  @override
   String get cardDetail_dueDate => 'Due date';
 
   @override

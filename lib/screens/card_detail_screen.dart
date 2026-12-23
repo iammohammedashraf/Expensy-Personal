@@ -268,8 +268,14 @@ class CardDetailScreen extends StatelessWidget {
                       children: [
                         if (statement.statementDate != null)
                           TextSpan(
-                            text:
-                                '${l10n.cardDetail_statementDate} ${AppDate('d MMM').format(statement.statementDate!)}',
+                            // While the card owes nothing the engine shows the
+                            // next cycle's date, not a statement that has been
+                            // issued, so the words say which one it is.
+                            text: statement.isFullyPaid
+                                ? l10n.cardDetail_nextStatement(
+                                    AppDate('d MMM')
+                                        .format(statement.statementDate!))
+                                : '${l10n.cardDetail_statementDate} ${AppDate('d MMM').format(statement.statementDate!)}',
                           ),
                         if (statement.unbilledBalance > 0) ...[
                           const TextSpan(text: '   ·   '),
@@ -552,6 +558,28 @@ class _DuePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    // Nothing owed: a countdown to a payment that does not exist is worse
+    // than no countdown. The statement row above still carries the date.
+    if (statement.isFullyPaid) {
+      return Container(
+        key: const ValueKey('cardDuePill'),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: Ember.surface,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: Ember.line),
+        ),
+        child: Text(
+          l10n.creditCard_nothingDueNow,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            color: Ember.muted,
+          ),
+        ),
+      );
+    }
     final days = statement.daysUntilDue;
     final urgent = statement.isOverdue || statement.isDueSoon;
     final when = statement.isOverdue

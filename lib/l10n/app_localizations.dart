@@ -8559,6 +8559,8 @@ abstract class AppLocalizations {
   /// **'Statement date'**
   String get cardDetail_statementDate;
 
+  String cardDetail_nextStatement(Object date);
+
   /// No description provided for @cardDetail_dueDate.
   ///
   /// In en, this message translates to:

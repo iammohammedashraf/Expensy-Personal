@@ -1123,12 +1123,12 @@
   "netWorth_quickActions": "Quick Actions",
   "netWorth_history": "Snapshot History",
   "creditCard_utilization": "Credit Utilization",
-  "creditCard_availableCredit": "Available",
+  "creditCard_availableCredit": "Credit available",
   "creditCard_limit": "Limit",
   "creditCard_statementBalance": "Statement Balance",
   "creditCard_stillToBeBilled": "Still to be billed (instalments)",
   "creditCard_stillToBeBilledShort": "Still to be billed",
-  "creditCard_availableAfterInstalments": "Available after instalments",
+  "creditCard_availableAfterInstalments": "Available",
   "creditCard_nothingDueNow": "Nothing due now",
   "creditCard_nextDueOn": "Next {amount} on {date}",
   "creditCard_unbilledBalance": "Unbilled",
@@ -2740,6 +2740,11 @@
   "cardDetail_linkedAccount": "Linked account",
   "cardDetail_expiry": "Expiry",
   "cardDetail_statementDate": "Statement date",
+  "cardDetail_nextStatement": "Next statement {date}",
+  "@cardDetail_nextStatement": {
+    "description": "The next statement date, shown while the card owes nothing.",
+    "placeholders": { "date": { "type": "Object" } }
+  },
   "cardDetail_dueDate": "Due date",
   "cardDetail_recentTransactions": "Recent transactions",
   "cardDetail_noTransactions": "No transactions on this card yet.",
@@ -3223,7 +3228,7 @@
   "@accounts_cardsOwedLabel": {
     "description": "Cards tab hero, the left figure"
   },
-  "accounts_cardsAvailableLabel": "Available",
+  "accounts_cardsAvailableLabel": "Credit available",
   "@accounts_cardsAvailableLabel": {
     "description": "Cards tab hero, the right figure"
   },
