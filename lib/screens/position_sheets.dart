@@ -272,6 +272,7 @@ Future<void> showDaySheet(
 /// recomputed, it is only hosted here instead of inside a tab.
 Future<void> showTrendsSheet(BuildContext context) {
   final l10n = AppLocalizations.of(context)!;
+  final app = context.read<AppProvider>();
   return showGlassSheet(
     context,
     builder: (sheetContext) => FractionallySizedBox(
@@ -303,21 +304,18 @@ Future<void> showTrendsSheet(BuildContext context) {
               ),
             ),
             // The body was drawn for the page it used to be a tab of, and a
-            // sheet is a dark pane: its section labels are a faded onSurface,
-            // which on a light theme is near-black on black. The pane's own
-            // scheme is supplied here so the hosted body reads on it.
+            // sheet is a dark pane whatever the page behind it is. It is drawn
+            // on the app's own dark theme, built from the same settings the app
+            // builds its dark theme from, so every colour role in it is one the
+            // app already uses rather than a hand-picked scheme that fixes the
+            // labels and breaks the rest.
             Expanded(
               child: Theme(
-                data: Theme.of(context).copyWith(
-                  brightness: Brightness.dark,
-                  colorScheme: ColorScheme.fromSeed(
-                    seedColor: Theme.of(context).colorScheme.primary,
-                    brightness: Brightness.dark,
-                  ).copyWith(
-                    primary: Theme.of(context).colorScheme.primary,
-                    surface: Ember.surface,
-                    onSurface: Ember.text,
-                  ),
+                data: buildTheme(
+                  seed: app.settings.themeSeed,
+                  dark: true,
+                  amoled: app.settings.amoledSurfaces,
+                  appFont: app.settings.appFont,
                 ),
                 child: const InsightsScreen(embedded: true),
               ),
