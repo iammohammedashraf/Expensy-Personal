@@ -1532,7 +1532,8 @@
       }
     }
   },
-  "transactions_dateRange": "Period",
+  "transactions_dateRangeAny": "Any period",
+    "transactions_dateRange": "Period",
   "transactions_dateRangeClear": "Clear period",
   "transactions_entriesCount": "{count, plural, =1{1 entry} other{{countText} entries}}",
   "@transactions_entriesCount": {

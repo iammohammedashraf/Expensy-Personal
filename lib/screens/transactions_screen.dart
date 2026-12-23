@@ -1217,8 +1217,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         initialDebt:
             (_filter == 'lent' || _filter == 'borrowed') ? _filter : null,
         initialAccountId: _accFilter,
+        initialFrom: _from,
+        initialTo: _to,
         app: app,
-        onApply: (minAmt, maxAmt, catId, debt, accId) {
+        onApply: (minAmt, maxAmt, catId, debt, accId, from, to) {
           setState(() {
             if (debt != null) {
               _filter = debt;
@@ -1229,6 +1231,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             _minAmount = minAmt;
             _maxAmount = maxAmt;
             _advCategoryFilter = catId;
+            _from = from;
+            _to = to;
           });
         },
       ),
@@ -1782,9 +1786,11 @@ class _AdvancedFilterSheet extends StatefulWidget {
   final String? initialCategory;
   final String? initialDebt;
   final String? initialAccountId;
+  final DateTime? initialFrom;
+  final DateTime? initialTo;
   final AppProvider app;
   final void Function(double? min, double? max, String? category, String? debt,
-      String? accountId) onApply;
+      String? accountId, DateTime? from, DateTime? to) onApply;
 
   const _AdvancedFilterSheet({
     this.initialMinAmount,
@@ -1792,6 +1798,8 @@ class _AdvancedFilterSheet extends StatefulWidget {
     this.initialCategory,
     this.initialDebt,
     this.initialAccountId,
+    this.initialFrom,
+    this.initialTo,
     required this.app,
     required this.onApply,
   });
@@ -1808,6 +1816,8 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
   String? _catId;
   String? _debt;
   String? _accId;
+  DateTime? _from;
+  DateTime? _to;
   Set<String> get _accSel =>
       _accId == null ? <String>{} : _accId!.split(',').toSet();
   TextEditingController? _activeNumericCtrl;
@@ -1833,6 +1843,8 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
     _catId = widget.initialCategory;
     _debt = widget.initialDebt;
     _accId = widget.initialAccountId;
+    _from = widget.initialFrom;
+    _to = widget.initialTo;
   }
 
   @override
@@ -1851,6 +1863,8 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
       _catId,
       _debt,
       _accId,
+      _from,
+      _to,
     );
     Navigator.pop(context);
   }
@@ -2009,6 +2023,15 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
         }),
       ));
     }
+    if (_from != null || _to != null) {
+      out.add((
+        label: '${_rangeEnd(_from)} – ${_rangeEnd(_to)}',
+        clear: () => setState(() {
+          _from = null;
+          _to = null;
+        }),
+      ));
+    }
     if (_debt != null) {
       out.add((
         label: _debt == 'lent'
@@ -2018,6 +2041,30 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
       ));
     }
     return out;
+  }
+
+  // One end of the period in the reader's own digits; a missing end is an
+  // ellipsis rather than a date, because "no end" is not a day.
+  String _rangeEnd(DateTime? d) =>
+      d == null ? '…' : Numerals.digits(DateFormat('d/M/yyyy').format(d));
+
+  // Both ends are picked together: a period with one end chosen and the other
+  // still open is a state the reader would have to reason about.
+  Future<void> _pickRange() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(now.year + 5, 12, 31),
+      initialDateRange: (_from != null && _to != null)
+          ? DateTimeRange(start: _from!, end: _to!)
+          : null,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _from = picked.start;
+      _to = picked.end;
+    });
   }
 
   Widget _sectionLabel(String text) => Padding(
@@ -2140,6 +2187,8 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                         _catId = null;
                         _debt = null;
                         _accId = null;
+                        _from = null;
+                        _to = null;
                         _activeNumericCtrl = null;
                         _showKeypad = false;
                       }),
@@ -2249,6 +2298,56 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
                             '${l10n.transactions_maxAmount} (${Numerals.currency(currency)})'),
                       ),
                     ],
+                  ),
+
+                  // The period. It sits beside the amount range because both
+                  // answer "which of these rows", and it reads the same as the
+                  // chip on the list so one period never looks like two.
+                  _sectionLabel(l10n.transactions_dateRange),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _pickRange,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Ember.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Ember.line),
+                      ),
+                      child: Row(children: [
+                        const Icon(Icons.date_range_rounded,
+                            size: 16, color: Ember.muted),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _from == null && _to == null
+                                ? l10n.transactions_dateRangeAny
+                                : '${_rangeEnd(_from)} – ${_rangeEnd(_to)}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: _from == null && _to == null
+                                  ? Ember.faint
+                                  : Ember.text,
+                            ),
+                          ),
+                        ),
+                        if (_from != null || _to != null)
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => setState(() {
+                              _from = null;
+                              _to = null;
+                            }),
+                            child: const Padding(
+                              padding: EdgeInsets.all(2),
+                              child: Icon(Icons.close_rounded,
+                                  size: 16, color: Ember.muted),
+                            ),
+                          ),
+                      ]),
+                    ),
                   ),
 
                   // Whose money it is: nothing, something he lent, something
