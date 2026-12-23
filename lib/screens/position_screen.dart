@@ -55,12 +55,16 @@ class _BandHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Arabic joins its letters: the spacing that makes the Latin capitals read
+    // as a label pulls an Arabic word apart, so it is for the capitals only.
+    final isArabic =
+        Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
+          letterSpacing: isArabic ? 0 : 0.8,
           color: Ember.accent),
     );
   }
