@@ -30,6 +30,7 @@ Your ledger can come in from Cashew now, and it cannot come in twice. The import
 
 - **The card page has one available figure.** The top figure was the statement's own available, which left out what the running plans will still take, while a row underneath showed the true one, so the same card offered two answers. The top figure is what he can still spend now - the limit less the statement, the unbilled and what the plans will still take, floored at zero - and the still-to-be-billed amount explains it in the sentence under it instead of competing with it.
 - **The instalments title sits on the block's axis.** The title was centred on the space left between the back arrow and the far edge, so the month, the figure and the plan count sat on an axis of their own. Both are on the screen's axis now, and a long title truncates evenly on both sides.
+- **Arabic stops borrowing the English code.** The settings chip said EGP while every figure on the same screen said ج.م; it says ج.م now. The instalments remaining line no longer puts a nominative count after a preposition, so "فاضل ٢٨,٥٠٠.٠٠ ج.م · خطتان" reads in every plural form the language has.
 - **The Past band follows an edit.** It reloaded on how many rows the ledger held, so an amount edited in place, a split changed, a category renamed or exchange rates arriving after the first paint left it on the old figures while the Trends sheet was already right. It reloads on the rows themselves now, which is the test the sheet always used.
 
 <!-- ar -->
@@ -57,6 +58,7 @@ Your ledger can come in from Cashew now, and it cannot come in twice. The import
 
 - **صفحة البطاقة بقى لها رقم متاح واحد.** الرقم اللي فوق كان المتاح بتاع الكشف، اللي مابيحسبش اللي الخطط الجارية لسه هتاخده، والسطر اللي تحته كان بيوري الرقم الصح، فالبطاقة الواحدة كانت بتدي إجابتين. الرقم اللي فوق بقى الفلوس اللي يقدر يصرفها دلوقتي - الحد ناقص الكشف وغير المفوتر واللي الخطط لسه هتاخده، وأرضية على صفر - والمبلغ اللي لسه هيتفوتر بيشرحه في الجملة اللي تحته بدل ما ينافسه.
 - **عنوان التقسيط بقى على محور البلوك.** العنوان كان متوسّط في المساحة اللي بين سهم الرجوع والطرف التاني، فالشهر والرقم وعدد الخطط كانوا على محور تاني. الاتنين بقوا على محور الشاشة، والعنوان الطويل بيتقص من الناحيتين بالتساوي.
+- **العربي بقى ما بيستلفش كود العملة من الإنجليزي.** شيب الإعدادات كان بيقول EGP وكل رقم على نفس الشاشة بيقول ج.م؛ بقى بيقول ج.م. وسطر المتبقي في التقسيط ما بقاش يحط عدد مرفوع بعد حرف جر، فـ«فاضل ٢٨,٥٠٠.٠٠ ج.م · خطتان» بيتقرا صح مع كل صيغ الجمع.
 - **شريط اللي فات بقى يتابع التعديل.** كان بيعيد التحميل على عدد السطور، فتعديل مبلغ في مكانه، أو تغيير تقسيمة، أو إعادة تسمية تصنيف، أو أسعار صرف بتوصل بعد أول رسم، كانت بتسيبه على الأرقام القديمة وشيت الاتجاهات أصلاً صح. بقى بيعيد التحميل على السطور نفسها، وهو الاختبار اللي الشيت كان بيستخدمه من الأول.
 
 ## Qirsh 1.22.2.0.134 "One Door"

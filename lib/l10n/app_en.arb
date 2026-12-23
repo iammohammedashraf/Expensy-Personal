@@ -709,6 +709,8 @@
   "more_assetsSub": "{count, plural, =1{1 item} other{{count} items}}",
   "more_categories": "Categories",
   "more_categoriesSub": "{count, plural, =1{1 category} other{{countText} categories}}",
+  "more_hubDebts": "Debts",
+  "more_hubInstalments": "Instalments",
   "@more_categoriesSub": {
     "placeholders": {
       "count": {

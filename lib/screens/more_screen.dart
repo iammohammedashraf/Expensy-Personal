@@ -78,7 +78,7 @@ class MoreScreen extends StatelessWidget {
           ),
           _Item(
             icon: Icons.handshake_outlined,
-            label: l10n.home_debtsLoans,
+            label: l10n.more_hubDebts,
             sub: l10n.more_activeCount(Numerals.count(lendedLen + loansLen)),
             color: const Color(0xFFE65140),
             screen: const DebtsLoansScreen(),
@@ -93,7 +93,7 @@ class MoreScreen extends StatelessWidget {
           ),
           _Item(
             icon: Icons.credit_score_outlined,
-            label: l10n.card_instalments,
+            label: l10n.more_hubInstalments,
             sub: l10n.more_plansSub(
                 app.recurring
                     .where((r) =>
