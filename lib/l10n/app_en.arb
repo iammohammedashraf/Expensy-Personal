@@ -4128,5 +4128,125 @@
   "cashew_batchesUnnamed": "Cashew import",
   "cashew_batchRemove": "Remove this import",
   "cashew_batchRemoveBody": "The rows this import wrote are removed and their balances reversed. Rows you have edited since are kept.",
-  "cashew_batchRemoved": "Removed {removed}, kept {kept} rows you had edited."
+  "cashew_batchRemoved": "Removed {removed}, kept {kept} rows you had edited.",
+  "whatsNew_title": "What's new",
+  "@whatsNew_title": {
+    "description": "The What's new card's title"
+  },
+  "whatsNew_silence": "Don't show again",
+  "@whatsNew_silence": {
+    "description": "Hides the card until the next build"
+  },
+  "whatsNew_done": "Done",
+  "@whatsNew_done": {
+    "description": "Closes the card"
+  },
+  "whatsNew_tour": "Take a quick tour (optional)",
+  "@whatsNew_tour": {
+    "description": "Opens the optional tour"
+  },
+  "whatsNew_skip": "Skip",
+  "@whatsNew_skip": {
+    "description": "Skips the tour"
+  },
+  "whatsNew_next": "Next",
+  "@whatsNew_next": {
+    "description": "Next tour step"
+  },
+  "whatsNew_finish": "Finish",
+  "@whatsNew_finish": {
+    "description": "Last tour step"
+  },
+  "whatsNew_earlier": "Earlier versions",
+  "@whatsNew_earlier": {
+    "description": "Heading over the versions he skipped"
+  },
+  "whatsNew_moreInChangelog": "Older versions are in Settings › Changelog",
+  "@whatsNew_moreInChangelog": {
+    "description": "Shown when the card is capped"
+  },
+  "whatsNew_signature": "Built by Mohamed Ashraf",
+  "@whatsNew_signature": {
+    "description": "Signature under the card"
+  },
+  "whatsNew_basedOn": "Based on Expensy by Mina Android, GPL-3.0",
+  "@whatsNew_basedOn": {
+    "description": "Licence line"
+  },
+  "whatsNew_tourStep1Title": "Home bubbles",
+  "@whatsNew_tourStep1Title": {
+    "description": "Tour step 1"
+  },
+  "whatsNew_tourStep1Body": "Each bubble is an account. Bigger means a bigger share of your total, and the percentage is on it. Tap one to open it.",
+  "@whatsNew_tourStep1Body": {
+    "description": "Tour step 1"
+  },
+  "whatsNew_tourStep2Title": "Debts & Lending",
+  "@whatsNew_tourStep2Title": {
+    "description": "Tour step 2"
+  },
+  "whatsNew_tourStep2Body": "One hub with tabs: All, Owed to me, I owe, Loans. Put people in folders like Family Home.",
+  "@whatsNew_tourStep2Body": {
+    "description": "Tour step 2"
+  },
+  "whatsNew_tourOpenDebts": "Open Debts & Lending",
+  "@whatsNew_tourOpenDebts": {
+    "description": "Tour step 2 action"
+  },
+  "whatsNew_tourStep3Title": "Cards",
+  "@whatsNew_tourStep3Title": {
+    "description": "Tour step 3"
+  },
+  "whatsNew_tourStep3Body": "Open a card to see statement and due dates, instalments by month, and Reconcile balance if a balance drifts.",
+  "@whatsNew_tourStep3Body": {
+    "description": "Tour step 3"
+  },
+  "whatsNew_tourOpenAccounts": "Open Accounts",
+  "@whatsNew_tourOpenAccounts": {
+    "description": "Tour step 3 action"
+  },
+  "whatsNew_tourStep4Title": "Filters",
+  "@whatsNew_tourStep4Title": {
+    "description": "Tour step 4"
+  },
+  "whatsNew_tourStep4Body": "On Transactions, the filter button has account and debt chips with colour dots, Min and Max, and a separate Adjustments section.",
+  "@whatsNew_tourStep4Body": {
+    "description": "Tour step 4"
+  },
+  "whatsNew_tourOpenTransactions": "Open Transactions",
+  "@whatsNew_tourOpenTransactions": {
+    "description": "Tour step 4 action"
+  },
+  "whatsNew_tourStep5Title": "Come back any time",
+  "@whatsNew_tourStep5Title": {
+    "description": "Tour step 5"
+  },
+  "whatsNew_tourStep5Body": "Settings > About > What's new reopens this card, and Settings > Changelog holds every version.",
+  "@whatsNew_tourStep5Body": {
+    "description": "Tour step 5"
+  },
+  "whatsNew_stepOf": "Step {step} of {total}",
+  "@whatsNew_stepOf": {
+    "description": "Tour progress",
+    "placeholders": {
+      "step": {"type": "String"},
+      "total": {"type": "String"}
+    }
+  },
+  "whatsNew_changes": "{count, plural, =1{1 change} other{{countText} changes}}",
+  "@whatsNew_changes": {
+    "description": "How many changes one version brought",
+    "placeholders": {
+      "count": {"type": "int"},
+      "countText": {"type": "String"}
+    }
+  },
+  "whatsNew_kindAdded": "Added",
+  "@whatsNew_kindAdded": {"description": "Kind heading on the card"},
+  "whatsNew_kindChanged": "Changed",
+  "@whatsNew_kindChanged": {"description": "Kind heading on the card"},
+  "whatsNew_kindFixed": "Fixed",
+  "@whatsNew_kindFixed": {"description": "Kind heading on the card"},
+  "whatsNew_kindRemoved": "Removed",
+  "@whatsNew_kindRemoved": {"description": "Kind heading on the card"}
 }

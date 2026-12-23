@@ -7145,4 +7145,114 @@ class AppLocalizationsAr extends AppLocalizations {
   String cashew_batchRemoved(Object kept, Object removed) {
     return 'حُذف $removed، وبقي $kept سطرًا عدّلته.';
   }
+
+  @override
+  String get whatsNew_title => 'ما الجديد';
+
+  @override
+  String get whatsNew_silence => 'لا تُظهر مرة أخرى';
+
+  @override
+  String get whatsNew_done => 'تم';
+
+  @override
+  String get whatsNew_tour => 'جولة سريعة (اختياري)';
+
+  @override
+  String get whatsNew_skip => 'تخطي';
+
+  @override
+  String get whatsNew_next => 'التالي';
+
+  @override
+  String get whatsNew_finish => 'إنهاء';
+
+  @override
+  String get whatsNew_earlier => 'نسخ سابقة';
+
+  @override
+  String get whatsNew_moreInChangelog =>
+      'النسخ الأقدم في الإعدادات › سجل التغييرات';
+
+  @override
+  String get whatsNew_signature => 'صنعه محمد أشرف';
+
+  @override
+  String get whatsNew_basedOn =>
+      'مبني على Expensy من Mina Android، رخصة GPL-3.0';
+
+  @override
+  String get whatsNew_tourStep1Title => 'فقاعات الحسابات';
+
+  @override
+  String get whatsNew_tourStep1Body =>
+      'كل فقاعة حساب. الأكبر يعني حصة أكبر من الإجمالي، والنسبة مكتوبة عليها. اضغط على واحدة لتفتحها.';
+
+  @override
+  String get whatsNew_tourStep2Title => 'الديون والسلف';
+
+  @override
+  String get whatsNew_tourStep2Body =>
+      'مكان واحد بتبويبات: الكل، لي، عليّ، القروض. ضع الأشخاص في مجلدات مثل بيت العائلة.';
+
+  @override
+  String get whatsNew_tourOpenDebts => 'افتح الديون والسلف';
+
+  @override
+  String get whatsNew_tourStep3Title => 'البطاقات';
+
+  @override
+  String get whatsNew_tourStep3Body =>
+      'افتح بطاقة لترى كشفها وتاريخ استحقاقها، والأقساط حسب الشهر، ومطابقة الرصيد إذا اختلف.';
+
+  @override
+  String get whatsNew_tourOpenAccounts => 'افتح الحسابات';
+
+  @override
+  String get whatsNew_tourStep4Title => 'الفلاتر';
+
+  @override
+  String get whatsNew_tourStep4Body =>
+      'في حركة الفلوس، زر الفلتر فيه شرائح الحسابات والديون بنقاط ملوّنة، وحد أدنى وأقصى، وقسم تعديلات منفصل.';
+
+  @override
+  String get whatsNew_tourOpenTransactions => 'افتح حركة الفلوس';
+
+  @override
+  String get whatsNew_tourStep5Title => 'ارجع في أي وقت';
+
+  @override
+  String get whatsNew_tourStep5Body =>
+      'من الإعدادات > عن التطبيق > ما الجديد تفتح هذه البطاقة مرة أخرى، والإعدادات > سجل التغييرات فيه كل النسخ.';
+
+  @override
+  String whatsNew_stepOf(String step, String total) {
+    return 'خطوة $step من $total';
+  }
+
+  @override
+  String whatsNew_changes(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText تغيير',
+      many: '$countText تغيير',
+      few: '$countText تغييرات',
+      two: 'تغييرين',
+      one: 'تغيير واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get whatsNew_kindAdded => 'مضاف';
+
+  @override
+  String get whatsNew_kindChanged => 'متغير';
+
+  @override
+  String get whatsNew_kindFixed => 'مصلح';
+
+  @override
+  String get whatsNew_kindRemoved => 'محذوف';
 }

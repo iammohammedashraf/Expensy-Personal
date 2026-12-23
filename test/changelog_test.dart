@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/screens/changelog_screen.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 
@@ -11,7 +12,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
-        theme: ThemeData.dark(), home: const ChangelogScreen()));
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: ThemeData.dark(),
+        home: const ChangelogScreen()));
     await tester.pumpAndSettle();
     // The app bar says Changelog; the newest card carries its own name.
     expect(find.widgetWithText(AppBar, 'Changelog'), findsOneWidget);

@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/changelog/record.dart';
 import 'package:expensy/generated/changelog.g.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/screens/changelog_screen.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 import 'package:expensy/utils/app_version.dart';
@@ -73,6 +74,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
           brightness: Brightness.dark, fontFamily: 'Inter'),
       home: RepaintBoundary(key: _shotKey, child: const ChangelogScreen()),

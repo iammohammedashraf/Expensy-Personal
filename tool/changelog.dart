@@ -22,10 +22,19 @@ const String kGradle = 'android/app/build.gradle';
 const String kSettings = 'lib/screens/settings_screen.dart';
 const List<String> kKinds = <String>['Added', 'Changed', 'Fixed', 'Removed'];
 const Map<String, String> kKindAr = <String, String>{
-  'Added': 'جديد',
-  'Changed': 'اتغير',
-  'Fixed': 'اتصلح',
-  'Removed': 'اتشال',
+  'Added': 'مضاف',
+  'Changed': 'متغير',
+  'Fixed': 'مصلح',
+  'Removed': 'محذوف',
+};
+
+/// The Arabic headings the record used before this build. They are accepted so
+/// the history keeps parsing, and they are never written again.
+const Map<String, String> kKindArOld = <String, String>{
+  'جديد': 'Added',
+  'اتغير': 'Changed',
+  'اتصلح': 'Fixed',
+  'اتشال': 'Removed',
 };
 
 class ChangelogException implements Exception {
@@ -218,10 +227,11 @@ Record parseRecord(String text) {
         final k = line.substring(4).trim();
         final canon = kKinds.contains(k)
             ? k
-            : kKindAr.entries
-                .where((e) => e.value == k)
-                .map((e) => e.key)
-                .firstOrNull;
+            : (kKindAr.entries
+                    .where((e) => e.value == k)
+                    .map((e) => e.key)
+                    .firstOrNull ??
+                kKindArOld[k]);
         if (canon == null) {
           throw ChangelogException(
               '$kSource: "$k" is not one of ${kKinds.join(', ')}.');

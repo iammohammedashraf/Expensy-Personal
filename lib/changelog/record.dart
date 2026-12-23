@@ -85,3 +85,64 @@ WorkCard? cardFor(String version) {
 /// The builds of one work, newest first: what the card grew through.
 List<ChangelogEntry> buildsOfWork(String key) =>
     kChangelog.where((e) => e.work == key).toList();
+
+/// One version's own section on the card: its number, its name, its lines.
+class CardSection {
+  CardSection(this.entry, this.nameEn, this.nameAr);
+  final ChangelogEntry entry;
+  final String nameEn;
+  final String nameAr;
+  String get version => entry.version;
+  String get work => entry.work;
+  List<ChangelogLine> get lines => entry.lines;
+  int get count => entry.lines.length;
+}
+
+/// How many sections one card draws before it says the rest is in Settings.
+/// He skips a build or three, not fifty; a card with the whole history in it
+/// would be unreadable, and the Changelog screen already holds every version.
+const int kCardSectionCap = 12;
+
+/// The card the What's new sheet draws.
+///
+/// One card covers everything that shipped since the build he was last on: the
+/// running build's section first, then every version that shipped after it,
+/// newest first, each with its own number and name. The card belongs to the
+/// subject the running build is in, so it keeps its name while that work is
+/// being fixed and changes when a new subject opens.
+class WhatsNewCardData {
+  const WhatsNewCardData(this.sections, this.skipped);
+  final List<CardSection> sections;
+
+  /// How many versions were skipped, before the display cap.
+  final int skipped;
+  bool get isEmpty => sections.isEmpty;
+  CardSection? get current => sections.isEmpty ? null : sections.first;
+  bool get capped => skipped > sections.length - 1;
+}
+
+/// [rangeFrom] is the version he was running before this launch.
+///
+///  * empty: a fresh install, so there is nothing to report against;
+///  * null: no range known (reopened from Settings), so the running build alone;
+///  * otherwise: every version from the running build back to, not including,
+///    the one he was on. A range the record no longer holds falls back to the
+///    running build alone rather than printing the whole history at him.
+WhatsNewCardData cardSince(String runningVersion, String? rangeFrom) {
+  if (rangeFrom == '') return const WhatsNewCardData(<CardSection>[], 0);
+  final start = kChangelog.indexWhere((e) => e.version == runningVersion);
+  if (start < 0) return const WhatsNewCardData(<CardSection>[], 0);
+  var end = start + 1;
+  if (rangeFrom != null) {
+    final at = kChangelog.indexWhere((e) => e.version == rangeFrom);
+    if (at > start) end = at;
+  }
+  final sections = <CardSection>[];
+  for (var i = start; i < end && sections.length < kCardSectionCap; i++) {
+    final e = kChangelog[i];
+    final work = kChangelogWorks[e.work];
+    sections.add(CardSection(e, work?.en ?? e.work, work?.ar ?? e.work));
+  }
+  final skipped = end - start - 1;
+  return WhatsNewCardData(sections, skipped < 0 ? 0 : skipped);
+}

@@ -121,7 +121,7 @@ void main() {
     final halves = body.split('<!-- ar -->');
     expect(halves.length, 2, reason: 'the body carries one marker, not zero or two');
     expect(halves[1], contains('رقم واحد'));
-    expect(halves[1], contains('### جديد'));
+    expect(halves[1], contains('### مضاف'));
     expect(halves[1], contains('المحدّث'));
     expect(halves[0], isNot(contains('المحدّث')),
         reason: 'the English half carries no Arabic');
@@ -130,6 +130,30 @@ void main() {
     expect(out['tag'], 'v1.22.1.2');
     expect(out['name'], 'Qirsh 1.22.1.2 · One Figure');
     expect(out['asset'], 'Qirsh-v1.22.1.2.132.apk');
+  });
+
+  test('every heading in the committed record is one of the four kinds', () {
+    // The Arabic half used to carry English headings, and the old Arabic
+    // spellings, so an Arabic screen read English. They are his four words
+    // now, for every entry already in the record, not only for new ones.
+    final record = File('CHANGELOG.md').readAsStringSync();
+    final halves = record.split('<!-- ar -->');
+    expect(halves.length, 2);
+    final arHeadings = RegExp(r'^### (.+)$', multiLine: true)
+        .allMatches(halves[1])
+        .map((m) => m.group(1)!.trim())
+        .toSet();
+    expect(arHeadings, isNotEmpty);
+    expect(arHeadings.difference(tool.kKindAr.values.toSet()), isEmpty,
+        reason: 'an Arabic heading is not one of his four words');
+    final enHeadings = RegExp(r'^### (.+)$', multiLine: true)
+        .allMatches(halves[0])
+        .map((m) => m.group(1)!.trim())
+        .toSet();
+    expect(enHeadings.difference(tool.kKinds.toSet()), isEmpty);
+    // The old spellings still parse, so nothing written before this build is
+    // lost if it ever comes back.
+    expect(tool.kKindArOld['اتصلح'], 'Fixed');
   });
 
   test('a bold lead-in keeps its own punctuation, in both languages', () {

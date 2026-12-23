@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/changelog/record.dart';
 import 'package:expensy/generated/changelog.g.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 import 'package:expensy/utils/app_version.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,16 @@ int compareVersions(String a, String b) {
   }
   return 0;
 }
+
+/// The card reads its own strings from the app's localizations, so a test that
+/// pumps it has to hand them over, the way the app does.
+Widget _app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData.dark(),
+      home: home,
+    );
 
 void main() {
   test('the sheet has an entry for the version the app is running', () {
@@ -40,8 +51,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(
-        theme: ThemeData.dark(), home: const WhatsNewScreen()));
+    await tester.pumpWidget(_app(const WhatsNewScreen()));
     await tester.pumpAndSettle();
     expect(find.text("What's new"), findsOneWidget);
     expect(find.text('v$kAppVersion'), findsOneWidget);
@@ -109,8 +119,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(
-        theme: ThemeData.dark(), home: const WhatsNewScreen()));
+    await tester.pumpWidget(_app(const WhatsNewScreen()));
     await tester.pumpAndSettle();
 
     // Closing the card is not a dismissal: the stored value stays empty.
@@ -160,11 +169,10 @@ void main() {
   });
 
   test('the card carries four sections and one number', () {
-    // His shape: one version number at the top, then New, Changed, Fixed,
-    // Improved, in that order. Improved is a card section only - it is not a
-    // level on the ladder.
+    // His shape: one version number at the top, then Added, Changed, Fixed,
+    // Removed - the record's own four kinds, in that order.
     expect(ChangeKind.values.map((k) => k.name).toList(),
-        ['feature', 'change', 'fix', 'improved']);
+        ['feature', 'change', 'fix', 'removed']);
     final card = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.1.85');
     expect(card.version, '1.17.1.1.85');
     // No second version number anywhere in the body.
@@ -183,8 +191,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(
-        theme: ThemeData.dark(), home: const WhatsNewScreen()));
+    await tester.pumpWidget(_app(const WhatsNewScreen()));
     await tester.pumpAndSettle();
 
     final card = kReleaseNotes.firstWhere((n) => n.version == kAppVersion);
