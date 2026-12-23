@@ -16,7 +16,7 @@ import '../theme/ember.dart';
 import '../utils/nav_metrics.dart';
 import '../utils/numerals.dart';
 import '../utils/position_parts.dart';
-import '../widgets/press_lift.dart';
+import '../widgets/motion.dart';
 import 'analysis_screen.dart';
 import 'card_instalments_screen.dart';
 import 'debts_loans_screen.dart';

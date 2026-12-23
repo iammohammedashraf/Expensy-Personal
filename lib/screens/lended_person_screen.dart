@@ -17,6 +17,7 @@ import 'lended_screen.dart' show LendedPersonSheet;
 import '../utils/haptics.dart';
 import 'debt_detail_screen.dart';
 import '../utils/numerals.dart';
+import '../widgets/motion.dart';
 
 /// Detail page for a single [LendedPerson] — shows their net balance and
 /// their full ledger of [LendedMoney] entries (add/edit/settle/delete),
@@ -657,7 +658,11 @@ class _EntrySheetState extends State<_EntrySheet> {
           const SizedBox(height: 12),
 
           // Occurrence date (when the debt actually happened)
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.history_outlined),
             title: Text(
@@ -683,10 +688,14 @@ class _EntrySheetState extends State<_EntrySheet> {
                   lastDate: DateTime.now().add(const Duration(days: 366)));
               if (p != null) setState(() => _date = keepTimeOfDay(p, _date));
             },
-          ),
+          )),
 
           // Due date picker
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event_outlined),
             title: Text(
@@ -712,7 +721,7 @@ class _EntrySheetState extends State<_EntrySheet> {
                   lastDate: DateTime(2100));
               if (p != null) setState(() => _dueDate = p);
             },
-          ),
+          )),
 
           const Divider(height: 20),
           SwitchListTile.adaptive(

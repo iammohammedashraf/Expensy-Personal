@@ -909,7 +909,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       builder: (ctx) => SheetShell(
         showHandle: true,
         children: [
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             leading: Container(
               width: 42,
               height: 42,
@@ -937,9 +941,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
               );
             },
-          ),
+          )),
           const SizedBox(height: 8),
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             leading: Container(
               width: 42,
               height: 42,
@@ -967,9 +975,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
               );
             },
-          ),
+          )),
           const SizedBox(height: 8),
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             leading: Container(
               width: 42,
               height: 42,
@@ -996,7 +1008,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 ),
               );
             },
-          ),
+          )),
         ],
       ),
     );
@@ -1415,7 +1427,11 @@ class _LendedTile extends StatelessWidget {
           : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
+      child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         leading: selectionMode
@@ -1512,7 +1528,7 @@ class _LendedTile extends StatelessWidget {
         ),
         onTap: onTap,
         onLongPress: onLongPress,
-      ),
+      )),
     );
   }
 }
@@ -1618,7 +1634,11 @@ class _LoanPaymentTile extends StatelessWidget {
           : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
+      child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         leading: selectionMode
@@ -1657,7 +1677,7 @@ class _LoanPaymentTile extends StatelessWidget {
             ]),
         onTap: onTap,
         onLongPress: onLongPress,
-      ),
+      )),
     );
   }
 }
@@ -1675,7 +1695,11 @@ class _LoanTakenTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final acc = app.accountById(loan.transferAccountId!);
     const loanColor = Color(0xFF4A148C);
-    return ListTile(
+    return PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       leading: Container(
@@ -1715,7 +1739,7 @@ class _LoanTakenTile extends StatelessWidget {
                 color: loanColor),
           ]),
       onTap: onTap,
-    );
+    ));
   }
 }
 
@@ -1756,7 +1780,11 @@ class _ContributionTile extends StatelessWidget {
           : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
+      child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         leading: selectionMode
@@ -1800,7 +1828,7 @@ class _ContributionTile extends StatelessWidget {
         ),
         onTap: onTap,
         onLongPress: onLongPress,
-      ),
+      )),
     );
   }
 }

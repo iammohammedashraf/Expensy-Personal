@@ -17,6 +17,7 @@ import '../widgets/split_transaction_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
 import '../widgets/transactions/transaction_detail_sheet.dart';
 import '../utils/numerals.dart';
+import '../widgets/motion.dart';
 
 class FinancialCalendarScreen extends StatefulWidget {
   final DateTime? initialDate;
@@ -549,7 +550,11 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                             ? app.accountById(r.toAccountId!)
                             : null;
                         final rCur = rAcc?.currency ?? cur;
-                        return ListTile(
+                        return PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           // The day lists what is due; the row opens the
@@ -600,7 +605,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                                   color: cs.onSurface.withValues(alpha: 0.35)),
                             ],
                           ),
-                        );
+                        ));
                       }),
                       const SizedBox(height: 10),
                     ],
@@ -612,7 +617,11 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: kWarningColor),
                       ),
                       const SizedBox(height: 6),
-                      ...selectedDayLoans.map((l) => ListTile(
+                      ...selectedDayLoans.map((l) => PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                             dense: true,
                             contentPadding: EdgeInsets.zero,
                             onTap: () {
@@ -642,7 +651,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                                         cs.onSurface.withValues(alpha: 0.35)),
                               ],
                             ),
-                          )),
+                          ))),
                       const SizedBox(height: 10),
                     ],
 
@@ -655,7 +664,11 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                       const SizedBox(height: 6),
                       ...selectedDayLended.map((m) {
                         final person = app.personById(m.personId);
-                        return ListTile(
+                        return PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
                           onTap: person == null
@@ -690,7 +703,7 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                               ],
                             ],
                           ),
-                        );
+                        ));
                       }),
                       const SizedBox(height: 10),
                     ],

@@ -16,6 +16,7 @@ import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../utils/numerals.dart';
+import '../widgets/motion.dart';
 
 // ── class SavingsGoalDetailScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for SavingsGoalDetailScreen.
@@ -253,7 +254,11 @@ class SavingsGoalDetailScreen extends StatelessWidget {
                           color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
                         ),
                       ),
-                      child: ListTile(
+                      child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                         leading: CircleAvatar(
@@ -281,7 +286,7 @@ class SavingsGoalDetailScreen extends StatelessWidget {
                                   ? kSuccessColor
                                   : cs.onSurface),
                         ),
-                      ),
+                      )),
                     );
                   },
                 );

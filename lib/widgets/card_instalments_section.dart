@@ -614,7 +614,11 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            ListTile(
+            PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.event_outlined),
               title: Text(
@@ -633,7 +637,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                 );
                 if (picked != null) setState(() => _first = picked);
               },
-            ),
+            )),
             if (widget.card.statementDay != null)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

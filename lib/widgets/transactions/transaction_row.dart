@@ -15,7 +15,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/snackbar.dart';
 import '../../utils/transfer_pairs.dart';
 import '../fintech_components.dart';
-import '../press_lift.dart';
+import '../motion.dart';
 import '../shared_widgets.dart';
 import 'bulk_edit_sheet.dart';
 import '../../utils/numerals.dart';
@@ -226,7 +226,11 @@ class TransactionRow extends StatelessWidget {
           : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
+      child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         leading: selectionMode
@@ -335,7 +339,7 @@ class TransactionRow extends StatelessWidget {
             ]),
         onTap: onTap,
         onLongPress: onLongPress,
-      ),
+      )),
       ),
     );
   }

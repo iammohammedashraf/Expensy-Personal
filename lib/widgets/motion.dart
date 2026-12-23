@@ -12,9 +12,8 @@ class FadeSlideIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pressable = PressScale(scale: 0.985, child: child);
     if (index >= 10 || MediaQuery.of(context).disableAnimations) {
-      return pressable;
+      return child;
     }
     final delay = (index.clamp(0, 8)) * 40;
     return TweenAnimationBuilder<double>(
@@ -25,7 +24,7 @@ class FadeSlideIn extends StatelessWidget {
         opacity: t,
         child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: c),
       ),
-      child: pressable,
+      child: child,
     );
   }
 }
@@ -91,32 +90,101 @@ class _CountUpTextState extends State<CountUpText> {
   }
 }
 
-/// Scales its child slightly while pressed, then springs back.
-class PressScale extends StatefulWidget {
+/// The app's one press response: while a finger is on a surface it comes
+/// forward very slightly and picks up a soft shadow, then settles back when the
+/// finger lifts. Nothing greys out.
+///
+/// It watches the pointer through a [Listener], which never competes in the
+/// gesture arena, so it can wrap a row, a card, a chip or a list tile whose own
+/// widget already handles the tap. That is why there is only one of these in
+/// the app: every tappable surface uses it, and the numbers live here.
+class PressLift extends StatefulWidget {
+  const PressLift({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.borderRadius = const BorderRadius.all(Radius.circular(16)),
+    this.scale = 1.012,
+    this.shadowBlur = 14,
+    this.enabled = true,
+    this.listenOnly = true,
+  });
+
   final Widget child;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final BorderRadius borderRadius;
+
+  /// How far forward the surface comes. Kept tiny: a little over one percent.
   final double scale;
-  const PressScale({super.key, required this.child, this.scale = 0.97});
+
+  /// Softness of the shadow the press throws; larger surfaces pass more.
+  final double shadowBlur;
+
+  final bool enabled;
+
+  /// Watch the press without handling the tap. True for a surface whose own
+  /// widget already does, which is nearly all of them.
+  final bool listenOnly;
 
   @override
-  State<PressScale> createState() => _PressScaleState();
+  State<PressLift> createState() => _PressLiftState();
 }
 
-class _PressScaleState extends State<PressScale> {
+class _PressLiftState extends State<PressLift> {
   bool _down = false;
+
+  void _set(bool value) {
+    if (!mounted || _down == value) return;
+    setState(() => _down = value);
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.of(context).disableAnimations) return widget.child;
-    return Listener(
-      onPointerDown: (_) => setState(() => _down = true),
-      onPointerUp: (_) => setState(() => _down = false),
-      onPointerCancel: (_) => setState(() => _down = false),
-      child: AnimatedScale(
-        scale: _down ? widget.scale : 1,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeOut,
+    final handlesTap = widget.onTap != null || widget.onLongPress != null;
+    final active = widget.enabled && (handlesTap || widget.listenOnly);
+    final lifted =
+        _down && active && !MediaQuery.of(context).disableAnimations;
+
+    Widget surface = AnimatedScale(
+      scale: lifted ? widget.scale : 1.0,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOutCubic,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 170),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          borderRadius: widget.borderRadius,
+          boxShadow: lifted
+              ? [
+                  BoxShadow(
+                    color: Ember.bg.withValues(alpha: 0.55),
+                    blurRadius: widget.shadowBlur,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : const [],
+        ),
         child: widget.child,
       ),
+    );
+
+    if (handlesTap && widget.enabled) {
+      surface = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
+        child: surface,
+      );
+    }
+
+    return Listener(
+      onPointerDown: active ? (_) => _set(true) : null,
+      onPointerUp: active ? (_) => _set(false) : null,
+      onPointerCancel: active ? (_) => _set(false) : null,
+      child: surface,
     );
   }
 }

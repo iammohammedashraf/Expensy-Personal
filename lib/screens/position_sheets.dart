@@ -14,7 +14,7 @@ import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/numerals.dart';
 import '../utils/transfer_pairs.dart';
-import '../widgets/press_lift.dart';
+import '../widgets/motion.dart';
 import 'accounts_screen.dart';
 import 'insights_screen.dart';
 import 'assets_screen.dart';
