@@ -19,6 +19,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'whats_new_screen.dart';
 import 'changelog_screen.dart';
 import 'trash_screen.dart';
+import 'categories_screen.dart';
+import 'backup_screen.dart';
+import 'export_screen.dart';
 import '../utils/numerals.dart';
 
 // ── class SettingsScreen ──────────────────────────────────────────────────────────
@@ -54,8 +57,27 @@ class SettingsScreen extends StatelessWidget {
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
 // the merged More screen can draw them under the index and a pushed route can
 // still show them alone while the merge lands in pieces.
-class SettingsBody extends StatelessWidget {
+class SettingsBody extends StatefulWidget {
   const SettingsBody({super.key});
+
+  @override
+  State<SettingsBody> createState() => _SettingsBodyState();
+}
+
+class _SettingsBodyState extends State<SettingsBody> {
+  final _kTheme = GlobalKey();
+  final _kLanguage = GlobalKey();
+  final _kCurrency = GlobalKey();
+
+  // A chip is a shortcut to its row, not a second control for it: tapping one
+  // scrolls that row into view rather than opening a picker of its own.
+  void _jump(GlobalKey key) {
+    final target = key.currentContext;
+    if (target == null) return;
+    AppHaptics.tap(context, HapticStrength.selection);
+    Scrollable.ensureVisible(target,
+        duration: const Duration(milliseconds: 260), alignment: 0.08);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,9 +90,25 @@ class SettingsBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-              // ── Appearance ────────────────────────────────────────────────
-              SectionHeader(title: l10n.settings_appearance),
-              _SectionCard(
+              // ── The three that get changed, one tap from the top ──────────
+              _SettingsChips(
+                cs: cs,
+                theme: s.themeMode == 'system'
+                    ? l10n.settings_system
+                    : s.themeMode == 'light'
+                        ? l10n.settings_light
+                        : l10n.settings_dark,
+                language: _langName(context, s.languageCode),
+                currency: s.currency,
+                onTheme: () => _jump(_kTheme),
+                onLanguage: () => _jump(_kLanguage),
+                onCurrency: () => _jump(_kCurrency),
+              ),
+              // ── Display ──────────────────────────────────────────────
+              SectionHeader(title: l10n.settings_sectionDisplay),
+              KeyedSubtree(
+                key: _kTheme,
+                child:               _SectionCard(
                 cs: cs,
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
@@ -126,27 +164,6 @@ class SettingsBody extends StatelessWidget {
                           ]),
                     ),
 
-                    // AMOLED toggle — hidden in light-only mode
-                    const Divider(height: 1, indent: 16, endIndent: 16),
-                    SwitchListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 2),
-                      secondary: Icon(Icons.format_paint_outlined,
-                          color: cs.primary, size: 20),
-                      title: Text(l10n.settings_dynamicColor,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 14)),
-                      subtitle: Text(l10n.settings_dynamicColorSubtitle,
-                          style: TextStyle(
-                              fontSize: 12,
-                              color: cs.onSurface.withValues(alpha: 0.55))),
-                      value: s.dynamicColorEnabled,
-                      onChanged: (v) {
-                        AppHaptics.tap(context, HapticStrength.selection);
-                        app.updateSetting('dynamicColorEnabled', v);
-                      },
-                    ),
-
                     if (s.themeMode != 'light') ...[
                       const Divider(height: 1, indent: 16, endIndent: 16),
                       SwitchListTile(
@@ -169,7 +186,6 @@ class SettingsBody extends StatelessWidget {
                       ),
                     ],
 
-                    if (!s.dynamicColorEnabled) ...[
                       const Divider(height: 1, indent: 16, endIndent: 16),
 
                       // Accent colour
@@ -240,11 +256,22 @@ class SettingsBody extends StatelessWidget {
                                   }).toList()),
                             ]),
                       ),
-                    ],
+                    const Divider(height: 1, indent: 56),
+                    SwitchListTile.adaptive(
+                      secondary:
+                          Icon(Icons.vibration_rounded, color: cs.primary),
+                      title: Text(l10n.settings_hapticFeedback,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 14)),
+                      subtitle: Text(l10n.settings_hapticFeedbackSub),
+                      value: s.hapticsEnabled,
+                      onChanged: (v) {
+                        AppHaptics.tap(context, HapticStrength.selection);
+                        app.updateSetting('hapticsEnabled', v);
+                      },
+                    ),
                   ])),
-
-              // ── App Font ──────────────────────────────────────────────────
-              // ── Theming ───────────────────────────────────────────────────
+              ),
               _SectionCard(
                 cs: cs,
                 isDark: isDark,
@@ -266,8 +293,6 @@ class SettingsBody extends StatelessWidget {
                       builder: (_) => const ThemingScreen())),
                 ),
               ),
-
-              SectionHeader(title: l10n.settings_appFont),
               _SectionCard(
                 cs: cs,
                 isDark: isDark,
@@ -338,10 +363,41 @@ class SettingsBody extends StatelessWidget {
                       ]),
                 ),
               ),
-
-              // ── Currency ──────────────────────────────────────────────────
-              SectionHeader(title: l10n.settings_currency),
-              _SectionCard(
+              KeyedSubtree(
+                key: _kLanguage,
+                child:               _SectionCard(
+                cs: cs,
+                isDark: isDark,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                  leading: Icon(Icons.language_outlined, color: cs.primary),
+                  title: Text(l10n.settings_language,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
+                  subtitle: Text(_langName(context, s.languageCode),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: cs.onSurface.withValues(alpha: 0.55))),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () async {
+                    final picked = await _showLanguagePicker(context,
+                        current: s.languageCode);
+                    if (picked != null && context.mounted) {
+                      context
+                          .read<AppProvider>()
+                          .updateSetting('languageCode', picked);
+                    }
+                  },
+                ),
+              ),
+              ),
+              // ── Transactions ─────────────────────────────────────────
+              SectionHeader(title: l10n.settings_sectionTransactions),
+              KeyedSubtree(
+                key: _kCurrency,
+                child:               _SectionCard(
                 cs: cs,
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
@@ -370,39 +426,7 @@ class SettingsBody extends StatelessWidget {
                   },
                 ),
               ),
-
-              // ── Language ──────────────────────────────────────────────────
-              SectionHeader(title: l10n.settings_language),
-              _SectionCard(
-                cs: cs,
-                isDark: isDark,
-                margin: const EdgeInsets.only(bottom: 16),
-                child: ListTile(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20)),
-                  leading: Icon(Icons.language_outlined, color: cs.primary),
-                  title: Text(l10n.settings_language,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 14)),
-                  subtitle: Text(_langName(context, s.languageCode),
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: cs.onSurface.withValues(alpha: 0.55))),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () async {
-                    final picked = await _showLanguagePicker(context,
-                        current: s.languageCode);
-                    if (picked != null && context.mounted) {
-                      context
-                          .read<AppProvider>()
-                          .updateSetting('languageCode', picked);
-                    }
-                  },
-                ),
               ),
-
-              // ── Preferences ───────────────────────────────────────────────
-              SectionHeader(title: l10n.settings_preferences),
               _SectionCard(
                 cs: cs,
                 isDark: isDark,
@@ -523,23 +547,85 @@ class SettingsBody extends StatelessWidget {
                       ),
                     ],
                     const Divider(height: 1, indent: 56),
-                    SwitchListTile.adaptive(
-                      secondary:
-                          Icon(Icons.vibration_rounded, color: cs.primary),
-                      title: Text(l10n.settings_hapticFeedback,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 14)),
-                      subtitle: Text(l10n.settings_hapticFeedbackSub),
-                      value: s.hapticsEnabled,
-                      onChanged: (v) {
-                        AppHaptics.tap(context, HapticStrength.selection);
-                        app.updateSetting('hapticsEnabled', v);
-                      },
+                    ListTile(
+                      key: const Key('openCategories'),
+                      leading:
+                          Icon(Icons.label_outline_rounded, color: cs.primary),
+                      title: Text(l10n.more_categories,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(
+                          l10n.more_categoriesSub(app.userCategories.length)),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(ExpensyRoute(
+                          builder: (_) => const CategoriesScreen())),
                     ),
                   ])),
-
-              // ── Profile ───────────────────────────────────────────────────
-              SectionHeader(title: l10n.settings_profile),
+              SectionHeader(title: l10n.settings_sectionData),
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Column(children: [
+                    ListTile(
+                      key: const Key('openBackup'),
+                      leading: Icon(Icons.backup_outlined, color: cs.primary),
+                      title: Text(l10n.more_backupRestore,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.more_backupRestoreSub),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(ExpensyRoute(
+                          builder: (_) => const BackupScreen())),
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      key: const Key('openExport'),
+                      leading:
+                          Icon(Icons.save_alt_outlined, color: cs.primary),
+                      title: Text(l10n.more_exportTransactions,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.more_exportTransactionsSub),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(ExpensyRoute(
+                          builder: (_) => const ExportScreen())),
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    ListTile(
+                      key: const Key('openTrash'),
+                      leading: Icon(Icons.delete_outline_rounded, color: cs.primary),
+                      title: Text(l10n.settings_trash,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(app.trash.isEmpty
+                          ? l10n.settings_trashEmptySub
+                          : l10n.settings_trashCount(app.trash.length, Numerals.count(app.trash.length))),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                          builder: (_) => const TrashScreen())),
+                    ),
+                    const Divider(height: 1, indent: 56),
+                    // What the backup above would actually be copying: the one
+                    // place where what he owns is countable before he copies it.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
+                      child: Row(children: [
+                        Icon(Icons.storage_rounded,
+                            size: 18,
+                            color: cs.onSurface.withValues(alpha: 0.6)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                              l10n.settings_dataCountsLine(
+                                  Numerals.count(app.transactions.length),
+                                  Numerals.count(app.accounts.length),
+                                  Numerals.count(app.userCategories.length)),
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: cs.onSurface.withValues(alpha: 0.6))),
+                        ),
+                      ]),
+                    ),
+                  ])),
+              // ── About ────────────────────────────────────────────────
+              SectionHeader(title: l10n.settings_about),
               _SectionCard(
                 cs: cs,
                 isDark: isDark,
@@ -563,9 +649,6 @@ class SettingsBody extends StatelessWidget {
                   onTap: () => _editName(context, app),
                 ),
               ),
-
-              // ── About ──────────────────────────────────────────────────────
-              SectionHeader(title: l10n.settings_about),
               _SectionCard(
                 cs: cs,
                 isDark: isDark,
@@ -617,28 +700,7 @@ class SettingsBody extends StatelessWidget {
                       ]),
                     ),
                     const Divider(height: 1, indent: 56),
-                    ListTile(
-                      key: const Key('openTrash'),
-                      leading: Icon(Icons.delete_outline_rounded, color: cs.primary),
-                      title: Text(l10n.settings_trash,
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(app.trash.isEmpty
-                          ? l10n.settings_trashEmptySub
-                          : l10n.settings_trashCount(app.trash.length, Numerals.count(app.trash.length))),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => const TrashScreen())),
-                    ),
                     const Divider(height: 1, indent: 56),
-                    ListTile(
-                      key: const Key('openWhatsNew'),
-                      leading: Icon(Icons.auto_awesome_rounded, color: cs.primary),
-                      title: Text(l10n.settings_whatsNew,
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(l10n.settings_whatsNewSub),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => showWhatsNew(context),
-                    ),
                     const Divider(height: 1, indent: 56),
                     ListTile(
                       key: const Key('openChangelog'),
@@ -653,13 +715,19 @@ class SettingsBody extends StatelessWidget {
                               builder: (_) => const ChangelogScreen())),
                     ),
                     const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading: Icon(Icons.shield_outlined, color: cs.primary),
-                      title: Text(l10n.settings_privacy,
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text(l10n.settings_privacySubtitle),
-                      trailing: const Icon(Icons.check_circle_outline,
-                          color: kSuccessColor),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                      child: Row(children: [
+                        Icon(Icons.shield_outlined,
+                            size: 18, color: kSuccessColor),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(l10n.settings_privacySubtitle,
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: cs.onSurface.withValues(alpha: 0.6))),
+                        ),
+                      ]),
                     ),
                     const Divider(height: 1, indent: 56),
                     ListTile(
@@ -676,68 +744,6 @@ class SettingsBody extends StatelessWidget {
                           await launchUrl(uri,
                               mode: LaunchMode.externalApplication);
                         }
-                      },
-                    ),
-                    const Divider(height: 1, indent: 56),
-                    ListTile(
-                      leading:
-                          Icon(Icons.person_outline_rounded, color: cs.primary),
-                      title: Text(l10n.settings_developer,
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: const Text('Mohamed Ashraf'),
-                      trailing: Icon(Icons.open_in_new_rounded,
-                          size: 18, color: cs.onSurface.withValues(alpha: 0.4)),
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: Text(l10n.settings_developer,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700)),
-                            contentPadding:
-                                const EdgeInsets.only(top: 16, bottom: 8),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ListTile(
-                                  leading: const Icon(Icons.code_rounded),
-                                  title: Text(l10n.settings_githubProfile),
-                                  subtitle: const Text('Mohamed Ashraf'),
-                                  onTap: () async {
-                                    Navigator.pop(ctx);
-                                    final uri = Uri.parse(
-                                        'https://github.com/iammohammedashraf');
-                                    if (await canLaunchUrl(uri)) {
-                                      await launchUrl(uri,
-                                          mode: LaunchMode.externalApplication);
-                                    }
-                                  },
-                                ),
-                                ListTile(
-                                  leading: const Icon(Icons.info_outline_rounded),
-                                  title: const Text('Based on Expensy'),
-                                  subtitle: const Text(
-                                      'Original project by Mina Android, GPL-3.0'),
-                                  onTap: () async {
-                                    Navigator.pop(ctx);
-                                    final uri = Uri.parse(
-                                        'https://github.com/mina-android/Expensy');
-                                    if (await canLaunchUrl(uri)) {
-                                      await launchUrl(uri,
-                                          mode: LaunchMode.externalApplication);
-                                    }
-                                  },
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx),
-                                child: Text(l10n.settings_close),
-                              ),
-                            ],
-                          ),
-                        );
                       },
                     ),
                   ])),
@@ -968,4 +974,70 @@ class _SectionCard extends StatelessWidget {
         ),
         child: Material(type: MaterialType.transparency, child: child),
       );
+}
+
+// ── class _SettingsChips ────────────────────────────────────────────────────
+// Three shortcuts above the sections. Theme, language and currency are the
+// settings that actually get changed, and they sat in three different sections
+// four scrolls apart; a chip shows the current value and jumps to its row.
+class _SettingsChips extends StatelessWidget {
+  const _SettingsChips({
+    required this.cs,
+    required this.theme,
+    required this.language,
+    required this.currency,
+    required this.onTheme,
+    required this.onLanguage,
+    required this.onCurrency,
+  });
+
+  final ColorScheme cs;
+  final String theme;
+  final String language;
+  final String currency;
+  final VoidCallback onTheme;
+  final VoidCallback onLanguage;
+  final VoidCallback onCurrency;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 2, 4, 18),
+      child: Row(children: [
+        _chip(Icons.brightness_6_outlined, theme, onTheme),
+        const SizedBox(width: 8),
+        _chip(Icons.translate_rounded, language, onLanguage),
+        const SizedBox(width: 8),
+        _chip(Icons.payments_outlined, currency, onCurrency),
+      ]),
+    );
+  }
+
+  Widget _chip(IconData icon, String label, VoidCallback onTap) {
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
+          ),
+          child: Row(children: [
+            Icon(icon, size: 15, color: cs.primary),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 11.5, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
