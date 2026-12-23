@@ -1769,6 +1769,8 @@
   },
   "more_cards": "البطاقات",
   "more_cardsSub": "{count, plural, =1{بطاقة واحدة} other{{countText} بطاقات}}",
+  "more_circlesSub": "{count, plural, =1{جمعية واحدة} other{{countText} جمعيات}}",
+  "more_plansSub": "{count, plural, =1{خطة واحدة} other{{countText} خطط}}",
   "@more_cardsSub": {
     "placeholders": {
       "count": {

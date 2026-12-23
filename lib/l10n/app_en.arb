@@ -2972,6 +2972,8 @@
   },
   "more_cards": "Cards",
   "more_cardsSub": "{count, plural, =1{1 card} other{{countText} cards}}",
+  "more_circlesSub": "{count, plural, =1{1 circle} other{{countText} circles}}",
+  "more_plansSub": "{count, plural, =1{1 plan} other{{countText} plans}}",
   "@more_cardsSub": {
     "placeholders": {
       "count": {
