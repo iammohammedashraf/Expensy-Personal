@@ -233,6 +233,9 @@ same-row:
 
 ## [1.22.2.2.137] - 2026-12-23 · same-row
 
+### Changed
+- **Every render frame is drawn through one theme and one capture path.** Forty-nine render tests each carried their own copy of the palette and their own capture helper; they use the shared ones now, so a frame cannot disagree with the app about a colour, and forty-six of them draw in the dark palette for the first time. Arabic decimals stop drawing as boxes in the tests that never loaded the marks font, because every migrated file loads all four families through the same loader.
+
 ### Fixed
 - **A transfer row is the height of a payment row.** The row grew to make room for its fee, so a ledger with transfers had two row heights; the fee sits inside the row now, and a test holds the two heights equal in both languages.
 - **A transfer opens its card.** Tapping one offered to delete it and nothing else; it opens the same detail card every other row opens, with the fee and the two accounts on it.
@@ -1142,6 +1145,9 @@ same-row:
 - **الفريم اللي بيصوّر الضغطة مش بيضغط.** تست الرسم اللي بيمسك السطح وهو مضغوط كان كمان بيوصّل الضغطة، فبيصوّر الشيت اللي الضغطة فتحته؛ الفريم بقى بيلغي الضغطة ويرسم السطر المضغوط.
 
 ## [1.22.2.2.137] - 2026-12-23 · same-row
+
+### اتغير
+- **كل فريم بقى بيتـرسم بثيم واحد وطريق تصوير واحد.** تسعة وأربعين تست رسم كان كل واحد فيهم شايل نسخة من الألوان ومساعد تصوير بتاعه؛ بقوا بيستخدموا المشترك، فمستحيل فريم يختلف مع التطبيق في لون، وستة وأربعين منهم بقوا بيترسموا بالباليت الداكن لأول مرة. والأرقام العربي بطلت تطلع مربعات في التستات اللي ما كانتش بتحمّل خط العلامات، لأن كل ملف اتنقل بيحمّل الأربع خطوط من نفس المحمّل.
 
 ### اتصلح
 - **سطر التحويل بقى بنفس طول سطر الدفع.** السطر كان بيكبر عشان ياخد مكان المصاريف بتاعته، فدفتر فيه تحويلات كان فيه طولين للسطر؛ المصاريف بقت جوّه السطر، وتست بيتأكد إن الطولين زي بعض في اللغتين.

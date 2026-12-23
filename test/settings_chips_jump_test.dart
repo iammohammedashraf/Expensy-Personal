@@ -15,11 +15,11 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/settings_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 import 'support/publish_ledger.dart';
+import 'support/test_theme.dart';
 
 /// The settings body on its own, in a scroll: the chips are at its top and the
 /// rows they name are several screens down the same scroll. The tools grid that
@@ -32,7 +32,7 @@ Widget _appBody(AppProvider app, Locale locale) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: locale,
-        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+        theme: testTheme(),
         home: const Scaffold(
           body: SingleChildScrollView(child: SettingsBody()),
         ),

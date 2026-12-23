@@ -2,14 +2,9 @@
 // figure: nothing due before payday, and 8,000 of circles due the week after.
 // The card must read zero and name 1 January, not a comfortable green number.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -20,41 +15,14 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/outlook_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/providers/forecast.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')
-    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// His numbers: 1,709.91 in hand, 6,295.00 salary on the 25th, and on the 1st
 /// the two circles, the internet bill and the last of the car instalments.
@@ -184,29 +152,13 @@ Widget _app(AppProvider app, Widget child,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(locale),
-        theme: buildTheme(seed: 'violet', dark: dark, appFont: 'inter'),
-        home: RepaintBoundary(key: _shotKey, child: child),
+        theme: testTheme(
+            surface: dark ? TestSurface.dark : TestSurface.light),
+        home: RepaintBoundary(key: shotKey, child: child),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -225,7 +177,7 @@ void main() {
 
   testWidgets('An unset circle is left out, and the card says so',
       (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -241,13 +193,13 @@ void main() {
     expect(plan.hasShortfall, isFalse);
 
     await tester.pumpWidget(_app(app, const OutlookScreen()));
-    await _settle(tester);
-    await _capture(tester, 'outlook-2-shortfall');
+    await settle(tester);
+    await captureFrame(tester, 'outlook-2-shortfall');
     await tester.pumpWidget(_app(app, const OutlookScreen(), dark: true));
-    await _settle(tester);
+    await settle(tester);
     final page = tester.element(find.byType(OutlookScreen));
     expect(Theme.of(page).brightness, Brightness.dark);
-    await _capture(tester, 'outlook-2-shortfall-dark');
+    await captureFrame(tester, 'outlook-2-shortfall-dark');
 
     // Verify from the actual horizon, not the number of rows visible.
     final horizon = buildHorizonPlan(
@@ -269,7 +221,7 @@ void main() {
   });
 
   testWidgets('the left-out line reads in Arabic too', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -286,7 +238,7 @@ void main() {
     });
     addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
     await tester.pumpWidget(_app(app, const OutlookScreen(), locale: 'ar'));
-    await _settle(tester);
+    await settle(tester);
     final payday = app.buildCashFlowPlanView().nextPayday!;
     final weekday = DateFormat.EEEE('ar').format(payday.date);
     expect(find.textContaining(weekday), findsOneWidget);
@@ -294,11 +246,11 @@ void main() {
     expect(
         find.textContaining('مفيش جمعية محسوبة في التوقعات'), findsOneWidget);
     expect(find.textContaining('شهر الجايين'), findsOneWidget);
-    await _capture(tester, 'outlook-3-leftout-ar');
+    await captureFrame(tester, 'outlook-3-leftout-ar');
   });
 
   testWidgets('the bar fills with the bills before payday', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -327,8 +279,8 @@ void main() {
 
     Numerals.setArabicIndic(false);
     await tester.pumpWidget(_app(app, const OutlookScreen()));
-    await _settle(tester);
-    await _capture(tester, 'outlook-4-bar-en');
+    await settle(tester);
+    await captureFrame(tester, 'outlook-4-bar-en');
 
     ServiceLocalizations.setLanguageCode('ar');
     // The provider re-applies the saved language when it loads, so the
@@ -338,7 +290,7 @@ void main() {
     });
     addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
     await tester.pumpWidget(_app(app, const OutlookScreen(), locale: 'ar'));
-    await _settle(tester);
-    await _capture(tester, 'outlook-5-bar-ar');
+    await settle(tester);
+    await captureFrame(tester, 'outlook-5-bar-ar');
   });
 }

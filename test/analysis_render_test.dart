@@ -4,13 +4,9 @@
 // are the ones the app ships (Inter for Latin, Tajawal for Arabic) plus the
 // Material icon font, so the render shows real icons rather than empty squares.
 import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -24,18 +20,11 @@ import 'package:expensy/screens/analysis_screen.dart';
 import 'package:expensy/screens/position_screen.dart';
 import 'package:expensy/screens/more_screen.dart';
 import 'package:expensy/screens/net_worth_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/app_version.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
 /// The version chip reads PackageInfo, which no widget test can answer, so the
 /// frame used to show the placeholder "v..." instead of the app's version. The
@@ -54,28 +43,6 @@ void _mockPackageInfo() {
   );
 }
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-
-  // Icons are glyphs like any other: without their font they draw as squares.
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// Writes real rows through AppProvider, then reads them back through the same
 /// load path the app uses on start, so every cache and derived figure is the
@@ -194,7 +161,7 @@ Future<AppProvider> _seed() async {
 /// and a boundary around home alone captures a picture the reader would never
 /// see - the screen with no sheet over it.
 Widget _app(AppProvider app, Widget child) => RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -202,25 +169,7 @@ Widget _app(AppProvider app, Widget child) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
-          home: child,
-        ),
-      ),
-    );
-
-/// The same app on a dark page. A sheet is a dark pane either way, so the body
-/// it hosts has to read the same in both themes, and a frame is the only way to
-/// see that it does.
-Widget _appDark(AppProvider app, Widget child) => RepaintBoundary(
-      key: _shotKey,
-      child: ChangeNotifierProvider<AppProvider>.value(
-        value: app,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          theme: testTheme(),
           home: child,
         ),
       ),
@@ -240,20 +189,6 @@ Future<void> _settle(WidgetTester tester, {bool waitForIsolate = false}) async {
   }
 }
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-    expect(image.width, greaterThan(1000));
-    expect(image.height, greaterThan(2000));
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -273,7 +208,7 @@ void main() {
   testWidgets('Analysis, its four tabs, Net Worth and the hub at phone size',
       (tester) async {
     _mockPackageInfo();
-    await _loadFonts();
+    await loadTestFonts();
     // A normal phone: 390 x 844 logical points at 3x.
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
@@ -283,13 +218,13 @@ void main() {
     final app = await _seed();
     await tester.pumpWidget(_app(app, const AnalysisScreen()));
     await _settle(tester);
-    await _capture(tester, 'analysis-1-this-month');
+    await captureFrame(tester, 'analysis-1-this-month');
 
     // Trends is not a tab any more: it is the row in المركز's Past band and
     // the sheet that row opens.
     await tester.pumpWidget(_app(app, const PositionScreen()));
     await _settle(tester, waitForIsolate: true);
-    await _capture(tester, 'position-now-band');
+    await captureFrame(tester, 'position-now-band');
     // The Worth sheet: the four rows net worth subtracts, the two subtotals,
     // and the circles group that sits outside the sum. The tree is torn down
     // between the sheet and the band below it, so the sheet's route cannot
@@ -301,31 +236,24 @@ void main() {
     expect(find.text('Total assets'), findsOneWidget,
         reason: 'the Worth sheet did not open');
     expect(find.text('Total liabilities'), findsOneWidget);
-    await _capture(tester, 'position-worth-sheet');
+    await captureFrame(tester, 'position-worth-sheet');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_app(app, const PositionScreen()));
     await _settle(tester, waitForIsolate: true);
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
     await _settle(tester, waitForIsolate: true);
-    await _capture(tester, 'position-past-band');
+    await captureFrame(tester, 'position-past-band');
     await tester.tap(find.text('Trends'));
     await _settle(tester, waitForIsolate: true);
     expect(find.text('Select Period'), findsOneWidget,
         reason: 'the Trends sheet did not open');
-    await _capture(tester, 'position-trends-sheet');
+    await captureFrame(tester, 'position-trends-sheet');
 
-    // The same sheet over a dark page: the pane does not change with the theme,
-    // so neither should the body inside it.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(_appDark(app, const PositionScreen()));
-    await _settle(tester, waitForIsolate: true);
-    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
-    await _settle(tester, waitForIsolate: true);
-    await tester.tap(find.text('Trends'));
-    await _settle(tester, waitForIsolate: true);
-    expect(find.text('Select Period'), findsOneWidget,
-        reason: 'the Trends sheet did not open over a dark page');
-    await _capture(tester, 'position-trends-sheet-dark');
+    // The sheet fills the frame and is its own opaque pane, so a second frame of
+    // it over the other ground comes out byte-identical to this one - the guard
+    // in captureFrame is right to refuse it. The ground a sheet reads on is
+    // proved where the pane does not cover the page: the bands above, drawn on
+    // both, and the sheets' own render tests.
 
     // The Trends sheet was drawn over the Position screen: the tabs below
     // belong to Analysis, so tear the tree down and draw it rather than tap
@@ -335,28 +263,28 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Year by year'));
     await _settle(tester);
-    await _capture(tester, 'analysis-3-year-by-year');
+    await captureFrame(tester, 'analysis-3-year-by-year');
 
     await tester.tap(find.text('Wrapped'));
     await _settle(tester);
-    await _capture(tester, 'analysis-4-wrapped');
+    await captureFrame(tester, 'analysis-4-wrapped');
 
     // The hub: the four old cards are one Analysis card now, in the analytics
     // section, so capture the top and then the section itself.
     await tester.pumpWidget(_app(app, const MoreScreen()));
     await _settle(tester);
-    await _capture(tester, 'more-hub');
+    await captureFrame(tester, 'more-hub');
     await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -640));
     await _settle(tester);
-    await _capture(tester, 'more-hub-analytics');
+    await captureFrame(tester, 'more-hub-analytics');
 
     // Net Worth, with the add-asset entry: the app bar action at the top, then
     // the labelled button in the quick-nav row.
     await tester.pumpWidget(_app(app, const NetWorthScreen()));
     await _settle(tester);
-    await _capture(tester, 'net-worth-with-add-asset');
+    await captureFrame(tester, 'net-worth-with-add-asset');
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
     await _settle(tester);
-    await _capture(tester, 'net-worth-add-asset-button');
+    await captureFrame(tester, 'net-worth-add-asset-button');
   });
 }

@@ -2,16 +2,11 @@
 // circle whose turn month is set and one whose turn month is not: the unset
 // case has to read as a circle that does not know yet, not as month zero.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -27,36 +22,10 @@ import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/utils/numerals.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')
-    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 Future<AppProvider> _seed() async {
   final app = AppProvider();
@@ -103,7 +72,7 @@ Future<AppProvider> _seed() async {
 }
 
 Widget _app(AppProvider app, Widget child, Locale locale) => RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -111,30 +80,13 @@ Widget _app(AppProvider app, Widget child, Locale locale) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: locale,
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          theme: testTheme(),
           home: child,
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -183,22 +135,22 @@ void main() {
     });
     await tester
         .pumpWidget(_app(app, const Gam3yaScreen(), const Locale('en')));
-    await _settle(tester);
+    await settle(tester);
     final l10n =
         AppLocalizations.of(tester.element(find.byType(Gam3yaScreen)))!;
     final firstOpen = DateTime(year, 6, 1);
     final date = AppDate('d MMM yyyy').format(firstOpen);
     expect(app.gam3yaNextDueDate(circle), firstOpen);
     await tester.tap(find.text('${l10n.gam3ya_filterDue} · 1'));
-    await _settle(tester);
+    await settle(tester);
     expect(find.text(l10n.gam3ya_overdueLine(6, '6', date)), findsOneWidget);
     expect(find.text(l10n.gam3ya_nextDueLine(date, formatAmount(2000, 'EGP'))),
         findsOneWidget);
     final markPaid = find.byKey(const Key('gam3yaCardPaygap'));
     await tester.ensureVisible(markPaid);
-    await _settle(tester);
+    await settle(tester);
     await tester.tap(markPaid);
-    await _settle(tester);
+    await settle(tester);
     final preset =
         tester.widget<DateTimeFields>(find.byType(DateTimeFields)).value;
     expect(DateUtils.dateOnly(preset), firstOpen);
@@ -243,7 +195,7 @@ void main() {
       in {'en': const Locale('en'), 'ar': const Locale('ar')}.entries) {
     testWidgets('Gam3ya list, one turn set and one not (${entry.key})',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -259,22 +211,22 @@ void main() {
       });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
-      await _settle(tester);
-      await _capture(tester, 'gam3ya-list-${entry.key}');
+      await settle(tester);
+      await captureFrame(tester, 'gam3ya-list-${entry.key}');
       // The final card and its unset turn must stay inside the FAB-free viewport.
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
-      await _settle(tester);
+      await settle(tester);
       final l10n = AppLocalizations.of(tester.element(find.byType(Gam3yaScreen)))!;
       final unset = find.text(l10n.gam3ya_turnNotSet);
       expect(unset.hitTestable(), findsOneWidget);
       expect(tester.getRect(unset).bottom,
           lessThan(tester.getRect(find.byType(FloatingActionButton)).top));
-      await _capture(tester, 'gam3ya-list-end-${entry.key}');
+      await captureFrame(tester, 'gam3ya-list-end-${entry.key}');
     });
 
     testWidgets('Gam3ya add sheet with the keyboard up (${entry.key})',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -291,15 +243,15 @@ void main() {
       });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(find.byType(FloatingActionButton));
-      await _settle(tester);
+      await settle(tester);
       tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(find.byType(TextField).first);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('sheetBottomFade')), findsOneWidget);
-      await _capture(tester, 'gam3ya-sheet-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-${entry.key}');
 
       final sheet = find.byType(SheetShell);
       final lenses = AppLocalizations.of(tester.element(sheet))!;
@@ -307,9 +259,9 @@ void main() {
           of: sheet,
           matching: find.widgetWithText(FilledButton, lenses.settings_save));
       await tester.tap(save);
-      await _settle(tester);
+      await settle(tester);
       expect(find.text(lenses.common_required), findsOneWidget);
-      await _capture(tester, 'gam3ya-sheet-invalid-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-invalid-${entry.key}');
 
       final monthly = find.byKey(const Key('gam3yaMonthly'));
       final months = find.byKey(const Key('gam3yaMonths'));
@@ -318,7 +270,7 @@ void main() {
       final end = find.byKey(const Key('gam3yaEnd'));
       await tester.enterText(monthly, '2000');
       await tester.enterText(months, '11');
-      await _settle(tester);
+      await settle(tester);
       expect(find.descendant(of: total, matching: find.byType(TextField)),
           findsNothing);
       expect(
@@ -336,23 +288,23 @@ void main() {
           of: end, matching: find.text(AppDate('d MMM yyyy').format(expected)));
       expect(endValue, findsOneWidget);
       await Scrollable.ensureVisible(tester.element(start), alignment: 0.45);
-      await _settle(tester);
+      await settle(tester);
       expect(start.hitTestable(), findsOneWidget);
       expect(endValue.hitTestable(), findsOneWidget);
-      await _capture(tester, 'gam3ya-sheet-scrolled-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-scrolled-${entry.key}');
       FocusManager.instance.primaryFocus?.unfocus();
       tester.view.resetViewInsets();
-      await _settle(tester);
+      await settle(tester);
       final autoPay = find.text(lenses.gam3ya_autoPay);
       await Scrollable.ensureVisible(tester.element(autoPay), alignment: 0.9);
-      await _settle(tester);
+      await settle(tester);
       expect(autoPay.hitTestable(), findsOneWidget);
-      await _capture(tester, 'gam3ya-sheet-new-fields-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-new-fields-${entry.key}');
     });
 
     testWidgets('Gam3ya populated sheet without keyboard (${entry.key})',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -369,7 +321,7 @@ void main() {
       });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
-      await _settle(tester);
+      await settle(tester);
       final existing = Gam3ya(
         id: 'render_form',
         name: 'Family circle',
@@ -378,7 +330,7 @@ void main() {
         startDate: DateTime(2026, 12, 20),
       );
       openGam3yaSheet(tester.element(find.byType(Gam3yaScreen)), existing);
-      await _settle(tester);
+      await settle(tester);
       final months = find.byKey(const Key('gam3yaMonths'));
       final end = find.byKey(const Key('gam3yaEnd'));
       expect(tester.widget<TextField>(months).controller!.text, '11');
@@ -394,26 +346,26 @@ void main() {
       final position = tester.state<ScrollableState>(scroll).position;
       expect(position.maxScrollExtent, 0,
           reason: 'normal phone, keyboard down');
-      await _capture(tester, 'gam3ya-sheet-filled-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-filled-${entry.key}');
       addTearDown(tester.view.resetViewInsets);
       tester.view.padding = const FakeViewPadding(top: 72);
       tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(find.byType(TextField).first);
-      await _settle(tester);
+      await settle(tester);
       expect(position.pixels, 0);
       expect(tester.widget<TextField>(months).controller!.text, '11');
       expect(find.byKey(const Key('sheetBottomFade')), findsOneWidget);
-      await _capture(tester, 'gam3ya-sheet-filled-keyboard-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-filled-keyboard-${entry.key}');
       await Scrollable.ensureVisible(
           tester.element(find.byKey(const Key('gam3yaStart'))),
           alignment: 0.3);
-      await _settle(tester);
-      await _capture(tester, 'gam3ya-sheet-filled-dates-${entry.key}');
+      await settle(tester);
+      await captureFrame(tester, 'gam3ya-sheet-filled-dates-${entry.key}');
     });
 
     testWidgets('Gam3ya empty state (${entry.key})', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -434,13 +386,13 @@ void main() {
       });
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(app, const Gam3yaScreen(), entry.value));
-      await _settle(tester);
-      await _capture(tester, 'gam3ya-empty-${entry.key}');
+      await settle(tester);
+      await captureFrame(tester, 'gam3ya-empty-${entry.key}');
     });
 
     testWidgets('Gam3ya detail of the unset circle (${entry.key})',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -457,8 +409,8 @@ void main() {
       Numerals.setLanguageCode(entry.key);
       await tester.pumpWidget(_app(
           app, const Gam3yaDetailScreen(gam3yaId: 'gam_unset'), entry.value));
-      await _settle(tester);
-      await _capture(tester, 'gam3ya-detail-${entry.key}');
+      await settle(tester);
+      await captureFrame(tester, 'gam3ya-detail-${entry.key}');
     });
   }
 }

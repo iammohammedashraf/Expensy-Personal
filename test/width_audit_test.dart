@@ -2,13 +2,9 @@
 // A RenderFlex overflow fails the test; the screenshots are for the amounts
 // and labels that truncate without overflowing.
 import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -29,8 +25,10 @@ import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/outlook_screen.dart';
 import 'package:expensy/screens/recurring_screen.dart';
 import 'package:expensy/screens/settings_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/app_version.dart';
+
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
 // The settings rows live on the More screen now. This wraps them in a scroll so
 // a test can still render them on their own, without a second screen class.
@@ -42,35 +40,7 @@ Widget _settingsPage() => Scaffold(
     );
 
 
-const Key _shotKey = Key('shot');
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
-
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 Future<AppProvider> _seed() async {
   final app = AppProvider();
@@ -189,29 +159,12 @@ Widget _app(AppProvider app, Widget child) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
-        home: RepaintBoundary(key: _shotKey, child: child),
+        theme: testTheme(),
+        home: RepaintBoundary(key: shotKey, child: child),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -242,7 +195,7 @@ void main() {
       buildNumber: spec.split('+').last,
       buildSignature: '',
     );
-    await _loadFonts();
+    await loadTestFonts();
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.view.devicePixelRatio = 3.0;
@@ -266,8 +219,8 @@ void main() {
       tester.view.physicalSize = Size(width.toDouble(), width * 2.2);
       for (final entry in screens.entries) {
         await tester.pumpWidget(_app(app, entry.value));
-        await _settle(tester);
-        await _capture(tester, 'w$label-${entry.key}');
+        await settle(tester);
+        await captureFrame(tester, 'w$label-${entry.key}');
       }
     }
   });

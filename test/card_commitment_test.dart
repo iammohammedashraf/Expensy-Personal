@@ -3,14 +3,9 @@
 // balance and running plans - and pins both the copy and the figures, then
 // draws the frame in both languages.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -21,39 +16,12 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')
-    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// A paylater card with nothing posted and two plans still running: the next
 /// payment is the January one at 200.98, and 1,149.55 is still to be billed.
@@ -129,29 +97,12 @@ Widget _app(AppProvider app, Widget child, String lang) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(lang),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
-        home: RepaintBoundary(key: _shotKey, child: child),
+        theme: testTheme(),
+        home: RepaintBoundary(key: shotKey, child: child),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -171,7 +122,7 @@ void main() {
   for (final lang in ['en', 'ar']) {
     testWidgets('a card with scheduled instalments never says nothing is due '
         '($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       tester.view.physicalSize = const Size(1170, 2532);
       // A status bar: the header must sit below it.
@@ -190,7 +141,7 @@ void main() {
       });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
-      await _settle(tester);
+      await settle(tester);
 
       final headerTitle = find.text(
           AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!
@@ -200,7 +151,7 @@ void main() {
       final l10n =
           AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
       await tester.tap(find.text(l10n.accounts_tabCards));
-      await _settle(tester);
+      await settle(tester);
 
       // The figures the card's own screen shows now reach this one.
       expect(app.cardCommitment('acc_fawry').stillToBeBilled, closeTo(1423.88, 0.01));
@@ -215,7 +166,7 @@ void main() {
       expect(find.textContaining(l10n.creditCard_availableAfterInstalments),
           findsWidgets);
 
-      await _capture(tester,
+      await captureFrame(tester,
           lang == 'en' ? 'cards-commitment' : 'cards-commitment-$lang');
     });
   }
