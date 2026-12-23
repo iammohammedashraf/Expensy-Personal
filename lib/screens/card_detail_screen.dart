@@ -337,7 +337,11 @@ class CardDetailScreen extends StatelessWidget {
               ),
               child: Column(children: [
                 if (linked != null)
-                  ListTile(
+                  PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                     dense: true,
                     leading: const Icon(Icons.link_rounded, size: 20),
                     title: Text(l10n.cardDetail_linkedAccount,
@@ -351,9 +355,13 @@ class CardDetailScreen extends StatelessWidget {
                     ]),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(
                         builder: (_) => AccountDetailScreen(accountId: linked.id))),
-                  ),
+                  )),
                 if (acc.cardExpiry != null && acc.cardExpiry!.isNotEmpty)
-                  ListTile(
+                  PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                     dense: true,
                     leading: const Icon(Icons.date_range_rounded, size: 20),
                     title: Text(l10n.cardDetail_expiry,
@@ -361,11 +369,15 @@ class CardDetailScreen extends StatelessWidget {
                     trailing: Text(acc.cardExpiry!,
                         style: const TextStyle(
                             fontSize: 13, fontWeight: FontWeight.w600)),
-                  ),
+                  )),
                 Builder(builder: (ctx) {
                   final rp = app.accountReconcilePreview(acc);
                   final off = (rp.computed - rp.current).abs() >= 0.005;
-                  return ListTile(
+                  return PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                     key: const Key('reconcileCard'),
                     dense: true,
                     leading: Icon(Icons.rule_rounded,
@@ -434,7 +446,7 @@ class CardDetailScreen extends StatelessWidget {
                               await app.reconcileAccountBalance(acc.id);
                             }
                           },
-                  );
+                  ));
                 }),
               ]),
             ),

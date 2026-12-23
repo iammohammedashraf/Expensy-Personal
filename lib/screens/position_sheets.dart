@@ -7,11 +7,14 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
+import '../models/models.dart';
 import '../providers/forecast.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/numerals.dart';
+import '../utils/transfer_pairs.dart';
+import '../widgets/motion.dart';
 import 'accounts_screen.dart';
 import 'insights_screen.dart';
 import 'assets_screen.dart';
@@ -21,7 +24,14 @@ import 'debts_loans_screen.dart';
 import 'gam3ya_screen.dart';
 import 'goals_screen.dart';
 
-String _day(DateTime d) => Numerals.digits(DateFormat('d MMM').format(d));
+/// A day, written the way the interface language writes a date. The sheet
+/// titles and the dated rows both come through here, so Arabic reads
+/// "٢٢ ديسمبر" and never "Dec ٢٢".
+String _day(DateTime d, [String? locale]) =>
+    Numerals.digits(DateFormat('d MMM', locale).format(d));
+
+String? _loc(BuildContext context) =>
+    Localizations.maybeLocaleOf(context)?.toString();
 
 // ── 1. Safe to spend ───────────────────────────────────────────────────────
 Future<void> showSafeToSpendSheet(
@@ -40,7 +50,7 @@ Future<void> showSafeToSpendSheet(
         _SRow(
           label: l10n.position_committed,
           value: formatAmount(plan.committed, currency),
-          subtitle: l10n.position_until(_day(plan.paydayWindowEnd)),
+          subtitle: l10n.position_until(_day(plan.paydayWindowEnd, _loc(context))),
         ),
         _SRow(
           label: l10n.position_reserve,
@@ -49,7 +59,7 @@ Future<void> showSafeToSpendSheet(
         _SRow(
           label: l10n.position_lowest,
           value: formatAmount(plan.lowest, currency),
-          subtitle: _day(plan.lowestDate),
+          subtitle: _day(plan.lowestDate, _loc(context)),
         ),
         if (plan.obligations.isNotEmpty) ...[
           const _SHeading(),
@@ -57,7 +67,7 @@ Future<void> showSafeToSpendSheet(
             _SRow(
               label: i.label,
               value: formatAmount(i.amount, currency),
-              subtitle: _day(i.date),
+              subtitle: _day(i.date, _loc(context)),
             ),
         ],
         if (plan.assumedNoPayout.isNotEmpty) ...[
@@ -192,7 +202,7 @@ Future<void> showForwardListSheet(
           _SRow(
             label: i.label,
             value: formatAmount(i.amount, currency),
-            subtitle: _day(i.date),
+            subtitle: _day(i.date, _loc(context)),
           ),
       ],
     ),
@@ -222,13 +232,19 @@ Future<void> showMonthSheet(
           _SRow(
             label: i.label,
             value: formatAmount(i.amount, currency),
-            subtitle: _day(i.date),
+            subtitle: _day(i.date, _loc(context)),
           ),
       ],
     ),
   );
 }
 
+/// A day's sheet: what is due on it, then the day's own transactions grouped
+/// by what they are, in one fixed order - expenses, income, then transfers -
+/// with each transfer drawn once and its fee inside it. The figure at the top
+/// is the day's spending, counting every transaction once: a movement between
+/// his own accounts is not spending, and a fee is counted inside the payment
+/// that carried it.
 Future<void> showDaySheet(
   BuildContext context, {
   required DateTime day,
@@ -239,29 +255,150 @@ Future<void> showDaySheet(
   final cur = app.settings.currency;
   final start = DateTime(day.year, day.month, day.day);
   final end = start.add(const Duration(days: 1));
-  final txs = app.transactions
+  final all = app.transactions;
+  final dayTxs = all
       .where((t) => !t.date.isBefore(start) && t.date.isBefore(end))
       .toList();
+
+  final pairs = pairTransfers(all);
+  final feesByTx = feesByParentTx(all);
+  final allIds = {for (final t in all) t.id};
+  final groupIds = {
+    for (final t in all)
+      if ((t.transferGroupId ?? '').isNotEmpty) t.transferGroupId!,
+  };
+
+  // A fee belongs inside the payment that carried it, never on a line of its
+  // own. A fee whose parent is not loaded stays a row, so nothing is hidden.
+  final unfolded = dayTxs
+      .where((t) => !feeIsFolded(t,
+          transactionIds: allIds, transferGroupIds: groupIds))
+      .toList();
+
+  // A transfer is stored as two legs, out and in. When both legs are on this
+  // day the sheet draws the transfer once - the outgoing leg, with its fee
+  // inside it - so two transfers never read as four lines.
+  final todayIds = {for (final t in unfolded) t.id};
+  final seen = <String>{};
+  final rows = <AppTransaction>[];
+  for (final t in unfolded) {
+    final g = t.transferGroupId ?? '';
+    final pair = g.isEmpty ? null : pairs[g];
+    if (pair != null &&
+        todayIds.contains(pair.out.id) &&
+        todayIds.contains(pair.inn.id)) {
+      if (seen.add(g)) rows.add(pair.out);
+      continue;
+    }
+    rows.add(t);
+  }
+
+  final expenses = <AppTransaction>[];
+  final income = <AppTransaction>[];
+  final transfers = <AppTransaction>[];
+  for (final t in rows) {
+    if (t.isTransfer) {
+      transfers.add(t);
+    } else if (t.type == 'income') {
+      income.add(t);
+    } else {
+      expenses.add(t);
+    }
+  }
+
+  double toMain(AppTransaction t) {
+    final acct = app.accountById(t.accountId);
+    final txCur = t.currency.isNotEmpty ? t.currency : (acct?.currency ?? cur);
+    return app.convertToMain(t.amount, txCur);
+  }
+
+  /// Every fee this row carries: an extra fee booked on the payment itself, or
+  /// the fee of the transfer the row stands for.
+  double feesOn(AppTransaction t) {
+    final own = feesByTx[t.id];
+    if (own != null) return feeTotal(own);
+    final g = t.transferGroupId ?? '';
+    final pair = g.isEmpty ? null : pairs[g];
+    return pair?.feeAmount ?? 0;
+  }
+
+  final spent =
+      expenses.fold<double>(0, (s, t) => s + toMain(t) + feesOn(t)) +
+          transfers.fold<double>(0, (s, t) => s + feesOn(t));
+
+  String titleOf(AppTransaction t) {
+    final d = transferUserTitle(t);
+    if (d.isNotEmpty) return d;
+    final cat = app.categoryDisplayName(t.categoryId, fallback: '');
+    return cat.isNotEmpty ? cat : t.description;
+  }
+
+  String subtitleOf(AppTransaction t) {
+    if (t.isTransfer) {
+      final from = app.accountById(t.accountId)?.name ?? '';
+      final g = t.transferGroupId ?? '';
+      final pair = g.isEmpty ? null : pairs[g];
+      final to =
+          pair == null ? null : app.accountById(pair.inn.accountId)?.name;
+      if (from.isNotEmpty && to != null && to.isNotEmpty) return '$from › $to';
+      return from;
+    }
+    final cat = app.categoryDisplayName(t.categoryId, fallback: '');
+    return cat == titleOf(t) ? '' : cat;
+  }
+
+  Color colorOf(AppTransaction t) {
+    if (t.isTransfer) return Ember.transfer;
+    if (t.type == 'income') return Ember.income;
+    return Ember.text;
+  }
+
+  Widget rowFor(AppTransaction t) {
+    final fee = feesOn(t);
+    return _SRow(
+      label: titleOf(t),
+      subtitle: subtitleOf(t),
+      value: formatAmount(t.amount, cur),
+      valueColor: colorOf(t),
+      dotColor: t.isTransfer
+          ? Ember.transfer
+          : (t.type == 'income' ? Ember.income : Ember.accent),
+      feeText: fee > 0.001
+          ? l10n.transactions_feeTag(formatAmount(fee, cur))
+          : null,
+    );
+  }
 
   return showGlassSheet(
     context,
     builder: (_) => _SheetShell(
-      title: _day(day),
-      headline: '',
+      title: _day(day, _loc(context)),
+      headline: formatAmount(spent, cur),
+      headlineLabel: l10n.position_spent,
       children: [
-        for (final i in items)
-          _SRow(
-            label: i.label,
-            value: formatAmount(i.amount, cur),
-          ),
-        if (items.isNotEmpty && txs.isNotEmpty) const _SHeading(),
-        for (final t in txs)
-          _SRow(
-            label: app.categoryDisplayName(t.categoryId,
-                fallback: t.categoryId),
-            value: formatAmount(t.amount, cur),
-          ),
-        if (items.isEmpty && txs.isEmpty)
+        if (items.isNotEmpty) ...[
+          for (final i in items)
+            _SRow(
+              label: i.label,
+              value: formatAmount(i.amount, cur),
+              dotColor: Ember.warn,
+            ),
+          if (expenses.isNotEmpty || income.isNotEmpty || transfers.isNotEmpty)
+            const _SHeading(),
+        ],
+        if (expenses.isNotEmpty) ...[
+          _SGroupTitle(l10n.home_expenses),
+          for (final t in expenses) rowFor(t),
+        ],
+        if (income.isNotEmpty) ...[
+          _SGroupTitle(l10n.home_income),
+          for (final t in income) rowFor(t),
+        ],
+        if (transfers.isNotEmpty) ...[
+          _SGroupTitle(l10n.position_transfers),
+          for (final t in transfers) rowFor(t),
+        ],
+        if (items.isEmpty && rows.isEmpty)
           _SRow(label: l10n.position_nothingThatDay, value: ''),
       ],
     ),
@@ -342,11 +479,15 @@ class _SheetShell extends StatelessWidget {
     required this.title,
     required this.headline,
     required this.children,
+    this.headlineLabel,
   });
 
   final String title;
   final String headline;
   final List<Widget> children;
+
+  /// What the figure under the title is, so a number never stands alone.
+  final String? headlineLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -384,6 +525,15 @@ class _SheetShell extends StatelessWidget {
                           color: Ember.text)),
                   if (headline.isNotEmpty) ...[
                     const SizedBox(height: 6),
+                    if (headlineLabel != null && headlineLabel!.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(headlineLabel!,
+                            style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: Ember.muted)),
+                      ),
                     Text(headline,
                         style: const TextStyle(
                             fontSize: 26,
@@ -416,12 +566,32 @@ class _SHeading extends StatelessWidget {
       const Divider(height: 18, color: Ember.line);
 }
 
+class _SGroupTitle extends StatelessWidget {
+  const _SGroupTitle(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 14, bottom: 2),
+        child: Text(label,
+            style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Ember.muted,
+                letterSpacing: 0.2)),
+      );
+}
+
 class _SRow extends StatelessWidget {
   const _SRow({
     required this.label,
     required this.value,
     this.subtitle,
     this.onTap,
+    this.dotColor,
+    this.valueColor,
+    this.feeText,
   });
 
   final String label;
@@ -429,12 +599,30 @@ class _SRow extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
 
+  /// A small dot in the colour of what the row is: the sheet is a list of
+  /// money, and the colour is the only thing that says which kind at a glance.
+  final Color? dotColor;
+
+  final Color? valueColor;
+
+  /// The fee this payment carried, drawn under its own figure. A fee is part
+  /// of the payment, never a row of its own.
+  final String? feeText;
+
   @override
   Widget build(BuildContext context) {
     final body = Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         children: [
+          if (dotColor != null) ...[
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 9),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,12 +641,20 @@ class _SRow extends StatelessWidget {
               ],
             ),
           ),
-          if (value.isNotEmpty)
-            Text(value,
-                style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Ember.text)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (value.isNotEmpty)
+                Text(value,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: valueColor ?? Ember.text)),
+              if (feeText != null && feeText!.isNotEmpty)
+                Text(feeText!,
+                    style: const TextStyle(fontSize: 10.5, color: Ember.faint)),
+            ],
+          ),
           if (onTap != null) ...[
             const SizedBox(width: 4),
             const Icon(Icons.chevron_right_rounded,
@@ -468,7 +664,11 @@ class _SRow extends StatelessWidget {
       ),
     );
     if (onTap == null) return body;
-    return GestureDetector(
-        behavior: HitTestBehavior.opaque, onTap: onTap, child: body);
+    return PressLift(
+      borderRadius: BorderRadius.circular(12),
+      shadowBlur: 10,
+      onTap: onTap,
+      child: body,
+    );
   }
 }

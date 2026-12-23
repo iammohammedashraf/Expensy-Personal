@@ -6557,6 +6557,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get position_spent => 'Spent';
 
   @override
+  String get position_transfers => 'Transfers';
+
+  @override
   String get position_income => 'Income';
 
   @override

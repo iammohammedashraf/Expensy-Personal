@@ -18,6 +18,7 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../utils/numerals.dart';
 import '../utils/snackbar.dart';
+import '../widgets/motion.dart';
 
 class ImportReviewScreen extends StatefulWidget {
   final ImportDraft draft;
@@ -775,11 +776,15 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
           padding: const EdgeInsets.symmetric(vertical: 12),
           children: [
             for (final c in options)
-              ListTile(
+              PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                 dense: true,
                 title: Text(ar && c.nameAr.isNotEmpty ? c.nameAr : c.name),
                 onTap: () => Navigator.pop(ctx, c.id),
-              ),
+              )),
           ],
         ),
       ),
@@ -798,11 +803,15 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
         child: ListView(
           children: [
             for (final a in widget.accounts)
-              ListTile(
+              PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                 dense: true,
                 title: Text(a),
                 onTap: () => Navigator.pop(ctx, a),
-              ),
+              )),
           ],
         ),
       ),
@@ -820,14 +829,22 @@ class _BulkEditSheetState extends State<_BulkEditSheet> {
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             title: Text(l10n.cashew_expense),
             onTap: () => Navigator.pop(ctx, 'expense'),
-          ),
-          ListTile(
+          )),
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             title: Text(l10n.cashew_income),
             onTap: () => Navigator.pop(ctx, 'income'),
-          ),
+          )),
         ]),
       ),
     );

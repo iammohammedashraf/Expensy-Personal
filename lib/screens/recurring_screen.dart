@@ -1394,7 +1394,11 @@ class _RecurringSheetState extends State<_RecurringSheet> {
         ]),
         const SizedBox(height: 4),
 
-        ListTile(
+        PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.play_circle_outline),
           title: Text(
@@ -1413,10 +1417,14 @@ class _RecurringSheetState extends State<_RecurringSheet> {
               });
             }
           },
-        ),
+        )),
         if ((_recurringType == 'installment' && _payType == 'expense') ||
             _payType == 'transfer')
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.stop_circle_outlined,
                 color: _submitted &&
@@ -1456,7 +1464,7 @@ class _RecurringSheetState extends State<_RecurringSheet> {
                   lastDate: DateTime(2140));
               if (p != null) setState(() => _last = p);
             },
-          ),
+          )),
 
         if (est != null && est > 0 && amt > 0)
           Container(

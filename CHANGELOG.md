@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+in-place:
+  en: In Place
+  ar: في مكانه
+  opened: 1.22.2.3.138
 one-figure:
   en: One Figure
   ar: رقم واحد
@@ -212,6 +216,20 @@ same-row:
   ar: نفس السطر
   opened: 1.22.2.2.137
 -->
+
+## [1.22.2.3.138] - 2026-12-23 · in-place
+
+### Added
+- **The month grid says what is due, in colour.** A day carries a dot for each kind of thing due on it, coloured like the rows that answer it - a commitment, a transfer, an instalment, a circle - and two lines of the same kind draw one dot, not two. Money coming in is not a commitment, so it draws none, and today keeps its own ring.
+- **The press lift.** Rows, cards, chips, list tiles and pills come forward under a finger, on every screen, from one widget; the press scale the app already had is folded into it.
+
+### Changed
+- **The day sheet reads in order.** What is due on the day first, then the day's own transactions in one fixed order - expenses, income, then transfers - with each transfer drawn once and its fee inside it, so a transfer no longer reads as two lines and its fee no longer as a third.
+- **The day's figure counts each transaction once.** A movement between his own accounts is not spending, and a fee is counted inside the payment that carried it.
+- **Dates follow the interface language.** The sheet titles and the dated rows go through the interface language, so Arabic reads «٢٢ ديسمبر» and never "Dec ٢٢".
+
+### Fixed
+- **The frame that shows a press no longer taps.** The render test that catches the surface mid-press was delivering the tap as well, so it photographed the sheet the tap opened; the frame cancels its gesture now and draws the pressed row.
 
 ## [1.22.2.2.137] - 2026-12-23 · same-row
 
@@ -895,6 +913,10 @@ same-row:
 <!-- migrated: legacy-notes -->
 
 <!-- works
+in-place:
+  en: In Place
+  ar: في مكانه
+  opened: 1.22.2.3.138
 one-figure:
   en: One Figure
   ar: رقم واحد
@@ -1104,6 +1126,20 @@ same-row:
   ar: نفس السطر
   opened: 1.22.2.2.137
 -->
+
+## [1.22.2.3.138] - 2026-12-23 · in-place
+
+### جديد
+- **شبكة الشهر بتقول إيه اللي عليه، بالألوان.** اليوم بقى عليه نقطة لكل نوع من اللي عليه، بنفس ألوان السطور اللي بتجاوبه — التزام، تحويل، قسط، جمعية — ولو فيه سطرين من نفس النوع على اليوم بيتعملهم نقطة واحدة مش اتنين. الفلوس اللي داخلة مش التزام فمش بترسم نقطة، والنهارده بيفضل له إطاره.
+- **الرفعة تحت الصباع.** السطور والكروت والتشيبس وسطور القوايم والحبايات بقوا بيطلعوا لفوق تحت الصباع، في كل الشاشات، من ودجت واحدة؛ مقياس الضغط اللي كان في التطبيق اتطوى جوّاها.
+
+### اتغير
+- **شيت اليوم بقى بيتقري بالترتيب.** اللي عليه أول، وبعده حركات اليوم بترتيب واحد ثابت — مصاريف، دخل، وبعدين تحويلات — والتحويل بيترسم مرة واحدة ومصاريفه جوّه، فالتحويل مش بقى بيتقري سطرين ومصاريفه مش سطر تالت.
+- **رقم اليوم بيحسب كل حركة مرة واحدة.** النقلة بين حساباته مش مصاريف، والمصاريف بتتحسب جوّه الدفعة اللي شالتها.
+- **التواريخ بتمشي على لغة الواجهة.** عناوين الشيتات والسطور اللي عليها تاريخ بيمروا على لغة الواجهة، فالعربي بيقرا «٢٢ ديسمبر» ومش "Dec ٢٢".
+
+### اتصلح
+- **الفريم اللي بيصوّر الضغطة مش بيضغط.** تست الرسم اللي بيمسك السطح وهو مضغوط كان كمان بيوصّل الضغطة، فبيصوّر الشيت اللي الضغطة فتحته؛ الفريم بقى بيلغي الضغطة ويرسم السطر المضغوط.
 
 ## [1.22.2.2.137] - 2026-12-23 · same-row
 

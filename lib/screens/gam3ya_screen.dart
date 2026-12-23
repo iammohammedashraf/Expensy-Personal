@@ -534,7 +534,11 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
       builder: (ctx) => EmberTheme(
         child: SafeArea(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ListTile(
+            PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
               key: const Key('payoutEdit'),
               leading: const Icon(Icons.edit_outlined, color: Ember.muted),
               title: Text(l10n.gam3ya_editPayoutTitle),
@@ -548,8 +552,12 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                         : Gam3yaSheetMode.editPayout,
                     record: rec);
               },
-            ),
-            ListTile(
+            )),
+            PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
               key: const Key('payoutUndo'),
               leading: const Icon(Icons.undo_rounded, color: Ember.danger),
               title: Text(l10n.gam3ya_markUnreceived),
@@ -557,7 +565,7 @@ class _Gam3yaScreenState extends State<Gam3yaScreen> {
                 Navigator.pop(ctx);
                 await app.undoGam3yaPayout(g);
               },
-            ),
+            )),
           ]),
         ),
       ),

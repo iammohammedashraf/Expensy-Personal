@@ -1648,7 +1648,11 @@ class _AccountSheetState extends State<_AccountSheet> {
               suffixText: '%',
             ),
           ),
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.lock_clock_outlined),
             title: Text(
@@ -1674,7 +1678,7 @@ class _AccountSheetState extends State<_AccountSheet> {
               );
               if (p != null) setState(() => _lockUntil = p);
             },
-          ),
+          )),
           const SizedBox(height: 6),
         ],
 

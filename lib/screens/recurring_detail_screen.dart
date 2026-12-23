@@ -876,7 +876,11 @@ class _HistoryRow extends StatelessWidget {
           color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
         ),
       ),
-      child: ListTile(
+      child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
         onTap: onTap,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         leading: Container(
@@ -909,7 +913,7 @@ class _HistoryRow extends StatelessWidget {
           weight: FontWeight.bold,
           color: color,
         ),
-      ),
+      )),
     );
   }
 }

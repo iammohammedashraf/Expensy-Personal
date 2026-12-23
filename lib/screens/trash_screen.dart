@@ -5,6 +5,7 @@ import '../providers/app_provider.dart';
 import '../models/models.dart';
 import '../utils/snackbar.dart';
 import '../utils/numerals.dart';
+import '../widgets/motion.dart';
 
 IconData trashKindIcon(String kind) {
   switch (kind) {
@@ -154,7 +155,11 @@ class _TrashTile extends StatelessWidget {
     return Card(
       key: Key('trash_${entry.id}'),
       margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
+      child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
         leading: CircleAvatar(
           backgroundColor: cs.primary.withValues(alpha: 0.15),
           child: Icon(trashKindIcon(entry.kind), color: cs.primary, size: 20),
@@ -188,7 +193,7 @@ class _TrashTile extends StatelessWidget {
             onPressed: () => app.deleteTrashForever(entry.id),
           ),
         ]),
-      ),
+      )),
     );
   }
 }

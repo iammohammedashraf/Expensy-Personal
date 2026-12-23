@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: analysis-preview
+  group: analysis-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -77,6 +77,7 @@ jobs:
           flutter test --no-pub test/accounts_render_test.dart
           flutter test --no-pub test/cards_render_test.dart
           flutter test --no-pub test/calendar_render_test.dart
+          flutter test --no-pub test/position_render_test.dart
           flutter test --no-pub test/settings_render_test.dart
           flutter test --no-pub test/recurring_render_test.dart
           flutter test --no-pub test/budgets_render_test.dart

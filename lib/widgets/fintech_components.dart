@@ -554,7 +554,7 @@ class FintechFab extends StatelessWidget {
     if (tooltip != null) {
       return Tooltip(message: tooltip!, child: btn);
     }
-    return PressScale(scale: 0.92, child: btn);
+    return PressLift(scale: 0.94, child: btn);
   }
 }
 

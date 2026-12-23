@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import 'loans_screen.dart';
 import '../utils/numerals.dart';
+import '../widgets/motion.dart';
 
 class LoanDetailScreen extends StatefulWidget {
   final Loan loan;
@@ -401,7 +402,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                               );
                             }
                           },
-                          child: ListTile(
+                          child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                             onTap: () => _openLogPaymentSheet(context, existing: p),
                             leading: Container(
                               width: 36,
@@ -433,7 +438,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                                 color: cs.onSurface.withValues(alpha: 0.5),
                               ),
                             ),
-                          ),
+                          )),
                         ),
                         ),
                       );
@@ -656,7 +661,11 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
               ],
 
               // Date & time (backdating allowed)
-              ListTile(
+              PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.calendar_today_outlined),
                 title: Text(
@@ -690,7 +699,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
                         picked.day, _date.hour, _date.minute));
                   }
                 },
-              ),
+              )),
               const SizedBox(height: 8),
 
               // Notes
