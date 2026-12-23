@@ -115,6 +115,15 @@ void main() {
     expect(body, contains('## One Figure'));
     expect(body, contains('`1.22.1.2.132`'));
     expect(body, contains('### Added'));
+    // Both halves, split by the marker the app reads. The Arabic half's own
+    // heading is content: nothing cuts the body at a heading any more.
+    final halves = body.split('<!-- ar -->');
+    expect(halves.length, 2, reason: 'the body carries one marker, not zero or two');
+    expect(halves[1], contains('رقم واحد'));
+    expect(halves[1], contains('### جديد'));
+    expect(halves[1], contains('المحدّث'));
+    expect(halves[0], isNot(contains('المحدّث')),
+        reason: 'the English half carries no Arabic');
 
     final out = tool.outputs(record);
     expect(out['tag'], 'v1.22.1.2');

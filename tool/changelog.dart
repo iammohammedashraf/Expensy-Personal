@@ -218,6 +218,11 @@ Record parseRecord(String text) {
         }
         continue;
       }
+      // A bullet starts a line; anything else that is not blank continues the
+      // one before it. Without this, consecutive bullets with no blank line
+      // between them run together into one line, which is how three separate
+      // changes became a single sentence.
+      if (line.startsWith('- ')) closeLine();
       buffer.add(line.trim());
     }
     closeLine();
@@ -358,23 +363,39 @@ String generateDart(Record record) {
   return b.toString();
 }
 
+/// The release body: the English half, then the marker the app already reads,
+/// then the Arabic half.
+///
+/// The marker is structure and the headings are content, which is the whole
+/// point. The old extractor stopped at the next line beginning with `## `, so
+/// it cut every body at its Arabic heading and published English only - and an
+/// Arabic reader saw no notes at all, because the app prints nothing rather
+/// than mangled English. Nothing scans headings here: the body is written whole
+/// from the record, in both languages, and the app splits it on the marker.
 String generateReleaseBody(Record record, Entry e) {
   final work = record.works[e.work]!;
-  final b = StringBuffer();
-  b.writeln('## ${work.en}');
-  b.writeln();
-  b.writeln('`${e.version}` · ${e.date}');
-  b.writeln();
-  for (final kind in kKinds) {
-    final lines = e.lines.where((l) => l.kind == kind).toList();
-    if (lines.isEmpty) continue;
-    b.writeln('### $kind');
-    for (final l in lines) {
-      b.writeln('- ${l.title}${l.detail.isEmpty ? '' : '. ${l.detail}'}');
-    }
+
+  String half({required bool ar}) {
+    final b = StringBuffer();
+    b.writeln('## ${ar ? work.ar : work.en}');
     b.writeln();
+    b.writeln('`${e.version}` · ${e.date}');
+    b.writeln();
+    for (final kind in kKinds) {
+      final lines = e.lines.where((l) => l.kind == kind).toList();
+      if (lines.isEmpty) continue;
+      b.writeln('### ${ar ? kKindAr[kind] : kind}');
+      for (final l in lines) {
+        final title = ar && l.titleAr.isNotEmpty ? l.titleAr : l.title;
+        final detail = ar && l.detailAr.isNotEmpty ? l.detailAr : l.detail;
+        b.writeln('- $title${detail.isEmpty ? '' : '. $detail'}');
+      }
+      b.writeln();
+    }
+    return b.toString().trimRight();
   }
-  return b.toString().trimRight() + '\n';
+
+  return '${half(ar: false)}\n\n<!-- ar -->\n\n${half(ar: true)}\n';
 }
 
 String rewriteAppVersion(String original, Record record) {
