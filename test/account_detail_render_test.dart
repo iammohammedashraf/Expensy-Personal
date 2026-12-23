@@ -127,7 +127,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      expect(app.accountById('acc_cib')!.balance, 45560);
+      // 45,560 from the ledger, plus the 250 hand edit the frame needs in
+      // order to carry the period's third figure.
+      expect(app.accountById('acc_cib')!.balance, 45810);
       // After the load: the provider aligns the language from settings.
       ServiceLocalizations.setLanguageCode(entry.key);
       // The provider re-applies the saved language when it loads, so the
