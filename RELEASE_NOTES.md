@@ -7,6 +7,36 @@ read, and an Arabic screen shows nothing rather than an English body mangled by
 the direction.
 -->
 
+## Qirsh 1.22.1.3.133 "Counted Once"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+Three things you reported this morning, fixed. The duplicate warning fired on payments that only shared an amount, the account page's Money in / out chip found nothing while the line above it counted thousands, and a hand edit to a balance never reached the account's own history. The thread through them: the app was adding up rows without asking whether a row was already part of another one, or whether two rows were the same payment.
+
+**Fixed**
+
+- **The duplicate warning means it.** It fired on any two payments that cost the same, whatever they were for, and the dialog then listed three lines that said only the amount and the date. It compares the account, the card the money left on, the amount in its own currency, the direction, two calendar days and the words now. Two coffees on consecutive days are not one payment any more, and a payment made on a debit card is caught when it is entered twice instead of never being caught at all. Each row in the dialog carries the words, the category, the account when it is not the one you are saving on, and the time.
+- **Money in / out finds them.** A transfer carries its own category, so the chip matched nothing while the summary above it counted 3,831.50 of transfers. The four chips cover everything exactly once, and each day header carries what that day did to the account, signed, so a day of spending and a day of moving money read without adding the rows up by hand.
+- **A transfer counts once.** That 3,831.50 was the same money counted twice: a transfer onto a card that belongs to the account puts both legs on that account. One figure per transfer now, signed, summed by its group.
+- **A hand edit is in the history, and names its entry.** A manual balance edit and a reconcile both write one row and name the transaction they wrote, so the row opens it, the chevron only appears when there is something to open, and deleting the correction is the undo. Gold repricing writes none. The period line stops calling a balance change income: money in and out come from transactions, and loans landing, savings contributions and corrections are their own figure, Balance changes.
+- **The card page has a name for each figure.** What the issuer still allows is Credit available, and Available is what is left after the instalments, on the card page, the cards header and the account pickers. A card that owes nothing says when the next statement is instead of counting down to a payment that does not exist, and the instalments tile names the month it shows.
+
+<!-- ar -->
+
+## قرش 1.22.1.3.133 «مرة واحدة»
+
+بناء أندرويد شخصي (arm64 release APK). بيتثبّت فوق اللي قبله وبيحافظ على بياناتك. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, والحق الأصلي محفوظ.
+
+تلات حاجات قلتها الصبح النهاردة، واتصلّحت. تحذير التكرار كان بيطلع على معاملات مشتركين في المبلغ بس، وشريط «داخل / خارج» في صفحة الحساب ما كانش بيلاقي حاجة والسطر اللي فوقه بيعد بالآلاف، وتعديل الرصيد بإيدك ما كانش بيوصل لسجل الحساب. والخيط اللي بينهم واحد: التطبيق كان بيجمع سطور من غير ما يسأل إذا كان السطر جزء من سطر تاني، ولا إذا كان السطرين معاملة واحدة.
+
+**اللي اتصلّح**
+
+- **تحذير التكرار بقى بيفرّق.** كان بيطلع على أي معاملتين بنفس المبلغ مهما كانوا، والنافذة بعدها كانت بتوري تلات سطور مش مكتوب فيهم غير المبلغ والتاريخ. بقى بيقارن الحساب، والكارت اللي الفلوس خرجت منه، والمبلغ بعملته، والاتجاه، ويومين ميلاديين، والكلام. قهوتين في يومين ورا بعض مش معاملة واحدة خلاص، والمعاملة على كارت الدفع بقت بتتكشف لو اتسجلت مرتين بدل ما كانت تفوت خالص. وكل سطر في النافذة بقى شايل الكلام، والفئة، والحساب لو مش اللي بتسجل عليه، والوقت.
+- **داخل / خارج بقى بيلاقيهم.** التحويل ليه فئة خاصة، فالشريط ما كانش بيلاقي حاجة والسطر اللي فوقه بيعد ٣٬٨٣١٫٥٠ تحويلات. الأربع شرائح بقوا بيغطوا كل حاجة مرة واحدة، وكل عنوان يوم بقى شايل اللي اليوم عمله في الحساب، بإشارته، فيوم صرف ويوم تحويل بيتقروا من غير ما تجمع السطور بإيدك.
+- **التحويل بيتحسب مرة واحدة.** الـ ٣٬٨٣١٫٥٠ دول كانوا نفس الفلوس محسوبة مرتين: التحويل على كارت تابع للحساب بيخلي الرجلين على نفس الحساب. بقى رقم واحد لكل تحويل، بإشارته، مجموع بالمجموعة.
+- **تعديل الإيد في السجل وباسم معاملته.** تعديل الرصيد بإيدك والمطابقة بقوا بيكتبوا سطر واحد وبيسموا المعاملة اللي كتبوها، فالسطر بيفتحها، والسهم ما بيظهرش غير لما يكون فيه حاجة تتفتح، ومسح التصحيح هو التراجع. وإعادة تسعير الدهب ما بتكتبش حاجة. وسطر الفترة بقى ما بيسمّيش تغيير الرصيد دخل: الداخل والخارج من المعاملات بس، والقروض اللي بتنزل والمدخرات والتصحيحات بقوا رقم لوحدهم، تغييرات الرصيد.
+- **صفحة الكارت بقى لكل رقم اسم.** المتاح من الحد هو اللي المُصدر لسه بيسمح بيه، و«المتاح» هو اللي فاضل بعد الأقساط، في صفحة الكارت وهيدر الكروت واختيار الحساب. والكارت اللي مش عليه حاجة بيقول الكشف الجاي إمتى بدل ما يعدّ لدفعة مش موجودة، وبلاطة الأقساط بقت بتسمّي الشهر اللي بتوريه.
+
 ## Qirsh 1.22.1.2.132 "Glass"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
