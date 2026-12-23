@@ -208,6 +208,24 @@ Widget _app(AppProvider app, Widget child) => RepaintBoundary(
       ),
     );
 
+/// The same app on a dark page. A sheet is a dark pane either way, so the body
+/// it hosts has to read the same in both themes, and a frame is the only way to
+/// see that it does.
+Widget _appDark(AppProvider app, Widget child) => RepaintBoundary(
+      key: _shotKey,
+      child: ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          home: child,
+        ),
+      ),
+    );
+
 /// Pumps in fixed steps. The insights tab computes off the main isolate and
 /// shows a spinner while it waits, so pumpAndSettle would never settle there.
 Future<void> _settle(WidgetTester tester, {bool waitForIsolate = false}) async {
@@ -295,6 +313,19 @@ void main() {
     expect(find.text('Select Period'), findsOneWidget,
         reason: 'the Trends sheet did not open');
     await _capture(tester, 'position-trends-sheet');
+
+    // The same sheet over a dark page: the pane does not change with the theme,
+    // so neither should the body inside it.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(_appDark(app, const PositionScreen()));
+    await _settle(tester, waitForIsolate: true);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+    await _settle(tester, waitForIsolate: true);
+    await tester.tap(find.text('Trends'));
+    await _settle(tester, waitForIsolate: true);
+    expect(find.text('Select Period'), findsOneWidget,
+        reason: 'the Trends sheet did not open over a dark page');
+    await _capture(tester, 'position-trends-sheet-dark');
 
     // The Trends sheet was drawn over the Position screen: the tabs below
     // belong to Analysis, so tear the tree down and draw it rather than tap
