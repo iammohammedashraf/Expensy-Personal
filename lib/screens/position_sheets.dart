@@ -302,7 +302,26 @@ Future<void> showTrendsSheet(BuildContext context) {
                 ],
               ),
             ),
-            const Expanded(child: InsightsScreen(embedded: true)),
+            // The body was drawn for the page it used to be a tab of, and a
+            // sheet is a dark pane: its section labels are a faded onSurface,
+            // which on a light theme is near-black on black. The pane's own
+            // scheme is supplied here so the hosted body reads on it.
+            Expanded(
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  brightness: Brightness.dark,
+                  colorScheme: ColorScheme.fromSeed(
+                    seedColor: Theme.of(context).colorScheme.primary,
+                    brightness: Brightness.dark,
+                  ).copyWith(
+                    primary: Theme.of(context).colorScheme.primary,
+                    surface: Ember.surface,
+                    onSurface: Ember.text,
+                  ),
+                ),
+                child: const InsightsScreen(embedded: true),
+              ),
+            ),
           ],
         ),
       ),
