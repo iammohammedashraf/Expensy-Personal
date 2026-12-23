@@ -317,7 +317,14 @@ Future<void> showTrendsSheet(BuildContext context) {
                   amoled: app.settings.amoledSurfaces,
                   appFont: app.settings.appFont,
                 ),
-                child: const InsightsScreen(embedded: true),
+                // A Theme alone does not restyle a Text that carries no
+                // colour of its own: those inherit the DefaultTextStyle, and
+                // the sheet's transparency Material set that from the page's
+                // theme. A Material inside this Theme sets it from the pane's.
+                child: const Material(
+                  type: MaterialType.transparency,
+                  child: InsightsScreen(embedded: true),
+                ),
               ),
             ),
           ],
