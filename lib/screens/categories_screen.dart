@@ -14,6 +14,7 @@ import '../models/models.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../utils/haptics.dart';
+import '../widgets/motion.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -199,7 +200,11 @@ class _CatTile extends StatelessWidget {
       ),
       child: Column(
         children: [
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -238,7 +243,7 @@ class _CatTile extends StatelessWidget {
                   onPressed: () =>
                       CategoriesScreen._deleteFlow(context, cat)),
             ]),
-          ),
+          )),
           if (subcategories.isNotEmpty)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 10, 10),

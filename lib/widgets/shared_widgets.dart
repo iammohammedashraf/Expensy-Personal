@@ -13,6 +13,7 @@ import '../screens/certificate_detail_screen.dart';
 import '../screens/certificates_screen.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
+import 'motion.dart';
 
 // ── Empty state ───────────────────────────────────────────────────────────────
 class EmptyState extends StatelessWidget {
@@ -578,7 +579,10 @@ class CategoryChipPicker extends StatelessWidget {
   }) {
     final color = Color(cat.colorValue);
     final label = labelOverride ?? AppProvider.localizeCategoryName(cat, l10n);
-    return GestureDetector(
+    return PressLift(
+        borderRadius: BorderRadius.circular(20),
+        shadowBlur: 8,
+        child: GestureDetector(
       onTap: () => onSelected(cat.id),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 100),
@@ -604,7 +608,7 @@ class CategoryChipPicker extends StatelessWidget {
                   color: sel ? Colors.white : color)),
         ]),
       ),
-    );
+    ));
   }
 
   @override
@@ -804,7 +808,11 @@ Future<String?> showCurrencyPicker(BuildContext context,
                         c.code.toLowerCase().contains(query) ||
                         c.name.toLowerCase().contains(query) ||
                         (c.nameAr ?? '').contains(query))
-                    .map((cur) => ListTile(
+                    .map((cur) => PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                           dense: true,
                           leading: Text(cur.symbol,
                               style: const TextStyle(
@@ -814,7 +822,7 @@ Future<String?> showCurrencyPicker(BuildContext context,
                           selected: current == cur.code,
                           selectedColor: Theme.of(ctx).colorScheme.primary,
                           onTap: () => Navigator.pop(ctx, cur.code),
-                        ))
+                        )))
                     .toList(),
               ),
             ),
@@ -1556,7 +1564,10 @@ class TypeToggleChips extends StatelessWidget {
         : (lightTint ?? color.withValues(alpha: 0.12));
 
     return Expanded(
-      child: GestureDetector(
+      child: PressLift(
+        borderRadius: BorderRadius.circular(12),
+        shadowBlur: 8,
+        child: GestureDetector(
         onTap: () => onChanged(value),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
@@ -1578,7 +1589,7 @@ class TypeToggleChips extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 

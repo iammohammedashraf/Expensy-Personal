@@ -270,7 +270,7 @@ class _DataTile extends StatelessWidget {
             ],
           ]);
     }
-    return PressScale(
+    return PressLift(
         child: Material(
       color: Ember.surface,
       borderRadius: BorderRadius.circular(18),
@@ -793,7 +793,11 @@ class _Editor extends StatelessWidget {
                       fontSize: 18, fontWeight: FontWeight.w800)),
             ),
             for (final s in hidden)
-              ListTile(
+              PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                 leading: Icon(s.icon),
                 title: Text(dash(context, s.title)),
                 subtitle: Text(dash(
@@ -807,7 +811,7 @@ class _Editor extends StatelessWidget {
                   _save(context,
                       [...layout, HomeLayoutEntry(s.id, s.defaultSize)]);
                 },
-              ),
+              )),
           ],
         ),
         ),

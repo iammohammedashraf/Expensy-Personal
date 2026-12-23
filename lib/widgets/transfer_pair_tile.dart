@@ -4,6 +4,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/ember.dart';
 
 import 'shared_widgets.dart';
+import 'motion.dart';
 
 /// One ledger row for a whole transfer: "Source → Destination", one icon, one
 /// time, the amount that left and (when it differs) the amount that arrived,
@@ -48,7 +49,11 @@ class TransferPairTile extends StatelessWidget {
           : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
+      child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
         // The row is exactly as tall as every other row in the list, fee or no
         // fee. A fee used to switch the tile to the three-line height, which
         // left one line standing taller than its neighbours and read as a gap;
@@ -133,7 +138,7 @@ class TransferPairTile extends StatelessWidget {
         ),
         onTap: onTap,
         onLongPress: onLongPress,
-      ),
+      )),
     );
   }
 }

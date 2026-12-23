@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 
 import 'glass.dart';
 import 'theme_tints.dart';
+import '../widgets/motion.dart';
 import '../utils/account_names.dart';
 
 class Ember {
@@ -375,12 +376,16 @@ class EmberCard extends StatelessWidget {
     final glow = tint ?? Ember.glow;
     Widget body = Padding(padding: padding, child: child);
     if (onTap != null) {
-      body = Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(radius),
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
+      body = PressLift(
+        borderRadius: BorderRadius.circular(radius),
+        shadowBlur: 18,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(radius),
+            onTap: onTap,
+            child: Padding(padding: padding, child: child),
+          ),
         ),
       );
     }
@@ -847,7 +852,11 @@ class EmberRow extends StatelessWidget {
     final showPlaceholder =
         (value == null || value!.isEmpty) && valueWidget == null;
     final hasValue = valueWidget != null || !showPlaceholder;
-    return InkWell(
+    return PressLift(
+      listenOnly: true,
+      borderRadius: BorderRadius.circular(20),
+      shadowBlur: 10,
+      child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Padding(
@@ -915,6 +924,7 @@ class EmberRow extends StatelessWidget {
                     : const SizedBox(width: 20)),
           ],
         ),
+      ),
       ),
     );
   }
@@ -1017,7 +1027,11 @@ class EmberPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = selected ? accent : Ember.muted;
-    return GestureDetector(
+    return PressLift(
+      listenOnly: true,
+      borderRadius: BorderRadius.circular(compact ? 14 : 18),
+      shadowBlur: 8,
+      child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
@@ -1060,6 +1074,7 @@ class EmberPill extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

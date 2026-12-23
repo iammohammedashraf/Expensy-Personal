@@ -19,6 +19,7 @@ import '../import/cashew_csv.dart';
 import '../import/import_batches.dart';
 import '../widgets/import_batch_sheet.dart';
 import 'import_review_screen.dart';
+import '../widgets/motion.dart';
 
 // ── class BackupScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for BackupScreen.
@@ -148,7 +149,11 @@ class _BackupScreenState extends State<BackupScreen> {
         subtitle: l10n.backup_chooseRestoreModeDesc,
         children: [
           const SizedBox(height: 4),
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
               side: BorderSide(color: cs.primary.withValues(alpha: 0.4)),
@@ -172,9 +177,13 @@ class _BackupScreenState extends State<BackupScreen> {
                 ),
               );
             },
-          ),
+          )),
           const SizedBox(height: 12),
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
               side: BorderSide(color: cs.error.withValues(alpha: 0.3)),
@@ -229,7 +238,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 }
               }
             },
-          ),
+          )),
         ],
       ),
     );
@@ -318,7 +327,11 @@ class _BackupScreenState extends State<BackupScreen> {
                   color: cs.onSurface.withValues(alpha: 0.6))),
           const SizedBox(height: 8),
           for (final b in batches)
-            ListTile(
+            PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.inventory_2_outlined, size: 18),
@@ -355,7 +368,7 @@ class _BackupScreenState extends State<BackupScreen> {
                   setState(() {});
                 },
               ),
-            ),
+            )),
         ]);
       },
     );
@@ -800,7 +813,11 @@ class _BackupScreenState extends State<BackupScreen> {
           // The money model's links are declared nowhere in the schema, so a
           // dangling one is possible. This reports what is actually there
           // rather than leaving it to a log.
-          ListTile(
+          PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
               side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.4)),
@@ -846,7 +863,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 ),
               );
             },
-          ),
+          )),
           const SizedBox(height: 20),
         ]),
       ),

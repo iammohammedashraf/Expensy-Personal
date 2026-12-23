@@ -22,6 +22,7 @@ import 'categories_screen.dart';
 import 'backup_screen.dart';
 import 'export_screen.dart';
 import '../utils/numerals.dart';
+import '../widgets/motion.dart';
 
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
@@ -246,7 +247,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                 cs: cs,
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                child: ListTile(
+                child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   leading: Icon(Icons.palette_outlined,
@@ -261,7 +266,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => const ThemingScreen())),
-                ),
+                )),
               ),
               _SectionCard(
                 cs: cs,
@@ -339,7 +344,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                 cs: cs,
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                child: ListTile(
+                child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
                   leading: Icon(Icons.language_outlined, color: cs.primary),
@@ -360,7 +369,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                           .updateSetting('languageCode', picked);
                     }
                   },
-                ),
+                )),
               ),
               ),
               // ── Transactions ─────────────────────────────────────────
@@ -371,7 +380,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                 cs: cs,
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                child: ListTile(
+                child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
                   leading:
@@ -394,7 +407,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                           .updateSetting('currency', picked);
                     }
                   },
-                ),
+                )),
               ),
               ),
               _SectionCard(
@@ -402,7 +415,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
                 child: Column(children: [
-                    ListTile(
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16)),
                       leading:
@@ -433,7 +450,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                           if (v != null) app.updateSetting('weekStart', v);
                         },
                       ),
-                    ),
+                    )),
                     const Divider(height: 1, indent: 56),
                     SwitchListTile.adaptive(
                       secondary: Icon(Icons.visibility_off_outlined,
@@ -488,7 +505,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                       },
                     ),
                     if (s.dailyReminderEnabled) ...[
-                      ListTile(
+                      PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                         contentPadding:
                             const EdgeInsetsDirectional.only(start: 72, end: 16),
                         title: Text(l10n.settings_reminderTime,
@@ -514,10 +535,14 @@ class _SettingsBodyState extends State<SettingsBody> {
                             app.updateSetting('dailyReminderTime', timeStr);
                           }
                         },
-                      ),
+                      )),
                     ],
                     const Divider(height: 1, indent: 56),
-                    ListTile(
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                       key: const Key('openCategories'),
                       leading:
                           Icon(Icons.label_outline_rounded, color: cs.primary),
@@ -529,7 +554,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(ExpensyRoute(
                           builder: (_) => const CategoriesScreen())),
-                    ),
+                    )),
                   ])),
               SectionHeader(title: l10n.settings_sectionData),
               _SectionCard(
@@ -537,7 +562,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
                 child: Column(children: [
-                    ListTile(
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                       key: const Key('openBackup'),
                       leading: Icon(Icons.backup_outlined, color: cs.primary),
                       title: Text(l10n.more_backupRestore,
@@ -546,9 +575,13 @@ class _SettingsBodyState extends State<SettingsBody> {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(ExpensyRoute(
                           builder: (_) => const BackupScreen())),
-                    ),
+                    )),
                     const Divider(height: 1, indent: 56),
-                    ListTile(
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                       key: const Key('openExport'),
                       leading:
                           Icon(Icons.save_alt_outlined, color: cs.primary),
@@ -558,9 +591,13 @@ class _SettingsBodyState extends State<SettingsBody> {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(ExpensyRoute(
                           builder: (_) => const ExportScreen())),
-                    ),
+                    )),
                     const Divider(height: 1, indent: 56),
-                    ListTile(
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                       key: const Key('openTrash'),
                       leading: Icon(Icons.delete_outline_rounded, color: cs.primary),
                       title: Text(l10n.settings_trash,
@@ -571,7 +608,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                           builder: (_) => const TrashScreen())),
-                    ),
+                    )),
                     const Divider(height: 1, indent: 56),
                     // What the backup above would actually be copying: the one
                     // place where what he owns is countable before he copies it.
@@ -601,7 +638,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                 cs: cs,
                 isDark: isDark,
                 margin: const EdgeInsets.only(bottom: 16),
-                child: ListTile(
+                child: PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20)),
                   leading:
@@ -618,7 +659,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                           color: cs.onSurface.withValues(alpha: 0.55))),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => _editName(context, app),
-                ),
+                )),
               ),
               _SectionCard(
                 cs: cs,
@@ -673,7 +714,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                     const Divider(height: 1, indent: 56),
                     const Divider(height: 1, indent: 56),
                     const Divider(height: 1, indent: 56),
-                    ListTile(
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                       key: const Key('openChangelog'),
                       leading: Icon(Icons.history_rounded, color: cs.primary),
                       title: Text(l10n.settings_changelog,
@@ -684,7 +729,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                       onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                               builder: (_) => const ChangelogScreen())),
-                    ),
+                    )),
                     const Divider(height: 1, indent: 56),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
@@ -701,7 +746,11 @@ class _SettingsBodyState extends State<SettingsBody> {
                       ]),
                     ),
                     const Divider(height: 1, indent: 56),
-                    ListTile(
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
                       leading: Icon(Icons.code_rounded, color: cs.primary),
                       title: Text(l10n.settings_github,
                           style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -716,7 +765,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                               mode: LaunchMode.externalApplication);
                         }
                       },
-                    ),
+                    )),
                   ])),
       ],
     );
@@ -855,7 +904,11 @@ class _SettingsBodyState extends State<SettingsBody> {
       String label, String code, String current, BuildContext ctx) {
     final sel = code == current;
     final cs = Theme.of(ctx).colorScheme;
-    return ListTile(
+    return PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
       leading: sel
           ? Icon(Icons.check, color: cs.primary)
           : const SizedBox(width: 24),
@@ -863,7 +916,7 @@ class _SettingsBodyState extends State<SettingsBody> {
           style:
               TextStyle(fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
       onTap: () => Navigator.pop(ctx, code),
-    );
+    ));
   }
 }
 

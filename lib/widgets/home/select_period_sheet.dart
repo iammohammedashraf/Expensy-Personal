@@ -10,6 +10,7 @@ import '../shared_widgets.dart';
 import '../../theme/glass.dart';
 import '../../theme/ember.dart';
 import '../../utils/numerals.dart';
+import '../motion.dart';
 
 /// Opens the Select Period sheet. Applies the choice straight to settings.
 Future<void> showSelectPeriodSheet(BuildContext context) {
@@ -136,7 +137,11 @@ class _SelectPeriodSheetState extends State<_SelectPeriodSheet> {
 
     Widget valueTile(String label, String value, VoidCallback onTap,
             {Widget? trailing}) =>
-        ListTile(
+        PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
           contentPadding: EdgeInsets.zero,
           dense: true,
           title: Text(label,
@@ -147,7 +152,7 @@ class _SelectPeriodSheetState extends State<_SelectPeriodSheet> {
                   const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           trailing: trailing,
           onTap: onTap,
-        );
+        ));
 
     return SheetShell(
       showHandle: true,
