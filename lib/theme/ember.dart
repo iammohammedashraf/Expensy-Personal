@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 
 import 'glass.dart';
 import 'theme_tints.dart';
+import '../widgets/press_lift.dart';
 import '../utils/account_names.dart';
 
 class Ember {
@@ -847,7 +848,11 @@ class EmberRow extends StatelessWidget {
     final showPlaceholder =
         (value == null || value!.isEmpty) && valueWidget == null;
     final hasValue = valueWidget != null || !showPlaceholder;
-    return InkWell(
+    return PressLift(
+      listenOnly: true,
+      borderRadius: BorderRadius.circular(20),
+      shadowBlur: 10,
+      child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Padding(
@@ -915,6 +920,7 @@ class EmberRow extends StatelessWidget {
                     : const SizedBox(width: 20)),
           ],
         ),
+      ),
       ),
     );
   }
@@ -1017,7 +1023,11 @@ class EmberPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = selected ? accent : Ember.muted;
-    return GestureDetector(
+    return PressLift(
+      listenOnly: true,
+      borderRadius: BorderRadius.circular(compact ? 14 : 18),
+      shadowBlur: 8,
+      child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
@@ -1060,6 +1070,7 @@ class EmberPill extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

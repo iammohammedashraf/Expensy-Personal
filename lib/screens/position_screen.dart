@@ -378,8 +378,9 @@ class _NextBand extends StatelessWidget {
                 if (i > 0) const _RowDivider(),
                 _Row(
                   icon: Icons.calendar_month_outlined,
-                  label: Numerals.digits(
-                      DateFormat('MMMM').format(months[i].month)),
+                  label: Numerals.digits(DateFormat('MMMM',
+                          Localizations.maybeLocaleOf(context)?.toString())
+                      .format(months[i].month)),
                   value: formatAmount(months[i].safeToSpend, currency),
                   onTap: () => showMonthSheet(context, months[i], currency),
                 ),
@@ -455,7 +456,9 @@ class _MonthGridState extends State<_MonthGrid> {
           Row(
             children: [
               Text(
-                Numerals.digits(DateFormat('MMMM').format(first)),
+                Numerals.digits(DateFormat(
+                        'MMMM', Localizations.maybeLocaleOf(context)?.toString())
+                    .format(first)),
                 style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,

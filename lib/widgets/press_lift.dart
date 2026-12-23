@@ -24,6 +24,7 @@ class PressLift extends StatefulWidget {
     this.scale = 1.012,
     this.shadowBlur = 18,
     this.enabled = true,
+    this.listenOnly = false,
   });
 
   final Widget child;
@@ -39,6 +40,12 @@ class PressLift extends StatefulWidget {
 
   final bool enabled;
 
+  /// Track the press for the lift without handling the tap, for a surface
+  /// whose own widget already does: the shared transaction row, an Ember row,
+  /// a pill. The pointer is watched through a Listener, which never competes
+  /// in the gesture arena, so the inner tap still wins.
+  final bool listenOnly;
+
   @override
   State<PressLift> createState() => _PressLiftState();
 }
@@ -53,40 +60,48 @@ class _PressLiftState extends State<PressLift> {
 
   @override
   Widget build(BuildContext context) {
-    final active =
-        widget.enabled && (widget.onTap != null || widget.onLongPress != null);
+    final handlesTap = widget.onTap != null || widget.onLongPress != null;
+    final active = widget.enabled && (handlesTap || widget.listenOnly);
     final lifted = _down && active;
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: active ? (_) => _set(true) : null,
-      onTapUp: active ? (_) => _set(false) : null,
-      onTapCancel: active ? () => _set(false) : null,
-      onTap: active ? widget.onTap : null,
-      onLongPress: active ? widget.onLongPress : null,
-      child: AnimatedScale(
-        scale: lifted ? widget.scale : 1.0,
-        duration: const Duration(milliseconds: 110),
+    Widget surface = AnimatedScale(
+      scale: lifted ? widget.scale : 1.0,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOutCubic,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 170),
         curve: Curves.easeOutCubic,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 170),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            borderRadius: widget.borderRadius,
-            boxShadow: lifted
-                ? [
-                    BoxShadow(
-                      color: Ember.bg.withValues(alpha: 0.55),
-                      blurRadius: widget.shadowBlur,
-                      spreadRadius: 1,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : const [],
-          ),
-          child: widget.child,
+        decoration: BoxDecoration(
+          borderRadius: widget.borderRadius,
+          boxShadow: lifted
+              ? [
+                  BoxShadow(
+                    color: Ember.bg.withValues(alpha: 0.55),
+                    blurRadius: widget.shadowBlur,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : const [],
         ),
+        child: widget.child,
       ),
+    );
+
+    if (handlesTap && widget.enabled) {
+      surface = GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
+        child: surface,
+      );
+    }
+
+    return Listener(
+      onPointerDown: active ? (_) => _set(true) : null,
+      onPointerUp: active ? (_) => _set(false) : null,
+      onPointerCancel: active ? (_) => _set(false) : null,
+      child: surface,
     );
   }
 }
