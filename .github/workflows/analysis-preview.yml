@@ -12,7 +12,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: analysis-preview
+  # One group per branch. A shared group meant every other lane's push cancelled
+  # this gate mid-run, so a branch could never get a clean verdict while anyone
+  # else was working.
+  group: analysis-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
