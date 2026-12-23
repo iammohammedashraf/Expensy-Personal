@@ -31,6 +31,36 @@ jobs:
       - name: Dependencies
         run: flutter pub get
 
+      # The same check the release build runs, in the same place: before
+      # analyze, so a stale generated file is named here rather than on the
+      # first build of main. drift writes the database layer and gen-l10n
+      # writes the localizations; both are regenerated and the job fails when
+      # the output is not what is committed.
+      - name: The generated code must match its source
+        run: |
+          set -euo pipefail
+          dart run build_runner build
+          flutter gen-l10n
+          FAILED=0
+          CODE=$(git status --porcelain -- '*.g.dart' '*.drift.dart' | awk '{print $2}')
+          L10N=$(git status --porcelain -- 'lib/l10n/app_localizations*.dart' | awk '{print $2}')
+          if [ -n "$CODE" ]; then
+            echo "ERROR: these generated files do not match their source:"
+            printf '%s\n' "$CODE" | sed 's/^/  - /'
+            FAILED=1
+          fi
+          if [ -n "$L10N" ]; then
+            echo "ERROR: the generated localizations do not match the ARB files:"
+            printf '%s\n' "$L10N" | sed 's/^/  - /'
+            FAILED=1
+          fi
+          if [ "$FAILED" = "1" ]; then
+            echo ""
+            echo "Run 'dart run build_runner build' and 'flutter gen-l10n', then commit the output."
+            exit 1
+          fi
+          echo "The generated database and the localizations match their sources."
+
       - name: Analyze
         run: flutter analyze --no-pub --no-fatal-infos lib test
 
