@@ -8186,17 +8186,64 @@ class AppProvider extends ChangeNotifier {
         .fold(0.0, (sum, t) => sum + txShareForAccount(t, id));
   }
 
+  /// The words of a description, with the things two typings of the same words
+  /// disagree on taken out: case, spacing, punctuation, Arabic diacritics and
+  /// tatweel, and the letters that are written more than one way.
+  static String _dupeWords(String text) {
+    var s = text.toLowerCase().trim();
+    s = s.replaceAll(RegExp(r'[\u064B-\u0652\u0670\u0640]'), '');
+    s = s.replaceAll(RegExp('[أإآٱ]'), 'ا');
+    s = s.replaceAll('ى', 'ي').replaceAll('ة', 'ه');
+    s = s.replaceAll(RegExp(r'[^\w\s\u0600-\u06FF]+'), ' ');
+    return s.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  /// Whether two descriptions name the same payment. One that says nothing
+  /// either way - an empty one - does not rule a duplicate out, because the
+  /// amount, the day and the account still line up.
+  static bool _sameWords(String a, String b) {
+    if (a.isEmpty || b.isEmpty) return true;
+    if (a == b) return true;
+    if (a.contains(b) || b.contains(a)) return true;
+    final wa = a.split(' ').where((w) => w.length >= 2).toSet();
+    final wb = b.split(' ').where((w) => w.length >= 2).toSet();
+    if (wa.isEmpty || wb.isEmpty) return true;
+    final shared = wa.intersection(wb).length;
+    final longest = wa.length > wb.length ? wa.length : wb.length;
+    return shared / longest >= 0.6;
+  }
+
+  /// The payments this entry would be a second copy of.
+  ///
+  /// A duplicate is the same payment, so it is the same account paying, the
+  /// same instrument, the same amount in the same currency, the same direction
+  /// of money, within two calendar days, for the same words. The account is
+  /// read as the one the money leaves and the instrument as the card it left
+  /// on: a card payment is stored under its bank with the card named beside
+  /// it, while the entry form still holds the card, and both sides have to be
+  /// read the same way or a card payment entered twice is never caught.
+  ///
+  /// Comparing the amount alone flagged every payment that happened to cost
+  /// the same, which is what made the warning easy to ignore.
   List<AppTransaction> findPossibleDuplicates(AppTransaction tx, {String? excludeId}) {
     if (tx.isTransfer || tx.isInvestment) return const [];
-    return transactions.where((t) =>
-      t.id != excludeId &&
-      !t.isTransfer &&
-      !t.isInvestment &&
-      t.accountId == tx.accountId &&
-      t.amount == tx.amount &&
-      t.type == tx.type &&
-      t.date.difference(tx.date).inDays.abs() <= 2
-    ).toList();
+    final currency = txCurrency(tx);
+    final account = balanceAccountIdFor(tx.accountId);
+    final instrument = tx.paidViaAccountId ?? tx.accountId;
+    final day = DateTime(tx.date.year, tx.date.month, tx.date.day);
+    final words = _dupeWords(tx.description);
+    return transactions.where((t) {
+      if (t.id == excludeId) return false;
+      if (t.isTransfer || t.isInvestment) return false;
+      if (t.type != tx.type) return false;
+      if (balanceAccountIdFor(t.accountId) != account) return false;
+      if ((t.paidViaAccountId ?? t.accountId) != instrument) return false;
+      if (txCurrency(t) != currency) return false;
+      if ((t.amount - tx.amount).abs() >= 0.005) return false;
+      final tDay = DateTime(t.date.year, t.date.month, t.date.day);
+      if (tDay.difference(day).inDays.abs() > 2) return false;
+      return _sameWords(words, _dupeWords(t.description));
+    }).toList();
   }
 }
 
