@@ -16,6 +16,7 @@ import '../theme/ember.dart';
 import '../utils/nav_metrics.dart';
 import '../utils/numerals.dart';
 import '../utils/position_parts.dart';
+import '../widgets/press_lift.dart';
 import 'analysis_screen.dart';
 import 'card_instalments_screen.dart';
 import 'debts_loans_screen.dart';
@@ -88,7 +89,8 @@ class _PositionScreenState extends State<PositionScreen> {
     });
   }
 
-  String _day(DateTime d) => Numerals.digits(DateFormat('d MMM').format(d));
+  String _day(DateTime d) => Numerals.digits(DateFormat(
+    'd MMM', Localizations.maybeLocaleOf(context)?.toString()).format(d));
 
   @override
   Widget build(BuildContext context) {
@@ -150,8 +152,9 @@ class _PositionScreenState extends State<PositionScreen> {
             // ── الآن ──────────────────────────────────────────────────
             _BandHeading(title: l10n.position_bandNow),
             const SizedBox(height: 10),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            PressLift(
+              borderRadius: BorderRadius.circular(18),
+              shadowBlur: 26,
               onTap: () => showSafeToSpendSheet(context, plan, cur),
               child: _Card(
               child: Column(
@@ -276,8 +279,9 @@ class _NextBand extends StatelessWidget {
 
     return Column(
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        PressLift(
+          borderRadius: BorderRadius.circular(18),
+          shadowBlur: 26,
           onTap: () => showForwardListSheet(context,
               title: l10n.position_due30(formatAmount(parts.total, currency)),
               items: due,
@@ -389,14 +393,53 @@ class _NextBand extends StatelessWidget {
 }
 
 // ── The month grid ─────────────────────────────────────────────────────────
-/// The current month, one cell per day, a dot on every day something is due.
-/// No figure per cell: a day's money is in its sheet, and a per-cell total
-/// would need a currency conversion this screen has no business doing twice.
-class _MonthGrid extends StatelessWidget {
+/// The current month, one cell per day. A day carries a dot for each kind of
+/// commitment that falls on it, in the colour the rest of the app uses for
+/// that kind; today keeps its own ring, and the day whose sheet was last
+/// opened stays filled, so the grid answers "what is coming" without a tap
+/// and "where am I" without a guess.
+class _MonthGrid extends StatefulWidget {
   const _MonthGrid({required this.due, required this.day});
 
   final List<ForecastItem> due;
   final String Function(DateTime) day;
+
+  @override
+  State<_MonthGrid> createState() => _MonthGridState();
+}
+
+class _MonthGridState extends State<_MonthGrid> {
+  late DateTime _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _selected = DateTime(now.year, now.month, now.day);
+  }
+
+  static bool _sameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// One colour per part of what is due, in the same order as the rows in the
+  /// card above the grid: bills, instalments, loans, then money owed to
+  /// people. Two lines of the same kind on one day draw one dot, not two.
+  static Color _colorFor(ForecastSource source) {
+    switch (source) {
+      case ForecastSource.recurring:
+      case ForecastSource.card:
+        return Ember.warn;
+      case ForecastSource.installment:
+        return Ember.transferSoft;
+      case ForecastSource.loan:
+        return Ember.accent;
+      case ForecastSource.person:
+        return Ember.income;
+      case ForecastSource.savings:
+      case ForecastSource.gam3ya:
+        return Ember.ok;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -439,26 +482,43 @@ class _MonthGrid extends StatelessWidget {
   }
 
   Widget _cell(BuildContext context, DateTime date) {
-    final items = due
-        .where((i) =>
-            i.date.year == date.year &&
-            i.date.month == date.month &&
-            i.date.day == date.day)
-        .toList();
-    final today = DateTime.now();
-    final isToday = date.year == today.year &&
-        date.month == today.month &&
-        date.day == today.day;
+    final colors = <Color>[];
+    for (final i in widget.due) {
+      // Money coming in is not a commitment: the dots answer what is due.
+      if (i.isIncome || !_sameDay(i.date, date)) continue;
+      final c = _colorFor(i.source);
+      if (!colors.contains(c)) colors.add(c);
+    }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => showDaySheet(context, day: date, items: items),
+    final now = DateTime.now();
+    final isToday = _sameDay(date, now);
+    final isSelected = _sameDay(date, _selected);
+
+    return PressLift(
+      key: ValueKey('posDay-${date.day}'),
+      borderRadius: BorderRadius.circular(10),
+      shadowBlur: 8,
+      onTap: () {
+        setState(() => _selected = date);
+        showDaySheet(
+            context,
+            day: date,
+            items: widget.due.where((i) => _sameDay(i.date, date)).toList());
+      },
       child: Container(
         decoration: BoxDecoration(
-          color: isToday ? Ember.surfaceAlt : Colors.transparent,
+          color: isSelected
+              ? Ember.accent.withValues(alpha: 0.16)
+              : (isToday ? Ember.surfaceAlt : Colors.transparent),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-              color: isToday ? Ember.lineStrong : Colors.transparent),
+            color: isSelected
+                ? Ember.accent.withValues(alpha: 0.65)
+                : (isToday
+                    ? Ember.accent.withValues(alpha: 0.38)
+                    : Colors.transparent),
+            width: isSelected ? 1.4 : 1,
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -467,16 +527,28 @@ class _MonthGrid extends StatelessWidget {
               Numerals.count(date.day),
               style: TextStyle(
                   fontSize: 11.5,
-                  fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
-                  color: isToday ? Ember.text : Ember.muted),
+                  fontWeight:
+                      isToday || isSelected ? FontWeight.w800 : FontWeight.w500,
+                  color: isSelected
+                      ? Ember.text
+                      : (isToday ? Ember.accentSoft : Ember.muted)),
             ),
-            if (items.isNotEmpty)
-              Container(
-                width: 4,
-                height: 4,
-                margin: const EdgeInsets.only(top: 2),
-                decoration: const BoxDecoration(
-                    color: Ember.accent, shape: BoxShape.circle),
+            if (colors.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final c in colors.take(4))
+                      Container(
+                        width: 4,
+                        height: 4,
+                        margin: const EdgeInsets.symmetric(horizontal: 1),
+                        decoration:
+                            BoxDecoration(color: c, shape: BoxShape.circle),
+                      ),
+                  ],
+                ),
               ),
           ],
         ),
@@ -723,8 +795,9 @@ class _Row extends StatelessWidget {
     );
 
     if (onTap == null) return body;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return PressLift(
+      borderRadius: BorderRadius.circular(12),
+      shadowBlur: 10,
       onTap: onTap,
       child: body,
     );
