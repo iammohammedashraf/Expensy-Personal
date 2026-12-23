@@ -3,10 +3,11 @@ import '../generated/changelog.g.dart';
 /// The record, read the way the screens need it.
 ///
 /// Layer one is the record itself: one entry per build, newest first, every
-/// build, nothing merged. Layer two is the card: one per piece of work, and it
-/// groups by the work key written in the record rather than by the number or by
-/// the headline, so two builds of the same work sit together even when other
-/// work landed between them.
+/// build, nothing merged. Layer two is the card: one per subject, and it groups
+/// by the card written on the entry rather than by the number or by the
+/// headline, so a build that fixed or refined a subject sits inside that
+/// subject's card, next to the build that started it, even when other work
+/// landed between them. A build keeps its own name: it is the section's name.
 
 /// The builds newer than the one the person was on. A null or empty range is a
 /// fresh install: there is nothing to compare against, so it is not a range.
@@ -50,8 +51,8 @@ List<WorkCard> workCards() {
   final order = <String>[];
   final byKey = <String, List<ChangelogEntry>>{};
   for (final e in kChangelog) {
-    byKey.putIfAbsent(e.work, () {
-      order.add(e.work);
+    byKey.putIfAbsent(e.card, () {
+      order.add(e.card);
       return <ChangelogEntry>[];
     }).add(e);
   }
@@ -77,14 +78,20 @@ WorkCard? cardFor(String version) {
   final entry = recordFor(version);
   if (entry == null) return null;
   for (final card in workCards()) {
-    if (card.key == entry.work) return card;
+    if (card.key == entry.card) return card;
   }
   return null;
 }
 
-/// The builds of one work, newest first: what the card grew through.
+/// The builds of one work, newest first.
 List<ChangelogEntry> buildsOfWork(String key) =>
     kChangelog.where((e) => e.work == key).toList();
+
+/// The builds of one card, newest first: what the card grew through. A card is
+/// named for the build that started it and holds every build that fixed or
+/// refined that subject, so this is the list the card's sections come from.
+List<ChangelogEntry> buildsOfCard(String key) =>
+    kChangelog.where((e) => e.card == key).toList();
 
 /// One version's own section on the card: its number, its name, its lines.
 class CardSection {
