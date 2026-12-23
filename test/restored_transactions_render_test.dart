@@ -29,6 +29,16 @@ import 'package:expensy/theme/theme_tints.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
+// The settings rows live on the More screen now. This wraps them in a scroll so
+// a test can still render them on their own, without a second screen class.
+Widget _settingsPage() => Scaffold(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 60),
+        child: const SettingsBody(),
+      ),
+    );
+
+
 const Key _shotKey = Key('shot');
 
 Future<ByteData> _fontBytes(String path) async {
@@ -417,7 +427,7 @@ void main() {
         );
       });
       await tester.pumpWidget(
-          _wrap(app, lang, const SettingsScreen(), dark: true));
+          _wrap(app, lang, _settingsPage(), dark: true));
       await _settle(tester);
       await _capture(tester, 'tinted-settings-$lang');
 

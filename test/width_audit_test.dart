@@ -31,6 +31,16 @@ import 'package:expensy/screens/recurring_screen.dart';
 import 'package:expensy/screens/settings_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 
+// The settings rows live on the More screen now. This wraps them in a scroll so
+// a test can still render them on their own, without a second screen class.
+Widget _settingsPage() => Scaffold(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 60),
+        child: const SettingsBody(),
+      ),
+    );
+
+
 const Key _shotKey = Key('shot');
 
 Future<ByteData> _fontBytes(String path) async {
@@ -239,7 +249,7 @@ void main() {
       'instalments': const CardInstalmentsScreen(),
       'outlook': const OutlookScreen(),
       'calendar': const FinancialCalendarScreen(),
-      'settings': const SettingsScreen(),
+      'settings': _settingsPage(),
       'recurring': const RecurringScreen(),
       'budgets': const BudgetScreen(),
       'goals': const GoalsScreen(),

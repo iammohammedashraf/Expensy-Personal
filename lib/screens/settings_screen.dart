@@ -24,35 +24,6 @@ import 'backup_screen.dart';
 import 'export_screen.dart';
 import '../utils/numerals.dart';
 
-// ── class SettingsScreen ──────────────────────────────────────────────────────────
-// Encapsulates UI state and rendering logic for SettingsScreen.
-class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      // Settings follows the app's own light or dark surface rather than the
-      // Ember ground, so the tint is mixed into that colour and the screen
-      // stays legible in either mode.
-      backgroundColor: ThemeTints.applyScreen(
-          Theme.of(context).scaffoldBackgroundColor, 'settings'),
-      appBar: AppBar(
-        title: Text(l10n.settings_title,
-            style: const TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: SafeArea(
-        bottom: true,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 60),
-          child: const SettingsBody(),
-        ),
-      ),
-    );
-  }
-}
-
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
 // the merged More screen can draw them under the index and a pushed route can

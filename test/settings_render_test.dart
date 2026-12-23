@@ -20,6 +20,16 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/app_version.dart';
 
+// The settings rows live on the More screen now. This wraps them in a scroll so
+// a test can still render them on their own, without a second screen class.
+Widget _settingsPage() => Scaffold(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 60),
+        child: const SettingsBody(),
+      ),
+    );
+
+
 const Key _shotKey = Key('shot');
 
 Future<ByteData> _fontBytes(String path) async {
@@ -138,7 +148,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final app = await _seed();
-    await tester.pumpWidget(_app(app, const SettingsScreen()));
+    await tester.pumpWidget(_app(app, _settingsPage()));
     await _settle(tester);
     await _capture(tester, 'settings-1-top');
   });

@@ -8,7 +8,6 @@ import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/theme_tints.dart';
-import '../theme/ember.dart';
 import '../utils/haptics.dart';
 import '../widgets/fintech_components.dart';
 import 'accounts_screen.dart';
@@ -23,9 +22,6 @@ import 'budget_screen.dart';
 import 'goals_screen.dart';
 
 import 'debts_loans_screen.dart';
-import 'categories_screen.dart';
-import 'export_screen.dart';
-import 'backup_screen.dart';
 import 'settings_screen.dart';
 import '../utils/numerals.dart';
 
@@ -46,13 +42,13 @@ class MoreScreen extends StatelessWidget {
     final lendedLen = app.lended.where((l) => !l.isSettled).length;
     final budgetsLen = app.budgets.length;
     final goalsLen = app.savingsGoals.length;
-    final categoriesLen = app.userCategories.length;
     final loansLen = app.loans.where((l) => !l.isSettled).length;
 
+    // One grid. The hub lists the tools he opens, and the three cards that
+    // became rows in Settings (categories, export, backup) are gone from here.
     final sections = [
-      // ── Section 0: Money hubs (left the bottom bar in 1.8.0) ─────────────
       _Section(
-        title: l10n.more_sectionMoney,
+        title: l10n.more_sectionTools,
         items: [
           _Item(
             icon: Icons.account_balance_wallet_outlined,
@@ -83,19 +79,6 @@ class MoreScreen extends StatelessWidget {
             screen: const RecurringScreen(),
           ),
           _Item(
-            icon: Icons.settings_outlined,
-            label: l10n.settings_title,
-            sub: '',
-            color: const Color(0xFF546E7A),
-            screen: const SettingsScreen(),
-          ),
-        ],
-      ),
-      // ── Section 1: Financial Tools ─────────────────────────────────────────
-      _Section(
-        title: l10n.more_sectionTools,
-        items: [
-          _Item(
             icon: Icons.insights_outlined,
             label: l10n.outlook_title,
             sub: l10n.outlook_subtitle,
@@ -123,8 +106,6 @@ class MoreScreen extends StatelessWidget {
             color: const Color(0xFF7D5260),
             screen: const CardInstalmentsScreen(),
           ),
-          // Budgets and goals answer different questions, so the hub lists
-          // each one where it is: a limit on spending, and money put aside.
           _Item(
             icon: Icons.pie_chart_outline_rounded,
             label: l10n.budget_budgets,
@@ -139,16 +120,10 @@ class MoreScreen extends StatelessWidget {
             color: const Color(0xFF2E7D32),
             screen: const GoalsScreen(),
           ),
-        ],
-      ),
-
-      // ── Section 2: Analytics & Insights ────────────────────────────────────
-      // One card: Statistics, Insights, Yearly Analysis and Wrapped are four
-      // tabs of one screen now, so the hub lists one place to ask each question
-      // instead of four entries that report overlapping numbers.
-      _Section(
-        title: l10n.more_sectionAnalytics,
-        items: [
+          // The Position round removes the three cards below (outlook,
+          // net worth, calendar): their doors move into the المركز tab.
+          // They stay here until that tab is more than a stub, so nothing
+          // goes dark before its replacement exists.
           _Item(
             icon: Icons.analytics_outlined,
             label: l10n.analysis_title,
@@ -172,37 +147,7 @@ class MoreScreen extends StatelessWidget {
           ),
         ],
       ),
-
-      // ── Section 3: Preferences & Data ──────────────────────────────────────
-      _Section(
-        title: l10n.more_sectionPreferences,
-        items: [
-          _Item(
-            icon: Icons.label_outline_rounded,
-            label: l10n.more_categories,
-            sub: l10n.more_categoriesSub(categoriesLen),
-            color: kCertificateColor,
-            screen: const CategoriesScreen(),
-          ),
-          _Item(
-            icon: Icons.save_alt_outlined,
-            label: l10n.more_exportTransactions,
-            sub: l10n.more_exportTransactionsSub,
-            color: const Color(0xFF00838F),
-            screen: const ExportScreen(),
-          ),
-          _Item(
-            icon: Icons.backup_outlined,
-            label: l10n.more_backupRestore,
-            sub: l10n.more_backupRestoreSub,
-            color: const Color(0xFF37474F),
-            screen: const BackupScreen(),
-          ),
-        ],
-      ),
     ];
-
-    final totalTools = sections.fold<int>(0, (sum, s) => sum + s.items.length);
 
     // Render Scaffold layout container. The tools hub is a destination of its
     // own, so it takes the ground colour picked for it on the theming screen.
@@ -218,33 +163,16 @@ class MoreScreen extends StatelessWidget {
           children: [
             FintechHeader(
               title: l10n.more_more,
-              subtitle: l10n.more_toolsSubtitle(Numerals.count(totalTools)),
               padding: const EdgeInsetsDirectional.only(
                 top: 8,
                 start: 20,
                 end: 16,
                 bottom: 8,
               ),
-              actions: [
-                FintechCircleButton(
-                  icon: Icons.settings_outlined,
-                  tooltip: l10n.more_settings,
-                  onTap: () {
-                    AppHaptics.tap(context, HapticStrength.light);
-                    Navigator.push(context, ExpensyRoute(builder: (_) => const SettingsScreen()));
-                  },
-                ),
-              ],
             ),
             Expanded(
               child: CustomScrollView(
                 slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                      child: _buildNetWorthHero(context, app, tabTeal, isDark),
-                    ),
-                  ),
                   for (final section in sections) ...[
                     SliverToBoxAdapter(
                       child: Padding(
@@ -276,8 +204,8 @@ class MoreScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                  // The settings rows themselves, embedded here while the
-                  // merge lands in pieces: the gear still opens them alone.
+                  // The settings rows themselves. This is the only door to
+                  // them now: the gear and the Settings card are gone.
                   const SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(16, 26, 16, 0),
@@ -296,170 +224,6 @@ class MoreScreen extends StatelessWidget {
     );
   }
 
-  // Helper method `_buildNetWorthHero`: handles user action or computes derived UI state.
-  Widget _buildNetWorthHero(BuildContext context, AppProvider app, Color tabTeal, bool isDark) {
-    final cs = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context)!;
-    final netWorth = app.liveNetWorth;
-    final cur = app.settings.currency;
-    final assets = app.totalWealthAssets;
-    final liabilities = app.totalWealthLiabilities;
-
-    return FintechHeroCard(
-      accentColor: tabTeal,
-      onTap: () {
-        AppHaptics.tap(context, HapticStrength.light);
-        Navigator.push(context, ExpensyRoute(builder: (_) => const NetWorthScreen()));
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: tabTeal.withValues(alpha: isDark ? 0.25 : 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: tabTeal.withValues(alpha: isDark ? 0.4 : 0.25),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.account_balance_rounded, size: 12, color: tabTeal),
-                    const SizedBox(width: 5),
-                    Text(
-                      l10n.more_totalWealthCaps,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5,
-                        color: tabTeal,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.netWorth_title,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: tabTeal,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  Icon(Icons.chevron_right_rounded, size: 16, color: tabTeal),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          // The figure keeps the size the theme gives it rather than a size
-          // of its own: the theme still decides how big the headline is, and
-          // EmberMoney decides how the money inside it is drawn.
-          EmberMoney(
-            formatAmount(netWorth, cur),
-            size: Theme.of(context).textTheme.headlineMedium?.fontSize ?? 28,
-            weight: FontWeight.w800,
-          ),
-          const SizedBox(height: 3),
-          Text(
-            l10n.more_liveNetWorthSub,
-            style: TextStyle(fontSize: 11.5, color: cs.onSurface.withValues(alpha: 0.55)),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: const BoxDecoration(
-                          color: kSuccessColor,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        // The amount shrinks to fit instead of being cut off:
-                        // a half-shown figure is worse than a smaller one.
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            l10n.more_assetsAmount(formatAmount(assets, cur)),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: cs.onSurface.withValues(alpha: 0.8),
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  height: 12,
-                  width: 1,
-                  color: cs.outlineVariant.withValues(alpha: 0.4),
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-                Expanded(
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: cs.error,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            l10n.more_liabilitiesAmount(formatAmount(liabilities, cur)),
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: cs.onSurface.withValues(alpha: 0.8),
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Helper method `_buildCard`: handles user action or computes derived UI state.
   Widget _buildCard(BuildContext context, _Item item, bool isDark) {
     final cs = Theme.of(context).colorScheme;
     // Render Container layout container.
