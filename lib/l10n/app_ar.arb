@@ -1018,6 +1018,8 @@
   "presets_targetAmountOptional": "المبلغ المستلم بـ {currency} (اختياري)",
   "transactions_transfers": "التحويلات",
   "transactions_selectedItemsCount": "{count, plural, =1{تم تحديد عنصر واحد} other{تم تحديد {countText} عناصر}}",
+  "transactions_dateRange": "الفترة",
+  "transactions_dateRangeClear": "مسح الفترة",
   "transactions_entriesCount": "{count, plural, =1{سجل واحد} other{{countText} سجلات}}",
   "transactions_dayEntries": "{count, plural, =0{مفيش سجلات} =1{سجل واحد} =2{سجلين} few{{countText} سجلات} many{{countText} سجلاً} other{{countText} سجل}}",
   "transactions_splitBadge": "مقسّم",

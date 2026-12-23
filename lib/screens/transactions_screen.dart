@@ -44,11 +44,19 @@ class TransactionsScreen extends StatefulWidget {
   /// Opens already filtered to one side of the ledger ('income' or 'expense'),
   /// so a figure on another screen can be opened as the transactions behind it.
   final String? initialType;
+
+  /// Opens filtered to a period, so a period figure on another screen can be
+  /// opened as the transactions behind it. Both ends are inclusive; either may
+  /// be null, and the range then runs to the end of the list in that direction.
+  final DateTime? initialFrom;
+  final DateTime? initialTo;
   const TransactionsScreen(
       {super.key,
       this.initialAccountId,
       this.initialCategoryId,
-      this.initialType});
+      this.initialType,
+      this.initialFrom,
+      this.initialTo});
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
@@ -110,10 +118,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
   double? _minAmount;
   double? _maxAmount;
+  late DateTime? _from = widget.initialFrom;
+  late DateTime? _to = widget.initialTo;
   late String? _advCategoryFilter = widget.initialCategoryId;
 
   int get _activeFilterCount =>
       (_minAmount != null || _maxAmount != null ? 1 : 0) +
+      (_from != null || _to != null ? 1 : 0) +
       (_advCategoryFilter != null ? 1 : 0) +
       (_accFilter != null ? 1 : 0) +
       (_filter == 'lent' || _filter == 'borrowed' ? 1 : 0);
@@ -147,6 +158,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       _accFilter,
       _minAmount,
       _maxAmount,
+      _from,
+      _to,
       _advCategoryFilter,
       app.transactions,
       app.transactions.length,
@@ -369,6 +382,21 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       }
     }
 
+    // A period, when the list was opened to one. Both ends are inclusive: the
+    // start of the first day and the last instant of the last day, so a range
+    // picked as a single day holds that day rather than nothing.
+    if (_from != null || _to != null) {
+      final lo = _from == null
+          ? null
+          : DateTime(_from!.year, _from!.month, _from!.day);
+      final hi = _to == null
+          ? null
+          : DateTime(_to!.year, _to!.month, _to!.day, 23, 59, 59, 999);
+      allItems.removeWhere((it) =>
+          (lo != null && it.date.isBefore(lo)) ||
+          (hi != null && it.date.isAfter(hi)));
+    }
+
     // Sort by date descending
     allItems.sort((a, b) => b.date.compareTo(a.date));
 
@@ -376,6 +404,11 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     _cachedItems = allItems;
     return allItems;
   }
+
+  // One end of the period, in the reader's own digits. A missing end prints as
+  // an ellipsis rather than as a date, because "no end" is not a day.
+  String _rangeEnd(DateTime? d) =>
+      d == null ? '…' : Numerals.digits(DateFormat('d/M/yyyy').format(d));
 
   // Helper method `_clearSelection`: handles user action or computes derived UI state.
   void _clearSelection() {
@@ -513,6 +546,53 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     onPressed: () => _showAddActionSheet(context),
                   ),
                 ],
+              ),
+
+            // ── The period, when the list was opened to one ─────────────
+            // A range arrives from a period figure on another screen, so the
+            // list says so and offers to clear it: a filter the reader cannot
+            // see is a filter they will read as missing money.
+            if (_from != null || _to != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+                child: Row(children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Ember.tint(_filterAccent, isDark ? 0.14 : 0.10),
+                        borderRadius: BorderRadius.circular(14),
+                        border:
+                            Border.all(color: Ember.tint(_filterAccent, 0.25)),
+                      ),
+                      child: Row(children: [
+                        Icon(Icons.date_range_rounded,
+                            size: 16, color: _filterAccent),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${l10n.transactions_dateRange}: '
+                            '${_rangeEnd(_from)} – ${_rangeEnd(_to)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  FintechCircleButton(
+                    icon: Icons.close_rounded,
+                    tooltip: l10n.transactions_dateRangeClear,
+                    onTap: () => setState(() {
+                      _from = null;
+                      _to = null;
+                    }),
+                  ),
+                ]),
               ),
 
             // ── Modern Search Bar ───────────────────────────────────────
