@@ -52,6 +52,14 @@ Future<void> loadTestFonts() async {
 
   final latin = FontLoader('Inter')..addFont(bytes('assets/fonts/Inter.ttf'));
   await latin.load();
+  // The app's default family is the device's own Latin face, and a test
+  // environment has none: without this, text with no family set draws in the
+  // test placeholder, which is far wider than any real face and overflows rows
+  // that fit on a phone. Serving the bundled Latin face under that name keeps
+  // the frame's metrics real.
+  final systemLatin = FontLoader('Roboto')
+    ..addFont(bytes('assets/fonts/Inter.ttf'));
+  await systemLatin.load();
   final tajawal = FontLoader(kArabicFontFamily);
   for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
     tajawal.addFont(bytes('assets/fonts/Tajawal-$weight.ttf'));
