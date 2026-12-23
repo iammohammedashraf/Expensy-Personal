@@ -312,6 +312,8 @@ class _NextBand extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
+        _MonthGrid(due: due, day: day),
+        const SizedBox(height: 10),
         if (firstFive.isNotEmpty)
           _Card(
             child: Column(
@@ -357,6 +359,103 @@ class _NextBand extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+// ── The month grid ─────────────────────────────────────────────────────────
+/// The current month, one cell per day, a dot on every day something is due.
+/// No figure per cell: a day's money is in its sheet, and a per-cell total
+/// would need a currency conversion this screen has no business doing twice.
+class _MonthGrid extends StatelessWidget {
+  const _MonthGrid({required this.due, required this.day});
+
+  final List<ForecastItem> due;
+  final String Function(DateTime) day;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final first = DateTime(now.year, now.month, 1);
+    final days = DateTime(now.year, now.month + 1, 0).day;
+    // The week starts on Saturday here; DateTime.weekday is Mon=1..Sun=7.
+    final lead = (first.weekday - 6 + 7) % 7;
+
+    return _Card(
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Text(
+                Numerals.digits(DateFormat('MMMM').format(first)),
+                style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: Ember.text),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          GridView.count(
+            crossAxisCount: 7,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 2,
+            crossAxisSpacing: 2,
+            children: [
+              for (var i = 0; i < lead; i++) const SizedBox.shrink(),
+              for (var d = 1; d <= days; d++)
+                _cell(context, DateTime(now.year, now.month, d)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cell(BuildContext context, DateTime date) {
+    final items = due
+        .where((i) =>
+            i.date.year == date.year &&
+            i.date.month == date.month &&
+            i.date.day == date.day)
+        .toList();
+    final today = DateTime.now();
+    final isToday = date.year == today.year &&
+        date.month == today.month &&
+        date.day == today.day;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showDaySheet(context, day: date, items: items),
+      child: Container(
+        decoration: BoxDecoration(
+          color: isToday ? Ember.surfaceAlt : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+              color: isToday ? Ember.lineStrong : Colors.transparent),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              Numerals.count(date.day),
+              style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+                  color: isToday ? Ember.text : Ember.muted),
+            ),
+            if (items.isNotEmpty)
+              Container(
+                width: 4,
+                height: 4,
+                margin: const EdgeInsets.only(top: 2),
+                decoration: const BoxDecoration(
+                    color: Ember.accent, shape: BoxShape.circle),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
