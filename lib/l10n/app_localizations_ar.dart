@@ -2601,7 +2601,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get creditCard_utilization => 'نسبة استخدام الائتمان';
 
   @override
-  String get creditCard_availableCredit => 'المتاح';
+  String get creditCard_availableCredit => 'المتاح من الحد';
 
   @override
   String get creditCard_limit => 'الحد الائتماني';
@@ -2616,7 +2616,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get creditCard_stillToBeBilledShort => 'المتبقي بالأقساط';
 
   @override
-  String get creditCard_availableAfterInstalments => 'المتاح بعد الأقساط';
+  String get creditCard_availableAfterInstalments => 'المتاح';
 
   @override
   String get creditCard_nothingDueNow => 'لا يوجد مستحق الآن';
@@ -4922,6 +4922,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cardDetail_statementDate => 'تاريخ كشف الحساب';
 
   @override
+  String cardDetail_nextStatement(Object date) {
+    return 'الكشف القادم $date';
+  }
+
+  @override
   String get cardDetail_dueDate => 'تاريخ الاستحقاق';
 
   @override
@@ -5683,7 +5688,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accounts_cardsOwedLabel => 'عليك';
 
   @override
-  String get accounts_cardsAvailableLabel => 'المتاح';
+  String get accounts_cardsAvailableLabel => 'المتاح من الحد';
 
   @override
   String accounts_cardsCounted(num count, Object countText) {

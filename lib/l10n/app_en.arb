@@ -369,6 +369,10 @@
   "transactions_noTransactions": "No transactions",
   "transactions_tapPlusToAddOne": "Tap + to add one",
   "transactions_today": "Today",
+  "transactions_dayNet": "Net",
+  "@transactions_dayNet": {
+    "description": "The word before a day header's figure in the transactions list: it is what came in minus what went out, not the account movement."
+  },
   "transactions_yesterday": "Yesterday",
   "transactions_lentTo": "Lent to {name}",
   "@transactions_lentTo": {
@@ -1123,12 +1127,12 @@
   "netWorth_quickActions": "Quick Actions",
   "netWorth_history": "Snapshot History",
   "creditCard_utilization": "Credit Utilization",
-  "creditCard_availableCredit": "Available",
+  "creditCard_availableCredit": "Credit available",
   "creditCard_limit": "Limit",
   "creditCard_statementBalance": "Statement Balance",
   "creditCard_stillToBeBilled": "Still to be billed (instalments)",
   "creditCard_stillToBeBilledShort": "Still to be billed",
-  "creditCard_availableAfterInstalments": "Available after instalments",
+  "creditCard_availableAfterInstalments": "Available",
   "creditCard_nothingDueNow": "Nothing due now",
   "creditCard_nextDueOn": "Next {amount} on {date}",
   "creditCard_unbilledBalance": "Unbilled",
@@ -2739,10 +2743,19 @@
   "cardDetail_reconcileBodyFrom": "From {count} transaction(s)",
   "cardDetail_reconcileBodyChange": "Change: {amount}",
   "cardDetail_reconcileNote": "Only the card balance changes. No transaction is added or removed. If you entered an opening balance when creating this card, it will be removed too.",
+  "cardDetail_reconcileWillSet": "Reconcile will set the balance to {amount} and record the difference.",
+  "@cardDetail_reconcileWillSet": {
+    "placeholders": { "amount": { "type": "Object" } }
+  },
   "cardDetail_reconcileApply": "Apply",
   "cardDetail_linkedAccount": "Linked account",
   "cardDetail_expiry": "Expiry",
   "cardDetail_statementDate": "Statement date",
+  "cardDetail_nextStatement": "Next statement {date}",
+  "@cardDetail_nextStatement": {
+    "description": "The next statement date, shown while the card owes nothing.",
+    "placeholders": { "date": { "type": "Object" } }
+  },
   "cardDetail_dueDate": "Due date",
   "cardDetail_recentTransactions": "Recent transactions",
   "cardDetail_noTransactions": "No transactions on this card yet.",
@@ -3093,6 +3106,10 @@
   "accountDetail_net": "Net",
   "accountDetail_netThisPeriod": "Net this period",
   "accountDetail_beforeThat": "Before that",
+  "accountDetail_dayMovement": "Movement",
+  "@accountDetail_dayMovement": {
+    "description": "Before a day header's figure on the account page: what the day did to this account's balance, transfers and corrections included."
+  },
   "accountDetail_transfers": "Transfers",
   "accountDetail_linkedItems": "Linked gam3ya, loans & recurring",
   "accountDetail_filterAll": "All",
@@ -3226,7 +3243,7 @@
   "@accounts_cardsOwedLabel": {
     "description": "Cards tab hero, the left figure"
   },
-  "accounts_cardsAvailableLabel": "Available",
+  "accounts_cardsAvailableLabel": "Credit available",
   "@accounts_cardsAvailableLabel": {
     "description": "Cards tab hero, the right figure"
   },

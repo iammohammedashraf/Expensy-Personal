@@ -3,8 +3,11 @@
 // and why. Drawn on the account page (and on a card's page) so a balance that
 // changed without a transaction is explained where he looks for it.
 //
-// Nothing here is a transaction: no category, no income, no expense, so the
-// list never touches spending, budgets or Analysis.
+// A hand edit and a reconcile now write a balance correction of their own, so
+// a row opens that entry and can be undone by deleting it. A gold repricing
+// writes none, and neither does an edit logged before build 123: those rows
+// have no entry to open and no tap target. Either way the list never touches
+// spending, budgets or Analysis.
 import 'package:flutter/material.dart';
 // Only the formatters: intl also exports a TextDirection that would shadow
 // Flutter's, and these rows need Flutter's.
@@ -12,6 +15,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
+import '../screens/add_transaction_screen.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/numerals.dart';
@@ -68,6 +72,21 @@ class BalanceChangesSection extends StatelessWidget {
             currency: currency,
             hideAmount: hideAmount,
             l10n: l10n,
+            // The entry this edit wrote, when it wrote one. Only a unique
+            // match was ever linked, so an unlinked row opens nothing rather
+            // than the wrong entry.
+            onTap: e.transactionId == null
+                ? null
+                : () {
+                    final t = app.transactions
+                        .where((t) => t.id == e.transactionId)
+                        .firstOrNull;
+                    if (t == null) return;
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => AddTransactionScreen(existing: t)));
+                  },
           ),
         const SizedBox(height: 12),
       ],
@@ -86,12 +105,14 @@ class _BalanceEditRow extends StatelessWidget {
   final String currency;
   final bool hideAmount;
   final AppLocalizations l10n;
+  final VoidCallback? onTap;
 
   const _BalanceEditRow({
     required this.edit,
     required this.currency,
     required this.hideAmount,
     required this.l10n,
+    this.onTap,
   });
 
   @override
@@ -119,10 +140,7 @@ class _BalanceEditRow extends StatelessWidget {
       hideAmount ? '• • •' : _plain(edit.oldBalance),
       hideAmount ? '• • •' : _plain(edit.newBalance),
     );
-    return Padding(
-      key: ValueKey('balanceEdit_${edit.id}'),
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
+    final row = Row(
         children: [
           Container(
             width: 34,
@@ -145,27 +163,46 @@ class _BalanceEditRow extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
-                // Old, new and the date are one left-to-right token. Read
-                // right-to-left they would reverse, and a row would say the
-                // balance went the other way.
-                Text(
-                  '$range · ${AppDate('yyyy-MM-dd').format(edit.createdAt)}',
-                  textDirection: TextDirection.ltr,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: cs.onSurface.withValues(alpha: 0.45),
+                Row(children: [
+                  // Old and new are one left-to-right token: read right-to-left
+                  // they would reverse, and a row would say the balance went
+                  // the other way.
+                  Flexible(
+                    child: Text(
+                      range,
+                      textDirection: TextDirection.ltr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurface.withValues(alpha: 0.45),
+                      ),
+                    ),
                   ),
-                ),
+                  Text(' · ',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: cs.onSurface.withValues(alpha: 0.45),
+                      )),
+                  // The date reads the way every other date on this screen
+                  // reads. It was the database string, so one row said
+                  // 2026-12-23 while the rows beside it said 23 Dec.
+                  Text(
+                    AppDate('d MMM').format(edit.createdAt),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: cs.onSurface.withValues(alpha: 0.45),
+                    ),
+                  ),
+                ]),
               ],
             ),
           ),
           Text(
             hideAmount
                 ? '• • •'
-                : '${isIncome ? '+' : '-'}'
-                    '${formatAmount(edit.absDelta, currency)}',
+                : (isIncome ? '+' : '-') + formatAmount(edit.absDelta, currency),
             textDirection: TextDirection.ltr,
             style: TextStyle(
               fontSize: 13,
@@ -173,8 +210,23 @@ class _BalanceEditRow extends StatelessWidget {
               color: isIncome ? kSuccessColor : kDangerColor,
             ),
           ),
+          if (onTap != null) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right_rounded,
+                size: 16, color: cs.onSurface.withValues(alpha: 0.3)),
+          ],
         ],
-      ),
+    );
+    return Padding(
+      key: ValueKey('balanceEdit_${edit.id}'),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: onTap == null
+          ? row
+          : InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(12),
+              child: row,
+            ),
     );
   }
 }

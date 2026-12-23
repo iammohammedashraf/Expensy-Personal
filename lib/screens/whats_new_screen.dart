@@ -39,6 +39,62 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.1.3.133', 'Counted Once', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.filter_alt_off_rounded,
+        'The duplicate warning means it',
+        'It fired on any two payments that cost the same, whatever they were for. It compares the account, the card the money left on, the amount in its own currency, the direction, two calendar days and the words now. Two coffees on consecutive days are not one payment any more, and a payment made on a debit card is caught when it is entered twice instead of never being caught at all.',
+        kind: ChangeKind.fix,
+        titleAr: 'تحذير التكرار بقى بيفرّق',
+        detailAr:
+            'كان بيطلع على أي معاملتين بنفس المبلغ، مهما كانوا. بقى بيقارن الحساب، والكارت اللي الفلوس خرجت منه، والمبلغ بعملته، والاتجاه، ويومين ميلاديين، والكلام. قهوتين في يومين ورا بعض مش معاملة واحدة خلاص، والمعاملة على كارت الدفع بقت بتتكشف لو اتسجلت مرتين بدل ما كانت تفوت خالص.',
+    ),
+    ChangeItem(
+        Icons.receipt_long_rounded,
+        'The dialog shows which payment it is',
+        'Three rows that read 20.00 EGP on 22 Dec told you nothing, so the only honest answer was Save anyway. Each row carries the words, the category, the account when it is not the one you are saving on, and the time.',
+        kind: ChangeKind.fix,
+        titleAr: 'النافذة بتوريك المعاملة',
+        detailAr:
+            'تلات سطور مكتوب فيهم ٢٠٫٠٠ ج.م في ٢٢ ديسمبر مش بيقولوا حاجة، فالحل الوحيد كان «احفظ برضه». كل سطر بقى شايل الكلام، والفئة، والحساب لو مش اللي بتسجل عليه، والوقت.',
+    ),
+    ChangeItem(
+        Icons.swap_horiz_rounded,
+        'Money in and out finds the transfers',
+        'A transfer carries its own category, so the chip matched nothing while the line above it counted the transfers. The four chips cover everything exactly once, and each day header carries what that day did to the account, signed.',
+        kind: ChangeKind.fix,
+        titleAr: 'داخل وخارج بيلاقي التحويلات',
+        detailAr:
+            'التحويل ليه فئة خاصة، فالشريط ما كانش بيلاقي حاجة والسطر اللي فوقه بيعد التحويلات. الأربع شرائح بقوا بيغطوا كل حاجة مرة واحدة، وكل عنوان يوم بقى شايل اللي اليوم عمله في الحساب، بإشارته.',
+    ),
+    ChangeItem(
+        Icons.call_split_rounded,
+        'A transfer counts once',
+        '3,831.50 was the same money counted twice: a transfer onto a card that belongs to that account puts both legs on that account. One figure per transfer now, signed, summed by its group.',
+        kind: ChangeKind.fix,
+        titleAr: 'التحويل بيتحسب مرة واحدة',
+        detailAr:
+            '٣٬٨٣١٫٥٠ كانت نفس الفلوس محسوبة مرتين: التحويل على كارت الحساب نفسه بيخلي الرجلين على نفس الحساب. بقى رقم واحد لكل تحويل، بإشارته، مجموع بالمجموعة.',
+    ),
+    ChangeItem(
+        Icons.edit_note_rounded,
+        'A hand edit is in the history, and names its entry',
+        'A manual balance edit and a reconcile both write one row and name the transaction they wrote, so the row opens it and deleting the correction is the undo. Gold repricing writes none. The period line stops calling a balance change income: money in and out come from transactions, and loans landing, savings contributions and corrections are their own figure, Balance changes.',
+        kind: ChangeKind.fix,
+        titleAr: 'تعديل الإيد في السجل وباسم معاملته',
+        detailAr:
+            'تعديل الرصيد بإيدك والمطابقة بقوا بيكتبوا سطر واحد وبيسموا المعاملة اللي كتبوها، فالسطر بيفتحها ومسح التصحيح هو التراجع. وإعادة تسعير الدهب ما بتكتبش حاجة. وسطر الفترة بقى ما بيسمّيش تغيير الرصيد دخل: الداخل والخارج من المعاملات بس، والقروض اللي بتنزل والمدخرات والتصحيحات بقوا رقم لوحدهم، تغييرات الرصيد.',
+    ),
+    ChangeItem(
+        Icons.credit_card_rounded,
+        'The card page has a name for each figure',
+        'What the issuer still allows is Credit available, and Available is what is left after the instalments, on the card page, the cards header and the account pickers. A card that owes nothing says when the next statement is instead of counting down to a payment that does not exist, and the instalments tile names the month it shows.',
+        kind: ChangeKind.fix,
+        titleAr: 'صفحة الكارت بقى لكل رقم اسم',
+        detailAr:
+            'المتاح من الحد هو متاح المُصدر، و«المتاح» هو اللي فاضل بعد الأقساط، في صفحة الكارت وهيدر الكروت واختيار الحساب. والكارت اللي مش عليه حاجة بيقول الكشف الجاي إمتى بدل ما يعدّ لدفعة مش موجودة، وبلاطة الأقساط بقت بتسمّي الشهر اللي بتوريه.',
+    ),
+  ], headlineAr: 'مرة واحدة'),
   ReleaseNotes('1.22.1.2.132', 'Glass', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.blur_on_rounded,

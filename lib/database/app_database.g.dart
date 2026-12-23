@@ -13353,6 +13353,12 @@ class $BalanceEditsTable extends BalanceEdits
   late final GeneratedColumn<String> source = GeneratedColumn<String>(
       'source', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _transactionIdMeta =
+      const VerificationMeta('transactionId');
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+      'transaction_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -13366,7 +13372,17 @@ class $BalanceEditsTable extends BalanceEdits
       type: DriftSqlType.string, requiredDuringInsert: true);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, accountId, oldBalance, newBalance, delta, source, note, createdAt];
+      [
+        id,
+        accountId,
+        oldBalance,
+        newBalance,
+        delta,
+        source,
+        transactionId,
+        note,
+        createdAt
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -13416,6 +13432,12 @@ class $BalanceEditsTable extends BalanceEdits
     } else if (isInserting) {
       context.missing(_sourceMeta);
     }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+          _transactionIdMeta,
+          transactionId.isAcceptableOrUnknown(
+              data['transaction_id']!, _transactionIdMeta));
+    }
     if (data.containsKey('note')) {
       context.handle(
           _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
@@ -13447,6 +13469,8 @@ class $BalanceEditsTable extends BalanceEdits
           .read(DriftSqlType.double, data['${effectivePrefix}delta'])!,
       source: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      transactionId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}transaction_id']),
       note: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}note']),
       createdAt: attachedDatabase.typeMapping
@@ -13468,6 +13492,7 @@ class BalanceEditEntry extends DataClass
   final double newBalance;
   final double delta;
   final String source;
+  final String? transactionId;
   final String? note;
   final String createdAt;
   const BalanceEditEntry(
@@ -13477,6 +13502,7 @@ class BalanceEditEntry extends DataClass
       required this.newBalance,
       required this.delta,
       required this.source,
+      this.transactionId,
       this.note,
       required this.createdAt});
   @override
@@ -13488,6 +13514,9 @@ class BalanceEditEntry extends DataClass
     map['new_balance'] = Variable<double>(newBalance);
     map['delta'] = Variable<double>(delta);
     map['source'] = Variable<String>(source);
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<String>(transactionId);
+    }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -13503,6 +13532,9 @@ class BalanceEditEntry extends DataClass
       newBalance: Value(newBalance),
       delta: Value(delta),
       source: Value(source),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
     );
@@ -13518,6 +13550,7 @@ class BalanceEditEntry extends DataClass
       newBalance: serializer.fromJson<double>(json['newBalance']),
       delta: serializer.fromJson<double>(json['delta']),
       source: serializer.fromJson<String>(json['source']),
+      transactionId: serializer.fromJson<String?>(json['transactionId']),
       note: serializer.fromJson<String?>(json['note']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
     );
@@ -13532,6 +13565,7 @@ class BalanceEditEntry extends DataClass
       'newBalance': serializer.toJson<double>(newBalance),
       'delta': serializer.toJson<double>(delta),
       'source': serializer.toJson<String>(source),
+      'transactionId': serializer.toJson<String?>(transactionId),
       'note': serializer.toJson<String?>(note),
       'createdAt': serializer.toJson<String>(createdAt),
     };
@@ -13544,6 +13578,7 @@ class BalanceEditEntry extends DataClass
           double? newBalance,
           double? delta,
           String? source,
+          Value<String?> transactionId = const Value.absent(),
           Value<String?> note = const Value.absent(),
           String? createdAt}) =>
       BalanceEditEntry(
@@ -13553,6 +13588,8 @@ class BalanceEditEntry extends DataClass
         newBalance: newBalance ?? this.newBalance,
         delta: delta ?? this.delta,
         source: source ?? this.source,
+        transactionId:
+            transactionId.present ? transactionId.value : this.transactionId,
         note: note.present ? note.value : this.note,
         createdAt: createdAt ?? this.createdAt,
       );
@@ -13566,6 +13603,9 @@ class BalanceEditEntry extends DataClass
           data.newBalance.present ? data.newBalance.value : this.newBalance,
       delta: data.delta.present ? data.delta.value : this.delta,
       source: data.source.present ? data.source.value : this.source,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
       note: data.note.present ? data.note.value : this.note,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -13580,6 +13620,7 @@ class BalanceEditEntry extends DataClass
           ..write('newBalance: $newBalance, ')
           ..write('delta: $delta, ')
           ..write('source: $source, ')
+          ..write('transactionId: $transactionId, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -13587,8 +13628,8 @@ class BalanceEditEntry extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, accountId, oldBalance, newBalance, delta, source, note, createdAt);
+  int get hashCode => Object.hash(id, accountId, oldBalance, newBalance, delta,
+      source, transactionId, note, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -13599,6 +13640,7 @@ class BalanceEditEntry extends DataClass
           other.newBalance == this.newBalance &&
           other.delta == this.delta &&
           other.source == this.source &&
+          other.transactionId == this.transactionId &&
           other.note == this.note &&
           other.createdAt == this.createdAt);
 }
@@ -13610,6 +13652,7 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
   final Value<double> newBalance;
   final Value<double> delta;
   final Value<String> source;
+  final Value<String?> transactionId;
   final Value<String?> note;
   final Value<String> createdAt;
   final Value<int> rowid;
@@ -13620,6 +13663,7 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
     this.newBalance = const Value.absent(),
     this.delta = const Value.absent(),
     this.source = const Value.absent(),
+    this.transactionId = const Value.absent(),
     this.note = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -13631,6 +13675,7 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
     required double newBalance,
     required double delta,
     required String source,
+    this.transactionId = const Value.absent(),
     this.note = const Value.absent(),
     required String createdAt,
     this.rowid = const Value.absent(),
@@ -13648,6 +13693,7 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
     Expression<double>? newBalance,
     Expression<double>? delta,
     Expression<String>? source,
+    Expression<String>? transactionId,
     Expression<String>? note,
     Expression<String>? createdAt,
     Expression<int>? rowid,
@@ -13659,6 +13705,7 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
       if (newBalance != null) 'new_balance': newBalance,
       if (delta != null) 'delta': delta,
       if (source != null) 'source': source,
+      if (transactionId != null) 'transaction_id': transactionId,
       if (note != null) 'note': note,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
@@ -13672,6 +13719,7 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
       Value<double>? newBalance,
       Value<double>? delta,
       Value<String>? source,
+      Value<String?>? transactionId,
       Value<String?>? note,
       Value<String>? createdAt,
       Value<int>? rowid}) {
@@ -13682,6 +13730,7 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
       newBalance: newBalance ?? this.newBalance,
       delta: delta ?? this.delta,
       source: source ?? this.source,
+      transactionId: transactionId ?? this.transactionId,
       note: note ?? this.note,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
@@ -13709,6 +13758,9 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
     if (source.present) {
       map['source'] = Variable<String>(source.value);
     }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -13730,6 +13782,7 @@ class BalanceEditsCompanion extends UpdateCompanion<BalanceEditEntry> {
           ..write('newBalance: $newBalance, ')
           ..write('delta: $delta, ')
           ..write('source: $source, ')
+          ..write('transactionId: $transactionId, ')
           ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
@@ -20851,6 +20904,9 @@ class $$BalanceEditsTableFilterComposer
   ColumnFilters<String> get source => $composableBuilder(
       column: $table.source, builder: (column) => ColumnFilters(column));
 
+  ColumnFilters<String> get transactionId => $composableBuilder(
+      column: $table.transactionId, builder: (column) => ColumnFilters(column));
+
   ColumnFilters<String> get note => $composableBuilder(
       column: $table.note, builder: (column) => ColumnFilters(column));
 
@@ -20885,6 +20941,10 @@ class $$BalanceEditsTableOrderingComposer
   ColumnOrderings<String> get source => $composableBuilder(
       column: $table.source, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get transactionId => $composableBuilder(
+      column: $table.transactionId,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get note => $composableBuilder(
       column: $table.note, builder: (column) => ColumnOrderings(column));
 
@@ -20918,6 +20978,9 @@ class $$BalanceEditsTableAnnotationComposer
 
   GeneratedColumn<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get transactionId => $composableBuilder(
+      column: $table.transactionId, builder: (column) => column);
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);

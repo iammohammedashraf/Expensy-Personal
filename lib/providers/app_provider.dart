@@ -1034,12 +1034,16 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Display balance for account/card pickers in forms:
-  /// - Credit cards with a positive [creditLimit] return [Account.availableCredit].
+  /// - Credit cards with a positive [creditLimit] return what is left after
+  ///   the instalments already committed to them, which is the figure the card
+  ///   page calls "Available". The issuer's own room is that page's other
+  ///   figure and is not what a picker is asking about.
   /// - Debit cards mirror their parent linked bank account balance.
   /// - All other accounts return their stored [Account.balance].
   double getPickerDisplayBalance(Account acc) {
     if (acc.isCredit && (acc.creditLimit ?? 0) > 0) {
-      return acc.availableCredit;
+      final left = acc.availableCredit - cardCommitment(acc.id).stillToBeBilled;
+      return left < 0 ? 0 : left;
     }
     return getEffectiveBalance(acc);
   }
@@ -1615,16 +1619,26 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> updateAccount(Account a) async {
+  Future<void> updateAccount(Account a, {String balanceSource = 'edit'}) async {
     await _serializeMutation(() async {
       final old = accountById(a.id);
       final balanceDelta = old != null ? (a.balance - old.balance) : null;
-      await DBHelper.updateAccount(a, balanceDelta: balanceDelta);
       // A balance he changed by hand is a movement of his money, so it posts a
       // row of its own: a balance correction, written here rather than through
-      // addTransaction, which would move the balance a second time.
-      if (old != null && balanceDelta != null && balanceDelta.abs() >= 0.005) {
-        await _postBalanceCorrection(a.id, balanceDelta);
+      // addTransaction, which would move the balance a second time. A gold
+      // repricing is the one exception: the price moved, he did not, so it is
+      // logged and gets no row.
+      final postsRow = balanceSource != 'gold' &&
+          old != null &&
+          balanceDelta != null &&
+          balanceDelta.abs() >= 0.005;
+      final correctionId = postsRow ? const Uuid().v4() : null;
+      await DBHelper.updateAccount(a,
+          balanceDelta: balanceDelta,
+          balanceSource: balanceSource,
+          balanceTransactionId: correctionId);
+      if (correctionId != null) {
+        await _postBalanceCorrection(a.id, balanceDelta!, id: correctionId);
       }
       accounts = await DBHelper.getAccounts();
       if (a.dontLinkToCard) {
@@ -1775,9 +1789,10 @@ class AppProvider extends ChangeNotifier {
 
   /// The row a manual balance edit leaves behind. It names itself from its
   /// kind and its direction, so it reads the same in either language.
-  Future<void> _postBalanceCorrection(String accountId, double delta) async {
+  Future<void> _postBalanceCorrection(String accountId, double delta,
+      {String? id}) async {
     final t = AppTransaction(
-      id: const Uuid().v4(),
+      id: id ?? const Uuid().v4(),
       type: 'correction',
       amount: delta.abs(),
       description: '',
@@ -1942,9 +1957,13 @@ class AppProvider extends ChangeNotifier {
     if (delta.abs() < 0.005) return;
     await _serializeMutation(() async {
       // Recorded in the same transaction as the change, so the correction is
-      // never a balance that moved with nothing to explain it.
+      // never a balance that moved with nothing to explain it. It posts a row
+      // too: a reconcile is his decision, and every decision that moves a
+      // balance by hand shows up as a correction he can open and delete.
+      final correctionId = const Uuid().v4();
       await DBHelper.applyManualBalanceDelta(accountId, delta,
-          source: 'reconcile');
+          source: 'reconcile', transactionId: correctionId);
+      await _postBalanceCorrection(accountId, delta, id: correctionId);
       _patchAccountBalance(accountId, delta);
       balanceEdits = await DBHelper.getBalanceEdits();
       notifyListeners();
@@ -3262,6 +3281,12 @@ class AppProvider extends ChangeNotifier {
       splits = splits.where((s) => s.transactionId != id).toList();
       _splitsByTxId.remove(id);
       transactions = transactions.where((tx) => tx.id != id).toList();
+      // A hand edit's record row named this entry, so the row went with it in
+      // the same transaction: drop it here too rather than leave the page
+      // listing an edit whose entry is gone.
+      if (balanceEdits.any((e) => e.transactionId == id)) {
+        balanceEdits = await DBHelper.getBalanceEdits();
+      }
       notifyListeners();
       updateHomeWidgets();
       recordNetWorthSnapshot();
@@ -7823,6 +7848,7 @@ class AppProvider extends ChangeNotifier {
     // the share rows, the inflow a paid part wrote and the receivable an owed
     // part wrote, exactly as the bill was first entered.
     final txShares = billSharesFor(id);
+    final txEdits = balanceEdits.where((e) => e.transactionId == id).toList();
     await deleteTransaction(id);
     final ttid = await _trashPush(
         'transaction',
@@ -7859,6 +7885,14 @@ class AppProvider extends ChangeNotifier {
       }
       for (final p in gam3yaRows) {
         await DBHelper.insertGam3yaPayment(p);
+      }
+      // The record of a hand edit is part of what the undo restores, so the
+      // page goes back to listing the edit it lists before the delete.
+      for (final e in txEdits) {
+        await DBHelper.restoreBalanceEdit(e);
+      }
+      if (txEdits.isNotEmpty) {
+        balanceEdits = await DBHelper.getBalanceEdits();
       }
       if (gam3yaRows.isNotEmpty || feeTxs.isNotEmpty) {
         gam3yaPayments = await DBHelper.getGam3yaPayments();
@@ -8189,17 +8223,64 @@ class AppProvider extends ChangeNotifier {
         .fold(0.0, (sum, t) => sum + txShareForAccount(t, id));
   }
 
+  /// The words of a description, with the things two typings of the same words
+  /// disagree on taken out: case, spacing, punctuation, Arabic diacritics and
+  /// tatweel, and the letters that are written more than one way.
+  static String _dupeWords(String text) {
+    var s = text.toLowerCase().trim();
+    s = s.replaceAll(RegExp(r'[\u064B-\u0652\u0670\u0640]'), '');
+    s = s.replaceAll(RegExp('[أإآٱ]'), 'ا');
+    s = s.replaceAll('ى', 'ي').replaceAll('ة', 'ه');
+    s = s.replaceAll(RegExp(r'[^\w\s\u0600-\u06FF]+'), ' ');
+    return s.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  /// Whether two descriptions name the same payment. One that says nothing
+  /// either way - an empty one - does not rule a duplicate out, because the
+  /// amount, the day and the account still line up.
+  static bool _sameWords(String a, String b) {
+    if (a.isEmpty || b.isEmpty) return true;
+    if (a == b) return true;
+    if (a.contains(b) || b.contains(a)) return true;
+    final wa = a.split(' ').where((w) => w.length >= 2).toSet();
+    final wb = b.split(' ').where((w) => w.length >= 2).toSet();
+    if (wa.isEmpty || wb.isEmpty) return true;
+    final shared = wa.intersection(wb).length;
+    final longest = wa.length > wb.length ? wa.length : wb.length;
+    return shared / longest >= 0.6;
+  }
+
+  /// The payments this entry would be a second copy of.
+  ///
+  /// A duplicate is the same payment, so it is the same account paying, the
+  /// same instrument, the same amount in the same currency, the same direction
+  /// of money, within two calendar days, for the same words. The account is
+  /// read as the one the money leaves and the instrument as the card it left
+  /// on: a card payment is stored under its bank with the card named beside
+  /// it, while the entry form still holds the card, and both sides have to be
+  /// read the same way or a card payment entered twice is never caught.
+  ///
+  /// Comparing the amount alone flagged every payment that happened to cost
+  /// the same, which is what made the warning easy to ignore.
   List<AppTransaction> findPossibleDuplicates(AppTransaction tx, {String? excludeId}) {
     if (tx.isTransfer || tx.isInvestment) return const [];
-    return transactions.where((t) =>
-      t.id != excludeId &&
-      !t.isTransfer &&
-      !t.isInvestment &&
-      t.accountId == tx.accountId &&
-      t.amount == tx.amount &&
-      t.type == tx.type &&
-      t.date.difference(tx.date).inDays.abs() <= 2
-    ).toList();
+    final currency = txCurrency(tx);
+    final account = balanceAccountIdFor(tx.accountId);
+    final instrument = tx.paidViaAccountId ?? tx.accountId;
+    final day = DateTime(tx.date.year, tx.date.month, tx.date.day);
+    final words = _dupeWords(tx.description);
+    return transactions.where((t) {
+      if (t.id == excludeId) return false;
+      if (t.isTransfer || t.isInvestment) return false;
+      if (t.type != tx.type) return false;
+      if (balanceAccountIdFor(t.accountId) != account) return false;
+      if ((t.paidViaAccountId ?? t.accountId) != instrument) return false;
+      if (txCurrency(t) != currency) return false;
+      if ((t.amount - tx.amount).abs() >= 0.005) return false;
+      final tDay = DateTime(t.date.year, t.date.month, t.date.day);
+      if (tDay.difference(day).inDays.abs() > 2) return false;
+      return _sameWords(words, _dupeWords(t.description));
+    }).toList();
   }
 }
 

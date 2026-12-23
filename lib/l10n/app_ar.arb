@@ -184,6 +184,10 @@
   "transactions_noTransactions": "مفيش معاملات",
   "transactions_tapPlusToAddOne": "دوس على + تضيف واحدة",
   "transactions_today": "اليوم",
+  "transactions_dayNet": "صافي",
+  "@transactions_dayNet": {
+    "description": "The word before a day header's figure in the transactions list: it is what came in minus what went out, not the account movement."
+  },
   "transactions_yesterday": "أمس",
   "transactions_lentTo": "قرض لـ{name}",
   "transactions_borrowedFrom": "اقترضت من {name}",
@@ -746,12 +750,12 @@
   "netWorth_quickActions": "إجراءات سريعة",
   "netWorth_history": "سجل اللقطات",
   "creditCard_utilization": "نسبة استخدام الائتمان",
-  "creditCard_availableCredit": "المتاح",
+  "creditCard_availableCredit": "المتاح من الحد",
   "creditCard_limit": "الحد الائتماني",
   "creditCard_statementBalance": "رصيد كشف الحساب",
   "creditCard_stillToBeBilled": "المتبقي بالأقساط",
   "creditCard_stillToBeBilledShort": "المتبقي بالأقساط",
-  "creditCard_availableAfterInstalments": "المتاح بعد الأقساط",
+  "creditCard_availableAfterInstalments": "المتاح",
   "creditCard_nothingDueNow": "لا يوجد مستحق الآن",
   "creditCard_nextDueOn": "التالي {amount} في {date}",
   "creditCard_unbilledBalance": "غير مفوتر",
@@ -1635,10 +1639,18 @@
   "cardDetail_reconcileBodyFrom": "من {count} معاملة",
   "cardDetail_reconcileBodyChange": "الفرق: {amount}",
   "cardDetail_reconcileNote": "رصيد البطاقة فقط هو الذي يتغير. لا تُضاف معاملة ولا تُحذف. ولو أدخلت رصيداً افتتاحياً عند إنشاء البطاقة فسيُحذف أيضاً.",
+  "cardDetail_reconcileWillSet": "المطابقة هتخلّي الرصيد {amount} وتسجّل الفرق.",
+  "@cardDetail_reconcileWillSet": {
+    "placeholders": { "amount": { "type": "Object" } }
+  },
   "cardDetail_reconcileApply": "تطبيق",
   "cardDetail_linkedAccount": "الحساب المرتبط",
   "cardDetail_expiry": "تاريخ الانتهاء",
   "cardDetail_statementDate": "تاريخ كشف الحساب",
+  "cardDetail_nextStatement": "الكشف القادم {date}",
+  "@cardDetail_nextStatement": {
+    "placeholders": { "date": { "type": "Object" } }
+  },
   "cardDetail_dueDate": "تاريخ الاستحقاق",
   "cardDetail_recentTransactions": "أحدث المعاملات",
   "cardDetail_noTransactions": "لا توجد معاملات على هذه البطاقة بعد.",
@@ -1933,6 +1945,10 @@
   "accountDetail_net": "الصافي",
   "accountDetail_netThisPeriod": "صافي الفترة",
   "accountDetail_beforeThat": "الفترة اللي قبلها",
+  "accountDetail_dayMovement": "حركة",
+  "@accountDetail_dayMovement": {
+    "description": "Before a day header's figure on the account page: what the day did to this account's balance, transfers and corrections included."
+  },
   "accountDetail_transfers": "التحويلات",
   "accountDetail_linkedItems": "الجمعيات والقروض والمتكرر المرتبطة",
   "accountDetail_filterAll": "الكل",
@@ -1981,7 +1997,7 @@
   "accounts_countLabel": "{count, plural, =1{حساب واحد} other{{countText} حسابات}}",
   "accounts_cardCountLabel": "{count, plural, =1{كارت واحد} other{{countText} كروت}}",
   "accounts_cardsOwedLabel": "عليك",
-  "accounts_cardsAvailableLabel": "المتاح",
+  "accounts_cardsAvailableLabel": "المتاح من الحد",
   "accounts_cardsCounted": "{count, plural, zero{لا كروت} one{كارت واحد} two{كارتان} few{{countText} كروت} many{{countText} كارت} other{{countText} كارت}}",
   "accounts_cardsExcluded": "{count, plural, zero{لا كروت} one{كارت واحد، {names} مش محسوب} two{كارتان، {names} مش محسوبين} few{{countText} كروت، {names} مش محسوبين} many{{countText} كارت، {names} مش محسوبين} other{{countText} كارت، {names} مش محسوبين}}",
   "accounts_cardDueLine": "الاستحقاق يوم {day} · {amount}",

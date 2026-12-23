@@ -2602,7 +2602,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditCard_utilization => 'Credit Utilization';
 
   @override
-  String get creditCard_availableCredit => 'Available';
+  String get creditCard_availableCredit => 'Credit available';
 
   @override
   String get creditCard_limit => 'Limit';
@@ -2618,7 +2618,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get creditCard_availableAfterInstalments =>
-      'Available after instalments';
+      'Available';
 
   @override
   String get creditCard_nothingDueNow => 'Nothing due now';
@@ -4915,6 +4915,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardDetail_statementDate => 'Statement date';
 
   @override
+  String cardDetail_nextStatement(Object date) {
+    return 'Next statement $date';
+  }
+
+  @override
   String get cardDetail_dueDate => 'Due date';
 
   @override
@@ -5657,7 +5662,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_cardsOwedLabel => 'Owed';
 
   @override
-  String get accounts_cardsAvailableLabel => 'Available';
+  String get accounts_cardsAvailableLabel => 'Credit available';
 
   @override
   String accounts_cardsCounted(num count, Object countText) {

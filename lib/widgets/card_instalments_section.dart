@@ -182,9 +182,9 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
             // figure, before any plan is named.
             EmberAmountTile(
               key: const Key('instMonthTotal'),
-              // The month is right above it; the label only has to say what
-              // the figure is, not which month it belongs to.
-              label: l10n.card_instalmentsDueLabel,
+              // The label names the month too: "Due this month" over a
+              // month that is not this one read as a different figure.
+              label: l10n.card_instalmentsDueInMonth(monthLabel),
               amount: fmt(monthTotal),
               color: Ember.accent,
               size: 20,

@@ -396,8 +396,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     });
   }
 
-  Future<bool?> _showDuplicateWarningDialog(List<AppTransaction> dupes) {
+  /// [entryAccountId] is the account the entry is being saved on, so a row's
+  /// account is only named when it is not that one.
+  Future<bool?> _showDuplicateWarningDialog(List<AppTransaction> dupes,
+      {String? entryAccountId}) {
     final l10n = AppLocalizations.of(context)!;
+    final app = context.read<AppProvider>();
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -419,40 +423,87 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             children: [
               Text(l10n.add_transaction_similarExists(dupes.length, Numerals.count(dupes.length))),
               const SizedBox(height: 8),
-              ...dupes.take(3).map((d) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(
+              // Each row has to be enough to recognise the payment, or the
+              // only honest answer is "save anyway": the words first, then the
+              // category, then the account when it is not the one being saved
+              // on. The time separates two payments on the same day that are
+              // otherwise the same size.
+              ...dupes.take(3).map((d) {
+                final paidWith = d.paidViaAccountId ?? d.accountId;
+                final accountName = app.accountById(paidWith)?.name ?? '';
+                final categoryName = app.categoryDisplayName(d.categoryId);
+                final meta = [
+                  if (categoryName.isNotEmpty) categoryName,
+                  if (accountName.isNotEmpty && paidWith != entryAccountId)
+                    accountName,
+                ].join(' · ');
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         l10n.add_transaction_duplicateItem(
-                          formatAmount(d.amount, context.read<AppProvider>().txCurrency(d)),
-                          AppDate('d MMM').format(d.date),
+                          formatAmount(d.amount, app.txCurrency(d)),
+                          AppDate('d MMM · h:mm a').format(d.date),
                           d.description.isNotEmpty ? ' — ${d.description}' : '',
                         ),
                         style: const TextStyle(fontSize: 13),
                       ),
-                  )),
-            ]),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      if (meta.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 14),
+                          child: Text(
+                            meta,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(l10n.add_transaction_goBack),
+                );
+              }),
+            ]),
+        // The two actions are stacked rather than side by side: side by side
+        // they split the dialog's width in half, and the affirmative label is
+        // the longer of the two in both languages, so it wrapped inside the
+        // button that means "I am sure". Full width each, one line each.
+        actions: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  // The app's own warning colour, not the theme's lavender
+                  // primary: this is the one filled button in the app that
+                  // would otherwise be the only lavender thing on a dark
+                  // screen, and it is the button he presses when he means it.
+                  backgroundColor: kWarningColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  l10n.add_transaction_saveAnyway,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(l10n.add_transaction_saveAnyway),
+              const SizedBox(height: 4),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  l10n.add_transaction_goBack,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -630,7 +681,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final dupes =
         app.findPossibleDuplicates(targetTx, excludeId: widget.existing?.id);
     if (dupes.isNotEmpty && !_dupeWarningDismissed) {
-      final proceed = await _showDuplicateWarningDialog(dupes);
+      final proceed = await _showDuplicateWarningDialog(dupes,
+          entryAccountId: _accountId);
       if (proceed != true) return;
       _dupeWarningDismissed = true;
     }

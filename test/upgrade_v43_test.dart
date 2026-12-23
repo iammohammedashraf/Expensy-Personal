@@ -99,8 +99,9 @@ void main() {
       db = AppDatabase(NativeDatabase(dbFile));
       AppDatabase.setInstanceForTesting(db);
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      // 45 is the current schema: the settled column landed with it.
-      expect(version.data['user_version'], 45);
+      // The upgrade lands on whatever the current schema is, so this follows
+      // the constant rather than a number that goes stale with the next one.
+      expect(version.data['user_version'], AppDatabase.currentSchemaVersion);
 
       final txs = {
         for (final t in await db.getTransactions()) t.id: t,

@@ -512,6 +512,11 @@ class BalanceEdits extends Table {
   RealColumn get newBalance => real().named('new_balance')();
   RealColumn get delta => real().named('delta')();
   TextColumn get source => text().named('source')();
+
+  /// The entry this edit wrote, when it wrote one. Null for a hand edit
+  /// logged before build 123 and for a gold repricing, which moves the value
+  /// of the gold but not money he moved, so it writes no row.
+  TextColumn get transactionId => text().named('transaction_id').nullable()();
   TextColumn get note => text().named('note').nullable()();
   TextColumn get createdAt => text().named('created_at')();
 

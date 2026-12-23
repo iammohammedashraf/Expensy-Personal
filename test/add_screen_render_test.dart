@@ -23,6 +23,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
@@ -251,7 +252,9 @@ Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(lang),
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          // The app is dark: a frame drawn light is a frame of a screen he does not
+          // have, and this harness's dialog frame was read as a light dialog.
+          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
           home: home,
         ),
       ),
@@ -335,6 +338,72 @@ void main() {
         await _settle(tester);
       }
       await _capture(tester, 'add-screen-$lang');
+    });
+
+    // The warning he sent a screenshot of: three rows that said only the amount
+    // and the date. It has to be judgeable from the picture, so the frame is
+    // drawn with a real duplicate in the ledger and the entry that found it.
+    testWidgets('the duplicate warning names what it found ($lang)',
+        (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(lang);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
+      Numerals.setLanguageCode(lang);
+      ServiceLocalizations.setLanguageCode(lang);
+      addTearDown(() {
+        ServiceLocalizations.setLanguageCode('en');
+        SharedPreferences.setMockInitialValues({
+          'settings': jsonEncode({'languageCode': 'en'}),
+        });
+        Numerals.setLanguageCode('en');
+      });
+
+      final app = await _seed();
+      app.settings.languageCode = lang;
+      final food = _catNamed(app, 'food');
+      final now = DateTime.now();
+      final day = DateTime(now.year, now.month, now.day, 6);
+
+      // The payment already in the ledger, entered once.
+      await app.addTransaction(AppTransaction(
+        id: 'dup_existing',
+        type: 'expense',
+        amount: 20,
+        description: lang == 'ar' ? 'بقالة الأسبوع' : 'Weekly groceries',
+        accountId: 'acc_cash',
+        categoryId: food,
+        date: day,
+      ));
+      // The same payment entered again, which is what the warning is for.
+      final again = AppTransaction(
+        id: 'dup_again',
+        type: 'expense',
+        amount: 20,
+        description: lang == 'ar' ? 'بقالة الأسبوع' : 'Weekly groceries',
+        accountId: 'acc_cash',
+        categoryId: food,
+        date: day.add(const Duration(minutes: 90)),
+      );
+
+      await tester.pumpWidget(_wrap(
+          app, lang, AddTransactionScreen(existing: again)));
+      await _settle(tester);
+      final save = find.byType(EmberSaveButton);
+      expect(save, findsOneWidget, reason: 'the entry screen has no save button');
+      await tester.tap(save);
+      await _settle(tester);
+
+      expect(find.text(AppLocalizations.of(
+              tester.element(find.byType(AddTransactionScreen)))!
+          .add_transaction_possibleDuplicate), findsOneWidget,
+          reason: 'the warning did not open, so the frame is not the warning');
+      await _capture(tester, 'dupe-dialog-$lang');
     });
   }
 }
