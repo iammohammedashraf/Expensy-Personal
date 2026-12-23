@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:expensy/changelog/record.dart';
 import 'package:expensy/generated/changelog.g.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 import 'package:expensy/utils/app_version.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,16 @@ int compareVersions(String a, String b) {
   }
   return 0;
 }
+
+/// The card reads its own strings from the app's localizations, so a test that
+/// pumps it has to hand them over, the way the app does.
+Widget _app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData.dark(),
+      home: home,
+    );
 
 void main() {
   test('the sheet has an entry for the version the app is running', () {
@@ -40,13 +51,14 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(
-        theme: ThemeData.dark(), home: const WhatsNewScreen()));
+    await tester.pumpWidget(_app(const WhatsNewScreen()));
     await tester.pumpAndSettle();
     expect(find.text("What's new"), findsOneWidget);
     expect(find.text('v$kAppVersion'), findsOneWidget);
-    // The card shows the window's name, not the build's own name.
-    expect(find.text(currentReleaseNotes().headline), findsOneWidget);
+    // The sheet opens on the running build, so the section at the top carries
+    // the build's own name. The subject's name is the card's, and the card is
+    // what Settings lists; here the newest section is the running build.
+    expect(find.text(kAppVersionName), findsOneWidget);
     // No carousel: the previous version is not on this screen.
     expect(find.text('v${kReleaseNotes[1].version}'), findsNothing);
     expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
@@ -57,7 +69,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(firstItem);
     await tester.pumpAndSettle();
-    expect(find.text(kReleaseNotes.first.items.first.detail), findsOneWidget);
+    expect(find.text(currentReleaseNotes().items.first.detail), findsOneWidget);
     expect(find.byKey(const Key('whatsNewSignature')), findsOneWidget);
     // One number for the day and one list: no build names inside the card.
     final card = currentReleaseNotes();
@@ -69,7 +81,7 @@ void main() {
     // running card may carry a single line, so the merge is checked on the
     // card that has several.
     expect(card.items, isNotEmpty);
-    final grown = workCards().firstWhere((c) => buildsOfWork(c.key).length > 1,
+    final grown = workCards().firstWhere((c) => buildsOfCard(c.key).length > 1,
         orElse: () => workCards().first);
     final newestBuild = recordFor(grown.version)!;
     expect(grown.lines.length, greaterThanOrEqualTo(newestBuild.lines.length),
@@ -109,8 +121,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(
-        theme: ThemeData.dark(), home: const WhatsNewScreen()));
+    await tester.pumpWidget(_app(const WhatsNewScreen()));
     await tester.pumpAndSettle();
 
     // Closing the card is not a dismissal: the stored value stays empty.
@@ -125,15 +136,15 @@ void main() {
     expect(prefs.getString('whats_new_silenced_version'), kAppVersion);
   });
 
-  test('a build belongs to its release, and its card to its work', () {
+  test('a build belongs to its release, and its card to its subject', () {
     expect(windowKeyOf('1.17.0.0.83'), '1.17.0.0');
     expect(windowKeyOf('1.22.1.2.131'), '1.22.1.2');
-    final work = kChangelog.first.work;
+    final cardKey = kChangelog.first.card;
     final card = currentReleaseNotes();
-    expect(card.version, buildsOfWork(work).first.version,
-        reason: 'the card carries the newest build of the work');
-    expect(card.headline, kChangelogWorks[work]!.en);
-    expect(card.headlineAr, kChangelogWorks[work]!.ar);
+    expect(card.version, buildsOfCard(cardKey).first.version,
+        reason: 'the card carries the newest build of its subject');
+    expect(card.headline, kChangelogWorks[cardKey]!.en);
+    expect(card.headlineAr, kChangelogWorks[cardKey]!.ar);
   });
 
   test('every build in the record appears on the screen, none merged away', () {
@@ -160,11 +171,10 @@ void main() {
   });
 
   test('the card carries four sections and one number', () {
-    // His shape: one version number at the top, then New, Changed, Fixed,
-    // Improved, in that order. Improved is a card section only - it is not a
-    // level on the ladder.
+    // His shape: one version number at the top, then Added, Changed, Fixed,
+    // Removed - the record's own four kinds, in that order.
     expect(ChangeKind.values.map((k) => k.name).toList(),
-        ['feature', 'change', 'fix', 'improved']);
+        ['feature', 'change', 'fix', 'removed']);
     final card = kReleaseNotes.firstWhere((n) => n.version == '1.17.1.1.85');
     expect(card.version, '1.17.1.1.85');
     // No second version number anywhere in the body.
@@ -183,8 +193,7 @@ void main() {
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(MaterialApp(
-        theme: ThemeData.dark(), home: const WhatsNewScreen()));
+    await tester.pumpWidget(_app(const WhatsNewScreen()));
     await tester.pumpAndSettle();
 
     final card = kReleaseNotes.firstWhere((n) => n.version == kAppVersion);
@@ -218,20 +227,27 @@ void main() {
     expect(find.text(firstItem.title), findsOneWidget);
   });
 
-  test('the changelog is one card per release, and nothing prints twice', () {
+  test('the changelog is one card per subject, and nothing prints twice', () {
     final cards = changelogCards();
+    final works = workCards();
 
-    // A release is one card, whatever number of builds carried it.
+    // A subject is one card, whatever number of builds carried it.
     final names = cards.map((c) => c.headline).toList();
     expect(names.toSet().length, names.length,
-        reason: 'a release name is one card');
+        reason: 'a subject name is one card');
+    expect(cards.length, works.length, reason: 'one card per subject');
 
-    // Each card is printed under the highest version in its train.
-    for (final c in cards) {
-      final train = kReleaseNotes.where((n) => n.headline == c.headline);
-      expect(train.map((n) => n.version), contains(c.version));
-      expect(c.version, train.first.version,
+    // Each card is printed under the newest build that subject reached, and
+    // carries the lines of every build in it rather than only the newest.
+    for (var i = 0; i < cards.length; i++) {
+      final c = cards[i];
+      final builds = buildsOfCard(works[i].key);
+      expect(c.version, builds.first.version,
           reason: '${c.headline} prints its newest build');
+      for (final b in builds) {
+        expect(c.items.map((it) => it.title), containsAll(b.lines.map((l) => l.title)),
+            reason: '${c.headline} carries every build in it');
+      }
     }
 
     // No line prints twice inside a card: a line belongs to the work that

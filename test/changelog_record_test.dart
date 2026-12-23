@@ -26,17 +26,18 @@ void main() {
     expect(got.last.version, kChangelog[1].version);
   });
 
-  test('a card groups by work key even when the builds are not adjacent', () {
+  test('a card groups by its key even when the builds are not adjacent', () {
     final cards = workCards();
     final byKey = <String, List<String>>{};
     for (final e in kChangelog) {
-      byKey.putIfAbsent(e.work, () => <String>[]).add(e.version);
+      byKey.putIfAbsent(e.card, () => <String>[]).add(e.version);
     }
     final split = byKey.entries.firstWhere((e) => e.value.length > 1,
         orElse: () => const MapEntry('', <String>[]));
     if (split.key.isEmpty) return; // nothing repeats in this record
     final card = cards.firstWhere((c) => c.key == split.key);
-    expect(card.version, split.value.first, reason: 'the card carries the newest build of the work');
+    expect(card.version, split.value.first,
+        reason: 'the card carries the newest build of its subject');
     final titles = card.lines.map((l) => l.title).toList();
     expect(titles.toSet().length, titles.length, reason: 'a line appears once on the card');
   });
@@ -48,12 +49,12 @@ void main() {
     }
   });
 
-  test('a build belongs to its work card, at the work\'s newest number', () {
+  test('a build belongs to its card, at the card\'s newest number', () {
     for (final e in kChangelog.take(5)) {
       final card = cardFor(e.version);
       expect(card, isNotNull);
-      expect(card!.key, e.work);
-      expect(card.version, buildsOfWork(e.work).first.version);
+      expect(card!.key, e.card);
+      expect(card.version, buildsOfCard(e.card).first.version);
     }
   });
 }

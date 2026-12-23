@@ -7083,4 +7083,110 @@ class AppLocalizationsRu extends AppLocalizations {
   String cashew_batchRemoved(Object kept, Object removed) {
     return 'Removed $removed, kept $kept rows you had edited.';
   }
+
+  @override
+  String get whatsNew_title => 'What\'s new';
+
+  @override
+  String get whatsNew_silence => 'Don\'t show again';
+
+  @override
+  String get whatsNew_done => 'Done';
+
+  @override
+  String get whatsNew_tour => 'Take a quick tour (optional)';
+
+  @override
+  String get whatsNew_skip => 'Skip';
+
+  @override
+  String get whatsNew_next => 'Next';
+
+  @override
+  String get whatsNew_finish => 'Finish';
+
+  @override
+  String get whatsNew_earlier => 'Earlier versions';
+
+  @override
+  String get whatsNew_moreInChangelog =>
+      'Older versions are in Settings › Changelog';
+
+  @override
+  String get whatsNew_signature => 'Built by Mohamed Ashraf';
+
+  @override
+  String get whatsNew_basedOn => 'Based on Expensy by Mina Android, GPL-3.0';
+
+  @override
+  String get whatsNew_tourStep1Title => 'Home bubbles';
+
+  @override
+  String get whatsNew_tourStep1Body =>
+      'Each bubble is an account. Bigger means a bigger share of your total, and the percentage is on it. Tap one to open it.';
+
+  @override
+  String get whatsNew_tourStep2Title => 'Debts & Lending';
+
+  @override
+  String get whatsNew_tourStep2Body =>
+      'One hub with tabs: All, Owed to me, I owe, Loans. Put people in folders like Family Home.';
+
+  @override
+  String get whatsNew_tourOpenDebts => 'Open Debts & Lending';
+
+  @override
+  String get whatsNew_tourStep3Title => 'Cards';
+
+  @override
+  String get whatsNew_tourStep3Body =>
+      'Open a card to see statement and due dates, instalments by month, and Reconcile balance if a balance drifts.';
+
+  @override
+  String get whatsNew_tourOpenAccounts => 'Open Accounts';
+
+  @override
+  String get whatsNew_tourStep4Title => 'Filters';
+
+  @override
+  String get whatsNew_tourStep4Body =>
+      'On Transactions, the filter button has account and debt chips with colour dots, Min and Max, and a separate Adjustments section.';
+
+  @override
+  String get whatsNew_tourOpenTransactions => 'Open Transactions';
+
+  @override
+  String get whatsNew_tourStep5Title => 'Come back any time';
+
+  @override
+  String get whatsNew_tourStep5Body =>
+      'Settings > About > What\'s new reopens this card, and Settings > Changelog holds every version.';
+
+  @override
+  String whatsNew_stepOf(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String whatsNew_changes(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get whatsNew_kindAdded => 'Added';
+
+  @override
+  String get whatsNew_kindChanged => 'Changed';
+
+  @override
+  String get whatsNew_kindFixed => 'Fixed';
+
+  @override
+  String get whatsNew_kindRemoved => 'Removed';
 }

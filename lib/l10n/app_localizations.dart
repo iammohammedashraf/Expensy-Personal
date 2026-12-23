@@ -11899,6 +11899,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed {removed}, kept {kept} rows you had edited.'**
   String cashew_batchRemoved(Object kept, Object removed);
+
+  /// The What's new card's title
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNew_title;
+
+  /// Hides the card until the next build
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get whatsNew_silence;
+
+  /// Closes the card
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get whatsNew_done;
+
+  /// Opens the optional tour
+  ///
+  /// In en, this message translates to:
+  /// **'Take a quick tour (optional)'**
+  String get whatsNew_tour;
+
+  /// Skips the tour
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get whatsNew_skip;
+
+  /// Next tour step
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get whatsNew_next;
+
+  /// Last tour step
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get whatsNew_finish;
+
+  /// Heading over the versions he skipped
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier versions'**
+  String get whatsNew_earlier;
+
+  /// Shown when the card is capped
+  ///
+  /// In en, this message translates to:
+  /// **'Older versions are in Settings › Changelog'**
+  String get whatsNew_moreInChangelog;
+
+  /// Signature under the card
+  ///
+  /// In en, this message translates to:
+  /// **'Built by Mohamed Ashraf'**
+  String get whatsNew_signature;
+
+  /// Licence line
+  ///
+  /// In en, this message translates to:
+  /// **'Based on Expensy by Mina Android, GPL-3.0'**
+  String get whatsNew_basedOn;
+
+  /// Tour step 1
+  ///
+  /// In en, this message translates to:
+  /// **'Home bubbles'**
+  String get whatsNew_tourStep1Title;
+
+  /// Tour step 1
+  ///
+  /// In en, this message translates to:
+  /// **'Each bubble is an account. Bigger means a bigger share of your total, and the percentage is on it. Tap one to open it.'**
+  String get whatsNew_tourStep1Body;
+
+  /// Tour step 2
+  ///
+  /// In en, this message translates to:
+  /// **'Debts & Lending'**
+  String get whatsNew_tourStep2Title;
+
+  /// Tour step 2
+  ///
+  /// In en, this message translates to:
+  /// **'One hub with tabs: All, Owed to me, I owe, Loans. Put people in folders like Family Home.'**
+  String get whatsNew_tourStep2Body;
+
+  /// Tour step 2 action
+  ///
+  /// In en, this message translates to:
+  /// **'Open Debts & Lending'**
+  String get whatsNew_tourOpenDebts;
+
+  /// Tour step 3
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get whatsNew_tourStep3Title;
+
+  /// Tour step 3
+  ///
+  /// In en, this message translates to:
+  /// **'Open a card to see statement and due dates, instalments by month, and Reconcile balance if a balance drifts.'**
+  String get whatsNew_tourStep3Body;
+
+  /// Tour step 3 action
+  ///
+  /// In en, this message translates to:
+  /// **'Open Accounts'**
+  String get whatsNew_tourOpenAccounts;
+
+  /// Tour step 4
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get whatsNew_tourStep4Title;
+
+  /// Tour step 4
+  ///
+  /// In en, this message translates to:
+  /// **'On Transactions, the filter button has account and debt chips with colour dots, Min and Max, and a separate Adjustments section.'**
+  String get whatsNew_tourStep4Body;
+
+  /// Tour step 4 action
+  ///
+  /// In en, this message translates to:
+  /// **'Open Transactions'**
+  String get whatsNew_tourOpenTransactions;
+
+  /// Tour step 5
+  ///
+  /// In en, this message translates to:
+  /// **'Come back any time'**
+  String get whatsNew_tourStep5Title;
+
+  /// Tour step 5
+  ///
+  /// In en, this message translates to:
+  /// **'Settings > About > What\'s new reopens this card, and Settings > Changelog holds every version.'**
+  String get whatsNew_tourStep5Body;
+
+  /// Tour progress
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String whatsNew_stepOf(String step, String total);
+
+  /// How many changes one version brought
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{countText} changes}}'**
+  String whatsNew_changes(int count, String countText);
+
+  /// Kind heading on the card
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get whatsNew_kindAdded;
+
+  /// Kind heading on the card
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get whatsNew_kindChanged;
+
+  /// Kind heading on the card
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get whatsNew_kindFixed;
+
+  /// Kind heading on the card
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get whatsNew_kindRemoved;
 }
 
 class _AppLocalizationsDelegate

@@ -22,10 +22,19 @@ const String kGradle = 'android/app/build.gradle';
 const String kSettings = 'lib/screens/settings_screen.dart';
 const List<String> kKinds = <String>['Added', 'Changed', 'Fixed', 'Removed'];
 const Map<String, String> kKindAr = <String, String>{
-  'Added': 'جديد',
-  'Changed': 'اتغير',
-  'Fixed': 'اتصلح',
-  'Removed': 'اتشال',
+  'Added': 'مضاف',
+  'Changed': 'متغير',
+  'Fixed': 'مصلح',
+  'Removed': 'محذوف',
+};
+
+/// The Arabic headings the record used before this build. They are accepted so
+/// the history keeps parsing, and they are never written again.
+const Map<String, String> kKindArOld = <String, String>{
+  'جديد': 'Added',
+  'اتغير': 'Changed',
+  'اتصلح': 'Fixed',
+  'اتشال': 'Removed',
 };
 
 class ChangelogException implements Exception {
@@ -63,11 +72,17 @@ class Line {
 }
 
 class Entry {
-  Entry(this.version, this.date, this.work, this.lines);
+  Entry(this.version, this.date, this.work, this.lines) : card = work;
   final String version;
   final String date;
   final String work;
   final List<Line> lines;
+
+  /// The card this build sits in: the work key of the build that started the
+  /// subject. Its own key unless the record's cards table says otherwise, so a
+  /// build that refined a subject draws inside that subject's card while
+  /// keeping its own name as the section's name.
+  String card;
 
   String get releaseVersion => version.split('.').take(4).join('.');
   String get build => version.split('.').last;
@@ -131,6 +146,45 @@ Record parseRecord(String text) {
     fields[parts.first.trim()] = parts.skip(1).join(':').trim();
   }
   flush();
+
+  // The cards table: which builds sit in one card, and which card names them.
+  // It lists versions, not work keys, because a subject can be opened again
+  // later: 135 and 136 continue One Ledger, and 124 is still its own build.
+  // A card is named for the build that started it, so the card key is the work
+  // key of one of the versions it lists. A build not named here is its own card.
+  final cardOfVersion = <String, String>{};
+  final cardsMatch =
+      RegExp(r'<!--\s*cards([\s\S]*?)-->', multiLine: true).firstMatch(en);
+  if (cardsMatch != null) {
+    for (final raw in cardsMatch.group(1)!.split('\n')) {
+      final line = raw.trim();
+      if (line.isEmpty) continue;
+      final parts = line.split(':');
+      if (parts.length < 2) {
+        throw ChangelogException('$kSource: cannot read "$line" in the cards table.');
+      }
+      final cardKey = parts.first.trim();
+      final members = parts
+          .skip(1)
+          .join(':')
+          .trim()
+          .split(RegExp(r'\s+'))
+          .where((m) => m.isNotEmpty)
+          .toList();
+      if (!works.containsKey(cardKey)) {
+        throw ChangelogException(
+            '$kSource: card "$cardKey" is not a work in the works table.');
+      }
+      for (final m in members) {
+        final prior = cardOfVersion[m];
+        if (prior != null && prior != cardKey) {
+          throw ChangelogException(
+              '$kSource: build $m sits in two cards: $prior and $cardKey.');
+        }
+        cardOfVersion[m] = cardKey;
+      }
+    }
+  }
 
   final seenNames = <String, String>{};
   for (final w in works.values) {
@@ -218,10 +272,11 @@ Record parseRecord(String text) {
         final k = line.substring(4).trim();
         final canon = kKinds.contains(k)
             ? k
-            : kKindAr.entries
-                .where((e) => e.value == k)
-                .map((e) => e.key)
-                .firstOrNull;
+            : (kKindAr.entries
+                    .where((e) => e.value == k)
+                    .map((e) => e.key)
+                    .firstOrNull ??
+                kKindArOld[k]);
         if (canon == null) {
           throw ChangelogException(
               '$kSource: "$k" is not one of ${kKinds.join(', ')}.');
@@ -285,6 +340,17 @@ Record parseRecord(String text) {
           arLine.detail, line.work, line.sep, arLine.sep));
     }
     enEntries[i] = Entry(e.version, e.date, e.work, merged);
+  }
+  for (final e in enEntries) {
+    e.card = cardOfVersion[e.version] ?? e.work;
+  }
+  for (final cardKey in cardOfVersion.values.toSet()) {
+    final named = enEntries.any(
+        (e) => e.version == cardKey || (e.card == cardKey && e.work == cardKey));
+    if (!named) {
+      throw ChangelogException(
+          '$kSource: card "$cardKey" is not named by any build it holds.');
+    }
   }
   return Record(works, enEntries);
 }
@@ -357,10 +423,11 @@ String generateDart(Record record) {
   b.writeln('}');
   b.writeln();
   b.writeln('class ChangelogEntry {');
-  b.writeln('  const ChangelogEntry(this.version, this.date, this.work, this.lines);');
+  b.writeln('  const ChangelogEntry(this.version, this.date, this.work, this.card, this.lines);');
   b.writeln('  final String version;');
   b.writeln('  final String date;');
   b.writeln('  final String work;');
+  b.writeln('  final String card;');
   b.writeln('  final List<ChangelogLine> lines;');
   b.writeln('  String get release => version.split(\'.\').take(4).join(\'.\');');
   b.writeln('  String get build => version.split(\'.\').last;');
@@ -379,7 +446,7 @@ String generateDart(Record record) {
   b.writeln();
   b.writeln('const List<ChangelogEntry> kChangelog = <ChangelogEntry>[');
   for (final e in record.entries) {
-    b.writeln('  ChangelogEntry(${dartString(e.version)}, ${dartString(e.date)}, ${dartString(e.work)}, <ChangelogLine>[');
+    b.writeln('  ChangelogEntry(${dartString(e.version)}, ${dartString(e.date)}, ${dartString(e.work)}, ${dartString(e.card)}, <ChangelogLine>[');
     for (final l in e.lines) {
       b.writeln('    ChangelogLine(${dartString(l.kind)}, ${dartString(l.title)}, ${dartString(l.detail)}, ${dartString(l.titleAr)}, ${dartString(l.detailAr)}, ${l.work == null ? 'null' : dartString(l.work!)}),');
     }

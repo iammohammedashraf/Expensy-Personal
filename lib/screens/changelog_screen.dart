@@ -2,6 +2,7 @@
 // same visual language as the What's new sheet. The sheet itself shows only the
 // version the app is running; this screen holds the full history.
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import 'whats_new_screen.dart';
 
 class ChangelogScreen extends StatelessWidget {
@@ -10,6 +11,7 @@ class ChangelogScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context)!;
     final cards = changelogCards();
     return Scaffold(
       backgroundColor: Colors.black,
@@ -17,8 +19,8 @@ class ChangelogScreen extends StatelessWidget {
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Text('Changelog',
-            style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(l.settings_changelog,
+            style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView.builder(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),

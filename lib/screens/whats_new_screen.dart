@@ -1,11 +1,17 @@
-// note: "What's new" popup shown once after an update, and from Settings > About.
-// It shows only the entry for the version the app is running; every past
+// note: "What's new" popup shown after an update, and from Settings > About.
+//
+// One card covers everything that shipped since the build he was last on: the
+// running build's version on top, then every version that shipped after it,
+// newest first, each its own section with its own number and name. The card
+// belongs to the subject the running build is in, so it keeps its name while
+// that work is being fixed and changes when a new subject opens. Every past
 // version lives in Settings > Changelog (changelog_screen.dart). No network,
-// no extra packages. Content is the list below.
+// no extra packages: the content is the record.
 import 'package:flutter/material.dart';
 import '../changelog/launch_record.dart';
 import '../changelog/record.dart';
 import '../generated/changelog.g.dart';
+import '../l10n/app_localizations.dart';
 import '../utils/app_version.dart';
 import '../utils/numerals.dart';
 import 'package:provider/provider.dart';
@@ -15,9 +21,9 @@ import 'debts_loans_screen.dart';
 import 'transactions_screen.dart';
 import 'accounts_screen.dart';
 
-/// What kind of change an entry is, so the card can group them: something
-/// added, something that behaves differently, or something that was wrong.
-enum ChangeKind { feature, change, fix, improved }
+/// What kind of change an entry is, so the card can group them. The four are
+/// the record's own four, in his words: added, changed, fixed, removed.
+enum ChangeKind { feature, change, fix, removed }
 
 class ChangeItem {
   final IconData icon;
@@ -45,8 +51,7 @@ class ReleaseNotes {
 ///
 /// One entry per build, newest first, straight from the generated record: the
 /// screen no longer carries a list of its own, so what it shows and what the
-/// repository says cannot disagree. Nothing is merged here - merging is the
-/// card's job, and the card groups by the work key written in the record.
+/// repository says cannot disagree.
 List<ReleaseNotes> _notesFromRecord() => <ReleaseNotes>[
       for (final e in kChangelog)
         ReleaseNotes(
@@ -107,8 +112,23 @@ ChangeKind _kindFor(String kind) {
       return ChangeKind.feature;
     case 'Fixed':
       return ChangeKind.fix;
+    case 'Removed':
+      return ChangeKind.removed;
     default:
       return ChangeKind.change;
+  }
+}
+
+String _kindLabel(AppLocalizations l, ChangeKind kind) {
+  switch (kind) {
+    case ChangeKind.feature:
+      return l.whatsNew_kindAdded;
+    case ChangeKind.change:
+      return l.whatsNew_kindChanged;
+    case ChangeKind.fix:
+      return l.whatsNew_kindFixed;
+    case ChangeKind.removed:
+      return l.whatsNew_kindRemoved;
   }
 }
 
@@ -135,6 +155,38 @@ String? localizedUpdateNotes(String version, bool isAr) {
   return lines.isEmpty ? null : lines.join('\n\n');
 }
 
+/// One section of the card, in the shape the screen draws.
+ReleaseNotes _sectionNotes(CardSection s) => ReleaseNotes(
+      s.version,
+      s.nameEn,
+      _colourFor(s.work),
+      <ChangeItem>[
+        for (final l in s.lines)
+          ChangeItem(
+            _iconFor(l.kind),
+            l.title,
+            l.detail,
+            kind: _kindFor(l.kind),
+            titleAr: l.titleAr,
+            detailAr: l.detailAr,
+          ),
+      ],
+      headlineAr: s.nameAr,
+    );
+
+/// The card for the build the app is running, measured from the build he was
+/// on: the running version on top and each skipped version under it.
+List<CardSection> cardSections(String? rangeFrom) {
+  final card = cardSince(kAppVersion, rangeFrom);
+  if (card.sections.isNotEmpty) return card.sections;
+  final entry = recordFor(kAppVersion);
+  if (entry == null) return const <CardSection>[];
+  return <CardSection>[
+    CardSection(entry, kChangelogWorks[entry.work]?.en ?? entry.work,
+        kChangelogWorks[entry.work]?.ar ?? entry.work),
+  ];
+}
+
 /// The card for the build the app is running: its piece of work, at the newest
 /// number that work reached, carrying everything the work ever did.
 ReleaseNotes currentReleaseNotes() {
@@ -148,8 +200,7 @@ ReleaseNotes currentReleaseNotes() {
 }
 
 /// The history as the Changelog screen shows it: one card per piece of work,
-/// not one per build and not one per day. Two builds of the same work are one
-/// card even when other work landed between them, because the key decides.
+/// not one per build and not one per day.
 List<ReleaseNotes> changelogCards() =>
     <ReleaseNotes>[for (final card in workCards()) _cardAsNotes(card)];
 
@@ -173,20 +224,19 @@ ReleaseNotes _cardAsNotes(WorkCard card) => ReleaseNotes(
 
 const String kSignature = 'Built by Mohamed Ashraf';
 
-/// The version whose card he chose not to see again. It holds the version
-/// alone, not the build, so a new build of the same version keeps the card
-/// away and the next version brings it back without any migration.
+/// The version whose card he chose not to see again. It holds the full number,
+/// build included, so the next build brings the card back with what has been
+/// added, and only a build he has already silenced stays quiet.
 const String _prefKey = 'whats_new_silenced_version';
 
 /// The card keeps appearing on every open until he says "do not show again"
 /// on it. Opening the card, reading it and closing it changes nothing: only
-/// that control silences it, and only for this version.
+/// that control silences it, and only for this build.
 Future<void> maybeShowWhatsNew(BuildContext context) async {
   final prefs = await SharedPreferences.getInstance();
   // The baseline, written before anything can return early. A fresh install, a
-  // silenced version and a card that never drew all move the mark here, so the
-  // next card can never cover two versions of notes at once.
-  await recordLaunch(prefs, version: kAppVersion, build: kAppBuild);
+  // silenced version and a card that never drew all move the mark here.
+  final range = await recordLaunch(prefs, version: kAppVersion, build: kAppBuild);
   final silenced = prefs.getString(_prefKey);
   if (silenced == kAppVersion) return;
   if (!context.mounted) return;
@@ -197,20 +247,20 @@ Future<void> maybeShowWhatsNew(BuildContext context) async {
       prefs.getBool('whats_new_installed') == true || app.accounts.isNotEmpty;
   await prefs.setBool('whats_new_installed', true);
   if (!existingInstall || !context.mounted) return;
-  await showWhatsNew(context);
+  await showWhatsNew(context, rangeFrom: range);
 }
 
-/// His "do not show again": the card stops appearing until the next version.
+/// His "do not show again": the card stops appearing until the next build.
 Future<void> silenceWhatsNewForThisVersion() async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setString(_prefKey, kAppVersion);
 }
 
-Future<void> showWhatsNew(BuildContext context) {
+Future<void> showWhatsNew(BuildContext context, {String? rangeFrom}) {
   return Navigator.of(context, rootNavigator: true).push(PageRouteBuilder<void>(
     opaque: true,
     transitionDuration: const Duration(milliseconds: 450),
-    pageBuilder: (_, __, ___) => const WhatsNewScreen(),
+    pageBuilder: (_, __, ___) => WhatsNewScreen(rangeFrom: rangeFrom),
     transitionsBuilder: (_, anim, __, child) => FadeTransition(
       opacity: anim,
       child: SlideTransition(
@@ -223,13 +273,22 @@ Future<void> showWhatsNew(BuildContext context) {
 }
 
 class WhatsNewScreen extends StatelessWidget {
-  const WhatsNewScreen({super.key});
+  const WhatsNewScreen({super.key, this.rangeFrom});
+
+  /// The version he was running before this launch. Null when the card is
+  /// reopened from Settings, and then only the running build is shown.
+  final String? rangeFrom;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final notes = currentReleaseNotes();
-    final accent = notes.color;
+    final l = AppLocalizations.of(context)!;
+    final card = cardSince(kAppVersion, rangeFrom);
+    final sections = card.sections.isEmpty
+        ? cardSections(rangeFrom)
+        : card.sections;
+    final running = sections.isEmpty ? null : _sectionNotes(sections.first);
+    final accent = running?.color ?? const Color(0xFFFF6F5E);
+    final skipped = sections.length > 1 ? sections.sublist(1) : const <CardSection>[];
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -237,17 +296,16 @@ class WhatsNewScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0),
             child: Row(children: [
-              const Expanded(
-                child: Text("What's new",
-                    style:
-                        TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+              Expanded(
+                child: Text(l.whatsNew_title,
+                    style: const TextStyle(
+                        fontSize: 26, fontWeight: FontWeight.w800)),
               ),
               // Closing the card leaves it armed: it comes back on the next
-              // open. Only this control silences it, and only for this
-              // version.
+              // open. Only this control silences it, and only for this build.
               IconButton(
                 key: const Key('whatsNewSilence'),
-                tooltip: "Don't show again",
+                tooltip: l.whatsNew_silence,
                 icon: const Icon(Icons.visibility_off_outlined),
                 onPressed: () async {
                   await silenceWhatsNewForThisVersion();
@@ -264,24 +322,57 @@ class WhatsNewScreen extends StatelessWidget {
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              child: ReleaseCard(notes: notes, active: true),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (running != null)
+                    ReleaseCard(notes: running, active: true),
+                  if (skipped.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 2),
+                      child: Text(
+                        l.whatsNew_earlier,
+                        key: const Key('whatsNewEarlier'),
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.6,
+                            color: accent.withValues(alpha: 0.8)),
+                      ),
+                    ),
+                    for (final s in skipped)
+                      SkippedVersionSection(
+                        notes: _sectionNotes(s),
+                        isAr: Localizations.localeOf(context).languageCode == 'ar',
+                      ),
+                    if (card.capped)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                        child: Text(l.whatsNew_moreInChangelog,
+                            key: const Key('whatsNewMoreInChangelog'),
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.white54)),
+                      ),
+                  ],
+                ],
+              ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(kSignature,
+            child: Text(l.whatsNew_signature,
                 key: const Key('whatsNewSignature'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 16,
                     fontStyle: FontStyle.italic,
                     fontWeight: FontWeight.w800,
-                    color: cs.primary)),
+                    color: accent)),
           ),
-          const Padding(
-            padding: EdgeInsets.only(top: 2),
-            child: Text('Based on Expensy by Mina Android, GPL-3.0',
-                style: TextStyle(fontSize: 11, color: Colors.white38)),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(l.whatsNew_basedOn,
+                style: const TextStyle(fontSize: 11, color: Colors.white38)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
@@ -296,8 +387,8 @@ class WhatsNewScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16))),
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Done',
-                    style: TextStyle(fontWeight: FontWeight.w800)),
+                child: Text(l.whatsNew_done,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
               ),
             ),
           ),
@@ -306,7 +397,7 @@ class WhatsNewScreen extends StatelessWidget {
             child: TextButton.icon(
               key: const Key('whatsNewTour'),
               icon: const Icon(Icons.explore_rounded),
-              label: const Text('Take a quick tour (optional)'),
+              label: Text(l.whatsNew_tour),
               onPressed: () async {
                 await Navigator.of(context).push(MaterialPageRoute<void>(
                     builder: (_) => const WhatsNewTour()));
@@ -319,43 +410,98 @@ class WhatsNewScreen extends StatelessWidget {
   }
 }
 
-/// One release as a card: version chip, the release name, and one row per
-/// change that opens to its longer explanation. Shared by the What's new sheet
-/// and the Changelog screen so both read the same way.
-class ReleaseCard extends StatefulWidget {
+/// A version he skipped, under the running one: its number, its name and how
+/// much it carried, closed until he opens it. It is the same card's section,
+/// not a second card.
+class SkippedVersionSection extends StatefulWidget {
+  const SkippedVersionSection(
+      {super.key, required this.notes, required this.isAr});
   final ReleaseNotes notes;
-  final bool active;
-  const ReleaseCard({super.key, required this.notes, required this.active});
+  final bool isAr;
   @override
-  State<ReleaseCard> createState() => _ReleaseCardState();
+  State<SkippedVersionSection> createState() => _SkippedVersionSectionState();
 }
 
-class _ReleaseCardState extends State<ReleaseCard> {
-  int? _open;
-
-  /// Sections he closed with a tap. Deliberately not persisted and not a
-  /// preference: every time the card opens, all four are open again. A card
-  /// that reopens with its own content shut is a card that hides itself.
-  final Set<ChangeKind> _closed = <ChangeKind>{};
-
-  static const Map<ChangeKind, String> _kindEn = {
-    ChangeKind.feature: 'New',
-    ChangeKind.change: 'Changed',
-    ChangeKind.fix: 'Fixed',
-    ChangeKind.improved: 'Improved',
-  };
-  static const Map<ChangeKind, String> _kindAr = {
-    ChangeKind.feature: 'جديد',
-    ChangeKind.change: 'اتغير',
-    ChangeKind.fix: 'اتصلح',
-    ChangeKind.improved: 'اتحسن',
-  };
+class _SkippedVersionSectionState extends State<SkippedVersionSection> {
+  bool _open = false;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final n = widget.notes;
+    final headline = widget.isAr && n.headlineAr != null ? n.headlineAr! : n.headline;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFF0B0B0B),
+        border: Border.all(color: n.color.withValues(alpha: 0.35)),
+      ),
+      child: Column(children: [
+        InkWell(
+          key: Key('whatsNewVersion_${n.version}'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            child: Row(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                    color: n.color.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(14)),
+                child: Text('v${n.version}',
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: n.color)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(headline,
+                    style: const TextStyle(
+                        fontSize: 14.5, fontWeight: FontWeight.w700)),
+              ),
+              Text(
+                l.whatsNew_changes(n.items.length, Numerals.count(n.items.length)),
+                style: const TextStyle(fontSize: 11.5, color: Colors.white54),
+              ),
+              AnimatedRotation(
+                turns: _open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 180),
+                child: const Icon(Icons.expand_more_rounded,
+                    size: 20, color: Colors.white54),
+              ),
+            ]),
+          ),
+        ),
+        if (_open)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+            child: KindGroups(
+              notes: n,
+              isAr: widget.isAr,
+              active: true,
+              keyPrefix: n.version,
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// One release as a card: version chip, the release name, and one row per
+/// change that opens to its longer explanation. Shared by the What's new sheet
+/// and the Changelog screen so both read the same way.
+class ReleaseCard extends StatelessWidget {
+  final ReleaseNotes notes;
+  final bool active;
+  const ReleaseCard({super.key, required this.notes, required this.active});
+
+  @override
+  Widget build(BuildContext context) {
+    final n = notes;
     final isAr = Localizations.localeOf(context).languageCode == 'ar';
-    final kindLabel = isAr ? _kindAr : _kindEn;
     final headline = isAr && n.headlineAr != null ? n.headlineAr! : n.headline;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -383,40 +529,64 @@ class _ReleaseCardState extends State<ReleaseCard> {
         Text(headline,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
         const SizedBox(height: 10),
-        // Four sections in his order: New, Changed, Fixed, Improved. An entry
-        // that fits none of them is not written, and a section with nothing in
-        // it prints no heading. Improved lives here only - it is not a level on
-        // the ladder.
-        for (final kind in ChangeKind.values)
-          if (n.items.any((it) => it.kind == kind)) ...[
-            // The whole header row is the tap target, and it carries the count
-            // so a closed section still says how much it holds.
-            _sectionHeader(n, kind, kindLabel[kind]!, isAr: isAr),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeInOut,
-              alignment: Alignment.topCenter,
-              child: _closed.contains(kind)
-                  ? const SizedBox(width: double.infinity)
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < n.items.length; i++)
-                          if (n.items[i].kind == kind) _item(n, i, isAr: isAr),
-                      ],
-                    ),
-            ),
-          ],
+        KindGroups(notes: n, isAr: isAr, active: active, keyPrefix: n.version),
       ]),
     );
   }
+}
 
-  Widget _sectionHeader(
-    ReleaseNotes n,
-    ChangeKind kind,
-    String label, {
-    required bool isAr,
-  }) {
+/// The four kind groups of one version: his order, each a header with a count
+/// that opens and closes, every entry open by default.
+class KindGroups extends StatefulWidget {
+  const KindGroups(
+      {super.key,
+      required this.notes,
+      required this.isAr,
+      required this.active,
+      required this.keyPrefix});
+  final ReleaseNotes notes;
+  final bool isAr;
+  final bool active;
+  final String keyPrefix;
+  @override
+  State<KindGroups> createState() => _KindGroupsState();
+}
+
+class _KindGroupsState extends State<KindGroups> {
+  int? _open;
+
+  /// Sections he closed with a tap. Deliberately not persisted and not a
+  /// preference: every time the card opens, all four are open again. A card
+  /// that reopens with its own content shut is a card that hides itself.
+  final Set<ChangeKind> _closed = <ChangeKind>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final n = widget.notes;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (final kind in ChangeKind.values)
+        if (n.items.any((it) => it.kind == kind)) ...[
+          _header(l, n, kind),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            child: _closed.contains(kind)
+                ? const SizedBox(width: double.infinity)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < n.items.length; i++)
+                        if (n.items[i].kind == kind) _item(n, i),
+                    ],
+                  ),
+          ),
+        ],
+    ]);
+  }
+
+  Widget _header(AppLocalizations l, ReleaseNotes n, ChangeKind kind) {
     final count = n.items.where((it) => it.kind == kind).length;
     final open = !_closed.contains(kind);
     return InkWell(
@@ -430,7 +600,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
         child: Row(
           children: [
             Text(
-              label,
+              _kindLabel(l, kind),
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -461,13 +631,13 @@ class _ReleaseCardState extends State<ReleaseCard> {
     );
   }
 
-  Widget _item(ReleaseNotes n, int i, {required bool isAr}) {
+  Widget _item(ReleaseNotes n, int i) {
     final it = n.items[i];
-    final title = isAr && it.titleAr != null ? it.titleAr! : it.title;
-    final detail = isAr && it.detailAr != null ? it.detailAr! : it.detail;
+    final title = widget.isAr && it.titleAr != null ? it.titleAr! : it.title;
+    final detail = widget.isAr && it.detailAr != null ? it.detailAr! : it.detail;
     final open = _open == i;
     return TweenAnimationBuilder<double>(
-      key: ValueKey('${n.version}_$i${widget.active}'),
+      key: ValueKey('${widget.keyPrefix}_$i${widget.active}'),
       tween: Tween(begin: 0, end: widget.active ? 1 : 0),
       duration: Duration(milliseconds: 350 + i * 120),
       curve: Curves.easeOutCubic,
@@ -482,7 +652,7 @@ class _ReleaseCardState extends State<ReleaseCard> {
           color: Colors.white.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(18),
           child: InkWell(
-            key: Key('change_${n.version}_$i'),
+            key: Key('change_${widget.keyPrefix}_$i'),
             borderRadius: BorderRadius.circular(18),
             onTap: () => setState(() => _open = open ? null : i),
             child: Padding(
@@ -555,36 +725,39 @@ class WhatsNewTour extends StatefulWidget {
 
 class _WhatsNewTourState extends State<WhatsNewTour> {
   int _i = 0;
-  static final List<_TourStep> _steps = [
-    _TourStep(Icons.bubble_chart_rounded, 'Home bubbles',
-        'Each bubble is an account. Bigger means a bigger share of your total, and the percentage is on it. Tap one to open it.'),
-    _TourStep(
-        Icons.handshake_rounded,
-        'Debts & Lending',
-        'One hub with tabs: All, Owed to me, I owe, Loans. Put people in folders like Family Home.',
-        'Open Debts & Lending',
-        () => const DebtsLoansScreen()),
-    _TourStep(
-        Icons.credit_card_rounded,
-        'Cards',
-        'Open a card to see statement and due dates, instalments by month, and Reconcile balance if a balance drifts.',
-        'Open Accounts',
-        () => const AccountsScreen()),
-    _TourStep(
-        Icons.filter_alt_rounded,
-        'Filters',
-        'On Transactions, the filter button has account and debt chips with colour dots, Min and Max EGP, and a separate Adjustments section.',
-        'Open Transactions',
-        () => const TransactionsScreen()),
-    _TourStep(Icons.auto_awesome_rounded, 'Come back any time',
-        "Settings > About > What's new reopens this one, and Settings > Changelog holds every past version."),
-  ];
+
+  List<_TourStep> _steps(AppLocalizations l) => [
+        _TourStep(Icons.bubble_chart_rounded, l.whatsNew_tourStep1Title,
+            l.whatsNew_tourStep1Body),
+        _TourStep(
+            Icons.handshake_rounded,
+            l.whatsNew_tourStep2Title,
+            l.whatsNew_tourStep2Body,
+            l.whatsNew_tourOpenDebts,
+            () => const DebtsLoansScreen()),
+        _TourStep(
+            Icons.credit_card_rounded,
+            l.whatsNew_tourStep3Title,
+            l.whatsNew_tourStep3Body,
+            l.whatsNew_tourOpenAccounts,
+            () => const AccountsScreen()),
+        _TourStep(
+            Icons.filter_alt_rounded,
+            l.whatsNew_tourStep4Title,
+            l.whatsNew_tourStep4Body,
+            l.whatsNew_tourOpenTransactions,
+            () => const TransactionsScreen()),
+        _TourStep(Icons.auto_awesome_rounded, l.whatsNew_tourStep5Title,
+            l.whatsNew_tourStep5Body),
+      ];
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    final st = _steps[_i];
-    final last = _i == _steps.length - 1;
+    final steps = _steps(l);
+    final st = steps[_i];
+    final last = _i == steps.length - 1;
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -592,13 +765,13 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
           padding: const EdgeInsets.all(20),
           child: Column(children: [
             Row(children: [
-              Text('Step ${_i + 1} of ${_steps.length}',
+              Text(l.whatsNew_stepOf(Numerals.count(_i + 1), Numerals.count(steps.length)),
                   style: const TextStyle(color: Colors.white60)),
               const Spacer(),
               TextButton(
                 key: const Key('tourSkip'),
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Skip'),
+                child: Text(l.whatsNew_skip),
               ),
             ]),
             Expanded(
@@ -640,7 +813,7 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
                         onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                                 builder: (_) => st.open!())),
-                        child: Text(st.action ?? 'Open'),
+                        child: Text(st.action ?? ''),
                       ),
                     ],
                   ],
@@ -662,7 +835,7 @@ class _WhatsNewTourState extends State<WhatsNewTour> {
                     setState(() => _i++);
                   }
                 },
-                child: Text(last ? 'Finish' : 'Next'),
+                child: Text(last ? l.whatsNew_finish : l.whatsNew_next),
               ),
             ),
           ]),

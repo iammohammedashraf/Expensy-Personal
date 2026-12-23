@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/changelog/record.dart';
 import 'package:expensy/generated/changelog.g.dart';
+import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/screens/changelog_screen.dart';
 import 'package:expensy/screens/whats_new_screen.dart';
 import 'package:expensy/utils/app_version.dart';
@@ -54,11 +55,17 @@ void main() {
         reason: 'the newest entry in the record is not the running build');
     expect(kChangelogWorks[kChangelog.first.work]!.en, kAppVersionName,
         reason: 'the running build work and the app own name disagree');
+    // The card is named for the build that started its subject, and carries
+    // that subject's newest build. The running build keeps its own name as the
+    // section inside the card, which is what kAppVersionName still holds.
+    final cardKey = kChangelog.first.card;
     final card = changelogCards().first;
-    expect(card.version, buildsOfWork(kChangelog.first.work).first.version,
-        reason: 'the newest card is not the newest build of its work');
-    expect(card.headline, kAppVersionName);
-    expect(card.headlineAr, kChangelogWorks[kChangelog.first.work]!.ar);
+    expect(card.version, buildsOfCard(cardKey).first.version,
+        reason: 'the newest card is not the newest build of its subject');
+    expect(card.headline, kChangelogWorks[cardKey]!.en);
+    expect(card.headlineAr, kChangelogWorks[cardKey]!.ar);
+    expect(kChangelogWorks[kChangelog.first.work]!.en, kAppVersionName,
+        reason: 'the running build carries its own name as its section');
   });
 
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -73,6 +80,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
           brightness: Brightness.dark, fontFamily: 'Inter'),
       home: RepaintBoundary(key: _shotKey, child: const ChangelogScreen()),
@@ -83,7 +92,7 @@ void main() {
     final cards = changelogCards();
     expect(cards.length, workCards().length);
     expect(cards.first.version, kChangelog.first.version);
-    expect(cards.first.headline, kAppVersionName);
+    expect(cards.first.headline, kChangelogWorks[kChangelog.first.card]!.en);
     expect(find.text('v${cards.first.version}'), findsOneWidget);
 
     final boundary =
