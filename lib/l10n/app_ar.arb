@@ -2242,6 +2242,8 @@
   "debt_allWith": "كل الديون مع {name}",
   "card_instalmentsDueLabel": "المستحق هذا الشهر",
   "card_instalmentsPlansCount": "{count, plural, zero{لا خطط} one{خطة واحدة} two{خطتان} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}",
+  "card_instalmentsRemainingOf": "فاضل {amount} على {plans}",
+  "card_instalmentsRemainingLine": "فاضل {remaining} من {total} · آخر قسط {month}",
   "calendar_forwardDue": "المستحق في الثلاثين يومًا القادمة",
   "payment_groupCashBank": "نقد وبنك",
   "payment_groupEwallets": "محافظ إلكترونية",

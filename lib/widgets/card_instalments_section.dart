@@ -40,6 +40,37 @@ DateTime defaultInstalmentMonth(List<RecurringPayment> plans, DateTime now) {
   return pending ? cur : DateTime(now.year, now.month + 1);
 }
 
+/// What is still to be paid across a set of plans, and the month the last
+/// payment lands. One function, used by the card's line and by the screen's
+/// header, so two figures that are supposed to be the same cannot come out a
+/// piastre apart.
+///
+/// Remaining is the sum of what each plan still owes, not the original total
+/// minus one payment: a settled plan contributes nothing, and its row already
+/// reads zero. The last payment is stepped from the plan's own next date, so it
+/// is a computed month rather than a stored estimate.
+({double remaining, double original, DateTime? lastPayment}) planTotals(
+  Iterable<RecurringPayment> plans, {
+  required String currency,
+  required double Function(double amount, String currency) toMain,
+}) {
+  var remaining = 0.0;
+  var original = 0.0;
+  DateTime? last;
+  for (final p in plans) {
+    remaining += toMain(p.remainingAmount, currency);
+    original += toMain(p.totalAmount, currency);
+    final left = p.remainingPayments ?? 0;
+    if (left <= 0) continue;
+    var d = p.nextDate;
+    for (var i = 1; i < left; i++) {
+      d = p.advanceDateFrom(d);
+    }
+    if (last == null || d.isAfter(last)) last = d;
+  }
+  return (remaining: remaining, original: original, lastPayment: last);
+}
+
 class CardInstalmentsSection extends StatefulWidget {
   final Account card;
 
@@ -195,6 +226,28 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                 child: Text(l10n.card_instalmentsNoneInMonth(monthLabel),
                     style: const TextStyle(fontSize: 12, color: Ember.muted)),
               ),
+            // What the month above is a slice of: what is left across this
+            // card's plans, out of what they started at, and when the last
+            // payment lands. Absent entirely when nothing is open.
+            if (plans.isNotEmpty)
+              Builder(builder: (_) {
+                final t = planTotals(plans,
+                    currency: currency, toMain: app.convertToMain);
+                if (t.remaining <= 0) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l10n.card_instalmentsRemainingLine(
+                        fmt(t.remaining),
+                        fmt(t.original),
+                        t.lastPayment == null
+                            ? ''
+                            : AppDate('MMMM yyyy').format(t.lastPayment!)),
+                    key: const Key('instCardRemaining'),
+                    style: const TextStyle(fontSize: 12, color: Ember.muted),
+                  ),
+                );
+              }),
           ],
           if (plans.isEmpty)
             Text(

@@ -190,6 +190,11 @@ void main() {
           .first;
       expect((tester.getCenter(title).dx - 180).abs(), lessThan(1.0));
 
+      // The two remaining figures: the header's, across every plan, and the
+      // card's, against what its plans started at. Both come from planTotals.
+      expect(find.byKey(const Key('instHeaderRemaining')), findsOneWidget);
+      expect(find.byKey(const Key('instCardRemaining')), findsWidgets);
+
       await _capture(
           tester, lang == 'en' ? 'instalments-1-plans' : 'instalments-2-plans-ar');
     });

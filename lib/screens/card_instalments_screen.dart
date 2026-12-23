@@ -71,6 +71,9 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
     // costs him. Both figures come from the plans themselves.
     var activePlans = 0;
     var monthTotal = 0.0;
+    var remainingTotal = 0.0;
+    DateTime? lastPayment;
+    String fmt(double v) => formatAmount(v, app.settings.currency);
     for (final card in cards) {
       final currency =
           card.currency.isEmpty ? app.settings.currency : card.currency;
@@ -83,6 +86,15 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
         activePlans++;
         monthTotal += app.convertToMain(
             plan.amount * planDatesInMonth(plan, month).length, currency);
+      }
+      // The same function the card below uses, so the header and the card
+      // cannot disagree about what is left.
+      final t = planTotals(plans,
+          currency: currency, toMain: app.convertToMain);
+      remainingTotal += t.remaining;
+      if (t.lastPayment != null &&
+          (lastPayment == null || t.lastPayment!.isAfter(lastPayment!))) {
+        lastPayment = t.lastPayment;
       }
     }
 
@@ -163,6 +175,24 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
                       style:
                           const TextStyle(fontSize: 11.5, color: Ember.muted),
                     ),
+                    // The month against the whole picture: what is left across
+                    // every plan, so a small month cannot read as nearly done.
+                    if (remainingTotal > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l10n.card_instalmentsRemainingOf(
+                              fmt(remainingTotal),
+                              l10n.card_instalmentsPlansCount(activePlans,
+                                  Numerals.count(activePlans))),
+                          key: const Key('instHeaderRemaining'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: Ember.muted),
+                        ),
+                      ),
                   ],
                 ),
               ),
