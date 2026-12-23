@@ -2,15 +2,10 @@
 // languages: the pane under them, the page blurred behind them, and no sheet
 // coming up as a white box on a black page.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,49 +14,21 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/theme/glass.dart';
 import 'package:expensy/widgets/home/select_period_sheet.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
+import 'support/capture.dart';
 import 'support/publish_ledger.dart';
+import 'support/test_theme.dart';
 
-const Key _shotKey = Key('shot');
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
-
-Future<void> _loadFonts() async {
-  final inter =
-      FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// The boundary wraps the whole app, not one route inside it: a sheet lives in
 /// the navigator above the first route, so a boundary around the first route
 /// alone would photograph the page and not the sheet.
 Widget _app(AppProvider app, Widget child, Locale locale) => RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -69,30 +36,13 @@ Widget _app(AppProvider app, Widget child, Locale locale) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: locale,
-          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          theme: testTheme(),
           home: child,
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -113,7 +63,7 @@ void main() {
       .entries) {
     testWidgets('The period sheet on the glass (${entry.key})',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -128,12 +78,12 @@ void main() {
 
       await tester.pumpWidget(_app(
           app, const AccountDetailScreen(accountId: 'acc_cib'), entry.value));
-      await _settle(tester);
+      await settle(tester);
       while (tester.takeException() != null) {}
 
       // The period control opens the sheet that moved onto the glass route.
       await tester.tap(find.byKey(const ValueKey('accPeriod')));
-      await _settle(tester);
+      await settle(tester);
       while (tester.takeException() != null) {}
 
       // The pane is a Material, so the sheet's own tiles keep their ink; and
@@ -143,7 +93,7 @@ void main() {
       // The sheet is open, not just tapped: its own title is on screen.
       expect(find.text(l10n.period_selectPeriod), findsOneWidget);
       expect(find.byType(BackdropFilter), findsWidgets);
-      await _capture(tester, 'glass-period-${entry.key}');
+      await captureFrame(tester, 'glass-period-${entry.key}');
     });
   }
   // The app is black, and a frosted pane over a black page looks exactly like
@@ -152,7 +102,7 @@ void main() {
   // behind would vanish at the sheet's edge, and if it is glass the block is
   // still there, softened and tinted.
   Future<void> drawOverBright(WidgetTester tester, String name) async {
-    await _loadFonts();
+    await loadTestFonts();
     await initializeDateFormatting('en');
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
@@ -229,15 +179,15 @@ void main() {
       }),
       const Locale('en'),
     ));
-    await _settle(tester);
+    await settle(tester);
     while (tester.takeException() != null) {}
 
     await tester.tap(find.text('open'));
-    await _settle(tester);
+    await settle(tester);
     while (tester.takeException() != null) {}
 
     expect(find.text('Select Period'), findsOneWidget);
-    await _capture(tester, name);
+    await captureFrame(tester, name);
   }
 
   testWidgets('The pane over a bright page (en)', (tester) async {

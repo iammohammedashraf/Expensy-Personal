@@ -1,0 +1,73 @@
+// One place builds the theme for every render test.
+//
+// Before this file, 61 `buildTheme(` calls passed a seed and a font by hand and
+// 58 tests passed `dark: true` or `dark: false`. Not one of them used the app's
+// own defaults, so every frame in the repo was drawn in violet and Inter, a
+// palette and a typeface the default user never sees.
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/theme/app_theme.dart';
+
+/// Which ground a frame is proving. The app opens on `themeMode: system`, and
+/// the phone it is looked at on is dark, so dark is the default here. Light is
+/// kept for the handful of surfaces that exist to catch a light-mode
+/// regression, and each of those says why in its own file.
+enum TestSurface { dark, light }
+
+/// The app's own defaults, mirrored here so a frame is drawn in what he sees.
+/// `test/support/test_theme_test.dart` asserts they still match [AppSettings],
+/// so a change to the defaults fails there rather than silently un-proving
+/// every frame.
+const String kTestSeed = 'teal';
+const String kTestFont = 'default';
+
+ThemeData testTheme({
+  TestSurface surface = TestSurface.dark,
+  bool amoled = false,
+  String appFont = kTestFont,
+}) =>
+    buildTheme(
+      seed: kTestSeed,
+      dark: surface == TestSurface.dark,
+      amoled: amoled,
+      appFont: appFont,
+    );
+
+/// Loads the fonts the app ships, so a frame is drawn with real glyphs rather
+/// than the test placeholder. Every render test needs it; one copy, so a test
+/// cannot load half of them and produce boxes.
+Future<void> loadTestFonts() async {
+  Future<ByteData> bytes(String path) async {
+    try {
+      return await rootBundle.load(path);
+    } catch (_) {
+      return ByteData.view(File(path).readAsBytesSync().buffer);
+    }
+  }
+
+  final latin = FontLoader('Inter')..addFont(bytes('assets/fonts/Inter.ttf'));
+  await latin.load();
+  final tajawal = FontLoader(kArabicFontFamily);
+  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
+    tajawal.addFont(bytes('assets/fonts/Tajawal-$weight.ttf'));
+  }
+  await tajawal.load();
+  final marks = FontLoader(kArabicMarksFontFamily)
+    ..addFont(bytes('assets/fonts/NotoSansArabic.ttf'));
+  await marks.load();
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null) {
+    final icons = File(
+        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icons.existsSync()) {
+      final loader = FontLoader('MaterialIcons')
+        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
+      await loader.load();
+    }
+  }
+}

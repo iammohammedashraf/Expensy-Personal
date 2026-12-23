@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:expensy/theme/app_theme.dart';
 
+import 'support/test_theme.dart';
+
 const List<String> _tajawalFiles = [
   'assets/fonts/Tajawal-Regular.ttf',
   'assets/fonts/Tajawal-Medium.ttf',
@@ -52,7 +54,7 @@ void main() {
 
   test('every text style falls back to Tajawal for Arabic', () {
     for (final font in kFonts.keys) {
-      final theme = buildTheme(seed: 'violet', dark: false, appFont: font);
+      final theme = testTheme(appFont: font);
       final styles = <TextStyle?>[
         theme.textTheme.displayLarge,
         theme.textTheme.headlineSmall,
@@ -76,7 +78,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final theme = buildTheme(seed: 'violet', dark: false, appFont: 'inter');
+    final theme = testTheme(appFont: 'inter');
     final controller = TextEditingController(text: 'مصاريف الشهر');
     addTearDown(controller.dispose);
 
