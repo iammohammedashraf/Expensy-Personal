@@ -7,7 +7,8 @@ import 'package:expensy/providers/app_provider.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('reconcile fixes a stale card balance and touches no transactions', () async {
+  test('reconcile fixes a stale card balance and adds only its own row',
+      () async {
     SharedPreferences.setMockInitialValues({});
     final db = AppDatabase(NativeDatabase.memory());
     AppDatabase.setInstanceForTesting(db);
@@ -27,7 +28,13 @@ void main() {
     final txBefore = app.transactions.length;
     await app.reconcileAccountBalance('cardx');
     expect(app.accountById('cardx')!.balance, closeTo(0, 0.001));
-    expect(app.transactions.length, txBefore);
+    // The reconcile writes one row of its own, a balance correction, and
+    // moves nothing else: no income, no expense, no second balance move.
+    expect(app.transactions.length, txBefore + 1);
+    final row = app.transactions.singleWhere((t) => t.isCorrection);
+    expect(row.amount, closeTo(54, 0.001));
+    expect(row.accountId, 'cardx');
+    expect(row.isCorrectionDeposit, isTrue);
     await db.close();
   });
 }

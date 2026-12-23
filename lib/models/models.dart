@@ -2785,6 +2785,11 @@ class BalanceEdit {
   final double newBalance;
   final double delta;
   final BalanceEditSource source;
+
+  /// The entry this edit wrote, when it wrote one: the balance correction he
+  /// can open from the tile. Null for an edit logged before build 123 and for
+  /// a gold repricing, which writes no row.
+  final String? transactionId;
   final String? note;
   final DateTime createdAt;
 
@@ -2796,6 +2801,7 @@ class BalanceEdit {
     required this.delta,
     required this.source,
     required this.createdAt,
+    this.transactionId,
     this.note,
   });
 
@@ -2809,6 +2815,7 @@ class BalanceEdit {
         newBalance: ((m['new_balance'] as num?) ?? 0).toDouble(),
         delta: ((m['delta'] as num?) ?? 0).toDouble(),
         source: BalanceEditSource.parse((m['source'] as String?) ?? 'edit'),
+        transactionId: m['transaction_id'] as String?,
         note: m['note'] as String?,
         createdAt: DateTime.tryParse((m['created_at'] as String?) ?? '') ??
             DateTime.fromMillisecondsSinceEpoch(0),
@@ -2821,6 +2828,7 @@ class BalanceEdit {
         'new_balance': newBalance,
         'delta': delta,
         'source': source.key,
+        'transaction_id': transactionId,
         'note': note,
         'created_at': createdAt.toIso8601String(),
       };

@@ -75,7 +75,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 45;
+  static const int currentSchemaVersion = 46;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -275,6 +275,15 @@ class AppDatabase extends _$AppDatabase {
               if (!has) await m.addColumn(transactions, transactions.settled);
             }
           }
+          if (from < 46) {
+            final cols =
+                await customSelect('PRAGMA table_info(balance_edits)').get();
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'transaction_id')) {
+              await m.addColumn(balanceEdits, balanceEdits.transactionId);
+            }
+            await linkBalanceEditsToCorrections();
+          }
           if (from < 44) {
             await m.createTable(billShares);
             await customStatement(
@@ -291,6 +300,47 @@ class AppDatabase extends _$AppDatabase {
           // (_openConnection) so they are active before migration runs.
         },
       );
+
+  /// Links the hand edits that already wrote a row to that row, once, on the
+  /// upgrade that adds the column. Only a unique match is taken: two edits of
+  /// the same amount on the same account on the same day leave both unlinked,
+  /// because an unlinked row is honest and a wrongly linked one sends him to
+  /// someone else's edit.
+  @visibleForTesting
+  Future<void> linkBalanceEditsToCorrections() async {
+    final edits = await customSelect(
+      "SELECT id, account_id, delta, created_at FROM balance_edits "
+      "WHERE transaction_id IS NULL AND source = 'edit'",
+    ).get();
+    for (final e in edits) {
+      final accountId = e.data['account_id'] as String;
+      final delta = (e.data['delta'] as num).toDouble();
+      final created = (e.data['created_at'] as String?) ?? '';
+      if (created.length < 10) continue;
+      final day = created.substring(0, 10);
+      final matches = await customSelect(
+        "SELECT id FROM transactions WHERE type = 'correction' "
+        "AND account_id = ? AND ABS(amount - ?) < 0.005 "
+        "AND substr(date, 1, 10) = ? AND category_id = ? "
+        "AND id NOT IN (SELECT transaction_id FROM balance_edits "
+        "WHERE transaction_id IS NOT NULL)",
+        variables: [
+          Variable<String>(accountId),
+          Variable<double>(delta.abs()),
+          Variable<String>(day),
+          Variable<String>(delta > 0 ? 'sys_deposit' : 'sys_withdraw'),
+        ],
+      ).get();
+      if (matches.length != 1) continue;
+      await customUpdate(
+        'UPDATE balance_edits SET transaction_id = ? WHERE id = ?',
+        variables: [
+          Variable<String>(matches.first.data['id'] as String),
+          Variable<String>(e.data['id'] as String),
+        ],
+      );
+    }
+  }
 
   /// Makes sure the system categories exist (older installs may lack the
   /// newer neutral-flow ones).
@@ -454,7 +504,11 @@ class AppDatabase extends _$AppDatabase {
   Future<void> updateAccount(Account a,
       {double? balanceDelta,
       String balanceSource = 'edit',
-      String? balanceNote}) async {
+      String? balanceNote,
+      String? balanceTransactionId}) async {
+    // Gold repricing moves the price, not his money, so it never carries a row
+    // even if a caller passes one.
+    if (balanceSource == 'gold') balanceTransactionId = null;
     await transaction(() async {
       final before = await _storedBalance(a.id);
       if (balanceDelta == null) {
@@ -474,6 +528,7 @@ class AppDatabase extends _$AppDatabase {
           newBalance: after,
           source: balanceSource,
           note: balanceNote,
+          transactionId: balanceTransactionId,
         );
       }
     });
@@ -497,6 +552,7 @@ class AppDatabase extends _$AppDatabase {
     required double newBalance,
     required String source,
     String? note,
+    String? transactionId,
     DateTime? at,
   }) async {
     final delta = newBalance - oldBalance;
@@ -509,6 +565,7 @@ class AppDatabase extends _$AppDatabase {
       delta: delta,
       source: source,
       note: Value(note),
+      transactionId: Value(transactionId),
       createdAt: (at ?? DateTime.now()).toIso8601String(),
     ));
   }
@@ -517,7 +574,7 @@ class AppDatabase extends _$AppDatabase {
   /// reconcile action) and records it in the same transaction. No transaction
   /// row is written: this is a balance correction, not spending.
   Future<void> applyManualBalanceDelta(String accountId, double delta,
-      {required String source, String? note}) async {
+      {required String source, String? note, String? transactionId}) async {
     if (delta == 0) return;
     await transaction(() async {
       final before = await _storedBalance(accountId);
@@ -530,12 +587,34 @@ class AppDatabase extends _$AppDatabase {
           newBalance: after,
           source: source,
           note: note,
+          transactionId: transactionId,
         );
       }
     });
   }
 
   /// Every recorded balance change, newest first, optionally for one account.
+  /// Puts a recorded edit back exactly as it was. Used by the undo of a
+  /// deleted correction: the entry comes back, so the record of it must too.
+  Future<void> restoreBalanceEdit(BalanceEdit e) async {
+    await customInsert(
+      'INSERT OR REPLACE INTO balance_edits '
+      '(id, account_id, old_balance, new_balance, delta, source, note, '
+      'transaction_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      variables: [
+        Variable<String>(e.id),
+        Variable<String>(e.accountId),
+        Variable<double>(e.oldBalance),
+        Variable<double>(e.newBalance),
+        Variable<double>(e.delta),
+        Variable<String>(e.source.key),
+        Variable<String>(e.note),
+        Variable<String>(e.transactionId),
+        Variable<String>(e.createdAt.toIso8601String()),
+      ],
+    );
+  }
+
   Future<List<BalanceEdit>> getBalanceEdits({String? accountId}) async {
     final rows = await customSelect(
       accountId == null
@@ -727,6 +806,11 @@ class AppDatabase extends _$AppDatabase {
       // deletes it (and un-marks the circle's month) right after this call.
       await customUpdate(
           'DELETE FROM bill_shares WHERE transaction_id = ?',
+          variables: [Variable<String>(id)]);
+      // A hand edit's log row names the entry it wrote, so the entry going
+      // takes the log row with it: deleting the correction is the undo, and
+      // the tile must not go on claiming an edit that no longer holds.
+      await customUpdate('DELETE FROM balance_edits WHERE transaction_id = ?',
           variables: [Variable<String>(id)]);
       await customUpdate(
           'DELETE FROM transaction_splits WHERE transaction_id = ?',
