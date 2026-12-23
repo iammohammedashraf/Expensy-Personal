@@ -6596,7 +6596,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String card_instalmentsRemainingOf(
-      String amount, num count, Object countText) {
+      Object amount, num count, Object countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,

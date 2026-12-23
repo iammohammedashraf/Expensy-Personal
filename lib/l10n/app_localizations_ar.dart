@@ -1366,7 +1366,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get more_hubDebts => 'الديون';
 
   @override
-  String get more_hubInstalments => 'التقسيط';
+  String get more_hubInstalments => 'الأقساط';
 
   @override
   String get more_exportTransactions => 'تصدير المعاملات';
@@ -6650,7 +6650,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String card_instalmentsRemainingOf(
-      String amount, num count, Object countText) {
+      Object amount, num count, Object countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,

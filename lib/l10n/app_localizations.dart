@@ -11141,7 +11141,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} left across {count, plural, =1{1 plan} other{{countText} plans}}'**
   String card_instalmentsRemainingOf(
-      String amount, num count, Object countText);
+      Object amount, num count, Object countText);
 
   /// No description provided for @card_instalmentsRemainingLine.
   ///
