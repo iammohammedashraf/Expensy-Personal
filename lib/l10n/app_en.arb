@@ -1455,7 +1455,7 @@
     }
   },
   "onboarding_restoreTrackWallet": "Import from TrackWallet (.csv)",
-  "transfer_categoryLocked": "Transfer (Default & Only Category)",
+  "transfer_categoryLocked": "Transfers between accounts - a locked category, applied to every transfer",
   "loans_noLoans": "No loans tracked yet",
   "loans_noLoansSub": "Tap + to track mortgages, personal loans, or installments",
   "certificates_noCertificatesSub": "Tap + to track bank certificates and fixed deposits",

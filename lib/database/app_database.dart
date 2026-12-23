@@ -378,18 +378,28 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> _insertDefaultCategories() async {
+    // Names and Arabic names both live here: a row seeded without its Arabic
+    // name reads in Latin on an Arabic screen, and the transfer category was
+    // seeded that way.
     const systemCats = [
-      ('sys_transfer', 'Transfer', 'transfer', 0xFF4CAF50),
-      ('sys_investment', 'Investment', 'investment', 0xFF2196F3),
-      ('sys_transfer_fee', 'Transfer fee', 'expense', 0xFF8E6E53),
+      (
+        'sys_transfer',
+        'Transfers between accounts',
+        'تحويلات بين الحسابات',
+        'transfer',
+        0xFF4CAF50
+      ),
+      ('sys_investment', 'Investment', 'استثمار', 'investment', 0xFF2196F3),
+      ('sys_transfer_fee', 'Transfer fee', 'رسوم تحويل', 'expense', 0xFF8E6E53),
     ];
     for (final c in systemCats) {
       await into(categories).insert(
         CategoriesCompanion.insert(
           id: c.$1,
           name: c.$2,
-          type: c.$3,
-          colorValue: c.$4,
+          nameAr: Value(c.$3),
+          type: c.$4,
+          colorValue: c.$5,
         ),
         mode: InsertMode.insertOrIgnore,
       );
@@ -1869,6 +1879,9 @@ class AppDatabase extends _$AppDatabase {
 
     // 7. Repair any transfer rows whose category_id was overwritten
     await _repairTransferCategories();
+    // The transfer category is the app's own and is named here, on every
+    // database that already carries the old "Transfer" row.
+    await _nameTransferCategory();
 
     // 8. Promote any orphan subcategories whose parent category is missing
     await _repairOrphanSubcategories();
@@ -1976,6 +1989,39 @@ class AppDatabase extends _$AppDatabase {
           OR description LIKE 'Credit card bill payment%'
         )
     ''');
+  }
+
+  /// Names the transfer category for what it is, on every database that
+  /// already carries it: it was seeded as "Transfer" with no Arabic name, so an
+  /// Arabic screen fell back to the Latin word. It also clears away an empty
+  /// category he once made by hand under the same name, so the app never shows
+  /// two. A hand-made category that still has rows is left alone: its rows are
+  /// not transfers (the repair above moved those), and filing real spending
+  /// under a locked category would be worse than a duplicate name.
+  Future<void> _nameTransferCategory() async {
+    await customUpdate(
+      "UPDATE categories SET name = 'Transfers between accounts', "
+      "name_ar = 'تحويلات بين الحسابات' WHERE id = 'sys_transfer'",
+    );
+    final tables = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type='table' "
+      "AND name IN ('transactions', 'transaction_splits')",
+    ).get();
+    final names = {for (final t in tables) t.data['name'] as String};
+    final unused = <String>[
+      if (names.contains('transactions'))
+        "id NOT IN (SELECT DISTINCT category_id FROM transactions "
+            "WHERE category_id IS NOT NULL)",
+      if (names.contains('transaction_splits'))
+        "id NOT IN (SELECT DISTINCT category_id FROM transaction_splits "
+            "WHERE category_id IS NOT NULL)",
+    ];
+    await customUpdate(
+      "DELETE FROM categories WHERE id != 'sys_transfer' "
+      "AND (trim(name_ar) = 'تحويلات بين الحسابات' "
+      "OR trim(name) = 'Transfers between accounts') "
+      "${unused.isEmpty ? '' : 'AND ${unused.join(' AND ')}'}",
+    );
   }
 
   /// Promotes any subcategory whose parent_id points to a missing or non-root

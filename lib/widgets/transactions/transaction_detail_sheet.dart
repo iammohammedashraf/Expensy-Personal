@@ -47,6 +47,20 @@ class _TransactionDetailCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final t = transaction;
     final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
+    // A transfer is one movement stored as two linked rows. The card reads it
+    // as the movement - where it left, where it arrived, the fee it carried -
+    // and its delete removes the pair (the provider does that for a transfer),
+    // so the card never has to name a single leg.
+    final pair = t.isTransfer && (t.transferGroupId?.isNotEmpty ?? false)
+        ? pairTransfers(app.transactions)[t.transferGroupId!]
+        : null;
+    final toAcc = pair == null
+        ? null
+        : app.accountById(pair.inn.paidViaAccountId ?? pair.inn.accountId);
+    final transferNames = (acc != null && toAcc != null)
+        ? '${acc.name} → ${toAcc.name}'
+        : null;
+    final transferFee = pair?.feeAmount ?? 0.0;
     final currency = t.currency.isNotEmpty
         ? t.currency
         : (acc?.currency ?? app.settings.currency);
@@ -84,12 +98,13 @@ class _TransactionDetailCard extends StatelessWidget {
                         // row does.
                         t.isCorrection
                             ? l10n.correction_title
-                            : t.description.isEmpty
-                                ? (mainCat != null
-                                    ? app.categoryDisplayName(mainCat.id,
-                                        fallback: mainCat.name)
-                                    : t.type)
-                                : t.description,
+                            : transferNames ??
+                                (t.description.isEmpty
+                                    ? (mainCat != null
+                                        ? app.categoryDisplayName(mainCat.id,
+                                            fallback: mainCat.name)
+                                        : t.type)
+                                    : t.description),
                         style: const TextStyle(
                             color: Ember.text,
                             fontSize: 17,
@@ -108,7 +123,9 @@ class _TransactionDetailCard extends StatelessWidget {
                         style: TextStyle(
                             color: t.isCorrection
                                 ? Ember.muted
-                                : (isIncome ? Ember.income : Ember.text),
+                                : (t.isTransfer
+                                    ? Ember.transfer
+                                    : (isIncome ? Ember.income : Ember.text)),
                             fontSize: 22,
                             fontWeight: FontWeight.w800),
                       ),
@@ -127,7 +144,10 @@ class _TransactionDetailCard extends StatelessWidget {
                   icon: const Icon(Icons.delete_outline_rounded,
                       size: 19, color: Ember.faint),
                   onPressed: () async {
-                    if (!await showDeleteConfirm(context, t.description)) {
+                    // A transfer is named by its two ends, not by the leg the
+                    // card was opened from.
+                    if (!await showDeleteConfirm(
+                        context, transferNames ?? t.description)) {
                       return;
                     }
                     await app.deleteTransaction(t.id);
@@ -143,14 +163,21 @@ class _TransactionDetailCard extends StatelessWidget {
               child: EmberGroup(children: [
                 if (acc != null)
                   EmberRow(
-                    icon: Icons.account_balance_wallet_outlined,
+                    icon: toAcc != null
+                        ? Icons.swap_horiz_rounded
+                        : Icons.account_balance_wallet_outlined,
                     label: l10n.detail_account,
-                    value: acc.name,
+                    value: transferNames ?? acc.name,
                     accent: Ember.accent,
                   ),
                 if (mainCat != null)
                   EmberRow(
-                    icon: Icons.sell_outlined,
+                    // The transfer category is the app's own and cannot be
+                    // swapped for another, so the card says so with the same
+                    // lock the entry form shows.
+                    icon: t.isTransfer
+                        ? Icons.lock_outline_rounded
+                        : Icons.sell_outlined,
                     label: l10n.detail_category,
                     // The direction is the only thing a correction was filed
                     // under, and it is a word in his language, not the
@@ -161,6 +188,10 @@ class _TransactionDetailCard extends StatelessWidget {
                             : l10n.correction_withdrawal)
                         : app.categoryDisplayName(mainCat.id,
                             fallback: mainCat.name),
+                    // The transfer category is named in full, on two lines if
+                    // it needs them: a locked category whose name is cut to
+                    // "Transfers between a..." tells him nothing.
+                    valueMaxLines: t.isTransfer ? 2 : 1,
                     accent: Ember.accent,
                   ),
                 EmberRow(
@@ -175,13 +206,13 @@ class _TransactionDetailCard extends StatelessWidget {
                           Localizations.localeOf(context).languageCode),
                   accent: Ember.accent,
                 ),
-                if (fees.isNotEmpty)
+                if (fees.isNotEmpty || transferFee > 0)
                   EmberRow(
                     icon: Icons.receipt_long_outlined,
                     label: l10n.detail_fee,
                     value: formatAmount(
-                        feeTotal(fees),
-                        fees.first.currency.isEmpty
+                        fees.isNotEmpty ? feeTotal(fees) : transferFee,
+                        fees.isEmpty || fees.first.currency.isEmpty
                             ? currency
                             : fees.first.currency),
                     accent: Ember.accent,
