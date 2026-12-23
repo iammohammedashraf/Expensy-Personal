@@ -11264,6 +11264,12 @@ abstract class AppLocalizations {
   /// **'Spent'**
   String get position_spent;
 
+  /// No description provided for @position_transfers.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfers'**
+  String get position_transfers;
+
   /// No description provided for @position_income.
   ///
   /// In en, this message translates to:

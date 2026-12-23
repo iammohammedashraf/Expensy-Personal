@@ -53,7 +53,7 @@ class TransferPairTile extends StatelessWidget {
         listenOnly: true,
         borderRadius: BorderRadius.circular(14),
         shadowBlur: 10,
-        child: child: ListTile(
+        child: ListTile(
         // The row is exactly as tall as every other row in the list, fee or no
         // fee. A fee used to switch the tile to the three-line height, which
         // left one line standing taller than its neighbours and read as a gap;

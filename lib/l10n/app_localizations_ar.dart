@@ -6746,6 +6746,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get position_spent => 'المصروف';
 
   @override
+  String get position_transfers => 'تحويلات';
+
+  @override
   String get position_income => 'الدخل';
 
   @override
