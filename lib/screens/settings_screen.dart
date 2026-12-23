@@ -524,7 +524,8 @@ class _SettingsBodyState extends State<SettingsBody> {
                       title: Text(l10n.more_categories,
                           style: const TextStyle(fontWeight: FontWeight.w700)),
                       subtitle: Text(
-                          l10n.more_categoriesSub(Numerals.count(app.userCategories.length))),
+                          l10n.more_categoriesSub(app.userCategories.length,
+                              Numerals.count(app.userCategories.length))),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => Navigator.of(context).push(ExpensyRoute(
                           builder: (_) => const CategoriesScreen())),

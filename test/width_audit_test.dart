@@ -30,6 +30,7 @@ import 'package:expensy/screens/outlook_screen.dart';
 import 'package:expensy/screens/recurring_screen.dart';
 import 'package:expensy/screens/settings_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/utils/app_version.dart';
 
 // The settings rows live on the More screen now. This wraps them in a scroll so
 // a test can still render them on their own, without a second screen class.
