@@ -1235,9 +1235,14 @@ class AccountPeriodMath {
     final out = <String, double>{};
     for (final t in txs) {
       final share = app.txShareForAccount(t, acc.id);
-      final signed = t.type == 'income' ? share : -share;
+      // A correction's direction is its category, not its type: the row that a
+      // hand edit to the balance posts is type 'correction', so reading the
+      // type alone made money added to the account read as money taken out.
+      final sign = t.isCorrection
+          ? (t.isCorrectionDeposit ? 1.0 : -1.0)
+          : (t.type == 'income' ? 1.0 : -1.0);
       final key = label(t.date);
-      out[key] = (out[key] ?? 0) + signed;
+      out[key] = (out[key] ?? 0) + sign * share;
     }
     return out;
   }

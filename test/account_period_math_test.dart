@@ -110,6 +110,30 @@ void main() {
     expect(accountRowMatchesFilter(transfer, 'all'), isTrue);
   });
 
+  test('a balance correction moves the day the way it moved the balance', () {
+    // The row a hand edit posts is type 'correction'; its direction is its
+    // category. Reading the type alone made money added read as money taken.
+    AppTransaction correction(String id, String category, double amount) =>
+        AppTransaction(
+            id: id,
+            type: 'correction',
+            amount: amount,
+            description: id,
+            accountId: 'cib',
+            categoryId: category,
+            date: DateTime(2026, 12, 22));
+    final totals = AccountPeriodMath.dayNet(
+        app,
+        bank,
+        [
+          correction('added', 'sys_deposit', 500),
+          correction('taken', 'sys_withdraw', 120),
+        ],
+        (d) => '${d.year}-${d.month}-${d.day}');
+    expect(totals['2026-12-22'], closeTo(380, 0.001),
+        reason: '+500 added to the account, -120 taken out of it');
+  });
+
   test('a day with nothing on it has no figure', () {
     final totals = AccountPeriodMath.dayNet(
         app, bank, const <AppTransaction>[], (d) => '${d.year}-${d.month}');
