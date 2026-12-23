@@ -41,6 +41,9 @@ class CardDetailScreen extends StatelessWidget {
     String fmt(double v) => formatAmount(v, currency);
 
     final statement = acc.isCreditLike ? app.getCreditCardStatement(acc) : null;
+    // What the running plans will still take. It belongs in the sentence that
+    // explains the available figure, not in a row of its own competing with it.
+    final committed = app.cardCommitment(acc.id).stillToBeBilled;
     final linked = acc.linkedAccountId != null
         ? app.accountById(acc.linkedAccountId!)
         : null;
@@ -245,11 +248,15 @@ class CardDetailScreen extends StatelessWidget {
                                   ),
                                 )
                               : EmberMoney(
-                                  fmt(statement.availableCredit),
+                                  // What he can actually still spend, not
+                                  // the limit less the statement alone.
+                                  fmt(app.cardSpendableCredit(acc, statement)),
                                   size: 14,
-                                  color: statement.availableCredit <= 0
-                                      ? kDangerColor
-                                      : Ember.text,
+                                  color:
+                                      app.cardSpendableCredit(acc, statement) <=
+                                              0
+                                          ? kDangerColor
+                                          : Ember.text,
                                   weight: FontWeight.w800,
                                 ),
                         ],
@@ -284,6 +291,18 @@ class CardDetailScreen extends StatelessWidget {
                                 ? l10n.creditCard_unbilledBalance
                                 : '${l10n.creditCard_unbilledBalance} '
                                     '${fmt(statement.unbilledBalance)}',
+                            style: const TextStyle(
+                                color: Ember.text,
+                                fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                        if (committed > 0) ...[
+                          const TextSpan(text: '   ·   '),
+                          TextSpan(
+                            text: hideBalance
+                                ? l10n.creditCard_stillToBeBilled
+                                : '${fmt(committed)} '
+                                    '${l10n.creditCard_stillToBeBilled}',
                             style: const TextStyle(
                                 color: Ember.text,
                                 fontWeight: FontWeight.w800),
@@ -343,42 +362,6 @@ class CardDetailScreen extends StatelessWidget {
                         style: const TextStyle(
                             fontSize: 13, fontWeight: FontWeight.w600)),
                   ),
-                Builder(builder: (ctx) {
-                  // One figure, from the provider, shared with the Accounts
-                  // screen: what the running plans will still take.
-                  final committed = app.cardCommitment(acc.id).stillToBeBilled;
-                  if (committed <= 0 || statement == null) {
-                    return const SizedBox.shrink();
-                  }
-                  return Column(children: [
-                    ListTile(
-                      key: const Key('instalmentCommitted'),
-                      dense: true,
-                      leading: const Icon(Icons.event_repeat_rounded, size: 20),
-                      title: Text(l10n.creditCard_stillToBeBilled,
-                          style: const TextStyle(fontSize: 13)),
-                      trailing: EmberMoney(
-                fmt(committed),
-                size: 13,
-                weight: FontWeight.w600,
-              ),
-                    ),
-                    if (statement.creditLimit > 0)
-                      ListTile(
-                        key: const Key('availableAfterInstalments'),
-                        dense: true,
-                        leading: const Icon(Icons.savings_outlined, size: 20),
-                        title: Text(l10n.creditCard_availableAfterInstalments,
-                            style: const TextStyle(fontSize: 13)),
-                        trailing: EmberMoney(
-                
-                            fmt(statement.availableCredit - committed),
-                size: 13,
-                weight: FontWeight.w600,
-              ),
-                      ),
-                  ]);
-                }),
                 Builder(builder: (ctx) {
                   final rp = app.accountReconcilePreview(acc);
                   final off = (rp.computed - rp.current).abs() >= 0.005;

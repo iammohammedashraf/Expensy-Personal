@@ -1082,6 +1082,19 @@ class AppProvider extends ChangeNotifier {
   /// The posted balance does not carry this - an instalment that has not been
   /// billed yet is not debt, but the money is spoken for - so the screens read
   /// both figures and never show "nothing due" while something is scheduled.
+  /// What he can still spend on a card: the limit less the statement balance,
+  /// the spending not yet billed, and what the running plans will still take.
+  /// One figure with one meaning, so the card page cannot show a comfortable
+  /// "available" at the top and the true one in a row underneath it.
+  double cardSpendableCredit(Account account, CreditCardStatement statement) {
+    final limit = statement.creditLimit;
+    if (limit <= 0) return 0;
+    final committed = cardCommitment(account.id).stillToBeBilled;
+    final free =
+        limit - statement.statementBalance - statement.unbilledBalance - committed;
+    return free < 0 ? 0 : free;
+  }
+
   CardCommitment cardCommitment(String accountId) {
     double total = 0;
     double nextAmount = 0;
