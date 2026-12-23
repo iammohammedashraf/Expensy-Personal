@@ -9,7 +9,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/app_provider.dart';
 import '../utils/notification_permissions.dart';
 import '../theme/app_theme.dart';
-import '../theme/theme_tints.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/version_indicator.dart';
 import 'theming_screen.dart';

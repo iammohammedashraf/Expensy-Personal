@@ -645,7 +645,6 @@ class _Row extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
-    this.subtitle,
     this.trailing,
     this.onTap,
   });
@@ -653,7 +652,6 @@ class _Row extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -678,13 +676,6 @@ class _Row extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       color: Ember.text),
                 ),
-                if (subtitle != null && subtitle!.isNotEmpty)
-                  Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, color: Ember.faint),
-                  ),
               ],
             ),
           ),
