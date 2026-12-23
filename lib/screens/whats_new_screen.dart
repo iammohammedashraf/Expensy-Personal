@@ -3,6 +3,7 @@
 // version lives in Settings > Changelog (changelog_screen.dart). No network,
 // no extra packages. Content is the list below.
 import 'package:flutter/material.dart';
+import '../changelog/launch_record.dart';
 import '../utils/app_version.dart';
 import '../utils/numerals.dart';
 import 'package:provider/provider.dart';
@@ -2412,6 +2413,10 @@ const String _prefKey = 'whats_new_silenced_version';
 /// that control silences it, and only for this version.
 Future<void> maybeShowWhatsNew(BuildContext context) async {
   final prefs = await SharedPreferences.getInstance();
+  // The baseline, written before anything can return early. A fresh install, a
+  // silenced version and a card that never drew all move the mark here, so the
+  // next card can never cover two versions of notes at once.
+  await recordLaunch(prefs, version: kAppVersion, build: kAppBuild);
   final silenced = prefs.getString(_prefKey);
   if (silenced == kAppVersion) return;
   if (!context.mounted) return;

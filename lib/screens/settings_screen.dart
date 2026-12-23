@@ -652,7 +652,7 @@ class _SettingsBodyState extends State<SettingsBody> {
                           future: PackageInfo.fromPlatform(),
                           builder: (context, snapshot) {
                             final versionText = snapshot.hasData
-                                ? 'v$kAppVersion $kAppVersionName (${snapshot.data!.buildNumber})'
+                                ? 'v$kAppVersion · b$kAppBuild'
                                 : 'v...';
                             return Container(
                               padding: const EdgeInsets.symmetric(

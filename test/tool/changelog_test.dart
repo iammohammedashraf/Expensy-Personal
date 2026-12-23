@@ -1,0 +1,124 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../tool/changelog.dart' as tool;
+
+const String sample = '''
+# Changelog
+
+<!-- works
+one-figure:
+  en: One Figure
+  ar: رقم واحد
+  opened: 1.22.0.0
+-->
+
+## [1.22.1.2.132] - 2026-12-22 · one-figure
+
+### Added
+- **The updater installs again.** It lands in the app's files directory now.
+
+## [1.22.1.2.131] - 2026-12-21 · one-figure
+
+### Fixed
+- **The accounts row carries both.** The balance is the row's figure again.
+
+<!-- ar -->
+# سجل التغيير
+
+<!-- works
+one-figure:
+  en: One Figure
+  ar: رقم واحد
+  opened: 1.22.0.0
+-->
+
+## [1.22.1.2.132] - 2026-12-22 · one-figure
+
+### جديد
+- **المحدّث بيرجع يثبّت.** بينزل في فولدر التطبيق دلوقتي.
+
+## [1.22.1.2.131] - 2026-12-21 · one-figure
+
+### اتصلح
+- **سطر الحساب بقى شايل الاتنين.** الرصيد رجع هو رقم السطر.
+''';
+
+void main() {
+  test('one entry per build, newest first, both languages paired', () {
+    final record = tool.parseRecord(sample);
+    tool.validate(record);
+
+    expect(record.entries.length, 2);
+    expect(record.latest.version, '1.22.1.2.132');
+    expect(record.latest.build, '132');
+    expect(record.latest.releaseVersion, '1.22.1.2');
+    expect(record.latest.tag, 'v1.22.1.2');
+    expect(record.latest.lines.first.title, 'The updater installs again');
+    expect(record.latest.lines.first.detail, contains('files directory'));
+    expect(record.latest.lines.first.titleAr, contains('المحدّث'));
+  });
+
+  test('a name used by two works is refused', () {
+    final broken = sample.replaceAll('en: One Figure\n  ar: رقم واحد\n  opened: 1.22.0.0\n-->\n\n## [1.22.1.2.132]',
+        'en: One Figure\n  ar: رقم واحد\n  opened: 1.22.0.0\nother:\n  en: One Figure\n  ar: تاني\n  opened: 1.22.0.0\n-->\n\n## [1.22.1.2.132]');
+    expect(() => tool.parseRecord(broken), throwsA(isA<tool.ChangelogException>()));
+  });
+
+  test('an Arabic half with a missing line is refused', () {
+    final broken = sample.replaceFirst('- **سطر الحساب بقى شايل الاتنين.** الرصيد رجع هو رقم السطر.\n', '');
+    expect(() => tool.parseRecord(broken), throwsA(isA<tool.ChangelogException>()));
+  });
+
+  test('versions that are not strictly newest-first are refused', () {
+    final record = tool.parseRecord(sample);
+    final swapped = tool.Record(record.works, record.entries.reversed.toList());
+    expect(() => tool.validate(swapped), throwsA(isA<tool.ChangelogException>()));
+  });
+
+  test('a line pointing at a work the table has not got is refused', () {
+    final broken = sample.replaceFirst('The balance is the row\'s figure again.',
+        'The balance is the row\'s figure again. <!-- work: ghost -->');
+    expect(() => tool.parseRecord(broken), throwsA(isA<tool.ChangelogException>()));
+  });
+
+  test('the committed generated file matches the record, or the gate fails', () {
+    final record = tool.parseRecord(File('CHANGELOG.md').readAsStringSync());
+    tool.validate(record);
+    final want = tool.generateDart(record);
+    final have = File('lib/generated/changelog.g.dart').readAsStringSync();
+    expect(have, want, reason: 'run: dart run tool/changelog.dart');
+  });
+
+  test('the four version places agree with the record', () {
+    final record = tool.parseRecord(File('CHANGELOG.md').readAsStringSync());
+    final latest = record.latest;
+
+    final appVersion = File('lib/utils/app_version.dart').readAsStringSync();
+    expect(appVersion, contains("kAppVersion = '${latest.version}'"));
+    expect(appVersion, contains('kAppBuild = ${latest.build}'));
+
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec, contains('version: 1.22.1+${latest.build}'));
+
+    final gradle = File('android/app/build.gradle').readAsStringSync();
+    expect(gradle, contains('versionName = "${latest.version}"'));
+
+    final settings = File('lib/screens/settings_screen.dart').readAsStringSync();
+    expect(settings, contains("'v\$kAppVersion · b\$kAppBuild'"));
+  });
+
+  test('the release body and the asset names come from the same record', () {
+    final record = tool.parseRecord(sample);
+    final body = tool.generateReleaseBody(record, record.latest);
+    expect(body, contains('## One Figure'));
+    expect(body, contains('`1.22.1.2.132`'));
+    expect(body, contains('### Added'));
+
+    final out = tool.outputs(record);
+    expect(out['tag'], 'v1.22.1.2');
+    expect(out['name'], 'Qirsh 1.22.1.2 · One Figure');
+    expect(out['asset'], 'Qirsh-v1.22.1.2.132.apk');
+  });
+}
