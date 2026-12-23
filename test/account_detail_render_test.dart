@@ -61,6 +61,11 @@ Future<AppProvider> _seed() async {
   // the groceries, and the five before those hold the salary.
   app.settings.periodType = 'pastDays';
   app.settings.periodPastDays = 5;
+  // A hand edit inside the period, so the frame carries the period's third
+  // figure and not only income and spending: a balance change is not income,
+  // and a frame without one cannot show that.
+  final cib = app.accounts.firstWhere((a) => a.name == 'CIB');
+  await app.updateAccount(cib.copyWith(balance: cib.balance + 250));
   return app;
 }
 
