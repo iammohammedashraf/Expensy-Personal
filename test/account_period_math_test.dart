@@ -44,7 +44,11 @@ void main() {
         amount: amount,
         description: id,
         accountId: accountId,
-        categoryId: type == 'income' ? 'sys_deposit' : 'sys_transfer',
+        // A plain entry is not a transfer: only the rows that carry a group
+        // are, which is what the filter test needs to tell apart.
+        categoryId: type == 'income'
+            ? 'sys_deposit'
+            : (group != null ? 'sys_transfer' : 'cat_food'),
         date: date,
         transferGroupId: group,
       );

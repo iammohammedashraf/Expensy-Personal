@@ -91,9 +91,23 @@ void main() {
     });
 
     test('a reconcile posts a row and points at it', () async {
-      // Drift: the stored balance no longer matches the transactions.
+      // A ledger that says 1000, and a stored balance that drifted 250 above
+      // it. Reconcile makes the balance match the ledger, so the fixture has
+      // to hold a ledger: an account whose balance has no rows behind it
+      // reconciles to zero, which is the app's own rule and not this test's.
+      await provider.addTransaction(AppTransaction(
+        id: 'seed_in',
+        type: 'income',
+        amount: 1000,
+        description: 'Opening',
+        accountId: 'a1',
+        categoryId: 'sys_deposit',
+        date: DateTime(2026, 12, 20),
+      ));
       await DBHelper.applyBalanceDelta('a1', 250);
       provider.accounts = await DBHelper.getAccounts();
+      expect(provider.accountById('a1')!.balance, 2250,
+          reason: '2000 after the entry, 250 of drift on top');
 
       await provider.reconcileAccountBalance('a1');
 
