@@ -39,6 +39,62 @@ class ReleaseNotes {
 }
 
 const List<ReleaseNotes> kReleaseNotes = [
+  ReleaseNotes('1.22.2.0.134', 'One Door', Color(0xFFFF6F5E), [
+    ChangeItem(
+        Icons.explore_rounded,
+        'المركز, in three bands',
+        'A fourth tab between المعاملات and المزيد. Now: safe to spend with the two lines that explain it, the shortfall when the plan goes under, net worth as a row and the reserve. Next: what is due in thirty days with its parts, the next five dues and the next three months. Past: the period\'s spending and income, the change against the window before it, the biggest expense and the top six categories.',
+        kind: ChangeKind.feature,
+        titleAr: 'المركز، على تلات شرايط',
+        detailAr:
+            'تاب رابع بين المعاملات والمزيد. دلوقتي: الآمن للصرف بالسطرين اللي بيشرحوه، والعجز لما الخطة تنزل تحت، وصافي الثروة كسطر، والاحتياطي. الجاي: اللي مستحق في تلاتين يوم بمكوّناته، وخمس استحقاقات جاية، وتلات شهور جاية. اللي فات: صرف الفترة ودخلها، والتغيّر مقابل الفترة اللي قبلها، وأكبر مصروف، وأكبر ست فئات.',
+    ),
+    ChangeItem(
+        Icons.pie_chart_outline_rounded,
+        'The thirty-day total says its parts',
+        'Bills, instalments, loans and what he owes people: four parts that sum to the headline. Every line it counted before is in one of the four, and savings goals stay outside it, so the figure does not move.',
+        kind: ChangeKind.feature,
+        titleAr: 'إجمالي التلاتين يوم بقى بيقول مكوّناته',
+        detailAr:
+            'فواتير، وأقساط، وقروض، واللي هو مدين بيه لناس: أربع حتت مجموعهم هو العنوان. وكل سطر كان داخل فيه موجود في واحدة من الأربعة، ومدخرات الأهداف فضلت برّه، فالرقم ما اتحركش.',
+    ),
+    ChangeItem(
+        Icons.touch_app_rounded,
+        'Every figure opens its rows',
+        'Spent opens the transactions list on the period\'s expenses and income on its income, with the period as a chip under the header and a clear. The filter sheet gains a period row: both ends picked together, an any-period state, and a place in the active strip and in reset-all.',
+        kind: ChangeKind.feature,
+        titleAr: 'كل رقم بيفتح سطوره',
+        detailAr:
+            'المصروف بيفتح قايمة المعاملات على مصاريف الفترة، والدخل على دخلها، والفترة كشريحة تحت الهيدر بزرار مسح. وشيت الفلتر بقى فيه سطر فترة: الطرفين بيتختاروا مع بعض، وحالة «أي فترة»، ومكان في شريط الفلاتر الشغّالة وفي مسح الكل.',
+    ),
+    ChangeItem(
+        Icons.grid_view_rounded,
+        'Five sheets and a month grid',
+        'Safe to spend\'s arithmetic, worth\'s composition with a door on every row, the forward list, a month\'s projection and a day\'s lines. The Next band gets a month grid: one cell per day, a dot where something is due, today outlined, and a cell opens that day.',
+        kind: ChangeKind.feature,
+        titleAr: 'خمس شيتات وشبكة شهر',
+        detailAr:
+            'حساب الآمن للصرف، وتكوين الثروة وعلى كل سطر باب، وقايمة الالتزامات الجاية، وتوقّع شهر، وسطور يوم. وشريط الجاي خد شبكة شهر: خانة لكل يوم، ونقطة على كل يوم عليه حاجة، والنهاردة متحوّط، والخانة بتفتح اليوم.',
+    ),
+    ChangeItem(
+        Icons.swap_horiz_rounded,
+        'Trends is a sheet in المركز',
+        'Analysis goes from four tabs to three: this month, year by year, Wrapped. The Trends body is the same widget on the same engine, hosted by the Past band, so nothing is recomputed. The tile on Home that opened Trends opens the Past band.',
+        kind: ChangeKind.change,
+        titleAr: 'الاتجاهات بقت شيت في المركز',
+        detailAr:
+            'التحليل بقى تلات تابات بدل أربعة: الشهر ده، سنة بسنة، والتغليف. وجسم الاتجاهات هو نفس الويدجت على نفس المحرك، مضيفه شريط اللي فات، فمفيش حاجة بتتحسب تاني. والبلاطة في الرئيسية اللي كانت بتفتح الاتجاهات بقت بتفتح شريط اللي فات.',
+    ),
+    ChangeItem(
+        Icons.settings_rounded,
+        'More is one door',
+        'The gear, the subtitle, the net-worth hero and the Settings card are gone; the four sections are one grid under الأدوات. The settings body is four sections with the theme, language and currency chips on top, drawn by More and nowhere else.',
+        kind: ChangeKind.change,
+        titleAr: 'المزيد بقى باب واحد',
+        detailAr:
+            'الجير، والسطر اللي تحته، وهيرو صافي الثروة، وكارت الإعدادات اتشالوا؛ الأقسام الأربعة بقوا شبكة واحدة تحت الأدوات. وجسم الإعدادات أربع أقسام والتلات شرائح فوق، بيترسم في المزيد وبس.',
+    ),
+  ], headlineAr: 'باب واحد'),
   ReleaseNotes('1.22.1.3.133', 'Counted Once', Color(0xFFFF6F5E), [
     ChangeItem(
         Icons.filter_alt_off_rounded,

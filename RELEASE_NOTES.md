@@ -7,6 +7,62 @@ read, and an Arabic screen shows nothing rather than an English body mangled by
 the direction.
 -->
 
+## Qirsh 1.22.2.0.134 "One Door"
+
+Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
+
+The screens that each answered a piece of where you stand are one screen now, and the settings that were behind a gear are rows on the page you already open. المركز opens on three bands: what is safe to spend now, what is coming in the next thirty days, and what the period did. Trends, the net-worth figure and the calendar's forward list are rows and sheets inside it instead of screens of their own. More carries the whole settings body under its tools, four sections with the three chips on top. The round's own reason: every figure on المركز opens the rows behind it, and the thirty-day total says what it is made of.
+
+**New**
+
+- **A fourth tab.** المركز sits in the bar between المعاملات and المزيد, and it is where the app answers where you stand.
+- **المركز, in three bands.** Now: safe to spend with the two lines that explain it, the shortfall when the plan goes under, net worth as a row and the reserve. Next: what is due in thirty days with its parts, the next five dues and the next three months. Past: the period's spending and income, the change against the window before it, the biggest expense and the top six categories, each opening its own rows, and a row into the full analysis.
+- **The thirty-day total says its parts.** Bills, instalments, loans and what he owes people, four parts that sum to the headline. Every line it counted before is in one of the four and savings goals stay outside it, so the headline figure does not move.
+- **Five sheets.** Safe to spend's arithmetic, with every committed amount and its date, the reserve, the lowest point and the circles the plan leaves out; Worth, with a door on every row and add-an-asset; the forward list, from the thirty-day total; a month's projection, itemized; and a day, with the lines due and the transactions recorded. A row that names an object opens it, and a row that only names a figure does not pretend to.
+- **A month grid.** One cell per day, a dot on every day something is due, today outlined, and a cell opens that day's sheet. The week starts on Saturday.
+- **Every figure opens its rows.** Spent opens the transactions list on the period's expenses and income on its income. The list shows the period as a chip under the header with a clear, because a filter the reader cannot see is a filter they will read as missing money, and it counts as one active filter so the badge agrees with the list. The filter sheet gains a period row beside the amount range: both ends picked together, an any-period state when nothing is set, a clear, and a place in the active-filter strip and in reset-all.
+- **Trends is a sheet in المركز.** Analysis goes from four tabs to three: this month, year by year, Wrapped. The Trends body is the same widget on the same engine, hosted by the Past band, so nothing is recomputed and no money code moved. The tile on Home that opened Trends opens the Past band.
+
+**Changed**
+
+- **More is one door.** The gear, the "N tools" subtitle, the net-worth hero and the Settings card are gone from More; its four sections are one grid under الأدوات, and the three cards whose rows now live in Settings are gone from it. The settings body is drawn by More and nowhere else, so no tree can hold two settings screens.
+- **The settings body is four sections, with the three chips on top.** Theme, language and currency jump to their row, then العرض, المعاملات, البيانات والنسخ الاحتياطي and حول. Haptics moves into العرض, currency and categories into المعاملات, the display name into حول, and trash into البيانات beside the new backup and export rows and a count line. Out: the dynamic-colour switch, the What's new row and the developer dialog. The privacy row is a line under حول instead of a row with no action.
+- **The net-worth doors lead to the composition.** Home's net-worth card, the net-worth history tile and the net-worth shortcut inside Accounts open the Position screen with the Worth sheet already up. More drops the outlook, net worth and calendar cards, because their doors are in the tab now.
+
+**Fixed**
+
+- **The Cashew import button speaks the screen's language.** It was a hardcoded English label in an otherwise localised screen, so an Arabic phone showed it in English.
+- **The band labels keep their joins in Arabic.** The letter-spacing that makes NOW and NEXT read as labels pulled the Arabic word apart, so it is off in Arabic, as it is on the account group headers.
+
+<!-- ar -->
+
+## قرش 1.22.2.0.134 «باب واحد»
+
+بناء أندرويد شخصي (arm64 release APK). بيتثبّت فوق اللي قبله وبيحافظ على بياناتك. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, والحق الأصلي محفوظ.
+
+الشاشات اللي كل واحدة كانت بترد على حتة من «أنا واقف فين» بقت شاشة واحدة، والإعدادات اللي كانت ورا جير بقت سطور في الصفحة اللي بتفتحها أصلاً. المركز بيفتح على تلات شرايط: اللي آمن تصرفه دلوقتي، واللي جاي في التلاتين يوم، واللي الفترة عملته. والاتجاهات ورقم صافي الثروة وقايمة الالتزامات الجاية بقت سطور وشيتات جواه بدل شاشات لوحدها. والمزيد شايل جسم الإعدادات كله تحت أدواته، أربع أقسام والتلات شرائح فوق. وسبب الجولة نفسه: كل رقم في المركز بيفتح السطور اللي وراه، وإجمالي التلاتين يوم بقى بيقول مكوّناته.
+
+**جديد**
+
+- **تاب رابع.** المركز قعد في الشريط بين المعاملات والمزيد، وهو مكان إجابة التطبيق عن «أنا واقف فين».
+- **المركز، على تلات شرايط.** دلوقتي: الآمن للصرف بالسطرين اللي بيشرحوه، والعجز لما الخطة تنزل تحت، وصافي الثروة كسطر، والاحتياطي. الجاي: اللي مستحق في تلاتين يوم بمكوّناته، وخمس استحقاقات جاية، وتلات شهور جاية. اللي فات: صرف الفترة ودخلها، والتغيّر مقابل الفترة اللي قبلها، وأكبر مصروف، وأكبر ست فئات، كل واحد بيفتح سطوره، وسطر للتحليل الكامل.
+- **إجمالي التلاتين يوم بقى بيقول مكوّناته.** فواتير، وأقساط، وقروض، واللي هو مدين بيه لناس: أربع حتت مجموعهم هو العنوان. وكل سطر كان داخل فيه موجود في واحدة من الأربعة، ومدخرات الأهداف فضلت برّه، فالعنوان ما اتحركش.
+- **خمس شيتات.** حساب الآمن للصرف، وكل مبلغ محجوز بتاريخه، والاحتياطي، وأوطى نقطة، والدواير اللي الخطة بتستبعدها؛ والثروة، وعلى كل سطر باب وزرار إضافة أصل؛ وقايمة الالتزامات الجاية، من إجمالي التلاتين يوم؛ وتوقّع شهر، مفصّل؛ ويوم، بالسطور المستحقة والمعاملات المسجّلة. والسطر اللي بيسّمّي حاجة بيفتحها، والسطر اللي بيسّمّي رقم بس ما بيدّعيش.
+- **شبكة الشهر.** خانة لكل يوم، ونقطة على كل يوم عليه حاجة مستحقة، والنهاردة متحوّط، والخانة بتفتح شيت اليوم. والأسبوع بيبدأ السبت.
+- **كل رقم بيفتح سطوره.** المصروف بيفتح قايمة المعاملات على مصاريف الفترة، والدخل على دخلها. والقايمة بتوري الفترة كشريحة تحت الهيدر بزرار مسح، لأن فلتر القاري مش شايفه بيقراه فلتر ناقص فلوس، وبيتحسب كفلتر واحد شغّال فالشريحة تتفق مع القايمة. وشيت الفلتر بقى فيه سطر فترة جنب مدى المبلغ: الطرفين بيتختاروا مع بعض، وحالة «أي فترة» لما مفيش حاجة، ومسح، ومكان في شريط الفلاتر الشغّالة وفي مسح الكل.
+- **الاتجاهات بقت شيت في المركز.** التحليل بقى تلات تابات بدل أربعة: الشهر ده، سنة بسنة، والتغليف. وجسم الاتجاهات هو نفس الويدجت على نفس المحرك، مضيفه شريط اللي فات، فمفيش حاجة بتتحسب تاني ومفيش كود فلوس اتحرك. والبلاطة في الرئيسية اللي كانت بتفتح الاتجاهات بقت بتفتح شريط اللي فات.
+
+**اللي اتغيّر**
+
+- **المزيد بقى باب واحد.** الجير، وسطر «N أدوات»، وهيرو صافي الثروة، وكارت الإعدادات اتشالوا من المزيد؛ أقسامه الأربعة بقوا شبكة واحدة تحت الأدوات، والتلات كروت اللي سطورهم بقت في الإعدادات اتشالوا منه. وجسم الإعدادات بيترسم في المزيد وبس، فمفيش شجرة بتحمل شاشتين إعدادات.
+- **جسم الإعدادات أربع أقسام، والتلات شرائح فوق.** الثيم واللغة والعملة بينطّوا لسطرهم، وبعدهم العرض، والمعاملات، والبيانات والنسخ الاحتياطي، وحول. الاهتزاز راح للعرض، والعملة والفئات راحوا للمعاملات، واسمك راح لحول، وسلة المهملات راحت للبيانات جنب سطور الباك اب والتصدير الجديدة وسطر عدّ. وخرج: سويتش اللون الديناميكي، وسطر «الجديد في»، ونافذة المطوّر. وسطر الخصوصية بقى سطر تحت حول بدل سطر من غير فعل.
+- **أبواب صافي الثروة بقت بتوصل للتكوين.** كارت صافي الثروة في الرئيسية، وبلاطة تاريخه، والاختصار جوه الحسابات، بيفتحوا شاشة المركز وشيت الثروة مفتوح. والمزيد شال كروت النظرة المستقبلية وصافي الثروة والتقويم، لأن أبوابهم بقت في التاب.
+
+**اللي اتصلّح**
+
+- **زرار استيراد كاشيو بقى بلغة الشاشة.** كان ليبل إنجليزي مكتوب في شاشة متعرّبة بالكامل، فالموبايل العربي كان بيوريه بالإنجليزي.
+- **عناوين الشرايط بقت محافظة على وصلاتها في العربي.** المسافة بين الحروف اللي بتخلي NOW وNEXT يتقروا كعنوان كانت بتفك الكلمة العربي، فاتشالت من العربي زي ما اتشالت من عناوين مجموعات الحسابات.
+
 ## Qirsh 1.22.1.3.133 "Counted Once"
 
 Personal Android build (arm64 release APK). Installs over the previous build and keeps your data. Fork of [mina-android/Expensy](https://github.com/mina-android/Expensy), GPL-3.0, original attribution kept.
