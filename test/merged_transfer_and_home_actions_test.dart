@@ -126,7 +126,13 @@ void main() {
     // Transfer-specific sections: FROM, TO, locked Transfer category, shared Description & Note
     expect(find.text('FROM'), findsOneWidget);
     expect(find.text('TO'), findsOneWidget);
-    expect(find.text('Transfer (Default & Only Category)'), findsOneWidget);
+    // The category row is the locked system category now, named and marked,
+    // not the hardcoded label the screen used to print.
+    expect(
+        find.text(
+            'Transfers between accounts - a locked category, applied to every transfer'),
+        findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
     // A transfer names itself FROM and TO: the description row and the fee
     // row are gone, the fee now living in the chip under the amount.
     expect(find.text('Description'), findsNothing);
