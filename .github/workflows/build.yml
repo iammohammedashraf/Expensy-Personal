@@ -60,12 +60,12 @@ jobs:
           VERSION="${{ steps.release.outputs.version }}"
           awk -v v="$VERSION" '
             $0 ~ ("^## Qirsh " v " ") {on=1; print; next}
-            # A version's section is its English half and its Arabic half.
+            # A version section is its English half and its Arabic half.
             # The Arabic heading (## قرش ...) carries the same version number,
             # so it belongs to this section; only a version heading naming a
-            # different version ends it. Stopping at any '## ' cut every body
-            # at its Arabic half and published English only, which an Arabic
-            # screen then showed as nothing at all.
+            # different version ends it. Stopping at any heading cut every
+            # body at its Arabic half and published English only, which an
+            # Arabic screen then showed as nothing at all.
             on && (/^## Qirsh / || /^## قرش /) && index($0, v) == 0 {exit}
             on {print}
           ' RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
