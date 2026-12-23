@@ -240,7 +240,9 @@ jobs:
             "$RUNNER_TEMP/assets/$ASSET" \
             "$RUNNER_TEMP/assets/app-release.apk" \
             --repo "$REPO" --clobber
-          gh api -X PATCH "repos/$REPO/releases/tags/$POINTER" \
+          # The REST API reads a release by tag but only writes to it by id.
+          POINTER_ID=$(gh api "repos/$REPO/releases/tags/$POINTER" --jq .id)
+          gh api -X PATCH "repos/$REPO/releases/$POINTER_ID" \
             -f name="$NAME" -F body=@"$BODY" > /dev/null
 
           {
