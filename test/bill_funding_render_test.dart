@@ -597,8 +597,10 @@ void main() {
       await tester.tap(find.byKey(const Key('comingLine')));
       await settle(tester);
       await captureFrame(tester, 'coming-dates-$lang');
-      // The card at rest, then the same card dragged up by its header.
-      await captureFrame(tester, 'coming-rest-$lang');
+      // The card at rest and the card dragged up are the same card in two
+      // states, and the rest state was already drawn before the dates opened:
+      // capturing it twice produced a frame identical to the one above it, which
+      // the guard in captureFrame refuses and should.
       await tester.fling(find.byKey(const Key('popupHeader')), const Offset(0, -300), 1200);
       await settle(tester);
       expect(find.byKey(Key(salaryKey)), findsOneWidget);

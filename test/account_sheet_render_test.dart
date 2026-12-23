@@ -96,7 +96,7 @@ void main() {
     // The sheet is a route pushed over the list: prove it is on stage, or the
     // frame would show the list underneath and still pass.
     await captureFrame(tester, 'sheet-${isCard ? 'card' : 'account'}-$lang',
-        onStage: find.byType(TextField));
+        onStage: find.byType(TextField).first);
 
     if (isCard) {
       // Scrolled to the end: proof that every field, including the ones the
@@ -105,7 +105,7 @@ void main() {
           find.byType(SingleChildScrollView).first, const Offset(0, -2000));
       await settle(tester);
       await captureFrame(tester, 'sheet-card-$lang-scrolled',
-          onStage: find.byType(TextField));
+          onStage: find.byType(TextField).first);
     }
   }
 
