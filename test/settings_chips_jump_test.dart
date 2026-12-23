@@ -15,6 +15,7 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/more_screen.dart';
+import 'package:expensy/screens/settings_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
@@ -84,17 +85,39 @@ void main() {
 
       final l10n = AppLocalizations.of(tester.element(find.byType(MoreScreen)))!;
       final viewport = tester.getRect(find.byType(CustomScrollView));
+      final scrollable = find
+          .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Scrollable))
+          .first;
+      // The chips live in the settings body; the tools grid above it uses the
+      // same icons, so the chip has to be found inside the body.
+      final currencyChip = find
+          .descendant(
+              of: find.byType(SettingsBody),
+              matching: find.byIcon(Icons.payments_outlined))
+          .first;
+      final themeChip = find
+          .descendant(
+              of: find.byType(SettingsBody),
+              matching: find.byIcon(Icons.brightness_6_outlined))
+          .first;
       final currencyRow = find.text(l10n.settings_defaultCurrency);
       final themeRow = find.text(l10n.settings_theme);
 
-      // The row starts out of sight, or the jump would prove nothing.
-      expect(tester.getRect(currencyRow).top, greaterThan(viewport.bottom),
-          reason: 'the currency row has to be off screen before the chip is '
+      // Bring the chips into view, and only the chips: the rows they name are
+      // further down the same scroll.
+      await tester.scrollUntilVisible(currencyChip, 200, scrollable: scrollable);
+      await _settle(tester);
+      expect(currencyRow.hitTestable(), findsNothing,
+          reason: 'the currency row has to be out of sight before the chip is '
               'tapped, or this test is not testing a jump');
 
       // Down: the currency chip.
-      await tester.tap(find.byIcon(Icons.payments_outlined).first);
+      await tester.tap(currencyChip);
       await _settle(tester);
+      expect(currencyRow.hitTestable(), findsOneWidget,
+          reason: 'the currency chip did not bring its row into the viewport');
       final landed = tester.getRect(currencyRow);
       expect(landed.top, greaterThanOrEqualTo(viewport.top - 1),
           reason: 'the row landed above the viewport');
@@ -104,9 +127,13 @@ void main() {
       expect((landed.top - viewport.top).abs(), lessThan(viewport.height / 2),
           reason: 'the jump stopped half a screen away from the row it names');
 
-      // Back up: the theme chip, from the bottom of the page to the top of it.
-      await tester.tap(find.byIcon(Icons.brightness_6_outlined).first);
+      // Back up: the theme chip, from where the currency jump left the page.
+      await tester.scrollUntilVisible(themeChip, -200, scrollable: scrollable);
       await _settle(tester);
+      await tester.tap(themeChip);
+      await _settle(tester);
+      expect(themeRow.hitTestable(), findsOneWidget,
+          reason: 'the theme chip did not bring its row into the viewport');
       final back = tester.getRect(themeRow);
       expect(back.top, greaterThanOrEqualTo(viewport.top - 1),
           reason: 'the jump back up left the row above the viewport');

@@ -228,11 +228,17 @@ void main() {
   });
 
   testWidgets('every touched screen at 360 and 400', (tester) async {
+    final spec = File('pubspec.yaml')
+        .readAsLinesSync()
+        .firstWhere((l) => l.startsWith('version:'))
+        .split(':')
+        .last
+        .trim();
     PackageInfo.setMockInitialValues(
-      appName: 'Expensy',
-      packageName: 'com.ma.expensy',
-      version: '1.10.22',
-      buildNumber: '67',
+      appName: 'Qirsh',
+      packageName: 'com.egyqirsh',
+      version: kAppVersion,
+      buildNumber: spec.split('+').last,
       buildSignature: '',
     );
     await _loadFonts();

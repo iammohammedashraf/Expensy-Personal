@@ -9,7 +9,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:expensy/utils/app_version.dart';
 
+/// A mock written as a literal, and not a pubspec read: `startsWith('version:')`
+/// is how every one of these files finds the build number, and it is not a
+/// version of its own.
+final RegExp _literalMock = RegExp(r'''(^|[^'"\w])(version|buildNumber):\s*''');
+
 void main() {
+  test('the literal check sees a mock and not a pubspec read', () {
+    expect(_literalMock.hasMatch("      version: '1.10.22',"), isTrue);
+    expect(_literalMock.hasMatch("      buildNumber: '67',"), isTrue);
+    expect(
+        _literalMock
+            .hasMatch("firstWhere((l) => l.startsWith('version:'))"),
+        isFalse);
+  });
+
   test('the display version is the version and the build it was built as', () {
     final line = File('pubspec.yaml')
         .readAsLinesSync()
@@ -30,7 +44,7 @@ void main() {
 
   test('no frame mocks a version of its own', () {
     final offenders = <String>[];
-    final literal = RegExp(r"(version|buildNumber):\s*'");
+    final literal = _literalMock;
     for (final entity in Directory('test').listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
       final text = entity.readAsStringSync();

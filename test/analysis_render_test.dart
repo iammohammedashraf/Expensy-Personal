@@ -264,6 +264,14 @@ void main() {
     // the sheet that row opens.
     await tester.pumpWidget(_app(app, const PositionScreen()));
     await _settle(tester, waitForIsolate: true);
+    await _capture(tester, 'position-now-band');
+    // The Worth sheet: the four rows net worth subtracts, the two subtotals,
+    // and the circles group that sits outside the sum.
+    await tester.tap(find.text('Net worth').first);
+    await _settle(tester, waitForIsolate: true);
+    await _capture(tester, 'position-worth-sheet');
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await _settle(tester, waitForIsolate: true);
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
     await _settle(tester, waitForIsolate: true);
     await _capture(tester, 'position-past-band');
@@ -271,6 +279,11 @@ void main() {
     await _settle(tester, waitForIsolate: true);
     await _capture(tester, 'position-trends-sheet');
 
+    // The Trends sheet was drawn over the Position screen: the tabs below
+    // belong to Analysis, so draw it again rather than tap into a tree that is
+    // no longer on the stage.
+    await tester.pumpWidget(_app(app, const AnalysisScreen()));
+    await _settle(tester);
     await tester.tap(find.text('Year by year'));
     await _settle(tester);
     await _capture(tester, 'analysis-3-year-by-year');

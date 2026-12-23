@@ -253,10 +253,9 @@ void main() {
     expect(find.text('Insights'), findsNothing);
     expect(find.text('Yearly Analysis'), findsNothing);
     expect(find.text('Expensy Wrapped'), findsNothing);
-    // The header counter is computed from the cards that are really there:
-    // 4 money hubs + 6 tools (Budgets and Goals included) + 3 analytics
-    // + 3 preferences = 16.
-    expect(find.text('16 financial tools & preferences'), findsOneWidget);
+    // The hub carries no counter any more: the header that read "N financial
+    // tools & preferences" is gone with the gear, so the four names above and
+    // the one Analysis card are the whole proof that nothing reports twice.
   });
 
   testWidgets('Net Worth offers the add-asset entry point', (tester) async {

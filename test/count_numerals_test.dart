@@ -40,6 +40,12 @@ List<String> offendersIn(String source, String name) {
   for (final m in _l10nCall.allMatches(source)) {
     final args = _arguments(source, m.end - 1);
     if (args.contains('Numerals.')) continue;
+    // Money is out of this guard's scope and has its own sweep: a figure goes
+    // through formatAmount or signedAmount, and the thing it formats is often
+    // a total.
+    if (args.contains('formatAmount(') || args.contains('signedAmount(')) {
+      continue;
+    }
     // A bare identifier or a member access ending in a count word, not the
     // result of a call: foo(count) is a count, foo(count + 1) is arithmetic on
     // one and is caught by the same rule.
@@ -64,6 +70,13 @@ void main() {
         offendersIn("Text(l10n.someCount(Numerals.count(items.length)))",
             'sample'),
         isEmpty);
+    // A figure is not a count, even when the field it formats is a total.
+    expect(
+        offendersIn(
+            "Text(l10n.someTotal(formatAmount(parts.total, cur)))", 'sample'),
+        isEmpty);
+    expect(offendersIn("Text(l10n.someTotal(parts.total))", 'sample'),
+        isNotEmpty);
   });
 
   test('no count is printed as a bare number', () {
