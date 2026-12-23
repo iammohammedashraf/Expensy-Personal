@@ -189,15 +189,22 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Widget _app(AppProvider app, Widget child) => ChangeNotifierProvider<AppProvider>.value(
-      value: app,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
-        home: RepaintBoundary(key: _shotKey, child: child),
+/// The boundary sits above the app, not around the home route: a sheet is a
+/// route of its own, drawn in the navigator's overlay beside the home route,
+/// and a boundary around home alone captures a picture the reader would never
+/// see - the screen with no sheet over it.
+Widget _app(AppProvider app, Widget child) => RepaintBoundary(
+      key: _shotKey,
+      child: ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          home: child,
+        ),
       ),
     );
 
@@ -271,6 +278,11 @@ void main() {
     // outlive the frame it belongs to.
     await tester.tap(find.text('Net worth').first);
     await _settle(tester, waitForIsolate: true);
+    // The sheet has to be on the stage before the picture is taken: two frames
+    // of the same screen is how a sheet that never opened ships.
+    expect(find.text('Total assets'), findsOneWidget,
+        reason: 'the Worth sheet did not open');
+    expect(find.text('Total liabilities'), findsOneWidget);
     await _capture(tester, 'position-worth-sheet');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(_app(app, const PositionScreen()));
@@ -280,6 +292,8 @@ void main() {
     await _capture(tester, 'position-past-band');
     await tester.tap(find.text('Trends'));
     await _settle(tester, waitForIsolate: true);
+    expect(find.text('Select Period'), findsOneWidget,
+        reason: 'the Trends sheet did not open');
     await _capture(tester, 'position-trends-sheet');
 
     // The Trends sheet was drawn over the Position screen: the tabs below
