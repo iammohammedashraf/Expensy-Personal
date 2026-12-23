@@ -19,6 +19,7 @@ import 'card_instalments_screen.dart';
 import 'certificates_screen.dart';
 import 'debts_loans_screen.dart';
 import 'gam3ya_screen.dart';
+import 'goals_screen.dart';
 
 String _day(DateTime d) => Numerals.digits(DateFormat('d MMM').format(d));
 
@@ -111,6 +112,17 @@ Future<void> showWorthSheet(BuildContext context) {
           value: formatAmount(app.totalLentMoneyValue, cur),
           onTap: () => push(const DebtsLoansScreen(initialTab: 1)),
         ),
+        _SRow(
+          label: l10n.position_savingsGoals,
+          value: formatAmount(app.totalSaved, cur),
+          onTap: () => push(const GoalsScreen()),
+        ),
+        // The asset rows above are exactly what totalWealthAssets adds up, and
+        // this line is that sum, so the headline can be checked by reading.
+        _SRow(
+          label: l10n.position_totalAssets,
+          value: formatAmount(app.totalWealthAssets, cur),
+        ),
         const _SHeading(),
         _SRow(
           label: l10n.position_cards,
@@ -128,8 +140,21 @@ Future<void> showWorthSheet(BuildContext context) {
           onTap: () => push(const CardInstalmentsScreen()),
         ),
         _SRow(
-          label: l10n.position_circles,
-          value: formatAmount(app.totalGam, cur),
+          label: l10n.position_borrowed,
+          value: formatAmount(app.totalBorrowedMoneyValue, cur),
+          onTap: () => push(const DebtsLoansScreen(initialTab: 2)),
+        ),
+        _SRow(
+          label: l10n.position_totalLiabilities,
+          value: formatAmount(app.totalWealthLiabilities, cur),
+        ),
+        const _SHeading(),
+        // Not a liability: net worth does not subtract it, the cash is still
+        // in his account. It gets its own group so it can be read without
+        // being added to the sum above it.
+        _SRow(
+          label: l10n.position_circlesNotCounted,
+          value: formatAmount(app.totalGam3yaCommitments, cur),
           onTap: () => push(const Gam3yaScreen()),
         ),
         const _SHeading(),
