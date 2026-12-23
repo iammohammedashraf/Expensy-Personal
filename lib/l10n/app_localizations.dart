@@ -5750,7 +5750,7 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_categoryLocked.
   ///
   /// In en, this message translates to:
-  /// **'Transfer (Default & Only Category)'**
+  /// **'Transfers between accounts - a locked category, applied to every transfer'**
   String get transfer_categoryLocked;
 
   /// No description provided for @loans_noLoans.

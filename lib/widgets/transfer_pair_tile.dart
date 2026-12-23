@@ -49,16 +49,14 @@ class TransferPairTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        // A fee under the amount makes the trailing column one line taller
-        // than the two-line tile allows, in Arabic especially, so the tile
-        // takes the three-line height when a fee is present and keeps the
-        // compact one when it is not.
-        isThreeLine: feeText != null,
+        // The row is exactly as tall as every other row in the list, fee or no
+        // fee. A fee used to switch the tile to the three-line height, which
+        // left one line standing taller than its neighbours and read as a gap;
+        // the chip now fits inside the two-line height, the trailing column
+        // being scaled to it. Same padding as the shared payment row.
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        // Two pixels less at the top and bottom than the payment row: the
-        // trailing column here carries the same fee chip and has to fit it in
-        // Arabic, where the numerals are taller.
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
         leading: selectionMode
             ? Checkbox(value: isSelected, onChanged: (_) => onTap())
             : Container(

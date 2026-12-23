@@ -15,6 +15,7 @@ import 'recurring_detail_screen.dart';
 import 'lended_person_screen.dart';
 import '../widgets/split_transaction_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
+import '../widgets/transactions/transaction_detail_sheet.dart';
 import '../utils/numerals.dart';
 
 class FinancialCalendarScreen extends StatefulWidget {
@@ -709,7 +710,12 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                                   app: app,
                                 );
                               } else if (t.isTransfer) {
-                                showTransferTransactionDialog(context, t);
+                                // The same card every entry opens, so a
+                                // transfer read from the calendar behaves like
+                                // one read from the ledger.
+                                showTransactionDetailSheet(context,
+                                    transaction: t,
+                                    fees: feesByTx[t.id] ?? const []);
                               } else if (t.isInvestment) {
                                 showCertificateTransactionDialog(context, t);
                               } else {

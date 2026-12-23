@@ -423,6 +423,12 @@ void main() {
       }));
       await tester.tap(find.text('open'));
       await _settle(tester);
+      // The transfer category is the app's own and locked: it is applied to
+      // every transfer between accounts and is never offered here, in either
+      // language, so it cannot be picked by hand or swapped on a transfer.
+      expect(find.text(app.categoryDisplayName('sys_transfer')), findsNothing);
+      expect(find.text('Transfers between accounts'), findsNothing);
+      expect(find.text('تحويل بين الحسابات'), findsNothing);
       await _capture(tester, 'pickers-$locale-category');
     });
 

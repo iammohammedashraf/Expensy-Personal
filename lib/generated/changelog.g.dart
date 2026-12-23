@@ -31,10 +31,10 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.2.1.136';
-const String kChangelogBuild = '136';
-const String kChangelogWork = 'the-record';
-const String kChangelogVersionName = 'The Record';
+const String kChangelogVersion = '1.22.2.2.137';
+const String kChangelogBuild = '137';
+const String kChangelogWork = 'same-row';
+const String kChangelogVersionName = 'Same Row';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
   'one-figure': ChangelogWork('one-figure', 'One Figure', 'رقم واحد', '1.22.1.2.131'),
@@ -88,9 +88,15 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
   'one-door': ChangelogWork('one-door', 'One Door', 'باب واحد', '1.22.2.0.134'),
   'the-record': ChangelogWork('the-record', 'The Record', 'السجل', '1.22.2.1.136'),
   'one-ledger': ChangelogWork('one-ledger', 'One Ledger', 'دفتر واحد', '1.22.2.1.135'),
+  'same-row': ChangelogWork('same-row', 'Same Row', 'نفس السطر', '1.22.2.2.137'),
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.2.2.137', '2026-12-23', 'same-row', <ChangelogLine>[
+    ChangelogLine('Fixed', 'A transfer row is the height of a payment row', 'The row grew to make room for its fee, so a ledger with transfers had two row heights; the fee sits inside the row now, and a test holds the two heights equal in both languages', 'سطر التحويل بقى بنفس طول سطر الدفع', 'السطر كان بيكبر عشان ياخد مكان المصاريف بتاعته، فدفتر فيه تحويلات كان فيه طولين للسطر؛ المصاريف بقت جوّه السطر، وتست بيتأكد إن الطولين زي بعض في اللغتين', null),
+    ChangelogLine('Fixed', 'A transfer opens its card', 'Tapping one offered to delete it and nothing else; it opens the same detail card every other row opens, with the fee and the two accounts on it', 'التحويل بقى بيفتح كارت التفاصيل', 'كان لما تدوس عليه بيعرضلك تمسحه وخلاص؛ بقى بيفتح نفس كارت التفاصيل اللي أي سطر تاني بيفتحه، وفيه المصاريف والحسابين', null),
+    ChangelogLine('Fixed', 'The transfer category has a name', 'The locked system row was seeded without an Arabic name, so an Arabic screen showed "Transfer"; it reads «تحويل بين الحسابات», it carries a lock, and rows written before this build are healed on the next launch', 'تصنيف التحويل بقى له اسم', 'السطر المقفول كان متزرع من غير اسم عربي، فالشاشة العربي كانت بتعرض "Transfer"؛ بقى «تحويل بين الحسابات»، وعليه قفل، والسطور اللي اتكتبت قبل البناء ده بتتصلّح أول ما التطبيق يفتح', null),
+  ]),
   ChangelogEntry('1.22.2.1.136', '2026-12-23', 'the-record', <ChangelogLine>[
     ChangelogLine('Added', 'The record', 'CHANGELOG.md holds one entry per build, dated, in both languages, and it is the only place a change is written', 'السجل', 'CHANGELOG.md فيه مدخل لكل بناء، بتاريخه، بلغتين، وهو المكان الوحيد اللي بيتكتب فيه التغيير', null),
     ChangelogLine('Added', 'The gate reads the record', 'The build runs the generator with --check and stops when the four version places or the app\'s generated record disagree with it', 'الـgate بيقرا السجل', 'البناء بيشغّل المولّد بالفحص وبيقف لما الأربع حتت اللي فيها الرقم أو السجل المتولّد جوه التطبيق يختلفوا معاه', null),

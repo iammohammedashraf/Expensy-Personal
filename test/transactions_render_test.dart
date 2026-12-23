@@ -21,6 +21,8 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/widgets/transfer_pair_tile.dart';
+import 'package:expensy/widgets/transactions/transaction_row.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
@@ -436,7 +438,7 @@ void main() {
           tester, lang == 'en' ? 'ledger-split-390' : 'ledger-split-390-$lang');
     });
 
-    testWidgets('Transfer dialog ($lang)', (tester) async {
+    testWidgets('Transfer detail card ($lang)', (tester) async {
       await _loadFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
@@ -453,8 +455,7 @@ void main() {
       });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
 
-      await tester.pumpWidget(
-          _wrap(app, lang, const TransactionsScreen()));
+      await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
       await _settle(tester);
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
@@ -465,14 +466,64 @@ void main() {
       await tester.tap(row);
       await _settle(tester);
 
-      expect(find.text(l10n.transactions_transferTitle), findsOneWidget);
-      expect(find.text(l10n.transactions_deleteTransfer), findsOneWidget);
+      // The card every entry opens, not a delete-only dialog: the transfer is
+      // read first, and edit and delete sit where they sit on a payment.
+      expect(find.byKey(const Key('transactionDetailCard')), findsOneWidget);
+      expect(find.byKey(const Key('transactionDetailEdit')), findsOneWidget);
+      expect(find.byKey(const Key('transactionDetailDelete')), findsOneWidget);
+      // The card names its own locked category once; the ledger row behind it
+      // carries the same two account names, so those are findsWidgets.
+      expect(find.text(app.categoryDisplayName('sys_transfer')), findsOneWidget);
+      // The two ends and the fee it carried.
+      expect(find.text('CIB \u2192 Cash'), findsWidgets);
+      expect(find.text(formatAmount(10, 'EGP')), findsWidgets);
+      // The old dialog's only action is gone from the build.
+      expect(find.text(l10n.transactions_deleteTransfer), findsNothing);
 
       await _capture(
           tester,
           lang == 'en'
-              ? 'ledger-transfer-390'
-              : 'ledger-transfer-390-$lang');
+              ? 'ledger-transfer-detail-390'
+              : 'ledger-transfer-detail-390-$lang');
+    });
+
+    testWidgets('Transfer row is the height of a payment row ($lang)',
+        (tester) async {
+      await _loadFonts();
+      await initializeDateFormatting(lang);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(1170, 2532);
+
+      final app = await _seed();
+      ServiceLocalizations.setLanguageCode(lang);
+      SharedPreferences.setMockInitialValues({
+        'settings': jsonEncode({'languageCode': lang}),
+      });
+      addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
+
+      await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
+      await _settle(tester);
+
+      // The transfer row sits at the height of the payment rows beside it: a
+      // fee inside the row must not make its row taller than its neighbours.
+      final transfer =
+          tester.getSize(find.byType(TransferPairTile).first).height;
+      final paymentRow = find
+          .ancestor(
+              of: find.text(signedAmount(320, 'EGP', '-')),
+              matching: find.byType(TransactionRow))
+          .first;
+      final payment = tester.getSize(paymentRow).height;
+      expect(transfer, closeTo(payment, 0.5),
+          reason: 'a transfer row must sit at the height of a payment row');
+
+      await _capture(
+          tester,
+          lang == 'en'
+              ? 'ledger-transfer-row-390'
+              : 'ledger-transfer-row-390-$lang');
     });
 
     testWidgets('Certificate dialog ($lang)', (tester) async {

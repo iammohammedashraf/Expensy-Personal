@@ -3205,7 +3205,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboarding_restoreTrackWallet => 'الاستيراد من TrackWallet (.csv)';
 
   @override
-  String get transfer_categoryLocked => 'تحويل (الفئة الافتراضية والوحيدة)';
+  String get transfer_categoryLocked =>
+      'تحويل بين الحسابات - فئة مغلقة تُطبّق تلقائيًا على كل تحويل';
 
   @override
   String get loans_noLoans => 'لا توجد قروض مسجلة بعد';

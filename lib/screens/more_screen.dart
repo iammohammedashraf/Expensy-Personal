@@ -41,6 +41,11 @@ class MoreScreen extends StatelessWidget {
     final budgetsLen = app.budgets.length;
     final goalsLen = app.savingsGoals.length;
     final loansLen = app.loans.where((l) => !l.isSettled).length;
+    final cardsLen = app.accounts.where((a) => a.isCard).length;
+    final plansLen = app.recurring
+        .where((r) =>
+            r.recurringType == 'installment' && !r.isInstallmentEnded)
+        .length;
 
     // One grid. The hub lists the tools he opens, and the three cards that
     // became rows in Settings (categories, export, backup) are gone from here.
@@ -51,7 +56,10 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.account_balance_wallet_outlined,
             label: l10n.main_accounts,
-            sub: l10n.more_accountsSub(app.accounts.length, Numerals.count(app.accounts.length)),
+            sub: _countSub(
+                app.accounts.length,
+                l10n.more_accountsSub(app.accounts.length,
+                    Numerals.count(app.accounts.length))),
             color: const Color(0xFFF57C00),
             screen: const AccountsScreen(),
             beforeOpen: (ctx) =>
@@ -60,10 +68,10 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.credit_card_outlined,
             label: l10n.more_cards,
-            sub: l10n.more_cardsSub(
-                app.accounts.where((a) => a.isCard).length,
-                Numerals.count(
-                    app.accounts.where((a) => a.isCard).length)),
+            sub: _countSub(
+                cardsLen,
+                l10n.more_cardsSub(
+                    cardsLen, Numerals.count(cardsLen))),
             color: const Color(0xFF00838F),
             screen: const AccountsScreen(),
             beforeOpen: (ctx) =>
@@ -72,53 +80,54 @@ class MoreScreen extends StatelessWidget {
           _Item(
             icon: Icons.repeat_rounded,
             label: l10n.main_recurring,
-            sub: l10n.more_recurringSub(app.recurring.length, Numerals.count(app.recurring.length)),
+            sub: _countSub(
+                app.recurring.length,
+                l10n.more_recurringSub(app.recurring.length,
+                    Numerals.count(app.recurring.length))),
             color: const Color(0xFF8E24AA),
             screen: const RecurringScreen(),
           ),
           _Item(
             icon: Icons.handshake_outlined,
             label: l10n.more_hubDebts,
-            sub: l10n.more_activeCount(Numerals.count(lendedLen + loansLen)),
+            sub: _countSub(lendedLen + loansLen,
+                l10n.more_activeCount(Numerals.count(lendedLen + loansLen))),
             color: const Color(0xFFE65140),
             screen: const DebtsLoansScreen(),
           ),
           _Item(
             icon: Icons.groups_2_outlined,
             label: l10n.gam3ya_title,
-            sub: l10n.more_circlesSub(
-                app.gam3yas.length, Numerals.count(app.gam3yas.length)),
+            sub: _countSub(
+                app.gam3yas.length,
+                l10n.more_circlesSub(
+                    app.gam3yas.length, Numerals.count(app.gam3yas.length))),
             color: const Color(0xFF00695C),
             screen: const Gam3yaScreen(),
           ),
           _Item(
             icon: Icons.credit_score_outlined,
             label: l10n.more_hubInstalments,
-            sub: l10n.more_plansSub(
-                app.recurring
-                    .where((r) =>
-                        r.recurringType == 'installment' &&
-                        !r.isInstallmentEnded)
-                    .length,
-                Numerals.count(app.recurring
-                    .where((r) =>
-                        r.recurringType == 'installment' &&
-                        !r.isInstallmentEnded)
-                    .length)),
+            sub: _countSub(
+                plansLen,
+                l10n.more_plansSub(
+                    plansLen, Numerals.count(plansLen))),
             color: const Color(0xFF7D5260),
             screen: const CardInstalmentsScreen(),
           ),
           _Item(
             icon: Icons.pie_chart_outline_rounded,
             label: l10n.budget_budgets,
-            sub: l10n.more_budgetsSub(budgetsLen, Numerals.count(budgetsLen)),
+            sub: _countSub(budgetsLen,
+                l10n.more_budgetsSub(budgetsLen, Numerals.count(budgetsLen))),
             color: const Color(0xFFC2185B),
             screen: const BudgetScreen(),
           ),
           _Item(
             icon: Icons.savings_outlined,
             label: l10n.budget_goalsTab,
-            sub: l10n.more_goalsSub(goalsLen, Numerals.count(goalsLen)),
+            sub: _countSub(goalsLen,
+                l10n.more_goalsSub(goalsLen, Numerals.count(goalsLen))),
             color: const Color(0xFF2E7D32),
             screen: const GoalsScreen(),
           ),
@@ -306,6 +315,15 @@ class MoreScreen extends StatelessWidget {
     );
   }
 }
+
+/// A card's count line, or nothing when the count is zero.
+///
+/// A zero is not worth a line: the card already says what it is, and "0 plans"
+/// reads like a typo rather than a fact. The row keeps its reserved height
+/// either way, so a card with no count still sits on the same baseline as the
+/// one beside it. In Arabic this also keeps the Arabic-Indic zero out of the
+/// subtitle, where at 10.5px it draws as a dot and reads as stray punctuation.
+String _countSub(int count, String text) => count == 0 ? '' : text;
 
 // ── class _Section ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for _Section.

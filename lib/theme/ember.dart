@@ -822,6 +822,12 @@ class EmberRow extends StatelessWidget {
   /// Width of the value column, shared by every row so the figures line up.
   static const double valueColumnWidth = 172;
 
+  /// How many lines the value may take. One everywhere: a row is a line of
+  /// facts. The transfer category's own name is longer than the column, and
+  /// cutting it to "Transfers between a..." says nothing, so that one row is
+  /// allowed a second line instead.
+  final int valueMaxLines;
+
   const EmberRow({
     super.key,
     required this.icon,
@@ -833,6 +839,7 @@ class EmberRow extends StatelessWidget {
     this.selected = false,
     this.accent = Ember.accent,
     this.trailing,
+    this.valueMaxLines = 1,
   });
 
   @override
@@ -888,7 +895,7 @@ class EmberRow extends StatelessWidget {
                   child: valueWidget ??
                       Text(
                         value!,
-                        maxLines: 1,
+                        maxLines: valueMaxLines,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
                         style: TextStyle(

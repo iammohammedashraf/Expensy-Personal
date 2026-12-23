@@ -9,7 +9,6 @@ import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
-import '../utils/snackbar.dart';
 import '../screens/certificate_detail_screen.dart';
 import '../screens/certificates_screen.dart';
 import 'package:provider/provider.dart';
@@ -1656,113 +1655,10 @@ class DetailStatCell extends StatelessWidget {
   }
 }
 
-// ── Shared Transfer & Certificate Transaction Dialogs ─────────────────────────
-Future<void> showTransferTransactionDialog(
-  BuildContext context,
-  AppTransaction t,
-) async {
-  final l10n = AppLocalizations.of(context)!;
-  final app = context.read<AppProvider>();
-
-  await showGlassDialog(
-    context,
-    builder: (ctx) => EmberTheme(
-      child: Dialog(
-        backgroundColor: Ember.surface,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: Ember.lineStrong),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const EmberIconWell(
-                      icon: Icons.swap_horiz_rounded, color: Ember.transfer),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.transactions_transferTitle,
-                      style: const TextStyle(
-                        color: Ember.text,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.transactions_transferBody,
-                style: const TextStyle(
-                  color: Ember.muted,
-                  fontSize: 13,
-                  height: 1.45,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => Navigator.pop(ctx),
-                      child: Container(
-                        height: 52,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: Ember.surfaceAlt,
-                          borderRadius: BorderRadius.circular(26),
-                          border: Border.all(color: Ember.lineStrong),
-                        ),
-                        child: Text(
-                          l10n.shared_widgets_cancel,
-                          style: const TextStyle(
-                            color: Ember.muted,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: EmberSaveButton(
-                      label: l10n.transactions_deleteTransfer,
-                      color: Ember.danger,
-                      onPressed: () async {
-                        Navigator.pop(ctx);
-                        final undo =
-                            await app.deleteTransactionWithUndo(t.id);
-                        if (context.mounted) {
-                          showAppSnackbar(
-                            context,
-                            l10n.transactions_transferDeleted,
-                            onUndo: undo,
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
+// ── Shared Certificate Transaction Dialog ────────────────────────────────────
+// A transfer has no dialog of its own: it opens the same detail card as any
+// other entry (widgets/transactions/transaction_detail_sheet.dart), so reading
+// a transfer is never the same screen as deleting it.
 Future<void> showCertificateTransactionDialog(
   BuildContext context,
   AppTransaction t,

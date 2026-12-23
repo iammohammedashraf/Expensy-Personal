@@ -3195,7 +3195,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboarding_restoreTrackWallet => 'Import from TrackWallet (.csv)';
 
   @override
-  String get transfer_categoryLocked => 'Transfer (Default & Only Category)';
+  String get transfer_categoryLocked =>
+      'Transfers between accounts - a locked category, applied to every transfer';
 
   @override
   String get loans_noLoans => 'No loans tracked yet';

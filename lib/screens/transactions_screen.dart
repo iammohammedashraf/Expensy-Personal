@@ -1039,7 +1039,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           if (_selectedIds.isNotEmpty) {
             _toggleSelection(pr.out.id);
           } else {
-            showTransferTransactionDialog(context, pr.out);
+            // A transfer opens the card every other entry opens: the transfer
+            // is read first, and edit and delete sit where they sit on a
+            // payment. It is still one movement: the card's delete removes
+            // both legs and the fee together.
+            showTransactionDetailSheet(context,
+                transaction: pr.out, fees: pr.fees);
           }
         },
         onLongPress: () => _toggleSelection(pr.out.id),
@@ -1064,7 +1069,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               app: app,
             );
           } else if (item.tx!.isTransfer) {
-            showTransferTransactionDialog(context, item.tx!);
+            showTransactionDetailSheet(context,
+                transaction: item.tx!, fees: item.fees);
           } else if (item.tx!.isInvestment) {
             showCertificateTransactionDialog(context, item.tx!);
           } else {
