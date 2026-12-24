@@ -330,7 +330,7 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
                 target: _feeTarget,
                 otherId: _feeOtherId,
                 currency: currencyLabel,
-                currencyCode: currency,
+                currencyCode: selectedSourceAcc.currency,
                 sameAccountName: selectedSourceAcc.name,
                 accounts: app.spendableAccounts,
               );

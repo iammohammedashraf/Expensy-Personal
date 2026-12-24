@@ -232,11 +232,20 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
   Future<void> _openFeeSheet(BuildContext context, String currencyLabel) async {
     final app = context.read<AppProvider>();
     final chosen = widget.choice?.accountId;
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: widget.currency.isEmpty
+          ? app.settings.currency
+          : widget.currency,
+      sameAccountCurrency: app.accountById(chosen ?? '')?.currency,
+    );
     final res = await showEntryFeeSheet(
       context,
       amountText: _feeText,
-      target: _feeTarget,
-      otherId: _feeOtherId,
+      target: _feeTarget == 'same' && feeDefault.target == 'other'
+          ? 'other'
+          : _feeTarget,
+      otherId: _feeOtherId ?? feeDefault.otherId,
       currency: currencyLabel,
       currencyCode:
           widget.currency.isEmpty ? app.settings.currency : widget.currency,
@@ -359,13 +368,29 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
             if (!widget.skip &&
                 (widget.choice == null || !widget.choice!.noTx)) ...[
               const SizedBox(height: 10),
-              EntryFeeChip(
-                key: const Key('payConfirmFee'),
-                amountText: _feeText,
-                currency: currencyLabel,
-                accent: color,
-                onTap: () => _openFeeSheet(context, currencyLabel),
-              ),
+              Builder(builder: (ctx) {
+                final code = widget.currency.isEmpty
+                    ? context.read<AppProvider>().settings.currency
+                    : widget.currency;
+                final feeDefault = feeAccountDefault(
+                  accounts: context.read<AppProvider>().spendableAccounts,
+                  currencyCode: code,
+                  sameAccountCurrency: context
+                      .read<AppProvider>()
+                      .accountById(widget.choice?.accountId ?? '')
+                      ?.currency,
+                );
+                return EntryFeeChip(
+                  key: const Key('payConfirmFee'),
+                  amountText: _feeText,
+                  currency: currencyLabel,
+                  accent: color,
+                  available: feeDefault.available,
+                  onUnavailable: () => showAppSnackbar(
+                      ctx, l10n.entry_fee_noSameCurrencyAccount),
+                  onTap: () => _openFeeSheet(context, currencyLabel),
+                );
+              }),
             ],
             const SizedBox(height: 18),
             Row(children: [

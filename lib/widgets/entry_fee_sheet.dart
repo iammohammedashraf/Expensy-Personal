@@ -61,6 +61,37 @@ Future<EntryFeeResult?> showEntryFeeSheet(
   );
 }
 
+/// Where a fee starts, and whether it can start at all.
+///
+/// The entry's own account is the default only while it is in the entry's
+/// currency; otherwise the first account that is takes its place, so the sheet
+/// opens on a charge that can be saved. When no account is in that currency,
+/// [available] is false and the chip says why instead of opening a sheet that
+/// ends in a refusal.
+class FeeAccountDefault {
+  final bool available;
+  final String target;
+  final String? otherId;
+  const FeeAccountDefault._(this.available, this.target, this.otherId);
+}
+
+FeeAccountDefault feeAccountDefault({
+  required List<Account> accounts,
+  required String currencyCode,
+  required String? sameAccountCurrency,
+}) {
+  final sameOk = currencyCode.isEmpty ||
+      sameAccountCurrency == null ||
+      sameAccountCurrency.isEmpty ||
+      sameAccountCurrency == currencyCode;
+  if (sameOk) return const FeeAccountDefault._(true, 'same', null);
+  final eligible = accounts.where((a) => a.currency == currencyCode).toList();
+  if (eligible.isEmpty) {
+    return const FeeAccountDefault._(false, 'same', null);
+  }
+  return FeeAccountDefault._(true, 'other', eligible.first.id);
+}
+
 class _EntryFeeSheet extends StatefulWidget {
   final String amountText;
   final String target;
@@ -203,10 +234,14 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
       saveLabelColor: Colors.white,
       onSave: () {
         final text = _ctrl.text.trim();
+        // A pick the narrowed list no longer holds answers as the entry's own
+        // account: the target follows the value, or the sheet hands back an
+        // account it did not offer.
+        final stale = _target == 'other' && otherId == null;
         Navigator.of(context).pop(EntryFeeResult(
           amountText: text,
-          target: _target,
-          otherId: _target == 'other' ? otherId : null,
+          target: stale ? 'same' : _target,
+          otherId: stale ? null : (_target == 'other' ? otherId : null),
         ));
       },
     );
@@ -225,12 +260,20 @@ class EntryFeeChip extends StatelessWidget {
   final Color accent;
   final VoidCallback? onTap;
 
+  /// False when the entry's currency has no account to charge: the chip draws
+  /// quiet and tapping it says why, rather than opening a sheet that can only
+  /// end in a refusal.
+  final bool available;
+  final VoidCallback? onUnavailable;
+
   const EntryFeeChip({
     super.key,
     required this.amountText,
     required this.currency,
     required this.accent,
     this.onTap,
+    this.available = true,
+    this.onUnavailable,
   });
 
   @override
@@ -247,11 +290,12 @@ class EntryFeeChip extends StatelessWidget {
     final label = on
         ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, unit)}'
         : '+ ${l10n.entry_row_extraFee}';
+    final tint = available ? accent : Ember.tint(accent, 0.45);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: available ? onTap : onUnavailable,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
@@ -263,13 +307,13 @@ class EntryFeeChip extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.request_quote_outlined,
                 size: 13,
-                color: on ? accent : Ember.tint(accent, 0.75)),
+                color: on ? tint : Ember.tint(accent, 0.75)),
             const SizedBox(width: 5),
             Text(
               label,
               key: const Key('feeChipLabel'),
               style: TextStyle(
-                color: on ? accent : Ember.tint(accent, 0.85),
+                color: on ? tint : Ember.tint(accent, 0.85),
                 fontSize: 12,
                 fontWeight: on ? FontWeight.w700 : FontWeight.w600,
               ),

@@ -6578,6 +6578,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get entry_row_extraFee => 'رسوم إضافية';
 
   @override
+  String get entry_fee_noSameCurrencyAccount =>
+      'لا يوجد حساب بعملة هذه الحركة، لذلك لا مكان لخصم الرسوم. أضف حسابًا بهذه العملة لتخصم رسومًا.';
+
+  @override
   String get entry_fee_currencyMismatch =>
       'تُخصم الرسوم من حساب بعملة مختلفة عن هذه الحركة، لذلك لم تُحفظ. اختر حسابًا بنفس العملة أو احذف الرسوم.';
 

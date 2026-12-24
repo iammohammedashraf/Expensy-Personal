@@ -196,6 +196,11 @@ class _CertificateSheetState extends State<CertificateSheet> {
         .cast<Account?>()
         .firstWhere((a) => true, orElse: () => null);
 
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: _currency,
+      sameAccountCurrency: app.accountById(_accountId ?? '')?.currency,
+    );
     return EntryCard(
       title: widget.existing == null
           ? l10n.certificates_addCertificate
@@ -339,12 +344,17 @@ class _CertificateSheetState extends State<CertificateSheet> {
             currency: emberCurrencyLabel(
                 _currency, Localizations.localeOf(context).languageCode),
             accent: Ember.income,
+            available: feeDefault.available,
+            onUnavailable: () =>
+                showAppSnackbar(context, l10n.entry_fee_noSameCurrencyAccount),
             onTap: () async {
               final res = await showEntryFeeSheet(
                 context,
                 amountText: _extraFeeText,
-                target: _extraFeeTarget,
-                otherId: _extraFeeOtherId,
+                target: _extraFeeTarget == 'same' && feeDefault.target == 'other'
+                    ? 'other'
+                    : _extraFeeTarget,
+                otherId: _extraFeeOtherId ?? feeDefault.otherId,
                 currency: emberCurrencyLabel(
                     _currency, Localizations.localeOf(context).languageCode),
                 currencyCode: _currency,

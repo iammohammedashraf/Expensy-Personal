@@ -141,16 +141,27 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     super.dispose();
   }
 
+  String _circleCurrency(AppProvider app) => widget.circle.currency.isEmpty
+      ? app.settings.currency
+      : widget.circle.currency;
+
   Future<void> _openFeeSheet() async {
     final app = context.read<AppProvider>();
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: _circleCurrency(app),
+      sameAccountCurrency: app.accountById(_accountId ?? '')?.currency,
+    );
     final currency = widget.circle.currency.isEmpty
         ? app.settings.currency
         : widget.circle.currency;
     final res = await showEntryFeeSheet(
       context,
       amountText: _feeText,
-      target: _feeTarget,
-      otherId: _feeOtherId,
+      target: _feeTarget == 'same' && feeDefault.target == 'other'
+          ? 'other'
+          : _feeTarget,
+      otherId: _feeOtherId ?? feeDefault.otherId,
       currency: currency,
       currencyCode: currency,
       sameAccountName: _accountId == null
@@ -318,15 +329,24 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
               if (_isPayout && !(_noTx && !_isEditPayout))
                 Padding(
                   padding: const EdgeInsets.only(bottom: 14),
-                  child: EntryFeeChip(
-                    key: const Key('gam3yaPayoutFee'),
-                    amountText: _feeText,
-                    currency: widget.circle.currency.isEmpty
-                        ? app.settings.currency
-                        : widget.circle.currency,
-                    accent: Ember.accent,
-                    onTap: _openFeeSheet,
-                  ),
+                  child: Builder(builder: (ctx) {
+                    final feeDefault = feeAccountDefault(
+                      accounts: app.spendableAccounts,
+                      currencyCode: _circleCurrency(app),
+                      sameAccountCurrency:
+                          app.accountById(_accountId ?? '')?.currency,
+                    );
+                    return EntryFeeChip(
+                      key: const Key('gam3yaPayoutFee'),
+                      amountText: _feeText,
+                      currency: _circleCurrency(app),
+                      accent: Ember.accent,
+                      available: feeDefault.available,
+                      onUnavailable: () => showAppSnackbar(
+                          ctx, l10n.entry_fee_noSameCurrencyAccount),
+                      onTap: _openFeeSheet,
+                    );
+                  }),
                 ),
             ],
             DateTimeFields(value: _at, onChanged: (v) => setState(() => _at = v)),

@@ -2451,7 +2451,8 @@ class AppProvider extends ChangeNotifier {
     if (t.currency.isNotEmpty) return t.currency;
     final srcAcc = accountById(t.paidViaAccountId ?? t.accountId) ??
         accountById(balanceAccountIdFor(t.accountId));
-    return srcAcc?.currency ?? settings.currency;
+    final code = srcAcc?.currency ?? '';
+    return code.isNotEmpty ? code : settings.currency;
   }
 
   // Computes the signed balance delta in the balance-holding account's currency.
@@ -3983,15 +3984,20 @@ class AppProvider extends ChangeNotifier {
   /// Refuses a fee charged from an account whose currency differs from the
   /// entry's. Called before the mutation opens, so nothing is written.
   void _assertFeeCurrency(AppTransaction parent, String feeAccountId) {
+    // The same chain txCurrency uses, on both sides: an account row with a
+    // blank currency falls back to the app's, so the comparison is never
+    // between a currency and an empty string.
     final parentCurrency = txCurrency(parent);
-    final feeCurrency = accountById(balanceAccountIdFor(feeAccountId))
-            ?.currency ??
-        settings.currency;
-    if (parentCurrency.isNotEmpty &&
-        feeCurrency.isNotEmpty &&
-        parentCurrency != feeCurrency) {
+    final feeCurrency = _accountCurrency(feeAccountId);
+    if (parentCurrency != feeCurrency) {
       throw const FeeCurrencyMismatchException();
     }
+  }
+
+  /// An account's currency, never blank.
+  String _accountCurrency(String accountId) {
+    final code = accountById(balanceAccountIdFor(accountId))?.currency ?? '';
+    return code.isNotEmpty ? code : settings.currency;
   }
 
   AppTransaction _buildFeeTx({

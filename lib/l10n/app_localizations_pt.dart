@@ -6512,6 +6512,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get entry_row_extraFee => 'Extra fee';
 
   @override
+  String get entry_fee_noSameCurrencyAccount =>
+      'None of your accounts is in this entry\'s currency, so there is nowhere to charge a fee. Add an account in that currency to charge one.';
+
+  @override
   String get entry_fee_currencyMismatch =>
       'The fee is charged from an account in a different currency from this entry, so it was not saved. Pick an account in the same currency, or clear the fee.';
 

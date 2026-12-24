@@ -134,6 +134,61 @@ void main() {
     expect(app.certificates.where((c) => c.id == 'cert_fx'), isEmpty);
   });
 
+  testWidgets('a pick the narrowed list no longer holds falls back to the '
+      'entry account', (tester) async {
+    await loadTestFonts();
+    tester.view.physicalSize = const Size(1170, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await seedWithDollar();
+    EntryFeeResult? result;
+    await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+      value: app,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        theme: testTheme(),
+        home: Scaffold(
+          body: Builder(
+            builder: (ctx) => Center(
+              child: TextButton(
+                // The USD account is already the pick when the sheet opens.
+                onPressed: () async {
+                  result = await showEntryFeeSheet(
+                    ctx,
+                    amountText: '40',
+                    target: 'other',
+                    otherId: 'acc_usd',
+                    currency: 'EGP',
+                    currencyCode: 'EGP',
+                    sameAccountName: 'CIB',
+                    accounts: app.spendableAccounts,
+                  );
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open'));
+    await settle(tester, steps: 16);
+
+    await tester.tap(find.byKey(const Key('feeSheetDone')));
+    await settle(tester, steps: 8);
+
+    expect(result, isNotNull);
+    expect(result!.target, 'same',
+        reason: 'the USD account is not a choice any more, so the sheet '
+            'answers with the entry account');
+    expect(result!.otherId, isNull,
+        reason: 'the stale pick does not survive in the value');
+  });
+
   testWidgets('the picker offers only accounts in the entry currency',
       (tester) async {
     await loadTestFonts();

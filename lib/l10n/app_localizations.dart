@@ -10908,6 +10908,12 @@ abstract class AppLocalizations {
   /// **'Extra fee'**
   String get entry_row_extraFee;
 
+  /// No description provided for @entry_fee_noSameCurrencyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your accounts is in this entry\'s currency, so there is nowhere to charge a fee. Add an account in that currency to charge one.'**
+  String get entry_fee_noSameCurrencyAccount;
+
   /// No description provided for @entry_fee_currencyMismatch.
   ///
   /// In en, this message translates to:
