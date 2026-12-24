@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.3.0.139';
-const String kChangelogBuild = '139';
-const String kChangelogWork = 'almanac';
-const String kChangelogVersionName = 'Almanac';
+const String kChangelogVersion = '1.22.3.1.140';
+const String kChangelogBuild = '140';
+const String kChangelogWork = 'one-card';
+const String kChangelogVersionName = 'One Card';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'one-card': ChangelogWork('one-card', 'One Card', 'كارت واحد', '1.22.3.1.140'),
   'almanac': ChangelogWork('almanac', 'Almanac', 'حولية', '1.22.3.0.139'),
   'in-place': ChangelogWork('in-place', 'In Place', 'في مكانه', '1.22.2.3.138'),
   'same-row': ChangelogWork('same-row', 'Same Row', 'نفس السطر', '1.22.2.2.137'),
@@ -88,6 +89,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.3.1.140', '2026-12-24', 'one-card', 'glass', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The card is one card', 'The sheet drew one card per build and pushed the rest into Earlier versions, so the subject\'s own name never reached the screen; it opens on the card now, named for the build that started it, with every build that refined it inside it as its own section, its own number and its own name', 'الكارت بقى كارت واحد', 'الشيت كان بيرسم كارت لكل بيلد وبيزق الباقي في «نسخ سابقة»، فاسم الموضوع نفسه مكانش بيوصل للشاشة؛ بقى بيفتح على الكارت، باسم البيلد اللي بداه، وجواه كل بيلد ظبطه كقسم لوحده برقمه واسمه', null),
+    ChangelogLine('Fixed', 'The versions below it are subjects, not builds', 'Earlier versions listed every build back to the one he was on; it lists one row per older card, so it begins at the subject before this one - One Figure, not In Place', 'اللي تحته بقى مواضيع مش بيلدات', '«نسخ سابقة» كانت بتسرد كل بيلد لحد اللي كان عليه؛ بقت سطر واحد لكل كارت أقدم، فبتبدأ من الموضوع اللي قبله — رقم واحد، مش في مكانه', null),
+  ]),
   ChangelogEntry('1.22.3.0.139', '2026-12-24', 'almanac', 'glass', <ChangelogLine>[
     ChangelogLine('Added', 'The card keeps everything since the build he was on', 'The What\'s new card carries every version that shipped after the one he last ran: the running version on top, and each version he skipped under it as its own section with its own number and name, opening to its own lines. Nothing is merged across versions and nothing is dropped', 'الكارت بقى شايل كل اللي نزل بعد البيلد اللي كان عليه', 'كارت «ما الجديد» بقى فيه كل نسخة نزلت بعد اللي هو كان عليها: النسخة اللي هو عليها فوق، وكل نسخة فاتته تحتها بقسم لوحده برقمه واسمه، وبتفتح على سطورها. مفيش دمج بين النسخ ومفيش حاجة بتضيع', null),
     ChangelogLine('Added', 'The history is one card per subject', 'The record\'s builds are grouped by the work they describe, from build 103 forward, so the Ember rollout, the import, the debts pages and the rest read as one card each instead of one card per build', 'التاريخ بقى كارت لكل موضوع', 'بيلدات السجل اتجمّعت حسب الموضوع اللي بتحكيه، من بيلد ١٠٣ وطالع، فـ Ember والاستيراد وصفحات الديون وباقي الحاجات كل واحد بقى كارت واحد بدل كارت لكل بيلد', null),

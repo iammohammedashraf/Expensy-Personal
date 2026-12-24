@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-card:
+  en: One Card
+  ar: كارت واحد
+  opened: 1.22.3.1.140
 almanac:
   en: Almanac
   ar: حولية
@@ -192,9 +196,15 @@ new-look:
   ar: New Look
   opened: 1.3.0.0.32-->
 <!-- cards
-glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139
+glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.3.1.140] - 2026-12-24 · one-card
+
+### Fixed
+- **The card is one card.** The sheet drew one card per build and pushed the rest into Earlier versions, so the subject's own name never reached the screen; it opens on the card now, named for the build that started it, with every build that refined it inside it as its own section, its own number and its own name.
+- **The versions below it are subjects, not builds.** Earlier versions listed every build back to the one he was on; it lists one row per older card, so it begins at the subject before this one - One Figure, not In Place.
 
 ## [1.22.3.0.139] - 2026-12-24 · almanac
 
@@ -904,6 +914,10 @@ glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-card:
+  en: One Card
+  ar: كارت واحد
+  opened: 1.22.3.1.140
 almanac:
   en: Almanac
   ar: حولية
@@ -1093,9 +1107,15 @@ new-look:
   ar: New Look
   opened: 1.3.0.0.32-->
 <!-- cards
-glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139
+glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.3.1.140] - 2026-12-24 · one-card
+
+### مصلح
+- **الكارت بقى كارت واحد.** الشيت كان بيرسم كارت لكل بيلد وبيزق الباقي في «نسخ سابقة»، فاسم الموضوع نفسه مكانش بيوصل للشاشة؛ بقى بيفتح على الكارت، باسم البيلد اللي بداه، وجواه كل بيلد ظبطه كقسم لوحده برقمه واسمه.
+- **اللي تحته بقى مواضيع مش بيلدات.** «نسخ سابقة» كانت بتسرد كل بيلد لحد اللي كان عليه؛ بقت سطر واحد لكل كارت أقدم، فبتبدأ من الموضوع اللي قبله — رقم واحد، مش في مكانه.
 
 ## [1.22.3.0.139] - 2026-12-24 · almanac
 

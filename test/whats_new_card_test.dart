@@ -82,31 +82,34 @@ void main() {
       expect(card.skipped, 0);
     });
 
-    test('reopened from Settings, it shows the running build alone', () {
-      final card = cardSince(kAppVersion, null);
-      expect(card.sections.length, 1);
-      expect(card.sections.first.version, kAppVersion);
-      expect(card.skipped, 0);
+    test('reopened from Settings, it shows the card and nothing below it', () {
+      final data = cardSince(kAppVersion, null);
+      expect(data.sections.length, buildsOfCard(kChangelog.first.card).length);
+      expect(data.sections.first.version, kAppVersion);
+      expect(data.earlier, isEmpty);
+      expect(data.skipped, 0);
     });
 
-    test('one build behind is one section', () {
-      final card = cardSince(kAppVersion, kChangelog[1].version);
-      expect(card.sections.map((s) => s.version).toList(),
-          [kAppVersion]);
-      expect(card.skipped, 0);
+    test('one build behind is still the whole card', () {
+      final data = cardSince(kAppVersion, kChangelog[1].version);
+      // The card is the subject, not the build: every build of it is inside,
+      // newest first, even when he only missed one.
+      expect(data.sections.map((s) => s.version).toList(),
+          buildsOfCard(kChangelog.first.card).map((e) => e.version).toList());
+      expect(data.sections.first.version, kAppVersion);
+      expect(data.earlier, isEmpty);
+      expect(data.skipped, 0);
     });
 
     test('several builds behind are several sections, newest first', () {
-      final card = cardSince(kAppVersion, kOlder);
-      final want = <String>[];
-      for (final e in kChangelog) {
-        if (e.version == kOlder) break;
-        want.add(e.version);
-      }
-      expect(card.sections.map((s) => s.version).toList(), want);
-      expect(card.sections.first.version, kAppVersion);
-      expect(card.skipped, want.length - 1);
-      for (final s in card.sections) {
+      final data = cardSince(kAppVersion, kOlder);
+      // The card's own builds, newest first, each its own section.
+      final want = buildsOfCard(kChangelog.first.card)
+          .map((e) => e.version)
+          .toList();
+      expect(data.sections.map((s) => s.version).toList(), want);
+      expect(data.sections.first.version, kAppVersion);
+      for (final s in data.sections) {
         expect(s.nameEn, isNotEmpty);
         expect(s.nameAr, isNotEmpty);
         expect(s.lines, isNotEmpty);
@@ -123,18 +126,34 @@ void main() {
       expect(card.sections.fold<int>(0, (n, s) => n + s.lines.length), lines);
     });
 
-    test('a range the record does not hold falls back to the running build', () {
-      final card = cardSince(kAppVersion, '0.0.0.0.1');
-      expect(card.sections.length, 1);
-      expect(card.sections.first.version, kAppVersion);
+    test('a range the record does not hold falls back to the card alone', () {
+      final data = cardSince(kAppVersion, '0.0.0.0.1');
+      expect(data.sections.first.version, kAppVersion);
+      expect(data.sections.length, buildsOfCard(kChangelog.first.card).length);
+      expect(data.earlier, isEmpty);
     });
 
-    test('a long range is capped, and says how many it skipped', () {
+    test('a long range lists one row per older card, capped and counted', () {
       final oldest = kChangelog.last.version;
-      final card = cardSince(kAppVersion, oldest);
-      expect(card.sections.length, kCardSectionCap);
-      expect(card.skipped, kChangelog.length - 2);
-      expect(card.capped, isTrue);
+      final data = cardSince(kAppVersion, oldest);
+      expect(data.sections.length, buildsOfCard(kChangelog.first.card).length);
+      // Every card below this one is a row, not every build.
+      final cardsBelow = <String>{};
+      var seen = false;
+      for (final e in kChangelog) {
+        if (e.card == kChangelog.first.card) {
+          seen = true;
+          continue;
+        }
+        if (!seen) continue;
+        if (e.version == oldest) break;
+        cardsBelow.add(e.card);
+      }
+      // One row per older card, back to and including the card he was on.
+      expect(data.earlier.length, data.skipped.clamp(0, kCardSectionCap));
+      expect(data.earlier.first.key, isNot(kChangelog.first.card));
+      expect(data.capped, data.skipped > data.earlier.length);
+      expect(cardsBelow, isNotEmpty);
     });
 
     test('the versions from before this change read Arabic too', () {
@@ -163,7 +182,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("What's new"), findsOneWidget);
-    expect(find.text('v$kAppVersion'), findsOneWidget);
+    // The card's chip and its newest build's row both carry the number.
+    expect(find.text('v$kAppVersion'), findsWidgets);
     expect(find.text('Earlier versions'), findsOneWidget);
 
     final card = cardSince(kAppVersion, kOlder);
@@ -198,12 +218,11 @@ void main() {
     expect(find.text('نسخ سابقة'), findsOneWidget);
     expect(find.text('جولة سريعة (اختياري)'), findsOneWidget);
     expect(find.text('صنعه محمد أشرف'), findsOneWidget);
-    // His four headings, from the record's own kinds.
+    // His four headings, from the record's own kinds. Only the open section's
+    // headings are drawn; the builds below it are rows until he opens one.
+    final open = cardSince(kAppVersion, kOlder).sections.first;
     for (final label in ['مضاف', 'متغير', 'مصلح', 'محذوف']) {
-      final section = cardSince(kAppVersion, kOlder)
-          .sections
-          .any((s) => s.lines.any((l) => _kindAr(l.kind) == label));
-      if (section) {
+      if (open.lines.any((l) => _kindAr(l.kind) == label)) {
         expect(find.text(label), findsWidgets, reason: label);
       }
     }
