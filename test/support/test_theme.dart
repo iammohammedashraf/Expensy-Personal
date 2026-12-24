@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/theme/app_theme.dart';
@@ -42,6 +43,23 @@ ThemeData testTheme({
 /// than the test placeholder. Every render test needs it; one copy, so a test
 /// cannot load half of them and produce boxes.
 Future<void> loadTestFonts() async {
+  // A font load fires the system-fonts-change message, and that message comes
+  // back on a platform channel. In a widget test's fake-async zone it can land
+  // after the last pump, and then every RenderParagraph in the tree schedules
+  // one more frame callback: the binding reports "an animation is still
+  // running even after the widget tree was disposed" and the test fails at
+  // teardown over something it never asserted. Real async delivers the message
+  // while there is no tree to schedule for. Outside a test (setUpAll) there is
+  // no fake-async zone to escape, so the files are loaded directly.
+  final binding = TestWidgetsFlutterBinding.instance;
+  if (binding.inTest) {
+    await binding.runAsync(_loadFontFiles);
+  } else {
+    await _loadFontFiles();
+  }
+}
+
+Future<void> _loadFontFiles() async {
   Future<ByteData> bytes(String path) async {
     try {
       return await rootBundle.load(path);

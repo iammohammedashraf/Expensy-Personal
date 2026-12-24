@@ -37,7 +37,7 @@ void main() {
   });
 
   AppTransaction tx(String id, String type, double amount, DateTime date,
-          {String? group, String accountId = 'cib'}) =>
+          {String? group, String accountId = 'cib', String? categoryId}) =>
       AppTransaction(
         id: id,
         type: type,
@@ -46,9 +46,10 @@ void main() {
         accountId: accountId,
         // A plain entry is not a transfer: only the rows that carry a group
         // are, which is what the filter test needs to tell apart.
-        categoryId: type == 'income'
-            ? 'sys_deposit'
-            : (group != null ? 'sys_transfer' : 'cat_food'),
+        categoryId: categoryId ??
+            (type == 'income'
+                ? 'sys_deposit'
+                : (group != null ? 'sys_transfer' : 'cat_food')),
         date: date,
         transferGroupId: group,
       );
@@ -200,7 +201,10 @@ void main() {
     // figures must sum to the same thing.
     final day = DateTime(2026, 12, 22);
     final rows = [
-      tx('inc', 'income', 100, day),
+      // A real income category, not the helper's default sys_deposit: a
+      // deposit is neutral money moved, so it is in the moved figure and not
+      // in income, and this row is meant to be income.
+      tx('inc', 'income', 100, day, categoryId: 'cat_salary'),
       tx('exp', 'expense', 30, day),
       tx('tr', 'expense', 50, day, group: 'g1'),
       AppTransaction(
