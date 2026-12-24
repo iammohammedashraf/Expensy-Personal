@@ -12,6 +12,7 @@ import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import 'app_numeric_keypad.dart';
 import 'entry_card.dart';
+import 'entry_fee_sheet.dart';
 import 'fintech_components.dart';
 
 class CertificateSheet extends StatefulWidget {
@@ -38,6 +39,13 @@ class _CertificateSheetState extends State<CertificateSheet> {
   late bool _reminderEarlyEnabled;
   late String _notes;
   bool _showKeypad = true;
+
+  /// The bank's charge on the deposit. Only a new certificate writes a
+  /// transaction here, so only a new one offers it: an edit updates the row it
+  /// already wrote, and a fee added there would have nowhere to go.
+  String _extraFeeText = '';
+  String _extraFeeTarget = 'same';
+  String? _extraFeeOtherId;
 
   @override
   void initState() {
@@ -298,6 +306,34 @@ class _CertificateSheetState extends State<CertificateSheet> {
         ),
       ],
       extras: [
+        if (widget.existing == null) ...[
+          EntryFeeChip(
+            key: const Key('certificateFee'),
+            amountText: _extraFeeText,
+            currency: emberCurrencyLabel(
+                _currency, Localizations.localeOf(context).languageCode),
+            accent: Ember.income,
+            onTap: () async {
+              final res = await showEntryFeeSheet(
+                context,
+                amountText: _extraFeeText,
+                target: _extraFeeTarget,
+                otherId: _extraFeeOtherId,
+                currency: emberCurrencyLabel(
+                    _currency, Localizations.localeOf(context).languageCode),
+                sameAccountName: app.accountById(_accountId ?? '')?.name ?? '',
+                accounts: app.spendableAccounts,
+              );
+              if (res == null) return;
+              setState(() {
+                _extraFeeText = res.amountText;
+                _extraFeeTarget = res.target;
+                _extraFeeOtherId = res.otherId;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
         EntryPills(
           label: l10n.certificates_collectionType,
           accent: Ember.income,
@@ -480,7 +516,10 @@ class _CertificateSheetState extends State<CertificateSheet> {
         notes: _notes,
         createdAt: DateTime.now(),
       );
-      await app.addCertificate(cert);
+      await app.addCertificate(cert,
+          feeAmount: parseAmountText(_extraFeeText) ?? 0,
+          feeAccountId:
+              _extraFeeTarget == 'other' ? _extraFeeOtherId : _accountId);
     } else {
       final updated = widget.existing!.copyWith(
         name: _name,

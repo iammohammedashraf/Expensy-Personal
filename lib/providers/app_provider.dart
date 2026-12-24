@@ -7547,7 +7547,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Certificates ──────────────────────────────────────────────────────────
-  Future<void> addCertificate(Certificate c) async {
+  Future<void> addCertificate(Certificate c,
+      {double feeAmount = 0, String? feeAccountId}) async {
     await _serializeMutation(() async {
       final now = DateTime.now();
       final tx = AppTransaction(
@@ -7562,7 +7563,10 @@ class AppProvider extends ChangeNotifier {
         currency: c.currency,
         certificateId: c.id,
       );
-      await addTransaction(tx);
+      // Buying the certificate is money out, so a bank charge rides inside the
+      // deposit as its fee row.
+      await addTransaction(tx,
+          feeAmount: feeAmount, feeAccountId: feeAccountId ?? c.accountId);
 
       await DBHelper.insertCertificate(c);
       await logActivity('added', 'certificate', c.id, c.name);

@@ -15,6 +15,7 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/ember_motion.dart';
 import 'entry_card.dart';
+import 'entry_fee_sheet.dart';
 import 'app_numeric_keypad.dart';
 import '../utils/numerals.dart';
 
@@ -418,6 +419,13 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   bool _alignToStatement = false;
   bool _submitted = false;
   bool _feeFixed = false; // false = percent, true = fixed amount added once
+
+  /// The bank's charge on the down payment - the money that actually leaves
+  /// the card. It is not the plan's interest: that field keeps its own name and
+  /// its own row, and this is the only thing on this sheet called a fee.
+  String _extraFeeText = '';
+  String _extraFeeTarget = 'same';
+  String? _extraFeeOtherId;
   bool _showKeypad = false;
 
   @override
@@ -525,17 +533,24 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       final currency = widget.card.currency.isEmpty
           ? app.settings.currency
           : widget.card.currency;
-      await app.addTransaction(AppTransaction(
-        id: app.newId(),
-        type: 'expense',
-        amount: _down,
-        description: l10n.card_instalmentDownPaymentDesc(name),
-        note: '[instalment:${plan.id}]',
-        accountId: widget.card.id,
-        categoryId: categoryId,
-        date: DateTime.now(),
-        currency: currency,
-      ));
+      await app.addTransaction(
+        AppTransaction(
+          id: app.newId(),
+          type: 'expense',
+          amount: _down,
+          description: l10n.card_instalmentDownPaymentDesc(name),
+          note: '[instalment:${plan.id}]',
+          accountId: widget.card.id,
+          categoryId: categoryId,
+          date: DateTime.now(),
+          currency: currency,
+        ),
+        // The charge the bank took on the money that left: a row inside the
+        // down payment, never a second fee on the plan.
+        feeAmount: parseAmountText(_extraFeeText) ?? 0,
+        feeAccountId:
+            _extraFeeTarget == 'other' ? _extraFeeOtherId : widget.card.id,
+      );
     }
     if (mounted) Navigator.pop(context);
   }
@@ -702,6 +717,34 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         ),
       ],
       extras: [
+        // The fee belongs to the down payment, so it appears with one: with no
+        // down payment there is no transaction for it to live inside.
+        if (_down > 0) ...[
+          EntryFeeChip(
+            key: const Key('instalmentFee'),
+            amountText: _extraFeeText,
+            currency: currencyLabel,
+            accent: cardColor,
+            onTap: () async {
+              final res = await showEntryFeeSheet(
+                context,
+                amountText: _extraFeeText,
+                target: _extraFeeTarget,
+                otherId: _extraFeeOtherId,
+                currency: currencyLabel,
+                sameAccountName: widget.card.name,
+                accounts: app.spendableAccounts,
+              );
+              if (res == null) return;
+              setState(() {
+                _extraFeeText = res.amountText;
+                _extraFeeTarget = res.target;
+                _extraFeeOtherId = res.otherId;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
         if (_monthly > 0 && (_interestPct > 0 || _down > 0))
           Text(
             l10n.card_instalmentTotalCost(money(_down + _financed)),
