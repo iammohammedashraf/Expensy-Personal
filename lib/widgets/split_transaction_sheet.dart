@@ -13,7 +13,6 @@ import '../theme/ember.dart';
 import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import '../utils/numerals.dart';
-import 'shared_widgets.dart';
 import 'transactions/ember_ledger.dart';
 import 'transactions/transaction_row.dart';
 
