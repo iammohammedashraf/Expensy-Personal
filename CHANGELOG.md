@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+in-bounds:
+  en: In Bounds
+  ar: في الحدود
+  opened: 1.22.4.2.144
 on-the-device:
   en: On the Device
   ar: على الجهاز
@@ -211,6 +215,13 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.4.2.144] - 2026-12-24 · in-bounds
+
+### Fixed
+- **The device check cannot hold the job open.** The driver gets eight minutes and the wait after the tap gets five, so a driver that never returns fails the check instead of eating the hour; the previous run was cancelled at the job's sixty-minute limit.
+- **A failed device check says where it stopped.** The driver's last sixty lines are printed into the job's own output, so the next failure names the step rather than only the verdict.
+- **The device test pumps bounded frames instead of waiting for a quiet tree.** The live app keeps scheduling frames, and a wait for a quiet tree is a wait that never ends; a slow frame must not read as a failure.
 
 ## [1.22.4.1.143] - 2026-12-24 · on-the-device
 
@@ -952,6 +963,10 @@ glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2
 <!-- migrated: legacy-notes -->
 
 <!-- works
+in-bounds:
+  en: In Bounds
+  ar: في الحدود
+  opened: 1.22.4.2.144
 on-the-device:
   en: On the Device
   ar: على الجهاز
@@ -1160,6 +1175,13 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.4.2.144] - 2026-12-24 · in-bounds
+
+### مصلح
+- **فحص الجهاز مش بيمسك الجوب مفتوح.** السواق ليه تمن دقايق والانتظار بعد الضغطة ليه خمسة، فسواق مش راجع بيفشّل الفحص بدل ما ياخد الساعة؛ الرن اللي قبله اتلغى عند حد الستين دقيقة.
+- **فحص الجهاز اللي بيفشل بيقول وقف فين.** آخر ستين سطر من السواق بيتطبعوا في مخرجات الجوب، فالمرة الجاية بتسمّي الخطوة مش بس الحكم.
+- **تست الجهاز بيضخ فريمات محدودة بدل ما يستنى شجرة ساكنة.** التطبيق الشغال بيفضل يجدول فريمات، والانتظار لشجرة ساكنة انتظار مش بيخلص؛ والفريم البطيء مش المفروض يتقري كفشل.
 
 ## [1.22.4.1.143] - 2026-12-24 · on-the-device
 

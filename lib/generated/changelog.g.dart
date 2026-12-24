@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.4.1.143';
-const String kChangelogBuild = '143';
-const String kChangelogWork = 'on-the-device';
-const String kChangelogVersionName = 'On the Device';
+const String kChangelogVersion = '1.22.4.2.144';
+const String kChangelogBuild = '144';
+const String kChangelogWork = 'in-bounds';
+const String kChangelogVersionName = 'In Bounds';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'in-bounds': ChangelogWork('in-bounds', 'In Bounds', 'في الحدود', '1.22.4.2.144'),
   'on-the-device': ChangelogWork('on-the-device', 'On the Device', 'على الجهاز', '1.22.4.1.143'),
   'in-the-shade': ChangelogWork('in-the-shade', 'In the Shade', 'في الشريط', '1.22.4.0.142'),
   'one-frame': ChangelogWork('one-frame', 'One Frame', 'فريم واحد', '1.22.3.2.141'),
@@ -92,6 +93,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.4.2.144', '2026-12-24', 'in-bounds', 'in-bounds', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The device check cannot hold the job open', 'The driver gets eight minutes and the wait after the tap gets five, so a driver that never returns fails the check instead of eating the hour; the previous run was cancelled at the job\'s sixty-minute limit', 'فحص الجهاز مش بيمسك الجوب مفتوح', 'السواق ليه تمن دقايق والانتظار بعد الضغطة ليه خمسة، فسواق مش راجع بيفشّل الفحص بدل ما ياخد الساعة؛ الرن اللي قبله اتلغى عند حد الستين دقيقة', null),
+    ChangelogLine('Fixed', 'A failed device check says where it stopped', 'The driver\'s last sixty lines are printed into the job\'s own output, so the next failure names the step rather than only the verdict', 'فحص الجهاز اللي بيفشل بيقول وقف فين', 'آخر ستين سطر من السواق بيتطبعوا في مخرجات الجوب، فالمرة الجاية بتسمّي الخطوة مش بس الحكم', null),
+    ChangelogLine('Fixed', 'The device test pumps bounded frames instead of waiting for a quiet tree', 'The live app keeps scheduling frames, and a wait for a quiet tree is a wait that never ends; a slow frame must not read as a failure', 'تست الجهاز بيضخ فريمات محدودة بدل ما يستنى شجرة ساكنة', 'التطبيق الشغال بيفضل يجدول فريمات، والانتظار لشجرة ساكنة انتظار مش بيخلص؛ والفريم البطيء مش المفروض يتقري كفشل', null),
+  ]),
   ChangelogEntry('1.22.4.1.143', '2026-12-24', 'on-the-device', 'on-the-device', <ChangelogLine>[
     ChangelogLine('Added', 'The notice is proven on a device, not assumed', 'The emulator job now posts the notice through the app\'s own notifier, reads the shade back and requires the notice\'s text to be in it, taps it, and fails unless the card the tap asks for is on the screen. All three paths are named in the test', 'الإشعار بقى متثبت على جهاز، مش مفترض', 'جوب الإيميوليتور بقى بيبعت الإشعار من نفس الـnotifier بتاع التطبيق، ويقرا الشريط تاني ويتأكد إن نص الإشعار جوّاه، ويدوس عليه، ويفشل لو الكارت اللي الضغطة بتطلبه مش على الشاشة. التلات مسارات كلها مسمّاة في التست', null),
     ChangelogLine('Added', 'The shade frame is drawn inside a Material', 'the way the app draws it, so the picture no longer carries Flutter\'s missing-Material underline', 'فريم الشريط بقى بيترسم جوّه Material', 'زي ما التطبيق بيرسمه، فالصورة مش بقت شايلة الخط الأصفر بتاع «مفيش Material»', null),
