@@ -528,8 +528,11 @@ class _ActivityRow extends StatelessWidget {
                 onChanged: selectable ? (_) => onTap() : null,
               )
             : Icon(activityKindIcon(entry.kind), color: Ember.accentSoft),
+        // The label is a figure, a currency and a name in one string: without
+        // isolating it, Arabic bidi puts the currency in front of the figure
+        // and strands the ellipsis on the wrong side.
         title: Text(
-          label.isEmpty ? subtitle : label,
+          label.isEmpty ? subtitle : '\u2068$label\u2069',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
