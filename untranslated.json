@@ -929,7 +929,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "de": [
@@ -1862,7 +1873,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "es": [
@@ -2795,7 +2817,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "fr": [
@@ -3728,7 +3761,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "hi": [
@@ -4661,7 +4705,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "it": [
@@ -5594,7 +5649,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "ja": [
@@ -6527,7 +6593,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "pt": [
@@ -7460,7 +7537,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "ru": [
@@ -8393,7 +8481,18 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ],
 
   "zh": [
@@ -9326,6 +9425,17 @@
     "bank_decidedNothing",
     "bank_statementSourceBank",
     "bank_statementSourceTyped",
-    "bank_statementSourceCalculated"
+    "bank_statementSourceCalculated",
+    "activity_selectedCount",
+    "activity_edit",
+    "activity_delete",
+    "activity_cancel",
+    "activity_editHint",
+    "activity_editOneOnly",
+    "activity_editUnavailable",
+    "activity_deleteTitle",
+    "activity_deleteWarn",
+    "activity_deleteTrashNote",
+    "activity_deletedDone"
   ]
 }
