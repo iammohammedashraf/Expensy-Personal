@@ -3712,6 +3712,17 @@
     }
   },
   "cashew_importedCount": "{count, plural, one{Imported 1 transaction} other{Imported {countText} transactions}}",
+  "@cashew_importedCount": {
+    "description": "Toast after an import, with the number of rows written.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "cashew_rateNote": "Some lines are in another currency. They will be converted at the current rate, which is what the app always does; a historical rate is not available.",
   "cashew_transfer": "Transfer",
   "cashew_skip": "Leave out",
@@ -4481,6 +4492,17 @@
   "cashew_batchRemove": "Remove this import",
   "cashew_batchRemoveBody": "The rows this import wrote are removed and their balances reversed. Rows you have edited since are kept.",
   "cashew_batchRemoved": "Removed {removed}, kept {kept} rows you had edited.",
+  "@cashew_batchRemoved": {
+    "description": "Toast after removing an import: rows removed, rows kept because they were edited.",
+    "placeholders": {
+      "removed": {
+        "type": "String"
+      },
+      "kept": {
+        "type": "String"
+      }
+    }
+  },
   "whatsNew_title": "What's new",
   "@whatsNew_title": {
     "description": "The What's new card's title"
@@ -4818,28 +4840,6 @@
         "type": "num"
       },
       "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "@cashew_importedCount": {
-    "description": "Toast after an import, with the number of rows written.",
-    "placeholders": {
-      "count": {
-        "type": "num"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "@cashew_batchRemoved": {
-    "description": "Toast after removing an import: rows removed, rows kept because they were edited.",
-    "placeholders": {
-      "removed": {
-        "type": "String"
-      },
-      "kept": {
         "type": "String"
       }
     }
