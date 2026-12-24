@@ -121,18 +121,33 @@ void main() {
           .widgetList<Text>(find.descendant(of: pill, matching: find.byType(Text)))
           .map((t) => t.data)
           .toList();
-      expect(names, ['CIB', 'Cash'],
-          reason: 'the pill names the account it left, then the one it reached');
-      // And the arrow points at the account the money reached, in whichever
-      // direction the reader is going.
+      expect(names, ['CIB', tag == 'ar' ? '\u2190' : '\u2192', 'Cash'],
+          reason: 'the pill names the account it left, then the arrow, then '
+              'the one it reached');
+      // What a person sees: the account it left sits on the leading edge, and
+      // the arrow points at the account the money reached - rightwards in
+      // English, leftwards in Arabic. The glyph itself is asserted, because an
+      // Icon that mirrors itself passed the previous version of this test
+      // while the arrow pointed backwards.
+      final cibX = tester
+          .getTopLeft(find.descendant(of: pill, matching: find.text('CIB')))
+          .dx;
+      final cashX = tester
+          .getTopLeft(find.descendant(of: pill, matching: find.text('Cash')))
+          .dx;
+      if (tag == 'ar') {
+        expect(cibX, greaterThan(cashX),
+            reason: 'Arabic puts the account it left on the right');
+      } else {
+        expect(cibX, lessThan(cashX),
+            reason: 'English puts the account it left on the left');
+      }
       expect(
           find.descendant(
-              of: pill,
-              matching: find.byIcon(tag == 'ar'
-                  ? Icons.arrow_back_rounded
-                  : Icons.arrow_forward_rounded)),
+              of: pill, matching: find.text(tag == 'ar' ? '\u2190' : '\u2192')),
           findsOneWidget,
-          reason: 'the arrow follows the reading direction to the destination');
+          reason: 'the arrow points at the account the money reached, in the '
+              'reading direction');
       await captureFrame(tester, 'transfer-row-$tag',
           onStage: find.byType(TransactionRow));
     });

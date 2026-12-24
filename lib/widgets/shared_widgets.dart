@@ -2008,14 +2008,13 @@ class AccountBlendPill extends StatelessWidget {
           if (i > 0)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: arrow
-                  ? Icon(
-                      rtl
-                          ? Icons.arrow_back_rounded
-                          : Icons.arrow_forward_rounded,
-                      size: 10,
-                      color: glyphInk)
-                  : Text('+', style: style),
+              // A plain glyph with the direction chosen here, not a Material
+              // arrow: those carry matchTextDirection and already mirror
+              // themselves under RTL, so swapping them by hand as well mirrored
+              // twice and the Arabic arrow pointed back at the account the
+              // money came from.
+              child: Text(arrow ? (rtl ? '\u2190' : '\u2192') : '+',
+                  style: style),
             ),
           Flexible(
             child: Text(accounts[i].name,

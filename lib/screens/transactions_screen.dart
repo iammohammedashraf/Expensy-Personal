@@ -1023,9 +1023,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       final same = outCur == inCur && pr.out.amount == pr.inn.amount;
       String acc(AppTransaction t) =>
           app.accountById(t.paidViaAccountId ?? t.accountId)?.name ?? '';
+      // The tab under the row's name is blended from the two accounts' own
+      // colours, so the tile needs them, not just their names.
+      final outAcc = app.accountById(pr.out.paidViaAccountId ?? pr.out.accountId);
+      final inAcc = app.accountById(pr.inn.paidViaAccountId ?? pr.inn.accountId);
       return TransferPairTile(
         fromName: acc(pr.out),
         toName: acc(pr.inn),
+        fromColor:
+            outAcc == null ? Ember.transfer : Color(outAcc.colorValue),
+        toColor: inAcc == null ? Ember.transfer : Color(inAcc.colorValue),
         title: transferUserTitle(pr.out),
         // The whole line as one run in the app's own language: without it,
         // bidi lifts the day off the front and strands it at the end

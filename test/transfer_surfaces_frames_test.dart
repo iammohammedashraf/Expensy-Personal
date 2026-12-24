@@ -1,0 +1,138 @@
+// The other two places a transfer is drawn, framed in both languages.
+//
+// The ledger's merged row and the detail card both used to title a transfer
+// with the account names. They now read like the shared row: the type is the
+// name, and the two accounts sit under it in one faded tab blended from their
+// own colours, with the arrow pointing at the account the money reached. The
+// frames are the evidence, because the Arabic arrow was wrong while a widget
+// test was green.
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/utils/service_localizations.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
+import 'package:expensy/widgets/transactions/transaction_detail_sheet.dart';
+
+import 'support/capture.dart';
+import 'support/publish_ledger.dart';
+import 'support/test_theme.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+  });
+
+  tearDown(() async {
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  for (final entry in const [('en', Locale('en')), ('ar', Locale('ar'))]) {
+    final tag = entry.$1;
+    final locale = entry.$2;
+
+    Future<AppProvider> seed() async {
+      final app = await seedPublishLedger();
+      // One transfer, out of CIB into Cash, with a name he wrote himself.
+      await app.addTransfer(
+          fromId: 'acc_cib',
+          toId: 'acc_cash',
+          fromAmount: 480,
+          title: 'Cash top up',
+          date: DateTime(2026, 12, 22, 0, 16));
+      return app;
+    }
+
+    Widget host(AppProvider app, Widget child) =>
+        RepaintBoundary(
+          key: shotKey,
+          child: ChangeNotifierProvider<AppProvider>.value(
+            value: app,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: locale,
+              theme: testTheme(surface: TestSurface.dark),
+              home: child,
+            ),
+          ),
+        );
+
+    testWidgets('the ledger row for a transfer ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 900);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await seed();
+      // After load(): the app applies its saved language on load, so setting
+      // this first left the card's category name in English on an Arabic card.
+      ServiceLocalizations.setLanguageCode(tag);
+      await tester.pumpWidget(host(app, const TransactionsScreen()));
+      await settle(tester, steps: 10);
+
+      final pill = find.byType(AccountBlendPill);
+      expect(pill, findsOneWidget);
+      final l10n = AppLocalizations.of(tester.element(pill))!;
+      expect(find.text(l10n.transfer_transfer), findsWidgets,
+          reason: 'the row is titled by its type');
+      expect(find.descendant(of: pill, matching: find.text('CIB')),
+          findsOneWidget);
+      expect(find.descendant(of: pill, matching: find.text('Cash')),
+          findsOneWidget);
+      await captureFrame(tester, 'pair-row-$tag', onStage: pill);
+    });
+
+    testWidgets('the detail card for a transfer ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 1400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await seed();
+      // After load(): the app applies its saved language on load, so setting
+      // this first left the card's category name in English on an Arabic card.
+      ServiceLocalizations.setLanguageCode(tag);
+      final out = app.transactions.firstWhere((t) => t.type == 'expense');
+      await tester.pumpWidget(host(
+        app,
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () =>
+                    showTransactionDetailSheet(context, transaction: out),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await settle(tester, steps: 14);
+
+      final pill = find.byType(AccountBlendPill);
+      expect(pill, findsOneWidget);
+      final l10n = AppLocalizations.of(tester.element(pill))!;
+      expect(find.text(l10n.transfer_transfer), findsWidgets);
+      expect(find.text('CIB → Cash'), findsNothing,
+          reason: 'the card no longer titles itself with the account names');
+      await captureFrame(tester, 'detail-card-$tag', onStage: pill);
+    });
+  }
+}

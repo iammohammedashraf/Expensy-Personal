@@ -6,12 +6,17 @@ import '../theme/ember.dart';
 import 'shared_widgets.dart';
 import 'motion.dart';
 
-/// One ledger row for a whole transfer: "Source → Destination", one icon, one
-/// time, the amount that left and (when it differs) the amount that arrived,
-/// and a fee badge when a fee was charged. Display only.
+/// One ledger row for a whole transfer: titled by its type, with the two
+/// accounts it moved between in one faded tab blended from their own colours
+/// and an arrow pointing at the account the money reached - the same tab the
+/// shared row draws for a single leg. One icon, one time, the amount that left
+/// and (when it differs) the amount that arrived, and a fee badge when a fee
+/// was charged. Display only.
 class TransferPairTile extends StatelessWidget {
   final String fromName;
   final String toName;
+  final Color fromColor;
+  final Color toColor;
   final String title;
   final String timeText;
   final String outText;
@@ -28,6 +33,8 @@ class TransferPairTile extends StatelessWidget {
     required this.fromName,
     required this.toName,
     required this.title,
+    this.fromColor = Ember.transfer,
+    this.toColor = Ember.transfer,
     required this.timeText,
     required this.outText,
     required this.onTap,
@@ -74,17 +81,36 @@ class TransferPairTile extends StatelessWidget {
                 child: Icon(Icons.swap_horiz_rounded,
                     color: Ember.transfer, size: 22),
               ),
-        title: Text(
-          '$fromName → $toName',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-        ),
+        // The type is the row's name, the same word the shared row puts on a
+        // transfer leg, and whatever he called this one follows it on the same
+        // line: a third line would make this row taller than its neighbours.
+        title: Row(children: [
+          Text(
+            AppLocalizations.of(context)!.transfer_transfer,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+          ),
+          if (title.isNotEmpty) ...[
+            Text(' \u00b7 ',
+                style: TextStyle(fontSize: 11.5, color: muted)),
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11.5, color: muted),
+              ),
+            ),
+          ],
+        ]),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Wrap(spacing: 6, runSpacing: 3, children: [
-            if (title.isNotEmpty)
-              Text(title, style: TextStyle(fontSize: 11.5, color: muted)),
+            AccountBlendPill(arrow: true, accounts: [
+              BlendedAccount(fromName, fromColor),
+              BlendedAccount(toName, toColor),
+            ]),
           ]),
         ),
         // The column is scaled to the height the row gives it rather than

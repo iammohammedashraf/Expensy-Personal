@@ -178,7 +178,10 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('CIB → Cash'), findsOneWidget);
+      // The row is titled by its type now, and the two ends are the tab under
+      // it, in one blended pill.
+      expect(find.text('CIB → Cash'), findsNothing);
+      expect(find.byType(AccountBlendPill), findsOneWidget);
       expect(find.text('Transfer fee'), findsNothing);
       expect(find.byType(TransferPairTile), findsOneWidget);
       expect(find.textContaining('Fee 5.50'), findsOneWidget);
