@@ -170,9 +170,29 @@ class _ActivityRow extends StatelessWidget {
 
   bool get _deleted => entry.action == 'deleted';
 
+  /// The row's words, in the language the app is in now.
+  ///
+  /// The amount and the category were formatted when the action happened and
+  /// stored in the log, so a row written in English kept English figures and
+  /// "EGP" after he switched the app to Arabic. The object is still there for
+  /// a row that names one, so the label is rebuilt from it at draw time; a row
+  /// whose object is gone keeps what was written, because that is all that is
+  /// left of it.
+  String _label(AppProvider app) {
+    final id = entry.objectId;
+    if (id != null && (entry.kind == 'transaction' || entry.kind == 'transfer')) {
+      for (final t in app.transactions) {
+        if (t.id == id) return app.activityLabelForTx(t);
+      }
+    }
+    return entry.label;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final app = context.watch<AppProvider>();
+    final label = _label(app);
     final canOpen = !_deleted || kTrashKinds.contains(entry.kind);
     final subtitle = _deleted
         ? (kTrashKinds.contains(entry.kind)
@@ -183,14 +203,14 @@ class _ActivityRow extends StatelessWidget {
       key: Key('activity_${entry.id}'),
       leading: Icon(activityKindIcon(entry.kind), color: Ember.accentSoft),
       title: Text(
-        entry.label.isEmpty ? subtitle : entry.label,
+        label.isEmpty ? subtitle : label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
             fontSize: 13.5, fontWeight: FontWeight.w700, color: Ember.text),
       ),
       subtitle: Text(
-        '${entry.label.isEmpty ? '' : '$subtitle · '}${activityTime(entry.at)}',
+        '${label.isEmpty ? '' : '$subtitle · '}${activityTime(entry.at)}',
         style: const TextStyle(fontSize: 11.5, color: Ember.muted),
       ),
       trailing: canOpen

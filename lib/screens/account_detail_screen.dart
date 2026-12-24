@@ -964,7 +964,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             Builder(builder: (_) {
               final total = dayTotals[day] ?? 0;
               if (total == 0) return const SizedBox.shrink();
-              final text = formatAmount(total.abs(), acc.currency);
               // The transactions list's day header answers what came in minus
               // what went out. This one answers what the day did to the
               // balance, transfers and corrections included, so it says which
@@ -981,7 +980,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  (total > 0 ? '+' : '−') + text,
+                  moneyAmount(total, acc.currency,
+                      sign: total > 0 ? '+' : ''),
                   key: const Key('accDayTotal'),
                   style: TextStyle(
                     fontSize: 11,

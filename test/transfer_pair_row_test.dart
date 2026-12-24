@@ -9,6 +9,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/aggregations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transfer_pair_tile.dart';
 import 'package:expensy/utils/transfer_pairs.dart';
@@ -151,7 +152,7 @@ void main() {
       expect(find.textContaining('Transfer out'), findsNothing);
       expect(find.textContaining('Transfer in'), findsNothing);
       // The 10.00 fee is a tab inside the row, not a second row.
-      expect(find.text('Fee 10.00 EGP'), findsOneWidget);
+      expect(find.text('Fee ${formatAmount(10.00, 'EGP')}'), findsOneWidget);
     });
 
     testWidgets('different amounts out and in show both figures',

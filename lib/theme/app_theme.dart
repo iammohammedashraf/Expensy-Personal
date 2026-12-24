@@ -590,25 +590,38 @@ CurrencyInfo currencyInfo(String code) => kCurrencies
 /// ١,٢٣٤.٥٦ ج.م in Arabic. A minus and the figure it belongs to are one
 /// left-to-right run, so the sign stays in front of the digits instead of
 /// drifting to the far end of an Arabic line.
-String formatAmount(double amount, String code) {
-  var v = amount;
-  if (v.isNaN || v.isInfinite) v = 0;
-  final rounded = (v.abs() * 100).round() / 100;
-  final neg = v < 0 && rounded > 0;
-  final body = Numerals.amount(rounded);
-  final figure = neg ? Numerals.signedRun('-', body) : body;
-  return '$figure ${Numerals.currency(code)}';
-}
+String formatAmount(double amount, String code) =>
+    moneyAmount(amount, code);
 
 /// A signed amount where the sign only appears when there is something to
 /// sign: a zero expense reads "0.00 EGP", never "-0.00 EGP".
-String signedAmount(double amount, String code, String sign) {
-  if (amount.isNaN || amount.isInfinite) return formatAmount(0, code);
-  if ((amount.abs() * 100).round() == 0) return formatAmount(0, code);
-  final body = Numerals.amount((amount.abs() * 100).round() / 100);
-  // One run for the whole figure: a currency outside the isolate is a second
-  // token, and in Arabic bidi can put it in front of the sign.
-  return '\u2066$sign$body ${Numerals.currency(code)}\u2069';
+String signedAmount(double amount, String code, String sign) =>
+    moneyAmount(amount, code, sign: sign);
+
+/// The one way the app writes an amount.
+///
+/// One figure, one run: sign, whole number, fraction and currency, wrapped in a
+/// left-to-right isolate so the reading direction of the page cannot reorder
+/// them. The sign is U+2212, the minus an Arabic reader expects, in both
+/// languages - a figure written with an ASCII hyphen beside one written with a
+/// real minus was two amounts disagreeing about how they are spelled.
+///
+/// Everything that prints money goes through this: a row, a total, a card, the
+/// activity log. A second builder is how the same amount came to read three
+/// different ways on one screen.
+String moneyAmount(num amount, String code, {String sign = ''}) {
+  var v = amount.toDouble();
+  if (v.isNaN || v.isInfinite) v = 0;
+  final rounded = (v.abs() * 100).round() / 100;
+  final negative = v < 0 && rounded > 0;
+  final body = Numerals.amount(rounded);
+  // One minus for the whole app: a caller that asks for a sign gets the same
+  // U+2212 the negative branch writes, never an ASCII hyphen.
+  final lead = negative || sign == '-'
+      ? '\u2212'
+      : (sign.isEmpty ? '' : sign);
+  final unit = Numerals.currency(code);
+  return '\u2066$lead$body $unit\u2069';
 }
 
 /// Parses what the user typed in an amount field: thousands commas and

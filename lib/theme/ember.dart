@@ -2867,8 +2867,13 @@ class EmberAmountDisplay extends StatelessWidget {
 
     // The whole number and its dimmed zeros share a baseline, so the run
     // reads as one figure whatever the page direction is.
+    // The figure's parts are a number, and a number reads left to right in
+    // both languages: without this the page's direction put the dimmed decimals
+    // on the far side of the integer, so an Arabic row showed "٠٠. ١٬٨٤٠" and
+    // the fraction read as a fragment of another figure.
     final figureRun = Row(
       mainAxisSize: MainAxisSize.min,
+      textDirection: ui.TextDirection.ltr,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [

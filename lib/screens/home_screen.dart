@@ -5,7 +5,6 @@
 // lib/screens/home_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../utils/haptics.dart';
@@ -84,8 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           l10n.localeName.startsWith('en')
                               ? AppDate('EEEE, d MMMM', l10n.localeName)
                                   .format(DateTime.now())
-                              : Numerals.digits(DateFormat.MMMMEEEEd(
-                                      l10n.localeName).format(DateTime.now())),
+                              : emberWeekdayDate(DateTime.now(), l10n.localeName),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,

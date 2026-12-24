@@ -157,7 +157,7 @@ void main() {
     expect(find.descendant(of: pill, matching: find.text('Cash')), findsOneWidget);
     expect(find.descendant(of: pill, matching: find.text('CIB')), findsOneWidget);
     expect(find.descendant(of: pill, matching: find.text('+')), findsOneWidget);
-    expect(find.text('Fee 1.00 EGP'), findsOneWidget);
+    expect(find.text('Fee ${formatAmount(1.00, 'EGP')}'), findsOneWidget);
     // No per-account amounts in the tab.
     expect(find.textContaining('20.00'), findsNothing);
   });
