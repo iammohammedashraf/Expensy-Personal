@@ -720,6 +720,9 @@ class RecurringPayment {
   final double? extraFeeAmount;
   final double? advanceFeeAmount;
 
+  /// What the plan cost, so reopening it shows the price it was entered with.
+  final double? price;
+
   bool get isTransfer => paymentType == 'transfer';
   bool get isInstallment => recurringType == 'installment';
   bool get isInstallmentEnded => endDate != null && remainingPayments == 0;
@@ -750,6 +753,7 @@ class RecurringPayment {
     this.interestValue,
     this.extraFeeAmount,
     this.advanceFeeAmount,
+    this.price,
   });
 
   // Inclusive count: first → last
@@ -892,6 +896,7 @@ class RecurringPayment {
         'interest_value': interestValue,
         'extra_fee_amount': extraFeeAmount,
         'advance_fee_amount': advanceFeeAmount,
+        'price': price,
       };
 
   static RecurringPayment fromMap(Map<String, dynamic> m) => RecurringPayment(
@@ -930,6 +935,7 @@ class RecurringPayment {
         interestValue: (m['interest_value'] as num?)?.toDouble(),
         extraFeeAmount: (m['extra_fee_amount'] as num?)?.toDouble(),
         advanceFeeAmount: (m['advance_fee_amount'] as num?)?.toDouble(),
+        price: (m['price'] as num?)?.toDouble(),
       );
 
   RecurringPayment copyWith({
@@ -963,6 +969,7 @@ class RecurringPayment {
     double? extraFeeAmount,
     double? advanceFeeAmount,
     bool clearCharges = false,
+    double? price,
   }) =>
       RecurringPayment(
         id: id ?? this.id,
@@ -995,6 +1002,7 @@ class RecurringPayment {
             clearCharges ? null : (extraFeeAmount ?? this.extraFeeAmount),
         advanceFeeAmount:
             clearCharges ? null : (advanceFeeAmount ?? this.advanceFeeAmount),
+        price: price ?? this.price,
       );
 }
 

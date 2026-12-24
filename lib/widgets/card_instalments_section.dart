@@ -448,6 +448,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     final plan = widget.existing;
     if (plan == null) return;
     _nameCtrl.text = plan.name;
+    _totalCtrl.text = _plain(plan.price);
     _monthsCtrl.text = '${plan.totalPayments ?? 12}';
     _everyCtrl.text = '${plan.freqVal}';
     _reminderEnabled = plan.reminderEnabled;
@@ -656,6 +657,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       interestValue: _interestValue > 0 ? _interestValue : null,
       extraFeeAmount: _extraFeeValue > 0 ? _extraFeeValue : null,
       advanceFeeAmount: _advanceFeeValue > 0 ? _advanceFeeValue : null,
+      price: _total > 0 ? _total : null,
     );
     await app.addRecurring(plan);
 
@@ -774,15 +776,20 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
           ),
           onTap: _openInterestSheet,
         ),
+        // The value sits on the same trailing column as every other row's
+        // value on this sheet, one line under the row that carries it.
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, top: 2, bottom: 8),
-          child: Text(
-            _amountInUnit(l10n, _interestText, _interestFixed, currencyLabel),
-            key: const Key('instalmentInterestValue'),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: _interestValue > 0 ? cardColor : Ember.muted,
+          padding: const EdgeInsetsDirectional.only(top: 2, bottom: 8, end: 4),
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Text(
+              _amountInUnit(l10n, _interestText, _interestFixed, currencyLabel),
+              key: const Key('instalmentInterestValue'),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: _interestValue > 0 ? cardColor : Ember.muted,
+              ),
             ),
           ),
         ),

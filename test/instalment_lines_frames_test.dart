@@ -13,6 +13,8 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/widgets/app_numeric_keypad.dart';
 import 'package:expensy/widgets/card_instalments_section.dart';
 import 'package:expensy/widgets/entry_card.dart';
@@ -31,6 +33,7 @@ void main() {
   });
 
   tearDown(() async {
+    ServiceLocalizations.setLanguageCode('en');
     await db.close();
     AppDatabase.setInstanceForTesting(null);
   });
@@ -40,7 +43,10 @@ void main() {
     final locale = entry.$2;
 
     testWidgets('the three fee lines ($tag)', (tester) async {
+      // The numeral setting follows the language, as it does on his phone.
+      ServiceLocalizations.setLanguageCode(tag);
       await loadTestFonts();
+      expect(Numerals.arabicIndic, tag == 'ar');
       tester.view.physicalSize = const Size(1170, 2400);
       tester.view.devicePixelRatio = 1.5;
       addTearDown(tester.view.resetPhysicalSize);
@@ -112,7 +118,8 @@ void main() {
       await settle(tester, steps: 8);
       final pad = find.byType(AppNumericKeypad);
       for (final d in '12000'.split('')) {
-        await tester.tap(find.descendant(of: pad, matching: find.text(d)).first);
+        await tester.tap(find.descendant(
+            of: pad, matching: find.text(Numerals.digits(d))).first);
         await settle(tester, steps: 3);
       }
 

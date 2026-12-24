@@ -61,6 +61,7 @@ void main() {
     double? interestValue,
     double? extraFee,
     double? advanceFee,
+    double? price,
   }) =>
       RecurringPayment(
         id: 'plan_1',
@@ -78,6 +79,7 @@ void main() {
         interestValue: interestValue,
         extraFeeAmount: extraFee,
         advanceFeeAmount: advanceFee,
+        price: price,
       );
 
   Future<void> open(WidgetTester tester, RecurringPayment existing) async {
@@ -132,22 +134,30 @@ void main() {
     expect(find.textContaining('1,200'), findsWidgets);
   });
 
-  testWidgets('saving a reopened plan keeps all three', (tester) async {
+  testWidgets('a reopened plan shows the price it was entered with',
+      (tester) async {
     await open(tester, plan(
         interestType: 'percent',
         interestValue: 10,
         extraFee: 40,
-        advanceFee: 100));
+        advanceFee: 100,
+        price: 12000));
 
-    // The price is not stored on a plan, so the sheet needs one before it can
-    // save: typed on its own keypad, which is the path the fee windows prove.
-    await tester.tap(find.byType(EntryAmountHero));
-    await tester.pumpAndSettle();
-    final pad = find.byType(AppNumericKeypad);
-    for (final d in '12000'.split('')) {
-      await tester.tap(find.descendant(of: pad, matching: find.text(d)).first);
-      await tester.pumpAndSettle();
-    }
+    final hero = tester.widget<EntryAmountHero>(find.byType(EntryAmountHero));
+    expect(hero.controller.text.replaceAll(',', ''), '12000',
+        reason: 'the price reads back into the hero, not a zero');
+    expect(find.textContaining('12'), findsWidgets,
+        reason: 'and the instalments are the ones it was entered with');
+  });
+
+  testWidgets('saving a reopened plan keeps all three and the price',
+      (tester) async {
+    await open(tester, plan(
+        interestType: 'percent',
+        interestValue: 10,
+        extraFee: 40,
+        advanceFee: 100,
+        price: 12000));
 
     await tester.tap(find.byKey(const Key('instalmentSave')));
     await tester.runAsync(
@@ -159,5 +169,6 @@ void main() {
     expect(saved.interestValue, 10);
     expect(saved.extraFeeAmount, 40);
     expect(saved.advanceFeeAmount, 100);
+    expect(saved.price, 12000);
   });
 }

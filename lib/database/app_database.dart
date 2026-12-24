@@ -259,6 +259,9 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(
                   recurringPayments, recurringPayments.advanceFeeAmount);
             }
+            if (cols.isNotEmpty && !cols.any((c) => c.data['name'] == 'price')) {
+              await m.addColumn(recurringPayments, recurringPayments.price);
+            }
           }
           if (from < 51) {
             // Which instalment a payment settled, so a payment made in one

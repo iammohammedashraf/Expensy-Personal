@@ -2925,6 +2925,11 @@ class $RecurringPaymentsTable extends RecurringPayments
   late final GeneratedColumn<double> advanceFeeAmount = GeneratedColumn<double>(
       'advance_fee_amount', aliasedName, true,
       type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _priceMeta = const VerificationMeta('price');
+  @override
+  late final GeneratedColumn<double> price = GeneratedColumn<double>(
+      'price', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -2951,7 +2956,8 @@ class $RecurringPaymentsTable extends RecurringPayments
         interestType,
         interestValue,
         extraFeeAmount,
-        advanceFeeAmount
+        advanceFeeAmount,
+        price
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3105,6 +3111,10 @@ class $RecurringPaymentsTable extends RecurringPayments
           advanceFeeAmount.isAcceptableOrUnknown(
               data['advance_fee_amount']!, _advanceFeeAmountMeta));
     }
+    if (data.containsKey('price')) {
+      context.handle(
+          _priceMeta, price.isAcceptableOrUnknown(data['price']!, _priceMeta));
+    }
     return context;
   }
 
@@ -3164,6 +3174,8 @@ class $RecurringPaymentsTable extends RecurringPayments
           DriftSqlType.double, data['${effectivePrefix}extra_fee_amount']),
       advanceFeeAmount: attachedDatabase.typeMapping.read(
           DriftSqlType.double, data['${effectivePrefix}advance_fee_amount']),
+      price: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}price']),
     );
   }
 
@@ -3208,6 +3220,11 @@ class RecurringPaymentEntry extends DataClass
   /// kept its charges.
   final double? extraFeeAmount;
   final double? advanceFeeAmount;
+
+  /// What the plan cost, so reopening it shows the price it was entered with
+  /// rather than a zero in the amount hero. Null on plans written before the
+  /// plan kept its price.
+  final double? price;
   const RecurringPaymentEntry(
       {required this.id,
       required this.name,
@@ -3233,7 +3250,8 @@ class RecurringPaymentEntry extends DataClass
       this.interestType,
       this.interestValue,
       this.extraFeeAmount,
-      this.advanceFeeAmount});
+      this.advanceFeeAmount,
+      this.price});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3275,6 +3293,9 @@ class RecurringPaymentEntry extends DataClass
     }
     if (!nullToAbsent || advanceFeeAmount != null) {
       map['advance_fee_amount'] = Variable<double>(advanceFeeAmount);
+    }
+    if (!nullToAbsent || price != null) {
+      map['price'] = Variable<double>(price);
     }
     return map;
   }
@@ -3320,6 +3341,8 @@ class RecurringPaymentEntry extends DataClass
       advanceFeeAmount: advanceFeeAmount == null && nullToAbsent
           ? const Value.absent()
           : Value(advanceFeeAmount),
+      price:
+          price == null && nullToAbsent ? const Value.absent() : Value(price),
     );
   }
 
@@ -3353,6 +3376,7 @@ class RecurringPaymentEntry extends DataClass
       interestValue: serializer.fromJson<double?>(json['interestValue']),
       extraFeeAmount: serializer.fromJson<double?>(json['extraFeeAmount']),
       advanceFeeAmount: serializer.fromJson<double?>(json['advanceFeeAmount']),
+      price: serializer.fromJson<double?>(json['price']),
     );
   }
   @override
@@ -3384,6 +3408,7 @@ class RecurringPaymentEntry extends DataClass
       'interestValue': serializer.toJson<double?>(interestValue),
       'extraFeeAmount': serializer.toJson<double?>(extraFeeAmount),
       'advanceFeeAmount': serializer.toJson<double?>(advanceFeeAmount),
+      'price': serializer.toJson<double?>(price),
     };
   }
 
@@ -3412,7 +3437,8 @@ class RecurringPaymentEntry extends DataClass
           Value<String?> interestType = const Value.absent(),
           Value<double?> interestValue = const Value.absent(),
           Value<double?> extraFeeAmount = const Value.absent(),
-          Value<double?> advanceFeeAmount = const Value.absent()}) =>
+          Value<double?> advanceFeeAmount = const Value.absent(),
+          Value<double?> price = const Value.absent()}) =>
       RecurringPaymentEntry(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -3444,6 +3470,7 @@ class RecurringPaymentEntry extends DataClass
         advanceFeeAmount: advanceFeeAmount.present
             ? advanceFeeAmount.value
             : this.advanceFeeAmount,
+        price: price.present ? price.value : this.price,
       );
   RecurringPaymentEntry copyWithCompanion(RecurringPaymentsCompanion data) {
     return RecurringPaymentEntry(
@@ -3496,6 +3523,7 @@ class RecurringPaymentEntry extends DataClass
       advanceFeeAmount: data.advanceFeeAmount.present
           ? data.advanceFeeAmount.value
           : this.advanceFeeAmount,
+      price: data.price.present ? data.price.value : this.price,
     );
   }
 
@@ -3526,7 +3554,8 @@ class RecurringPaymentEntry extends DataClass
           ..write('interestType: $interestType, ')
           ..write('interestValue: $interestValue, ')
           ..write('extraFeeAmount: $extraFeeAmount, ')
-          ..write('advanceFeeAmount: $advanceFeeAmount')
+          ..write('advanceFeeAmount: $advanceFeeAmount, ')
+          ..write('price: $price')
           ..write(')'))
         .toString();
   }
@@ -3557,7 +3586,8 @@ class RecurringPaymentEntry extends DataClass
         interestType,
         interestValue,
         extraFeeAmount,
-        advanceFeeAmount
+        advanceFeeAmount,
+        price
       ]);
   @override
   bool operator ==(Object other) =>
@@ -3587,7 +3617,8 @@ class RecurringPaymentEntry extends DataClass
           other.interestType == this.interestType &&
           other.interestValue == this.interestValue &&
           other.extraFeeAmount == this.extraFeeAmount &&
-          other.advanceFeeAmount == this.advanceFeeAmount);
+          other.advanceFeeAmount == this.advanceFeeAmount &&
+          other.price == this.price);
 }
 
 class RecurringPaymentsCompanion
@@ -3617,6 +3648,7 @@ class RecurringPaymentsCompanion
   final Value<double?> interestValue;
   final Value<double?> extraFeeAmount;
   final Value<double?> advanceFeeAmount;
+  final Value<double?> price;
   final Value<int> rowid;
   const RecurringPaymentsCompanion({
     this.id = const Value.absent(),
@@ -3644,6 +3676,7 @@ class RecurringPaymentsCompanion
     this.interestValue = const Value.absent(),
     this.extraFeeAmount = const Value.absent(),
     this.advanceFeeAmount = const Value.absent(),
+    this.price = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RecurringPaymentsCompanion.insert({
@@ -3672,6 +3705,7 @@ class RecurringPaymentsCompanion
     this.interestValue = const Value.absent(),
     this.extraFeeAmount = const Value.absent(),
     this.advanceFeeAmount = const Value.absent(),
+    this.price = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -3706,6 +3740,7 @@ class RecurringPaymentsCompanion
     Expression<double>? interestValue,
     Expression<double>? extraFeeAmount,
     Expression<double>? advanceFeeAmount,
+    Expression<double>? price,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3735,6 +3770,7 @@ class RecurringPaymentsCompanion
       if (interestValue != null) 'interest_value': interestValue,
       if (extraFeeAmount != null) 'extra_fee_amount': extraFeeAmount,
       if (advanceFeeAmount != null) 'advance_fee_amount': advanceFeeAmount,
+      if (price != null) 'price': price,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3765,6 +3801,7 @@ class RecurringPaymentsCompanion
       Value<double?>? interestValue,
       Value<double?>? extraFeeAmount,
       Value<double?>? advanceFeeAmount,
+      Value<double?>? price,
       Value<int>? rowid}) {
     return RecurringPaymentsCompanion(
       id: id ?? this.id,
@@ -3792,6 +3829,7 @@ class RecurringPaymentsCompanion
       interestValue: interestValue ?? this.interestValue,
       extraFeeAmount: extraFeeAmount ?? this.extraFeeAmount,
       advanceFeeAmount: advanceFeeAmount ?? this.advanceFeeAmount,
+      price: price ?? this.price,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3874,6 +3912,9 @@ class RecurringPaymentsCompanion
     if (advanceFeeAmount.present) {
       map['advance_fee_amount'] = Variable<double>(advanceFeeAmount.value);
     }
+    if (price.present) {
+      map['price'] = Variable<double>(price.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3908,6 +3949,7 @@ class RecurringPaymentsCompanion
           ..write('interestValue: $interestValue, ')
           ..write('extraFeeAmount: $extraFeeAmount, ')
           ..write('advanceFeeAmount: $advanceFeeAmount, ')
+          ..write('price: $price, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -17022,6 +17064,7 @@ typedef $$RecurringPaymentsTableCreateCompanionBuilder
   Value<double?> interestValue,
   Value<double?> extraFeeAmount,
   Value<double?> advanceFeeAmount,
+  Value<double?> price,
   Value<int> rowid,
 });
 typedef $$RecurringPaymentsTableUpdateCompanionBuilder
@@ -17051,6 +17094,7 @@ typedef $$RecurringPaymentsTableUpdateCompanionBuilder
   Value<double?> interestValue,
   Value<double?> extraFeeAmount,
   Value<double?> advanceFeeAmount,
+  Value<double?> price,
   Value<int> rowid,
 });
 
@@ -17142,6 +17186,9 @@ class $$RecurringPaymentsTableFilterComposer
   ColumnFilters<double> get advanceFeeAmount => $composableBuilder(
       column: $table.advanceFeeAmount,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get price => $composableBuilder(
+      column: $table.price, builder: (column) => ColumnFilters(column));
 }
 
 class $$RecurringPaymentsTableOrderingComposer
@@ -17237,6 +17284,9 @@ class $$RecurringPaymentsTableOrderingComposer
   ColumnOrderings<double> get advanceFeeAmount => $composableBuilder(
       column: $table.advanceFeeAmount,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get price => $composableBuilder(
+      column: $table.price, builder: (column) => ColumnOrderings(column));
 }
 
 class $$RecurringPaymentsTableAnnotationComposer
@@ -17322,6 +17372,9 @@ class $$RecurringPaymentsTableAnnotationComposer
 
   GeneratedColumn<double> get advanceFeeAmount => $composableBuilder(
       column: $table.advanceFeeAmount, builder: (column) => column);
+
+  GeneratedColumn<double> get price =>
+      $composableBuilder(column: $table.price, builder: (column) => column);
 }
 
 class $$RecurringPaymentsTableTableManager extends RootTableManager<
@@ -17378,6 +17431,7 @@ class $$RecurringPaymentsTableTableManager extends RootTableManager<
             Value<double?> interestValue = const Value.absent(),
             Value<double?> extraFeeAmount = const Value.absent(),
             Value<double?> advanceFeeAmount = const Value.absent(),
+            Value<double?> price = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               RecurringPaymentsCompanion(
@@ -17406,6 +17460,7 @@ class $$RecurringPaymentsTableTableManager extends RootTableManager<
             interestValue: interestValue,
             extraFeeAmount: extraFeeAmount,
             advanceFeeAmount: advanceFeeAmount,
+            price: price,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -17434,6 +17489,7 @@ class $$RecurringPaymentsTableTableManager extends RootTableManager<
             Value<double?> interestValue = const Value.absent(),
             Value<double?> extraFeeAmount = const Value.absent(),
             Value<double?> advanceFeeAmount = const Value.absent(),
+            Value<double?> price = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               RecurringPaymentsCompanion.insert(
@@ -17462,6 +17518,7 @@ class $$RecurringPaymentsTableTableManager extends RootTableManager<
             interestValue: interestValue,
             extraFeeAmount: extraFeeAmount,
             advanceFeeAmount: advanceFeeAmount,
+            price: price,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

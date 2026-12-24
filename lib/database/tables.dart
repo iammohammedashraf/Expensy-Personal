@@ -130,6 +130,11 @@ class RecurringPayments extends Table {
   RealColumn get advanceFeeAmount =>
       real().named('advance_fee_amount').nullable()();
 
+  /// What the plan cost, so reopening it shows the price it was entered with
+  /// rather than a zero in the amount hero. Null on plans written before the
+  /// plan kept its price.
+  RealColumn get price => real().named('price').nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
