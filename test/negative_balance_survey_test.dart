@@ -272,6 +272,30 @@ void main() {
             'already short; the sheet shows Available beside it');
   });
 
+  test('a card balance and a paylater balance are both out of Available',
+      () async {
+    final app = await base();
+    await app.addAccount(acc('main', 'bank', 2000));
+    await app.load();
+    expect(app.availableCashNow, closeTo(2000, 0.01));
+
+    // Card debt is not a negative cash balance, and neither is a paylater
+    // balance: both are money owed on a card, both sit on the liability side of
+    // net worth, and neither takes anything off the cash he can spend today.
+    // The two are asserted in one case so they cannot drift apart again.
+    await app.addAccount(acc('bnpl', 'paylater', -300));
+    await app.load();
+    expect(app.availableCashNow, closeTo(2000, 0.01),
+        reason: 'a paylater balance is a card debt, not less cash');
+
+    await app.addAccount(acc('visa', 'credit', -300));
+    await app.load();
+    expect(app.availableCashNow, closeTo(2000, 0.01),
+        reason: 'and a credit-card balance is the same kind of thing');
+    expect(app.liveNetWorth, closeTo(1400, 0.01),
+        reason: 'both are owed, so net worth carries 600 of debt once');
+  });
+
   test('an overdrawn account he set aside is off Available and in net worth',
       () async {
     final app = await base();

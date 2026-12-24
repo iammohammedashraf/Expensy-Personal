@@ -5835,12 +5835,19 @@ class AppProvider extends ChangeNotifier {
   /// off this one - Available, what is safe to spend, the forecast's opening
   /// balance and every month after it - behaved as though the debt was not
   /// there.
+  ///
+  /// A card is not that kind of account. Credit cards and paylater accounts are
+  /// left out whether they are above or below zero: what they owe is a
+  /// liability on the Worth side, not cash that has left his hand, and counting
+  /// it here as well would take the same debt off twice. Leaving only credit
+  /// cards out meant a paylater balance came off Available while a credit-card
+  /// balance of the same size did not, so the two are read by one test now.
   double get availableCashNow => accounts
       .where((a) =>
           a.balance != 0 &&
           !a.isGold &&
           !a.isDebit &&
-          !a.isCredit &&
+          !a.isCreditLike &&
           !a.excludeFromTotal &&
           !a.excludeFromBankTotal &&
           !a.setAside)
