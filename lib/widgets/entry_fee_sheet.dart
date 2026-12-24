@@ -243,6 +243,7 @@ class EntryFeeChip extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               label,
+              key: const Key('feeChipLabel'),
               style: TextStyle(
                 color: on ? accent : Ember.tint(accent, 0.85),
                 fontSize: 12,

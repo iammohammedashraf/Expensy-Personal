@@ -95,7 +95,7 @@ void main() {
           noTransaction: true,
           feeAmount: 10,
           feeAccountId: 'acc_cib'),
-      throwsA(isA<StateError>()),
+      throwsA(isA<FeeWithoutTransactionException>()),
       reason: 'a cash payment has no account to charge, so the fee has nowhere '
           'to go and accepting it would be a silent drop',
     );

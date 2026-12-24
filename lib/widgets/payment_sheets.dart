@@ -431,6 +431,13 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
   late DateTime _at = widget.entry.date;
   bool _removeExpense = true;
 
+  /// The fee on a row being turned from skipped into paid. That is the only
+  /// case this editor creates a transaction, so it is the only case a fee can
+  /// be carried: a row that was already paid has nothing here to attach it to.
+  String _feeText = '';
+  String _feeTarget = 'same';
+  String? _feeOtherId;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -505,6 +512,38 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
       extras: [
         DateTimeFields(
             value: _at, onChanged: (v) => setState(() => _at = v)),
+        if (!wasPaid && _paid) ...[
+          const SizedBox(height: 12),
+          EntryFeeChip(
+            key: const Key('historyFee'),
+            amountText: _feeText,
+            currency: emberCurrencyLabel(
+                e.currency, Localizations.localeOf(context).languageCode),
+            accent: color,
+            onTap: () async {
+              final rec =
+                  app.recurring.where((x) => x.id == e.recurringId).firstOrNull;
+              final account =
+                  rec == null ? null : app.accountById(rec.accountId);
+              final res = await showEntryFeeSheet(
+                context,
+                amountText: _feeText,
+                target: _feeTarget,
+                otherId: _feeOtherId,
+                currency: emberCurrencyLabel(
+                    e.currency, Localizations.localeOf(context).languageCode),
+                sameAccountName: account?.name ?? '',
+                accounts: app.spendableAccounts,
+              );
+              if (res == null) return;
+              setState(() {
+                _feeText = res.amountText;
+                _feeTarget = res.target;
+                _feeOtherId = res.otherId;
+              });
+            },
+          ),
+        ],
       ],
       saveLabel: l10n.payEdit_save,
       saveKey: const Key('historySave'),
@@ -512,7 +551,11 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
       saveLabelColor: Colors.white,
       onSave: () async {
         final nav = Navigator.of(context);
-        await app.editRecurringHistory(e, paid: _paid, date: _at);
+        await app.editRecurringHistory(e,
+            paid: _paid,
+            date: _at,
+            feeAmount: parseAmountText(_feeText) ?? 0,
+            feeAccountId: _feeTarget == 'other' ? _feeOtherId : null);
         nav.pop();
       },
     );

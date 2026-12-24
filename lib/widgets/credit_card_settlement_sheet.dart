@@ -11,6 +11,7 @@ import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'app_numeric_keypad.dart';
 import 'entry_card.dart';
+import 'entry_fee_sheet.dart';
 
 enum _PaymentType {
   statement,
@@ -41,6 +42,12 @@ class CreditCardSettlementSheet extends StatefulWidget {
 
 class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
   late String? _sourceAccountId;
+
+  /// The bank's charge for paying the card from an account: money out, so it
+  /// adds to what leaves the funding account.
+  String _feeText = '';
+  String _feeTarget = 'same';
+  String? _feeOtherId;
   _PaymentType _selectedPaymentType = _PaymentType.statement;
   final _customAmountCtrl = TextEditingController();
   // The figure when the amount is not the user's to type: the statement, the
@@ -142,6 +149,8 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
         fromAccount: sourceAcc,
         amount: amount,
         note: note,
+        feeAmount: parseAmountText(_feeText) ?? 0,
+        feeAccountId: _feeTarget == 'other' ? _feeOtherId : sourceAcc.id,
       );
 
       if (mounted) {
@@ -291,6 +300,32 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
           ),
       ],
       extras: [
+        if (selectedSourceAcc != null) ...[
+          EntryFeeChip(
+            key: const Key('settlementFee'),
+            amountText: _feeText,
+            currency: currencyLabel,
+            accent: cardColor,
+            onTap: () async {
+              final res = await showEntryFeeSheet(
+                context,
+                amountText: _feeText,
+                target: _feeTarget,
+                otherId: _feeOtherId,
+                currency: currencyLabel,
+                sameAccountName: selectedSourceAcc.name,
+                accounts: app.spendableAccounts,
+              );
+              if (res == null) return;
+              setState(() {
+                _feeText = res.amountText;
+                _feeTarget = res.target;
+                _feeOtherId = res.otherId;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
         if (selectedSourceAcc != null &&
             payAmount > 0 &&
             payAmount > selectedSourceAcc.balance)

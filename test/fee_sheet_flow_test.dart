@@ -94,7 +94,8 @@ void main() {
     await tester.tap(find.byKey(const Key('feeSheetDone')));
     await settle(tester, steps: 16);
 
-    expect(find.textContaining('12.00'), findsWidgets,
+    final chip = tester.widget<Text>(find.byKey(const Key('feeChipLabel')));
+    expect(chip.data, contains('12.00'),
         reason: 'the chip reads back the fee he just entered; a chip that still '
             'says "+ Extra fee" while the payment carries one is the state the '
             'payout edit was lost from');

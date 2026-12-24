@@ -54,7 +54,6 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
   // The fee on a payout: what it is, and where it is charged. A payout is
   // money in, so the charge comes off what arrived.
   String _feeText = '';
-  bool _feeRead = false;
   String _feeTarget = 'same';
   String? _feeOtherId;
   late final TextEditingController _amountCtrl;
@@ -101,18 +100,19 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       _amountCtrl = TextEditingController(text: g.monthlyAmount.toStringAsFixed(2));
       _noteCtrl = TextEditingController();
     }
+    _readExistingPayoutFee();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_feeRead) return;
-    _feeRead = true;
+  /// The payout being edited already carries a fee row, and the edit replaces
+  /// its transaction - which takes the fee with it. Reading it is what stops a
+  /// note-only edit from deleting the charge and putting the money back, with
+  /// the chip showing "+ Extra fee" while he looks at it.
+  ///
+  /// It reads [AppProvider.transactions], so a list that has not loaded yet
+  /// finds no fee and silently writes the payout without it: the old bug comes
+  /// back if this runs before the provider has the ledger.
+  void _readExistingPayoutFee() {
     if (!_isEditPayout) return;
-    // The payout being edited already carries a fee row, and the edit replaces
-    // its transaction - which takes the fee with it. Reading it here is what
-    // stops a note-only edit from deleting the charge and putting the money
-    // back, with the chip showing "+ Extra fee" while he looks at it.
     final txId = widget.record?.transactionId;
     if (txId == null) return;
     final app = context.read<AppProvider>();
@@ -121,7 +121,13 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
         .firstOrNull;
     if (fee == null) return;
     _feeText = fee.amount.toStringAsFixed(2);
-    if (_accountId != null && fee.accountId != _accountId) {
+    // The fee is stored on the balance account, which for a card is the
+    // account it draws on. Comparing the raw ids called the same card two
+    // different accounts, and the chip then said the charge came from
+    // somewhere else.
+    if (_accountId != null &&
+        app.balanceAccountIdFor(fee.accountId) !=
+            app.balanceAccountIdFor(_accountId!)) {
       _feeTarget = 'other';
       _feeOtherId = fee.accountId;
     }

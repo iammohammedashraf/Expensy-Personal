@@ -2376,13 +2376,19 @@ class AppProvider extends ChangeNotifier {
     required Account fromAccount,
     required double amount,
     String? note,
+    double feeAmount = 0,
+    String? feeAccountId,
   }) async {
     assert(amount > 0, 'Payment amount must be greater than zero');
+    // Paying a card from a bank account is a transfer, and a transfer owns its
+    // fee: one line inside the payment, charged to the account that paid it.
     await addTransfer(
       fromId: fromAccount.id,
       toId: cardAccount.id,
       fromAmount: amount,
       note: note ?? 'Credit card bill payment — ${cardAccount.name}',
+      feeAmount: feeAmount,
+      feeAccountId: feeAccountId ?? fromAccount.id,
     );
 
     final refreshedCard = accountById(cardAccount.id);
