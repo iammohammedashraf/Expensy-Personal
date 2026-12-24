@@ -219,8 +219,13 @@ void main() {
       await tester.tap(find.text('open'));
       await settle(tester, steps: 24);
       // The fee appears with a down payment: there is no transaction without
-      // one for it to live inside.
-      await tester.tap(find.byKey(const Key('instalmentDown')));
+      // one for it to live inside. The sheet grew three sections and a pinned
+      // strip, so the row sits below the fold on this screen size: it is
+      // brought into view first, or the tap lands on nothing.
+      final downRow = find.byKey(const Key('instalmentDown'));
+      await tester.ensureVisible(downRow);
+      await settle(tester, steps: 8);
+      await tester.tap(downRow);
       await settle(tester, steps: 20);
       await tester.enterText(find.byType(TextField).last, '2000');
       await settle(tester, steps: 6);
