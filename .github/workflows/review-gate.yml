@@ -70,12 +70,13 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number || github.event.inputs.pull_request || '' }}
       EVENT_HEAD: ${{ github.event.workflow_run.head_sha || '' }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch || '' }}
     steps:
       - name: Decide and publish the status for the exact head
         run: |
           set -eu
           python3 - <<'PY'
-          import json, os, sys, urllib.error, urllib.request
+          import json, os, sys, urllib.error, urllib.parse, urllib.request
 
           API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
           TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -118,22 +119,38 @@ jobs:
                       break
               return out
 
-          # Which pull request is this run about? A comment names one. A workflow_run names one
-          # when the reviewer ran from a pull request event, and carries no pull request when it
-          # ran from a /review comment, so that shape is resolved by the head it ran on.
+          # Which pull request is this run about? A comment names one. A workflow_run names the
+          # branch the reviewer ran on, which is resolved by name: that endpoint answers for a
+          # branch that is the head of an open pull request, which is exactly the case here, and
+          # it does not depend on the commit-to-pull-request index having caught up.
+          owner = REPO.split("/")[0]
           if PR_ENV:
               pr = get("/repos/%s/pulls/%s" % (REPO, PR_ENV))
               pr_number = int(pr["number"])
-          elif HEAD_ENV:
-              open_prs = [c for c in get("/repos/%s/commits/%s/pulls" % (REPO, HEAD_ENV))
-                          if (c.get("state") or "") == "open"]
-              if not open_prs:
-                  print("No open pull request carries %s. Nothing to publish." % HEAD_ENV)
+              print("Resolved pull request %d from the event." % pr_number)
+          elif HEAD_BRANCH:
+              found = [c for c in get("/repos/%s/pulls?state=open&head=%s:%s"
+                                      % (REPO, owner, urllib.parse.quote(HEAD_BRANCH, safe="")))
+                       if (c.get("state") or "") == "open"]
+              if not found:
+                  print("No open pull request has %s as its head branch. Nothing is published, "
+                        "which leaves the required check unsatisfied." % HEAD_BRANCH)
                   sys.exit(0)
-              pr = open_prs[0]
+              pr = found[0]
               pr_number = int(pr["number"])
+              print("Resolved pull request %d from head branch %s." % (pr_number, HEAD_BRANCH))
+          elif HEAD_ENV:
+              found = [c for c in get("/repos/%s/commits/%s/pulls" % (REPO, HEAD_ENV))
+                       if (c.get("state") or "") == "open"]
+              if not found:
+                  print("No open pull request carries %s. Nothing is published, which leaves the "
+                        "required check unsatisfied." % HEAD_ENV)
+                  sys.exit(0)
+              pr = found[0]
+              pr_number = int(pr["number"])
+              print("Resolved pull request %d from head %s." % (pr_number, HEAD_ENV))
           else:
-              print("This event names no pull request. Nothing to publish.")
+              print("This event names no pull request and no head branch. Nothing is published.")
               sys.exit(0)
 
           head = ((pr.get("head") or {}).get("sha") or "").lower()
@@ -152,6 +169,8 @@ jobs:
           notes = [(str((c.get("user") or {}).get("login") or ""), c.get("body") or "")
                    for c in pages("/repos/%s/issues/%d/comments" % (REPO, pr_number))]
 
+          print("Head %s: %d run(s) of the reviewer, %d finding(s) posted on this head, "
+                "%d comment(s) on the pull request." % (head, len(runs), len(findings), len(notes)))
           done = [r for r in runs
                   if r.get("status") == "completed" and r.get("conclusion") == "success"]
           if not done:
