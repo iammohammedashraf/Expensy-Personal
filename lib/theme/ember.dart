@@ -2861,7 +2861,13 @@ class EmberAmountDisplay extends StatelessWidget {
         // languages: it belongs to the figure's line, not to the middle of it.
         Directionality(
           textDirection: ui.TextDirection.ltr,
-          child: Row(
+          // Arabic-Indic digits are drawn a third larger (their glyphs sit
+          // smaller in the same point size), so a figure and its unit can be
+          // wider than the card. It shrinks to fit rather than overflowing.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -2876,6 +2882,7 @@ class EmberAmountDisplay extends StatelessWidget {
                     const SizedBox(width: 6),
                     _currencyTarget(currency, accent, size, onCurrencyTap),
                   ],
+          ),
           ),
         ),
         if (errorText != null) ...[

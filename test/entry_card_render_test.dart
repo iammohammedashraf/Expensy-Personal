@@ -142,6 +142,44 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   });
 
+
+  // Which digits the card actually draws, proved rather than asserted. The
+  // harness cannot show the glyphs for the amount (its Latin face has no
+  // Arabic-Indic tabular figures), so the frame cannot answer this - the text
+  // the card builds can.
+  testWidgets('the card draws Arabic-Indic digits in Arabic', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(() => Numerals.setArabicIndic(false));
+
+    final app = await _seed();
+    await tester.pumpWidget(_app(app, const LoansScreen(), const Locale('ar')));
+    await settle(tester);
+    // The app sets this from the language on launch; the harness sets it to
+    // Latin for its frames, so it is set here the way a phone would have it.
+    Numerals.setLanguageCode('ar');
+    openLoanSheet(tester.element(find.byType(LoansScreen)));
+    await settle(tester);
+
+    final arabicDigit = RegExp(r'[\u0660-\u0669]');
+    final drawn = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? t.textSpan?.toPlainText() ?? '')
+        .toList();
+
+    // The amount hero: the figure it builds carries Arabic-Indic digits.
+    expect(drawn.any((t) => t.contains('\u0660') || arabicDigit.hasMatch(t)),
+        isTrue,
+        reason: 'the Arabic card must draw Arabic-Indic digits somewhere');
+    // The keypad's keys are the same set, not Latin ones.
+    expect(find.text('\u0667'), findsOneWidget,
+        reason: 'the keypad draws 7 as ٧ in Arabic');
+    expect(find.text('7'), findsNothing,
+        reason: 'and not as a Latin 7 beside it');
+  });
+
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final tag = locale.languageCode;
 

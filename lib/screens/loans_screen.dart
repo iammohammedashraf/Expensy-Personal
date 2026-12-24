@@ -533,11 +533,15 @@ class _LoanSheetState extends State<LoanSheet> {
               });
             }
           },
-          trailing: ActionChip(
+          trailing: EmberPill(
             key: const Key('loanStartTime'),
-            avatar: const Icon(Icons.schedule_outlined, size: 16),
-            label: Text(recordedTimeLabel(_startDate, locale: localeName) ?? ''),
-            onPressed: () async {
+            label: recordedTimeLabel(_startDate, locale: localeName) ??
+                'Add time',
+            icon: Icons.schedule_outlined,
+            accent: Ember.transfer,
+            compact: true,
+            plain: true,
+            onTap: () async {
               final t = await showTimePicker(
                   context: context,
                   initialTime: TimeOfDay.fromDateTime(_startDate));

@@ -626,11 +626,14 @@ class _EntrySheetState extends State<_EntrySheet> {
                 lastDate: DateTime.now().add(const Duration(days: 366)));
             if (p != null) setState(() => _date = keepTimeOfDay(p, _date));
           },
-          trailing: ActionChip(
+          trailing: EmberPill(
             key: const Key('lendedTime'),
-            avatar: const Icon(Icons.schedule_outlined, size: 16),
-            label: Text(recordedTimeLabel(_date, locale: localeName) ?? 'Add time'),
-            onPressed: () async {
+            label: recordedTimeLabel(_date, locale: localeName) ?? 'Add time',
+            icon: Icons.schedule_outlined,
+            accent: lent ? Ember.income : Ember.danger,
+            compact: true,
+            plain: true,
+            onTap: () async {
               final t = await showTimePicker(
                   context: context,
                   initialTime: TimeOfDay.fromDateTime(_date));
