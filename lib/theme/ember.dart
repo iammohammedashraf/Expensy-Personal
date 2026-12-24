@@ -2679,7 +2679,12 @@ ButtonStyle sheetActionStyle({Color? background, Color? foreground}) =>
 
 class EmberMoney extends StatelessWidget {
   /// The app's own formatted amount, as [formatAmount] writes it:
-  /// "2,480.00 EGP", "٢٬٤٨٠.٠٠ ج.م", "-1,234.56 EGP".
+  /// "2,480.00 EGP", "٢,٤٨٠.٠٠ ج.م", "-1,234.56 EGP".
+  ///
+  /// The separators are the ASCII comma and period in both languages, per the
+  /// ruling recorded in Numerals: the Arabic marks U+066C and U+066B were
+  /// tried and dropped. An example written with them here is how the next
+  /// person comes to build a second formatter.
   final String text;
   final double size;
 
