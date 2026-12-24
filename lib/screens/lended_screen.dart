@@ -7,8 +7,8 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
+import '../widgets/entry_card.dart';
 import '../theme/ember_motion.dart';
-import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import 'lended_person_screen.dart';
 import '../utils/haptics.dart';
@@ -388,110 +388,118 @@ class _LendedPersonSheetState extends State<LendedPersonSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    return SheetShell(
-      showHandle: true,
+    final app = context.watch<AppProvider>();
+    final folders = {
+      for (final p in app.lendedPeople)
+        if (p.folder != null && p.folder!.trim().isNotEmpty) p.folder!
+    }.toList()
+      ..sort();
+    return EntryCard(
       title: isEdit ? l10n.lended_editPerson : l10n.lended_addPerson,
-      children: [
-          TextField(
-            controller: _nameCtrl,
-            textInputAction: TextInputAction.next,
-           
-            autofocus: !isEdit,
-            decoration: InputDecoration(
-              labelText: l10n.lended_name,
-              prefixIcon: const Icon(Icons.person_outline_rounded),
-              errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                  ? l10n.error_required
-                  : null,
-            ),
+      rows: [
+        EntryTextRow(
+          rowKey: const Key('personName'),
+          icon: Icons.person_outline_rounded,
+          label: l10n.lended_name,
+          controller: _nameCtrl,
+          hint: l10n.lended_name,
+          accent: Color(_color),
+          showRequiredError: _submitted && _nameCtrl.text.trim().isEmpty,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('personFolder'),
+          icon: Icons.folder_outlined,
+          label: l10n.lended_person_folderOptional,
+          controller: _folderCtrl,
+          hint: l10n.lended_person_folderOptional,
+          accent: Color(_color),
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          icon: Icons.sticky_note_2_outlined,
+          label: l10n.lended_notesOptional,
+          controller: _notesCtrl,
+          hint: l10n.lended_notesOptional,
+          maxLines: 2,
+          accent: Color(_color),
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      extras: [
+        // A folder he already uses, one tap away: the field above still takes
+        // a new one, and these only save him typing a name he has written
+        // before.
+        if (folders.isNotEmpty) ...[
+          Text(
+            l10n.lended_person_folderOptional,
+            style: const TextStyle(
+                color: Ember.muted,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2),
           ),
-          const SizedBox(height: 14),
-          TextField(
-            key: const Key('personFolder'),
-            controller: _folderCtrl,
-            textInputAction: TextInputAction.next,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              labelText: l10n.lended_person_folderOptional,
-              prefixIcon: const Icon(Icons.folder_outlined),
-            ),
-          ),
-          Builder(builder: (ctx) {
-            final names = {
-              for (final p in ctx.read<AppProvider>().lendedPeople)
-                if (p.folder != null) p.folder!
-            }.toList()
-              ..sort();
-            if (names.isEmpty) return const SizedBox.shrink();
-            return Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Wrap(spacing: 6, children: [
-                for (final n in names)
-                  ChoiceChip(
-                    label: Text(n),
-                    selected: _folderCtrl.text.trim() == n,
-                    onSelected: (_) => setState(() => _folderCtrl.text = n),
-                  ),
-              ]),
-            );
-          }),
-          const SizedBox(height: 14),
-          Text(l10n.lended_color,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(letterSpacing: 1)),
           const SizedBox(height: 8),
-          Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: kLendedPersonColors.map((col) {
-                final sel = _color == col;
-                return GestureDetector(
-                  onTap: () => setState(() => _color = col),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 100),
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Color(col),
-                      shape: BoxShape.circle,
-                      border: sel
-                          ? Border.all(color: cs.onSurface, width: 2.5)
-                          : null,
-                    ),
-                    child: sel
-                        ? const Icon(Icons.check, color: Colors.white, size: 18)
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final n in folders)
+              ActionChip(
+                label: Text(n),
+                avatar: const Icon(Icons.folder_outlined, size: 16),
+                onPressed: () => setState(() => _folderCtrl.text = n),
+              ),
+          ]),
+          const SizedBox(height: 14),
+        ],
+        Text(
+          l10n.lended_color,
+          style: const TextStyle(
+              color: Ember.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2),
+        ),
+        const SizedBox(height: 10),
+        // One line of swatches, scrolled sideways: a second row of them pushed
+        // the last colours under the save button on a phone.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: kLendedPersonColors.map((col) {
+              final sel = _color == col;
+              return Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: GestureDetector(
+                onTap: () => setState(() => _color = col),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 100),
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: Color(col),
+                    shape: BoxShape.circle,
+                    border: sel
+                        ? Border.all(color: Ember.text, width: 3)
                         : null,
                   ),
-                );
-              }).toList()),
-          const SizedBox(height: 14),
-          TextField(
-              controller: _notesCtrl,
-              maxLines: 2,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                  labelText: l10n.lended_notesOptional,
-                  prefixIcon: const Icon(Icons.sticky_note_2_outlined))),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: () {
-              AppHaptics.tap(context, HapticStrength.light);
-              _submit();
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: Ember.saveExpense,
-              foregroundColor: Ember.saveText,
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28))),
-            child:
-                Text(isEdit ? l10n.lended_saveChanges : l10n.lended_addPerson),
-          ),
+                  child: sel
+                      ? Icon(Icons.check,
+                          size: 18,
+                          color: Color(col).computeLuminance() > 0.5
+                              ? Colors.black
+                              : Colors.white)
+                      : null,
+                ),
+              ),
+              );
+            }).toList()),
+        ),
       ],
+      saveLabel: isEdit ? l10n.lended_saveChanges : l10n.lended_addPerson,
+      saveKey: const Key('personSave'),
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
+
 }
