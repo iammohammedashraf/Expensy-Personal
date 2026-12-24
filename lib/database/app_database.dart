@@ -78,7 +78,9 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 49;
+  // 49 is the bank reader's schema, already on main; this branch is 50's
+  // successor, so it takes 51.
+  static const int currentSchemaVersion = 51;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -229,6 +231,45 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 51) {
+            // Which instalment a payment settled, so a payment made in one
+            // month for another month's instalment stops marking the wrong
+            // month paid. 49 is the bank reader's schema and 50 is the number
+            // this branch would have taken if the reader had landed second;
+            // both are below this block so neither can skip it.
+            final cols = await customSelect('PRAGMA table_info(loan_payments)').get();
+            if (cols.isNotEmpty) {
+              // Guarded one column at a time: a crash between the two used to
+              // leave origin permanently missing, because the guard keyed on
+              // settled_month and that would already exist.
+              if (!cols.any((c) => c.data['name'] == 'settled_month')) {
+                await m.addColumn(loanPayments, loanPayments.settledMonth);
+              }
+              if (!cols.any((c) => c.data['name'] == 'origin')) {
+                await m.addColumn(loanPayments, loanPayments.origin);
+              }
+              // Both of these touch the table too, so they sit inside the same
+              // guard as the columns rather than behind a second check that
+              // can drift from it. An upgrade from before the table existed
+              // has an empty column list, and the UPDATE used to run anyway
+              // and throw "no such table: loan_payments".
+              //
+              // Rows written before the month was recorded: their date is the
+              // best statement of which month they answered - and it is the
+              // *only* one, because the old code keyed a settled month off the
+              // payment's date too. So this is inherited, not correct: a
+              // February instalment paid on 25 January derives January here,
+              // exactly as the old build read it. Nothing in the stored data
+              // distinguishes the two, so it cannot be reconstructed better.
+              await customStatement(
+                  "UPDATE loan_payments SET settled_month = substr(date, 1, 7) "
+                  "WHERE settled_month IS NULL AND date IS NOT NULL");
+              // Settles recorded before this build moved the account and left
+              // no row behind them, so the ledger could not explain itself and
+              // deleting one credited the account a second time.
+              await backfillSettledLendPayments();
+            }
           }
           if (from < 43) {
             // The plan a payment came from, so the row can carry a chip
@@ -526,6 +567,52 @@ class AppDatabase extends _$AppDatabase {
   }
 
   // ── Generic Map Helpers ───────────────────────────────────────────────────
+  /// Gives every lend that was settled before payments were recorded the row
+  /// the old Settle button never wrote.
+  ///
+  /// That button credited the entry account by exactly what was still
+  /// outstanding and left no history, so an entry marked settled with no
+  /// payment rows is one whose account was credited once already. Writing the
+  /// same amount as a payment is an exact reconstruction: the ledger now
+  /// explains the balance, deleting the entry reverses the history instead of
+  /// crediting it again, and the reconcile preview stops reporting drift.
+  ///
+  /// Idempotent: entries that already have rows are left alone, which is why
+  /// it is safe to run on every upgrade into this schema.
+  Future<int> backfillSettledLendPayments() async {
+    final settled = await customSelect(
+        'SELECT * FROM lended_money WHERE is_settled = 1').get();
+    var written = 0;
+    for (final row in settled) {
+      final id = row.data['id'] as String;
+      final existing = await customSelect(
+          'SELECT COUNT(*) AS c FROM lended_payments WHERE lended_id = ?',
+          variables: [Variable<String>(id)]).getSingle();
+      if (((existing.data['c'] as num?) ?? 0) > 0) continue;
+      final amount = ((row.data['amount'] as num?) ?? 0).toDouble();
+      final paid = ((row.data['paid_amount'] as num?) ?? 0).toDouble();
+      final rest = amount - paid;
+      if (rest <= 0.005) continue;
+      final accountId = row.data['account_id'] as String?;
+      final date = (row.data['due_date'] as String?) ??
+          (row.data['date'] as String?) ??
+          DateTime.now().toIso8601String();
+      await insertMap('lended_payments', {
+        'id': 'lp_settled_$id',
+        'lended_id': id,
+        'amount': rest,
+        // No account on the entry means the old settle moved nothing.
+        'account_id': accountId,
+        'no_transaction': accountId == null ? 1 : 0,
+        'date': date,
+        'notes': '',
+        'created_at': DateTime.now().toIso8601String(),
+      });
+      written++;
+    }
+    return written;
+  }
+
   Future<void> insertMap(String table, Map<String, dynamic> map) async {
     final tableInfo = allTables.firstWhereOrNull((t) => t.actualTableName == table);
     final validCols = tableInfo?.$columns.map((c) => c.$name).toSet();

@@ -2452,6 +2452,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loans_monthlyPayment => 'Monthly Payment';
 
   @override
+  String get loans_nextInstalment => 'Next instalment';
+
+  @override
+  String get loans_overdue => 'Overdue';
+
+  @override
+  String loans_overdueSince(Object date) {
+    return 'Overdue since $date';
+  }
+
+  @override
+  String get loans_seededRow => 'Recorded when the loan was added';
+
+  @override
+  String get loans_overdueTotal => 'Overdue total';
+
+  @override
+  String get loans_alreadyPaid => 'Instalments already paid';
+
+  @override
+  String loans_firstMissed(Object date) {
+    return 'First missed $date';
+  }
+
+  @override
   String get loans_totalPayable => 'Total Payable';
 
   @override
@@ -5185,6 +5210,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String lended_paidOf(Object paid, Object total) {
     return 'Paid $paid of $total';
   }
+
+  @override
+  String get lended_overdueIOwe => 'Overdue, you owe';
 
   @override
   String get add_transaction_hideKeypad => 'Hide keypad';

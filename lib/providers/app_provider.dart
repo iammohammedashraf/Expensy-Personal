@@ -4438,21 +4438,22 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       for (final l in lended.where((l) => l.personId == id)) {
         await _lendedNotif.cancelLendedReminder(l.id);
-        if (l.accountId != null && !l.isSettled) {
-          final delta = -_lendedBalanceEffect(l);
-          if (delta != 0) {
-            final target = balanceAccountIdFor(l.accountId!);
-            await DBHelper.applyBalanceDelta(target, delta);
-          }
+        // The entry is reversed exactly the way deleting it on its own is:
+        // every account its history touched, not only the one it was opened
+        // from, so payments redirected elsewhere are pulled back too.
+        for (final e in _lendedDeletionDeltas(l).entries) {
+          await DBHelper.applyBalanceDelta(e.key, e.value);
         }
+        await DBHelper.deleteLendedPaymentsFor(l.id);
       }
       await DBHelper.deleteLendedForPerson(id);
       await logActivity('deleted', 'person', id,
           personById(id)?.name ?? '');
       await DBHelper.deleteLendedPerson(id);
-      lended       = await DBHelper.getLended();
-      lendedPeople = await DBHelper.getLendedPeople();
-      accounts     = await DBHelper.getAccounts();
+      lended         = await DBHelper.getLended();
+      lendedPayments = await DBHelper.getLendedPayments();
+      lendedPeople   = await DBHelper.getLendedPeople();
+      accounts       = await DBHelper.getAccounts();
       notifyListeners();
       recordNetWorthSnapshot();
     });
@@ -4486,6 +4487,39 @@ class AppProvider extends ChangeNotifier {
         final converted = convertToMain(l.outstanding, lendedCurrency(l));
         return sum + (l.type == 'lent' ? converted : -converted);
       });
+
+  /// What people owe him, in the main currency. One figure for the module
+  /// header, so the header and Home cannot disagree about it: the header used
+  /// to add the raw amounts and call the sum the settings currency.
+  double get owedToMe => lended
+      .where((l) => !l.isCleared && l.type == 'lent')
+      .fold(0.0, (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
+
+  /// What he owes people, in the main currency.
+  double get iOwe => lended
+      .where((l) => !l.isCleared && l.type == 'borrowed')
+      .fold(0.0, (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
+
+  /// The part of [owedToMe] that is actually late: the overdue entries
+  /// themselves, not the whole balance of anyone who happens to have one. A
+  /// person who is behind on 1,000 and owes 2,000 more next month is 1,000
+  /// late, not 3,000.
+  double get overdueOwedToMe => _overdueFor('lent');
+
+  /// The part of [iOwe] that is late, on its own side of the ledger.
+  double get overdueIOwe => _overdueFor('borrowed');
+
+  double _overdueFor(String type) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return lended
+        .where((l) => !l.isCleared && l.type == type)
+        .where((l) => l.dueDate != null)
+        .where((l) => DateTime(l.dueDate!.year, l.dueDate!.month, l.dueDate!.day)
+            .isBefore(today))
+        .fold(0.0,
+            (sum, l) => sum + convertToMain(l.outstanding, lendedCurrency(l)));
+  }
 
   bool personHasOverdue(String personId) {
     final now = DateTime.now();
@@ -4567,23 +4601,48 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> settleLended(LendedMoney l) async {
-    await _serializeMutation(() async {
-      if (l.accountId != null && !l.isSettled) {
-        final delta = -_lendedBalanceEffect(l);
-        if (delta != 0) {
-          final target = balanceAccountIdFor(l.accountId!);
-          await DBHelper.applyBalanceDelta(target, delta);
-        }
-      }
-      final settled = l.copyWith(isSettled: true);
-      await DBHelper.updateLended(settled);
-      lended   = await DBHelper.getLended();
-      accounts = await DBHelper.getAccounts();
-      notifyListeners();
-      recordNetWorthSnapshot();
-      await _lendedNotif.cancelLendedReminder(l.id); // no reminder needed after settlement
-    });
+  /// Closes [l] in full, recording *how* the money came back rather than
+  /// moving a balance and leaving nothing behind it.
+  ///
+  /// A settlement is a payment like any other: from a registered account it is
+  /// a real movement into that account, in cash or through a third party it is
+  /// a repayment recorded without inventing a movement. Writing it as a
+  /// [LendedPayment] is what makes the rest of the ledger agree - deleting the
+  /// entry reverses the payment history and therefore cannot credit the
+  /// account a second time, and the reconcile preview, which rebuilds the
+  /// balance from that history, no longer reports drift that is not there.
+  Future<void> settleLended(
+    LendedMoney l, {
+    String? accountId,
+    bool noTransaction = false,
+    DateTime? date,
+    String notes = '',
+  }) async {
+    if (l.isSettled) return;
+    final outstanding = l.outstanding;
+    if (outstanding <= 0.005) {
+      // Everything was already paid back; there is no money left to move.
+      await _serializeMutation(() async {
+        await DBHelper.updateLended(l.copyWith(isSettled: true));
+        lended = await DBHelper.getLended();
+        accounts = await DBHelper.getAccounts();
+        notifyListeners();
+        recordNetWorthSnapshot();
+        await _lendedNotif.cancelLendedReminder(l.id);
+      });
+      return;
+    }
+    // No account on the entry and none chosen means nothing to move: the
+    // repayment is recorded, the account is left alone.
+    final cash = noTransaction || (accountId ?? l.accountId) == null;
+    await recordLendedPayment(
+      l,
+      outstanding,
+      accountId: cash ? null : (accountId ?? l.accountId),
+      noTransaction: cash,
+      date: date ?? DateTime.now(),
+      notes: notes,
+    );
   }
 
   /// Preview of what [settleLended] would do to the linked account: the
@@ -5328,29 +5387,253 @@ class AppProvider extends ChangeNotifier {
     return DateTime(month.year, month.month, day);
   }
 
-  /// True when the instalment that falls in [month] is already recorded - paid,
-  /// or skipped, which is his own answer that the month carries nothing.
-  bool loanMonthSettled(Loan loan, DateTime month) {
+  /// Which instalment of [loan]'s schedule falls in [month]: 0 for the month
+  /// the loan starts, one more for every month after. This is the position a
+  /// payment settles, and the index the amount is read at.
+  int loanInstalmentIndexFor(Loan loan, DateTime month) {
+    final first = loan.firstInstalmentMonth;
+    final months = (month.year - first.year) * 12 + (month.month - first.month);
+    return months.clamp(0, loan.durationMonths - 1);
+  }
+
+  /// The rows that answer for the instalment falling in [month].
+  ///
+  /// Matched by the instalment the row settles, not by the date the money
+  /// moved: an instalment paid on the 25th of the month before still settles
+  /// its own month, and it used to mark the month of the payment instead,
+  /// leaving the real month asking and the wrong one quiet. Rows written
+  /// before the position was recorded fall back to the old date test.
+  /// A month of a loan's schedule as 'yyyy-MM', the way a payment row records
+  /// which instalment it answered.
+  static String scheduleMonthKey(DateTime month) =>
+      '${month.year.toString().padLeft(4, '0')}-'
+      '${month.month.toString().padLeft(2, '0')}';
+
+  /// The month of the instalment at [index] in [loan]'s schedule.
+  DateTime loanScheduleMonth(Loan loan, int index) =>
+      DateTime(loan.firstInstalmentMonth.year, loan.firstInstalmentMonth.month + index);
+
+  List<LoanPayment> _loanRowsForMonth(Loan loan, DateTime month) {
     final start = DateTime(month.year, month.month, 1);
     final end = DateTime(month.year, month.month + 1, 1);
-    return loanPayments.any((p) =>
-        p.loanId == loan.id &&
-        !p.date.isBefore(start) &&
-        p.date.isBefore(end));
+    final key = scheduleMonthKey(month);
+    return loanPayments.where((p) {
+      if (p.loanId != loan.id) return false;
+      final at = p.settledMonth;
+      if (at != null) return at == key;
+      return !p.date.isBefore(start) && p.date.isBefore(end);
+    }).toList();
+  }
+
+  /// What he has actually paid towards the instalment falling in [month].
+  double loanPaidTowards(Loan loan, DateTime month) => _loanRowsForMonth(loan, month)
+      .where((p) => p.amount > 0)
+      .fold(0.0, (sum, p) => sum + p.amount);
+
+  /// True when nothing more is owed for [month]: a skip answered it, or the
+  /// payments cover the whole instalment.
+  ///
+  /// A part payment does not close the month. It used to - any row at the
+  /// position counted as an answer - so paying 40 of a 100 instalment dropped
+  /// the month out of the forecast and out of the overdue scan, and the other
+  /// 60 was asked for by nothing.
+  bool loanMonthSettled(Loan loan, DateTime month) {
+    final rows = _loanRowsForMonth(loan, month);
+    if (rows.any((p) => p.isSkipped)) return true;
+    if (rows.isEmpty) return false;
+    return loanPaidTowards(loan, month) >=
+        loanInstalmentAmount(loan, month) - 0.005;
+  }
+
+  /// What is still owed for [month]'s instalment: the whole amount when
+  /// nothing is paid, the shortfall when he is part way through, and nothing
+  /// when the month is answered or skipped.
+  double loanUnpaidFor(Loan loan, DateTime month) {
+    if (loanMonthSettled(loan, month)) return 0;
+    final left = loanInstalmentAmount(loan, month) - loanPaidTowards(loan, month);
+    return left < 0 ? 0 : left;
+  }
+
+  /// When this loan next asks him for money: the first month from today whose
+  /// instalment is not already answered, on the day the loan actually falls
+  /// due - the 31st in a 31-day month, the month's last day in a shorter one.
+  /// Null when the loan is settled or when its schedule is behind him, which
+  /// is the case that used to print a date the loan did not have.
+  DateTime? loanNextDue(Loan loan, {DateTime? today}) {
+    final now = today ?? DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    if (loan.isSettled) return null;
+    var month = DateTime(now.year, now.month);
+    final start = DateTime(loan.firstInstalmentMonth.year, loan.firstInstalmentMonth.month);
+    if (month.isBefore(start)) month = start;
+    final end = loan.lastInstalmentMonth;
+    var guard = 0;
+    while (!month.isAfter(end) && guard++ < 240) {
+      final due = loanInstalmentDay(loan, month);
+      if (!due.isBefore(day) && !loanMonthSettled(loan, month)) return due;
+      month = DateTime(month.year, month.month + 1);
+    }
+    final carry = loanCarryOverMonth(loan);
+    if (carry != null) {
+      final due = loanInstalmentDay(loan, carry);
+      if (!due.isBefore(day)) return due;
+    }
+    return null;
   }
 
   /// What the instalment falling in [month] actually costs, read from the
   /// loan's own schedule: [Loan.paymentForMonth] honours interest paid up front
-  /// or deferred, where the even monthly split would not. The index is the same
-  /// one the loan page asks for - the number of instalments already recorded.
-  double loanInstalmentAmount(Loan loan, DateTime month) {
-    final monthStart = DateTime(month.year, month.month, 1);
-    final recorded = loanPayments
-        .where((p) => p.loanId == loan.id && p.date.isBefore(monthStart))
-        .length;
-    final index = recorded.clamp(0, loan.durationMonths - 1);
-    return loan.paymentForMonth(index);
+  /// or deferred, where the even monthly split would not.
+  double loanInstalmentAmount(Loan loan, DateTime month) =>
+      loan.paymentForMonth(loanInstalmentIndexFor(loan, month));
+
+  /// The month a balance that outlived its schedule is asked for, or null.
+  ///
+  /// A loan whose every scheduled month is answered but which still owes money
+  /// has nothing left in its own term. Rather than moving the loan's end date -
+  /// which would re-divide the principal and change every instalment after it -
+  /// the remaining balance falls due in the month after the term, at the
+  /// loan's own day. That keeps (positive remaining, nothing asking) from
+  /// existing without rewriting the loan.
+  DateTime? loanCarryOverMonth(Loan loan) {
+    if (loan.isSettled) return null;
+    if (loanRemaining(loan) <= 0.005) return null;
+    var month = loan.firstInstalmentMonth;
+    final end = loan.lastInstalmentMonth;
+    var guard = 0;
+    while (!month.isAfter(end) && guard++ < 240) {
+      if (!loanMonthSettled(loan, month)) return null;
+      month = DateTime(month.year, month.month + 1);
+    }
+    return DateTime(end.year, end.month + 1, 1);
   }
+
+  /// THE "NEXT" RULE
+  ///
+  /// "Next" means the first unsettled month that is not already counted as
+  /// overdue. Two figures on a loans screen both reading "next" while one of
+  /// them is late is the contradiction this rule exists to prevent: the card
+  /// names one instalment and one date, and both come from here.
+  ///
+  ///   - [loanNextDue] is the next date from today: a month whose day has
+  ///     passed is behind him, not next, so it is skipped.
+  ///   - [loanEarliestUnsettledDay] is the same walk from the loan's first
+  ///     month, so it can return a date in the past. The card uses it while
+  ///     anything is overdue, which is what stops a forward date being printed
+  ///     above a late amount.
+  ///   - [loanNextInstalmentAmount] is the amount of the first unsettled
+  ///     month, so it always describes the same instalment as the date beside
+  ///     it. [totalMonthlyLoanObligation] uses the same figure for this month,
+  ///     so the two tiles cannot count one instalment twice.
+  ///
+  /// The instalment he is asked for next, from the schedule rather than from
+  /// an even split of the total. One figure for the loan card, the detail
+  /// screen and the payment sheet.
+  double loanNextInstalmentAmount(Loan loan) {
+    // From the first billable month, like every other walk: starting from the
+    // loan's start month began on a month that bills nothing for a loan added
+    // mid-month, and returned paymentForMonth(0) for ever.
+    final start = loan.firstInstalmentMonth;
+    for (var i = 0; i < loan.durationMonths; i++) {
+      final month = DateTime(start.year, start.month + i);
+      if (!loanMonthSettled(loan, month)) {
+        return loanInstalmentAmount(loan, month);
+      }
+    }
+    // Every month answered and money still owed: the carry-over is the rest.
+    if (loanCarryOverMonth(loan) != null) return loanRemaining(loan);
+    return 0;
+  }
+
+  /// Instalments that have come and gone without being recorded: what he is
+  /// behind on, per loan and per month.
+  ///
+  /// A month is behind him when its instalment day is before [today] and
+  /// nothing answers for it - no payment and no skip, since skipping is his
+  /// own answer that the month carries nothing. Settled loans are left out.
+  List<({Loan loan, DateTime month, double amount})> overdueLoanInstalments(
+      {DateTime? today}) {
+    final now = today ?? DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    final out = <({Loan loan, DateTime month, double amount})>[];
+    for (final l in loans) {
+      if (l.isSettled) continue;
+      var month = DateTime(l.firstInstalmentMonth.year, l.firstInstalmentMonth.month);
+      final end = l.lastInstalmentMonth;
+      var guard = 0;
+      while (!month.isAfter(end) && guard++ < 240) {
+        final due = loanInstalmentDay(l, month);
+        if (due.isBefore(day)) {
+          final unpaid = loanUnpaidFor(l, month);
+          if (unpaid > 0.005) {
+            out.add((loan: l, month: month, amount: unpaid));
+          }
+        }
+        month = DateTime(month.year, month.month + 1);
+      }
+      final carry = loanCarryOverMonth(l);
+      if (carry != null) {
+        final due = loanInstalmentDay(l, carry);
+        if (due.isBefore(day)) {
+          out.add((loan: l, month: carry, amount: loanRemaining(l)));
+        }
+      }
+    }
+    return out;
+  }
+
+  /// The position in the schedule of the first unsettled month, so a payment
+  /// made out of order still lands on the instalment the screen named.
+  int? loanNextInstalmentIndex(Loan loan) {
+    if (loan.isSettled) return null;
+    var month = DateTime(loan.firstInstalmentMonth.year, loan.firstInstalmentMonth.month);
+    final end = loan.lastInstalmentMonth;
+    var guard = 0;
+    while (!month.isAfter(end) && guard++ < 240) {
+      if (!loanMonthSettled(loan, month)) return loanInstalmentIndexFor(loan, month);
+      month = DateTime(month.year, month.month + 1);
+    }
+    return null;
+  }
+
+  /// The date of the earliest instalment still unsettled, even when it is in
+  /// the past. The card pairs this with its amount so the two describe one
+  /// instalment: a future date beside a late amount was two answers to two
+  /// different questions.
+  DateTime? loanEarliestUnsettledDay(Loan loan) {
+    if (loan.isSettled) return null;
+    var month = DateTime(loan.firstInstalmentMonth.year, loan.firstInstalmentMonth.month);
+    final end = loan.lastInstalmentMonth;
+    var guard = 0;
+    while (!month.isAfter(end) && guard++ < 240) {
+      if (!loanMonthSettled(loan, month)) return loanInstalmentDay(loan, month);
+      month = DateTime(month.year, month.month + 1);
+    }
+    final carry = loanCarryOverMonth(loan);
+    return carry == null ? null : loanInstalmentDay(loan, carry);
+  }
+
+  /// The day of the first instalment he missed, for a card that has to say
+  /// how far behind the loan is rather than when it is next due.
+  DateTime? loanEarliestOverdueDay(Loan loan, {DateTime? today}) {
+    final missed = overdueLoanInstalments(today: today)
+        .where((o) => o.loan.id == loan.id)
+        .toList();
+    if (missed.isEmpty) return null;
+    missed.sort((a, b) => a.month.compareTo(b.month));
+    return loanInstalmentDay(loan, missed.first.month);
+  }
+
+  /// What one loan is behind on, in its own currency.
+  double loanOverdueAmount(Loan loan, {DateTime? today}) =>
+      overdueLoanInstalments(today: today)
+          .where((o) => o.loan.id == loan.id)
+          .fold(0.0, (sum, o) => sum + o.amount);
+
+  /// Every loan instalment behind him, in the main currency.
+  double overdueLoansTotal({DateTime? today}) =>
+      overdueLoanInstalments(today: today)
+          .fold(0.0, (sum, o) => sum + convertToMain(o.amount, o.loan.currency));
 
   /// Active loans with a payment due on [day]. A month whose instalment is
   /// already recorded is not a bill, so a paid month stops asking.
@@ -5415,8 +5698,11 @@ class AppProvider extends ChangeNotifier {
         if (month.isAfter(endMonth)) break;
         final due = loanInstalmentDay(l, month);
         if (due.isAfter(end) || due.isAfter(loanEnd)) break;
-        if (!due.isBefore(today) && !loanMonthSettled(l, month)) {
-          loansTotal += convertToMain(loanInstalmentAmount(l, month), l.currency);
+        if (!due.isBefore(today)) {
+          final unpaid = loanUnpaidFor(l, month);
+          if (unpaid > 0.005) {
+            loansTotal += convertToMain(unpaid, l.currency);
+          }
         }
         month = DateTime(month.year, month.month + 1);
       }
@@ -5955,6 +6241,20 @@ class AppProvider extends ChangeNotifier {
     final now = today ?? DateTime.now();
     final todayDate = DateTime(now.year, now.month, now.day);
     final out = <ForecastItem>[];
+    // Money he is already behind on is money he still has to find. The plan
+    // keeps only lines dated today or later, so an instalment from last month
+    // was simply absent from safe to spend and he was planning without it.
+    // Each overdue instalment gets one line dated today, at what is still
+    // unpaid for it.
+    for (final o in overdueLoanInstalments(today: todayDate)) {
+      out.add(ForecastItem(
+        label: o.loan.name,
+        date: todayDate,
+        amount: convertToMain(o.amount, o.loan.currency),
+        kind: ForecastItemKind.loan,
+        source: ForecastSource.loan,
+      ));
+    }
     for (final g in gam3yas) {
       final currency = g.currency.isNotEmpty ? g.currency : settings.currency;
       // No turn month means the pot has no date, so the instalments have no
@@ -6087,6 +6387,9 @@ class AppProvider extends ChangeNotifier {
       minCashReserve: settings.minCashReserve,
       recurringAmount: (r) => convertToMain(r.amount, accountCurrency(r.accountId)),
       loanAmount: (l) => convertToMain(l.monthlyPayment, l.currency),
+      loanAmountFor: (l, due) =>
+          convertToMain(loanUnpaidFor(l, due), l.currency),
+      loanSettledOn: (l, due) => loanMonthSettled(l, due),
       savingsAmount: (g) {
         final remaining = g.targetAmount - g.currentAmount;
         if (remaining <= 0) return 0.0;
@@ -6449,7 +6752,14 @@ class AppProvider extends ChangeNotifier {
         (throw const RatesUnavailableException());
   }
 
-  Future<void> addLoan(Loan l) async {
+  /// Adds a loan. [alreadyPaid] is how many instalments he had already paid
+  /// before the loan reached the app: they are written as real payment rows,
+  /// at the schedule's own amounts and dates, so the schedule is true from the
+  /// first day and the overdue scan cannot greet him as behind on a loan he
+  /// just entered. They carry no account - he paid them outside the app, and a
+  /// row with an account would move that balance retroactively - and they are
+  /// marked 'seeded', so the log never claims he logged them.
+  Future<void> addLoan(Loan l, {int alreadyPaid = 0}) async {
     await _serializeMutation(() async {
       await DBHelper.insertLoan(l);
       if (l.transferAccountId != null) {
@@ -6457,10 +6767,35 @@ class AppProvider extends ChangeNotifier {
         await _updateAccountBalance(l.transferAccountId!,
             _amountForAccount(l.principal, l.currency, l.transferAccountId!));
       }
+      final seed = alreadyPaid.clamp(0, l.durationMonths);
+      for (var i = 0; i < seed; i++) {
+        final month = loanScheduleMonth(l, i);
+        await DBHelper.insertLoanPayment(LoanPayment(
+          id: '${l.id}_seed_$i',
+          loanId: l.id,
+          date: loanInstalmentDay(l, month),
+          amount: l.paymentForMonth(i),
+          currency: l.currency,
+          accountId: null,
+          settledMonth: scheduleMonthKey(month),
+          origin: 'seeded',
+        ));
+      }
+      loanPayments = await DBHelper.getAllLoanPayments();
+      var stored = l;
+      if (seed > 0) {
+        // Every instalment answered means there is nothing left to ask for.
+        if (seed >= l.durationMonths) {
+          stored = l.copyWith(isSettled: true);
+          await DBHelper.updateLoan(stored);
+        }
+      }
       loans = await DBHelper.getLoans();
       notifyListeners();
       recordNetWorthSnapshot();
-      if (l.reminderEnabled) await _loanNotif.scheduleReminder(l);
+      if (stored.reminderEnabled && !stored.isSettled) {
+        await _loanNotif.scheduleReminder(stored);
+      }
     });
   }
 
@@ -6549,14 +6884,16 @@ class AppProvider extends ChangeNotifier {
     };
   }
 
-  Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, bool noTransaction = false, String notes = '', DateTime? date}) async {
+  Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, bool noTransaction = false, String notes = '', DateTime? date, int? instalmentIndex}) async {
     await _serializeMutation(() async {
       // Default to the amount due for the next unpaid month so interest
-      // timing (upfront/deferred) lands on the right payment.
+      // timing (upfront/deferred) lands on the right payment. A caller that
+      // names the instalment - the schedule row he tapped - wins, so paying
+      // February's instalment early still settles February.
       final paidCount =
           loanPayments.where((p) => p.loanId == l.id).length;
-      final nextIndex =
-          paidCount >= l.durationMonths ? l.durationMonths - 1 : paidCount;
+      final nextIndex = (instalmentIndex ?? paidCount)
+          .clamp(0, l.durationMonths - 1);
       final left = loanRemaining(l);
       final payAmount = amount ?? (l.paymentForMonth(nextIndex) > left
           ? left
@@ -6577,6 +6914,10 @@ class AppProvider extends ChangeNotifier {
         currency: l.currency,
         accountId: useAccount,
         notes: notes,
+        // The month this money settles, so a payment made early or late
+        // still closes the month it belongs to, and editing the loan's dates
+        // cannot move it to a different instalment.
+        settledMonth: scheduleMonthKey(loanScheduleMonth(l, nextIndex)),
       );
       await DBHelper.insertLoanPayment(payment);
       if (useAccount != null) {
@@ -6621,7 +6962,16 @@ class AppProvider extends ChangeNotifier {
         await _updateAccountBalance(updated.accountId!,
             -_amountForAccount(updated.amount, updated.currency, updated.accountId!));
       }
-      await DBHelper.updateLoanPayment(updated);
+      // An edit is about the amount, the date or the account. Which
+      // instalment the row settles and who wrote it are facts about the row,
+      // not fields on the sheet, so they survive an edit that does not name
+      // them - otherwise correcting an amount reverts the settled month and
+      // turns a seeded row into a logged one.
+      final written = updated.copyWith(
+        settledMonth: updated.settledMonth ?? old.settledMonth,
+        origin: updated.origin == 'logged' ? old.origin : updated.origin,
+      );
+      await DBHelper.updateLoanPayment(written);
       loanPayments = await DBHelper.getAllLoanPayments();
 
       final loan = loans.where((l) => l.id == updated.loanId).firstOrNull;
@@ -6657,10 +7007,32 @@ class AppProvider extends ChangeNotifier {
         currency: l.currency,
         accountId: null,
         notes: notes,
+        // A skip answers the instalment that is next in the schedule - the
+        // first month nothing answers for, not the row count, which drifts as
+        // soon as one month is part-paid or paid out of order.
+        settledMonth: scheduleMonthKey(loanScheduleMonth(
+            l,
+            (loanNextInstalmentIndex(l) ?? l.durationMonths - 1)
+                .clamp(0, l.durationMonths - 1))),
       );
       await DBHelper.insertLoanPayment(payment);
       loanPayments = await DBHelper.getAllLoanPayments();
+
+      // A skip answers one instalment and moves the date on. What closes a
+      // loan is money, not a row count: counting rows closed a twelve-month
+      // loan after twelve skips with the principal still owed, and a settled
+      // loan leaves every total, so that money simply vanished. When the last
+      // month of the schedule is answered and money is still owed, the end
+      // date moves out one month instead, so the balance still has a month
+      // asking for it.
+      final now = loans.firstWhere((x) => x.id == l.id, orElse: () => l);
+      if (!now.isSettled && loanRemaining(now) <= 0.005) {
+        await DBHelper.updateLoan(now.copyWith(isSettled: true));
+        loans = await DBHelper.getLoans();
+        await _loanNotif.cancelReminder(l.id);
+      }
       notifyListeners();
+      recordNetWorthSnapshot();
     });
   }
 
@@ -6803,9 +7175,33 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  double get totalMonthlyLoanObligation => loans
-      .where((l) => !l.isSettled)
-      .fold(0.0, (s, l) => s + convertToMain(l.monthlyPayment, l.currency));
+  /// What the loans ask of him this month, from each loan's own schedule and
+  /// skipping the months already settled - the same figure the forecast line
+  /// for this month carries, and the same one the loan card shows.
+  double get totalMonthlyLoanObligation {
+    final now = DateTime.now();
+    final month = DateTime(now.year, now.month);
+    var sum = 0.0;
+    for (final l in loans) {
+      if (l.isSettled) continue;
+      final inSchedule = !month.isBefore(l.firstInstalmentMonth) &&
+          !month.isAfter(l.lastInstalmentMonth);
+      if (inSchedule) {
+        final unpaid = loanUnpaidFor(l, month);
+        if (unpaid > 0.005) sum += convertToMain(unpaid, l.currency);
+        continue;
+      }
+      // A balance that outlived its schedule is still owed this month, and
+      // the tile must not read zero while it is.
+      final carry = loanCarryOverMonth(l);
+      if (carry != null &&
+          month.year == carry.year &&
+          month.month == carry.month) {
+        sum += convertToMain(loanRemaining(l), l.currency);
+      }
+    }
+    return sum;
+  }
 
   double get totalOutstandingLoanDebt => loans
       .where((l) => !l.isSettled)
@@ -8530,18 +8926,45 @@ class AppProvider extends ChangeNotifier {
     final person = lendedPeople.firstWhereOrNull((p) => p.id == id);
     if (person == null) return () async {};
     final personLended = lended.where((l) => l.personId == id).toList();
-    
+    final personPayments = [
+      for (final l in personLended) ...paymentsFor(l.id),
+    ];
+
     await deleteLendedPerson(id);
     final tid = await _trashPush('lended_person', person.name, {
       'person': person.toMap(),
       'lended': [for (final l in personLended) l.toMap()],
+      'payments': [for (final p in personPayments) p.toMap()],
     });
     return () async {
       await _trashDrop(tid);
       await addLendedPerson(person);
-      for (final l in personLended) {
-        await addLended(l);
-      }
+      await _serializeMutation(() async {
+        for (final l in personLended) {
+          await DBHelper.insertLended(l);
+        }
+        for (final p in personPayments) {
+          await DBHelper.insertLendedPayment(p);
+        }
+        lendedPayments = await DBHelper.getLendedPayments();
+        // Put back exactly what the delete took: the same per-account deltas,
+        // negated, now that the payment history is present again.
+        for (final l in personLended) {
+          for (final e in _lendedDeletionDeltas(l).entries) {
+            await DBHelper.applyBalanceDelta(e.key, -e.value);
+          }
+        }
+        lended = await DBHelper.getLended();
+        accounts = await DBHelper.getAccounts();
+        for (final l in lended.where((x) => x.personId == id)) {
+          if (l.reminderEnabled && l.dueDate != null && !l.isSettled) {
+            await _lendedNotif.scheduleLendedReminder(l, settings.currency,
+                personName: person.name);
+          }
+        }
+        notifyListeners();
+        recordNetWorthSnapshot();
+      });
     };
   }
 
