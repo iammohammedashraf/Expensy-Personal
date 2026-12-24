@@ -364,7 +364,8 @@ class _BackupScreenState extends State<BackupScreen> {
                   final result = await app.removeImportBatch(b.id);
                   if (!mounted) return;
                   _setMsg(l10n.cashew_batchRemoved(
-                      result.removed, result.keptEdited));
+                      Numerals.count(result.removed),
+                      Numerals.count(result.keptEdited)));
                   setState(() {});
                 },
               ),

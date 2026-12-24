@@ -147,20 +147,60 @@ void main() {
       expect(line.needsReview, isFalse);
     });
 
-    test('an unknown row is left without a category and blocks the import', () {
+    test('a foreign name that matches one of ours is mapped, and localizes', () {
+      final draft = _draftFor(_csv([
+        'CIB,120,EGP,,,2025-05-01 09:00:00.000,false,null,'
+            'Food & Drinks,Grocery & Supermarkets,,,,,',
+        'CIB,90,EGP,,,2025-05-01 10:00:00.000,false,null,'
+            'Kvitteringer,,,,,,',
+      ]));
+      final mapped = draft.categories.firstWhere((c) => c.isMapped);
+      expect(mapped.mappedId, 'cw_food_grocery');
+      expect(mapped.label, 'Food & Drinks › Grocery & Supermarkets');
+
+      // The unknown one keeps the file's own name, character for character.
+      final kept = draft.categories.firstWhere((c) => !c.isMapped);
+      expect(kept.foreignName, 'Kvitteringer');
+      expect(kept.mappedId, isNull);
+      expect(kept.pendingId, startsWith(kNewCategoryPrefix));
+      // Its lines ride on the new category rather than on a guess.
+      final line = draft.lines.firstWhere((l) => l.row.categoryName == 'Kvitteringer');
+      expect(line.categoryId, kept.pendingId);
+      expect(line.usesImportedCategory, isTrue);
+      expect(draft.needsYou, isEmpty);
+    });
+
+    test('a title hint does not override the name rule', () {
+      // The title says pharmacy; the category name says something else. The
+      // name decides, because the category is the file's data.
+      final draft = _draftFor(_csv([
+        'CIB,60,EGP,Pharmacy run,,2025-05-03 10:00:00.000,false,null,'
+            'Kvitteringer,,,,,,',
+      ]));
+      final line = draft.lines.single;
+      expect(line.usesImportedCategory, isTrue);
+      expect(line.categoryId, isNot('cw_health_pharmacy'));
+    });
+
+    test('a name it cannot place is kept as imported, never guessed at', () {
       final draft = _draftFor(_csv([
         'CIB,75,EGP,حاجة غريبة,,2025-05-02 08:00:00.000,false,null,'
             'Other,,#000000,,,,',
       ]));
       final line = draft.lines.single;
-      expect(line.categoryId, isNull);
-      expect(line.needsReview, isTrue);
-      expect(draft.needsYou, hasLength(1));
-      expect(draft.canImport, isFalse);
+      // Kept under the file's own name, as a category the import will create.
+      expect(line.usesImportedCategory, isTrue);
+      expect(line.isConfident, isFalse);
+      expect(draft.keptCategories, hasLength(1));
+      expect(draft.keptCategories.single.foreignName, 'Other');
+      expect(draft.keptCategories.single.isMapped, isFalse);
+      // It does not block the import, and it is shown for review.
+      expect(draft.needsYou, isEmpty);
+      expect(draft.canImport, isTrue);
+      expect(draft.needsAttention.map((l) => l.index), contains(line.index));
 
-      // The user's own pick unblocks it.
+      // The user can still map it onto one of his own categories.
       final resolved = draft.copyWith(lines: [line.copyWith(categoryId: 'cw_food')]);
-      expect(resolved.canImport, isTrue);
       expect(resolved.included.single.categoryId, 'cw_food');
     });
   });
@@ -269,5 +309,121 @@ void main() {
       ]);
       expect(fixed.includedTotal, -10);
     });
+  });
+
+  test('the same name in both directions is two categories, not one', () {
+    // His export has "Other" as spending and as income. One placeholder id for
+    // both would have made the second category overwrite the first, and every
+    // line of both directions would have been filed under whichever came last,
+    // with one type between them.
+    final draft = _draftFor(_csv([
+      'CIB,40,EGP,Coffee,,2025-03-04 18:22:00.000,false,null,Other,,,,,,',
+      'CIB,900,EGP,Refund,,2025-03-05 09:00:00.000,true,null,Other,,,,,,',
+    ]));
+    expect(draft.keptCategories, hasLength(2));
+    final ids = draft.keptCategories.map((c) => c.pendingId).toSet();
+    expect(ids, hasLength(2));
+    expect(ids.any((id) => id.contains(':expense:')), isTrue);
+    expect(ids.any((id) => id.contains(':income:')), isTrue);
+    // Each line carries its own direction's id.
+    final expense = draft.lines.firstWhere((l) => l.type == 'expense');
+    final income = draft.lines.firstWhere((l) => l.type == 'income');
+    expect(expense.categoryId, isNot(income.categoryId));
+    expect(draft.keptCategories
+        .firstWhere((c) => c.pendingId == income.categoryId)
+        .type, 'income');
+  });
+
+  test('a name that matches by alias is filed, not questioned', () {
+    // "Groceries" is Cashew's own word for a category of ours: the alias is a
+    // name match, so the line is filed there and does not ask him to decide.
+    final draft = _draftFor(_csv([
+      'CIB,250,EGP,Weekly shop,,2025-03-04 18:22:00.000,false,null,Groceries,,,,,,',
+    ]));
+    final line = draft.lines.single;
+    expect(line.categoryId, 'cw_food_grocery');
+    expect(line.needsReview, isFalse);
+    expect(draft.needsAttention, isEmpty);
+    expect(draft.confident, hasLength(1));
+    expect(draft.mappedCategories.single.mappedId, 'cw_food_grocery');
+  });
+
+  test('every line is in exactly one bucket, before and after a hand map', () {
+    final draft = _draftFor(_csv([
+      'CIB,250,EGP,Groceries,,2025-03-04 18:22:00.000,false,null,'
+          'Food & Drinks,Grocery & Supermarkets,,,,,',
+      'CIB,75,EGP,Uber,,2025-03-05 08:10:00.000,false,null,Transportation,,,,,,',
+      'CIB,12000,EGP,March salary,,2025-03-01 09:00:00.000,true,null,Salary,,,,,,',
+      'CIB,180,EGP,Pharmacy run,,2025-03-08 10:00:00.000,false,null,'
+          'Kvitteringer,,,,,,',
+      'CIB,95,EGP,Broadband,,2025-03-09 09:00:00.000,false,null,'
+          'Hushåll & Räkningar,"El, Vatten & Värme",,,,,,',
+      'CIB,0,EGP,Nothing,,2025-03-09 09:00:00.000,false,null,Other,,,,,,',
+    ]));
+
+    void check(ImportDraft d, String when) {
+      final total = d.confident.length +
+          d.needsYou.length +
+          d.unsure.length +
+          d.kept.length +
+          d.skipped.length;
+      // ignore: avoid_print
+      print('BUCKETS $when: lines=${d.lines.length} '
+          'confident=${d.confident.length} needsYou=${d.needsYou.length} '
+          'unsure=${d.unsure.length} kept=${d.kept.length} '
+          'skipped=${d.skipped.length} sum=$total');
+      expect(total, d.lines.length, reason: 'a line is in no bucket or in two');
+      expect(d.needsAttention.length,
+          d.needsYou.length + d.unsure.length + d.kept.length);
+    }
+
+    check(draft, 'as drafted');
+
+    // He places one kept name under one of ours: the buckets still add up.
+    final kept = draft.keptCategories.first;
+    final lines = draft.lines
+        .map((l) => l.categoryId == kept.pendingId
+            ? l.copyWith(categoryId: 'cw_food_grocery')
+            : l)
+        .toList();
+    final categories = draft.categories
+        .map((c) => c.pendingId == kept.pendingId
+            ? DraftCategory(
+                foreignName: c.foreignName,
+                foreignSubName: c.foreignSubName,
+                type: c.type,
+                decision: CategoryDecision.mapped,
+                mappedId: 'cw_food_grocery',
+                lineCount: c.lineCount,
+                pendingId: c.pendingId)
+            : c)
+        .toList();
+    check(draft.copyWith(lines: lines, categories: categories), 'after the map');
+  });
+
+  test('two rows of the same kept name are one category', () {
+    // The ordinary case: a category with more than one row. The id must be
+    // reused, not suffixed, or the section shows the same name twice and two
+    // categories are created with a line each.
+    final draft = _draftFor(_csv([
+      'CIB,180,EGP,Pharmacy run,,2025-03-08 10:00:00.000,false,null,'
+          'Kvitteringer,,,,,,',
+      'CIB,90,EGP,More pharmacy,,2025-03-09 10:00:00.000,false,null,'
+          'Kvitteringer,,,,,,',
+    ]));
+    expect(draft.keptCategories, hasLength(1));
+    expect(draft.keptCategories.single.lineCount, 2);
+    expect(draft.lines.map((l) => l.categoryId).toSet(), hasLength(1));
+  });
+
+  test('two spellings that normalize alike are one category', () {
+    final draft = _draftFor(_csv([
+      'CIB,10,EGP,A,,2025-03-08 10:00:00.000,false,null,Kvitteringer,,,,,,',
+      'CIB,20,EGP,B,,2025-03-09 10:00:00.000,false,null,Kvitteringer!,,,,,,',
+    ]));
+    // Same name once normalized ("kvitteringer"), so one category: the two
+    // rows are the same name as far as he is concerned.
+    expect(draft.keptCategories, hasLength(1));
+    expect(draft.keptCategories.single.lineCount, 2);
   });
 }

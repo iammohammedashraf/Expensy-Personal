@@ -17,6 +17,7 @@ import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../utils/numerals.dart';
+import '../utils/record_time.dart';
 import '../utils/snackbar.dart';
 import '../widgets/motion.dart';
 
@@ -109,6 +110,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 140),
               children: [
                 _accountsSection(l10n),
+                const SizedBox(height: 16),
+                _categoriesSection(l10n, app),
                 const SizedBox(height: 16),
                 Wrap(spacing: 8, runSpacing: 4, children: [
                   for (final f in _Filter.values)
@@ -285,14 +288,194 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
+  /// What the import does with the categories the file names: which were
+  /// mapped onto ours, and which are kept exactly as the file has them. A kept
+  /// name is never translated - it is his data in the file's own language -
+  /// and tapping one lets him map it onto a category of his instead.
+  Widget _categoriesSection(AppLocalizations l10n, AppProvider app) {
+    if (_draft.categories.isEmpty) return const SizedBox.shrink();
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final mapped = _draft.mappedCategories;
+    final kept = _draft.keptCategories;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l10n.cashew_categoriesTitle,
+          style: const TextStyle(
+              fontWeight: FontWeight.w800, fontSize: 13, color: Ember.text)),
+      const SizedBox(height: 6),
+      for (final c in mapped)
+        _categoryRow(
+          l10n: l10n,
+          title: c.label,
+          subtitle: l10n.cashew_mappedLabel +
+              ' ' +
+              (() {
+                final target =
+                    app.categories.where((x) => x.id == c.mappedId).firstOrNull;
+                if (target == null) return c.mappedId ?? '';
+                return ar && target.nameAr.isNotEmpty
+                    ? target.nameAr
+                    : target.name;
+              })(),
+          count: c.lineCount,
+          kept: false,
+          onTap: null,
+        ),
+      for (final c in kept)
+        _categoryRow(
+          l10n: l10n,
+          title: c.label,
+          subtitle: l10n.cashew_keptAsImported,
+          count: c.lineCount,
+          kept: true,
+          // A parent the file named but never used on a line has nothing to
+          // move: tapping it would open a picker that changes nothing.
+          onTap: c.lineCount == 0 ? null : () => _mapKeptCategory(l10n, app, c),
+        ),
+    ]);
+  }
+
+  Widget _categoryRow({
+    required AppLocalizations l10n,
+    required String title,
+    required String subtitle,
+    required int count,
+    required bool kept,
+    required VoidCallback? onTap,
+  }) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 6,
+            height: 6,
+            margin: const EdgeInsetsDirectional.only(end: 8, top: 5),
+            decoration: BoxDecoration(
+              color: kept ? Ember.transferSoft : Ember.income,
+              shape: BoxShape.circle,
+            ),
+          ),
+          // The name the file used is the identifying part of the row and the
+          // one thing that can be long, so it takes the whole width and the
+          // decision we control sits under it. Side by side, a real Cashew
+          // name ("Food & Drinks > Grocery & Supermarkets") was cut to
+          // "Grocer...", which hid exactly what he is being asked to review.
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Ember.text)),
+              const SizedBox(height: 2),
+              // A parent the file named but only used through its children
+              // carries no lines of its own: it says «no lines» rather than
+              // dropping the number, which would read as a row that lost it.
+              Text(
+                  '$subtitle · ${l10n.cashew_categoryLines(count, Numerals.count(count))}',
+                  maxLines: 2,
+                  style: TextStyle(
+                      fontSize: 11,
+                      color: kept ? Ember.transferSoft : Ember.muted)),
+            ]),
+          ),
+          if (onTap != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4),
+              child: Icon(rtl ? Icons.chevron_left : Icons.chevron_right,
+                  size: 18, color: Ember.faint),
+            ),
+        ]),
+      ),
+    );
+  }
+
+  /// Picks one of his own categories, for a name the file used.
+  Future<String?> _pickCategoryFor(AppLocalizations l10n, String type) {
+    final app = context.read<AppProvider>();
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    String shown(AppCategory c) =>
+        ar && c.nameAr.isNotEmpty ? c.nameAr : c.name;
+    final options = app.categories
+        .where((c) => !c.isSystem && c.type == type)
+        .toList()
+      // Sorted by the name he is reading, not by the English one behind it:
+      // on an Arabic screen an English sort is no order at all.
+      ..sort((a, b) => shown(a).compareTo(shown(b)));
+    return showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      // Tall enough to browse, short enough that the row he tapped stays in
+      // sight behind it.
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.7),
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Text(l10n.cashew_chooseCategory,
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
+            ),
+            for (final c in options)
+              PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
+                dense: true,
+                title: Text(shown(c)),
+                onTap: () => Navigator.pop(ctx, c.id),
+              )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Maps a category the file named onto one of his own: every line that was
+  /// going to be filed under the imported name follows.
+  Future<void> _mapKeptCategory(
+      AppLocalizations l10n, AppProvider app, DraftCategory category) async {
+    final picked = await _pickCategoryFor(l10n, category.type);
+    if (picked == null) return;
+    final next = List<DraftLine>.from(_draft.lines);
+    for (var i = 0; i < next.length; i++) {
+      if (next[i].categoryId != category.pendingId) continue;
+      next[i] = next[i].copyWith(categoryId: picked, needsReview: false);
+    }
+    final categories = List<DraftCategory>.from(_draft.categories);
+    final index = categories.indexWhere((c) => c.pendingId == category.pendingId);
+    if (index != -1) {
+      categories[index] = DraftCategory(
+        foreignName: category.foreignName,
+        foreignSubName: category.foreignSubName,
+        type: category.type,
+        decision: CategoryDecision.mapped,
+        mappedId: picked,
+        lineCount: category.lineCount,
+        pendingId: category.pendingId,
+        parentMappedId: category.parentMappedId,
+      );
+    }
+    setState(() => _draft = _draft.copyWith(lines: next, categories: categories));
+  }
+
   Widget _lineTile(AppLocalizations l10n, AppProvider app, DraftLine line) {
     final cs = Theme.of(context).colorScheme;
     final category =
         app.categories.where((c) => c.id == line.categoryId).firstOrNull;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
-    final name = category == null
-        ? null
-        : (ar && category.nameAr.isNotEmpty ? category.nameAr : category.name);
+    final importedName = _draft.importedCategoryName(line.categoryId);
+    final name = importedName ??
+        (category == null
+            ? null
+            : (ar && category.nameAr.isNotEmpty ? category.nameAr : category.name));
     final needs =
         !line.isBalanceEdit && (line.categoryId == null || line.needsReview);
     final picked = _selected.contains(line.index);
@@ -337,27 +520,22 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                         fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                 ),
-                Text(
-                  formatAmount(
-                      line.type == 'income' ? line.amount : -line.amount,
-                      line.currency),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                    color: line.type == 'income' ? Ember.income : Ember.text,
-                  ),
+                EmberMoney(
+                  signedAmount(line.amount, line.currency,
+                      line.type == 'income' ? '+' : '-'),
+                  size: 13.5,
+                  color: line.type == 'income' ? Ember.income : Ember.accent,
+                  weight: FontWeight.w800,
                 ),
               ]),
               const SizedBox(height: 2),
               Row(children: [
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    AppDate('d MMM yyyy, HH:mm',
-                            Localizations.localeOf(context).toLanguageTag())
-                        .format(line.date),
-                    style: const TextStyle(fontSize: 11, color: Ember.muted),
-                  ),
+                // The shape every ledger row writes: the day and the month,
+                // the time after a middle dot, and one run around it so bidi
+                // keeps the day in front of the month on an Arabic page.
+                Text(
+                  '\u2066${hasRecordedTime(line.date) ? emberDateTimeShort(line.date, Localizations.localeOf(context).languageCode) : emberDateOnlyShort(line.date, Localizations.localeOf(context).languageCode)}\u2069',
+                  style: const TextStyle(fontSize: 11, color: Ember.muted),
                 ),
                 Text(' · ${line.accountName}',
                     style: const TextStyle(fontSize: 11, color: Ember.muted)),
@@ -482,7 +660,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       if (!mounted) return;
       showAppSnackbar(
           context,
-          l10n.cashew_importedCount(result.transactions));
+          l10n.cashew_importedCount(
+              result.transactions, Numerals.count(result.transactions)));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;

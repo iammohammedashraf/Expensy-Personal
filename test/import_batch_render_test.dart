@@ -70,6 +70,12 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('open'));
     await settle(tester);
+    // The sheet names the import he is about to replace, not only its size:
+    // with the category out of the fingerprint, a re-export after he
+    // recategorised in Cashew looks like the same file.
+    expect(find.textContaining('Imported on'), findsOneWidget);
+    expect(find.textContaining('4 Mar 2026'), findsOneWidget);
+    expect(find.textContaining('cashew-2026-12-22.sql'), findsOneWidget);
     await captureFrame(tester, 'import-batch-1-already-imported');
   });
 
@@ -123,5 +129,49 @@ void main() {
     await tester.tap(find.text('open'));
     await settle(tester);
     await captureFrame(tester, 'import-batch-2-adopt-arabic');
+  });
+
+  testWidgets('the already-imported sheet in Arabic', (tester) async {
+    await loadTestFonts();
+    Numerals.setLanguageCode('ar');
+    Intl.defaultLocale = 'ar';
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_app(
+      Builder(
+        builder: (context) => Center(
+          child: TextButton(
+            onPressed: () => showAlreadyImportedSheet(
+              context,
+              batch: ImportBatch(
+                id: 'b1',
+                source: 'cashew',
+                fingerprint: 'fp',
+                importedAt: DateTime(2026, 3, 4, 18, 22),
+                rowCount: 1687,
+                fileName: 'cashew-2026-12-22.sql',
+              ),
+              editedRows: 4,
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+      locale: const Locale('ar'),
+    ));
+    await settle(tester);
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    // The one sheet that stands between him and a doubled ledger reads in his
+    // language, with the count and the date through the app's own formatters.
+    expect(find.text('هذا الملف سبق استيراده'), findsOneWidget);
+    expect(find.textContaining('استوردته في'), findsOneWidget);
+    expect(find.textContaining('٤ مارس ٢٠٢٦'), findsOneWidget);
+    expect(find.textContaining('١,٦٨٧'), findsWidgets);
+    expect(find.text('استبدالها بهذا الاستيراد'), findsOneWidget);
+    await captureFrame(tester, 'import-batch-3-already-arabic');
   });
 }

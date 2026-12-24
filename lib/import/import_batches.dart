@@ -73,7 +73,11 @@ String draftFingerprint(ImportDraft draft) {
       line.type,
       line.amount.toStringAsFixed(2),
       line.accountName.trim().toLowerCase(),
-      line.categoryId ?? (line.isBalanceEdit ? 'balance' : ''),
+      // Not the category: he can map a kept name onto one of ours in the
+      // review screen, and that is the same file imported once, not a new
+      // import. Only whether the line is a balance movement is kept, because
+      // that changes what gets written.
+      line.isBalanceEdit ? 'balance' : '',
       line.title.trim(),
       line.note.trim(),
       line.transferPairId ?? '',

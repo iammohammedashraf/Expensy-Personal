@@ -33,6 +33,8 @@ CIB,12000,EGP,March salary,,2025-03-01 09:00:00.000,true,null,Salary,,#2e7d32,mo
 CIB,500,EGP,CIB Transfer Out,transferred balance,2025-03-06 10:00:00.000,false,null,Balance Correction,,#000000,,,,,
 Cash,500,EGP,Cash Transfer In,transferred balance,2025-03-06 10:00:01.000,true,null,Balance Correction,,#000000,,,,,
 CIB,1200,EGP,حاجة مش معروفة,,2025-03-07 13:00:00.000,false,null,Other,,#000000,,,,,
+CIB,180,EGP,Pharmacy run,,2025-03-08 10:00:00.000,false,null,Kvitteringer,,#000000,,,,,
+CIB,95,EGP,Broadband,,2025-03-09 09:00:00.000,false,null,Hushåll & Räkningar,"El, Vatten & Värme",#000000,,,,
 ''';
 
 Future<AppProvider> _seed() async {
@@ -126,17 +128,24 @@ void main() {
     final built = await draft(tester);
     // The transfer is one movement, not two rows of income and spending; the
     // two rows Cashew had filed under "Other" carry a guess that he confirms.
-    expect(built.lines, hasLength(7));
+    expect(built.lines, hasLength(9));
     expect(built.lines.where((l) => l.isTransfer), hasLength(2));
     expect(built.needsYou, isEmpty);
-    expect(built.unsure, hasLength(2));
-    expect(built.included, hasLength(7));
+    // A name the file used that is not one of ours is kept as imported: two
+    // names, plus the parent the subcategory hangs under.
+    expect(built.keptCategories, hasLength(3));
+    expect(built.unsure, isEmpty);
+    expect(built.included, hasLength(9));
     // The three buckets the chips show are disjoint and add up to the whole:
     // every line is confident, waiting on him, or left out - never two of them
     // and never none.
     final confident = built.confident.length;
     final attention = built.needsAttention.length;
     final skipped = built.skipped.length;
+    // ignore: avoid_print
+    print('BUCKETS drafted: lines=${built.lines.length} confident=$confident '
+        'needsYou=${built.needsYou.length} unsure=${built.unsure.length} '
+        'kept=${built.kept.length} skipped=$skipped');
     // ignore: avoid_print
     print('COUNTS all=${built.lines.length} matched=$confident '
         'needsYou=$attention leftOut=$skipped included=${built.included.length}');
@@ -190,5 +199,63 @@ void main() {
         _app(app, ImportReviewScreen(draft: built), locale: const Locale('ar')));
     await settle(tester);
     await captureFrame(tester, 'import-review-4-arabic');
+
+    // The one interactive thing on the section: he taps a name the file used
+    // and picks one of his own. Every line filed under the imported name
+    // follows, and the row turns into a mapped one with the Arabic name.
+    await tester.tap(find.text('Kvitteringer'));
+    await settle(tester);
+    await captureFrame(tester, 'import-review-5-map-sheet',
+        onStage: find.text('اختر تصنيفًا'));
+
+    // The line's own chip carries the same words, so the pick is scoped to the
+    // sheet that just opened.
+    final pick = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('البقالة والسوبرماركت'));
+    await tester.ensureVisible(pick);
+    await settle(tester);
+    await tester.tap(pick);
+    await settle(tester);
+    await captureFrame(tester, 'import-review-6-mapped');
+
+    // Two rows now read as mapped onto that category: the one the file named
+    // with our own words, and the one he just placed.
+    expect(find.textContaining('مطابَق مع البقالة والسوبرماركت'), findsNWidgets(2));
+    // The kept parent and its kept child.
+    expect(find.textContaining('متروك كما استُورد'), findsNWidgets(2));
+
+    // The counts the screen is showing after he has changed the draft by hand:
+    // they still account for every line.
+    final chips = _chips(tester);
+    // ignore: avoid_print
+    print('CHIPS after the hand map: $chips');
+    expect(chips['الكل'], built.lines.length);
+    expect(
+        (chips['مطابق'] ?? 0) +
+            (chips['يحتاج مراجعة'] ?? 0) +
+            (chips['مستبعد'] ?? 0),
+        chips['الكل']);
+
+    // The lines themselves, drawn the way the ledger draws a row: the same
+    // date shape, the same signed figure.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -560));
+    await settle(tester);
+    await captureFrame(tester, 'import-review-7-lines');
   });
+}
+
+/// The counts the filter chips are showing, read off the screen itself:
+/// label -> the number in its brackets, in Latin digits.
+Map<String, int> _chips(WidgetTester tester) {
+  final out = <String, int>{};
+  final pattern = RegExp(r'^(الكل|مطابق|يحتاج مراجعة|مستبعد) \(([٠-٩]+)\)$');
+  for (final w in tester.widgetList<Text>(find.byType(Text))) {
+    final data = w.data;
+    if (data == null) continue;
+    final m = pattern.firstMatch(data.trim());
+    if (m == null) continue;
+    out[m.group(1)!] = int.parse(Numerals.toLatin(m.group(2)!));
+  }
+  return out;
 }

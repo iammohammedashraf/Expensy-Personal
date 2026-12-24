@@ -30,6 +30,7 @@ class CashewImportApplier {
     required ImportDraft draft,
     required List<Account> existingAccounts,
     required String batchId,
+    List<AppCategory> existingCategories = const <AppCategory>[],
   }) async {
     const uuid = Uuid();
     final accountsByName = {
@@ -62,6 +63,61 @@ class CashewImportApplier {
       accountById[account.id] = account;
       accountsByName[account.name.toLowerCase()] = account;
       accountIdByFile[draftAccount.name] = account.id;
+    }
+
+    // A category the file named and we could not map is created with that
+    // name, unchanged: it is his data, in the file's own language, and the app
+    // leaves it alone because it is not one of the seeded names.
+    final newCategories = <AppCategory>[];
+    final idByPending = <String, String>{};
+    final categoryByName = <String, String>{
+      for (final c in existingCategories) normalizeForMatch(c.name): c.id,
+    };
+    // Parents before subcategories, so a kept subcategory can be nested under
+    // a parent this same import is creating: the file's tree keeps its shape,
+    // and a subcategory does not arrive as a loose root.
+    // A parent the file named is only created while something still hangs
+    // under it: if he has mapped every child onto his own categories, the
+    // parent has no lines and no children, and creating it would leave an
+    // empty category in his tree that nothing asked for.
+    bool hasKeptChild(DraftCategory parent) => draft.keptCategories.any((c) =>
+        c.foreignSubName.isNotEmpty &&
+        c.type == parent.type &&
+        normalizeForMatch(c.foreignName) == normalizeForMatch(parent.foreignName));
+    final keptOrdered = <DraftCategory>[
+      ...draft.keptCategories.where(
+          (c) => c.foreignSubName.isEmpty && (c.lineCount > 0 || hasKeptChild(c))),
+      ...draft.keptCategories.where((c) => c.foreignSubName.isNotEmpty),
+    ];
+    for (final kept in keptOrdered) {
+      final id = uuid.v4();
+      idByPending[kept.pendingId] = id;
+      DraftCategory? keptParent;
+      if (kept.foreignSubName.isNotEmpty) {
+        for (final c in draft.keptCategories) {
+          if (c.foreignSubName.isNotEmpty || c.type != kept.type) continue;
+          if (normalizeForMatch(c.foreignName) ==
+              normalizeForMatch(kept.foreignName)) {
+            keptParent = c;
+            break;
+          }
+        }
+      }
+      final parentId = kept.foreignSubName.isEmpty
+          ? null
+          : (keptParent != null
+              ? idByPending[keptParent.pendingId]
+              : (kept.parentMappedId ??
+                  categoryByName[normalizeForMatch(kept.foreignName)]));
+      newCategories.add(AppCategory(
+        id: id,
+        name: kept.foreignSubName.isEmpty ? kept.foreignName : kept.foreignSubName,
+        type: kept.type,
+        colorValue: _palette[(existingCategories.length + newCategories.length) %
+            _palette.length],
+        orderIndex: existingCategories.length + newCategories.length,
+        parentId: parentId,
+      ));
     }
 
     final newTransactions = <AppTransaction>[];
@@ -110,13 +166,35 @@ class CashewImportApplier {
       }
 
       final account = accountById[accountId]!;
+      final resolvedCategoryId = line.categoryId!.startsWith(kNewCategoryPrefix)
+          ? idByPending[line.categoryId]
+          : line.categoryId;
+      // Nothing is written without a category it can point at, and nothing is
+      // dropped in silence either: a line whose category this draft cannot
+      // resolve is a defect in the draft, not a row to lose quietly.
+      if (resolvedCategoryId == null) {
+        throw StateError('import line ${line.index} has a category id that '
+            'this import does not create: ${line.categoryId}');
+      }
+      // When the caller told us what the ledger holds, the id has to be one of
+      // them: a stale id would file the row under a category that no longer
+      // exists. A caller that passed no categories at all is a test building a
+      // draft by hand, and is not second-guessed.
+      final known = existingCategories.isEmpty ||
+          existingCategories.any((c) => c.id == resolvedCategoryId) ||
+          newCategories.any((c) => c.id == resolvedCategoryId) ||
+          resolvedCategoryId.startsWith('sys_');
+      if (!known) {
+        throw StateError('import line ${line.index} points at category '
+            '$resolvedCategoryId, which is not in the ledger');
+      }
       newTransactions.add(AppTransaction(
         id: uuid.v4(),
         type: line.type,
         amount: amount,
         description: description,
         accountId: accountId,
-        categoryId: line.categoryId!,
+        categoryId: resolvedCategoryId,
         date: line.date,
         note: line.note,
         currency: line.currency.isEmpty ||
@@ -173,7 +251,7 @@ class CashewImportApplier {
 
     await DBHelper.batchImportExternal(
       newAccounts: newAccounts,
-      newCategories: const [],
+      newCategories: newCategories,
       newTransactions: newTransactions,
       accountBalanceDeltas: deltas,
     );

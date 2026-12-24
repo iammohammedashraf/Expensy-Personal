@@ -32,6 +32,9 @@ enum MatchSource {
   none,
 }
 
+/// Where a line sits in the review: one bucket, always exactly one.
+enum DraftBucket { confident, needsYou, unsure, kept, skipped }
+
 class CategoryMatch {
   final String? categoryId;
   final double score;
@@ -88,14 +91,17 @@ const _cashewAliases = <String, String>{
   'health': 'cw_health',
   'entertainment': 'cw_lifestyle',
   'personal care': 'cw_lifestyle_selfcare',
-  'salary': 'cw_income_salary',
-  'income': 'cw_income_salary',
+  'salary': 'cw_inc_salary',
+  'income': 'cw_inc_salary',
   'other': 'cw_general_misc',
   'miscellaneous': 'cw_general_misc',
   'general': 'cw_general',
-  'rent': 'cw_home_rent',
-  'education': 'cw_education',
-  'travel': 'cw_travel',
+  'rent': 'cw_home',
+  // Education and travel have no category of their own in the seed, and a
+  // name that matches files without asking: pointing them at "General
+  // Expenses" or "Transport" would file his rows somewhere wrong without a
+  // word. They are left to the kept-as-imported path instead, where he sees
+  // the name and can place it himself.
   'gifts': 'cw_general_zakat',
 };
 
@@ -137,6 +143,23 @@ class CashewCategoryMatcher {
         byCategory.putIfAbsent(t.categoryId, () => {}).add(term);
       }
     }
+  }
+
+  /// The name alone, with no reading of the row's title or note: what the
+  /// import uses to decide whether a foreign category *is* one of ours.
+  CategoryMatch matchByName(String raw, {required String type}) {
+    final wanted = type == 'income' ? 'income' : 'expense';
+    final key = normalizeForMatch(raw);
+    if (key.isEmpty) return CategoryMatch.none;
+    final id = _byName[key];
+    if (id != null && _fitsType(id, wanted)) {
+      return CategoryMatch(id, 1.0, MatchSource.exactName);
+    }
+    final alias = _cashewAliases[key];
+    if (alias != null && _fitsType(alias, wanted)) {
+      return CategoryMatch(alias, 0.8, MatchSource.alias);
+    }
+    return CategoryMatch.none;
   }
 
   CategoryMatch match(CashewRow row, {required String type}) {
@@ -302,9 +325,15 @@ class DraftLine {
   DateTime get date => dateOverride ?? row.date;
   String get currency => currencyOverride ?? row.currency;
 
+  /// True when the line's category is one this import will create, because
+  /// the file's name could not be mapped onto an existing category.
+  bool get usesImportedCategory =>
+      categoryId != null && categoryId!.startsWith(kNewCategoryPrefix);
+
   bool get isTransfer => transferPairId != null;
   bool get isResolved => skipReason != null || categoryId != null;
-  bool get isConfident => categoryId != null && !needsReview;
+  bool get isConfident =>
+      categoryId != null && !needsReview && !usesImportedCategory;
 
   /// The text a list row shows: what the user typed, else the note, else the
   /// category Cashew had.
@@ -353,11 +382,87 @@ class DraftLine {
       );
 }
 
+/// What the import does with one category name it found in the file.
+enum CategoryDecision {
+  /// Mapped onto one of this app's own categories, so it localizes like any
+  /// other default category.
+  mapped,
+
+  /// Kept exactly as the file has it, as a new category. A name from someone
+  /// else's export is their data: it is never translated, and no mapping is
+  /// invented for it.
+  keptAsImported,
+}
+
+/// One category the file uses, and what the import will do with it.
+class DraftCategory {
+  /// The name as the file has it, in the file's own language.
+  final String foreignName;
+
+  /// The subcategory as the file has it, empty when the row sat on a parent.
+  final String foreignSubName;
+  final String type;
+  final CategoryDecision decision;
+
+  /// The app category it maps onto, when [decision] is mapped.
+  final String? mappedId;
+
+  /// How many lines of the file use it.
+  final int lineCount;
+
+  /// The id a kept category gets until it is written: the applier turns this
+  /// into a real category id when the import runs.
+  final String pendingId;
+
+  /// For a kept subcategory whose parent is one of ours: the id it matched.
+  /// Without it the child would arrive as a root, because the parent is not
+  /// created and its own name is not in the ledger under the file's spelling.
+  final String? parentMappedId;
+
+  const DraftCategory({
+    required this.foreignName,
+    required this.foreignSubName,
+    required this.type,
+    required this.decision,
+    required this.mappedId,
+    required this.lineCount,
+    required this.pendingId,
+    this.parentMappedId,
+  });
+
+  String get label =>
+      foreignSubName.isEmpty ? foreignName : '$foreignName › $foreignSubName';
+
+  bool get isMapped => decision == CategoryDecision.mapped;
+
+  /// The id the draft's lines carry for this category.
+  String get effectiveId => isMapped ? mappedId! : pendingId;
+}
+
+/// The prefix a kept category's placeholder id carries.
+const String kNewCategoryPrefix = 'newcat:';
+
+/// The id a kept category is known by until it is written.
+///
+/// It carries the direction as well as the name: his export has "Other" in
+/// both directions, and a placeholder that was only the name gave the two
+/// categories one id, so the second overwrote the first and every line of both
+/// landed under a category of the wrong type. Two spellings that normalize
+/// alike are the same name as far as he is concerned, and share the id.
+String pendingCategoryId(String type, String label) =>
+    '$kNewCategoryPrefix${type == 'income' ? 'income' : 'expense'}:'
+    '${normalizeForMatch(label).replaceAll(' ', '_')}';
+
 /// The whole proposal the user reviews.
 class ImportDraft {
   final CashewExport export;
   final List<DraftAccount> accounts;
   final List<DraftLine> lines;
+
+  /// Every category the file uses, with what the import does with it. A name
+  /// that could not be mapped is kept as imported and shown here, so nothing
+  /// arrives in the ledger under a category he has not seen.
+  final List<DraftCategory> categories;
 
   /// The app's own currency, so the draft can say which rows are foreign.
   final String mainCurrency;
@@ -367,47 +472,86 @@ class ImportDraft {
     required this.accounts,
     required this.lines,
     required this.mainCurrency,
+    this.categories = const [],
   });
 
   ImportDraft copyWith({
     List<DraftAccount>? accounts,
     List<DraftLine>? lines,
+    List<DraftCategory>? categories,
   }) =>
       ImportDraft(
         export: export,
         accounts: accounts ?? this.accounts,
         lines: lines ?? this.lines,
         mainCurrency: mainCurrency,
+        categories: categories ?? this.categories,
       );
+
+  /// The categories that will be created because their name could not be
+  /// mapped, in the order the file uses them.
+  List<DraftCategory> get keptCategories =>
+      categories.where((c) => !c.isMapped).toList();
+
+  List<DraftCategory> get mappedCategories =>
+      categories.where((c) => c.isMapped).toList();
+
+  /// The name to show for a line's category id, when the id belongs to a
+  /// category this import is about to create.
+  String? importedCategoryName(String? id) {
+    if (id == null || !id.startsWith(kNewCategoryPrefix)) return null;
+    for (final c in categories) {
+      if (c.pendingId == id) return c.label;
+    }
+    return null;
+  }
+
+  /// Which single bucket a line is in. Every line is in exactly one, and the
+  /// getters below are all read off this, so the chips on the review screen
+  /// add up to the number of lines instead of nearly doing so.
+  DraftBucket bucketOf(DraftLine l) {
+    if (l.skipReason != null) return DraftBucket.skipped;
+    // A balance correction carries no category on purpose: it is a movement,
+    // not spending, and it is filed under the app's own deposit or withdraw.
+    if (l.categoryId == null && !l.isBalanceEdit) return DraftBucket.needsYou;
+    if (l.needsReview) return DraftBucket.unsure;
+    if (l.usesImportedCategory) return DraftBucket.kept;
+    return DraftBucket.confident;
+  }
 
   List<DraftLine> get included => lines
       .where((l) =>
           l.skipReason == null && (l.categoryId != null || l.isBalanceEdit))
       .toList();
 
-  List<DraftLine> get needsYou => lines
-      .where((l) =>
-          l.skipReason == null && l.categoryId == null && !l.isBalanceEdit)
-      .toList();
+  List<DraftLine> get needsYou =>
+      lines.where((l) => bucketOf(l) == DraftBucket.needsYou).toList();
 
   /// Balance corrections, shown apart from the spending: they move money
   /// between what he already had, they are not income and not expense.
   List<DraftLine> get balanceEdits =>
       included.where((l) => l.isBalanceEdit).toList();
 
-  List<DraftLine> get unsure => lines
-      .where((l) => l.skipReason == null && l.categoryId != null && l.needsReview)
-      .toList();
+  List<DraftLine> get unsure =>
+      lines.where((l) => bucketOf(l) == DraftBucket.unsure).toList();
 
-  List<DraftLine> get confident => lines.where((l) => l.isConfident).toList();
+  List<DraftLine> get confident =>
+      lines.where((l) => bucketOf(l) == DraftBucket.confident).toList();
+
+  /// Lines filed under a category the import will create, because the name in
+  /// the file is not one of ours. They are not guesses and they do not block
+  /// the import, but they are shown so nothing arrives under a name he has not
+  /// seen.
+  List<DraftLine> get kept =>
+      lines.where((l) => bucketOf(l) == DraftBucket.kept).toList();
 
   /// Everything the user should look at: the lines with no category, and the
   /// lines the matcher only guessed at. A guess is never filed as if it were a
   /// match - it sits here until it is confirmed or changed.
-  List<DraftLine> get needsAttention => [...needsYou, ...unsure];
+  List<DraftLine> get needsAttention => [...needsYou, ...unsure, ...kept];
 
   List<DraftLine> get skipped =>
-      lines.where((l) => l.skipReason != null).toList();
+      lines.where((l) => bucketOf(l) == DraftBucket.skipped).toList();
 
   /// The currencies that are not the app's own, with how many rows each has.
   /// The rate for a historical entry is the user's call, not ours.
@@ -462,6 +606,11 @@ class CashewDraftBuilder {
     }
 
     final lines = <DraftLine>[];
+    final categoryCounts = <String, DraftCategory>{};
+    // The id is the name, so every row of one kept name shares one category:
+    // a category with two rows is one category, which is what a category is.
+    String pendingFor(String type, String label) =>
+        pendingCategoryId(type, label);
     for (var i = 0; i < export.rows.length; i++) {
       final row = export.rows[i];
       final type = row.isIncome ? 'income' : 'expense';
@@ -519,17 +668,113 @@ class CashewDraftBuilder {
         continue;
       }
 
-      final match = matcher.match(row, type: type);
-      final needsReview = !match.isConfident;
-      lines.add(DraftLine(
+      // The category name decides first: if it is one of ours, the line is
+      // filed there and the category localizes like any other. If it is not,
+      // the name is kept exactly as the file has it - never translated, never
+      // mapped by a guess - and every line under it goes to that new category.
+      // A broken half of a transfer carries Cashew's correction category. It
+      // is not a category he owns and must not become one, so it is treated as
+      // having no category name and left for him to decide.
+      final rawLabel = row.subCategoryName.trim().isNotEmpty
+          ? row.subCategoryName.trim()
+          : row.categoryName.trim();
+      final foreignLabel =
+          isCashewCorrectionName(rawLabel) ? '' : rawLabel;
+      final byName = matcher.matchByName(foreignLabel, type: type);
+      final full = matcher.match(row, type: type);
+      // The name decides, then his own history when it knows these exact
+      // words, and nothing else: a loose hint from a title must not split one
+      // foreign category across several of ours.
+      final match = foreignLabel.isEmpty
+          ? full
+          : (byName.categoryId != null
+              ? byName
+              : (full.source == MatchSource.learnedText && full.isConfident
+                  ? full
+                  : CategoryMatch.none));
+      // A name that matched - by its own spelling or by a known alias - is
+      // answered: the line is filed there and does not ask him anything. The
+      // confidence threshold belongs to the text-hint path, which is the only
+      // path that guesses.
+      final needsReview = foreignLabel.isEmpty
+          ? !match.isConfident
+          : (match.categoryId == null
+              ? false
+              : (byName.categoryId != null ? false : !match.isConfident));
+      final keepAsImported =
+          foreignLabel.isNotEmpty && match.categoryId == null;
+      final categoryId = match.categoryId ??
+          (keepAsImported ? pendingFor(type, foreignLabel) : null);
+
+      final draftLine = DraftLine(
         index: i,
         row: row,
         typeOverride: type,
-        categoryId: match.categoryId,
+        categoryId: categoryId,
         score: match.score,
         source: match.source,
         needsReview: needsReview,
-      ));
+      );
+      lines.add(draftLine);
+      String? parentMappedId;
+      if (keepAsImported && row.subCategoryName.trim().isNotEmpty) {
+        // The file named a parent for this subcategory. When the parent is not
+        // one of ours, it becomes a category of its own - empty for now - so
+        // the child can be nested under it. Leaving the parent out would tell
+        // him about a name the import then refuses to make.
+        final parentName = row.categoryName.trim();
+        if (parentName.isNotEmpty && !isCashewCorrectionName(parentName)) {
+          final parentMatch = matcher.matchByName(parentName, type: type);
+          if (parentMatch.categoryId == null) {
+            final parentPending = pendingFor(type, parentName);
+            final parentKey = '$parentPending|$type';
+            categoryCounts.putIfAbsent(
+                parentKey,
+                () => DraftCategory(
+                      foreignName: parentName,
+                      foreignSubName: '',
+                      type: type,
+                      decision: CategoryDecision.keptAsImported,
+                      mappedId: null,
+                      lineCount: 0,
+                      pendingId: parentPending,
+                    ));
+          } else {
+            // The parent is one of ours: remember which, so the child nests
+            // under it instead of arriving as a root.
+            parentMappedId = parentMatch.categoryId;
+          }
+        }
+      }
+      if (keepAsImported || match.categoryId != null) {
+        final key = '$categoryId|$type';
+        final existing = categoryCounts[key];
+        if (existing == null) {
+          categoryCounts[key] = DraftCategory(
+            foreignName: row.categoryName.trim(),
+            foreignSubName: row.subCategoryName.trim(),
+            type: type,
+            decision: keepAsImported
+                ? CategoryDecision.keptAsImported
+                : CategoryDecision.mapped,
+            mappedId: match.categoryId,
+            lineCount: 1,
+            pendingId: keepAsImported ? categoryId! : '',
+            parentMappedId: parentMappedId,
+          );
+        } else {
+          categoryCounts[key] = DraftCategory(
+            foreignName: existing.foreignName,
+            foreignSubName: existing.foreignSubName,
+            type: existing.type,
+            decision: existing.decision,
+            mappedId: existing.mappedId,
+            lineCount: existing.lineCount + 1,
+            pendingId: existing.pendingId,
+            parentMappedId: existing.parentMappedId ?? parentMappedId,
+          );
+        }
+      }
     }
 
     return ImportDraft(
@@ -537,6 +782,7 @@ class CashewDraftBuilder {
       accounts: draftAccounts,
       lines: lines,
       mainCurrency: mainCurrency,
+      categories: categoryCounts.values.toList(),
     );
   }
 }

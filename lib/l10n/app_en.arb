@@ -3686,7 +3686,7 @@
   "cashew_newAccount": "New account",
   "cashew_existingAccount": "Already here",
   "cashew_all": "All",
-  "cashew_needsYou": "Needs your call",
+  "cashew_needsYou": "Needs review",
   "cashew_matched": "Matched",
   "cashew_chooseCategory": "Choose a category",
   "cashew_leftToDecide": "{count, plural, one{1 line without a category} other{{countText} lines without a category}}",
@@ -3711,7 +3711,7 @@
       }
     }
   },
-  "cashew_importedCount": "{count, plural, one{Imported 1 transaction} other{Imported {count} transactions}}",
+  "cashew_importedCount": "{count, plural, one{Imported 1 transaction} other{Imported {countText} transactions}}",
   "cashew_rateNote": "Some lines are in another currency. They will be converted at the current rate, which is what the app always does; a historical rate is not available.",
   "cashew_transfer": "Transfer",
   "cashew_skip": "Leave out",
@@ -4806,5 +4806,43 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cashew_categoriesTitle": "Categories from the file",
+  "cashew_mappedLabel": "Mapped to",
+  "cashew_keptAsImported": "Kept as imported",
+  "cashew_categoryLines": "{count, plural, zero{no lines} one{1 line} other{{countText} lines}}",
+  "@cashew_categoryLines": {
+    "description": "How many lines of the file a category covers, on one row of the categories list.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "@cashew_importedCount": {
+    "description": "Toast after an import, with the number of rows written.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "@cashew_batchRemoved": {
+    "description": "Toast after removing an import: rows removed, rows kept because they were edited.",
+    "placeholders": {
+      "removed": {
+        "type": "String"
+      },
+      "kept": {
+        "type": "String"
+      }
+    }
+  },
+  "cashew_importedOn": "Imported on"
 }
