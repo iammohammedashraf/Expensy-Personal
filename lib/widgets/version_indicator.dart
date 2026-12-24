@@ -25,7 +25,7 @@ class VersionIndicator extends StatefulWidget {
 
 class _VersionIndicatorState extends State<VersionIndicator>
     with SingleTickerProviderStateMixin {
-  late final UpdateService _service = widget.service ?? UpdateService();
+  late final UpdateService _service = widget.service ?? UpdateService.shared;
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1800),

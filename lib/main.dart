@@ -12,8 +12,11 @@ import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/add_transaction_screen.dart';
 import 'widgets/preset_sheet.dart';
+import 'widgets/update_card.dart';
+import 'utils/build_flags.dart';
 import 'services/notification_bootstrap.dart';
 import 'services/quick_add_service.dart';
+import 'services/update_notifier.dart';
 import 'services/workmanager_service.dart';
 import 'services/auto_backup_service.dart';
 import 'utils/service_localizations.dart';
@@ -70,10 +73,15 @@ class ExpensyApp extends StatefulWidget {
 
 class _ExpensyAppState extends State<ExpensyApp> {
   StreamSubscription<String?>? _quickAddSub;
+  StreamSubscription<void>? _updateTapSub;
 
   @override
   void initState() {
     super.initState();
+
+    // The system notice: one ask at launch, and a tap that opens the card the
+    // notice is about.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startUpdateNotice());
 
     // Cold start: were we launched directly from a widget, shortcut, or quick tile?
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -131,9 +139,42 @@ class _ExpensyAppState extends State<ExpensyApp> {
     }
   }
 
+  Future<void> _startUpdateNotice() async {
+    if (!kSelfUpdaterEnabled) return;
+    final notifier = UpdateNotifier.instance;
+    _updateTapSub = notifier.taps.listen((_) => _openUpdateNotice());
+    // A tap that started the app is answered after the first frame, so the
+    // sheet lands on a drawn screen rather than on the launch window.
+    final fromNotice = await notifier.initialize();
+    await notifier.run();
+    if (fromNotice) await _openUpdateNotice();
+  }
+
+  /// The notice's tap opens Qirsh on the update card itself: the release notes
+  /// and the one button that downloads and installs. Nothing leaves the app for
+  /// a browser page, which is what the in-app updater exists to avoid.
+  Future<void> _openUpdateNotice() async {
+    final notifier = UpdateNotifier.instance;
+    final release = await notifier.releaseForTap();
+    if (release == null || !mounted) return;
+    final navContext = rootNavigatorKey.currentContext;
+    if (navContext == null) return;
+    await showModalBottomSheet<void>(
+      context: navContext,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Padding(
+        padding: EdgeInsets.only(
+            bottom: MediaQuery.of(navContext).viewInsets.bottom),
+        child: UpdateSheet(service: notifier.service, release: release),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _quickAddSub?.cancel();
+    _updateTapSub?.cancel();
     super.dispose();
   }
 

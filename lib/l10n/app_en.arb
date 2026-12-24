@@ -2387,6 +2387,17 @@
   "notif_creditBillDueSoonTitle": "💳 Bill Due Soon",
   "notif_dailyReminderTitle": "📝 Daily Reminder",
   "notif_dailyReminderBody": "Don't forget to log today's spending.",
+  "notif_updateReadyTitle": "Qirsh update {version} is ready",
+  "@notif_updateReadyTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "notif_updateReadyBody": "Tap to see what's new and update.",
+  "notif_updateChannelName": "App updates",
+  "notif_updateChannelDescription": "A notice when a newer build of Qirsh is published.",
   "notif_lendedDueTitle": "{emoji} Due: {name}",
   "@notif_lendedDueTitle": {
     "placeholders": {

@@ -16,7 +16,7 @@ class UpdateBanner extends StatefulWidget {
 }
 
 class _UpdateBannerState extends State<UpdateBanner> {
-  late final UpdateService _service = widget.service ?? UpdateService();
+  late final UpdateService _service = widget.service ?? UpdateService.shared;
   UpdateRelease? _release;
 
   @override

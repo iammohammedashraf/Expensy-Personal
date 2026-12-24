@@ -9,8 +9,13 @@ import '../database/app_database.dart';
 import 'recurring_payment_processor.dart';
 import '../utils/date_locale_init.dart';
 import 'auto_backup_service.dart';
+import 'update_notifier.dart';
 
 const String autoPayTaskKey = 'com.ma.expensy.autoPayTask';
+
+/// The background half of the update notice: a check that runs while the app is
+/// shut, so the notice arrives without him having to open Qirsh first.
+const String updateCheckTaskKey = 'com.ma.expensy.updateCheck';
 
 @pragma('vm:entry-point')
 void callbackDispatcher() {
@@ -37,6 +42,11 @@ void callbackDispatcher() {
         final result = await AutoBackupService.runNow(BackupTrigger.scheduled);
         // Return true when disabled or skipped so WorkManager does not retry-storm
         return result.success || result.skipped;
+      } else if (task == updateCheckTaskKey) {
+        // No dialog can be drawn from here, so this may post a notice he has
+        // already allowed and may never ask for the permission.
+        await UpdateNotifier.instance.runInBackground();
+        return true;
       }
       return true;
     } catch (e) {
@@ -65,6 +75,19 @@ class WorkmanagerService {
         frequency: const Duration(hours: 12),
         constraints: Constraints(
           networkType: NetworkType.not_required,
+          requiresBatteryNotLow: true,
+        ),
+      );
+
+      // The update check needs the network and nothing else. Android runs it
+      // when it suits the phone, so a build published at night is announced
+      // when he next picks the phone up, not at a time this app chose.
+      await Workmanager().registerPeriodicTask(
+        'expensy_update_check_periodic',
+        updateCheckTaskKey,
+        frequency: const Duration(hours: 6),
+        constraints: Constraints(
+          networkType: NetworkType.connected,
           requiresBatteryNotLow: true,
         ),
       );

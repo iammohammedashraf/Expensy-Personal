@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+in-the-shade:
+  en: In the Shade
+  ar: في الشريط
+  opened: 1.22.4.0.142
 one-frame:
   en: One Frame
   ar: فريم واحد
@@ -203,6 +207,16 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.4.0.142] - 2026-12-24 · in-the-shade
+
+### Added
+- **A newer build says so in the shade.** When a check finds a newer build, Qirsh posts one notification with the build's number and the name of what it carries, in the language the app is reading, at default importance and with no sound or vibration. Tapping it opens the What's new card.
+- **The permission is asked where it means something.** The first check asks for notifications in context, once; a refusal is remembered and the build waits for the answer instead of being dropped.
+- **A background check posts, and never asks.** The scheduled check runs from the background worker and posts only what it is already allowed to.
+
+### Changed
+- **The notice follows the build.** A notice naming a build that is now the one installed is taken away, and a newer one replaces it rather than stacking beside it.
 
 ## [1.22.3.2.141] - 2026-12-24 · one-frame
 
@@ -925,6 +939,10 @@ glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2
 <!-- migrated: legacy-notes -->
 
 <!-- works
+in-the-shade:
+  en: In the Shade
+  ar: في الشريط
+  opened: 1.22.4.0.142
 one-frame:
   en: One Frame
   ar: فريم واحد
@@ -1125,6 +1143,16 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.4.0.142] - 2026-12-24 · in-the-shade
+
+### مضاف
+- **البيلد الأحدث بيقول في الشريط.** لما الفحص يلاقي بيلد أحدث، قرش بيبعت إشعار واحد برقم البيلد واسم اللي جايبه، بلغة التطبيق، بأهمية عادية ومن غير صوت ولا اهتزاز. والدوس عليه بيفتح كارت «ما الجديد».
+- **الإذن بيتطلب في مكانه.** أول فحص بيطلب إذن الإشعارات في السياق، مرة واحدة؛ والرفض بيتفتكر والبيلد بيستنى الرد بدل ما يضيع.
+- **فحص الخلفية بيبعت ومش بيطلب.** الفحص المجدول بيشتغل من الوركر وبس بيبعت اللي مسموح له بيه.
+
+### متغير
+- **الإشعار بيمشي ورا البيلد.** إشعار بيرقم بيلد بقى هو المتسطب بيتشال، والأحدث بيحل مكانه بدل ما يتكوم جنبه.
 
 ## [1.22.3.2.141] - 2026-12-24 · one-frame
 

@@ -215,6 +215,23 @@ class UpdateService {
         cacheDir = cacheDir ?? _defaultDownloadDir,
         channel = channel ?? const MethodChannel('qirsh/updater');
 
+  /// The app's one updater. The mark in the header and the system notice ask
+  /// the same question, and with one instance they pay for one answer.
+  static final UpdateService shared = UpdateService();
+
+  /// How long an answer is reused by a second caller in the same app run.
+  static const Duration answerReuseWindow = Duration(minutes: 5);
+
+  UpdateCheck? _answer;
+  DateTime? _answeredAt;
+  Future<UpdateCheck>? _inFlight;
+
+  bool get _answerIsFresh {
+    final answer = _answer;
+    final at = _answeredAt;
+    return answer != null && at != null && now().difference(at) < answerReuseWindow;
+  }
+
   /// The folder the APK lands in, inside the app's own files directory.
   ///
   /// FileProvider maps `files-path` to exactly that directory (see
@@ -283,9 +300,29 @@ class UpdateService {
   /// the card can say what happened instead of the app dying on launch.
   Future<UpdateCheck> check({bool manual = false}) async {
     if (!kSelfUpdaterEnabled) return const UpdateCheck();
+    // Two callers in one run - the mark in the header and the notice - are one
+    // question, not two: the second gets the answer the first already paid for.
+    if (!manual && _answerIsFresh) return _answer!;
     if (!manual && !await shouldCheckAutomatically()) {
-      return const UpdateCheck();
+      return _answer ?? const UpdateCheck();
     }
+    final running = _inFlight;
+    if (running != null) return running;
+    final ask = _ask();
+    _inFlight = ask;
+    try {
+      final answer = await ask;
+      _answer = answer;
+      _answeredAt = now();
+      return answer;
+    } finally {
+      _inFlight = null;
+    }
+  }
+
+  /// The ask itself, unchanged: the throttling, the caching and the sharing
+  /// live above it so this is the same request the app always made.
+  Future<UpdateCheck> _ask() async {
     try {
       final res = await client.get(
         Uri.parse(kUpdateApi),
