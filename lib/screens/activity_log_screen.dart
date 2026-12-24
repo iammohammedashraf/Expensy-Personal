@@ -201,6 +201,25 @@ class _ActivityRow extends StatelessWidget {
   }
 }
 
+/// The screen a kind's records are listed on, for a row that has no single
+/// object to open.
+WidgetBuilder? _listRouteFor(String kind) {
+  switch (kind) {
+    case 'backup':
+      return (_) => const BackupScreen();
+    case 'budget':
+      return (_) => const BudgetScreen();
+    case 'category':
+      return (_) => const CategoriesScreen();
+    case 'asset':
+      return (_) => const AssetsScreen();
+    case 'wishlist':
+      return (_) => const WishlistScreen();
+    default:
+      return null;
+  }
+}
+
 /// Opens what a row names, when it is still there. A deleted row of a kind the
 /// Trash keeps opens the Trash; anything else says the item is gone.
 Future<void> openActivityEntry(BuildContext context, ActivityEntry e) async {
@@ -215,9 +234,11 @@ Future<void> openActivityEntry(BuildContext context, ActivityEntry e) async {
   }
   final id = e.objectId;
   if (id == null) {
-    if (e.kind == 'backup') {
-      await Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const BackupScreen()));
+    // No id to look up: a restored row carries the label only, and an import
+    // or a backup has no single object. Open the list the thing belongs to.
+    final route = _listRouteFor(e.kind);
+    if (route != null) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: route));
     }
     return;
   }

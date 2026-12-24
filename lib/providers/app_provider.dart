@@ -8396,6 +8396,15 @@ class AppProvider extends ChangeNotifier {
     } catch (_) {
       return false;
     }
+    // The object is back. Its id lives inside the payload and is not the trash
+    // entry's id, so the row carries the label and the kind and opens the
+    // list the thing belongs to rather than the thing itself.
+    final logKind = switch (e.kind) {
+      'transaction_group' => 'transfer',
+      'lended_person' => 'person',
+      _ => e.kind,
+    };
+    await logActivity('restored', logKind, null, e.label);
     await _trashDrop(id);
     return true;
   }
