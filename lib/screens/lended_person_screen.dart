@@ -10,6 +10,7 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
+import '../widgets/entry_card.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/app_numeric_keypad.dart';
 import '../services/lended_notification_service.dart';
@@ -17,7 +18,6 @@ import 'lended_screen.dart' show LendedPersonSheet;
 import '../utils/haptics.dart';
 import 'debt_detail_screen.dart';
 import '../utils/numerals.dart';
-import '../widgets/motion.dart';
 
 /// Detail page for a single [LendedPerson] — shows their net balance and
 /// their full ledger of [LendedMoney] entries (add/edit/settle/delete),
@@ -456,19 +456,6 @@ class _EntrySheetState extends State<_EntrySheet> {
       '${_reminderTime.hour.toString().padLeft(2, '0')}:'
       '${_reminderTime.minute.toString().padLeft(2, '0')}';
 
-  bool get _reminderTimeAlreadyPassedToday {
-    if (_dueDate == null) return false;
-    final now = DateTime.now();
-    if (_dueDate!.year == now.year &&
-        _dueDate!.month == now.month &&
-        _dueDate!.day == now.day) {
-      return now.hour > _reminderTime.hour ||
-          (now.hour == _reminderTime.hour &&
-              now.minute >= _reminderTime.minute);
-    }
-    return false;
-  }
-
   static TimeOfDay _parseTime(String s) {
     final parts = s.split(':');
     return TimeOfDay(
@@ -583,260 +570,181 @@ class _EntrySheetState extends State<_EntrySheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
+    final localeName = Localizations.localeOf(context).languageCode;
     final entryCurrency = _accountId != null
         ? (app.accountById(_accountId!)?.currency ?? app.settings.currency)
         : app.settings.currency;
-    final sym = currencyInfo(entryCurrency).symbol;
+    final kbOpen = MediaQuery.viewInsetsOf(context).bottom > 100;
+    final showPad = _showKeypad && !kbOpen;
+    final amount = parseAmountText(_amtCtrl.text) ?? 0;
+    final lent = _type == 'lent';
 
-    return SheetShell(
+    return EntryCard(
       title: isEdit
           ? l10n.lended_person_editRecord
           : l10n.lended_person_addRecord,
-      subtitle: widget.person.name,
-      children: [
-          // Type toggle
-          TypeToggleChips(
-            selectedValue: _type,
-            firstValue: 'lent',
-            firstLabel: l10n.lended_person_iLent,
-            firstColor: kSuccessColor,
-            firstLightTint: kSuccessColor.withValues(alpha: 0.12),
-            secondValue: 'borrowed',
-            secondLabel: l10n.lended_person_iBorrowed,
-            secondColor: kDangerColor,
-            secondLightTint: kDangerColor.withValues(alpha: 0.12),
-            onChanged: (v) => setState(() => _type = v),
-          ),
-          const SizedBox(height: 12),
-
-          TextField(
-            controller: _amtCtrl,
-            readOnly: true,
-            showCursor: true,
-            onTap: () {
-              FocusScope.of(context).unfocus();
-              setState(() => _showKeypad = true);
+      hero: EntryAmountHero(
+        controller: _amtCtrl,
+        currencyLabel: emberCurrencyLabel(entryCurrency, localeName),
+        eyebrow: lent ? l10n.lended_person_iLent : l10n.lended_person_iBorrowed,
+        meta: widget.person.name,
+        accent: lent ? Ember.income : Ember.danger,
+        dotColor: lent ? Ember.income : Ember.danger,
+        onTapAmount: () {
+          FocusScope.of(context).unfocus();
+          setState(() => _showKeypad = true);
+        },
+        errorText: _submitted && amount <= 0 ? l10n.error_required : null,
+      ),
+      rows: [
+        EntryChoiceRow(
+          icon: Icons.history_outlined,
+          label: l10n.lended_person_dateColon('').replaceAll(':', '').trim(),
+          value: AppDate('d MMM yyyy', localeName).format(_date),
+          placeholder: l10n.savings_selectDate,
+          accent: lent ? Ember.income : Ember.danger,
+          onTap: () async {
+            final p = await showDatePicker(
+                context: context,
+                initialDate: _date,
+                firstDate: DateTime(2000),
+                lastDate: DateTime.now().add(const Duration(days: 366)));
+            if (p != null) setState(() => _date = keepTimeOfDay(p, _date));
+          },
+          trailing: ActionChip(
+            key: const Key('lendedTime'),
+            avatar: const Icon(Icons.schedule_outlined, size: 16),
+            label: Text(recordedTimeLabel(_date) ?? ''),
+            onPressed: () async {
+              final t = await showTimePicker(
+                  context: context,
+                  initialTime: TimeOfDay.fromDateTime(_date));
+              if (t != null) setState(() => _date = withPickedTime(_date, t));
             },
-            decoration: InputDecoration(
-              labelText: l10n.lended_person_amount,
-              prefixText: '$sym ',
-              suffixIcon: _showKeypad
-                  ? IconButton(
-                      icon: const Icon(Icons.keyboard_hide_outlined),
-                      onPressed: () => setState(() => _showKeypad = false),
-                    )
-                  : null,
-              errorText:
-                  _submitted && (parseAmountText(_amtCtrl.text) ?? 0) <= 0
-                      ? l10n.error_required
-                      : null,
-            ),
           ),
-          if (_showKeypad && MediaQuery.of(context).viewInsets.bottom < 100) ...[
-            const SizedBox(height: 8),
-            AppNumericKeypad(
+        ),
+        EntryChoiceRow(
+          icon: Icons.event_outlined,
+          label: l10n.lended_person_dueDateReminder.replaceAll(' Reminder', '').replaceAll('تذكير ', ''),
+          value: _dueDate == null
+              ? null
+              : AppDate('d MMM yyyy', localeName).format(_dueDate!),
+          placeholder: l10n.lended_person_noDueDate,
+          accent: lent ? Ember.income : Ember.danger,
+          onTap: () async {
+            final p = await showDatePicker(
+                context: context,
+                initialDate:
+                    _dueDate ?? DateTime.now().add(const Duration(days: 30)),
+                firstDate: DateTime.now(),
+                lastDate: DateTime(2100));
+            if (p != null) setState(() => _dueDate = p);
+          },
+          trailing: _dueDate == null
+              ? null
+              : IconButton(
+                  key: const Key('lendedDueClear'),
+                  icon: const Icon(Icons.clear, size: 18, color: Ember.muted),
+                  onPressed: () => setState(() {
+                        _dueDate = null;
+                        _reminderEnabled = false;
+                      }),
+                ),
+        ),
+        EntryTextRow(
+          icon: Icons.notes_rounded,
+          label: l10n.lended_person_notesOptional,
+          controller: _notesCtrl,
+          hint: l10n.lended_person_notesOptional,
+          maxLines: 2,
+          accent: lent ? Ember.income : Ember.danger,
+          onChanged: (_) => setState(() {}),
+        ),
+        EmberRow(
+          icon: _reminderEnabled
+              ? Icons.notifications_active_outlined
+              : Icons.notifications_none_outlined,
+          label: l10n.lended_person_getNotifiedWhenDue,
+          accent: lent ? Ember.income : Ember.danger,
+          trailing: Switch(
+            key: const Key('lendedReminder'),
+            value: _reminderEnabled,
+            activeThumbColor: lent ? Ember.income : Ember.danger,
+            onChanged: _dueDate == null ? null : _toggleReminder,
+          ),
+          onTap: _dueDate == null ? null : () => _toggleReminder(!_reminderEnabled),
+        ),
+        if (_reminderEnabled && _dueDate != null)
+          EntryChoiceRow(
+            icon: Icons.access_time_rounded,
+            label: l10n.lended_person_remindMeAt,
+            value: _reminderTime.format(context),
+            placeholder: '',
+            accent: lent ? Ember.income : Ember.danger,
+            onTap: _pickTime,
+          ),
+      ],
+      underHero: [
+        // The two sides of the record, under the amount the way the entry
+        // screen puts its three types under the tabs.
+        EntryPills(
+          label: null,
+          accent: lent ? Ember.income : Ember.danger,
+          options: [
+            EntryPillOption(
+              label: l10n.lended_person_iLent,
+              selected: _type == 'lent',
+              color: Ember.income,
+              onTap: () => setState(() => _type = 'lent'),
+            ),
+            EntryPillOption(
+              label: l10n.lended_person_iBorrowed,
+              selected: _type == 'borrowed',
+              color: Ember.danger,
+              onTap: () => setState(() => _type = 'borrowed'),
+            ),
+          ],
+        ),
+      ],
+      extras: [
+        // The account this record draws on, when it draws on one at all.
+        Text(
+          l10n.lended_person_accountOptional,
+          style: const TextStyle(
+              color: Ember.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2),
+        ),
+        const SizedBox(height: 8),
+        AccountCardPicker(
+          accounts: app.spendableAccounts,
+          selectedId: _accountId,
+          allowNone: true,
+          onSelected: (id) => setState(() => _accountId = id),
+        ),
+      ],
+      keypad: showPad
+          ? AppNumericKeypad(
+              ember: true,
               compact: true,
               controller: _amtCtrl,
               onChanged: (_) => setState(() {}),
-            ),
-          ],
-          const SizedBox(height: 14),
-
-          Text(l10n.lended_person_accountOptional,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(letterSpacing: 1)),
-          const SizedBox(height: 8),
-          AccountCardPicker(
-            accounts: app.spendableAccounts,
-            selectedId: _accountId,
-            allowNone: true,
-            onSelected: (id) => setState(() => _accountId = id),
-          ),
-          const SizedBox(height: 12),
-
-          // Occurrence date (when the debt actually happened)
-          PressLift(
-        listenOnly: true,
-        borderRadius: BorderRadius.circular(14),
-        shadowBlur: 10,
-        child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.history_outlined),
-            title: Text(
-                l10n.lended_person_dateColon(
-                    AppDate('d MMM yyyy').format(_date)),
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            trailing: ActionChip(
-              key: const Key('lendedTime'),
-              avatar: const Icon(Icons.schedule_outlined, size: 16),
-              label: Text(recordedTimeLabel(_date) ?? 'Add time'),
-              onPressed: () async {
-                final t = await showTimePicker(
-                    context: context,
-                    initialTime: TimeOfDay.fromDateTime(_date));
-                if (t != null) setState(() => _date = withPickedTime(_date, t));
-              },
-            ),
-            onTap: () async {
-              final p = await showDatePicker(
-                  context: context,
-                  initialDate: _date,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime.now().add(const Duration(days: 366)));
-              if (p != null) setState(() => _date = keepTimeOfDay(p, _date));
-            },
-          )),
-
-          // Due date picker
-          PressLift(
-        listenOnly: true,
-        borderRadius: BorderRadius.circular(14),
-        shadowBlur: 10,
-        child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.event_outlined),
-            title: Text(
-                _dueDate != null
-                    ? l10n.lended_person_dueColon(
-                        AppDate('d MMM yyyy').format(_dueDate!))
-                    : l10n.lended_person_noDueDate,
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            trailing: _dueDate != null
-                ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () => setState(() {
-                          _dueDate = null;
-                          _reminderEnabled = false;
-                        }))
-                : null,
-            onTap: () async {
-              final p = await showDatePicker(
-                  context: context,
-                  initialDate:
-                      _dueDate ?? DateTime.now().add(const Duration(days: 30)),
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime(2100));
-              if (p != null) setState(() => _dueDate = p);
-            },
-          )),
-
-          const Divider(height: 20),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            secondary: Icon(
-              _reminderEnabled
-                  ? Icons.notifications_active_outlined
-                  : Icons.notifications_none_outlined,
-              color: _reminderEnabled ? cs.primary : null,
-            ),
-            title: Text(
-              l10n.lended_person_dueDateReminder,
-              style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: _reminderEnabled ? cs.primary : null),
-            ),
-            subtitle: Text(
-              _dueDate == null
-                  ? l10n.lended_person_setDueFirst
-                  : _reminderEnabled
-                      ? l10n.lended_person_notifiedOnDue
-                      : l10n.lended_person_getNotifiedWhenDue,
-              style: TextStyle(
-                  fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5)),
-            ),
-            value: _reminderEnabled,
-            onChanged: _dueDate == null ? null : _toggleReminder,
-          ),
-
-          if (_reminderEnabled && _dueDate != null) ...[
-            const SizedBox(height: 4),
-            InkWell(
-              onTap: _pickTime,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: cs.primaryContainer.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: cs.primary.withValues(alpha: 0.35)),
-                ),
-                child: Row(children: [
-                  Icon(Icons.access_time_rounded, size: 20, color: cs.primary),
-                  const SizedBox(width: 12),
-                  Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                        Text(l10n.lended_person_remindMeAt,
-                            style: TextStyle(
-                                fontSize: 11,
-                                color: cs.onSurface.withValues(alpha: 0.55))),
-                        Text(_reminderTime.format(context),
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: cs.primary)),
-                      ])),
-                  Icon(Icons.chevron_right_rounded, color: cs.primary),
-                ]),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 2),
-              child: Text(
-                _reminderTimeAlreadyPassedToday
-                    ? l10n.lended_person_thatTimePassed
-                    : l10n.lended_person_notificationFiresOn(
-                        AppDate('d MMM yyyy').format(_dueDate!),
-                        _reminderTime.format(context)),
-                style: TextStyle(
-                    fontSize: 11, color: cs.onSurface.withValues(alpha: 0.4)),
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 12),
-          TextField(
-              controller: _notesCtrl,
-              maxLines: 2,
-              textInputAction: TextInputAction.done,
-              onTap: () {
-                if (_showKeypad) setState(() => _showKeypad = false);
-              },
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                  labelText: l10n.lended_person_notesOptional,
-                  prefixIcon: const Icon(Icons.sticky_note_2_outlined))),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: () {
-              AppHaptics.tap(context, HapticStrength.light);
-              _submit();
-            },
-            style: FilledButton.styleFrom(
-              backgroundColor: Ember.saveExpense,
-              foregroundColor: Ember.saveText,
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28))),
-            child: Text(isEdit
-                ? l10n.lended_person_saveChangesBtn
-                : l10n.lended_person_addRecordBtn),
-          ),
-        ],
+            )
+          : null,
+      saveLabel: isEdit
+          ? l10n.lended_person_saveChangesBtn
+          : l10n.lended_person_addRecordBtn,
+      saveKey: const Key('lendedEntrySave'),
+      saveColor: lent ? Ember.saveIncome : Ember.saveExpense,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 }
 
-// ── Settle confirmation dialog ──────────────────────────────────────────────
-/// Replaces instant settlement: summarizes the remaining amount, the impact on
-/// the linked account balance and the status change, then lets the user either
-/// confirm a full settlement or switch to a partial payment instead.
 Future<void> _confirmSettle(BuildContext ctx, LendedMoney l) async {
   final app = ctx.read<AppProvider>();
   final l10n = AppLocalizations.of(ctx)!;
