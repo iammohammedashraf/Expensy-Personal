@@ -7411,7 +7411,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsNew_kindRemoved => 'محذوف';
 
   @override
-<<<<<<< HEAD
   String get lock_title => 'قرش مقفول';
 
   @override
@@ -7462,7 +7461,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_periodAll => 'كل الوقت';
-=======
+
+  @override
   String get presets_title => 'النماذج الجاهزة';
 
   @override
@@ -7517,5 +7517,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get presets_saveAsTemplate => 'حفظ كنموذج';
->>>>>>> templates/round
 }

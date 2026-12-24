@@ -2468,7 +2468,6 @@
   "whatsNew_kindChanged": "متغير",
   "whatsNew_kindFixed": "مصلح",
   "whatsNew_kindRemoved": "محذوف",
-<<<<<<< HEAD
   "lock_title": "قرش مقفول",
   "lock_subtitle": "اكتب الأربع أرقام",
   "lock_wrong": "الرقم مش صح",
@@ -2485,9 +2484,7 @@
   "settings_periodAsLeft": "زي ما سبتها",
   "settings_periodThisMonth": "الشهر ده",
   "settings_periodLast30": "آخر ٣٠ يوم",
-  "settings_periodAll": "كل الوقت"
-}
-=======
+  "settings_periodAll": "كل الوقت",
   "presets_title": "النماذج الجاهزة",
   "presets_count": "{count} نموذج",
   "presets_filterAll": "الكل",
@@ -2520,4 +2517,3 @@
   },
   "presets_saveAsTemplate": "حفظ كنموذج"
 }
->>>>>>> templates/round

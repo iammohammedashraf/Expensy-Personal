@@ -7221,7 +7221,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get whatsNew_kindRemoved => 'Removed';
 
   @override
-<<<<<<< HEAD
   String get lock_title => 'Qirsh is locked';
 
   @override
@@ -7273,7 +7272,8 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_periodAll => 'All time';
-=======
+
+  @override
   String get presets_title => 'Templates';
 
   @override
@@ -7328,5 +7328,4 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get presets_saveAsTemplate => 'Save as template';
->>>>>>> templates/round
 }

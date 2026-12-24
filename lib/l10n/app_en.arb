@@ -4548,8 +4548,6 @@
     "description": "Kind heading on the card"
   },
   "whatsNew_kindRemoved": "Removed",
-<<<<<<< HEAD
-  "@whatsNew_kindRemoved": {"description": "Kind heading on the card"},
   "lock_title": "Qirsh is locked",
   "lock_subtitle": "Enter the four digits",
   "lock_wrong": "Wrong PIN",
@@ -4566,9 +4564,7 @@
   "settings_periodAsLeft": "As you left it",
   "settings_periodThisMonth": "This month",
   "settings_periodLast30": "Last 30 days",
-  "settings_periodAll": "All time"
-}
-=======
+  "settings_periodAll": "All time",
   "@whatsNew_kindRemoved": {
     "description": "Kind heading on the card"
   },
@@ -4604,4 +4600,3 @@
   },
   "presets_saveAsTemplate": "Save as template"
 }
->>>>>>> templates/round

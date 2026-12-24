@@ -12302,7 +12302,6 @@ abstract class AppLocalizations {
   /// **'Removed'**
   String get whatsNew_kindRemoved;
 
-<<<<<<< HEAD
   /// No description provided for @lock_title.
   ///
   /// In en, this message translates to:
@@ -12404,7 +12403,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All time'**
   String get settings_periodAll;
-=======
+
   /// No description provided for @presets_title.
   ///
   /// In en, this message translates to:
@@ -12506,7 +12505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save as template'**
   String get presets_saveAsTemplate;
->>>>>>> templates/round
 }
 
 class _AppLocalizationsDelegate
