@@ -92,10 +92,12 @@ void main() {
       tester.view.devicePixelRatio = 3.0;
       // A phone with a gesture bar, so the inset the action clears is in the
       // picture rather than assumed.
-      tester.view.padding = const FakeViewPadding(bottom: 34);
+      // viewPadding, not padding: the sheets read viewPaddingOf, and a
+      // frame shot without it cannot show the inset the round adds.
+      tester.view.viewPadding = const FakeViewPadding(bottom: 34);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
       final (app, _, record) = await seed();
       final l10n = await AppLocalizations.delegate.load(locale);
       await tester.pumpWidget(host(
@@ -121,10 +123,12 @@ void main() {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 2400);
       tester.view.devicePixelRatio = 3.0;
-      tester.view.padding = const FakeViewPadding(bottom: 34);
+      // viewPadding, not padding: the sheets read viewPaddingOf, and a
+      // frame shot without it cannot show the inset the round adds.
+      tester.view.viewPadding = const FakeViewPadding(bottom: 34);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
       final (app, _, record) = await seed();
       await tester.pumpWidget(RepaintBoundary(
         key: shotKey,
@@ -173,10 +177,12 @@ void main() {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 2400);
       tester.view.devicePixelRatio = 3.0;
-      tester.view.padding = const FakeViewPadding(bottom: 34);
+      // viewPadding, not padding: the sheets read viewPaddingOf, and a
+      // frame shot without it cannot show the inset the round adds.
+      tester.view.viewPadding = const FakeViewPadding(bottom: 34);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
       final (app, person, _) = await seed();
       await tester.pumpWidget(host(
         app,

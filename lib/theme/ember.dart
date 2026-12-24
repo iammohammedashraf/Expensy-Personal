@@ -1125,8 +1125,11 @@ class EmberSaveButton extends StatelessWidget {
   /// says which record it is saving.
   final Color color;
 
-  /// The label's colour. Dark text is the default, because the fill is dark;
-  /// a caller that wants its own passes one and gets it.
+  /// The label's colour. Light ink is the default, because the fill is the
+  /// dark surface and the record's hue is only its edge; a caller that wants
+  /// its own passes one and gets it, and a caller that passes ink too dark for
+  /// that surface gets an unreadable button, which is what the contrast test
+  /// beside this widget exists to catch.
   final Color labelColor;
 
   /// The corner radius. Inside a sheet it takes the sheet's own radius, so the
