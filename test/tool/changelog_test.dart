@@ -54,7 +54,7 @@ void main() {
     expect(record.latest.version, '1.22.1.2.132');
     expect(record.latest.build, '132');
     expect(record.latest.releaseVersion, '1.22.1.2');
-    expect(record.latest.tag, 'v1.22.1.2');
+    expect(record.latest.tag, 'v1.22.1.2.132');
     expect(record.latest.lines.first.title, 'The updater installs again');
     expect(record.latest.lines.first.detail, contains('files directory'));
     expect(record.latest.lines.first.titleAr, contains('المحدّث'));
@@ -127,7 +127,7 @@ void main() {
         reason: 'the English half carries no Arabic');
 
     final out = tool.outputs(record);
-    expect(out['tag'], 'v1.22.1.2');
+    expect(out['tag'], 'v1.22.1.2.132');
     expect(out['name'], 'Qirsh 1.22.1.2 · One Figure');
     expect(out['asset'], 'Qirsh-v1.22.1.2.132.apk');
   });
