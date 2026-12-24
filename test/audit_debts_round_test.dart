@@ -349,6 +349,84 @@ void main() {
     });
   });
 
+
+  group('item 11 - no loan may end its schedule with a balance nothing asks for',
+      () {
+    test('11a: skipping the last instalment closes the loan at zero', () async {
+      final l = await addLoan(principal: 400, months: 4);
+      await app.payLoanInstallment(l, amount: 100, date: DateTime(2026, 1, 10));
+      await app.payLoanInstallment(liveLoan(l.id),
+          amount: 100, date: DateTime(2026, 2, 10));
+      await app.payLoanInstallment(liveLoan(l.id),
+          amount: 100, date: DateTime(2026, 3, 10));
+      await app.skipLoanInstallment(liveLoan(l.id), date: DateTime(2026, 4, 10));
+
+      final after = liveLoan(l.id);
+      final remaining = app.loanRemaining(after);
+      expect(after.isSettled, isTrue,
+          reason: 'the schedule is exhausted; nothing can ever collect $remaining');
+    });
+
+    test('11b: skipping an early instalment leaves the rest still asking',
+        () async {
+      final l = await addLoan(principal: 400, months: 4);
+      await app.skipLoanInstallment(l, date: DateTime(2026, 1, 10));
+
+      final after = liveLoan(l.id);
+      expect(after.isSettled, isFalse);
+      expect(app.loanRemaining(after), greaterThan(0));
+      expect(app.loansDueOnDay(DateTime(2026, 2, 10)).length, 1,
+          reason: 'February still asks, so the balance is not stranded');
+    });
+  });
+
+  group('item 12 - a missed instalment is visible', () {
+    test('12a: due on the 10th, read on the 15th, reports the instalment',
+        () async {
+      final l = await addLoan(principal: 1200, months: 12);
+      final overdue =
+          app.overdueLoanInstalments(today: DateTime(2026, 1, 15));
+      expect(overdue.length, 1);
+      expect(overdue.single.loan.id, l.id);
+      expect(overdue.single.amount, closeTo(100, 0.01));
+      expect(app.loanOverdueAmount(liveLoan(l.id), today: DateTime(2026, 1, 15)),
+          closeTo(100, 0.01));
+    });
+
+    test('12b: on the 9th it is not overdue', () async {
+      await addLoan();
+      expect(app.overdueLoanInstalments(today: DateTime(2026, 1, 9)), isEmpty);
+      expect(app.overdueLoansTotal(today: DateTime(2026, 1, 9)), 0);
+    });
+
+    test('12c: a skipped instalment is never overdue', () async {
+      final l = await addLoan();
+      await app.skipLoanInstallment(l, date: DateTime(2026, 1, 3));
+      expect(app.overdueLoanInstalments(today: DateTime(2026, 1, 15)), isEmpty,
+          reason: 'skipping moves the date, it does not leave a debt');
+    });
+
+    test('12d: a fully paid loan reports nothing overdue', () async {
+      final l = await addLoan(principal: 200, months: 2);
+      await app.payLoanInstallment(l, amount: 100, date: DateTime(2026, 1, 10));
+      await app.payLoanInstallment(liveLoan(l.id),
+          amount: 100, date: DateTime(2026, 2, 10));
+      expect(liveLoan(l.id).isSettled, isTrue);
+      expect(app.overdueLoanInstalments(today: DateTime(2026, 6, 1)), isEmpty);
+    });
+
+    test('12e: two months behind reports both, each at its own amount',
+        () async {
+      final l = await addLoan(principal: 1200, months: 12);
+      final overdue =
+          app.overdueLoanInstalments(today: DateTime(2026, 3, 15));
+      expect(overdue.length, 3,
+          reason: 'January, February and March are all past their day');
+      expect(overdue.fold<double>(0, (s, o) => s + o.amount), closeTo(300, 0.01));
+      expect(overdue.every((o) => o.loan.id == l.id), isTrue);
+    });
+  });
+
   group('item 7 - deleting a person must leave every account as it was', () {
     test('7a: payment history is reversed, not only the entry account',
         () async {

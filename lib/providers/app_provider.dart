@@ -5403,6 +5403,48 @@ class AppProvider extends ChangeNotifier {
     return 0;
   }
 
+  /// Instalments that have come and gone without being recorded: what he is
+  /// behind on, per loan and per month.
+  ///
+  /// A month is behind him when its instalment day is before [today] and
+  /// nothing answers for it - no payment and no skip, since skipping is his
+  /// own answer that the month carries nothing. Settled loans are left out.
+  List<({Loan loan, DateTime month, double amount})> overdueLoanInstalments(
+      {DateTime? today}) {
+    final now = today ?? DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    final out = <({Loan loan, DateTime month, double amount})>[];
+    for (final l in loans) {
+      if (l.isSettled) continue;
+      var month = DateTime(l.startDate.year, l.startDate.month);
+      final end = DateTime(l.endDate.year, l.endDate.month);
+      var guard = 0;
+      while (!month.isAfter(end) && guard++ < 240) {
+        final due = loanInstalmentDay(l, month);
+        if (due.isBefore(day) && !loanMonthSettled(l, month)) {
+          out.add((
+            loan: l,
+            month: month,
+            amount: loanInstalmentAmount(l, month),
+          ));
+        }
+        month = DateTime(month.year, month.month + 1);
+      }
+    }
+    return out;
+  }
+
+  /// What one loan is behind on, in its own currency.
+  double loanOverdueAmount(Loan loan, {DateTime? today}) =>
+      overdueLoanInstalments(today: today)
+          .where((o) => o.loan.id == loan.id)
+          .fold(0.0, (sum, o) => sum + o.amount);
+
+  /// Every loan instalment behind him, in the main currency.
+  double overdueLoansTotal({DateTime? today}) =>
+      overdueLoanInstalments(today: today)
+          .fold(0.0, (sum, o) => sum + convertToMain(o.amount, o.loan.currency));
+
   /// Active loans with a payment due on [day]. A month whose instalment is
   /// already recorded is not a bill, so a paid month stops asking.
   List<Loan> loansDueOnDay(DateTime day) {
@@ -6724,7 +6766,22 @@ class AppProvider extends ChangeNotifier {
       );
       await DBHelper.insertLoanPayment(payment);
       loanPayments = await DBHelper.getAllLoanPayments();
+
+      // A skip answers for one instalment and moves the schedule on. When it
+      // was the last one, nothing is left to ask for: leaving the loan open
+      // left a remaining balance with no month that would ever collect it.
+      // His ruling is that a loan whose instalments are all answered closes at
+      // zero without asking for an amount, and a skip is his answer that the
+      // month carries nothing.
+      final answered = loanPayments.where((p) => p.loanId == l.id).length;
+      if (!l.isSettled && answered >= l.durationMonths) {
+        final settled = l.copyWith(isSettled: true);
+        await DBHelper.updateLoan(settled);
+        loans = await DBHelper.getLoans();
+        await _loanNotif.cancelReminder(l.id);
+      }
       notifyListeners();
+      recordNetWorthSnapshot();
     });
   }
 
