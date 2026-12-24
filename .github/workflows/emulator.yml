@@ -54,7 +54,11 @@ jobs:
           # so both sides of the upgrade check are built here from source with the
           # same (runner) debug key. The release signing key is checked in Build APK.
           mkdir -p apks/new apks/old out
-          OLD_SHA=dace96a
+          # The other side of the upgrade check is the last published build,
+          # not any old commit: since build 117 the app has its own package
+          # name, so an older commit installs as a different app and the
+          # "upgrade" was an install into an empty device that proved nothing.
+          OLD_SHA=ccf3bdf
           git fetch --no-tags --depth=200 origin main || true
           git worktree add ../old_src "$OLD_SHA" 2>/dev/null || { git fetch --unshallow || true; git worktree add ../old_src "$OLD_SHA"; }
           (cd ../old_src && flutter pub get && flutter build apk --debug --target-platform android-x64 && cp build/app/outputs/flutter-apk/app-debug.apk "$GITHUB_WORKSPACE/apks/old/old.apk")
