@@ -586,7 +586,10 @@ List<_Spec> _buildSpecs() {
           fmt(saved),
           goals.isEmpty
               ? 'No goals yet'
-              : 'of ${fmt(target)} · ${goals.length} goal${goals.length == 1 ? '' : 's'}',
+              // No preposition here: the title above is the saved figure, so
+              // the pair reads "12,000" over "50,000 · 3 goals". The Arabic
+              // table cannot carry a bare "of" without rewriting a name.
+              : '${fmt(target)} · ${goals.length} goal${goals.length == 1 ? '' : 's'}',
           lines: [
             for (final g in goals.take(3))
               '${g.name} · ${Numerals.percent(g.targetAmount > 0 ? g.currentAmount / g.targetAmount * 100 : 0)}'

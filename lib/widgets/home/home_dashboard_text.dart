@@ -54,15 +54,28 @@ const List<MapEntry<String, String>> _ar = [
   MapEntry('goals', 'أهداف'),
   MapEntry('goal', 'هدف'),
   MapEntry('next ', 'التالي '),
-  MapEntry('of ', 'من '),
 ];
 
 /// Translates [s] when the app language is Arabic; otherwise returns it as is.
+///
+/// A phrase is replaced only where it stands as a word. Plain `replaceAll`
+/// matched inside longer words and inside the user's own names, so a goal
+/// called "Opened in March" came back with a broken first word and an account
+/// called "Bank of America" had its "of" translated. A phrase that is only
+/// part of a longer word is not that phrase.
 String dash(BuildContext context, String s) {
   if (Localizations.localeOf(context).languageCode != 'ar') return s;
   var out = s;
   for (final e in _ar) {
-    out = out.replaceAll(e.key, e.value);
+    out = out.replaceAllMapped(_asWord(e.key), (_) => e.value);
   }
   return out;
 }
+
+final Map<String, RegExp> _wordCache = {};
+
+/// [phrase] as a whole word: no Latin letter on either side of it.
+RegExp _asWord(String phrase) => _wordCache.putIfAbsent(
+    phrase,
+    () => RegExp(
+        '(?<![A-Za-z])${RegExp.escape(phrase.trim())}(?![A-Za-z])'));
