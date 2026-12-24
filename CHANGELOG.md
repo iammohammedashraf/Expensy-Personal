@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+alloy:
+  en: Alloy
+  ar: سبيكة
+  opened: 1.22.6.0.146
 one-build:
   en: One Build
   ar: بيلد واحد
@@ -218,8 +222,23 @@ new-look:
 <!-- cards
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 one-build: 1.22.5.0.145
+alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.6.0.146] - 2026-12-24 · alloy
+
+### Added
+- **Every entry form on the card.** Recurring, the history edit, pay and skip, the payment and confirm sheets, the fee sheet, credit-card settlement, instalment purchase, bill split, import bulk edit and the circle's own form all draw on the entry card now, with the figure as the hero and the keypad under it.
+- **Bulk edit and the circle's sheet on glass**, so a screen that asks for a figure is the same surface as the rest of the app.
+
+### Changed
+- **The keypad belongs to the card.** Its panel is the card's width and its last row keeps its margin, instead of the panel floating in a scroll of its own.
+- **The confirm sheets speak Arabic.** Their date, time and currency read in the interface language, and the shared date-time control takes its date from the locale the app is reading.
+
+### Fixed
+- **The budget widget's amount call closes**, which is what stopped the release build compiling after the last round.
+- **The digits setting reaches the dates.** A date formatted through the Arabic locale wrote Arabic-Indic digits of its own, so a screen set to 123 kept an Arabic-Indic date; it converts back when the setting is off.
 
 ## [1.22.5.0.145] - 2026-12-24 · one-build
 
@@ -1207,8 +1226,23 @@ new-look:
 <!-- cards
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 one-build: 1.22.5.0.145
+alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.6.0.146] - 2026-12-24 · alloy
+
+### مضاف
+- **كل فورم إدخال على الكارت.** المتكرر وتعديل السجل والدفع والتخطي وشيتات الدفع والتأكيد وشيت الرسوم وتسوية الكارت وشراء التقسيط وتقسيم الفاتورة والتعديل الجماعي للاستيراد وفورم الجمعية، كلهم بقوا بيترسموا على كارت الإدخال، والرقم هو البطل والكيبورد تحته.
+- **التعديل الجماعي وشيت الجمعية على الزجاج**، فالشاشة اللي بتطلب رقم بقت على نفس سطح باقي التطبيق.
+
+### متغير
+- **الكيبورد بقى بتاع الكارت.** لوحته بعرض الكارت وآخر صف فيه بيحافظ على الهامش، بدل ما اللوحة تعوم في سكرول لوحدها.
+- **شيتات التأكيد بقت بتتكلم عربي.** تاريخها ووقتها وعملتها باللغة اللي التطبيق بيقراها، والتحكم المشترك للتاريخ والوقت بياخد تاريخه من اللغة اللي التطبيق شغال بيها.
+
+### مصلح
+- **نداء مبلغ ودجت الميزانية بيتقفل**، وهو اللي وقّف بناء الإصدار يترجم بعد الجولة اللي فاتت.
+- **إعداد الأرقام بقى بيوصل للتواريخ.** التاريخ اللي بيتنسّق من خلال اللغة العربية كان بيكتب أرقام عربية من نفسه، فالشاشة اللي على 123 كان تاريخها بيفضل عربي؛ بقى بيرجعها لما الإعداد مقفول.
 
 ## [1.22.5.0.145] - 2026-12-24 · one-build
 
