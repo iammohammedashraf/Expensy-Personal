@@ -109,7 +109,7 @@ class _PresetsScreenState extends State<PresetsScreen> {
                         selected: _filter == f,
                         accent: switch (f) {
                           'expense' => Ember.danger,
-                          'income' => Ember.success,
+                          'income' => Ember.income,
                           'transfer' => Ember.accent,
                           _ => Ember.accent,
                         },
@@ -209,7 +209,7 @@ class _PresetRow extends StatelessWidget {
         .firstOrNull;
     final accent = preset.isTransfer
         ? Ember.accent
-        : (preset.type == 'income' ? Ember.success : Color(preset.colorValue));
+        : (preset.type == 'income' ? Ember.income : Color(preset.colorValue));
     final second = [
       if (category != null) category.name,
       if (account != null) account.name,
