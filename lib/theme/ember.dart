@@ -2591,6 +2591,27 @@ String emberDateLong(DateTime when, String localeName,
       '${when.day} ${months[when.month - 1]} ${when.year}');
 }
 
+/// A day header: "Tuesday, 22 December" or "الثلاثاء، ٢٢ ديسمبر".
+///
+/// The weekday is the app's word like the month is, and the figures are the
+/// app's numeral set, so a header cannot read English on an Arabic screen or
+/// write Latin digits above Arabic-Indic amounts. The locale is a parameter for
+/// the same reason it is on [emberDateLong]: the header is told the language of
+/// the screen it sits on, not the language of whatever loaded last.
+String emberWeekdayDate(DateTime when, String localeName) {
+  final isArabic = localeName.toLowerCase().startsWith('ar');
+  if (!isArabic) return AppDate('EEEE, d MMMM', 'en').format(when);
+  const weekdays = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return Numerals.digits(
+      '${weekdays[when.weekday - 1]}، ${when.day} ${months[when.month - 1]}');
+}
+
 String emberDateOnlyShort(DateTime when, String localeName) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
   if (isArabic) return Numerals.digits('${when.day}/${when.month}');

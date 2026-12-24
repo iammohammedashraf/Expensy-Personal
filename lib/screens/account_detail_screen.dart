@@ -177,7 +177,11 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     // row, so the header is the account's real movement and not the sum of the
     // rows that happen to be drawn.
     final dayTotals = AccountPeriodMath.dayNet(
-        app, acc, txs, (d) => AppDate('EEEE, d MMMM').format(d));
+        app,
+        acc,
+        txs,
+        (d) => emberWeekdayDate(
+            d, Localizations.localeOf(context).languageCode));
 
     final linkedGam3yas =
         app.gam3yas.where((g) => g.accountId == acc.id).toList();
@@ -899,7 +903,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     final dayRows = <String, List<Widget>>{};
     final dayOrder = <String>[];
     for (final t in txs) {
-      final day = AppDate('EEEE, d MMMM').format(t.date);
+      final day = emberWeekdayDate(
+          t.date, Localizations.localeOf(context).languageCode);
       if (!dayRows.containsKey(day)) {
         dayRows[day] = <Widget>[];
         dayOrder.add(day);
