@@ -175,12 +175,14 @@ void main() {
 
       expect(app.loansDueOnDay(DateTime(2026, 1, 31)).length, 1);
 
+      // The instalment is 1,200 over eleven months, so it takes the whole
+      // 109.09 to close the month: a part payment leaves the shortfall owed.
       app.loanPayments = [
         LoanPayment(
           id: 'p1',
           loanId: 'l1',
           date: DateTime(2026, 1, 31),
-          amount: 100,
+          amount: app.loanInstalmentAmount(app.loans.first, DateTime(2026, 1, 1)),
           currency: 'EGP',
         ),
       ];
@@ -286,9 +288,14 @@ void main() {
       expect(loan.monthlyPayment, closeTo(110, 0.001));
 
       // One day's window: the instalment that falls today, and only that one.
+      // The loan started forty days ago, so today's instalment is the second
+      // in its schedule and carries no interest: the 220 belongs to the first
+      // one, which fell last month and is unpaid (and now shows as overdue).
+      // Before the schedule position existed this read 220 - the first
+      // instalment's amount billed in a month that is not its own - and before
+      // that, 110, the even split.
       final due = app.forwardDue(1);
-      expect(due.loans, closeTo(220, 0.001));
-      // Before: 110 - the even split.
+      expect(due.loans, closeTo(100, 0.001));
     });
 
     test('a loan past its end date adds nothing', () {

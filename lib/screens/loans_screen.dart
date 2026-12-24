@@ -172,6 +172,8 @@ class _LoanCard extends StatelessWidget {
 
     // The app's own date spelling, not a fixed English month order.
     final df = AppDate('d MMM yyyy');
+    final now = DateTime.now();
+    final _today = DateTime(now.year, now.month, now.day);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -206,12 +208,41 @@ class _LoanCard extends StatelessWidget {
                               fontSize: 15),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          l10n.recurring_nextDue(
-                              df.format(loan.nextDueDate)),
-                          style: const TextStyle(
-                              fontSize: 11, color: Ember.muted),
-                        ),
+                        // While anything is overdue the card must not claim a
+                        // forward date: ten instalments behind and "next due
+                        // in January" cannot both be true. The overdue line
+                        // takes the date's place and names the one he missed
+                        // first; the next date comes back once he is current.
+                        // One figure and one date, describing the same
+                        // instalment: the earliest one still unsettled. When
+                        // it is already past, the card says so instead of
+                        // dressing it with a future date.
+                        if (app.loanNextDue(loan) != null)
+                          Builder(builder: (_) {
+                            final late = app.loanOverdueAmount(loan) > 0;
+                            final when = late
+                                ? (app.loanEarliestUnsettledDay(loan) ??
+                                    app.loanNextDue(loan)!)
+                                : app.loanNextDue(loan)!;
+                            return Text(
+                              // Behind: the date names the instalment he
+                              // missed first and the amount beside it is that
+                              // instalment's, sitting under the total on the
+                              // right. Current: the next date and its amount
+                              // are the pair on the right.
+                              late
+                                  ? '${l10n.loans_firstMissed(df.format(when))}'
+                                      ' · ${formatAmount(app.loanNextInstalmentAmount(loan), cur)}'
+                                  : l10n.recurring_nextDue(df.format(when)),
+                              key: late ? const Key('loanOverdueMark') : null,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight:
+                                      late ? FontWeight.w700 : FontWeight.w400,
+                                  color: late ? Ember.danger : Ember.muted),
+                            );
+                          }),
+
                       ],
                     ),
                   ),
@@ -219,14 +250,26 @@ class _LoanCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      // Two states, two figures, each named for what it is.
+                      // Behind: the total he owes, with the date line above
+                      // naming the instalment he missed first. Current: the
+                      // instalment he is asked for next, from the loan's own
+                      // schedule - the same figure the payment sheet
+                      // pre-fills.
                       EmberMoney(
-                        formatAmount(loan.monthlyPayment, cur),
+                        formatAmount(
+                            app.loanOverdueAmount(loan) > 0
+                                ? app.loanOverdueAmount(loan)
+                                : app.loanNextInstalmentAmount(loan),
+                            cur),
                         size: 15,
                         color: Ember.text,
                         weight: FontWeight.w900,
                       ),
                       Text(
-                        l10n.loans_monthlyPayment,
+                        app.loanOverdueAmount(loan) > 0
+                            ? l10n.loans_overdueTotal
+                            : l10n.loans_nextInstalment,
                         style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -289,6 +332,9 @@ class _LoanSheetState extends State<LoanSheet> {
   String? _transferAccountId;
   late bool _reminderEnabled;
   late int _reminderDay;
+  /// How many instalments he had already paid before the loan reached the
+  /// app. Only asked when adding: the rows are written once, at save.
+  int _alreadyPaid = 0;
   late String _reminderTime;
   late String _notes;
 
@@ -438,7 +484,7 @@ class _LoanSheetState extends State<LoanSheet> {
     );
 
     if (widget.existing == null) {
-      await app.addLoan(loan);
+      await app.addLoan(loan, alreadyPaid: _alreadyPaid);
     } else {
       await app.updateLoan(loan);
     }
@@ -646,6 +692,28 @@ class _LoanSheetState extends State<LoanSheet> {
             }
           },
         ),
+        // Instalments he paid before the loan reached the app. Without this
+        // the schedule starts from zero and a loan that began last year
+        // reports every month since as overdue the moment it is saved.
+        if (widget.existing == null)
+          EntryChoiceRow(
+            icon: Icons.history_rounded,
+            label: l10n.loans_alreadyPaid,
+            value: '$_alreadyPaid',
+            placeholder: '0',
+            accent: Ember.transfer,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<int>(
+                context,
+                title: l10n.loans_alreadyPaid,
+                options: [
+                  for (var n = 0; n <= _durationMonths; n++) ('$n', n),
+                ],
+                selected: _alreadyPaid,
+              );
+              if (picked != null) setState(() => _alreadyPaid = picked);
+            },
+          ),
         EntryTextRow(
           icon: Icons.notes_rounded,
           label: l10n.loans_notes,

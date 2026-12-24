@@ -32,27 +32,16 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
     final app = context.watch<AppProvider>();
     final currency = app.settings.currency;
 
-    // What the screen is counting, not what it is called: the two balances the
-    // tabs below it are about.
-    var owedToMe = 0.0;
-    var iOwe = 0.0;
-    for (final l in app.lended) {
-      if (l.isCleared) continue;
-      if (l.type == 'lent') {
-        owedToMe += l.outstanding;
-      } else {
-        iOwe += l.outstanding;
-      }
-    }
-    // How much of what he is owed is actually late: the one thing a list of
-    // names cannot tell him at a glance.
-    var late = 0.0;
-    for (final p in app.lendedPeople) {
-      if (app.personHasOverdue(p.id)) {
-        final bal = app.personBalance(p.id);
-        if (bal > 0) late += bal;
-      }
-    }
+    // The module's own figures, converted once in the engine, so the header
+    // cannot disagree with Home or Position and a mixed-currency book is not
+    // added up raw.
+    final owedToMe = app.owedToMe;
+    final iOwe = app.iOwe;
+    // The overdue entries themselves, on both sides: not the whole balance of
+    // anyone who happens to have one, and never dropped when it is money he
+    // owes.
+    final late = app.overdueOwedToMe;
+    final lateOwed = app.overdueIOwe;
 
     // Two tabs, not four. "Owed to me" and "I owe" are answered by the two
     // figures above them, so a tab for each was a filter for something the
@@ -101,17 +90,28 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                 child: Row(children: [
                   Expanded(
                     child: EmberAmountTile(
+                      key: const Key('debtsOwedTile'),
                       label: l10n.lended_theyOweMe,
                       amount: formatAmount(owedToMe, currency),
                       color: Ember.ok,
+                      // The currency is already on the tile's figure, so the
+                      // caption carries the number alone; with it, the label
+                      // and the amount do not fit across a third of the row.
+                      caption: late > 0
+                          ? '${l10n.lended_overdue}: ${moneyFigure(late)}'
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: EmberAmountTile(
+                      key: const Key('debtsOweTile'),
                       label: l10n.lended_iOweThem,
                       amount: formatAmount(iOwe, currency),
                       color: Ember.bad,
+                      caption: lateOwed > 0
+                          ? '${l10n.lended_overdueIOwe}: ${moneyFigure(lateOwed)}'
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -121,9 +121,9 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                       label: l10n.lended_net,
                       amount: formatAmount(owedToMe - iOwe, currency),
                       color: (owedToMe - iOwe) >= 0 ? Ember.ok : Ember.bad,
-                      caption: late > 0
-                          ? '${l10n.lended_overdue}: ${formatAmount(late, currency)}'
-                          : null,
+                      // One figure per tile: each side's overdue sits under
+                      // the side it belongs to, and the net tile stays a net.
+                      caption: null,
                     ),
                   ),
                 ]),
