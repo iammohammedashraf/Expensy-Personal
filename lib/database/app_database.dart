@@ -1796,6 +1796,18 @@ class AppDatabase extends _$AppDatabase {
     'import_batches',
   ];
 
+  /// True when [table] exists and carries [column]. Used by repairs that must
+  /// not fail an upgrade on a database that was never fully built.
+  Future<bool> _hasColumn(String table, String column) async {
+    final table_ = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable<String>(table)],
+    ).get();
+    if (table_.isEmpty) return false;
+    final cols = await customSelect('PRAGMA table_info($table)').get();
+    return cols.any((c) => c.data['name'] == column);
+  }
+
   /// Merges categories that carry the same name, in the same direction, into
   /// one row.
   ///
@@ -1810,6 +1822,10 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// Idempotent: a second run finds no pair and writes nothing.
   Future<int> repairDuplicateCategories() async {
+    // A fixture or a half-built database can have no categories table at all,
+    // and a database older than the Arabic column has no name_ar: neither is
+    // something to fail an upgrade over.
+    if (!await _hasColumn('categories', 'name_ar')) return 0;
     final rows = await customSelect(
       'SELECT id, name, name_ar, type, order_index FROM categories',
     ).get();
@@ -1907,6 +1923,7 @@ class AppDatabase extends _$AppDatabase {
   /// renamed to something the app does not know keeps reading as he typed it.
   /// Idempotent: a second run finds nothing empty it can name.
   Future<int> fillCategoryArabicNames() async {
+    if (!await _hasColumn('categories', 'name_ar')) return 0;
     final rows = await customSelect(
       "SELECT id, name FROM categories WHERE name_ar IS NULL OR TRIM(name_ar) = ''",
     ).get();
