@@ -28,6 +28,7 @@ import 'package:expensy/widgets/preset_sheet.dart';
 import 'package:expensy/screens/gam3ya_screen.dart';
 import 'package:expensy/screens/recurring_screen.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
+import 'package:expensy/widgets/credit_card_settlement_sheet.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
@@ -485,6 +486,37 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the gam3ya form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-gam3ya-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The card settlement card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      final card = Account(
+        id: 'card_settle',
+        name: 'Platinum Card',
+        type: 'credit',
+        balance: -1800,
+        currency: 'EGP',
+        colorValue: 0xFF1E88E5,
+        cardNumberLast4: '4321',
+      );
+      await tester.pumpWidget(_app(app, const AccountsScreen(), locale));
+      await settle(tester);
+
+      CreditCardSettlementSheet.show(
+          tester.element(find.byType(AccountsScreen)), card);
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the settlement sheet is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-settlement-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });
