@@ -145,6 +145,28 @@ String activityTime(DateTime at) {
   return Numerals.digits('$h:$m');
 }
 
+/// The row's words, in the language the app is in now.
+///
+/// The amount and the category were formatted when the action happened and
+/// stored in the log, so a row written in English kept English figures and
+/// "EGP" after he switched the app to Arabic. The object is still there for a
+/// row that names one, so the label is rebuilt from it at draw time - through
+/// the app's one money builder - and a row whose object is gone keeps what was
+/// written, because that is all that is left of it.
+///
+/// One function for every surface that draws a label: the row and the delete
+/// confirmation. Two of them disagreeing is how the same entry read
+/// "2,420.50 EGP" in the dialog and "ج.م ٢,٤٢٠.٥٠" behind it.
+String activityEntryLabel(AppProvider app, ActivityEntry entry) {
+  final id = entry.objectId;
+  if (id != null && (entry.kind == 'transaction' || entry.kind == 'transfer')) {
+    for (final t in app.transactions) {
+      if (t.id == id) return app.activityLabelForTx(t);
+    }
+  }
+  return entry.label;
+}
+
 /// One helper for a label made of a figure, a currency and a name, used
 /// everywhere this round draws one: the log row and the confirmation.
 ///
@@ -491,11 +513,12 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
                             size: 15, color: Ember.accentSoft),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: e.label.isEmpty
+                          child: activityEntryLabel(app, e).isEmpty
                               ? Text(activityActionLabel(l10n, e.action),
                                   style: const TextStyle(
                                       fontSize: 13, color: Ember.text))
-                              : activityLabelText(ctx, e.label,
+                              : activityLabelText(
+                                  ctx, activityEntryLabel(app, e),
                                   style: const TextStyle(
                                       fontSize: 13, color: Ember.text)),
                         ),
@@ -616,21 +639,11 @@ class _ActivityRow extends StatelessWidget {
   /// a row that names one, so the label is rebuilt from it at draw time; a row
   /// whose object is gone keeps what was written, because that is all that is
   /// left of it.
-  String _label(AppProvider app) {
-    final id = entry.objectId;
-    if (id != null && (entry.kind == 'transaction' || entry.kind == 'transfer')) {
-      for (final t in app.transactions) {
-        if (t.id == id) return app.activityLabelForTx(t);
-      }
-    }
-    return entry.label;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final label = _label(app);
+    final label = activityEntryLabel(app, entry);
     final cs = Theme.of(context).colorScheme;
     final canOpen = !_deleted || kTrashKinds.contains(entry.kind);
     final subtitle = _deleted
