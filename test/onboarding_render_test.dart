@@ -1,13 +1,8 @@
 // Draws every page of the entry flow in both languages: language, welcome,
 // name, currency, first account, debit card and the notification ask.
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,40 +11,14 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/screens/onboarding_screen.dart';
 import 'package:expensy/theme/ember.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// Accounts, categories and the shipped settings, enough for every section.
 Future<AppProvider> _seed() async {
@@ -97,24 +66,7 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 10; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -134,12 +86,12 @@ void main() {
 
   Future<void> tapContinue(WidgetTester tester) async {
     await tester.tap(find.byType(EmberSaveButton).last);
-    await _settle(tester);
+    await settle(tester);
   }
 
   for (final locale in const ['en', 'ar']) {
     testWidgets('the entry flow draws in $locale', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -154,34 +106,34 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(locale),
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          theme: testTheme(),
           builder: (context, child) =>
-              RepaintBoundary(key: _shotKey, child: child!),
+              RepaintBoundary(key: shotKey, child: child!),
           home: const OnboardingScreen(),
         ),
       ));
-      await _settle(tester);
-      await _capture(tester, 'onb-$locale-0-language');
+      await settle(tester);
+      await captureFrame(tester, 'onb-$locale-0-language');
 
       await tapContinue(tester);                       // -> welcome
-      await _capture(tester, 'onb-$locale-1-welcome');
+      await captureFrame(tester, 'onb-$locale-1-welcome');
 
       await tapContinue(tester);                       // -> name
       await tester.enterText(find.byType(TextField).first, 'Mohamed');
-      await _settle(tester);
-      await _capture(tester, 'onb-$locale-2-name');
+      await settle(tester);
+      await captureFrame(tester, 'onb-$locale-2-name');
 
       await tapContinue(tester);                       // -> currency
-      await _capture(tester, 'onb-$locale-3-currency');
+      await captureFrame(tester, 'onb-$locale-3-currency');
 
       await tapContinue(tester);                       // -> first account
-      await _capture(tester, 'onb-$locale-4-account');
+      await captureFrame(tester, 'onb-$locale-4-account');
 
       await tapContinue(tester);                       // -> debit card
-      await _capture(tester, 'onb-$locale-5-card');
+      await captureFrame(tester, 'onb-$locale-5-card');
 
       await tapContinue(tester);                       // -> notifications
-      await _capture(tester, 'onb-$locale-6-notification');
+      await captureFrame(tester, 'onb-$locale-6-notification');
     });
   }
 }

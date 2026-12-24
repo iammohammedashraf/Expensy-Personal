@@ -1,16 +1,10 @@
 // The Transactions list in Arabic: a transfer row that carries an extra fee
 // and an expense row that carries one, so the two can be read side by side.
 // The fee must sit under the amount on both, not among the chips.
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,56 +13,13 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  await initializeDateFormatting('en', null);
-  await initializeDateFormatting('ar', null);
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final marks = FontLoader(kArabicMarksFontFamily)
-    ..addFont(_fontBytes('assets/fonts/NotoSansArabic.ttf'));
-  await marks.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -88,7 +39,7 @@ void main() {
   for (final lang in ['en', 'ar'])
   testWidgets('a transfer fee sits under the amount, like an expense fee ($lang)',
       (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     Numerals.setLanguageCode('ar');
     addTearDown(() => Numerals.setLanguageCode('en'));
     tester.view.physicalSize = const Size(1170, 2532);
@@ -152,13 +103,13 @@ void main() {
     await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: RepaintBoundary(
-        key: _shotKey,
+        key: shotKey,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(lang),
-          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          theme: testTheme(),
           home: const TransactionsScreen(),
         ),
       ),
@@ -172,6 +123,6 @@ void main() {
     // Both rows carry the fee, and it is written the way the screen writes it.
     expect(find.text(l10n.transactions_feeTag('10.00 EGP')), findsOneWidget);
     expect(find.text(l10n.transactions_feeTag('25.00 EGP')), findsOneWidget);
-    await _capture(tester, 'transfer-row-fee-$lang');
+    await captureFrame(tester, 'transfer-row-fee-$lang');
   });
 }

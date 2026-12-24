@@ -3,15 +3,10 @@
 // both languages. Each one's action button is the app's accent, so the frame
 // is also the check that the accent survived the move.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,48 +17,20 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/screens/loan_detail_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/widgets/preset_sheet.dart';
 
+import 'support/capture.dart';
 import 'support/publish_ledger.dart';
+import 'support/test_theme.dart';
 
-const Key _shotKey = Key('shot');
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
-
-Future<void> _loadFonts() async {
-  final inter =
-      FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// The boundary wraps the whole app: a sheet lives in the navigator above the
 /// first route, so a boundary around the route alone would photograph the page
 /// and not the sheet.
 Widget _app(AppProvider app, Widget child, Locale locale) => RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -71,30 +38,13 @@ Widget _app(AppProvider app, Widget child, Locale locale) => RepaintBoundary(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: locale,
-          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          theme: testTheme(),
           home: child,
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 /// The round's ledger plus the loan the payment sheet is drawn against. It has
 /// nothing logged against it, so the page offers the way to log the first one.
@@ -140,7 +90,7 @@ void main() {
       .entries) {
     testWidgets('The budget sheet on the glass (${entry.key})',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -150,7 +100,7 @@ void main() {
       final app = await _seed(entry.key);
 
       await tester.pumpWidget(_app(app, const BudgetScreen(), entry.value));
-      await _settle(tester);
+      await settle(tester);
       while (tester.takeException() != null) {}
 
       // The sheet is behind the budget card: tapping it opens the same form
@@ -161,7 +111,7 @@ void main() {
             matching: find.byType(InkWell),
           )
           .first);
-      await _settle(tester);
+      await settle(tester);
       while (tester.takeException() != null) {}
 
       final l10n =
@@ -172,12 +122,12 @@ void main() {
       expect(find.byKey(const Key('budgetSubmit')), findsOneWidget);
 
       expect(find.byType(BackdropFilter), findsWidgets);
-      await _capture(tester, 'glass-budget-${entry.key}');
+      await captureFrame(tester, 'glass-budget-${entry.key}');
     });
 
     testWidgets('The loan payment sheet on the glass (${entry.key})',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -189,20 +139,20 @@ void main() {
 
       await tester.pumpWidget(_app(
           app, LoanDetailScreen(loan: loan), entry.value));
-      await _settle(tester);
+      await settle(tester);
       while (tester.takeException() != null) {}
 
       await tester.tap(find.byKey(const ValueKey('loanEmptyLogPayment')));
-      await _settle(tester);
+      await settle(tester);
       while (tester.takeException() != null) {}
 
       expect(find.byType(BackdropFilter), findsWidgets);
-      await _capture(tester, 'glass-loan-payment-${entry.key}');
+      await captureFrame(tester, 'glass-loan-payment-${entry.key}');
     });
 
     testWidgets('The preset sheet on the glass (${entry.key})',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(entry.key);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -225,11 +175,11 @@ void main() {
         }),
         entry.value,
       ));
-      await _settle(tester);
+      await settle(tester);
       while (tester.takeException() != null) {}
 
       await tester.tap(find.text('open'));
-      await _settle(tester);
+      await settle(tester);
       while (tester.takeException() != null) {}
 
       // The form is longer than the phone, so the button that finishes it is
@@ -241,7 +191,7 @@ void main() {
       expect(find.byKey(const Key('presetSubmit')), findsOneWidget);
 
       expect(find.byType(BackdropFilter), findsWidgets);
-      await _capture(tester, 'glass-preset-${entry.key}');
+      await captureFrame(tester, 'glass-preset-${entry.key}');
     });
   }
 }

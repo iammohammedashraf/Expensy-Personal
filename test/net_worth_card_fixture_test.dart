@@ -18,6 +18,8 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/home/net_worth_card.dart';
 
+import 'support/test_theme.dart';
+
 Future<void> _loadFonts() async {
   final inter = FontLoader('Inter')
     ..addFont(Future.value(ByteData.view(
@@ -43,7 +45,7 @@ Widget _app(AppProvider app, Widget child) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+        theme: testTheme(),
         home: Scaffold(body: Center(child: child)),
       ),
     );

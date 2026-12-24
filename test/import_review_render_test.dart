@@ -2,14 +2,9 @@
 // - invented values, the real column names - and keeps the pixels in
 // build/screenshots. The selection bar and the bulk edit sheet are drawn too,
 // because those are the parts a still frame has to prove.
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,39 +16,13 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/import_review_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:intl/intl.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// A Cashew export as Cashew writes one: the real header, invented rows.
 const _csv = '''account,amount,currency,title,note,date,income,type,category name,subcategory name,color,icon,emoji,budget,objective
@@ -102,36 +71,19 @@ Widget _app(AppProvider app, Widget child, {Locale locale = const Locale('en')})
     ChangeNotifierProvider<AppProvider>.value(
       value: app,
       child: RepaintBoundary(
-        key: _shotKey,
+        key: shotKey,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: locale,
-          theme: buildTheme(seed: 'violet', dark: true, amoled: true, appFont: 'inter'),
+          theme: testTheme(amoled: true),
           home: child,
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -160,12 +112,12 @@ void main() {
       mainCurrency: 'EGP',
     );
     await tester.pumpWidget(_app(app, ImportReviewScreen(draft: built)));
-    await _settle(tester);
+    await settle(tester);
     return built;
   }
 
   testWidgets('the draft as it arrives, nothing filed', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -194,11 +146,11 @@ void main() {
             .where((x) => x)
             .length ==
         1), isTrue);
-    await _capture(tester, 'import-review-1-draft');
+    await captureFrame(tester, 'import-review-1-draft');
   });
 
   testWidgets('a selection and its edit bar', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -206,17 +158,17 @@ void main() {
 
     await draft(tester);
     await tester.tap(find.text('Select all'));
-    await _settle(tester);
+    await settle(tester);
     expect(find.textContaining('selected'), findsWidgets);
-    await _capture(tester, 'import-review-2-selected');
+    await captureFrame(tester, 'import-review-2-selected');
 
     await tester.tap(find.text('Edit'));
-    await _settle(tester);
-    await _capture(tester, 'import-review-3-bulk-sheet');
+    await settle(tester);
+    await captureFrame(tester, 'import-review-3-bulk-sheet');
   });
 
   testWidgets('the same screen in Arabic', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -236,7 +188,7 @@ void main() {
     Intl.defaultLocale = 'ar';
     await tester.pumpWidget(
         _app(app, ImportReviewScreen(draft: built), locale: const Locale('ar')));
-    await _settle(tester);
-    await _capture(tester, 'import-review-4-arabic');
+    await settle(tester);
+    await captureFrame(tester, 'import-review-4-arabic');
   });
 }

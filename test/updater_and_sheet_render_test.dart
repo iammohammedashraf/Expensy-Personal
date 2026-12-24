@@ -6,14 +6,9 @@
 // 2. The pay and skip sheets, whose summary line used to be built by hand at
 //    three call sites. This draws the line the app builds now.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,39 +18,13 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/services/update_service.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:expensy/widgets/update_card.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 const String _body = '''## Qirsh 1.22.1.1.129 "Reachable"
 
@@ -90,13 +59,13 @@ GPL-3.0, original attribution kept.
 
 Widget _host(Widget child, String lang, {AppProvider? app}) {
   final tree = RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(lang),
-        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+        theme: testTheme(),
         home: Scaffold(
           backgroundColor: const Color(0xFF14090B),
           body: child,
@@ -127,24 +96,7 @@ Future<AppProvider> _seedApp() async {
   return app;
 }
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -161,7 +113,7 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  setUpAll(_loadFonts);
+  setUpAll(loadTestFonts);
 
   // A version the app does not know, which is every newer build: that is the
   // case where the card draws the release's own body.
@@ -189,8 +141,8 @@ void main() {
         ),
         lang,
       ));
-      await _settle(tester);
-      await _capture(tester, 'update-1-card$suffix');
+      await settle(tester);
+      await captureFrame(tester, 'update-1-card$suffix');
     });
   }
 
@@ -216,8 +168,8 @@ void main() {
       app: app,
     ));
     await tester.tap(find.text('open'));
-    await _settle(tester);
-    await _capture(tester, 'sheet-pay-confirm-ar');
+    await settle(tester);
+    await captureFrame(tester, 'sheet-pay-confirm-ar');
   });
 
   testWidgets('the skip sheet (ar)', (tester) async {
@@ -242,7 +194,7 @@ void main() {
       app: app,
     ));
     await tester.tap(find.text('open'));
-    await _settle(tester);
-    await _capture(tester, 'sheet-skip-confirm-ar');
+    await settle(tester);
+    await captureFrame(tester, 'sheet-skip-confirm-ar');
   });
 }

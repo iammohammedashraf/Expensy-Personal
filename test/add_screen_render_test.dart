@@ -5,13 +5,9 @@
 // radius; the frames are the choice, and the test only guarantees each one
 // actually opened.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -22,41 +18,14 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter =
-      FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 String _catNamed(AppProvider app, String needle, {String type = 'expense'}) {
   final ofType =
@@ -244,7 +213,7 @@ Future<AppProvider> _seed() async {
 
 
 Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -254,30 +223,13 @@ Widget _wrap(AppProvider app, String lang, Widget home) => RepaintBoundary(
           locale: Locale(lang),
           // The app is dark: a frame drawn light is a frame of a screen he does not
           // have, and this harness's dialog frame was read as a light dialog.
-          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          theme: testTheme(),
           home: home,
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -296,7 +248,7 @@ void main() {
 
   for (final lang in ['en', 'ar']) {
     testWidgets('Add transaction screen ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -329,15 +281,15 @@ void main() {
       Numerals.setLanguageCode(lang);
       await tester.pumpWidget(
           _wrap(app, lang, const AddTransactionScreen(initialType: 'expense')));
-      await _settle(tester);
+      await settle(tester);
       // Keypad down, so the space where the subcategory strip used to be is
       // the thing the frame shows.
       final hide = find.byIcon(Icons.keyboard_hide_outlined);
       if (hide.evaluate().isNotEmpty) {
         await tester.tap(hide.first);
-        await _settle(tester);
+        await settle(tester);
       }
-      await _capture(tester, 'add-screen-$lang');
+      await captureFrame(tester, 'add-screen-$lang');
     });
 
     // The warning he sent a screenshot of: three rows that said only the amount
@@ -345,7 +297,7 @@ void main() {
     // drawn with a real duplicate in the ledger and the entry that found it.
     testWidgets('the duplicate warning names what it found ($lang)',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -393,17 +345,17 @@ void main() {
 
       await tester.pumpWidget(_wrap(
           app, lang, AddTransactionScreen(existing: again)));
-      await _settle(tester);
+      await settle(tester);
       final save = find.byType(EmberSaveButton);
       expect(save, findsOneWidget, reason: 'the entry screen has no save button');
       await tester.tap(save);
-      await _settle(tester);
+      await settle(tester);
 
       expect(find.text(AppLocalizations.of(
               tester.element(find.byType(AddTransactionScreen)))!
           .add_transaction_possibleDuplicate), findsOneWidget,
           reason: 'the warning did not open, so the frame is not the warning');
-      await _capture(tester, 'dupe-dialog-$lang');
+      await captureFrame(tester, 'dupe-dialog-$lang');
     });
   }
 }

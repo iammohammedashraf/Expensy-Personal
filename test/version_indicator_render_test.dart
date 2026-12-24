@@ -1,64 +1,22 @@
 // Draws the version dot in all three states, so the green, the amber and the
 // red can be read before they ship: the newest build, one build behind, two or
 // more behind, each with its label beside it.
-import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:expensy/l10n/app_localizations.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/theme/ember.dart';
 import 'package:expensy/utils/app_version.dart';
 import 'package:expensy/widgets/version_indicator.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader('Tajawal');
-  for (final w in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$w.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 
 void main() {
@@ -76,11 +34,11 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(lang),
-        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+        theme: testTheme(),
         home: Scaffold(
           backgroundColor: const Color(0xFF14090B),
           body: RepaintBoundary(
-            key: _shotKey,
+            key: shotKey,
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Align(
@@ -133,7 +91,7 @@ void main() {
 
   for (final lang in ['en', 'ar']) {
     testWidgets('The version dot, all three states ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -144,7 +102,7 @@ void main() {
       SharedPreferences.setMockInitialValues(
           {'update_newest_version': kAppVersion});
       await show(tester, const VersionIndicator(key: ValueKey('latest')), lang);
-      await _capture(tester,
+      await captureFrame(tester,
           lang == 'en' ? 'version-dot-1-latest' : 'version-dot-1-latest-$lang');
       expect(find.byKey(const Key('versionIndicator_latest')), findsOneWidget);
 
@@ -152,7 +110,7 @@ void main() {
       SharedPreferences.setMockInitialValues(
           {'update_newest_version': newestVersion(1)});
       await show(tester, const VersionIndicator(key: ValueKey('oneBehind')), lang);
-      await _capture(tester,
+      await captureFrame(tester,
           lang == 'en' ? 'version-dot-2-update' : 'version-dot-2-update-$lang');
       expect(find.byKey(const Key('versionIndicator_oneBehind')), findsOneWidget);
 
@@ -160,7 +118,7 @@ void main() {
       SharedPreferences.setMockInitialValues(
           {'update_newest_version': newestVersion(3)});
       await show(tester, const VersionIndicator(key: ValueKey('outdated')), lang);
-      await _capture(tester,
+      await captureFrame(tester,
           lang == 'en' ? 'version-dot-3-outdated' : 'version-dot-3-outdated-$lang');
       expect(find.byKey(const Key('versionIndicator_outdated')), findsOneWidget);
 
