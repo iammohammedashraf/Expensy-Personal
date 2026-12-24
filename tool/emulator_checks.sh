@@ -65,10 +65,11 @@ tail -40 "$OUT/flutter_drive.log" > "$OUT/drive_tail.txt"; annot drive_tail "$OU
 grep -m1 -B3 -A8 -E "SqliteException|Exception:|Error:|Failed assertion|Expected:" "$OUT/flutter_drive.log" | cut -c1-220 > "$OUT/drive_first_error.txt"; annot drive_first_error "$OUT/drive_first_error.txt"
 if grep -q "All tests passed" "$OUT/flutter_drive.log"; then note "PASS: emulator app tests"; else note "FAIL: emulator app tests (see flutter_drive.log)"; fi
 note "== The widgets, on the device"
-# The widgets: the app writes their data and each provider draws it. Kept apart
-# from the app tests because it needs the account they leave behind, and apart
-# from the notification check so a widget failure says so on its own line.
-bash tool/widget_device_check.sh
+# The widgets: the app writes their data and each provider draws it. It installs
+# the app itself, because the app tests' driver uninstalls it when it finishes,
+# and it runs before the notification check so a widget failure says so on its
+# own line.
+APK="$NEW" bash tool/widget_device_check.sh
 
 note "== The notification, on the device"
 # The permission a person would grant in the dialog. The dialog itself is not
