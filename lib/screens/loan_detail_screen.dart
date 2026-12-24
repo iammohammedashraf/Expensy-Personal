@@ -225,14 +225,34 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                               app.loanNextDue(_loan))
                           : app.loanNextDue(_loan);
                       if (when == null) return const SizedBox.shrink();
-                      return Text(
-                        '${late ? l10n.loans_overdueSince(df.format(when)) : l10n.recurring_nextDue(df.format(when))}'
-                        ' · ${formatAmount(app.loanNextInstalmentAmount(_loan), cur)}',
-                        key: const Key('loanDetailNextLine'),
-                        style: TextStyle(
-                            fontSize: 11.5,
-                            color: late ? Ember.danger : Ember.muted,
-                            fontWeight: late ? FontWeight.w700 : FontWeight.w400),
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${late ? l10n.loans_overdueSince(df.format(when)) : l10n.recurring_nextDue(df.format(when))}'
+                            ' · ${formatAmount(app.loanNextInstalmentAmount(_loan), cur)}',
+                            key: const Key('loanDetailNextLine'),
+                            style: TextStyle(
+                                fontSize: 11.5,
+                                color: late ? Ember.danger : Ember.muted,
+                                fontWeight:
+                                    late ? FontWeight.w700 : FontWeight.w400),
+                          ),
+                          // The one instalment above is what is asked for
+                          // next; the total is how far behind he is. Two
+                          // different questions, so two lines - and the card
+                          // carries the same pair.
+                          if (late)
+                            Text(
+                              '${l10n.loans_overdue}: '
+                              '${formatAmount(app.loanOverdueAmount(_loan), cur)}',
+                              key: const Key('loanDetailOverdueTotal'),
+                              style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Ember.danger,
+                                  fontWeight: FontWeight.w800),
+                            ),
+                        ],
                       );
                     }),
                     const SizedBox(height: 12),

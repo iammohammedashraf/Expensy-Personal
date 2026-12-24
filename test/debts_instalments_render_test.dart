@@ -243,7 +243,8 @@ void main() {
       await app.addLoan(
         Loan(
           id: 'ln_seeded',
-          name: lang == 'ar' ? 'أثاث' : 'Furniture',
+          // A loan name is his data, not UI copy: it is never translated.
+          name: 'Furniture',
           principal: 1200,
           currency: 'EGP',
           startDate: start,
