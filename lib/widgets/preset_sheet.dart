@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
-import '../widgets/shared_widgets.dart';
+import 'entry_card.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
@@ -257,289 +257,258 @@ class _PresetSheetState extends State<PresetSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
+    final localeName = Localizations.localeOf(context).languageCode;
     final app = context.watch<AppProvider>();
     final cats = app.userCategories.where((c) => c.type == _type).toList();
     final transferable = _type == 'transfer'
         ? app.transferableAccounts
         : app.spendableAccounts;
 
-    return SheetShell(
-      showHandle: true,
-      // The form is longer than a phone, so the button that finishes it stays
-      // pinned under the scroll instead of sitting at the end of it: a button
-      // a person has to scroll to find is a button they will not find.
-      pinnedBottom: Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: FilledButton(
-          key: const Key('presetSubmit'),
-          onPressed: () {
-            AppHaptics.tap(context, HapticStrength.light);
-            _submit();
-          },
-          style: sheetActionStyle(),
-          child: Text(
-              isEdit ? l10n.accounts_saveChanges : l10n.presets_createPreset),
-        ),
-      ),
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              isEdit ? l10n.presets_editQuickPreset : l10n.presets_newQuickPreset,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+    final acc = _accountId == null ? null : app.accountById(_accountId!);
+    final toAcc = _toAccountId == null ? null : app.accountById(_toAccountId!);
+    final crossCurrency = _type == 'transfer' &&
+        acc != null &&
+        toAcc != null &&
+        acc.currency != toAcc.currency;
+    final cat = cats.where((c) => c.id == _categoryId).firstOrNull;
+    final fixed = _amountMode == 'fixed';
+
+    final typeColor = _type == 'expense'
+        ? kDangerColor
+        : (_type == 'income' ? kSuccessColor : Ember.accent);
+
+    return EntryCard(
+      title: isEdit ? l10n.presets_editQuickPreset : l10n.presets_newQuickPreset,
+      titleAction: isEdit
+          ? IconButton(
+              key: const Key('presetDelete'),
+              icon: const Icon(Icons.delete_outline, color: Ember.danger),
+              onPressed: _delete,
+            )
+          : null,
+      // Asking for the amount at entry time means the preset has no amount of
+      // its own, so the card has no figure to show.
+      hero: fixed
+          ? EntryAmountHero(
+              controller: _amountCtrl,
+              currencyLabel: emberCurrencyLabel(
+                  acc?.currency ?? app.settings.currency, localeName),
+              eyebrow: l10n.presets_defaultAmount,
+              accent: typeColor,
+              dotColor: typeColor,
+              onTapAmount: () => setState(() {
+                _showAmountKeypad = true;
+                _showToAmountKeypad = false;
+              }),
+              errorText:
+                  _submitted && (parseAmountText(_amountCtrl.text) ?? 0) <= 0
+                      ? l10n.error_required
+                      : null,
+            )
+          : null,
+      underHero: [
+        EntryPills(
+          label: null,
+          accent: typeColor,
+          options: [
+            EntryPillOption(
+              label: l10n.add_transaction_expense,
+              selected: _type == 'expense',
+              color: kDangerColor,
+              onTap: () => _onTypeChanged('expense'),
+            ),
+            EntryPillOption(
+              label: l10n.add_transaction_income,
+              selected: _type == 'income',
+              color: kSuccessColor,
+              onTap: () => _onTypeChanged('income'),
+            ),
+            EntryPillOption(
+              label: l10n.presets_transfer,
+              selected: _type == 'transfer',
+              color: Ember.accent,
+              onTap: () => _onTypeChanged('transfer'),
             ),
           ],
         ),
-        const SizedBox(height: 16),
-
-            // Type Toggle
-            TypeToggleChips(
-              selectedValue: _type,
-              firstValue: 'expense',
-              firstLabel: l10n.add_transaction_expense,
-              firstColor: kDangerColor,
-              secondValue: 'income',
-              secondLabel: l10n.add_transaction_income,
-              secondColor: kSuccessColor,
-              thirdValue: 'transfer',
-              thirdLabel: l10n.presets_transfer,
-              thirdColor: cs.primary,
-              onChanged: _onTypeChanged,
+        const SizedBox(height: 10),
+        // Fixed is the one-tap case; asking opens the entry screen with
+        // everything but the amount already filled in.
+        EntryPills(
+          label: null,
+          accent: typeColor,
+          options: [
+            EntryPillOption(
+              label: l10n.presets_amountFixed,
+              selected: fixed,
+              color: typeColor,
+              onTap: () => setState(() => _amountMode = 'fixed'),
             ),
-            const SizedBox(height: 12),
-
-            // Amount mode. Fixed is the one-tap case; asking opens the entry
-            // screen with everything but the amount already filled in.
-            Row(
-              children: [
-                EmberPill(
-                  label: l10n.presets_amountFixed,
-                  plain: true,
-                  compact: true,
-                  selected: _amountMode == 'fixed',
-                  onTap: () => setState(() => _amountMode = 'fixed'),
-                ),
-                const SizedBox(width: 8),
-                EmberPill(
-                  label: l10n.presets_amountAsk,
-                  plain: true,
-                  compact: true,
-                  selected: _amountMode == 'ask',
-                  onTap: () => setState(() => _amountMode = 'ask'),
-                ),
-              ],
+            EntryPillOption(
+              label: l10n.presets_amountAsk,
+              selected: !fixed,
+              color: typeColor,
+              onTap: () => setState(() {
+                _amountMode = 'ask';
+                _showAmountKeypad = false;
+              }),
             ),
-            const SizedBox(height: 14),
-
-            // Title
-            TextField(
-              controller: _titleCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.presets_presetName,
-                prefixIcon: const Icon(Icons.bookmark_outline),
-                errorText: _submitted && _titleCtrl.text.trim().isEmpty
-                    ? l10n.error_required
-                    : null,
-              ),
-              textCapitalization: TextCapitalization.sentences,
-              onTap: () {
-                if (_showAmountKeypad) setState(() => _showAmountKeypad = false);
-              },
-            ),
-            const SizedBox(height: 12),
-
-            // Note. The controller was wired to every logged transaction and
-            // had no field, so a note could never be set.
-            TextField(
-              controller: _noteCtrl,
-              decoration: InputDecoration(
-                labelText: l10n.presets_note,
-                prefixIcon: const Icon(Icons.notes_rounded),
-              ),
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            const SizedBox(height: 12),
-
-            // Amount
-            if (_amountMode == 'fixed') ...[
-            TextField(
-              controller: _amountCtrl,
-              readOnly: true,
-              showCursor: true,
-              onTap: () {
-                FocusScope.of(context).unfocus();
-                setState(() => _showAmountKeypad = true);
-              },
-              decoration: InputDecoration(
-                labelText: l10n.presets_defaultAmount,
-                prefixIcon: const Icon(Icons.attach_money),
-                suffixIcon: _showAmountKeypad
-                    ? IconButton(
-                        icon: const Icon(Icons.keyboard_hide_outlined),
-                        onPressed: () =>
-                            setState(() => _showAmountKeypad = false),
-                      )
-                    : null,
-                errorText: _submitted &&
-                        (parseAmountText(_amountCtrl.text) ?? 0) <= 0
-                    ? l10n.error_required
-                    : null,
-              ),
-            ),
-            if (_showAmountKeypad &&
-                MediaQuery.of(context).viewInsets.bottom < 100) ...[
-              const SizedBox(height: 8),
-              AppNumericKeypad(
-                compact: true,
-                controller: _amountCtrl,
-                onChanged: (_) => setState(() {}),
-              ),
-            ],
-            ],
-            const SizedBox(height: 16),
-
-            // Account / From & To Accounts
-            Text(
-              _type == 'transfer'
+          ],
+        ),
+      ],
+      rows: [
+        EntryTextRow(
+          rowKey: const Key('presetName'),
+          icon: Icons.bookmark_outline,
+          label: l10n.presets_presetName,
+          controller: _titleCtrl,
+          hint: l10n.presets_presetName,
+          accent: typeColor,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        // The controller was wired to every logged transaction and had no
+        // field, so a note could never be set. The card gives it one.
+        EntryTextRow(
+          rowKey: const Key('presetNote'),
+          icon: Icons.notes_rounded,
+          label: l10n.presets_note,
+          controller: _noteCtrl,
+          hint: l10n.presets_note,
+          maxLines: 3,
+          accent: typeColor,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryChoiceRow(
+          icon: Icons.account_balance_wallet_outlined,
+          label: _type == 'transfer'
+              ? l10n.recurring_fromAccount
+              : l10n.add_transaction_account,
+          value: acc?.name,
+          placeholder: l10n.add_transaction_account,
+          accent: typeColor,
+          onTap: () async {
+            final picked = await showEmberOptionSheet<String>(
+              context,
+              title: _type == 'transfer'
                   ? l10n.recurring_fromAccount
                   : l10n.add_transaction_account,
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
-            const SizedBox(height: 8),
-            AccountCardPicker(
-              accounts: transferable,
-              selectedId: _accountId,
-              onSelected: (id) {
+              selected: _accountId,
+              options: [for (final a in transferable) (a.name, a.id)],
+            );
+            if (picked != null) {
+              setState(() {
+                _accountId = picked;
+                if (_toAccountId == picked) _toAccountId = null;
+              });
+            }
+          },
+        ),
+        if (_type == 'transfer')
+          EntryChoiceRow(
+            icon: Icons.swap_horiz_rounded,
+            label: l10n.recurring_toAccount,
+            value: toAcc?.name,
+            placeholder: l10n.recurring_toAccount,
+            accent: typeColor,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<String>(
+                context,
+                title: l10n.recurring_toAccount,
+                selected: _toAccountId,
+                options: [
+                  for (final a in transferable)
+                    if (a.id != _accountId) (a.name, a.id),
+                ],
+              );
+              if (picked != null) setState(() => _toAccountId = picked);
+            },
+          ),
+        // The target amount is a number, so it borrows the same keypad as the
+        // default amount instead of opening a text sheet.
+        if (crossCurrency)
+          EntryChoiceRow(
+            icon: Icons.currency_exchange_rounded,
+            label: l10n.presets_targetAmountOptional(toAcc.currency),
+            value:
+                _toAmtCtrl.text.trim().isEmpty ? null : _toAmtCtrl.text.trim(),
+            placeholder: l10n.presets_targetAmountOptional(toAcc.currency),
+            accent: typeColor,
+            onTap: () => setState(() {
+              _showToAmountKeypad = true;
+              _showAmountKeypad = false;
+            }),
+          ),
+        if (_type != 'transfer')
+          EntryChoiceRow(
+            icon: Icons.category_outlined,
+            label: l10n.recurring_category,
+            value: cat?.name,
+            placeholder: l10n.recurring_category,
+            accent: typeColor,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<String>(
+                context,
+                title: l10n.recurring_category,
+                selected: _categoryId,
+                options: [for (final c in cats) (c.name, c.id)],
+              );
+              if (picked != null) {
+                final pickedCat = cats.where((c) => c.id == picked).firstOrNull;
                 setState(() {
-                  _accountId = id;
-                  if (_toAccountId == id) _toAccountId = null;
+                  _categoryId = picked;
+                  if (pickedCat != null) _colorValue = pickedCat.colorValue;
                 });
-              },
+              }
+            },
+          ),
+      ],
+      extras: [
+        if (_type == 'transfer')
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: Ember.accent.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Ember.accent.withValues(alpha: 0.2)),
             ),
-            if (_type == 'transfer') ...[
-              const SizedBox(height: 16),
-              Text(
-                l10n.recurring_toAccount,
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-              const SizedBox(height: 8),
-              AccountCardPicker(
-                accounts: transferable,
-                selectedId: _toAccountId,
-                disabledId: _accountId,
-                onSelected: (id) => setState(() => _toAccountId = id),
-              ),
-              if (_accountId != null && _toAccountId != null) ...[
-                Builder(
-                  builder: (context) {
-                    final fromAcc = app.accountById(_accountId!);
-                    final toAcc = app.accountById(_toAccountId!);
-                    if (fromAcc == null ||
-                        toAcc == null ||
-                        fromAcc.currency == toAcc.currency) {
-                      return const SizedBox.shrink();
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: _toAmtCtrl,
-                          readOnly: true,
-                          showCursor: true,
-                          onTap: () {
-                            FocusScope.of(context).unfocus();
-                            setState(() {
-                              _showAmountKeypad = false;
-                              _showToAmountKeypad = true;
-                            });
-                          },
-                          decoration: InputDecoration(
-                            labelText:
-                                l10n.presets_targetAmountOptional(toAcc.currency),
-                            prefixIcon: const Icon(Icons.currency_exchange),
-                            suffixIcon: _showToAmountKeypad
-                                ? IconButton(
-                                    icon: const Icon(Icons.keyboard_hide_outlined),
-                                    onPressed: () => setState(
-                                        () => _showToAmountKeypad = false),
-                                  )
-                                : null,
-                          ),
-                        ),
-                        if (_showToAmountKeypad &&
-                            MediaQuery.of(context).viewInsets.bottom < 100) ...[
-                          const SizedBox(height: 8),
-                          AppNumericKeypad(
-                            compact: true,
-                            controller: _toAmtCtrl,
-                            onChanged: (_) => setState(() {}),
-                          ),
-                        ],
-                      ],
-                    );
-                  },
+            child: Row(
+              children: [
+                const Icon(Icons.swap_horiz_rounded,
+                    size: 18, color: Ember.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${l10n.recurring_category}: ${l10n.presets_transfer}',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Ember.accent,
+                    ),
+                  ),
                 ),
               ],
-              const SizedBox(height: 16),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: cs.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: cs.primary.withValues(alpha: 0.2)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.swap_horiz_rounded,
-                        size: 18, color: cs.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${l10n.recurring_category}: ${l10n.presets_transfer}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: cs.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ] else ...[
-              const SizedBox(height: 16),
-              // Category
-              Text(l10n.recurring_category,
-                  style: Theme.of(context).textTheme.labelMedium),
-              const SizedBox(height: 8),
-              CategoryChipPicker(
-                categories: cats,
-                selectedId: _categoryId,
-                onSelected: (id) {
-                  final cat = cats.where((c) => c.id == id).firstOrNull;
-                  setState(() {
-                    _categoryId = id;
-                    if (cat != null) _colorValue = cat.colorValue;
-                  });
-                },
-              ),
-            ],
-        // Delete lives at the foot, below a line, and asks first: the header
-        // icon was one tap away from losing a template for good.
-        if (isEdit) ...[
-          const SizedBox(height: 20),
-          Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.4)),
-          TextButton.icon(
-            key: const Key('presetDelete'),
-            onPressed: _delete,
-            icon: Icon(Icons.delete_outline, size: 18, color: cs.error),
-            label: Text(l10n.common_delete,
-                style: TextStyle(color: cs.error, fontWeight: FontWeight.w700)),
+            ),
           ),
-        ],
       ],
+      keypad: fixed &&
+              (_showAmountKeypad || _showToAmountKeypad) &&
+              MediaQuery.of(context).viewInsets.bottom < 100
+          ? AppNumericKeypad(
+              compact: true,
+              controller: _showToAmountKeypad ? _toAmtCtrl : _amountCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel:
+          isEdit ? l10n.accounts_saveChanges : l10n.presets_createPreset,
+      saveKey: const Key('presetSubmit'),
+      saveColor: typeColor,
+      saveLabelColor: Colors.white,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 }
