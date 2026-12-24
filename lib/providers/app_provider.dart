@@ -1280,10 +1280,27 @@ class AppProvider extends ChangeNotifier {
       // it out of an account, not out of their net worth.
       totalSaved;
 
+  /// Every account below zero, the one set the debt figures are cut from.
+  Iterable<Account> get _accountsBelowZero => accounts.where((a) =>
+      a.balance < 0 && !a.excludeFromTotal && !a.excludeFromBankTotal);
+
   /// Credit card debt and overdraft accounts (accounts with negative balances) converted to main currency.
-  double get totalDebtAccounts => accounts
-      .where((a) =>
-          a.balance < 0 && !a.excludeFromTotal && !a.excludeFromBankTotal)
+  double get totalDebtAccounts => _accountsBelowZero
+      .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
+
+  /// The part of [totalDebtAccounts] that sits on cards and paylater accounts.
+  /// With [totalOverdrawnAccounts] it is a partition of that total, not a
+  /// second reading of it, so the two rows on the Worth sheet add up to the
+  /// group total above them.
+  double get totalCardDebtAccounts => _accountsBelowZero
+      .where((a) => a.isCard || a.isPaylater)
+      .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
+
+  /// The rest of [totalDebtAccounts]: an account below zero that is not a
+  /// card. An overdrawn bank account is a debt with a different name, and it
+  /// used to be shown under Cards.
+  double get totalOverdrawnAccounts => _accountsBelowZero
+      .where((a) => !(a.isCard || a.isPaylater))
       .fold(0.0, (sum, a) => sum + convertToMain(-a.balance, a.currency));
 
   /// Unsettled money borrowed from others (payables) converted to main currency.
@@ -5086,9 +5103,16 @@ class AppProvider extends ChangeNotifier {
   /// Cash he can actually spend: the liquid accounts he has not flagged as
   /// set aside. A forecast that opens with reserved money predicts a month he
   /// does not have.
+  ///
+  /// An account below zero is money owed, not money held: it takes its debt
+  /// off this figure instead of being left out of it. Only adding the positive
+  /// balances meant an overdraft cost him nothing here, so every figure read
+  /// off this one - Available, what is safe to spend, the forecast's opening
+  /// balance and every month after it - behaved as though the debt was not
+  /// there.
   double get availableCashNow => accounts
       .where((a) =>
-          a.balance > 0 &&
+          a.balance != 0 &&
           !a.isGold &&
           !a.isDebit &&
           !a.isCredit &&

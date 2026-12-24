@@ -13,6 +13,8 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/card_detail_screen.dart';
 
+import 'support/test_theme.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -104,8 +106,12 @@ void main() {
   Widget wrap(Widget child) => ChangeNotifierProvider<AppProvider>.value(
         value: provider,
         child: MaterialApp(
+          debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          // The app's own defaults, from the one place every frame gets its
+          // theme: a frame drawn in another palette proves another app.
+          theme: testTheme(),
           home: child,
         ),
       );
@@ -122,10 +128,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    await loadTestFonts();
     await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a1')));
     await settle(tester);
 
-    expect(find.text('Balance changes'), findsOneWidget);
+    expect(find.text('Hand edits'), findsOneWidget);
     expect(find.text('Not spending'), findsOneWidget);
     expect(find.text('Edited by hand'), findsNWidgets(2));
     // Old to new, in the account's own currency.
@@ -143,6 +150,39 @@ void main() {
     expect(newer.dy, lessThan(older.dy));
   });
 
+  testWidgets('the section is a log of hand edits, the figure is the period',
+      (tester) async {
+    // Two names for two things: the log below is all time and carries gold
+    // repricings, the figure above is the period's corrections and the
+    // movements that are not rows. A reader who adds the log up must not
+    // expect the figure.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    provider.transactions = [
+      AppTransaction(
+          id: 'cor1',
+          type: 'correction',
+          amount: 600,
+          description: '',
+          accountId: 'a1',
+          categoryId: 'sys_deposit',
+          date: DateTime.now()),
+    ];
+
+    await loadTestFonts();
+    await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a1')));
+    await settle(tester);
+
+    expect(find.text('Hand edits'), findsOneWidget,
+        reason: 'the log says what it is');
+    expect(find.textContaining('Balance changes', findRichText: true),
+        findsOneWidget,
+        reason: 'the period figure keeps its name');
+  });
+
   testWidgets('an account with no hand-made change shows no such section',
       (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -150,9 +190,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    await loadTestFonts();
     await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a2')));
     await settle(tester);
-    expect(find.text('Balance changes'), findsNothing);
+    expect(find.text('Hand edits'), findsNothing);
   });
 
   testWidgets('the card page shows its own changes, and the reconcile dialog '
@@ -163,6 +204,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final card = provider.accountById('c1')!;
+    await loadTestFonts();
     await tester.pumpWidget(wrap(CardDetailScreen(account: card)));
     await settle(tester);
     // The card screen already draws ListTiles inside a decorated card, which
@@ -171,7 +213,7 @@ void main() {
     final preExisting = tester.takeException();
     expect(preExisting.toString(), contains('ListTile background color'));
 
-    expect(find.text('Balance changes'), findsOneWidget);
+    expect(find.text('Hand edits'), findsOneWidget);
     expect(find.text('Reconciled with transactions'), findsOneWidget);
 
     await tester.scrollUntilVisible(

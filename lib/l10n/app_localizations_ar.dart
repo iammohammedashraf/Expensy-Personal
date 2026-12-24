@@ -6347,6 +6347,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get balanceChanges_title => 'تغييرات الرصيد';
 
   @override
+  String get balanceChanges_handEditsTitle => 'تعديلات يدوية';
+
+  @override
   String get balanceChanges_notSpending => 'مش مصروف';
 
   @override
@@ -6810,6 +6813,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get position_lent => 'فلوس ليك عند الناس';
+
+  @override
+  String get position_overdrawnAccounts => 'حسابات مكشوفة';
 
   @override
   String get position_cards => 'البطاقات';

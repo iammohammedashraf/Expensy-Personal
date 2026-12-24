@@ -6302,6 +6302,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get balanceChanges_title => 'Balance changes';
 
   @override
+  String get balanceChanges_handEditsTitle => 'Hand edits';
+
+  @override
   String get balanceChanges_notSpending => 'Not spending';
 
   @override
@@ -6756,6 +6759,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get position_lent => 'Money lent out';
+
+  @override
+  String get position_overdrawnAccounts => 'Overdrawn accounts';
 
   @override
   String get position_cards => 'Cards';

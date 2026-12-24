@@ -107,6 +107,17 @@ void main() {
     expect(accountRowMatchesFilter(transfer, 'dw'), isTrue,
         reason: 'a transfer is money in or out');
     expect(accountRowMatchesFilter(deposit, 'dw'), isTrue);
+    // The chip and the period's moved figure carry one name, so they carry one
+    // set: a correction is in the period's Balance changes, not here.
+    final correction = AppTransaction(
+        id: 'c',
+        type: 'correction',
+        amount: 5,
+        description: 'c',
+        accountId: 'cib',
+        categoryId: 'sys_deposit',
+        date: DateTime(2026, 12, 22));
+    expect(accountRowMatchesFilter(correction, 'dw'), isFalse);
     expect(accountRowMatchesFilter(transfer, 'income'), isFalse);
     expect(accountRowMatchesFilter(transfer, 'expense'), isFalse);
     expect(accountRowMatchesFilter(income, 'income'), isTrue);
@@ -136,6 +147,118 @@ void main() {
         (d) => '${d.year}-${d.month}-${d.day}');
     expect(totals['2026-12-22'], closeTo(380, 0.001),
         reason: '+500 added to the account, -120 taken out of it');
+  });
+
+  test('a neutral row logged on its own is in the moved figure', () {
+    // A deposit or a withdrawal he logged without a second account: no
+    // transfer group, so it is not a transfer, and neutral, so it is not
+    // income or spending. It used to be in no figure at all while the day
+    // header above counted it.
+    final day = DateTime(2026, 12, 22);
+    final rows = [
+      AppTransaction(
+          id: 'dep',
+          type: 'income',
+          amount: 500,
+          description: 'dep',
+          accountId: 'cib',
+          categoryId: 'sys_deposit',
+          date: day),
+      AppTransaction(
+          id: 'wd',
+          type: 'expense',
+          amount: 120,
+          description: 'wd',
+          accountId: 'cib',
+          categoryId: 'sys_withdraw',
+          date: day),
+    ];
+
+    expect(AccountPeriodMath.movedMoney(app, bank, rows),
+        closeTo(380, 0.001),
+        reason: '+500 in and -120 out, both money that moved');
+  });
+
+  test('a correction stays out of the moved figure', () {
+    // It is the balance's own change and the period line carries it in its
+    // own figure, so counting it here would count it twice.
+    final row = AppTransaction(
+        id: 'c',
+        type: 'correction',
+        amount: 200,
+        description: 'c',
+        accountId: 'cib',
+        categoryId: 'sys_deposit',
+        date: DateTime(2026, 12, 22));
+
+    expect(AccountPeriodMath.movedMoney(app, bank, [row]), 0);
+  });
+
+  test('the four figures and the day headers account for every row', () {
+    // The rule: no row that changes the balance can be absent from every
+    // figure on the period line. The day headers sum every row, so the four
+    // figures must sum to the same thing.
+    final day = DateTime(2026, 12, 22);
+    final rows = [
+      tx('inc', 'income', 100, day),
+      tx('exp', 'expense', 30, day),
+      tx('tr', 'expense', 50, day, group: 'g1'),
+      AppTransaction(
+          id: 'dep',
+          type: 'income',
+          amount: 500,
+          description: 'dep',
+          accountId: 'cib',
+          categoryId: 'sys_deposit',
+          date: day),
+      AppTransaction(
+          id: 'cor',
+          type: 'correction',
+          amount: 200,
+          description: 'cor',
+          accountId: 'cib',
+          categoryId: 'sys_deposit',
+          date: day),
+    ];
+
+    final sums = AccountPeriodMath.periodSums(app, bank, rows, const []);
+    expect(sums.income, closeTo(100, 0.001));
+    expect(sums.expense, closeTo(30, 0.001));
+    expect(sums.moved, closeTo(450, 0.001),
+        reason: '-50 out by transfer, +500 by deposit');
+    expect(sums.balanceChanges, closeTo(200, 0.001));
+
+    final headers = AccountPeriodMath.dayNet(
+        app, bank, rows, (d) => '${d.year}-${d.month}-${d.day}');
+    final headerSum = headers.values.fold(0.0, (a, b) => a + b);
+    expect(sums.income - sums.expense + sums.moved + sums.balanceChanges,
+        closeTo(headerSum, 0.001),
+        reason: 'every row is in exactly one of the four figures');
+  });
+
+  test('a row recorded through a card counts on the account that paid', () {
+    // A payment entered on the debit card is stored against the bank that
+    // holds the card's balance, with the card kept as the account it was made
+    // through. The card's page lists it; its money never moved there.
+    final row = AppTransaction(
+        id: 'r',
+        type: 'expense',
+        amount: 40,
+        description: 'r',
+        accountId: 'cib',
+        paidViaAccountId: 'cib_card',
+        categoryId: 'cat_food',
+        date: DateTime(2026, 12, 22));
+
+    expect(AccountPeriodMath.movesBalance(app, bank, row), isTrue);
+    expect(AccountPeriodMath.movesBalance(app, card, row), isFalse,
+        reason: 'the card holds no balance of its own');
+
+    final label = (DateTime d) => '${d.year}-${d.month}-${d.day}';
+    expect(AccountPeriodMath.dayNet(app, card, [row], label), isEmpty,
+        reason: 'a row the balance never saw is not a day figure');
+    expect(AccountPeriodMath.dayNet(app, bank, [row], label)['2026-12-22'],
+        closeTo(-40, 0.001));
   });
 
   test('a day with nothing on it has no figure', () {

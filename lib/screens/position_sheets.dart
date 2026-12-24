@@ -134,11 +134,20 @@ Future<void> showWorthSheet(BuildContext context) {
           value: formatAmount(app.totalWealthAssets, cur),
         ),
         const _SHeading(),
+        // Cards and overdrawn accounts are two debts with two names. They
+        // are a partition of totalDebtAccounts, so the group total below them
+        // and the headline above do not move.
         _SRow(
           label: l10n.position_cards,
-          value: formatAmount(app.totalDebtAccounts, cur),
+          value: formatAmount(app.totalCardDebtAccounts, cur),
           onTap: () => push(const AccountsScreen()),
         ),
+        if (app.totalOverdrawnAccounts.abs() >= 0.005)
+          _SRow(
+            label: l10n.position_overdrawnAccounts,
+            value: formatAmount(app.totalOverdrawnAccounts, cur),
+            onTap: () => push(const AccountsScreen()),
+          ),
         _SRow(
           label: l10n.position_loans,
           value: formatAmount(app.totalOutstandingLoanDebt, cur),

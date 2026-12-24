@@ -1,7 +1,12 @@
 // lib/widgets/balance_changes_section.dart
-// The record of balances moved by hand: old, new, the difference, the date
-// and why. Drawn on the account page (and on a card's page) so a balance that
-// changed without a transaction is explained where he looks for it.
+// The log of hand edits: old, new, the difference, the date and why. Drawn on
+// the account page (and on a card's page) so a balance that changed without a
+// transaction is explained where he looks for it.
+//
+// It is a log, all time, gold repricings included, so it is not the period's
+// Balance changes figure above it: that one is the period's corrections plus
+// the movements that are not rows. Two things, two names - adding this section
+// up is not meant to give that figure.
 //
 // A hand edit and a reconcile now write a balance correction of their own, so
 // a row opens that entry and can be undone by deleting it. A gold repricing
@@ -47,7 +52,7 @@ class BalanceChangesSection extends StatelessWidget {
         Row(
           children: [
             Text(
-              l10n.balanceChanges_title,
+              l10n.balanceChanges_handEditsTitle,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,

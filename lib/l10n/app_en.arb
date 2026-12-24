@@ -3738,6 +3738,7 @@
     }
   },
   "balanceChanges_title": "Balance changes",
+  "balanceChanges_handEditsTitle": "Hand edits",
   "balanceChanges_notSpending": "Not spending",
   "balanceChanges_sourceEdit": "Edited by hand",
   "balanceChanges_sourceReconcile": "Reconciled with transactions",
@@ -3955,6 +3956,7 @@
   "position_assets": "Assets",
   "position_certificates": "Certificates",
   "position_lent": "Money lent out",
+  "position_overdrawnAccounts": "Overdrawn accounts",
   "position_cards": "Cards",
   "position_loans": "Loans",
   "position_instalments": "Instalments",

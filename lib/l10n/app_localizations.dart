@@ -10578,6 +10578,12 @@ abstract class AppLocalizations {
   /// **'Balance changes'**
   String get balanceChanges_title;
 
+  /// No description provided for @balanceChanges_handEditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand edits'**
+  String get balanceChanges_handEditsTitle;
+
   /// No description provided for @balanceChanges_notSpending.
   ///
   /// In en, this message translates to:
@@ -11377,6 +11383,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Money lent out'**
   String get position_lent;
+
+  /// No description provided for @position_overdrawnAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdrawn accounts'**
+  String get position_overdrawnAccounts;
 
   /// No description provided for @position_cards.
   ///

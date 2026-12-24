@@ -506,8 +506,11 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                         style: const TextStyle(
                             color: kDangerColor, fontWeight: FontWeight.w800),
                       ),
+                      // The figure carries every row that moved money without
+                      // being income or spending, not only the paired
+                      // transfers it used to, so it carries the chip's name.
                       if (moved != 0) ...[
-                        TextSpan(text: '   ·   ${l10n.accountDetail_transfers} '),
+                        TextSpan(text: '   ·   ${l10n.accountDetail_filterDw} '),
                         TextSpan(
                           text: hideBalance
                               ? '• • •'
@@ -812,51 +815,29 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
   /// A hand edit, a reconcile, a loan landing in the account and a savings
   /// contribution are all balance changes, not spending: counting them as
   /// income or expense told him he had earned money he had only moved.
+  ///
+  /// Every row that touches the account lands in exactly one of the four:
+  /// income, expense, the moved figure, or a correction. A row that moves the
+  /// balance cannot be absent from all of them, which is why the moved figure
+  /// takes the neutral rows too and not only the paired transfers.
   ({double income, double expense, double moved, double balanceChanges})
       _sumsFor(AppProvider app, Account acc, DateTime? from, DateTime? to) {
     bool inRange(DateTime d) =>
         (from == null || !d.isBefore(from)) &&
         (to == null || !d.isAfter(to.add(const Duration(days: 1))));
-    double income = 0;
-    double expense = 0;
-    // Every row that touches the account in the period, so the transfer figure
-    // can be summed by group once, after the loop.
+    // Every row that touches the account in the period, and every movement
+    // that touched it without being a row. The arithmetic itself lives in
+    // AccountPeriodMath, where a test can hold it.
     final touching = <AppTransaction>[];
-    double balanceChanges = 0;
     for (final t in app.transactions) {
       if (!inRange(t.date)) continue;
       // A split payment is attributed by its parts, not by its main account.
       if (!app.txTouchesAccount(t, acc.id)) continue;
       touching.add(t);
-      if (t.isTransfer) {
-        // Counted once per transfer by AccountPeriodMath below, not here: a
-        // transfer to this account's own debit card puts both legs on this
-        // account, and summing them added the same money twice.
-        continue;
-      } else if (t.isCorrection) {
-        // The sign comes from the same place the engine takes it: a
-        // correction's direction is its category, not its type.
-        final share = app.txShareForAccount(t, acc.id);
-        balanceChanges += t.isCorrectionDeposit ? share : -share;
-      } else if (FinancialAggregations.isExcludedFromTotals(t)) {
-        continue;
-      } else if (t.type == 'income') {
-        income += app.txShareForAccount(t, acc.id);
-      } else if (t.type == 'expense') {
-        expense += app.txShareForAccount(t, acc.id);
-      }
     }
-    final moved = AccountPeriodMath.transfersMoved(app, acc, touching);
-    for (final m in app.accountMovements(acc.id)) {
-      if (!inRange(m.date)) continue;
-      balanceChanges += m.amount;
-    }
-    return (
-      income: income,
-      expense: expense,
-      moved: moved,
-      balanceChanges: balanceChanges
-    );
+    final movements =
+        app.accountMovements(acc.id).where((m) => inRange(m.date));
+    return AccountPeriodMath.periodSums(app, acc, touching, movements);
   }
 
   String _typeLabel(Account acc, AppLocalizations l10n) {
@@ -1265,6 +1246,89 @@ class AccountPeriodMath {
     return byGroup.values.fold(0.0, (a, b) => a + b);
   }
 
+  /// The period's four figures over the rows and movements that touched the
+  /// account. One place, so the period line and the period before it cannot
+  /// drift apart, and so a test can hold the arithmetic without the screen.
+  static ({double income, double expense, double moved, double balanceChanges})
+      periodSums(AppProvider app, Account acc, Iterable<AppTransaction> txs,
+          Iterable<AccountMovement> movements) {
+    var income = 0.0;
+    var expense = 0.0;
+    var balanceChanges = 0.0;
+    // Only the rows whose money moved on this account. A row can be listed
+    // here because it was recorded through this account while its money moved
+    // in the account that holds the balance: it is context, and no figure on
+    // this page counts it.
+    final counted = [for (final t in txs) if (movesBalance(app, acc, t)) t];
+    for (final t in counted) {
+      if (t.isTransfer) {
+        // Counted once per transfer by movedMoney, not here: a transfer to
+        // this account's own debit card puts both legs on this account, and
+        // summing them added the same money twice.
+        continue;
+      } else if (t.isCorrection) {
+        // The sign comes from the same place the engine takes it: a
+        // correction's direction is its category, not its type.
+        final share = app.txShareForAccount(t, acc.id);
+        balanceChanges += t.isCorrectionDeposit ? share : -share;
+      } else if (FinancialAggregations.isExcludedFromTotals(t)) {
+        // Neutral rows are not income and not spending, but they did move the
+        // balance: movedMoney carries them below.
+        continue;
+      } else if (t.type == 'income') {
+        income += app.txShareForAccount(t, acc.id);
+      } else if (t.type == 'expense') {
+        expense += app.txShareForAccount(t, acc.id);
+      }
+    }
+    for (final m in movements) {
+      balanceChanges += m.amount;
+    }
+    return (
+      income: income,
+      expense: expense,
+      moved: movedMoney(app, acc, counted),
+      balanceChanges: balanceChanges
+    );
+  }
+
+  /// Whether [t] moved the balance this account holds. A row is listed on the
+  /// account it was recorded through as well as the one that holds the balance,
+  /// and the two are not always the same account: a payment entered on a debit
+  /// card sits on the card's page while its money moved in the linked bank. The
+  /// page may list it, but a figure that counted it would add up to something
+  /// the balance never saw.
+  static bool movesBalance(AppProvider app, Account acc, AppTransaction t) {
+    final parts = app.getAccountSplits(t.id);
+    if (parts.isNotEmpty) {
+      return parts.any((p) => app.balanceAccountIdFor(p.accountId) == acc.id);
+    }
+    return app.balanceAccountIdFor(t.accountId) == acc.id;
+  }
+
+  /// Every row in [txs] that moved the balance without being income or
+  /// spending: the transfers, one figure per group, and the neutral rows that
+  /// are not transfers at all - a deposit or a withdrawal he logged on its own,
+  /// an investment, a bill's other people, a circle's row. Each of those used
+  /// to be in no figure at all: the totals left it out for being neutral, the
+  /// transfer figure only grouped rows that carry a transfer group, and the
+  /// period line therefore under-reported the balance by its amount while the
+  /// day header above it counted it.
+  ///
+  /// A correction is not here: it is the balance's own change and the period
+  /// line carries it in its own figure.
+  static double movedMoney(
+      AppProvider app, Account acc, Iterable<AppTransaction> txs) {
+    var moved = 0.0;
+    for (final t in txs) {
+      if (t.isTransfer || t.isCorrection) continue;
+      if (!FinancialAggregations.isExcludedFromTotals(t)) continue;
+      final share = app.txShareForAccount(t, acc.id);
+      moved += t.type == 'income' ? share : -share;
+    }
+    return moved + transfersMoved(app, acc, txs);
+  }
+
   /// What each day did to [acc], keyed by [label]'s day string: income and
   /// transfer legs in, spending and transfer legs out, fees included. Every
   /// row of the day counts, so the figure is the account's real movement even
@@ -1276,6 +1340,9 @@ class AccountPeriodMath {
       String Function(DateTime) label) {
     final out = <String, double>{};
     for (final t in txs) {
+      // The same rule the period figures keep: a row counts on this account
+      // only if its money moved here.
+      if (!movesBalance(app, acc, t)) continue;
       final share = app.txShareForAccount(t, acc.id);
       // A correction's direction is its category, not its type: the row that a
       // hand edit to the balance posts is type 'correction', so reading the
@@ -1301,9 +1368,13 @@ bool accountRowMatchesFilter(AppTransaction t, String filter) {
     case 'expense':
       return t.type == 'expense' && !t.isTransfer;
     case 'dw':
-      return t.isTransfer ||
-          t.categoryId == 'sys_deposit' ||
-          t.categoryId == 'sys_withdraw';
+      // The chip and the period's figure carry one name, so they carry one
+      // set: a correction has its own section and its own figure, and is not
+      // money in or out.
+      return !t.isCorrection &&
+          (t.isTransfer ||
+              t.categoryId == 'sys_deposit' ||
+              t.categoryId == 'sys_withdraw');
   }
   return true;
 }
