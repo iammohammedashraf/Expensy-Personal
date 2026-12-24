@@ -486,5 +486,45 @@ void main() {
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });
+
+    // The gold account keeps the branch's live preview and its banner. Both
+    // states are shot, because the banner only ever shows in one of them.
+    for (final rates in [true, false]) {
+      testWidgets('The gold account card, rates ${rates ? 'in' : 'out'} ($tag)',
+          (tester) async {
+        await loadTestFonts();
+        tester.view.physicalSize = const Size(1170, 2532);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final app = await _seed();
+        if (rates) {
+          app.ratesLoaded = true;
+          app.exchangeRates = {'XAU': 2400.0, 'EGP': 48.5, 'USD': 1.0};
+        }
+        final gold = Account(
+          id: 'acc_gold',
+          name: 'Gold',
+          type: 'gold',
+          balance: 0,
+          currency: 'EGP',
+          colorValue: 0xFFC9A227,
+        );
+        await tester.pumpWidget(_app(app, const AccountsScreen(), locale));
+        await settle(tester);
+
+        AccountsScreen.openSheet(
+            tester.element(find.byType(AccountsScreen)),
+            existing: gold);
+        await settle(tester);
+
+        expect(find.byType(EntryCard), findsOneWidget);
+        await captureFrame(
+            tester, 'entry-account-gold-${rates ? 'rates' : 'banner'}-$tag',
+            onStage: find.byType(EntryCard));
+        expectScriptsFitLocale(tester, locale);
+      });
+    }
   }
 }
