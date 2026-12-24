@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import '../utils/notification_permissions.dart';
 import 'fintech_components.dart';
+import '../utils/numerals.dart';
 
 class CertificateSheet extends StatefulWidget {
   final Certificate? existing;
@@ -259,7 +260,8 @@ class _CertificateSheetState extends State<CertificateSheet> {
                       initialValue: _collectionDay.toString(),
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: l10n.certificates_dayRange,
+                        labelText: l10n.certificates_dayRange(
+                            Numerals.count(1), Numerals.count(31)),
                         border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(16)),
                         enabledBorder: OutlineInputBorder(

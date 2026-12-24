@@ -1555,7 +1555,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                   keyboardType: TextInputType.number,
                   maxLength: 4,
                   decoration: InputDecoration(
-                    labelText: l10n.accounts_last4Digits,
+                    labelText: l10n.accounts_last4Digits(Numerals.count(4)),
                     counterText: '',
                   ),
                 ),
@@ -1591,7 +1591,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: l10n.accounts_statementDayOptional,
-                      hintText: l10n.accounts_statementDayExample,
+                      hintText: l10n.accounts_statementDayExample(Numerals.count(20)),
                     ),
                   ),
                 ),
@@ -1602,7 +1602,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: l10n.accounts_dueDayOptional,
-                      hintText: l10n.accounts_dueDayExample,
+                      hintText: l10n.accounts_dueDayExample(Numerals.count(10)),
                     ),
                   ),
                 ),
@@ -1701,7 +1701,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: l10n.accounts_statementDayOptional,
-                  hintText: l10n.accounts_statementDayExample,
+                  hintText: l10n.accounts_statementDayExample(Numerals.count(20)),
                 ),
               ),
             ),
@@ -1712,7 +1712,7 @@ class _AccountSheetState extends State<_AccountSheet> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: l10n.accounts_dueDayOptional,
-                  hintText: l10n.accounts_dueDayExample,
+                  hintText: l10n.accounts_dueDayExample(Numerals.count(10)),
                 ),
               ),
             ),
@@ -2248,7 +2248,7 @@ class _CardSheetState extends State<_CardSheet> {
                   keyboardType: TextInputType.number,
                   maxLength: 4,
                   decoration: InputDecoration(
-                    labelText: l10n.accounts_last4Digits,
+                    labelText: l10n.accounts_last4Digits(Numerals.count(4)),
                     counterText: '',
                   ),
                 ),
@@ -2321,7 +2321,7 @@ class _CardSheetState extends State<_CardSheet> {
                   maxLength: 2,
                   decoration: InputDecoration(
                     labelText: l10n.accounts_statementDayOptional,
-                    hintText: l10n.accounts_statementDayExample,
+                    hintText: l10n.accounts_statementDayExample(Numerals.count(20)),
                     counterText: '',
                   ),
                 ),
@@ -2336,7 +2336,7 @@ class _CardSheetState extends State<_CardSheet> {
                   maxLength: 2,
                   decoration: InputDecoration(
                     labelText: l10n.accounts_dueDayOptional,
-                    hintText: l10n.accounts_dueDayExample,
+                    hintText: l10n.accounts_dueDayExample(Numerals.count(10)),
                     counterText: '',
                   ),
                 ),

@@ -206,7 +206,6 @@ class _OwnedCard extends StatelessWidget {
                   size: 32,
                   weight: FontWeight.w800,
                   color: Ember.text,
-                  variant: EmberMoneyVariant.hero,
                 ),
               ),
               const SizedBox(width: 6),

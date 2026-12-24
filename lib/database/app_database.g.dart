@@ -14351,6 +14351,385 @@ class BillSharesCompanion extends UpdateCompanion<BillShareEntry> {
   }
 }
 
+class $ActivityLogTable extends ActivityLog
+    with TableInfo<$ActivityLogTable, ActivityLogEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivityLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<String> at = GeneratedColumn<String>(
+      'at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+      'action', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+      'kind', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _objectIdMeta =
+      const VerificationMeta('objectId');
+  @override
+  late final GeneratedColumn<String> objectId = GeneratedColumn<String>(
+      'object_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+      'label', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _detailMeta = const VerificationMeta('detail');
+  @override
+  late final GeneratedColumn<String> detail = GeneratedColumn<String>(
+      'detail', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(''));
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, at, action, kind, objectId, label, detail];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_log';
+  @override
+  VerificationContext validateIntegrity(Insertable<ActivityLogEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(_actionMeta,
+          action.isAcceptableOrUnknown(data['action']!, _actionMeta));
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+          _kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('object_id')) {
+      context.handle(_objectIdMeta,
+          objectId.isAcceptableOrUnknown(data['object_id']!, _objectIdMeta));
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+          _labelMeta, label.isAcceptableOrUnknown(data['label']!, _labelMeta));
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('detail')) {
+      context.handle(_detailMeta,
+          detail.isAcceptableOrUnknown(data['detail']!, _detailMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivityLogEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivityLogEntry(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      at: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}at'])!,
+      action: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}action'])!,
+      kind: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      objectId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}object_id']),
+      label: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}label'])!,
+      detail: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}detail'])!,
+    );
+  }
+
+  @override
+  $ActivityLogTable createAlias(String alias) {
+    return $ActivityLogTable(attachedDatabase, alias);
+  }
+}
+
+class ActivityLogEntry extends DataClass
+    implements Insertable<ActivityLogEntry> {
+  final String id;
+  final String at;
+  final String action;
+  final String kind;
+  final String? objectId;
+  final String label;
+  final String detail;
+  const ActivityLogEntry(
+      {required this.id,
+      required this.at,
+      required this.action,
+      required this.kind,
+      this.objectId,
+      required this.label,
+      required this.detail});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['at'] = Variable<String>(at);
+    map['action'] = Variable<String>(action);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || objectId != null) {
+      map['object_id'] = Variable<String>(objectId);
+    }
+    map['label'] = Variable<String>(label);
+    map['detail'] = Variable<String>(detail);
+    return map;
+  }
+
+  ActivityLogCompanion toCompanion(bool nullToAbsent) {
+    return ActivityLogCompanion(
+      id: Value(id),
+      at: Value(at),
+      action: Value(action),
+      kind: Value(kind),
+      objectId: objectId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(objectId),
+      label: Value(label),
+      detail: Value(detail),
+    );
+  }
+
+  factory ActivityLogEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivityLogEntry(
+      id: serializer.fromJson<String>(json['id']),
+      at: serializer.fromJson<String>(json['at']),
+      action: serializer.fromJson<String>(json['action']),
+      kind: serializer.fromJson<String>(json['kind']),
+      objectId: serializer.fromJson<String?>(json['objectId']),
+      label: serializer.fromJson<String>(json['label']),
+      detail: serializer.fromJson<String>(json['detail']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'at': serializer.toJson<String>(at),
+      'action': serializer.toJson<String>(action),
+      'kind': serializer.toJson<String>(kind),
+      'objectId': serializer.toJson<String?>(objectId),
+      'label': serializer.toJson<String>(label),
+      'detail': serializer.toJson<String>(detail),
+    };
+  }
+
+  ActivityLogEntry copyWith(
+          {String? id,
+          String? at,
+          String? action,
+          String? kind,
+          Value<String?> objectId = const Value.absent(),
+          String? label,
+          String? detail}) =>
+      ActivityLogEntry(
+        id: id ?? this.id,
+        at: at ?? this.at,
+        action: action ?? this.action,
+        kind: kind ?? this.kind,
+        objectId: objectId.present ? objectId.value : this.objectId,
+        label: label ?? this.label,
+        detail: detail ?? this.detail,
+      );
+  ActivityLogEntry copyWithCompanion(ActivityLogCompanion data) {
+    return ActivityLogEntry(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      action: data.action.present ? data.action.value : this.action,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      objectId: data.objectId.present ? data.objectId.value : this.objectId,
+      label: data.label.present ? data.label.value : this.label,
+      detail: data.detail.present ? data.detail.value : this.detail,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityLogEntry(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('action: $action, ')
+          ..write('kind: $kind, ')
+          ..write('objectId: $objectId, ')
+          ..write('label: $label, ')
+          ..write('detail: $detail')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, at, action, kind, objectId, label, detail);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivityLogEntry &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.action == this.action &&
+          other.kind == this.kind &&
+          other.objectId == this.objectId &&
+          other.label == this.label &&
+          other.detail == this.detail);
+}
+
+class ActivityLogCompanion extends UpdateCompanion<ActivityLogEntry> {
+  final Value<String> id;
+  final Value<String> at;
+  final Value<String> action;
+  final Value<String> kind;
+  final Value<String?> objectId;
+  final Value<String> label;
+  final Value<String> detail;
+  final Value<int> rowid;
+  const ActivityLogCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.action = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.objectId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.detail = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ActivityLogCompanion.insert({
+    required String id,
+    required String at,
+    required String action,
+    required String kind,
+    this.objectId = const Value.absent(),
+    required String label,
+    this.detail = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        at = Value(at),
+        action = Value(action),
+        kind = Value(kind),
+        label = Value(label);
+  static Insertable<ActivityLogEntry> custom({
+    Expression<String>? id,
+    Expression<String>? at,
+    Expression<String>? action,
+    Expression<String>? kind,
+    Expression<String>? objectId,
+    Expression<String>? label,
+    Expression<String>? detail,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (action != null) 'action': action,
+      if (kind != null) 'kind': kind,
+      if (objectId != null) 'object_id': objectId,
+      if (label != null) 'label': label,
+      if (detail != null) 'detail': detail,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ActivityLogCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? at,
+      Value<String>? action,
+      Value<String>? kind,
+      Value<String?>? objectId,
+      Value<String>? label,
+      Value<String>? detail,
+      Value<int>? rowid}) {
+    return ActivityLogCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      action: action ?? this.action,
+      kind: kind ?? this.kind,
+      objectId: objectId ?? this.objectId,
+      label: label ?? this.label,
+      detail: detail ?? this.detail,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<String>(at.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (objectId.present) {
+      map['object_id'] = Variable<String>(objectId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (detail.present) {
+      map['detail'] = Variable<String>(detail.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityLogCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('action: $action, ')
+          ..write('kind: $kind, ')
+          ..write('objectId: $objectId, ')
+          ..write('label: $label, ')
+          ..write('detail: $detail, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14388,6 +14767,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LendedPaymentsTable lendedPayments = $LendedPaymentsTable(this);
   late final $BalanceEditsTable balanceEdits = $BalanceEditsTable(this);
   late final $BillSharesTable billShares = $BillSharesTable(this);
+  late final $ActivityLogTable activityLog = $ActivityLogTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14418,7 +14798,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         gam3yaPayments,
         lendedPayments,
         balanceEdits,
-        billShares
+        billShares,
+        activityLog
       ];
 }
 
@@ -21361,6 +21742,213 @@ typedef $$BillSharesTableProcessedTableManager = ProcessedTableManager<
     ),
     BillShareEntry,
     PrefetchHooks Function()>;
+typedef $$ActivityLogTableCreateCompanionBuilder = ActivityLogCompanion
+    Function({
+  required String id,
+  required String at,
+  required String action,
+  required String kind,
+  Value<String?> objectId,
+  required String label,
+  Value<String> detail,
+  Value<int> rowid,
+});
+typedef $$ActivityLogTableUpdateCompanionBuilder = ActivityLogCompanion
+    Function({
+  Value<String> id,
+  Value<String> at,
+  Value<String> action,
+  Value<String> kind,
+  Value<String?> objectId,
+  Value<String> label,
+  Value<String> detail,
+  Value<int> rowid,
+});
+
+class $$ActivityLogTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivityLogTable> {
+  $$ActivityLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get at => $composableBuilder(
+      column: $table.at, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get action => $composableBuilder(
+      column: $table.action, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get objectId => $composableBuilder(
+      column: $table.objectId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get label => $composableBuilder(
+      column: $table.label, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get detail => $composableBuilder(
+      column: $table.detail, builder: (column) => ColumnFilters(column));
+}
+
+class $$ActivityLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivityLogTable> {
+  $$ActivityLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get at => $composableBuilder(
+      column: $table.at, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get action => $composableBuilder(
+      column: $table.action, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get objectId => $composableBuilder(
+      column: $table.objectId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get label => $composableBuilder(
+      column: $table.label, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get detail => $composableBuilder(
+      column: $table.detail, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ActivityLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivityLogTable> {
+  $$ActivityLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get objectId =>
+      $composableBuilder(column: $table.objectId, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get detail =>
+      $composableBuilder(column: $table.detail, builder: (column) => column);
+}
+
+class $$ActivityLogTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $ActivityLogTable,
+    ActivityLogEntry,
+    $$ActivityLogTableFilterComposer,
+    $$ActivityLogTableOrderingComposer,
+    $$ActivityLogTableAnnotationComposer,
+    $$ActivityLogTableCreateCompanionBuilder,
+    $$ActivityLogTableUpdateCompanionBuilder,
+    (
+      ActivityLogEntry,
+      BaseReferences<_$AppDatabase, $ActivityLogTable, ActivityLogEntry>
+    ),
+    ActivityLogEntry,
+    PrefetchHooks Function()> {
+  $$ActivityLogTableTableManager(_$AppDatabase db, $ActivityLogTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivityLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActivityLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActivityLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> at = const Value.absent(),
+            Value<String> action = const Value.absent(),
+            Value<String> kind = const Value.absent(),
+            Value<String?> objectId = const Value.absent(),
+            Value<String> label = const Value.absent(),
+            Value<String> detail = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ActivityLogCompanion(
+            id: id,
+            at: at,
+            action: action,
+            kind: kind,
+            objectId: objectId,
+            label: label,
+            detail: detail,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String at,
+            required String action,
+            required String kind,
+            Value<String?> objectId = const Value.absent(),
+            required String label,
+            Value<String> detail = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              ActivityLogCompanion.insert(
+            id: id,
+            at: at,
+            action: action,
+            kind: kind,
+            objectId: objectId,
+            label: label,
+            detail: detail,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$ActivityLogTable, ActivityLogEntry>(table),
+                    BaseReferences<_$AppDatabase, $ActivityLogTable,
+                        ActivityLogEntry>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ActivityLogTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $ActivityLogTable,
+    ActivityLogEntry,
+    $$ActivityLogTableFilterComposer,
+    $$ActivityLogTableOrderingComposer,
+    $$ActivityLogTableAnnotationComposer,
+    $$ActivityLogTableCreateCompanionBuilder,
+    $$ActivityLogTableUpdateCompanionBuilder,
+    (
+      ActivityLogEntry,
+      BaseReferences<_$AppDatabase, $ActivityLogTable, ActivityLogEntry>
+    ),
+    ActivityLogEntry,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -21418,4 +22006,6 @@ class $AppDatabaseManager {
       $$BalanceEditsTableTableManager(_db, _db.balanceEdits);
   $$BillSharesTableTableManager get billShares =>
       $$BillSharesTableTableManager(_db, _db.billShares);
+  $$ActivityLogTableTableManager get activityLog =>
+      $$ActivityLogTableTableManager(_db, _db.activityLog);
 }

@@ -586,7 +586,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       }
       for (final s in _splits) {
         if (s.categoryId.isEmpty || s.amount <= 0) {
-          showAppSnackbar(context, l10n.split_categoryAndAmountRequired);
+          showAppSnackbar(
+              context, l10n.split_categoryAndAmountRequired(Numerals.count(0)));
           return;
         }
       }

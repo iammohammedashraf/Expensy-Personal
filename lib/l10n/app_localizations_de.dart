@@ -79,6 +79,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erzwingt schwarze Hintergründe im dunklen Modus';
 
   @override
+  String get settings_digits => 'Digits';
+
+  @override
+  String get settings_digitsSub =>
+      'Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.';
+
+  @override
+  String get settings_digitsAuto => 'App language';
+
+  @override
+  String get settings_digitsLatin => '123 Latin';
+
+  @override
   String get settings_systemDefault => 'Systemstandard';
 
   @override
@@ -145,8 +158,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_privacy => 'Datenschutz';
 
   @override
-  String get settings_privacySubtitle =>
-      'Alle Daten werden lokal gespeichert — 100% offline';
+  String settings_privacySubtitle(String percent) {
+    return 'Alle Daten werden lokal gespeichert — 100% offline';
+  }
 
   @override
   String get settings_github => 'GitHub';
@@ -700,8 +714,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboarding_getStarted => 'Loslegen';
 
   @override
-  String get onboarding_yourPersonalTracker =>
-      'Dein persönlicher, 100% Offline-Finanztracker.\nHast du bereits ein Backup von einem anderen Gerät oder einer vorherigen Installation?';
+  String onboarding_yourPersonalTracker(String percent) {
+    return 'Dein persönlicher, 100% Offline-Finanztracker.\nHast du bereits ein Backup von einem anderen Gerät oder einer vorherigen Installation?';
+  }
 
   @override
   String get onboarding_restoring => 'Wird wiederhergestellt...';
@@ -2060,7 +2075,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recurring_income => 'EINNAHME';
 
   @override
-  String get recurring_2D => '−2t';
+  String recurring_2D(String days) {
+    return '−2t';
+  }
 
   @override
   String get recurring_skipNextPayment => 'Nächste Zahlung überspringen?';
@@ -2742,7 +2759,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accounts_cardHolderOptional => 'Karteninhaber (Optional)';
 
   @override
-  String get accounts_last4Digits => 'Letzte 4 Ziffern';
+  String accounts_last4Digits(String digits) {
+    return 'Letzte 4 Ziffern';
+  }
 
   @override
   String get accounts_expiryDate => 'Ablaufdatum (MM/JJ)';
@@ -2757,13 +2776,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accounts_statementDayOptional => 'Abrechnungstag (Optional)';
 
   @override
-  String get accounts_statementDayExample => 'z. B. 20';
+  String accounts_statementDayExample(String day) {
+    return 'z. B. 20';
+  }
 
   @override
   String get accounts_dueDayOptional => 'Fälligkeitstag (Optional)';
 
   @override
-  String get accounts_dueDayExample => 'z. B. 10';
+  String accounts_dueDayExample(String day) {
+    return 'z. B. 10';
+  }
 
   @override
   String get accounts_linkedAccountOptional =>
@@ -2988,8 +3011,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Mindestens 2 Kategorien für Aufteilung erforderlich.';
 
   @override
-  String get split_categoryAndAmountRequired =>
-      'Jeder Teilbetrag muss eine Kategorie und einen Betrag > 0 haben.';
+  String split_categoryAndAmountRequired(String zero) {
+    return 'Jeder Teilbetrag muss eine Kategorie und einen Betrag > 0 haben.';
+  }
 
   @override
   String get presets_addQuickPresets => '1-Tap Schnellvorlagen hinzufügen';
@@ -3163,8 +3187,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboarding_featureBudgetTitle => 'Budgetwarnungen';
 
   @override
-  String get onboarding_featureBudgetDesc =>
-      'Erhalten Sie Benachrichtigungen bei 80% oder 100% Ihres Ausgabenlimits.';
+  String onboarding_featureBudgetDesc(String low, String high) {
+    return 'Erhalten Sie Benachrichtigungen bei 80% oder 100% Ihres Ausgabenlimits.';
+  }
 
   @override
   String get onboarding_featureRecurringTitle => 'Wiederkehrende Abonnements';
@@ -3655,7 +3680,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accounts_unpinFromWidget => 'Vom Widget lösen';
 
   @override
-  String get accounts_maxPinnedWarning => 'Maximal 3 Konten anheftbar';
+  String accounts_maxPinnedWarning(String count) {
+    return 'Maximal 3 Konten anheftbar';
+  }
 
   @override
   String get accounts_selectLinkedBank =>
@@ -3815,7 +3842,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get certificates_payoutOverride => 'Auszahlung (manuell)';
 
   @override
-  String get certificates_dayRange => 'Tag (1-31)';
+  String certificates_dayRange(String from, String to) {
+    return 'Tag (1-31)';
+  }
 
   @override
   String get certificates_noBankAccounts =>
@@ -3946,8 +3975,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get netWorth_zeroLiabilities =>
-      'Keine Verbindlichkeiten erfasst! Aktuelle Schulden betragen 0,00.';
+  String netWorth_zeroLiabilities(String zero) {
+    return 'Keine Verbindlichkeiten erfasst! Aktuelle Schulden betragen 0,00.';
+  }
 
   @override
   String get netWorth_lentDebts => 'Verliehen / Schulden';
@@ -3981,7 +4011,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboarding_cardholderName => 'Karteninhaber';
 
   @override
-  String get onboarding_last4Digits => 'Letzte 4 Ziffern';
+  String onboarding_last4Digits(String digits) {
+    return 'Letzte 4 Ziffern';
+  }
 
   @override
   String get onboarding_cardColor => 'Kartenfarbe';
@@ -4147,8 +4179,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get backup_nightlySchedule =>
-      'Nächtlich um ca. 02:00 Uhr in gewählten Ordner';
+  String backup_nightlySchedule(String time) {
+    return 'Nächtlich um ca. 02:00 Uhr in gewählten Ordner';
+  }
 
   @override
   String get backup_noFolderSelected => 'Kein Ordner ausgewählt';
@@ -4176,8 +4209,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backup_backUpNow => 'Jetzt sichern';
 
   @override
-  String get backup_androidIdleNote =>
-      'Läuft um ca. 02:00 Uhr. Android kann die Ausführung im Ruhezustand verzögern.';
+  String backup_androidIdleNote(String time) {
+    return 'Läuft um ca. 02:00 Uhr. Android kann die Ausführung im Ruhezustand verzögern.';
+  }
 
   @override
   String get backup_selectAll => 'Alle auswählen';
@@ -4693,11 +4727,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get outlook_upcoming => 'Upcoming';
 
   @override
-  String get outlook_next45 => 'Next 45 days';
+  String outlook_next45(String days) {
+    return 'Next $days days';
+  }
 
   @override
-  String get outlook_nothingUpcoming =>
-      'Nothing scheduled in the next 45 days.';
+  String outlook_nothingUpcoming(String days) {
+    return 'Nothing scheduled in the next $days days.';
+  }
 
   @override
   String get outlook_projection => 'Longer view';
@@ -5968,6 +6005,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get version_stateUnknown => 'Noch nicht geprüft';
 
   @override
+  String get version_copied => 'Version copied';
+
+  @override
+  String get version_sheetTitle => 'Version';
+
+  @override
+  String get version_sheetName => 'Name';
+
+  @override
+  String get version_sheetBuild => 'Build';
+
+  @override
+  String version_sheetBehind(String count) {
+    return '$count builds behind';
+  }
+
+  @override
+  String get version_sheetCouldNotCheck => 'Could not reach the release feed';
+
+  @override
+  String version_sheetLastSeen(String build) {
+    return 'Last answer: build $build';
+  }
+
+  @override
   String get update_checking => 'Checking for a newer build';
 
   @override
@@ -6206,6 +6268,54 @@ class AppLocalizationsDe extends AppLocalizations {
   String settings_changelogSub(Object count) {
     return 'Every version, newest first ($count)';
   }
+
+  @override
+  String get settings_activityLog => 'Activity log';
+
+  @override
+  String settings_activityLogSub(String hours) {
+    return 'Everything that changed in the last $hours hours';
+  }
+
+  @override
+  String get activity_title => 'Activity log';
+
+  @override
+  String activity_window(String hours) {
+    return 'The last $hours hours';
+  }
+
+  @override
+  String activity_empty(String hours) {
+    return 'Nothing has changed in the last $hours hours.';
+  }
+
+  @override
+  String get activity_added => 'Added';
+
+  @override
+  String get activity_edited => 'Edited';
+
+  @override
+  String get activity_deleted => 'Deleted';
+
+  @override
+  String get activity_restored => 'Restored';
+
+  @override
+  String get activity_imported => 'Imported';
+
+  @override
+  String get activity_backupRestored => 'Backup restored';
+
+  @override
+  String get activity_trashEmptied => 'Trash emptied';
+
+  @override
+  String get activity_openTrash => 'in the trash';
+
+  @override
+  String get activity_gone => 'That item is no longer there';
 
   @override
   String recurring_restOfMonth(Object month) {
@@ -6685,8 +6795,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get position_reserve => 'Reserve';
 
   @override
-  String position_due30(Object amount) {
-    return '$amount due in 30 days';
+  String position_due30(Object amount, Object days) {
+    return '$amount due in $days days';
   }
 
   @override

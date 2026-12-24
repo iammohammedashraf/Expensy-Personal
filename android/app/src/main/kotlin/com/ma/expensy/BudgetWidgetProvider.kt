@@ -94,7 +94,17 @@ class BudgetWidgetProvider : HomeWidgetProvider() {
                         setTextViewText(nameId, category)
                         setTextViewText(amountId,
                             if (hidden) "\u2022\u2022\u2022\u2022 $currency"
-                            else "${String.format("%.0f", spent)} / ${String.format("%.0f", amount)} $currency")
+                            else {
+                                // The app writes the two figures in the numeral
+                                // set the display setting chose, so the widget
+                                // matches the screens instead of the phone's
+                                // locale. Older payloads keep the old format.
+                                val spentText = budgetObj.optString("spentText", "")
+                                val amountText = budgetObj.optString("amountText", "")
+                                val sText = if (spentText.isNotEmpty()) spentText else String.format(java.util.Locale.US, "%.0f", spent)
+                                val aText = if (amountText.isNotEmpty()) amountText else String.format(java.util.Locale.US, "%.0f", amount)
+                                "$sText / $aText $currency"
+                            }
                         
                         val progressInt = (progress * 100).toInt().coerceIn(0, 100)
                         setProgressBar(progressId, 100, progressInt, false)

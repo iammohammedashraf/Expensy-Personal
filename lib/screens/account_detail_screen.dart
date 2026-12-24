@@ -230,7 +230,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               onPressed: () {
                 final ok = context.read<AppProvider>().toggleWidgetPin(acc.id);
                 if (!ok && context.mounted) {
-                  showAppSnackbar(context, l10n.accounts_maxPinnedWarning);
+                  showAppSnackbar(
+                      context,
+                      l10n.accounts_maxPinnedWarning(Numerals.count(3)));
                 }
               },
             );
@@ -340,7 +342,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     size: 30,
                     color: Ember.text,
                     weight: FontWeight.w900,
-                    variant: EmberMoneyVariant.hero,
                   ),
                 const SizedBox(height: 4),
                 Text(

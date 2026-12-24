@@ -181,6 +181,28 @@ class TrashItems extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// One thing that happened to his records, kept for 24 hours so the app can
+/// show what changed. Append-only: nothing here is edited after it is written,
+/// and the label is the one the object had at that moment, so a row still
+/// reads after the object is gone. Pruned on every write and on open; never in
+/// a backup (see D-005).
+@DataClassName('ActivityLogEntry')
+class ActivityLog extends Table {
+  @override
+  String get tableName => 'activity_log';
+
+  TextColumn get id => text().named('id')();
+  TextColumn get at => text().named('at')();
+  TextColumn get action => text().named('action')();
+  TextColumn get kind => text().named('kind')();
+  TextColumn get objectId => text().named('object_id').nullable()();
+  TextColumn get label => text().named('label')();
+  TextColumn get detail => text().named('detail').withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DataClassName('LendedMoneyEntry')
 class LendedMoneyTable extends Table {
   @override

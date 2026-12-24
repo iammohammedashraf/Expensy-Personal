@@ -29,6 +29,8 @@ import '../theme/glass.dart';
 import '../services/app_lock.dart';
 import '../services/auto_backup_service.dart';
 import 'lock_screen.dart';
+import '../widgets/version_sheet.dart';
+import 'activity_log_screen.dart';
 
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
@@ -192,6 +194,67 @@ class _SettingsBodyState extends State<SettingsBody> {
                         },
                       ),
                     ],
+
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+
+                      // Digits: the language picks the numeral set unless this
+                      // says otherwise. Shown in every language, with the
+                      // subtitle saying what "app language" means, rather than
+                      // hidden on an English screen where it has no effect.
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(children: [
+                                Icon(Icons.pin_outlined,
+                                    color: cs.primary, size: 20),
+                                const SizedBox(width: 10),
+                                Text(l10n.settings_digits,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14)),
+                              ]),
+                              const SizedBox(height: 2),
+                              Text(l10n.settings_digitsSub,
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: cs.onSurface
+                                          .withValues(alpha: 0.55))),
+                              const SizedBox(height: 10),
+                              Row(children: [
+                                Expanded(
+                                    child: _ThemeCard(
+                                        key: const Key('digitsAuto'),
+                                        icon: Icons.translate_rounded,
+                                        label: l10n.settings_digitsAuto,
+                                        value: 'auto',
+                                        selected: s.numeralStyle,
+                                        cs: cs,
+                                        onTap: () {
+                                          AppHaptics.tap(context,
+                                              HapticStrength.selection);
+                                          app.updateSetting(
+                                              'numeralStyle', 'auto');
+                                        })),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                    child: _ThemeCard(
+                                        key: const Key('digitsLatin'),
+                                        icon: Icons.pin_outlined,
+                                        label: l10n.settings_digitsLatin,
+                                        value: 'latin',
+                                        selected: s.numeralStyle,
+                                        cs: cs,
+                                        onTap: () {
+                                          AppHaptics.tap(context,
+                                              HapticStrength.selection);
+                                          app.updateSetting(
+                                              'numeralStyle', 'latin');
+                                        })),
+                              ]),
+                            ]),
+                      ),
 
                       const Divider(height: 1, indent: 16, endIndent: 16),
 
@@ -1038,17 +1101,25 @@ class _SettingsBodyState extends State<SettingsBody> {
                             final versionText = snapshot.hasData
                                 ? 'v$kAppVersion · b$kAppBuild'
                                 : 'v...';
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                  color: cs.primaryContainer,
-                                  borderRadius: BorderRadius.circular(20)),
-                              child: Text(versionText,
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: cs.primary)),
+                            // The same two gestures as the status line on
+                            // Home: a tap opens the version sheet, a long
+                            // press copies the version line.
+                            return GestureDetector(
+                              key: const Key('versionChip'),
+                              onTap: () => showVersionSheet(context),
+                              onLongPress: () => copyVersionLine(context),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                    color: cs.primaryContainer,
+                                    borderRadius: BorderRadius.circular(20)),
+                                child: Text(versionText,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: cs.primary)),
+                              ),
                             );
                           },
                         ),
@@ -1074,6 +1145,23 @@ class _SettingsBodyState extends State<SettingsBody> {
                               builder: (_) => const ChangelogScreen())),
                     )),
                     const Divider(height: 1, indent: 56),
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
+                      key: const Key('openActivityLog'),
+                      leading: Icon(Icons.history_toggle_off_rounded,
+                          color: cs.primary),
+                      title: Text(l10n.settings_activityLog,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.settings_activityLogSub(Numerals.count(24))),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const ActivityLogScreen())),
+                    )),
+                    const Divider(height: 1, indent: 56),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                       child: Row(children: [
@@ -1081,7 +1169,8 @@ class _SettingsBodyState extends State<SettingsBody> {
                             size: 18, color: kSuccessColor),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(l10n.settings_privacySubtitle,
+                          child: Text(l10n.settings_privacySubtitle(
+                                  Numerals.count(100)),
                               style: TextStyle(
                                   fontSize: 12,
                                   color: cs.onSurface.withValues(alpha: 0.6))),
@@ -1271,7 +1360,8 @@ class _ThemeCard extends StatelessWidget {
   final ColorScheme cs;
   final VoidCallback onTap;
   const _ThemeCard(
-      {required this.icon,
+      {super.key,
+      required this.icon,
       required this.label,
       required this.value,
       required this.selected,

@@ -1034,7 +1034,7 @@ class _SectionBreakdownCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          l10n.netWorth_zeroLiabilities,
+                          l10n.netWorth_zeroLiabilities(Numerals.amount(0)),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,

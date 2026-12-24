@@ -1023,6 +1023,51 @@ class TrashEntry {
       );
 }
 
+/// One row of the 24-hour activity log: what happened, to which kind of
+/// record, its id, and the label it carried at the time. [action] is one of
+/// added, edited, deleted, restored, imported, backup_restored, trash_emptied;
+/// [kind] names the record family. The label is a picture of the object as it
+/// was, so the row still says something after the object is gone.
+class ActivityEntry {
+  final String id;
+  final DateTime at;
+  final String action;
+  final String kind;
+  final String? objectId;
+  final String label;
+  final String detail;
+
+  ActivityEntry({
+    required this.id,
+    required this.at,
+    required this.action,
+    required this.kind,
+    this.objectId,
+    required this.label,
+    this.detail = '',
+  });
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'at': at.toIso8601String(),
+        'action': action,
+        'kind': kind,
+        'object_id': objectId,
+        'label': label,
+        'detail': detail,
+      };
+
+  static ActivityEntry fromMap(Map<String, dynamic> m) => ActivityEntry(
+        id: (m['id'] as String?) ?? '',
+        at: DateTime.tryParse((m['at'] as String?) ?? '') ?? DateTime.now(),
+        action: (m['action'] as String?) ?? '',
+        kind: (m['kind'] as String?) ?? '',
+        objectId: m['object_id'] as String?,
+        label: (m['label'] as String?) ?? '',
+        detail: (m['detail'] as String?) ?? '',
+      );
+}
+
 class LendedPerson {
   final String id;
   String name;

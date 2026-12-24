@@ -1122,7 +1122,7 @@ class _AutoBackupSectionState extends State<_AutoBackupSection> {
                             ),
                           ),
                           Text(
-                            l10n.backup_nightlySchedule,
+                            l10n.backup_nightlySchedule(Numerals.digits('2:00')),
                             style: const TextStyle(fontSize: 12),
                           ),
                         ],
@@ -1279,7 +1279,7 @@ class _AutoBackupSectionState extends State<_AutoBackupSection> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    l10n.backup_androidIdleNote,
+                    l10n.backup_androidIdleNote(Numerals.digits('2:00')),
                     style: TextStyle(
                       fontSize: 11,
                       color: cs.onSurface.withValues(alpha: 0.5),
