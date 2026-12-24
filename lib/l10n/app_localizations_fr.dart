@@ -2489,6 +2489,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loans_alreadyPaid => 'Instalments already paid';
 
   @override
+  String loans_firstMissed(Object date) {
+    return 'First missed $date';
+  }
+
+  @override
   String get loans_totalPayable => 'Total à rembourser';
 
   @override
@@ -5245,6 +5250,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String lended_paidOf(Object paid, Object total) {
     return 'Paid $paid of $total';
   }
+
+  @override
+  String get lended_overdueIOwe => 'Overdue, you owe';
 
   @override
   String get add_transaction_hideKeypad => 'Hide keypad';

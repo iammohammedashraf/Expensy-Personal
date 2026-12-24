@@ -234,7 +234,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String recurring_paidPayments(Object paid, Object total) {
-    return 'تَمَّ سداد $paid/$total';
+    return 'تَمَّ سداد $paid من $total';
   }
 
   @override
@@ -2477,6 +2477,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loans_alreadyPaid => 'الأقساط المدفوعة بالفعل';
+
+  @override
+  String loans_firstMissed(Object date) {
+    return 'أول قسط فائت $date';
+  }
 
   @override
   String get loans_totalPayable => 'إجمالي المستحق';
@@ -5226,6 +5231,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String lended_paidOf(Object paid, Object total) {
     return 'سُدّد $paid من $total';
   }
+
+  @override
+  String get lended_overdueIOwe => 'متأخر عليك';
 
   @override
   String get add_transaction_hideKeypad => 'إخفاء لوحة الأرقام';

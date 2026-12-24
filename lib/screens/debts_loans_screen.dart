@@ -117,7 +117,7 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                               if (late > 0)
                                 '${l10n.lended_overdue}: ${formatAmount(late, currency)}',
                               if (lateOwed > 0)
-                                '${l10n.lended_iOweThem}: ${formatAmount(lateOwed, currency)}',
+                                '${l10n.lended_overdueIOwe}: ${formatAmount(lateOwed, currency)}',
                             ].join(' · ')
                           : null,
                     ),

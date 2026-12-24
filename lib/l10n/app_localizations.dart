@@ -4394,6 +4394,12 @@ abstract class AppLocalizations {
   /// **'Instalments already paid'**
   String get loans_alreadyPaid;
 
+  /// No description provided for @loans_firstMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'First missed {date}'**
+  String loans_firstMissed(Object date);
+
   /// No description provided for @loans_totalPayable.
   ///
   /// In en, this message translates to:
@@ -8984,6 +8990,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid {paid} of {total}'**
   String lended_paidOf(Object paid, Object total);
+
+  /// No description provided for @lended_overdueIOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue, you owe'**
+  String get lended_overdueIOwe;
 
   /// No description provided for @add_transaction_hideKeypad.
   ///

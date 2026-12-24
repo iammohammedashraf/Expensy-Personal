@@ -587,6 +587,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   @override
   void dispose() {
     _amtCtrl.dispose();
+    _notesCtrl.dispose();
     super.dispose();
   }
 

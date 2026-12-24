@@ -231,7 +231,7 @@ class _LoanCard extends StatelessWidget {
                               // right. Current: the next date and its amount
                               // are the pair on the right.
                               late
-                                  ? '${l10n.loans_overdueSince(df.format(when))}'
+                                  ? '${l10n.loans_firstMissed(df.format(when))}'
                                       ' · ${formatAmount(app.loanNextInstalmentAmount(loan), cur)}'
                                   : l10n.recurring_nextDue(df.format(when)),
                               key: late ? const Key('loanOverdueMark') : null,
