@@ -2076,12 +2076,12 @@
   "cashew_newAccount": "حساب جديد",
   "cashew_existingAccount": "موجود",
   "cashew_all": "الكل",
-  "cashew_needsYou": "يحتاج قرارك",
+  "cashew_needsYou": "يحتاج مراجعة",
   "cashew_matched": "مطابق",
   "cashew_chooseCategory": "اختر تصنيفًا",
-  "cashew_leftToDecide": "{count, plural, zero{لا سطور بلا تصنيف} one{سطر واحد بلا تصنيف} two{سطرين بلا تصنيف} few{{countText} أسطر بلا تصنيف} many{{countText} سطرًا بلا تصنيف} other{{countText} سطر بلا تصنيف}}",
+  "cashew_leftToDecide": "{count, plural, zero{لا سطور بلا تصنيف} one{سطر واحد بلا تصنيف} two{سطران بلا تصنيف} few{{countText} أسطر بلا تصنيف} many{{countText} سطرًا بلا تصنيف} other{{countText} سطر بلا تصنيف}}",
   "cashew_importButton": "{count, plural, zero{استيراد} one{استيراد معاملة واحدة} two{استيراد معاملتين} few{استيراد {countText} معاملات} many{استيراد {countText} معاملة} other{استيراد {countText} معاملة}}",
-  "cashew_importedCount": "{count, plural, zero{لم يُستورد شيء} one{تم استيراد معاملة واحدة} two{تم استيراد معاملتين} few{تم استيراد {count} معاملات} many{تم استيراد {count} معاملة} other{تم استيراد {count} معاملة}}",
+  "cashew_importedCount": "{count, plural, zero{لم يُستورد شيء} one{تم استيراد معاملة واحدة} two{تم استيراد معاملتين} few{تم استيراد {countText} معاملات} many{تم استيراد {countText} معاملة} other{تم استيراد {countText} معاملة}}",
   "cashew_rateNote": "بعض السطور بعملة أخرى. ستُحوَّل بسعر الصرف الحالي، وهو ما يفعله التطبيق دائمًا؛ السعر التاريخي غير متاح.",
   "cashew_transfer": "تحويل",
   "cashew_skip": "استبعاد",
@@ -2671,5 +2671,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cashew_categoriesTitle": "تصنيفات الملف",
+  "cashew_mappedLabel": "مطابَق مع",
+  "cashew_keptAsImported": "متروك كما استُورد",
+  "cashew_categoryLines": "{count, plural, zero{لا سطور} one{سطر واحد} two{سطران} few{{countText} أسطر} many{{countText} سطرًا} other{{countText} سطر}}",
+  "cashew_importedOn": "استوردته في"
 }

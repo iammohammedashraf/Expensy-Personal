@@ -275,6 +275,12 @@ const _transferLabels = <String>{
   'تصحيح الرصيد',
 };
 
+/// True when a name is Cashew's own balance-correction category, in any of the
+/// languages it ships. Such a row is a transfer half or a correction, never a
+/// real category of his.
+bool isCashewCorrectionName(String name) =>
+    _transferLabels.contains(name.trim().toLowerCase());
+
 bool _looksLikeTransferLeg(CashewRow row) {
   final category = row.categoryName.trim().toLowerCase();
   final sub = row.subCategoryName.trim().toLowerCase();

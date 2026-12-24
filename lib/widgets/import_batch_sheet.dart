@@ -43,6 +43,18 @@ Future<ImportBatchChoice> showAlreadyImportedSheet(
                     batch.rowCount, Numerals.count(batch.rowCount)),
                 style: const TextStyle(fontSize: 12, color: Ember.muted),
               ),
+              const SizedBox(height: 6),
+              // Which import, and when: with the category out of the file's
+              // fingerprint, a re-export after he recategorised in Cashew
+              // hashes the same as the first file, so the sheet has to name
+              // the batch he is about to replace instead of leaving him to
+              // guess whether this is the same import.
+              Text(
+                '${l10n.cashew_importedOn} '
+                '${emberDateLong(batch.importedAt, Localizations.localeOf(context).languageCode)}'
+                '${batch.fileName.isEmpty ? '' : ' · ${batch.fileName}'}',
+                style: const TextStyle(fontSize: 12, color: Ember.muted),
+              ),
               if (editedRows > 0) ...[
                 const SizedBox(height: 6),
                 Text(

@@ -8138,6 +8138,7 @@ class AppProvider extends ChangeNotifier {
         draft: draft,
         existingAccounts: accounts,
         batchId: batchId,
+        existingCategories: categories,
       );
       // The batch is recorded even when it wrote nothing, so a file that was
       // all rows he left out is still recognised next time.
