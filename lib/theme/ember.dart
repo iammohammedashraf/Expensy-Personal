@@ -2619,9 +2619,10 @@ String emberWeekdayDate(DateTime when, String localeName) {
 }
 
 String emberDateOnlyShort(DateTime when, String localeName) {
-  final isArabic = localeName.toLowerCase().startsWith('ar');
-  if (isArabic) return Numerals.digits('${when.day}/${when.month}');
-  return AppDate('d MMM').format(when);
+  // One shape in both languages: the day and the short month, "22 Dec" and
+  // "٢٢ ديسمبر". The Arabic side used to print "٢٢/١٢" and the same field read
+  // two different ways depending on the language of the screen.
+  return AppDate('d MMM', localeName).format(when);
 }
 
 String emberDateTimeShort(DateTime when, String localeName) {
