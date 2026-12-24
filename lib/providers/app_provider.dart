@@ -6818,7 +6818,7 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  /// The settled months a term edit would strand, oldest first.
+  /// The settled months this term edit would strand, oldest first.
   ///
   /// A payment records the month it settled, not the index it sat at, so the
   /// row keeps its meaning when the schedule changes. That cuts both ways: a
@@ -6827,17 +6827,35 @@ class AppProvider extends ChangeNotifier {
   /// edit, and nothing on the loan would answer for it any more. Those months
   /// are returned here, so the edit can be refused and the refusal can name
   /// them instead of applying it and leaving them orphaned.
+  ///
+  /// Only what this edit strands counts. A month that was already outside the
+  /// old schedule was stranded by an earlier change - 1.22.7.2.151 could write
+  /// one, since it stored the settled month without this guard - and refusing
+  /// every later edit, a rename included, would leave the loan uneditable over
+  /// a state the edit did not create. So a month is named only when it is
+  /// settled, outside the new schedule, and inside the old one.
+  ///
+  /// A row with no settled month is not named. Those rows predate the column,
+  /// answer by their own date, and the migration filled the column for every
+  /// row that had a date, so a null here is a row that was never placed on a
+  /// schedule to begin with.
   List<DateTime> loanTermEditStrandedMonths(Loan updated) {
-    if (!loans.any((l) => l.id == updated.id)) return const [];
+    final old = loans.where((l) => l.id == updated.id).firstOrNull;
+    if (old == null) return const [];
     final kept = <String>{
       for (var i = 0; i < updated.durationMonths; i++)
         scheduleMonthKey(loanScheduleMonth(updated, i)),
+    };
+    final before = <String>{
+      for (var i = 0; i < old.durationMonths; i++)
+        scheduleMonthKey(loanScheduleMonth(old, i)),
     };
     final stranded = <String, DateTime>{};
     for (final p in loanPayments) {
       if (p.loanId != updated.id) continue;
       final at = p.settledMonth;
       if (at == null || kept.contains(at)) continue;
+      if (!before.contains(at)) continue;
       final month = monthFromKey(at);
       if (month == null) continue;
       stranded[at] = month;

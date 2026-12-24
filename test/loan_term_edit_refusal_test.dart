@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
+import 'package:expensy/database/db_helper.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 
@@ -97,6 +98,31 @@ void main() {
     expect(result.applied, isFalse);
     expect(keys(result.strandedMonths), ['2025-01', '2025-02'],
         reason: 'oldest first, and both of them');
+  });
+
+  test('a loan that already carries an orphan renames cleanly', () async {
+    final app = await base();
+    await app.addLoan(carLoan(), alreadyPaid: 5); // 2025-01 to 2025-05
+    await app.load();
+
+    // An orphan made before this guard existed - exactly what 151 can leave
+    // behind. Written straight to the store, because the guard would refuse
+    // the edit that creates it.
+    final stored = app.loans.firstWhere((l) => l.id == 'ln1');
+    await DBHelper.updateLoan(stored.copyWith(endDate: DateTime(2025, 5)));
+    await app.load();
+    expect(rows(app), 5);
+
+    // A rename strands nothing: May was already outside the schedule before
+    // this edit, so the edit is not what put it there.
+    final result = await app.updateLoan(
+        app.loans.firstWhere((l) => l.id == 'ln1').copyWith(name: 'Renamed'));
+
+    expect(result.applied, isTrue,
+        reason: 'the guard refuses what this edit strands, not what was '
+            'already stranded');
+    expect(result.strandedMonths, isEmpty);
+    expect(app.loans.firstWhere((l) => l.id == 'ln1').name, 'Renamed');
   });
 
   test('a shorter term that strands nothing still saves', () async {
