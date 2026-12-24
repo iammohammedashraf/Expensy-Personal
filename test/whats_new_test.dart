@@ -60,8 +60,10 @@ void main() {
     // its own name as the section inside it.
     // The card's name is the title, and it also appears as the row of the
     // build that started the subject: that build carries the same name.
+    // The card title, and the row of the build that started the subject: the
+    // starting build carries the card's own name.
     expect(find.text(kChangelogWorks[kChangelog.first.card]!.en), findsWidgets);
-    expect(find.text(kAppVersionName), findsOneWidget);
+    expect(find.text(kAppVersionName), findsWidgets);
     // No carousel, and no card below this one: a build of the same card is a
     // row inside it, a build of another card is not on this screen at all.
     final otherCard = workCards()

@@ -91,14 +91,22 @@ void main() {
     });
 
     test('one build behind is still the whole card', () {
+      // The card is the subject, not the build: a build of the same card is a
+      // section inside it, never a row below it.
+      final card = buildsOfCard(kChangelog.first.card);
       final data = cardSince(kAppVersion, kChangelog[1].version);
-      // The card is the subject, not the build: every build of it is inside,
-      // newest first, even when he only missed one.
       expect(data.sections.map((s) => s.version).toList(),
-          buildsOfCard(kChangelog.first.card).map((e) => e.version).toList());
+          card.map((e) => e.version).toList());
       expect(data.sections.first.version, kAppVersion);
-      expect(data.earlier, isEmpty);
-      expect(data.skipped, 0);
+      if (card.length > 1) {
+        expect(data.earlier, isEmpty);
+        expect(data.skipped, 0);
+      } else {
+        // A one-build card: the build he was on belongs to the card below, and
+        // that card is the first row.
+        expect(data.earlier.map((c) => c.key).toList(), [kChangelog[1].card]);
+        expect(data.skipped, 1);
+      }
     });
 
     test('several builds behind are several sections, newest first', () {
@@ -116,13 +124,10 @@ void main() {
       }
     });
 
-    test('every line of every covered version is on the card, once', () {
+    test('every line of every build in the card is on it, once', () {
       final card = cardSince(kAppVersion, kOlder);
-      var lines = 0;
-      for (final e in kChangelog) {
-        if (e.version == kOlder) break;
-        lines += e.lines.length;
-      }
+      final lines = buildsOfCard(kChangelog.first.card)
+          .fold<int>(0, (n, e) => n + e.lines.length);
       expect(card.sections.fold<int>(0, (n, s) => n + s.lines.length), lines);
     });
 
@@ -190,14 +195,23 @@ void main() {
     for (final s in card.sections.skip(1)) {
       expect(find.byKey(Key('whatsNewVersion_${s.version}')), findsOneWidget);
     }
+    // The card below this one is a row with its own number and name.
+    final firstEarlier = card.earlier.first;
+    expect(find.byKey(Key('whatsNewVersion_${firstEarlier.version}')),
+        findsOneWidget);
 
-    // A skipped version opens to its own lines, inside the same card.
-    final row = find.byKey(Key('whatsNewVersion_${card.sections[1].version}'));
+    // A build inside the card opens to its own lines. The newest build of the
+    // card is already open; an older one opens on a tap.
+    final target =
+        card.sections.length > 1 ? card.sections.last : card.sections.first;
+    final row = find.byKey(Key('whatsNewVersion_${target.version}'));
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
-    await tester.tap(row);
-    await tester.pumpAndSettle();
-    expect(find.text(card.sections[1].lines.first.title), findsOneWidget);
+    if (card.sections.length > 1) {
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text(target.lines.first.title), findsOneWidget);
     await _settleFonts(tester);
   });
 
@@ -281,8 +295,14 @@ void main() {
       await tester.pumpAndSettle();
       await shot('whats-new-behind-$lang-top');
 
-      final row = find.byKey(Key(
-          'whatsNewVersion_${cardSince(kAppVersion, kOlder).sections[1].version}'));
+      // The frame that shows the list below the card: the first older card's
+      // row, which is the first thing under the running card whatever the
+      // running card holds.
+      final data = cardSince(kAppVersion, kOlder);
+      final target = data.earlier.isNotEmpty
+          ? data.earlier.first.version
+          : data.sections.last.version;
+      final row = find.byKey(Key('whatsNewVersion_$target'));
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await shot('whats-new-behind-$lang-earlier');
