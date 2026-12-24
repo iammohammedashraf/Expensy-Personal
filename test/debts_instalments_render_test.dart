@@ -204,6 +204,27 @@ void main() {
       await captureFrame(tester, 'loans-1-list$suffix');
     });
 
+    // The mark has to disappear as well as appear: a frame of the overdue
+    // state alone proves half of it. This one is the same screen with a loan
+    // that is current, so the two can be read against each other.
+    testWidgets('the loans list with nothing overdue ($lang)', (tester) async {
+      final app = await open(tester, (_) => const LoansScreen(), lang: lang);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final dueDay = today.day + 2 > 28 ? 28 : today.day + 2;
+      final loan = app.loans.first;
+      await app.updateLoan(loan.copyWith(
+        startDate: DateTime(today.year, today.month, 1),
+        endDate: DateTime(today.year + 2, today.month, 1),
+        reminderDay: dueDay,
+      ));
+      await tester.pumpWidget(_host(app, const LoansScreen(), lang: lang));
+      await settle(tester);
+      expect(app.loanOverdueAmount(app.loans.first), 0,
+          reason: 'this frame is the nothing-overdue state');
+      await captureFrame(tester, 'loans-2-current$suffix');
+    });
+
     testWidgets('a loan, opened from the debts module ($lang)', (tester) async {
       await open(tester, (app) => LoanDetailScreen(loan: app.loans.first),
           lang: lang);
