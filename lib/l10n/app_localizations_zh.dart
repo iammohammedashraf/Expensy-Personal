@@ -874,10 +874,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get budget_budgeted => '预算';
 
   @override
+  String get budget_budgetedPerMonth => 'Budgeted per month';
+
+  @override
   String get budget_leftToSpend => '剩余可用额度';
 
   @override
   String get budget_spent => '已用';
+
+  @override
+  String get budget_spentThisMonth => 'Spent this month';
 
   @override
   String get budget_overLimit => '超过限制';
@@ -1047,6 +1053,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendar_forwardLoans => '贷款还款';
+
+  @override
+  String get calendar_forwardCards => 'Card statements';
 
   @override
   String get calendar_lendedDue => '预计收到的还款';
@@ -6594,6 +6603,19 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$amount left across $_temp0';
   }
+
+  @override
+  String card_instalmentsSetAsideMonths(String amount, String months) {
+    return 'Set aside $amount a month for the $months months left';
+  }
+
+  @override
+  String card_instalmentsSetAsideOneMonth(String amount) {
+    return 'Set aside $amount before next month';
+  }
+
+  @override
+  String get card_instalmentsSetAsideDueNow => 'The rest falls due this month';
 
   @override
   String card_instalmentsRemainingLine(

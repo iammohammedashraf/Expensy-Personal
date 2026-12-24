@@ -884,10 +884,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get budget_budgeted => 'الميزانية المحددة';
 
   @override
+  String get budget_budgetedPerMonth => 'الميزانية المحددة في الشهر';
+
+  @override
   String get budget_leftToSpend => 'متبقي للإنفاق';
 
   @override
   String get budget_spent => 'ما تم إنفاقه';
+
+  @override
+  String get budget_spentThisMonth => 'ما تم إنفاقه هذا الشهر';
 
   @override
   String get budget_overLimit => 'تجاوز الحد';
@@ -1061,6 +1067,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get calendar_forwardLoans => 'أقساط القروض';
+
+  @override
+  String get calendar_forwardCards => 'كشوف البطاقات';
 
   @override
   String get calendar_lendedDue => 'المستحقات المتوقع استردادها';
@@ -6792,6 +6801,19 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return 'فاضل $amount على $_temp0';
   }
+
+  @override
+  String card_instalmentsSetAsideMonths(String amount, String months) {
+    return 'خصّص $amount كل شهر على مدى $months شهر';
+  }
+
+  @override
+  String card_instalmentsSetAsideOneMonth(String amount) {
+    return 'خصّص $amount قبل الشهر الجاي';
+  }
+
+  @override
+  String get card_instalmentsSetAsideDueNow => 'الباقي كله مستحق الشهر ده';
 
   @override
   String card_instalmentsRemainingLine(

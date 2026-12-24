@@ -890,10 +890,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get budget_budgeted => 'В бюджете';
 
   @override
+  String get budget_budgetedPerMonth => 'Budgeted per month';
+
+  @override
   String get budget_leftToSpend => 'Остаток на расходы';
 
   @override
   String get budget_spent => 'Потрачено';
+
+  @override
+  String get budget_spentThisMonth => 'Spent this month';
 
   @override
   String get budget_overLimit => 'Превышение лимита';
@@ -1068,6 +1074,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get calendar_forwardLoans => 'Платежи по кредитам';
+
+  @override
+  String get calendar_forwardCards => 'Card statements';
 
   @override
   String get calendar_lendedDue => 'Ожидаемые возвраты долгов';
@@ -6733,6 +6742,19 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$amount left across $_temp0';
   }
+
+  @override
+  String card_instalmentsSetAsideMonths(String amount, String months) {
+    return 'Set aside $amount a month for the $months months left';
+  }
+
+  @override
+  String card_instalmentsSetAsideOneMonth(String amount) {
+    return 'Set aside $amount before next month';
+  }
+
+  @override
+  String get card_instalmentsSetAsideDueNow => 'The rest falls due this month';
 
   @override
   String card_instalmentsRemainingLine(

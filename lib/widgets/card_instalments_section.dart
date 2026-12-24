@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
+import '../providers/aggregations.dart';
 import '../screens/recurring_detail_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
@@ -220,6 +221,31 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
               color: Ember.accent,
               size: 20,
             ),
+            // The line he asked to sit beside the month's own figure: what the
+            // rest of the plans costs him a month, from what is still due and
+            // the months left before the last payment lands.
+            Builder(builder: (_) {
+              final t = planTotals(plans,
+                  currency: currency, toMain: app.convertToMain);
+              final last = t.lastPayment;
+              if (t.remaining <= 0 || last == null) return const SizedBox.shrink();
+              final setAside = setAsidePerMonth(t.remaining, last, now);
+              final line = setAside.monthsLeft <= 0
+                  ? l10n.card_instalmentsSetAsideDueNow
+                  : (setAside.monthsLeft == 1
+                      ? l10n.card_instalmentsSetAsideOneMonth(fmt(setAside.perMonth))
+                      : l10n.card_instalmentsSetAsideMonths(
+                          fmt(setAside.perMonth),
+                          Numerals.count(setAside.monthsLeft)));
+              return Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  line,
+                  key: const Key('instSetAside'),
+                  style: const TextStyle(fontSize: 12, color: Ember.muted),
+                ),
+              );
+            }),
             if (dueRows.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),

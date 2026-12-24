@@ -890,10 +890,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get budget_budgeted => 'बजट में रखा गया';
 
   @override
+  String get budget_budgetedPerMonth => 'Budgeted per month';
+
+  @override
   String get budget_leftToSpend => 'खर्च के लिए शेष';
 
   @override
   String get budget_spent => 'खर्च किया गया';
+
+  @override
+  String get budget_spentThisMonth => 'Spent this month';
 
   @override
   String get budget_overLimit => 'सीमा से अधिक';
@@ -1067,6 +1073,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get calendar_forwardLoans => 'ऋण किस्तें';
+
+  @override
+  String get calendar_forwardCards => 'Card statements';
 
   @override
   String get calendar_lendedDue => 'अपेक्षित पुनर्भुगतान';
@@ -6723,6 +6732,19 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$amount left across $_temp0';
   }
+
+  @override
+  String card_instalmentsSetAsideMonths(String amount, String months) {
+    return 'Set aside $amount a month for the $months months left';
+  }
+
+  @override
+  String card_instalmentsSetAsideOneMonth(String amount) {
+    return 'Set aside $amount before next month';
+  }
+
+  @override
+  String get card_instalmentsSetAsideDueNow => 'The rest falls due this month';
 
   @override
   String card_instalmentsRemainingLine(

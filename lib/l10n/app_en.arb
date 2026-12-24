@@ -521,8 +521,10 @@
   "budget_noBudgetsYet": "No budgets yet",
   "budget_tapToAddBudget": "Tap + to set a spending limit per category",
   "budget_budgeted": "Budgeted",
+  "budget_budgetedPerMonth": "Budgeted per month",
   "budget_leftToSpend": "Left to Spend",
   "budget_spent": "Spent",
+  "budget_spentThisMonth": "Spent this month",
   "budget_overLimit": "Over limit",
   "budget_unknown": "Unknown",
   "budget_weeklyLabel": "Weekly",
@@ -611,6 +613,10 @@
   "calendar_loansDue": "Loan Payments Due",
   "calendar_forwardBills": "Bills & subscriptions",
   "calendar_forwardLoans": "Loan payments",
+  "calendar_forwardCards": "Card statements",
+  "@calendar_forwardCards": {
+    "description": "Card statements due in the next 30 days, on the calendar."
+  },
   "calendar_lendedDue": "Expected Repayments",
   "calendar_dayTransactions": "Transactions ({count})",
   "@calendar_dayTransactions": {
@@ -4160,6 +4166,18 @@
     }
   },
   "card_instalmentsRemainingOf": "{amount} left across {count, plural, =1{1 plan} other{{countText} plans}}",
+  "card_instalmentsSetAsideMonths": "Set aside {amount} a month for the {months} months left",
+  "@card_instalmentsSetAsideMonths": {
+    "placeholders": {"amount": {"type": "String"}, "months": {"type": "String"}}
+  },
+  "card_instalmentsSetAsideOneMonth": "Set aside {amount} before next month",
+  "@card_instalmentsSetAsideOneMonth": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "card_instalmentsSetAsideDueNow": "The rest falls due this month",
+  "@card_instalmentsSetAsideDueNow": {
+    "description": "Beside the instalments month figure when the last payment lands in the current month."
+  },
   "card_instalmentsRemainingLine": "{remaining} of {total} left · last payment {month}",
   "@card_instalmentsRemainingLine": {"placeholders": {"remaining": {"type": "String"}, "total": {"type": "String"}, "month": {"type": "String"}}},
   "calendar_forwardDue": "Due in the next 30 days",

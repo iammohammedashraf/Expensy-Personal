@@ -6,6 +6,22 @@ import '../models/models.dart';
 typedef CurrencyConverter = double Function(double amount, String currency);
 typedef TransactionCurrencyResolver = String Function(AppTransaction tx);
 
+/// What has to be set aside each month for money that falls due on [due]:
+/// how many calendar months are left before it does, and the amount rounded up
+/// to a whole unit of the currency so the monthly figure never leaves a
+/// remainder unaccounted for. When it falls due in the current month there are
+/// no months to divide across, so the whole amount is what is due.
+({int monthsLeft, double perMonth}) setAsidePerMonth(
+  double remaining,
+  DateTime due,
+  DateTime now,
+) {
+  if (remaining <= 0) return (monthsLeft: 0, perMonth: 0);
+  final months = (due.year - now.year) * 12 + (due.month - now.month);
+  if (months <= 0) return (monthsLeft: 0, perMonth: remaining);
+  return (monthsLeft: months, perMonth: (remaining / months).ceilToDouble());
+}
+
 class PeriodTotals {
   final double income;
   final double expense;

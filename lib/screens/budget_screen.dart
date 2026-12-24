@@ -57,7 +57,10 @@ class _BudgetScreenState extends State<BudgetScreen> {
     final nonOverlap = app.nonOverlappingBudgets;
     // Header totals are monthly equivalents: a weekly budget contributes its
     // allowance x 52/12 and its month-to-date spending, so the combined
-    // totals and progress never mix periods.
+    // totals and progress never mix periods. The two labels under the bar name
+    // that period, because a header whose bar is a month and whose rows are a
+    // week has to say which one it is rather than leave it to be read as the
+    // rows added up.
     final now = DateTime.now();
     final monthStart = DateTime(now.year, now.month, 1);
     final monthEnd = DateTime(now.year, now.month + 1, 1);
@@ -269,13 +272,22 @@ class _BudgetScreenState extends State<BudgetScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            '${l10n.budget_spent}: ${formatAmount(totalSpent, cur)}',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withValues(alpha: 0.6)),
+                          // Each label names its period now, which makes it
+                          // longer: they share the width and wrap rather than
+                          // running off the card.
+                          Flexible(
+                            child: Text(
+                              '${l10n.budget_spentThisMonth}: ${formatAmount(totalSpent, cur)}',
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withValues(alpha: 0.6)),
+                            ),
                           ),
-                          Text(
-                            '${l10n.budget_budgeted}: ${formatAmount(totalBudgeted, cur)}',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withValues(alpha: 0.6)),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              '${l10n.budget_budgetedPerMonth}: ${formatAmount(totalBudgeted, cur)}',
+                              textAlign: TextAlign.end,
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.onSurface.withValues(alpha: 0.6)),
+                            ),
                           ),
                         ],
                       ),

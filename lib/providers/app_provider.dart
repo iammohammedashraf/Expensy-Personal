@@ -4778,10 +4778,10 @@ class AppProvider extends ChangeNotifier {
             !t.date.isBefore(start) &&
             t.date.isBefore(end))
         .fold(0.0, (sum, t) {
-      final acct = accountById(t.accountId);
-      final txCur = t.currency.isNotEmpty
-          ? t.currency
-          : (acct?.currency ?? settings.currency);
+      // The month's own resolver, not each row's balance account: a row paid
+      // through a card in another currency has to read at the rate the month
+      // reads it at, or the budget's spent disagrees with the month it sits in.
+      final txCur = txCurrency(t);
       if (isTransactionSplit(t.id)) {
         final txSplits =
             getSplits(t.id).where((s) => familyIds.contains(s.categoryId));
@@ -4807,15 +4807,16 @@ class AppProvider extends ChangeNotifier {
   }
 
   /// Computes the rollover surplus (positive) or overspending deficit (negative)
-  /// from the previous period if [budget.allowRollover] is true.
-  /// If rollover is disabled, returns 0.0.
+  /// carried into the current period if [budget.allowRollover] is true.
+  ///
+  /// Each period carries its own effective allowance minus what it spent, so a
+  /// good month adds to the next one instead of being measured against the base
+  /// amount again, and a run of months accumulates rather than looking back
+  /// exactly one period. If rollover is disabled, returns 0.0.
   double budgetRollover(Budget budget, [DateTime? referenceDate]) {
     if (!budget.allowRollover) return 0.0;
     final now = referenceDate ?? DateTime.now();
-    final prevStart = getPreviousPeriodStart(budget, now);
     final currentStart = getCurrentPeriodStart(budget, now);
-
-    final prevSpent = budgetSpentInPeriod(budget, prevStart, currentStart);
 
     // Brand-new budgets created in the current period must not inherit a
     // synthetic surplus or deficit from pre-budget transactions (C6).
@@ -4823,7 +4824,17 @@ class AppProvider extends ChangeNotifier {
       return 0.0;
     }
 
-    return budget.amount - prevSpent;
+    var carried = 0.0;
+    var start = getCurrentPeriodStart(budget, budget.createdAt);
+    var guard = 0;
+    while (start.isBefore(currentStart) && guard++ < 240) {
+      final end = budget.period == 'weekly'
+          ? start.add(const Duration(days: 7))
+          : DateTime(start.year, start.month + 1, 1);
+      carried = (budget.amount + carried) - budgetSpentInPeriod(budget, start, end);
+      start = end;
+    }
+    return carried;
   }
 
   /// Effective budget allowance for the current period:
@@ -4866,18 +4877,25 @@ class AppProvider extends ChangeNotifier {
   double recurringCommittedUntil(DateTime until,
       {DateTime? from, String? categoryId}) {
     final start = from ?? DateTime.now();
-    final end = DateTime(until.year, until.month, until.day, 23, 59, 59, 999);
+    final fromDay = DateTime(start.year, start.month, start.day);
+    final endDay = DateTime(until.year, until.month, until.day);
+    final to = endDay.add(const Duration(days: 1));
+    // A budget for one category counts the bills filed anywhere in its family,
+    // the same way its spending side counts the whole family. Matching the
+    // category exactly missed every bill filed on a subcategory.
+    final family = categoryId == null ? null : categoryFamilyIds(categoryId);
     double sum = 0.0;
     for (final r in recurring) {
       if (r.paymentType != 'expense') continue;
       if (r.isInstallmentEnded) continue;
-      // A budget for one category must not be charged for another's bills.
-      if (categoryId != null && r.categoryId != categoryId) continue;
-      final due = r.nextDate;
-      if (due.isBefore(DateTime(start.year, start.month, start.day))) continue;
-      if (due.isAfter(end)) continue;
+      // A paused series is not going to be charged, so it is not committed.
+      if (isRecurringPaused(r.id)) continue;
+      if (family != null && !family.contains(r.categoryId)) continue;
       final cur = accountById(r.accountId)?.currency ?? settings.currency;
-      sum += convertToMain(r.amount, cur);
+      // Every occurrence inside the window: a weekly bill is three or four
+      // bills before the period ends, not one.
+      final occurrences = recurringOccurrences(r, fromDay, to);
+      sum += convertToMain(r.amount, cur) * occurrences.length;
     }
     return sum;
   }
@@ -5066,46 +5084,32 @@ class AppProvider extends ChangeNotifier {
       ..sort((a, b) => b.date.compareTo(a.date));
   }
 
-  /// Total expense for [day] converted to main currency, correctly handling split transactions.
+  /// Total expense for [day], read through the same resolver and the same rules
+  /// the month uses ([txCurrency] through [FinancialAggregations.periodTotals]),
+  /// so the day cells always add up to the month pill above them. A row paid
+  /// through a card in another currency used to convert at its balance
+  /// account's rate here and at the card's rate there.
   double dayExpense(DateTime day) {
-    final dayTxs = transactions.where((t) =>
-        t.type == 'expense' &&
-        !isExcludedFromReporting(t) &&
-        t.date.year == day.year &&
-        t.date.month == day.month &&
-        t.date.day == day.day);
-
-    return dayTxs.fold(0.0, (sum, t) {
-      final acct = accountById(t.accountId);
-      final txCur = t.currency.isNotEmpty
-          ? t.currency
-          : (acct?.currency ?? settings.currency);
-      return sum + convertToMain(t.amount, txCur);
-    }) +
-        loanInterestItems()
-            .where((i) =>
-                i.date.year == day.year &&
-                i.date.month == day.month &&
-                i.date.day == day.day)
-            .fold(0.0, (s2, i) => s2 + convertToMain(i.amount, i.currency));
+    final start = DateTime(day.year, day.month, day.day);
+    return FinancialAggregations.periodTotals(
+      transactions,
+      start: start,
+      end: start.add(const Duration(days: 1)),
+      resolveCurrency: txCurrency,
+      convert: convertToMain,
+    ).expense;
   }
 
-  /// Total income for [day] converted to main currency.
+  /// Total income for [day], read through the month's own resolver.
   double dayIncome(DateTime day) {
-    final dayTxs = transactions.where((t) =>
-        t.type == 'income' &&
-        !isExcludedFromReporting(t) &&
-        t.date.year == day.year &&
-        t.date.month == day.month &&
-        t.date.day == day.day);
-
-    return dayTxs.fold(0.0, (sum, t) {
-      final acct = accountById(t.accountId);
-      final txCur = t.currency.isNotEmpty
-          ? t.currency
-          : (acct?.currency ?? settings.currency);
-      return sum + convertToMain(t.amount, txCur);
-    });
+    final start = DateTime(day.year, day.month, day.day);
+    return FinancialAggregations.periodTotals(
+      transactions,
+      start: start,
+      end: start.add(const Duration(days: 1)),
+      resolveCurrency: txCurrency,
+      convert: convertToMain,
+    ).income;
   }
 
   /// Ids of the recurring series the user paused. Kept in the preferences
@@ -5130,32 +5134,77 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Recurring payments due on [day]. Paused series are not due.
+  /// Recurring payments due on [day]. Paused series are not due, and the
+  /// schedule is walked the way [forwardDue] walks it rather than compared with
+  /// the stored next date: a monthly bill falls on the same day of every month,
+  /// not only on the one date it was last saved with, so matching nextDate left
+  /// it invisible in every month after next.
   List<RecurringPayment> recurringDueOnDay(DateTime day) {
+    final start = DateTime(day.year, day.month, day.day);
+    final end = start.add(const Duration(days: 1));
     return recurring
         .where((r) => !isRecurringPaused(r.id))
-        .where((r) =>
-            r.nextDate.year == day.year &&
-            r.nextDate.month == day.month &&
-            r.nextDate.day == day.day)
+        .where((r) => recurringOccurrences(r, start, end).isNotEmpty)
         .toList();
   }
 
-  /// Active loans with a payment due on [day].
+  /// The day [loan]'s instalment falls on in [month]. The reminder day is a day
+  /// of the month, so a loan due on the 31st is due on the 31st in a 31-day
+  /// month and on the month's last day in a shorter one. [Loan.nextDueDate]
+  /// clamps to the 28th, which put the thirty-day card a few days before the
+  /// day cell for the same loan.
+  DateTime loanInstalmentDay(Loan loan, DateTime month) {
+    final lastDay = DateTime(month.year, month.month + 1, 0).day;
+    final day = loan.reminderDay.clamp(1, lastDay);
+    return DateTime(month.year, month.month, day);
+  }
+
+  /// True when the instalment that falls in [month] is already recorded - paid,
+  /// or skipped, which is his own answer that the month carries nothing.
+  bool loanMonthSettled(Loan loan, DateTime month) {
+    final start = DateTime(month.year, month.month, 1);
+    final end = DateTime(month.year, month.month + 1, 1);
+    return loanPayments.any((p) =>
+        p.loanId == loan.id &&
+        !p.date.isBefore(start) &&
+        p.date.isBefore(end));
+  }
+
+  /// What the instalment falling in [month] actually costs, read from the
+  /// loan's own schedule: [Loan.paymentForMonth] honours interest paid up front
+  /// or deferred, where the even monthly split would not. The index is the same
+  /// one the loan page asks for - the number of instalments already recorded.
+  double loanInstalmentAmount(Loan loan, DateTime month) {
+    final monthStart = DateTime(month.year, month.month, 1);
+    final recorded = loanPayments
+        .where((p) => p.loanId == loan.id && p.date.isBefore(monthStart))
+        .length;
+    final index = recorded.clamp(0, loan.durationMonths - 1);
+    return loan.paymentForMonth(index);
+  }
+
+  /// Active loans with a payment due on [day]. A month whose instalment is
+  /// already recorded is not a bill, so a paid month stops asking.
   List<Loan> loansDueOnDay(DateTime day) {
-    return loans.where((l) =>
-        !l.isSettled &&
-        !day.isBefore(DateTime(l.startDate.year, l.startDate.month, l.startDate.day)) &&
-        !day.isAfter(DateTime(l.endDate.year, l.endDate.month, l.endDate.day)) &&
-        l.reminderDay == day.day).toList();
+    final d = DateTime(day.year, day.month, day.day);
+    return loans.where((l) {
+      if (l.isSettled) return false;
+      final startDay =
+          DateTime(l.startDate.year, l.startDate.month, l.startDate.day);
+      final endDay = DateTime(l.endDate.year, l.endDate.month, l.endDate.day);
+      if (d.isBefore(startDay) || d.isAfter(endDay)) return false;
+      if (!loanInstalmentDay(l, d).isAtSameMomentAs(d)) return false;
+      if (loanMonthSettled(l, d)) return false;
+      return true;
+    }).toList();
   }
 
   /// What the next [days] days already owe him or ask of him: plans and
   /// subscriptions, loan instalments, and money he owes people. Display only -
   /// it adds up schedules the rest of the app already keeps, and changes
   /// nothing about when anything counts.
-  ({double recurring, double loans, double lended, double total}) forwardDue(
-      int days) {
+  ({double recurring, double loans, double cards, double lended, double total})
+      forwardDue(int days) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final end = today.add(Duration(days: days));
@@ -5166,6 +5215,7 @@ class AppProvider extends ChangeNotifier {
       // Walked from the next date rather than read from upcomingPaymentDates:
       // an ongoing subscription has no end date, and that list is empty for
       // it, so a subscription that bills every month would count as nothing.
+      final cur = accountById(r.accountId)?.currency ?? settings.currency;
       var d = r.nextDate;
       var guard = 0;
       while (guard++ < 60 && !d.isAfter(end)) {
@@ -5174,7 +5224,7 @@ class AppProvider extends ChangeNotifier {
             dd.isAfter(
                 DateTime(r.endDate!.year, r.endDate!.month, r.endDate!.day));
         if (ended) break;
-        if (!dd.isBefore(today)) recurringTotal += r.amount;
+        if (!dd.isBefore(today)) recurringTotal += convertToMain(r.amount, cur);
         d = r.advanceDateFrom(d);
       }
     }
@@ -5182,12 +5232,42 @@ class AppProvider extends ChangeNotifier {
     var loansTotal = 0.0;
     for (final l in loans) {
       if (l.isSettled) continue;
-      var d = l.nextDueDate;
-      // Every instalment that falls inside the window, not only the next one.
-      while (!d.isAfter(end)) {
-        if (!d.isBefore(today)) loansTotal += l.monthlyPayment;
-        d = DateTime(d.year, d.month + 1, d.day);
+      final startMonth = DateTime(l.startDate.year, l.startDate.month);
+      final endMonth = DateTime(l.endDate.year, l.endDate.month);
+      var month = DateTime(today.year, today.month);
+      if (month.isBefore(startMonth)) month = startMonth;
+      var guard = 0;
+      // Every instalment that falls inside the window, not only the next one,
+      // and nothing past the loan's own end date. The amount is the one the
+      // loan page asks for, not the even monthly split.
+      final loanEnd =
+          DateTime(l.endDate.year, l.endDate.month, l.endDate.day);
+      while (guard++ < 240) {
+        if (month.isAfter(endMonth)) break;
+        final due = loanInstalmentDay(l, month);
+        if (due.isAfter(end) || due.isAfter(loanEnd)) break;
+        if (!due.isBefore(today) && !loanMonthSettled(l, month)) {
+          loansTotal += convertToMain(loanInstalmentAmount(l, month), l.currency);
+        }
+        month = DateTime(month.year, month.month + 1);
       }
+    }
+
+    // The cards' own statements, which the Outlook screen counts in the same
+    // thirty days and this total used to leave out.
+    var cardsTotal = 0.0;
+    for (final a in accounts) {
+      if (!a.isCredit) continue;
+      final statement = getCreditCardStatement(a);
+      final due = statement.dueDate;
+      if (due == null) continue;
+      final d = DateTime(due.year, due.month, due.day);
+      if (d.isBefore(today) || d.isAfter(end)) continue;
+      final amount = statement.statementBalance > 0
+          ? statement.statementBalance
+          : statement.minPaymentAmount;
+      if (amount <= 0) continue;
+      cardsTotal += convertToMain(amount, a.currency);
     }
 
     var lendedTotal = 0.0;
@@ -5205,8 +5285,9 @@ class AppProvider extends ChangeNotifier {
     return (
       recurring: recurringTotal,
       loans: loansTotal,
+      cards: cardsTotal,
       lended: lendedTotal,
-      total: recurringTotal + loansTotal + lendedTotal,
+      total: recurringTotal + loansTotal + cardsTotal + lendedTotal,
     );
   }
 
@@ -5817,11 +5898,19 @@ class AppProvider extends ChangeNotifier {
       history[monthKey(m)] = monthTotalExpense(m);
     }
 
+    // A paused series is not going to be charged, and the calendar and the
+    // forward total already skip it. Passing it here left safe to spend and
+    // the monthly cards planning for a bill he had switched off.
+    final activeRecurring = [
+      for (final r in recurring)
+        if (!isRecurringPaused(r.id)) r,
+    ];
+
     return ForecastInputs(
       today: now,
       months: months,
       openingBalance: availableCashNow,
-      recurring: recurring,
+      recurring: activeRecurring,
       loans: loans,
       cards: cardStatements,
       savingsGoals: savingsGoals,
@@ -5850,7 +5939,7 @@ class AppProvider extends ChangeNotifier {
       assumedNoPayout: payoutGaps(today: now),
       leftOutNoTurn: leftOutNoTurn(today: now),
       salaryLabels: [
-        for (final r in recurring)
+        for (final r in activeRecurring)
           if (r.paymentType == 'income' && r.freqUnit == 'months') r.name,
       ],
     );

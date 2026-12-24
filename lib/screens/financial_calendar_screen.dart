@@ -210,6 +210,9 @@ class _FinancialCalendarScreenState extends State<FinancialCalendarScreen> {
                         _ForwardPart(
                             label: l10n.calendar_forwardLoans,
                             amount: formatAmount(due.loans, cur)),
+                        _ForwardPart(
+                            label: l10n.calendar_forwardCards,
+                            amount: formatAmount(due.cards, cur)),
                         // Money he owes people, not money coming to him.
                         _ForwardPart(
                             label: l10n.home_youOwe,

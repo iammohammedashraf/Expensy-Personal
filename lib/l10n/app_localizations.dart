@@ -1625,6 +1625,12 @@ abstract class AppLocalizations {
   /// **'Budgeted'**
   String get budget_budgeted;
 
+  /// No description provided for @budget_budgetedPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgeted per month'**
+  String get budget_budgetedPerMonth;
+
   /// No description provided for @budget_leftToSpend.
   ///
   /// In en, this message translates to:
@@ -1636,6 +1642,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spent'**
   String get budget_spent;
+
+  /// No description provided for @budget_spentThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent this month'**
+  String get budget_spentThisMonth;
 
   /// No description provided for @budget_overLimit.
   ///
@@ -1912,6 +1924,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loan payments'**
   String get calendar_forwardLoans;
+
+  /// Card statements due in the next 30 days, on the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Card statements'**
+  String get calendar_forwardCards;
 
   /// No description provided for @calendar_lendedDue.
   ///
@@ -11322,6 +11340,24 @@ abstract class AppLocalizations {
   /// **'{amount} left across {count, plural, =1{1 plan} other{{countText} plans}}'**
   String card_instalmentsRemainingOf(
       Object amount, num count, Object countText);
+
+  /// No description provided for @card_instalmentsSetAsideMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} a month for the {months} months left'**
+  String card_instalmentsSetAsideMonths(String amount, String months);
+
+  /// No description provided for @card_instalmentsSetAsideOneMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} before next month'**
+  String card_instalmentsSetAsideOneMonth(String amount);
+
+  /// Beside the instalments month figure when the last payment lands in the current month.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest falls due this month'**
+  String get card_instalmentsSetAsideDueNow;
 
   /// No description provided for @card_instalmentsRemainingLine.
   ///

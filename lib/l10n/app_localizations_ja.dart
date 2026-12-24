@@ -880,10 +880,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get budget_budgeted => '予算が決まっています';
 
   @override
+  String get budget_budgetedPerMonth => 'Budgeted per month';
+
+  @override
   String get budget_leftToSpend => '利用可能残高';
 
   @override
   String get budget_spent => '費やしました';
+
+  @override
+  String get budget_spentThisMonth => 'Spent this month';
 
   @override
   String get budget_overLimit => 'オーバーリミット';
@@ -1053,6 +1059,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get calendar_forwardLoans => 'ローンの返済';
+
+  @override
+  String get calendar_forwardCards => 'Card statements';
 
   @override
   String get calendar_lendedDue => '予定されている返済受け取り';
@@ -6610,6 +6619,19 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$amount left across $_temp0';
   }
+
+  @override
+  String card_instalmentsSetAsideMonths(String amount, String months) {
+    return 'Set aside $amount a month for the $months months left';
+  }
+
+  @override
+  String card_instalmentsSetAsideOneMonth(String amount) {
+    return 'Set aside $amount before next month';
+  }
+
+  @override
+  String get card_instalmentsSetAsideDueNow => 'The rest falls due this month';
 
   @override
   String card_instalmentsRemainingLine(

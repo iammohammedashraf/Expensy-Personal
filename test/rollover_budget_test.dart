@@ -92,15 +92,17 @@ void main() {
       app.budgets = [budget];
       app.transactions = [txPrev1, txPrev2, txCurr];
 
+      // July was unspent, so its 300 carries into August: August's effective
+      // allowance is 600 and it spent 240, which carries 360 into September.
       final rollover = app.budgetRollover(budget, now);
-      expect(rollover, 60.0);
+      expect(rollover, 360.0);
 
       final allowance = app.budgetEffectiveAllowance(budget, now);
-      expect(allowance, 360.0); // 300 base + 60 rollover
+      expect(allowance, 660.0); // 300 base + 360 rollover
 
       final spent = app.budgetSpent(budget, now);
       expect(spent, 50.0);
-      expect(allowance - spent, 310.0);
+      expect(allowance - spent, 610.0);
       expect(app.budgetExceeded(budget), false);
     });
 
@@ -129,7 +131,9 @@ void main() {
         categoryId: 'cat_dining',
         amount: 200.0,
         period: 'monthly',
-        createdAt: DateTime(2026, 6, 1),
+        // Created in the month that overspent: an unspent month before it
+        // would carry its own allowance and mask the deficit.
+        createdAt: DateTime(2026, 8, 1),
         allowRollover: true,
       );
 
@@ -200,7 +204,9 @@ void main() {
         categoryId: 'cat_trip',
         amount: 100.0,
         period: 'monthly',
-        createdAt: DateTime(2026, 6, 1),
+        // Created in the month that overspent, so no earlier surplus is in the
+        // carry when the clamp is measured.
+        createdAt: DateTime(2026, 8, 1),
         allowRollover: true,
       );
 
@@ -237,7 +243,9 @@ void main() {
         categoryId: 'cat_snack',
         amount: 70.0,
         period: 'weekly',
-        createdAt: DateTime(2026, 8, 1),
+        // The week that spent is the first week of the carry; earlier unspent
+        // weeks would add their own allowance to it.
+        createdAt: DateTime(2026, 9, 7),
         allowRollover: true,
       );
 
@@ -329,9 +337,9 @@ void main() {
       app.rebuildSplitsCache();
 
       final rollover = app.budgetRollover(budget, now);
-      // 200 budget - 80 split spent = 120 surplus
-      expect(rollover, 120.0);
-      expect(app.budgetEffectiveAllowance(budget, now), 320.0);
+      // July was unspent (200 carries), August spent 80 of its 400 -> 320.
+      expect(rollover, 320.0);
+      expect(app.budgetEffectiveAllowance(budget, now), 520.0);
     });
   });
 
