@@ -15,7 +15,6 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/utils/app_version.dart';
-import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/screens/settings_screen.dart';
 
 import 'support/capture.dart';

@@ -15,8 +15,6 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/theme/ember.dart';
-import 'package:expensy/utils/numerals.dart';
-import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/widgets/transactions/transaction_row.dart';
 
 import 'support/capture.dart';
