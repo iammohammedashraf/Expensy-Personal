@@ -18,6 +18,7 @@ import 'support/capture.dart';
 import 'support/publish_ledger.dart';
 import 'support/test_theme.dart';
 import 'package:expensy/screens/accounts_screen.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
 
@@ -90,13 +91,12 @@ void main() {
     // The keyboard, as the phone reports it: 336 logical pixels.
     tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
     await settle(tester);
-    await tester.tap(find.byType(TextField).first);
-    await settle(tester);
 
     // The sheet is a route pushed over the list: prove it is on stage, or the
-    // frame would show the list underneath and still pass.
+    // frame would show the list underneath and still pass. The entry card
+    // carries the save itself, so the card above the keyboard is the proof.
     await captureFrame(tester, 'sheet-${isCard ? 'card' : 'account'}-$lang',
-        onStage: find.byType(TextField).first);
+        onStage: find.byType(EntryCard));
 
     if (isCard) {
       // Scrolled to the end: proof that every field, including the ones the
@@ -105,8 +105,19 @@ void main() {
           find.byType(SingleChildScrollView).first, const Offset(0, -2000));
       await settle(tester);
       await captureFrame(tester, 'sheet-card-$lang-scrolled',
-          onStage: find.byType(TextField).first);
+          onStage: find.byType(EntryCard));
     }
+
+    // A text row opens the shared text sheet; that sheet is where the caret
+    // lives now, so the typing frame is the one worth looking at.
+    // The scrolled frame above left the first row out of view; bring it back
+    // before tapping it, or the tap lands on nothing.
+    await tester.ensureVisible(find.byType(EntryTextRow).first);
+    await settle(tester);
+    await tester.tap(find.byType(EntryTextRow).first);
+    await settle(tester);
+    await captureFrame(tester, 'sheet-${isCard ? 'card' : 'account'}-$lang-typing',
+        onStage: find.byType(TextField).first);
   }
 
   for (final entry in {'en': const Locale('en'), 'ar': const Locale('ar')}

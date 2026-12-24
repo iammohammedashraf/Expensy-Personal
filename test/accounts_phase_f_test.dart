@@ -46,10 +46,18 @@ void main() {
     );
   }
 
-  /// Matches the field itself by its own label, not by a Text descendant: the
-  /// label is drawn on the field's outline, so widgetWithText misses it.
-  Finder fieldWithLabel(String label) => find.byWidgetPredicate(
-      (w) => w is TextField && w.decoration?.labelText == label);
+  /// Types into a row of the entry card.
+  ///
+  /// The card draws no inline field: a text row opens the shared text sheet,
+  /// which owns the caret and the OK that hands the value back.
+  Future<void> typeInto(WidgetTester tester, String label, String text) async {
+    await tester.tap(find.text(label).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('emberTextField')), text);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
 
   Future<void> openSheet(WidgetTester tester) async {
     // The app always loads before a sheet can open; the sheet reads settings
@@ -88,18 +96,18 @@ void main() {
       (tester) async {
     await openSheet(tester);
 
-    await tester.enterText(fieldWithLabel('Account Name'), 'CIB');
+    await typeInto(tester, 'Account Name', 'CIB');
     // Toggle the linked card switch (Debit is the default).
     await tester.ensureVisible(find.text('Linked card'));
     await tester.tap(find.text('Linked card'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(fieldWithLabel('Last 4'), '4321');
-    await tester.enterText(fieldWithLabel('Expiry Date (MM/YY)'), '09/28');
+    await typeInto(tester, 'Last 4', '4321');
+    await typeInto(tester, 'Expiry Date (MM/YY)', '09/28');
 
     await tester.ensureVisible(find.text('Add New Account').last);
     await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.tap(find.text('Save').last);
       await tester.pump();
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
@@ -118,20 +126,20 @@ void main() {
       (tester) async {
     await openSheet(tester);
 
-    await tester.enterText(fieldWithLabel('Account Name'), 'QNB');
+    await typeInto(tester, 'Account Name', 'QNB');
     await tester.ensureVisible(find.text('Linked card'));
     await tester.tap(find.text('Linked card'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Credit Card'));
+    await tester.tap(find.text('Credit Card'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(fieldWithLabel('Credit Limit'), '50000');
-    await tester.enterText(fieldWithLabel('Statement Day'), '12');
-    await tester.enterText(fieldWithLabel('Due Day'), '27');
+    await typeInto(tester, 'Credit Limit', '50000');
+    await typeInto(tester, 'Statement Day', '12');
+    await typeInto(tester, 'Due Day', '27');
 
     await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.tap(find.text('Save').last);
       await tester.pump();
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });

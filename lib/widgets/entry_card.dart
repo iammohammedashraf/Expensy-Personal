@@ -358,6 +358,13 @@ class EntryChoiceRow extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
 
+  /// The row itself, for a test that has to find this one row.
+  final Key? rowKey;
+
+  /// How many lines the value may take. Two by default: a choice's name is
+  /// often longer than a figure, and "None (Top-Level ..." says nothing.
+  final int valueMaxLines;
+
   const EntryChoiceRow({
     super.key,
     required this.icon,
@@ -367,12 +374,15 @@ class EntryChoiceRow extends StatelessWidget {
     this.accent = Ember.accent,
     this.onTap,
     this.trailing,
+    this.rowKey,
+    this.valueMaxLines = 2,
   });
 
   @override
   Widget build(BuildContext context) {
     final empty = value == null || value!.isEmpty;
     return EmberRow(
+      key: rowKey,
       icon: icon,
       label: label,
       value: empty ? placeholder : value,
@@ -380,6 +390,7 @@ class EntryChoiceRow extends StatelessWidget {
       accent: accent,
       hugValue: true,
       labelMaxLines: 2,
+      valueMaxLines: valueMaxLines,
       onTap: onTap,
       trailing: trailing,
     );
