@@ -9294,8 +9294,14 @@ class AppProvider extends ChangeNotifier {
         if (seen.contains(o.message.id) || seen.contains(i.message.id)) continue;
         if (o.when.difference(i.when).abs() > gap) continue;
         final difference = o.amount - i.amount;
-        // The credit is smaller by a fee: a transfer that owns its fee.
-        if (difference <= 0.01 || difference > o.amount * 0.05) continue;
+        // The credit is smaller by a fee: a transfer that owns its fee. The
+        // window is the larger of 5% of what left and 25, because a fee is a
+        // share of a big transfer and a flat charge on a small one - on 25
+        // pounds a fee is most of the amount, and the case he described would
+        // never surface if the test were a percentage alone. Being generous
+        // costs nothing here: this only offers him a pairing to confirm.
+        final window = o.amount * 0.05 > 25 ? o.amount * 0.05 : 25.0;
+        if (difference <= 0.01 || difference > window) continue;
         seen.add(o.message.id);
         seen.add(i.message.id);
         pairs.add(BankTransferPair(

@@ -165,6 +165,37 @@ void main() {
     expect(fee.first.amount, 1.00, reason: 'the difference is the fee');
   });
 
+  test('the near-match window has a floor, so a small transfer surfaces',
+      () async {
+    final app = await seeded();
+    // 25 out, 20 in: a five-pound fee on a twenty-five pound transfer is 20%,
+    // and a percentage alone would hide it.
+    await store(app, 'sms:out',
+        'CIB: Purchase of EGP 25.00 on card ending 1234 on 23/12 10:05',
+        DateTime(2026, 12, 23, 10, 5));
+    await store(app, 'sms:in',
+        'Payment received of EGP 20.00 on card ending 5555 on 23/12 10:40',
+        DateTime(2026, 12, 23, 10, 40));
+
+    final probable = app.probableTransferPairs;
+    expect(probable.length, 1);
+    expect(probable.first.probableFee, 5.00);
+  });
+
+  test('a difference beyond the window is not offered', () async {
+    final app = await seeded();
+    // 200 out and 100 in is a difference of 100, which is neither 5% of 200
+    // nor inside the 25 floor.
+    await store(app, 'sms:out',
+        'CIB: Purchase of EGP 200.00 on card ending 1234 on 23/12 10:05',
+        DateTime(2026, 12, 23, 10, 5));
+    await store(app, 'sms:in',
+        'Payment received of EGP 100.00 on card ending 5555 on 23/12 10:40',
+        DateTime(2026, 12, 23, 10, 40));
+
+    expect(app.probableTransferPairs, isEmpty);
+  });
+
   test('a pair is never half written when rejected', () async {
     final app = await seeded();
     await store(app, 'sms:out',
