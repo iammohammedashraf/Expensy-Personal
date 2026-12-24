@@ -12523,6 +12523,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save as template'**
   String get presets_saveAsTemplate;
+
+  /// No description provided for @bank_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank messages'**
+  String get bank_title;
+
+  /// No description provided for @bank_settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank messages'**
+  String get bank_settingsTitle;
+
+  /// No description provided for @bank_settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the messages the bank sends about your card, and review what the app understood'**
+  String get bank_settingsSubtitle;
+
+  /// No description provided for @bank_introTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app reads what the bank already sent you'**
+  String get bank_introTitle;
+
+  /// No description provided for @bank_introBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each message from a sender you list below is kept exactly as it arrived, and read for its amount, its currency, whether it was a charge or a payment, the card\'s last four digits, the merchant and the date. Nothing is added to your accounts until you accept that message on the review screen.'**
+  String get bank_introBody;
+
+  /// No description provided for @bank_introLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The app sees only messages that reach this phone, and only from the senders you name here. A message that arrives while the phone is off, or one the bank never sent, cannot be read.'**
+  String get bank_introLimit;
+
+  /// No description provided for @bank_permissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the messages'**
+  String get bank_permissionTitle;
+
+  /// No description provided for @bank_permissionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may read messages. It reads only the senders you list below.'**
+  String get bank_permissionOn;
+
+  /// No description provided for @bank_permissionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot read messages yet. Android will ask once; the app stores nothing until you allow it.'**
+  String get bank_permissionOff;
+
+  /// No description provided for @bank_permissionGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get bank_permissionGranted;
+
+  /// No description provided for @bank_allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow reading messages'**
+  String get bank_allow;
+
+  /// No description provided for @bank_sendersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose messages are the bank\'s'**
+  String get bank_sendersTitle;
+
+  /// No description provided for @bank_sendersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the sender id the bank signs its messages with, such as CIB, or the number it writes from. Matching ignores spaces, dashes and the country code.'**
+  String get bank_sendersSub;
+
+  /// No description provided for @bank_senderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'CIB, or a number'**
+  String get bank_senderHint;
+
+  /// No description provided for @bank_addSender.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sender'**
+  String get bank_addSender;
+
+  /// No description provided for @bank_noSenders.
+  ///
+  /// In en, this message translates to:
+  /// **'No sender added yet. The reader stays idle until you add one.'**
+  String get bank_noSenders;
+
+  /// No description provided for @bank_scanNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the messages now'**
+  String get bank_scanNow;
+
+  /// No description provided for @bank_scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get bank_scanning;
+
+  /// No description provided for @bank_scanNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'No new message from these senders.'**
+  String get bank_scanNothingNew;
+
+  /// No description provided for @bank_reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get bank_reviewTitle;
+
+  /// No description provided for @bank_reviewShowDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'Show decided messages'**
+  String get bank_reviewShowDecided;
+
+  /// No description provided for @bank_reviewPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} message(s) waiting for your decision'**
+  String bank_reviewPending(int count);
+
+  /// No description provided for @bank_reviewNonePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is waiting for a decision'**
+  String get bank_reviewNonePending;
+
+  /// No description provided for @bank_reviewRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting writes the entry the message describes. Rejecting writes nothing, and keeps the message out of the next scan.'**
+  String get bank_reviewRule;
+
+  /// No description provided for @bank_reviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No message is waiting. Read the messages from the previous screen.'**
+  String get bank_reviewEmpty;
+
+  /// No description provided for @bank_reviewEmptyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'No message has been read yet.'**
+  String get bank_reviewEmptyAll;
+
+  /// No description provided for @bank_reviewWithCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the messages ({count})'**
+  String bank_reviewWithCount(int count);
+
+  /// No description provided for @bank_reviewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the review screen'**
+  String get bank_reviewAll;
+
+  /// No description provided for @bank_accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get bank_accept;
+
+  /// No description provided for @bank_reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get bank_reject;
+
+  /// No description provided for @bank_stateAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get bank_stateAccepted;
+
+  /// No description provided for @bank_stateRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get bank_stateRejected;
+
+  /// No description provided for @bank_factAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get bank_factAmount;
+
+  /// No description provided for @bank_factCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get bank_factCard;
+
+  /// No description provided for @bank_factMerchant.
+  ///
+  /// In en, this message translates to:
+  /// **'Merchant'**
+  String get bank_factMerchant;
+
+  /// No description provided for @bank_factDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get bank_factDate;
+
+  /// No description provided for @bank_factMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum due'**
+  String get bank_factMinimum;
+
+  /// No description provided for @bank_factDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get bank_factDue;
+
+  /// No description provided for @bank_notUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough was understood from this message to write an entry. It can still be accepted or rejected.'**
+  String get bank_notUnderstood;
+
+  /// No description provided for @bank_kindCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'A charge on the card'**
+  String get bank_kindCharge;
+
+  /// No description provided for @bank_kindPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment to the card'**
+  String get bank_kindPayment;
+
+  /// No description provided for @bank_kindStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'A statement'**
+  String get bank_kindStatement;
+
+  /// No description provided for @bank_kindUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An unrecognised message'**
+  String get bank_kindUnknown;
+
+  /// No description provided for @bank_decidedRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected. Nothing was written.'**
+  String get bank_decidedRejected;
+
+  /// No description provided for @bank_decidedEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. The entry was added to the card.'**
+  String get bank_decidedEntry;
+
+  /// No description provided for @bank_decidedAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. This amount is already recorded on that day, so nothing was added.'**
+  String get bank_decidedAlready;
+
+  /// No description provided for @bank_decidedStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. The statement figure was stored on the card.'**
+  String get bank_decidedStatement;
+
+  /// No description provided for @bank_decidedNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'The card this message names is not in the app. Nothing was written.'**
+  String get bank_decidedNeedsAccount;
+
+  /// No description provided for @bank_decidedNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted. This message adds no entry.'**
+  String get bank_decidedNothing;
+
+  /// No description provided for @bank_statementSourceBank.
+  ///
+  /// In en, this message translates to:
+  /// **'from the bank'**
+  String get bank_statementSourceBank;
+
+  /// No description provided for @bank_statementSourceTyped.
+  ///
+  /// In en, this message translates to:
+  /// **'typed'**
+  String get bank_statementSourceTyped;
+
+  /// No description provided for @bank_statementSourceCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'calculated'**
+  String get bank_statementSourceCalculated;
 }
 
 class _AppLocalizationsDelegate

@@ -4169,19 +4169,41 @@
   "card_instalmentsRemainingOf": "{amount} left across {count, plural, =1{1 plan} other{{countText} plans}}",
   "card_instalmentsSetAsideMonths": "Set aside {amount} a month for the {months} months left",
   "@card_instalmentsSetAsideMonths": {
-    "placeholders": {"amount": {"type": "String"}, "months": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
   },
   "card_instalmentsSetAsideOneMonth": "Set aside {amount} before next month",
   "@card_instalmentsSetAsideOneMonth": {
-    "placeholders": {"amount": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "card_instalmentsSetAsideTwoMonths": "Set aside {amount} a month for the 2 months left",
   "@card_instalmentsSetAsideTwoMonths": {
-    "placeholders": {"amount": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "card_instalmentsSetAsideManyMonths": "Set aside {amount} a month for the {months} months left",
   "@card_instalmentsSetAsideManyMonths": {
-    "placeholders": {"amount": {"type": "String"}, "months": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
   },
   "card_instalmentsSetAsideDueNow": "The rest falls due this month",
   "@card_instalmentsSetAsideDueNow": {
@@ -4584,7 +4606,6 @@
       }
     }
   },
-
   "settings_periodAll": "All time",
   "presets_title": "Templates",
   "presets_count": "{count} templates",
@@ -4616,5 +4637,71 @@
   "presets_amountFixed": "Fixed amount",
   "presets_amountAsk": "Ask each time",
   "presets_note": "Note (optional)",
-  "presets_saveAsTemplate": "Save as template"
+  "presets_saveAsTemplate": "Save as template",
+  "bank_title": "Bank messages",
+  "bank_settingsTitle": "Bank messages",
+  "bank_settingsSubtitle": "Read the messages the bank sends about your card, and review what the app understood",
+  "bank_introTitle": "The app reads what the bank already sent you",
+  "bank_introBody": "Each message from a sender you list below is kept exactly as it arrived, and read for its amount, its currency, whether it was a charge or a payment, the card's last four digits, the merchant and the date. Nothing is added to your accounts until you accept that message on the review screen.",
+  "bank_introLimit": "The app sees only messages that reach this phone, and only from the senders you name here. A message that arrives while the phone is off, or one the bank never sent, cannot be read.",
+  "bank_permissionTitle": "Reading the messages",
+  "bank_permissionOn": "The app may read messages. It reads only the senders you list below.",
+  "bank_permissionOff": "The app cannot read messages yet. Android will ask once; the app stores nothing until you allow it.",
+  "bank_permissionGranted": "Allowed",
+  "bank_allow": "Allow reading messages",
+  "bank_sendersTitle": "Whose messages are the bank's",
+  "bank_sendersSub": "Add the sender id the bank signs its messages with, such as CIB, or the number it writes from. Matching ignores spaces, dashes and the country code.",
+  "bank_senderHint": "CIB, or a number",
+  "bank_addSender": "Add sender",
+  "bank_noSenders": "No sender added yet. The reader stays idle until you add one.",
+  "bank_scanNow": "Read the messages now",
+  "bank_scanning": "Reading…",
+  "bank_scanNothingNew": "No new message from these senders.",
+  "bank_reviewTitle": "Review",
+  "bank_reviewShowDecided": "Show decided messages",
+  "bank_reviewPending": "{count} message(s) waiting for your decision",
+  "@bank_reviewPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bank_reviewNonePending": "Nothing is waiting for a decision",
+  "bank_reviewRule": "Accepting writes the entry the message describes. Rejecting writes nothing, and keeps the message out of the next scan.",
+  "bank_reviewEmpty": "No message is waiting. Read the messages from the previous screen.",
+  "bank_reviewEmptyAll": "No message has been read yet.",
+  "bank_reviewWithCount": "Review the messages ({count})",
+  "@bank_reviewWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bank_reviewAll": "Open the review screen",
+  "bank_accept": "Accept",
+  "bank_reject": "Reject",
+  "bank_stateAccepted": "Accepted",
+  "bank_stateRejected": "Rejected",
+  "bank_factAmount": "Amount",
+  "bank_factCard": "Card",
+  "bank_factMerchant": "Merchant",
+  "bank_factDate": "Date",
+  "bank_factMinimum": "Minimum due",
+  "bank_factDue": "Due date",
+  "bank_notUnderstood": "Not enough was understood from this message to write an entry. It can still be accepted or rejected.",
+  "bank_kindCharge": "A charge on the card",
+  "bank_kindPayment": "A payment to the card",
+  "bank_kindStatement": "A statement",
+  "bank_kindUnknown": "An unrecognised message",
+  "bank_decidedRejected": "Rejected. Nothing was written.",
+  "bank_decidedEntry": "Accepted. The entry was added to the card.",
+  "bank_decidedAlready": "Accepted. This amount is already recorded on that day, so nothing was added.",
+  "bank_decidedStatement": "Accepted. The statement figure was stored on the card.",
+  "bank_decidedNeedsAccount": "The card this message names is not in the app. Nothing was written.",
+  "bank_decidedNothing": "Accepted. This message adds no entry.",
+  "bank_statementSourceBank": "from the bank",
+  "bank_statementSourceTyped": "typed",
+  "bank_statementSourceCalculated": "calculated"
 }

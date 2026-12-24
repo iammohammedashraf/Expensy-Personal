@@ -1,6 +1,11 @@
 package com.ma.expensy
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -24,6 +29,11 @@ class MainActivity : FlutterActivity() {
     private val methodChannelName = "com.ma.expensy/quick_add"
     private val eventChannelName = "com.ma.expensy/quick_add_stream"
     private var eventSink: EventChannel.EventSink? = null
+    private var pendingSmsResult: MethodChannel.Result? = null
+
+    private companion object {
+        const val SMS_PERMISSION_REQUEST = 7101
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -36,6 +46,50 @@ class MainActivity : FlutterActivity() {
                     result.success(extractRoute(intent))
                 } else {
                     result.notImplemented()
+                }
+            }
+
+        // The bank reader: the inbox, and the one permission that opens it.
+        //
+        // SMS rather than the bank app's notifications, because it asks one
+        // dialog of him instead of a walk through Settings, and because the
+        // inbox already holds the messages that arrived before this build -
+        // a notification listener can only start from the moment it is
+        // switched on. The rows come back as the phone stores them; which
+        // senders are the bank's is decided in Dart, from the list he keeps,
+        // so changing that list needs no new read of the phone.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "qirsh/bank_sms")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "hasPermission" -> result.success(hasSmsPermission())
+                    "requestPermission" -> requestSmsPermission(result)
+                    "openSettings" -> {
+                        try {
+                            startActivity(
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:$packageName")
+                                )
+                            )
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("no_settings", e.message, null)
+                        }
+                    }
+                    "readMessages" -> {
+                        if (!hasSmsPermission()) {
+                            result.error("no_permission", "the inbox is not readable", null)
+                            return@setMethodCallHandler
+                        }
+                        val sinceMs = (call.argument<Number>("sinceMs") ?: 0).toLong()
+                        val limit = (call.argument<Number>("limit") ?: 500).toInt()
+                        try {
+                            result.success(readInbox(sinceMs, limit))
+                        } catch (e: Exception) {
+                            result.error("read_failed", e.message, null)
+                        }
+                    }
+                    else -> result.notImplemented()
                 }
             }
 
@@ -145,6 +199,66 @@ class MainActivity : FlutterActivity() {
         if (route != null) {
             eventSink?.success(route)
         }
+    }
+
+    private fun hasSmsPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun requestSmsPermission(result: MethodChannel.Result) {
+        if (hasSmsPermission()) {
+            result.success(true)
+            return
+        }
+        pendingSmsResult = result
+        requestPermissions(arrayOf(Manifest.permission.READ_SMS), SMS_PERMISSION_REQUEST)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != SMS_PERMISSION_REQUEST) return
+        val granted = grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        pendingSmsResult?.success(granted)
+        pendingSmsResult = null
+    }
+
+    /**
+     * The inbox rows from [sinceMs] on, newest first, at most [limit] of them.
+     * Only the four fields the reader uses are asked for, so a message body
+     * that is not the bank's is never loaded into memory in the first place
+     * beyond what the provider hands back.
+     */
+    private fun readInbox(sinceMs: Long, limit: Int): List<Map<String, Any?>> {
+        val rows = ArrayList<Map<String, Any?>>()
+        val cursor = contentResolver.query(
+            Uri.parse("content://sms/inbox"),
+            arrayOf("_id", "address", "body", "date"),
+            "date >= ?",
+            arrayOf(sinceMs.toString()),
+            "date DESC"
+        ) ?: return rows
+        cursor.use { c ->
+            val idIdx = c.getColumnIndex("_id")
+            val addressIdx = c.getColumnIndex("address")
+            val bodyIdx = c.getColumnIndex("body")
+            val dateIdx = c.getColumnIndex("date")
+            while (c.moveToNext() && rows.size < limit) {
+                rows.add(
+                    mapOf(
+                        "id" to (if (idIdx >= 0) c.getString(idIdx) else ""),
+                        "address" to (if (addressIdx >= 0) c.getString(addressIdx) else ""),
+                        "body" to (if (bodyIdx >= 0) c.getString(bodyIdx) else ""),
+                        "dateMs" to (if (dateIdx >= 0) c.getLong(dateIdx) else 0L)
+                    )
+                )
+            }
+        }
+        return rows
     }
 
     private fun extractRoute(intent: Intent?): String? {

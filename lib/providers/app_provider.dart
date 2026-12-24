@@ -22,6 +22,9 @@ import '../database/app_database.dart';
 import '../database/cashew_categories.dart';
 import '../database/db_helper.dart';
 import '../services/exchange_rate_service.dart';
+import '../services/bank_sms.dart';
+import '../services/bank_message_parser.dart';
+import 'package:crypto/crypto.dart' as crypto;
 import '../services/notification_service.dart';
 import '../services/lended_notification_service.dart';
 import '../services/budget_notification_service.dart';
@@ -99,6 +102,11 @@ class AppSettings {
   bool   hapticsEnabled;
   List<String> pinnedWidgetAccountIds;
 
+  /// The senders whose messages are the bank's: SMS sender ids ("CIB") and
+  /// phone numbers, as he typed them. Empty means the reader has not been told
+  /// whose messages to read, and it reads nothing until he says.
+  List<String> bankSenders;
+
   /// One switch per reminder family, each guarding its own scheduler, and the
   /// lead time the advance notice fires at. Five families schedule today; the
   /// daily reminder and budget alerts have their own switches above.
@@ -163,6 +171,7 @@ class AppSettings {
     this.dailyReminderTime = '22:00',
     this.hapticsEnabled = true,
     this.pinnedWidgetAccountIds = const [],
+    this.bankSenders = const [],
     this.remindersCards = true,
     this.remindersLoans = true,
     this.remindersCertificates = true,
@@ -198,6 +207,7 @@ class AppSettings {
     'dailyReminderTime': dailyReminderTime,
     'hapticsEnabled': hapticsEnabled,
     'pinnedWidgetAccountIds': pinnedWidgetAccountIds,
+    'bankSenders': bankSenders,
     'remindersCards': remindersCards,
     'remindersLoans': remindersLoans,
     'remindersCertificates': remindersCertificates,
@@ -286,6 +296,7 @@ class AppSettings {
       dailyReminderTime: (j['dailyReminderTime'] as String?) ?? '22:00',
       hapticsEnabled: (j['hapticsEnabled'] as bool?) ?? true,
       pinnedWidgetAccountIds: (j['pinnedWidgetAccountIds'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      bankSenders: (j['bankSenders'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
       remindersCards: (j['remindersCards'] as bool?) ?? true,
       remindersLoans: (j['remindersLoans'] as bool?) ?? true,
       remindersCertificates: (j['remindersCertificates'] as bool?) ?? true,
@@ -569,6 +580,7 @@ class AppProvider extends ChangeNotifier {
     );
     applyDefaultPeriod();
     await loadActivityLog();
+    await loadBankMessages();
     try {
       await loadTrashSettings();
     } catch (_) {}
@@ -1043,6 +1055,7 @@ class AppProvider extends ChangeNotifier {
       case 'textScale': settings.textScale = (value as num).toDouble().clamp(0.9, 1.3).toDouble(); break;
       case 'defaultPeriod': settings.defaultPeriod = value as String; break;
       case 'pinnedWidgetAccountIds': settings.pinnedWidgetAccountIds = value as List<String>; break;
+      case 'bankSenders': settings.bankSenders = List<String>.from(value as List); break;
       case 'minCashReserve': settings.minCashReserve = (value as num).toDouble(); break;
       case 'homeLayout': settings.homeLayout = List<String>.from(value as List); break;
     }
@@ -2257,6 +2270,27 @@ class AppProvider extends ChangeNotifier {
       statementBalance = (debt - unbilledBalance).clamp(0.0, debt);
     }
 
+    // A stated figure wins while it belongs to this statement. The bank's
+    // own number is right even when the app missed an entry, which is the
+    // whole reason for reading the message; once the cycle has moved on the
+    // statement it described is closed and the calculation takes over.
+    var statementSource = StatementSource.calculated;
+    final stated = acc.statementAmount;
+    final statedOn = (acc.statementAmountDate == null ||
+            acc.statementAmountDate!.isEmpty)
+        ? null
+        : DateTime.tryParse(acc.statementAmountDate!);
+    if (!isFullyPaid &&
+        stated != null &&
+        stated >= 0 &&
+        statedOn != null &&
+        statedOn.year == statementDate.year &&
+        statedOn.month == statementDate.month &&
+        statedOn.day == statementDate.day) {
+      statementBalance = stated;
+      statementSource = StatementSource.parse(acc.statementAmountSource);
+    }
+
     double minPayment = 0.0;
     if (!isFullyPaid) {
       if (acc.minPaymentAmount != null && acc.minPaymentAmount! > 0) {
@@ -2278,6 +2312,7 @@ class AppProvider extends ChangeNotifier {
       previousStatementDate: prevStatementDate,
       dueDate: dueDate,
       statementBalance: statementBalance,
+      statementSource: statementSource,
       unbilledBalance: unbilledBalance,
       totalOutstandingDebt: debt,
       creditLimit: limit,
@@ -8833,5 +8868,277 @@ class AppProvider extends ChangeNotifier {
       return _sameWords(words, _dupeWords(t.description));
     }).toList();
   }
+  // ── Bank reader ─────────────────────────────────────────────────────────
+  //
+  // Stage 1: the app reads what the bank sent, shows him what it understood,
+  // and writes an entry only for a message he accepts. Nothing is written
+  // before that, and a rejected message writes nothing at all - it stays a row
+  // with the raw text, so the same message cannot come back on the next scan
+  // and be judged again by accident.
+
+  /// Every message the reader has stored, newest first.
+  List<BankMessage> bankMessages = [];
+
+  /// Set while a scan is running, so the screen can say so instead of
+  /// offering the button twice.
+  bool bankScanning = false;
+
+  /// Why the last scan stored nothing, when it stored nothing for a reason
+  /// worth saying (no permission, no senders, no messages in the window).
+  String bankScanNote = '';
+
+  List<BankMessage> get bankPending =>
+      bankMessages.where((m) => m.isPending).toList();
+
+  Future<void> loadBankMessages() async {
+    try {
+      final rows = await AppDatabase.instance
+          .customSelect(
+              'SELECT * FROM bank_messages ORDER BY received_at DESC LIMIT 500')
+          .get();
+      bankMessages = rows.map((r) => BankMessage.fromMap(r.data)).toList();
+    } catch (_) {
+      bankMessages = [];
+    }
+  }
+
+  /// Reads the phone's inbox and stores every message from a configured
+  /// sender that is not already stored. Returns how many were new.
+  ///
+  /// The window starts at the newest message already held (less two days, so
+  /// a message that arrives while the phone is off is still caught) and never
+  /// reaches further back than a year: a first scan of a year of bank
+  /// messages is a review he can get through, and older ones can be asked for
+  /// later by widening the window.
+  Future<int> scanBankMessages() async {
+    final senders =
+        settings.bankSenders.map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+    if (senders.isEmpty) {
+      bankScanNote = 'no_senders';
+      notifyListeners();
+      return 0;
+    }
+    if (!await BankSms.hasPermission()) {
+      bankScanNote = 'no_permission';
+      notifyListeners();
+      return 0;
+    }
+    bankScanning = true;
+    bankScanNote = '';
+    notifyListeners();
+
+    try {
+      final now = DateTime.now();
+      var since = now.subtract(const Duration(days: 365));
+      final newest = bankMessages.isEmpty ? null : bankMessages.first.receivedAt;
+      if (newest != null) {
+        final fromNewest = newest.subtract(const Duration(days: 2));
+        if (fromNewest.isAfter(since)) since = fromNewest;
+      }
+
+      final inbox = await BankSms.read(since: since);
+      final known = bankMessages.map((m) => m.id).toSet();
+      var added = 0;
+
+      for (final row in inbox) {
+        final mine = senders.any((s) => BankMessageParser.senderMatches(row.sender, s));
+        if (!mine) continue;
+        final id = row.platformId.isNotEmpty
+            ? 'sms:${row.platformId}'
+            : 'sms:${crypto.sha1.convert(utf8.encode('${row.sender}|${row.receivedAt.millisecondsSinceEpoch}|${row.body}'))}';
+        if (known.contains(id)) continue;
+
+        final parse = BankMessageParser.read(row.body, receivedAt: row.receivedAt);
+        final msg = BankMessage(
+          id: id,
+          sender: row.sender,
+          body: row.body,
+          receivedAt: row.receivedAt,
+          storedAt: now,
+          parse: parse,
+        );
+        await AppDatabase.instance.customStatement(
+          'INSERT OR IGNORE INTO bank_messages '
+          '(id, sender, body, received_at, stored_at, state, parse_json, transaction_id, decided_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [
+            msg.id,
+            msg.sender,
+            msg.body,
+            msg.receivedAt.toIso8601String(),
+            msg.storedAt.toIso8601String(),
+            msg.state,
+            msg.parse == null ? null : jsonEncode(msg.parse!.toJson()),
+            null,
+            null,
+          ],
+        );
+        known.add(id);
+        added++;
+      }
+
+      if (added == 0) bankScanNote = 'nothing_new';
+      await loadBankMessages();
+      return added;
+    } finally {
+      bankScanning = false;
+      notifyListeners();
+    }
+  }
+
+  /// Accepts or rejects one message.
+  ///
+  /// Accepting writes what the message says, and only what it says: a charge
+  /// becomes an expense on the card it names, a statement fills the card's
+  /// statement slot with the figure the bank stated, and a payment is marked
+  /// accepted without an entry because the account it came from is stage 2's
+  /// question. Rejecting writes nothing but the decision.
+  Future<BankDecision> decideBankMessage(BankMessage m,
+      {required bool accept}) async {
+    if (!accept) {
+      await _writeBankDecision(m.id, 'rejected', null);
+      await loadBankMessages();
+      notifyListeners();
+      return BankDecision.rejected;
+    }
+
+    final parse = m.parse;
+    final account = _accountForLast4(parse?.last4);
+
+    if (parse == null || parse.amount == null) {
+      await _writeBankDecision(m.id, 'accepted', null);
+      await loadBankMessages();
+      notifyListeners();
+      return BankDecision.acceptedNothing;
+    }
+
+    if (parse.kind == BankMessageKind.statement) {
+      if (account == null) return BankDecision.needsAccount;
+      final day = parse.date ?? m.receivedAt;
+      final closed = DateTime(day.year, day.month, day.day);
+      await updateAccount(account.copyWith(
+        statementAmount: parse.amount,
+        statementAmountDate: closed.toIso8601String(),
+        statementAmountSource: StatementSource.bank.key,
+      ));
+      await _writeBankDecision(m.id, 'accepted', null);
+      await loadBankMessages();
+      notifyListeners();
+      return BankDecision.statementStored;
+    }
+
+    if (parse.kind != BankMessageKind.charge) {
+      // A payment names no account on this side: marking it accepted records
+      // that the bank said so, and leaves the money to stage 2.
+      await _writeBankDecision(m.id, 'accepted', null);
+      await loadBankMessages();
+      notifyListeners();
+      return BankDecision.acceptedNothing;
+    }
+
+    if (account == null) return BankDecision.needsAccount;
+
+    final date = parse.date ?? m.receivedAt;
+    final sameDay = DateTime(date.year, date.month, date.day);
+    final existing = transactions
+        .where((t) =>
+            t.accountId == account.id &&
+            t.type == 'expense' &&
+            !t.isTransfer &&
+            (t.amount - parse.amount!).abs() < 0.01 &&
+            DateTime(t.date.year, t.date.month, t.date.day)
+                    .difference(sameDay)
+                    .inDays
+                    .abs() <=
+                1)
+        .toList();
+    if (existing.isNotEmpty) {
+      // He already has this one, typed or imported. Writing it again would
+      // double what he spent, so the message is linked to the row it matches
+      // and the screen says so.
+      await _writeBankDecision(m.id, 'accepted', existing.first.id);
+      await loadBankMessages();
+      notifyListeners();
+      return BankDecision.alreadyRecorded;
+    }
+
+    final entryId = _uuid.v4();
+    await addTransaction(AppTransaction(
+      id: entryId,
+      type: 'expense',
+      amount: parse.amount!,
+      description: (parse.merchant != null && parse.merchant!.isNotEmpty)
+          ? parse.merchant!
+          : m.sender,
+      accountId: account.id,
+      categoryId: 'cw_general_misc',
+      date: date,
+      note: m.body,
+      currency: parse.currency.isEmpty ? account.currency : parse.currency,
+    ));
+    await _writeBankDecision(m.id, 'accepted', entryId);
+    await loadBankMessages();
+    notifyListeners();
+    return BankDecision.entryWritten;
+  }
+
+  /// The card or account a message is about, by its last four digits.
+  Account? _accountForLast4(String? last4) {
+    if (last4 == null || last4.isEmpty) return null;
+    for (final a in accounts) {
+      if (a.cardNumberLast4 == last4) return a;
+    }
+    return null;
+  }
+
+  Future<void> _writeBankDecision(
+      String id, String state, String? transactionId) async {
+    await AppDatabase.instance.customStatement(
+      'UPDATE bank_messages SET state = ?, transaction_id = ?, decided_at = ? WHERE id = ?',
+      [state, transactionId, DateTime.now().toIso8601String(), id],
+    );
+  }
+
+  /// Stores a statement figure he typed himself, on the same slot the bank's
+  /// message fills, so the card page has one figure and one source for it.
+  Future<void> setCardStatement({
+    required Account account,
+    required double? amount,
+    required DateTime? closedOn,
+    required StatementSource source,
+  }) async {
+    await updateAccount(account.copyWith(
+      statementAmount: amount,
+      statementAmountDate: closedOn?.toIso8601String(),
+      statementAmountSource: source.key,
+      clearStatement: amount == null,
+    ));
+    notifyListeners();
+  }
+
+
 }
 
+/// What accepting one bank message did.
+enum BankDecision {
+  /// He rejected it: nothing was written.
+  rejected,
+
+  /// Accepted, but the message asked for nothing to be written (a payment, or
+  /// a message the reader understood too little of).
+  acceptedNothing,
+
+  /// A charge was written as an expense on the card it named.
+  entryWritten,
+
+  /// The card already had this amount on that day; the message was linked to
+  /// the entry rather than doubling it.
+  alreadyRecorded,
+
+  /// A statement figure was stored on the card it belongs to.
+  statementStored,
+
+  /// The message names a card this app does not hold. Nothing was written and
+  /// the message stays pending, so adding the card and accepting again works.
+  needsAccount,
+}
