@@ -7829,6 +7829,30 @@ abstract class AppLocalizations {
   /// **'Don\'t forget to log today\'s spending.'**
   String get notif_dailyReminderBody;
 
+  /// No description provided for @notif_updateReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Qirsh update {version} is ready'**
+  String notif_updateReadyTitle(String version);
+
+  /// No description provided for @notif_updateReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see what\'s new and update.'**
+  String get notif_updateReadyBody;
+
+  /// No description provided for @notif_updateChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'App updates'**
+  String get notif_updateChannelName;
+
+  /// No description provided for @notif_updateChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A notice when a newer build of Qirsh is published.'**
+  String get notif_updateChannelDescription;
+
   /// No description provided for @notif_lendedDueTitle.
   ///
   /// In en, this message translates to:

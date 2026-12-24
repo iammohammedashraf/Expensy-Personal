@@ -4470,6 +4470,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notif_dailyReminderBody => 'لا تنسَ تسجيل مصروفات اليوم.';
 
   @override
+  String notif_updateReadyTitle(String version) {
+    return 'تحديث قرش $version جاهز';
+  }
+
+  @override
+  String get notif_updateReadyBody => 'اضغط لعرض الجديد والتحديث.';
+
+  @override
+  String get notif_updateChannelName => 'تحديثات التطبيق';
+
+  @override
+  String get notif_updateChannelDescription =>
+      'إشعار عند نشر إصدار أحدث من قرش.';
+
+  @override
   String notif_lendedDueTitle(String emoji, String name) {
     return '$emoji مستحق: $name';
   }

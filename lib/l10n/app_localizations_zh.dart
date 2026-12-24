@@ -4330,6 +4330,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notif_dailyReminderBody => '别忘了记录今天的消费。';
 
   @override
+  String notif_updateReadyTitle(String version) {
+    return 'Qirsh update $version is ready';
+  }
+
+  @override
+  String get notif_updateReadyBody => 'Tap to see what\'s new and update.';
+
+  @override
+  String get notif_updateChannelName => 'App updates';
+
+  @override
+  String get notif_updateChannelDescription =>
+      'A notice when a newer build of Qirsh is published.';
+
+  @override
   String notif_lendedDueTitle(String emoji, String name) {
     return '$emoji 到期: $name';
   }
