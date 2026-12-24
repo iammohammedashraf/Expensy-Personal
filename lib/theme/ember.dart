@@ -888,13 +888,17 @@ class EmberRow extends StatelessWidget {
           ),
           if (sub != null) ...[
             const SizedBox(height: 2),
+            // Two lines, never an ellipsis: the second line exists to say
+            // where the money goes, and a cut sentence says less than no line
+            // at all.
             Text(
               sub!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              softWrap: true,
               style: const TextStyle(
                 color: Ember.faint,
                 fontSize: 11.5,
+                height: 1.3,
                 fontWeight: FontWeight.w500,
               ),
             ),

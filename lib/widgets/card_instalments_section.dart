@@ -951,11 +951,28 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     final costs = <Widget>[
       // Interest, with its unit inside the line it governs: a rate on what is
       // financed, or a fixed amount financed and spread the same way.
+      // The value sits in the row's own value column, before the switch: as a
+      // band of its own under the row it read as an empty row that happened to
+      // have a number in it.
       EmberRow(
         key: const Key('instalmentInterest'),
         icon: Icons.percent_rounded,
         label: l10n.card_instalmentInterestLabel,
         accent: cardColor,
+        hugValue: true,
+        labelMaxLines: 2,
+        valueWidget: Text(
+          _amountInUnit(l10n, _interestText, _interestFixed, currencyLabel),
+          key: const Key('instalmentInterestValue'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.end,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: _interestValue > 0 ? cardColor : Ember.muted,
+          ),
+        ),
         trailing: EntryPills(
           label: null,
           accent: cardColor,
@@ -975,23 +992,6 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
           ],
         ),
         onTap: _openInterestSheet,
-      ),
-      // The value sits on the same trailing column as every other row's value
-      // on this sheet, one line under the row that carries it.
-      Padding(
-        padding: const EdgeInsetsDirectional.only(top: 2, bottom: 8, end: 4),
-        child: Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Text(
-            _amountInUnit(l10n, _interestText, _interestFixed, currencyLabel),
-            key: const Key('instalmentInterestValue'),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: _interestValue > 0 ? cardColor : Ember.muted,
-            ),
-          ),
-        ),
       ),
       // What he pays today. Both charges below are charged from this payment,
       // so it comes before them rather than after.
