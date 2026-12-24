@@ -243,7 +243,12 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(loanPayments, loanPayments.origin);
             }
             // Rows written before the month was recorded: their date is the
-            // best statement of which month they answered.
+            // best statement of which month they answered - and it is the
+            // *only* one, because the old code keyed a settled month off the
+            // payment's date too. So this is inherited, not correct: a
+            // February instalment paid on 25 January derives January here,
+            // exactly as the old build read it. Nothing in the stored data
+            // distinguishes the two, so it cannot be reconstructed better.
             await customStatement(
                 "UPDATE loan_payments SET settled_month = substr(date, 1, 7) "
                 "WHERE settled_month IS NULL AND date IS NOT NULL");

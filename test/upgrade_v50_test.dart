@@ -112,6 +112,62 @@ void main() {
     }
   });
 
+
+  test('legacy rows inherit the month from their date, and that is pinned',
+      () async {
+    // The old build decided which month a payment settled from the date it
+    // was paid, so a February instalment paid on 25 January marked January.
+    // The upgrade cannot tell the two apart from the stored data, so it
+    // derives the month from the date - inherited meaning, not correct
+    // meaning. This case exists so nobody later reads it as trustworthy.
+    SharedPreferences.setMockInitialValues({});
+    mockBackupPlatformChannels();
+    final file = File(
+        '${Directory.systemTemp.path}/qirsh_upgrade_legacy_${DateTime.now().microsecondsSinceEpoch}.sqlite');
+    var db = AppDatabase(NativeDatabase(file));
+    AppDatabase.setInstanceForTesting(db);
+    await db.insertMap('loans', {
+      'id': 'ln1',
+      'name': 'Car',
+      'principal': 1200.0,
+      'currency': 'EGP',
+      'start_date': DateTime(2026, 1, 1).toIso8601String(),
+      'end_date': DateTime(2027, 1, 1).toIso8601String(),
+      'reminder_day': 10,
+      'reminder_time': '09:00',
+      'is_settled': 0,
+      'notes': '',
+      'created_at': DateTime(2026, 1, 1).toIso8601String(),
+    });
+    await db.insertMap('loan_payments', {
+      'id': 'p1',
+      'loan_id': 'ln1',
+      'date': DateTime(2026, 1, 25).toIso8601String(),
+      'amount': 100.0,
+      'currency': 'EGP',
+      'account_id': null,
+      'notes': '',
+    });
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    await db.customStatement(
+        'ALTER TABLE loan_payments DROP COLUMN settled_month');
+    await db.customStatement('ALTER TABLE loan_payments DROP COLUMN origin');
+    await db.customStatement('PRAGMA user_version = 49');
+    await db.close();
+
+    db = AppDatabase(NativeDatabase(file));
+    AppDatabase.setInstanceForTesting(db);
+    final rows = await db.getAllLoanPayments();
+    expect(rows.single.settledMonth, '2026-01',
+        reason: 'inherited from the payment date, as the old build read it');
+    expect(rows.single.origin, 'logged');
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+    if (file.existsSync()) file.deleteSync();
+  });
+
   test('the schema version is never behind a migration block', () {
     // A block written as `from < N` never runs for a database stamped N or
     // above, so a constant left behind one of them is a column that never
