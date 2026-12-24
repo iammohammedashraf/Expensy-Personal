@@ -648,9 +648,13 @@ String moneyAmount(num amount, String code, {String sign = ''}) {
   // text and before it: the unit sits where the language puts it every time.
   final figureRun = moneyFigure(amount, sign: sign);
   final unitRun = '\u2066$unit\u2069';
+  // The space between the two is a no-break space: the unit is part of the
+  // figure, and a line that runs out of width must wrap before the amount or
+  // after it, never between the number and its currency. The budgets card was
+  // printing "Spent this month: 1,840.00" with "EGP" alone on the next line.
   return Numerals.arabicIndic
-      ? '\u2066$unitRun $figureRun\u2069'
-      : '\u2066$figureRun $unitRun\u2069';
+      ? '\u2066$unitRun\u00A0$figureRun\u2069'
+      : '\u2066$figureRun\u00A0$unitRun\u2069';
 }
 
 /// Parses what the user typed in an amount field: thousands commas and

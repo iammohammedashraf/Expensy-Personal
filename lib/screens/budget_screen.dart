@@ -609,7 +609,11 @@ class _BudgetPacingRow extends StatelessWidget {
         fgColor = isDark ? const Color(0xFF81C784) : kSuccessColor;
         borderTint = kSuccessColor.withValues(alpha: isDark ? 0.35 : 0.22);
         statusIcon = Icons.check_circle_outline_rounded;
-        statusMessage = l10n.pacing_safeToSpend(
+        // The category row answers a narrower question than the header: what
+        // this budget alone has left a day. The header subtracts the bills
+        // still to be paid, which are not this category's bills, so the row
+        // says its own name instead of borrowing "safe to spend".
+        statusMessage = l10n.pacing_leftInBudget(
           formatAmount(pacing.safeDailyAllowance, cur),
           Numerals.count(pacing.daysRemaining),
         );

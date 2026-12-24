@@ -993,6 +993,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String pacing_leftInBudget(Object amount, Object days) {
+    return 'Left in this budget: $amount/day ($days left)';
+  }
+
+  @override
   String pacing_caution(Object amount) {
     return 'Pacing fast — limit to $amount/day';
   }

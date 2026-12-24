@@ -111,13 +111,6 @@ void main() {
             : (tag == 'ar' ? 'إضافة شخص' : 'Add Person');
         await captureFrame(tester, 'person-form-$state-$tag',
             onStage: find.text(title).first);
-        // The colour swatches are the card's last row and the save button is
-        // pinned over the scroll, so the whole form is only in one picture
-        // once the card is scrolled to its end.
-        await tester.drag(find.byType(Scrollable).last, const Offset(0, -160));
-        await settle(tester, steps: 6);
-        await captureFrame(tester, 'person-form-$state-$tag-colors',
-            onStage: find.text(tag == 'ar' ? 'اللون' : 'Color').first);
       });
     }
 

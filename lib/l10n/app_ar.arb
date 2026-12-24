@@ -278,6 +278,7 @@
   "budget_lastWeek": "الأسبوع الماضي",
   "pacing_dailyBudget": "ميزانية اليوم",
   "pacing_safeToSpend": "الصرف الآمن: {amount}/يوم (متبقي {days} أيام)",
+  "pacing_leftInBudget": "متبقي في الباقة: {amount}/يوم (متبقي {days} أيام)",
   "pacing_caution": "صرف متسارع — اضبط الصرف إلى {amount}/يوم",
   "pacing_overPaced": "تنبيه سرعة الصرف — خفف الصرف للبقاء ضمن الميزانية",
   "pacing_budgetExhausted": "استُنفدت الميزانية — لا يوجد مخصص يومي متبقٍ",

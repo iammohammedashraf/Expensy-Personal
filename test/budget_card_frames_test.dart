@@ -23,6 +23,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/theme/ember.dart';
+import 'package:expensy/utils/numerals.dart';
 
 import 'support/capture.dart';
 import 'support/publish_ledger.dart';
@@ -147,7 +148,33 @@ void main() {
           ? 'الميزانية المحددة في الشهر'
           : 'Budgeted per month');
       final dueLine = only(tag == 'ar' ? 'مستحقة قبل' : 'due by');
-      final dailyLine = only(tag == 'ar' ? 'الصرف الآمن' : 'Safe to spend');
+      // The row is named for its own question - what this budget alone has
+      // left a day - so it never reads as the header's safe-to-spend figure.
+      final dailyLine = only(tag == 'ar'
+          ? 'متبقي في الباقة'
+          : 'Left in this budget');
+
+      // A currency never leaves its figure. The English card printed
+      // "Spent this month: 1,840.00" and then "EGP" on a line of its own,
+      // because the space between them was breakable; the builder now joins
+      // them with a no-break space, and this is the assertion that keeps it.
+      // Only the unit is checked, not any word after a number: "31 Dec" is a
+      // date and may break. A plain space between the unit and the figure is
+      // what let the currency fall to its own line.
+      final unit = RegExp.escape(Numerals.currency(cur));
+      for (final line in [spentLine, allowanceLine, dueLine]) {
+        for (final pattern in [
+          '[\\d\\u0660-\\u0669] $unit',
+          '$unit [\\d\\u0660-\\u0669]',
+        ]) {
+          expect(RegExp(pattern).hasMatch(line), isFalse,
+              reason: 'the currency is part of the figure, on one line, in '
+                  'both word orders: "$line"');
+        }
+      }
+      expect(formatAmount(1840, 'EGP').contains('\u00A0'), isTrue,
+          reason: 'the money builder joins the unit to the figure with a '
+              'no-break space');
 
       final spentPrinted = _figure(spentLine);
       final allowancePrinted = _figure(allowanceLine);
@@ -183,6 +210,14 @@ void main() {
               'bills already committed, over the days left: '
               '$allowancePrinted - $spentPrinted - $committedPrinted, over '
               '$daysPrinted');
+
+      // The row subtracts nothing but its own spending: the bills the header
+      // reserves are not this category's bills, and pushing them in would make
+      // the row wrong in the other direction.
+      expect(_figure(dailyLine),
+          closeTo((allowancePrinted - spentPrinted) / daysPrinted, 0.01),
+          reason: 'the row is this budget\'s own remainder a day: '
+              '$allowancePrinted - $spentPrinted, over $daysPrinted');
 
       // And the figure the card draws in its hero is that same daily rate,
       // not a second computation that happens to sit beside it.
