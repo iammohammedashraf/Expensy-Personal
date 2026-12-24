@@ -14,6 +14,7 @@ import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import 'package:flutter/material.dart';
 
+import 'app_theme.dart';
 import 'glass.dart';
 import 'theme_tints.dart';
 import '../widgets/motion.dart';
@@ -1625,7 +1626,12 @@ double emberParseAmount(String text) {
 /// reads as he would type it.
 String emberAmountText(double value) {
   final s = value.toStringAsFixed(2);
-  return s.endsWith('.00') ? s.substring(0, s.length - 3) : s;
+  final plain = s.endsWith('.00') ? s.substring(0, s.length - 3) : s;
+  // Grouped the way the app writes every other figure, so a card seeded with
+  // an amount reads "5,000" beside one seeded from a formatted string that
+  // already carried the comma - and the keypad, which groups what is typed,
+  // does not change the number's shape the moment the person touches it.
+  return groupThousandsText(plain);
 }
 
 class _EmberAccountPicker extends StatefulWidget {

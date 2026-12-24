@@ -11,6 +11,8 @@ import '../utils/snackbar.dart';
 import 'loans_screen.dart';
 import '../utils/numerals.dart';
 import '../widgets/motion.dart';
+import '../widgets/entry_card.dart';
+import '../widgets/app_numeric_keypad.dart';
 
 class LoanDetailScreen extends StatefulWidget {
   final Loan loan;
@@ -478,7 +480,6 @@ class _LogPaymentSheet extends StatefulWidget {
 }
 
 class _LogPaymentSheetState extends State<_LogPaymentSheet> {
-  final _formKey = GlobalKey<FormState>();
   late double _amount;
   String? _accountId;
   bool _noTx = false;
@@ -486,6 +487,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   late DateTime _date;
   bool _skipped = false;
   late double _due;
+  late final TextEditingController _amtCtrl;
 
   bool get _isEdit => widget.existing != null;
 
@@ -506,6 +508,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
       final idx = all.indexWhere((x) => x.id == e.id).clamp(0, widget.loan.durationMonths - 1);
       _due = widget.loan.paymentForMonth(idx);
       if (_skipped) _amount = _due;
+      _amtCtrl = TextEditingController(text: emberAmountText(_amount));
       return;
     }
     final app = context.read<AppProvider>();
@@ -518,6 +521,13 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
     _due = _amount;
     _accountId = widget.loan.accountId;
     _date = DateTime.now();
+    _amtCtrl = TextEditingController(text: emberAmountText(_amount));
+  }
+
+  @override
+  void dispose() {
+    _amtCtrl.dispose();
+    super.dispose();
   }
 
   /// Asks first and spells out what the payment will change before applying.
@@ -584,231 +594,230 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
     return ok ?? false;
   }
 
+  Future<void> _save(AppProvider app, AppLocalizations l10n) async {
+    if (!_skipped && !await _confirm(app, l10n)) return;
+    final nav = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (_isEdit) {
+      final e = widget.existing!;
+      try {
+        await app.updateLoanPayment(LoanPayment(
+          id: e.id,
+          loanId: e.loanId,
+          date: _date,
+          amount: _skipped ? 0.0 : _amount,
+          currency: widget.loan.currency,
+          accountId: (_skipped || _noTx) ? null : _accountId,
+          notes: _notes,
+        ));
+      } on LoanOverpaymentException catch (err) {
+        messenger.showSnackBar(SnackBar(content: Text(err.message)));
+        return;
+      }
+      if (mounted) {
+        nav.pop();
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.loans_paymentUpdated)),
+        );
+      }
+    } else if (_skipped) {
+      await app.skipLoanInstallment(widget.loan,
+          date: _date, notes: _notes.trim().isEmpty ? 'Skipped' : _notes);
+      if (mounted) {
+        nav.pop();
+        messenger.showSnackBar(
+            SnackBar(content: Text(l10n.loans_skippedInstallment)));
+      }
+    } else {
+      final msg =
+          l10n.loans_loggedPayment(formatAmount(_amount, widget.loan.currency));
+      try {
+        await app.payLoanInstallment(
+          widget.loan,
+          amount: _amount,
+          accountId: _accountId,
+          noTransaction: _noTx,
+          notes: _notes,
+          date: _date,
+        );
+      } on LoanOverpaymentException catch (err) {
+        messenger.showSnackBar(SnackBar(content: Text(err.message)));
+        return;
+      }
+      if (mounted) {
+        nav.pop();
+        messenger.showSnackBar(SnackBar(content: Text(msg)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-
+    final localeName = Localizations.localeOf(context).languageCode;
     final accountsList = app.spendableAccounts;
+    final accent = Ember.accent;
 
-    return Form(
-      key: _formKey,
-      child: SheetShell(
-        showHandle: true,
-        title: _isEdit ? l10n.loans_editPayment : l10n.loans_logPayment,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-
-              SegmentedButton<bool>(
-                key: const Key('loanPayStatus'),
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                      value: false,
-                      icon: const Icon(Icons.check_rounded, size: 16),
-                      label: Text(l10n.recurring_pay)),
-                  ButtonSegment(
-                      value: true,
-                      icon: const Icon(Icons.skip_next_rounded, size: 16),
-                      label: Text(l10n.recurring_skip)),
-                ],
-                selected: {_skipped},
-                onSelectionChanged: (v) => setState(() {
-                  _skipped = v.first;
-                  if (!_skipped && _amount <= 0) _amount = _due;
-                }),
-              ),
-              const SizedBox(height: 16),
-
-              // Amount Form Field
-              if (!_skipped) ...[
-              TextFormField(
-                key: ValueKey('amt$_skipped'),
-                initialValue: _amount.toStringAsFixed(2),
-                decoration: InputDecoration(
-                  labelText: l10n.loans_amount,
-                  suffixText: widget.loan.currency,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                ),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: const [ThousandsFormatter()],
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return l10n.error_required;
-                  }
-                  final num = parseAmountText(val);
-                  if (num == null || num <= 0) return l10n.common_invalid;
-                  return null;
-                },
-                onChanged: (val) => setState(() => _amount = parseAmountText(val) ?? 0.0),
-              ),
-              const SizedBox(height: 16),
-
-              // Account + no-transaction toggle
-              PaymentAccountSelector(
+    return EntryCard(
+      title: _isEdit ? l10n.loans_editPayment : l10n.loans_logPayment,
+      titleAction: _isEdit
+          ? IconButton(
+              key: const Key('loanPayDelete'),
+              icon: const Icon(Icons.delete_outline, color: kDangerColor),
+              onPressed: () async {
+                final nav = Navigator.of(context);
+                final messenger = ScaffoldMessenger.of(context);
+                await app.deleteLoanPayment(widget.existing!.id);
+                nav.pop();
+                messenger.showSnackBar(
+                    SnackBar(content: Text(l10n.payEdit_deleted)));
+              },
+            )
+          : null,
+      hero: EntryAmountHero(
+        controller: _amtCtrl,
+        currencyLabel: emberCurrencyLabel(widget.loan.currency, localeName),
+        eyebrow: _skipped ? l10n.recurring_skip : l10n.loans_amount,
+        meta: widget.loan.name,
+        accent: accent,
+        onTapAmount: () => setState(() {}),
+      ),
+      underHero: [
+        // Pay or skip this instalment: the same pair of pills every other
+        // entry card puts under its figure.
+        EntryPills(
+          label: null,
+          accent: accent,
+          options: [
+            EntryPillOption(
+              label: l10n.recurring_pay,
+              selected: !_skipped,
+              color: Ember.income,
+              onTap: () => setState(() {
+                _skipped = false;
+                if (_amount <= 0) _amount = _due;
+                _amtCtrl.text = emberAmountText(_amount);
+              }),
+            ),
+            EntryPillOption(
+              label: l10n.recurring_skip,
+              selected: _skipped,
+              color: Ember.warn,
+              onTap: () => setState(() => _skipped = true),
+            ),
+          ],
+        ),
+      ],
+      rows: [
+        EntryChoiceRow(
+          icon: Icons.calendar_today_outlined,
+          label: l10n.lended_payment_date,
+          // The weekday does not fit beside the time pill without breaking
+          // the label in half ("Dat / e"), and a row that has to choose keeps
+          // the date the person reads back and drops the weekday.
+          value: AppDate('d MMM yyyy', localeName).format(_date),
+          placeholder: '',
+          accent: accent,
+          onTap: () async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: _date,
+              firstDate: DateTime(2000),
+              lastDate: DateTime(2100),
+            );
+            if (picked != null) {
+              setState(() => _date = DateTime(picked.year, picked.month,
+                  picked.day, _date.hour, _date.minute));
+            }
+          },
+          trailing: EmberPill(
+            key: const Key('loanPayTime'),
+            label: AppDate('h:mm a', localeName).format(_date),
+            icon: Icons.schedule_outlined,
+            accent: accent,
+            compact: true,
+            plain: true,
+            onTap: () async {
+              final t = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay.fromDateTime(_date),
+              );
+              if (t != null) {
+                setState(() => _date = DateTime(
+                    _date.year, _date.month, _date.day, t.hour, t.minute));
+              }
+            },
+          ),
+        ),
+        if (!_skipped)
+          // The account the instalment is paid from, as a row like every other
+          // field: it opens the app's own account sheet. The grouped chip wall
+          // under this form was the last one in the app.
+          EntryChoiceRow(
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.loans_account,
+            value: _noTx
+                ? null
+                : app.accountById(_accountId ?? '')?.name,
+            placeholder: l10n.common_none,
+            accent: accent,
+            onTap: () async {
+              final picked = await showEmberAccountSheet(
+                context,
                 accounts: accountsList,
                 selectedId: _accountId,
-                noTransaction: _noTx,
-                label: l10n.loans_account,
-                onAccount: (id) => setState(() => _accountId = id),
-                onNoTransaction: (v) => setState(() => _noTx = v),
-              ),
-              const SizedBox(height: 16),
-              ],
-
-              // Date & time (backdating allowed)
-              PressLift(
-        listenOnly: true,
-        borderRadius: BorderRadius.circular(14),
-        shadowBlur: 10,
-        child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today_outlined),
-                title: Text(
-                  AppDate('EEEE, d MMM yyyy').format(_date),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 13),
-                ),
-                trailing: TextButton.icon(
-                  icon: const Icon(Icons.schedule_outlined, size: 18),
-                  label: Text(AppDate('h:mm a').format(_date)),
-                  onPressed: () async {
-                    final t = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay.fromDateTime(_date),
-                    );
-                    if (t != null) {
-                      setState(() => _date = DateTime(_date.year, _date.month,
-                          _date.day, t.hour, t.minute));
-                    }
-                  },
-                ),
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: _date,
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    setState(() => _date = DateTime(picked.year, picked.month,
-                        picked.day, _date.hour, _date.minute));
-                  }
-                },
-              )),
-              const SizedBox(height: 8),
-
-              // Notes
-              TextFormField(
-                initialValue: _notes,
-                decoration: InputDecoration(
-                  labelText: l10n.loans_notes,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                ),
-                maxLines: 2,
-                onChanged: (val) => setState(() => _notes = val),
-              ),
-              const SizedBox(height: 20),
-
-              // Log Button
-              FilledButton(
-                style: sheetActionStyle(),
-                onPressed: () async {
-                  if (!_formKey.currentState!.validate()) return;
-                  if (!_skipped && !await _confirm(app, l10n)) return;
-                  final nav = Navigator.of(context);
-                  final messenger = ScaffoldMessenger.of(context);
-
-                  if (_isEdit) {
-                    final e = widget.existing!;
-                    try {
-                      await app.updateLoanPayment(LoanPayment(
-                        id: e.id,
-                        loanId: e.loanId,
-                        date: _date,
-                        amount: _skipped ? 0.0 : _amount,
-                        currency: widget.loan.currency,
-                        accountId: (_skipped || _noTx) ? null : _accountId,
-                        notes: _notes,
-                      ));
-                    } on LoanOverpaymentException catch (err) {
-                      messenger.showSnackBar(
-                          SnackBar(content: Text(err.message)));
-                      return;
-                    }
-                    if (mounted) {
-                      nav.pop();
-                      messenger.showSnackBar(
-                        SnackBar(content: Text(l10n.loans_paymentUpdated)),
-                      );
-                    }
-                  } else if (_skipped) {
-                    await app.skipLoanInstallment(widget.loan,
-                        date: _date,
-                        notes: _notes.trim().isEmpty ? 'Skipped' : _notes);
-                    if (mounted) {
-                      nav.pop();
-                      messenger.showSnackBar(SnackBar(
-                          content: Text(l10n.loans_skippedInstallment)));
-                    }
-                  } else {
-                    final msg = l10n.loans_loggedPayment(
-                        formatAmount(_amount, widget.loan.currency));
-                    try {
-                      await app.payLoanInstallment(
-                        widget.loan,
-                        amount: _amount,
-                        accountId: _accountId,
-                        noTransaction: _noTx,
-                        notes: _notes,
-                        date: _date,
-                      );
-                    } on LoanOverpaymentException catch (err) {
-                      messenger.showSnackBar(
-                          SnackBar(content: Text(err.message)));
-                      return;
-                    }
-                    if (mounted) {
-                      nav.pop();
-                      messenger.showSnackBar(
-                        SnackBar(content: Text(msg)),
-                      );
-                    }
-                  }
-                },
-                child: Text(_isEdit
-                    ? l10n.loans_editPayment
-                    : (_skipped ? l10n.recurring_skip : l10n.loans_logPayment)),
-              ),
-              if (_isEdit) ...[
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  key: const Key('loanPayDelete'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: kDangerColor,
-                    side: BorderSide(color: kDangerColor.withValues(alpha: 0.5)),
-                  ),
-                  icon: const Icon(Icons.delete_outline, size: 18),
-                  label: Text(l10n.payEdit_delete),
-                  onPressed: () async {
-                    final nav = Navigator.of(context);
-                    final messenger = ScaffoldMessenger.of(context);
-                    await app.deleteLoanPayment(widget.existing!.id);
-                    nav.pop();
-                    messenger.showSnackBar(
-                        SnackBar(content: Text(l10n.payEdit_deleted)));
-                  },
-                ),
-              ],
-            ],
+                title: l10n.loans_account,
+                splitFormat: (v) => formatAmount(v, widget.loan.currency),
+              );
+              if (picked?.id != null) {
+                setState(() {
+                  _accountId = picked!.id;
+                  _noTx = false;
+                });
+              }
+            },
           ),
-        ],
-      ),
+        if (!_skipped)
+          // Paid from money he has outside the app: no transaction is written.
+          EmberRow(
+            icon: Icons.block,
+            label: l10n.payment_noTransactionTitle,
+            accent: accent,
+            trailing: Switch(
+              key: const Key('noTxToggle'),
+              value: _noTx,
+              activeThumbColor: accent,
+              onChanged: (v) => setState(() => _noTx = v),
+            ),
+            onTap: () => setState(() => _noTx = !_noTx),
+          ),
+        EntryTextRow(
+          icon: Icons.notes_rounded,
+          label: l10n.loans_notes,
+          controller: TextEditingController(text: _notes),
+          hint: l10n.loans_notes,
+          maxLines: 2,
+          accent: accent,
+          onChanged: (v) => _notes = v,
+        ),
+      ],
+      extras: const [],
+      keypad: _skipped
+          ? null
+          : AppNumericKeypad(
+              ember: true,
+              compact: true,
+              controller: _amtCtrl,
+              onChanged: (v) =>
+                  setState(() => _amount = parseAmountText(v) ?? 0),
+            ),
+      saveLabel: _isEdit
+          ? l10n.loans_editPayment
+          : (_skipped ? l10n.recurring_skip : l10n.loans_logPayment),
+      saveKey: const Key('loanPaySave'),
+      onSave: () => _save(app, l10n),
     );
   }
 }
