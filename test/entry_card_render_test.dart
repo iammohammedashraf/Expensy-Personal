@@ -6,8 +6,12 @@
 // frames to this file rather than starting a new one, so the set reads as the
 // one card it is.
 
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,6 +22,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/assets_screen.dart';
 import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/screens/categories_screen.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
@@ -180,6 +185,43 @@ void main() {
         reason: 'and not as a Latin 7 beside it');
   });
 
+
+  // One Arabic frame with the numeral set on, so the evidence for his digits
+  // rule is a picture and not a test name: the amount, the keypad and the
+  // dates all in Arabic-Indic on the same card. The harness's own Latin face
+  // has no Arabic-Indic glyphs, so the Arabic face is served under the name the
+  // app's default family resolves to for this frame only.
+  testWidgets('the Arabic loan card in Arabic-Indic digits', (tester) async {
+    await loadTestFonts();
+    final loader = FontLoader('Roboto');
+    for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
+      loader.addFont(Future.value(ByteData.view(
+          File('assets/fonts/Tajawal-$weight.ttf').readAsBytesSync().buffer)));
+    }
+    await loader.load();
+
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(() => Numerals.setArabicIndic(false));
+
+    final app = await _seed();
+    await tester.pumpWidget(_app(app, const LoansScreen(), const Locale('ar')));
+    await settle(tester);
+    Numerals.setLanguageCode('ar');
+    openLoanSheet(tester.element(find.byType(LoansScreen)));
+    await settle(tester);
+    // A figure to look at, typed on the keypad the way he would.
+    await tester.tap(find.text('\u0664').last);
+    await tester.tap(find.text('\u0660').last);
+    await tester.tap(find.text('\u0660').last);
+    await settle(tester);
+
+    await captureFrame(tester, 'entry-loan-ar-indic',
+        onStage: find.byType(EntryCard));
+  });
+
   for (final locale in const [Locale('en'), Locale('ar')]) {
     final tag = locale.languageCode;
 
@@ -332,6 +374,27 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the loan form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-loan-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The category card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const CategoriesScreen(), locale));
+      await settle(tester);
+
+      CategoriesScreen.openSheet(tester.element(find.byType(CategoriesScreen)));
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the category form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-category-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });

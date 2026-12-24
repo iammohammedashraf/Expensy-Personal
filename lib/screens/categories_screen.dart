@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
 import '../models/models.dart';
+import '../widgets/entry_card.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../utils/haptics.dart';
@@ -154,12 +155,14 @@ class CategoriesScreen extends StatelessWidget {
       ),
       floatingActionButton: FintechFab(
         tooltip: l10n.categories_addCategory,
-        onPressed: () => _openSheet(context),
+        onPressed: () => CategoriesScreen.openSheet(context),
       ),
     );
   }
 
-  static void _openSheet(
+  /// Opens the add/edit form. Public so the harness can reach the same form
+  /// the add button opens.
+  static void openSheet(
     BuildContext context, {
     AppCategory? existing,
     String? initialParentId,
@@ -232,7 +235,7 @@ class _CatTile extends StatelessWidget {
                 tooltip: l10n.categories_addSubcategory,
                 icon: Icon(Icons.add_circle_outline_rounded,
                     size: 18, color: cs.primary),
-                onPressed: () => CategoriesScreen._openSheet(
+                onPressed: () => CategoriesScreen.openSheet(
                   context,
                   initialParentId: cat.id,
                   initialType: cat.type,
@@ -241,7 +244,7 @@ class _CatTile extends StatelessWidget {
               IconButton(
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   onPressed: () =>
-                      CategoriesScreen._openSheet(context, existing: cat)),
+                      CategoriesScreen.openSheet(context, existing: cat)),
               IconButton(
                   icon: Icon(Icons.delete_outline_rounded,
                       size: 18, color: cs.error),
@@ -294,7 +297,7 @@ class _CatTile extends StatelessWidget {
                                 IconButton(
                                   visualDensity: VisualDensity.compact,
                                   icon: const Icon(Icons.edit_outlined, size: 16),
-                                  onPressed: () => CategoriesScreen._openSheet(
+                                  onPressed: () => CategoriesScreen.openSheet(
                                     context,
                                     existing: sub,
                                   ),
@@ -347,7 +350,7 @@ void showCategoryEditorSheet(
   String? initialParentId,
   String? initialType,
 }) {
-  CategoriesScreen._openSheet(
+  CategoriesScreen.openSheet(
     context,
     existing: existing,
     initialParentId: initialParentId,
@@ -475,263 +478,189 @@ class _CategorySheetState extends State<CategorySheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final app = context.watch<AppProvider>();
+    final colour = Color(_color);
+    final parents = app.userCategories
+        .where((c) => c.parentId == null && c.type == _type)
+        .toList();
+    final parent = _parentId == null ? null : app.categoryById(_parentId!);
 
-    return SheetShell(
-      showHandle: true,
-      children: [
-              // ── Title + live preview ────────────────────────────────────
-              Row(children: [
-                Expanded(
-                  child: Text(
-                      isEdit
-                          ? l10n.categories_editCategory
-                          : l10n.categories_addCategory,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                ),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Color(_color).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(_previewIcon, color: Color(_color), size: 20),
-                    if (_nameCtrl.text.isNotEmpty) ...[
-                      const SizedBox(width: 6),
-                      Text(_nameCtrl.text,
-                          style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: Color(_color),
-                              fontSize: 13)),
-                    ],
-                  ]),
-                ),
-              ]),
-              const SizedBox(height: 16),
-
-              // ── Name ────────────────────────────────────────────────────
-              TextField(
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
-                controller: _nameCtrl,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: l10n.categories_categoryName,
-                  prefixIcon: const Icon(Icons.label_outline_rounded),
-                  errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                      ? l10n.error_required
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // ── Arabic name (optional) ──────────────────────────────────
-              TextField(
-                key: const Key('categoryNameAr'),
-                controller: _nameArCtrl,
-                textDirection: TextDirection.rtl,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: l10n.categories_nameArabic,
-                  helperText: l10n.categories_nameArabicHint,
-                  prefixIcon: const Icon(Icons.translate_rounded),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // ── Type (add only) ─────────────────────────────────────────
-              if (!isEdit) ...[
-                TypeToggleChips(
-                  selectedValue: _type,
-                  firstValue: 'expense',
-                  firstLabel: l10n.categories_expense,
-                  firstLightTint: kDangerColor.withValues(alpha: 0.12),
-                  secondValue: 'income',
-                  secondLabel: l10n.categories_income,
-                  secondLightTint: kSuccessColor.withValues(alpha: 0.12),
-                  onChanged: (v) => setState(() {
-                    _type = v;
-                    _parentId = null;
-                  }),
-                ),
-                const SizedBox(height: 14),
+    return EntryCard(
+      title: isEdit
+          ? l10n.categories_editCategory
+          : l10n.categories_addCategory,
+      // The category as it will read in a list: its icon and its name in its
+      // own colour, so the two fields under it are being chosen against
+      // something rather than in the abstract.
+      titleAction: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: colour.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(_previewIcon, color: colour, size: 20),
+          if (_nameCtrl.text.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            Text(_nameCtrl.text,
+                style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: colour,
+                    fontSize: 13)),
+          ],
+        ]),
+      ),
+      rows: [
+        EntryTextRow(
+          rowKey: const Key('categoryName'),
+          icon: Icons.label_outline_rounded,
+          label: l10n.categories_categoryName,
+          controller: _nameCtrl,
+          hint: l10n.categories_categoryName,
+          accent: colour,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('categoryNameAr'),
+          icon: Icons.translate_rounded,
+          label: l10n.categories_nameArabic,
+          controller: _nameArCtrl,
+          hint: l10n.categories_nameArabicHint,
+          accent: colour,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryChoiceRow(
+          icon: Icons.account_tree_outlined,
+          label: l10n.categories_parentCategory,
+          value: parent == null
+              ? null
+              : app.localizedCategoryName(parent, l10n),
+          placeholder: l10n.categories_noneRoot,
+          accent: colour,
+          onTap: () async {
+            final picked = await showEmberOptionSheet<String>(
+              context,
+              title: l10n.categories_parentCategory,
+              selected: _parentId ?? '',
+              options: [
+                (l10n.categories_noneRoot, ''),
+                for (final p in parents)
+                  (app.localizedCategoryName(p, l10n), p.id),
               ],
-
-              // ── Parent Category (Subcategory support) ───────────────────
-              Builder(builder: (ctx) {
-                final app = ctx.watch<AppProvider>();
-                final hasChildren = isEdit &&
-                    app.subcategoriesOf(widget.existing!.id).isNotEmpty;
-                if (hasChildren) return const SizedBox.shrink();
-                final rootChoices = app
-                    .rootCategoriesForType(_type)
-                    .where((c) => !isEdit || c.id != widget.existing!.id)
-                    .toList();
-                if (rootChoices.isEmpty) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: AppDropdownFormField<String?>(
-                    value: _parentId,
-                    labelText: l10n.categories_parentCategory,
-                    prefixIcon: const Icon(Icons.account_tree_outlined),
-                    items: [
-                      DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text(l10n.categories_noneRoot,
-                            style: const TextStyle(fontSize: 13)),
-                      ),
-                      ...rootChoices.map(
-                        (p) => DropdownMenuItem<String?>(
-                          value: p.id,
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 10,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  color: Color(p.colorValue),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(app.localizedCategoryName(p, l10n),
-                                  style: const TextStyle(fontSize: 13)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      setState(() {
-                        _parentId = val;
-                        if (val != null && !isEdit) {
-                          final p = app.categoryById(val);
-                          if (p != null) _color = p.colorValue;
-                        }
-                      });
-                    },
-                  ),
-                );
-              }),
-
-              // ── Color ─────────────────────────────────────────────────
-              Text(l10n.categories_color,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelMedium
-                      ?.copyWith(letterSpacing: 1)),
-              const SizedBox(height: 8),
-              Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: _kCatColors
-                      .map(
-                        (col) => GestureDetector(
-                          onTap: () => setState(() => _color = col),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 60),
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                                color: Color(col),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                    color: _color == col
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                        : Colors.transparent,
-                                    width: 3)),
-                          ),
-                        ),
-                      )
-                      .toList()),
-              const SizedBox(height: 16),
-
-              // ── Icon picker ─────────────────────────────────────────────
-              Text(l10n.categories_icon,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelMedium
-                      ?.copyWith(letterSpacing: 1)),
-              const SizedBox(height: 8),
-
-              // Icon browser: one tile showing the current icon, opens the
-              // searchable pop-up.
-              InkWell(
-                key: const Key('openIconPicker'),
-                borderRadius: BorderRadius.circular(14),
-                onTap: () async {
-                  final parent = _parentId == null
-                      ? null
-                      : context
-                          .read<AppProvider>()
-                          .categories
-                          .where((c) => c.id == _parentId)
-                          .firstOrNull
-                          ?.name;
-                  final r = await showCategoryIconPicker(context,
-                      selected: _iconIndex,
-                      color: Color(_color),
-                      name: _nameCtrl.text,
-                      parentName: parent,
-                      type: _type);
-                  if (r != null) setState(() => _iconIndex = r);
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                        color: Color(_color).withValues(alpha: 0.4)),
-                  ),
-                  child: Row(children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: Color(_color).withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(_shownIcon, color: Color(_color)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                          (_iconIndex <= 0 ||
-                                  _iconIndex > kCategoryIconOptions.length)
-                              ? l10n.categories_autoBasedOnName
-                              : kCategoryIconOptions[_iconIndex - 1].label,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
-                    ),
-                    const Icon(Icons.search, size: 20),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () {
-                  AppHaptics.tap(context, HapticStrength.light);
-                  _submit();
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: Ember.saveExpense,
-                  foregroundColor: Ember.saveText,
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28))),
-                child: Text(isEdit
-                    ? l10n.categories_saveChanges
-                    : l10n.categories_addCategory),
-              ),
+            );
+            if (picked == null) return;
+            setState(() => _parentId = picked.isEmpty ? null : picked);
+          },
+        ),
+        EntryChoiceRow(
+          icon: Icons.emoji_emotions_outlined,
+          label: l10n.categories_icon,
+          value: (_iconIndex <= 0 || _iconIndex > kCategoryIconOptions.length)
+              ? l10n.categories_autoBasedOnName
+              : kCategoryIconOptions[_iconIndex - 1].label,
+          placeholder: l10n.categories_autoBasedOnName,
+          accent: colour,
+          trailing: Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: colour.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(_shownIcon, color: colour, size: 20),
+          ),
+          onTap: () async {
+            final r = await showCategoryIconPicker(
+              context,
+              selected: _iconIndex,
+              color: colour,
+              name: _nameCtrl.text,
+              type: _type,
+              parentName: parent == null
+                  ? null
+                  : app.localizedCategoryName(parent, l10n),
+            );
+            if (r != null) setState(() => _iconIndex = r);
+          },
+        ),
       ],
+      extras: [
+        if (!isEdit) ...[
+          // A category is either money out or money in, and it cannot become
+          // the other once it exists.
+          EntryPills(
+            label: null,
+            accent: colour,
+            options: [
+              EntryPillOption(
+                label: l10n.categories_expense,
+                selected: _type == 'expense',
+                color: Ember.danger,
+                onTap: () => setState(() {
+                  _type = 'expense';
+                  _parentId = null;
+                }),
+              ),
+              EntryPillOption(
+                label: l10n.categories_income,
+                selected: _type == 'income',
+                color: Ember.income,
+                onTap: () => setState(() {
+                  _type = 'income';
+                  _parentId = null;
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+        ],
+        // Its colour, as the same swatches the goal form uses.
+        Text(
+          l10n.categories_color,
+          style: const TextStyle(
+              color: Ember.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: _kCatColors.map((col) {
+            final sel = _color == col;
+            return GestureDetector(
+              onTap: () => setState(() => _color = col),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: Color(col),
+                  shape: BoxShape.circle,
+                  border: sel ? Border.all(color: Ember.text, width: 3) : null,
+                ),
+                child: sel
+                    ? Icon(Icons.check,
+                        size: 18,
+                        color: Color(col).computeLuminance() > 0.5
+                            ? Colors.black
+                            : Colors.white)
+                    : null,
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+      saveLabel: isEdit
+          ? l10n.categories_saveChanges
+          : l10n.categories_addCategory,
+      saveKey: const Key('categorySave'),
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 }
-
-
