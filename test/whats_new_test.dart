@@ -54,13 +54,19 @@ void main() {
     await tester.pumpWidget(_app(const WhatsNewScreen()));
     await tester.pumpAndSettle();
     expect(find.text("What's new"), findsOneWidget);
-    expect(find.text('v$kAppVersion'), findsOneWidget);
-    // The sheet opens on the running build, so the section at the top carries
-    // the build's own name. The subject's name is the card's, and the card is
-    // what Settings lists; here the newest section is the running build.
+    // The card's chip and the running build's own row both carry the number.
+    expect(find.text('v$kAppVersion'), findsWidgets);
+    // The card is titled with the subject's name, and the running build keeps
+    // its own name as the section inside it.
+    // The card's name is the title, and it also appears as the row of the
+    // build that started the subject: that build carries the same name.
+    expect(find.text(kChangelogWorks[kChangelog.first.card]!.en), findsWidgets);
     expect(find.text(kAppVersionName), findsOneWidget);
-    // No carousel: the previous version is not on this screen.
-    expect(find.text('v${kReleaseNotes[1].version}'), findsNothing);
+    // No carousel, and no card below this one: a build of the same card is a
+    // row inside it, a build of another card is not on this screen at all.
+    final otherCard = workCards()
+        .firstWhere((c) => c.key != kChangelog.first.card);
+    expect(find.text('v${otherCard.version}'), findsNothing);
     expect(find.byKey(const Key('whatsNewDone')), findsOneWidget);
     // Expand the first item. The card carries the whole day's work, so its
     // first item can sit near the bottom of the sheet: bring it in first.

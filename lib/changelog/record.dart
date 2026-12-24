@@ -112,44 +112,76 @@ const int kCardSectionCap = 12;
 
 /// The card the What's new sheet draws.
 ///
-/// One card covers everything that shipped since the build he was last on: the
-/// running build's section first, then every version that shipped after it,
-/// newest first, each with its own number and name. The card belongs to the
-/// subject the running build is in, so it keeps its name while that work is
-/// being fixed and changes when a new subject opens.
+/// One card, not one per build. The sheet opens on the card the running build
+/// belongs to, named for the build that started it, and every build of that
+/// card sits inside it as its own section with its own number and name. The
+/// versions below it are one row per older card, so the list begins at the
+/// subject before this one rather than at the build before this one.
 class WhatsNewCardData {
-  const WhatsNewCardData(this.sections, this.skipped);
+  const WhatsNewCardData(this.card, this.sections, this.earlier, this.skipped);
+  final WorkCard? card;
+
+  /// The card's own builds, newest first, each with its own number and name.
   final List<CardSection> sections;
 
-  /// How many versions were skipped, before the display cap.
+  /// The older cards, newest first, one row each.
+  final List<WorkCard> earlier;
+
+  /// How many older cards there are, before the display cap.
   final int skipped;
   bool get isEmpty => sections.isEmpty;
   CardSection? get current => sections.isEmpty ? null : sections.first;
-  bool get capped => skipped > sections.length - 1;
+  bool get capped => skipped > earlier.length;
 }
 
 /// [rangeFrom] is the version he was running before this launch.
 ///
 ///  * empty: a fresh install, so there is nothing to report against;
-///  * null: no range known (reopened from Settings), so the running build alone;
-///  * otherwise: every version from the running build back to, not including,
-///    the one he was on. A range the record no longer holds falls back to the
-///    running build alone rather than printing the whole history at him.
+///  * null: no range known (reopened from Settings), so the card alone;
+///  * otherwise: the running build's card, then every older card back to, not
+///    including, the one he was on. A range the record no longer holds falls
+///    back to the card alone rather than printing the whole history at him.
 WhatsNewCardData cardSince(String runningVersion, String? rangeFrom) {
-  if (rangeFrom == '') return const WhatsNewCardData(<CardSection>[], 0);
+  if (rangeFrom == '') return const WhatsNewCardData(null, <CardSection>[], <WorkCard>[], 0);
   final start = kChangelog.indexWhere((e) => e.version == runningVersion);
-  if (start < 0) return const WhatsNewCardData(<CardSection>[], 0);
-  var end = start + 1;
-  if (rangeFrom != null) {
-    final at = kChangelog.indexWhere((e) => e.version == rangeFrom);
-    if (at > start) end = at;
-  }
+  if (start < 0) return const WhatsNewCardData(null, <CardSection>[], <WorkCard>[], 0);
+  final running = kChangelog[start];
+  final cardKey = running.card;
+
+  // The card's own builds, newest first.
   final sections = <CardSection>[];
-  for (var i = start; i < end && sections.length < kCardSectionCap; i++) {
-    final e = kChangelog[i];
+  for (final e in kChangelog) {
+    if (e.card != cardKey) continue;
     final work = kChangelogWorks[e.work];
     sections.add(CardSection(e, work?.en ?? e.work, work?.ar ?? e.work));
+    if (sections.length >= kCardSectionCap) break;
   }
-  final skipped = end - start - 1;
-  return WhatsNewCardData(sections, skipped < 0 ? 0 : skipped);
+
+  final cards = workCards();
+  WorkCard cardOf(String key) => cards.firstWhere((c) => c.key == key);
+  final card = cardOf(cardKey);
+
+  // The older cards: one row each, newest first, from the card after this one
+  // down to, not including, the card the person was on.
+  final earlier = <WorkCard>[];
+  var skipped = 0;
+  if (rangeFrom != null) {
+    final rangeIndex = kChangelog.indexWhere((e) => e.version == rangeFrom);
+    if (rangeIndex >= 0) {
+      final seenCards = <String>{cardKey};
+      for (var i = start; i < kChangelog.length; i++) {
+        final e = kChangelog[i];
+        final isLast = i >= rangeIndex;
+        if (seenCards.add(e.card)) {
+          skipped++;
+          if (earlier.length < kCardSectionCap) earlier.add(cardOf(e.card));
+        }
+        // The card he was on is the last row: a card is a whole subject, and
+        // he may have seen only part of the one he left.
+        if (isLast) break;
+      }
+    }
+  }
+  return WhatsNewCardData(card, sections, earlier, skipped);
 }
+

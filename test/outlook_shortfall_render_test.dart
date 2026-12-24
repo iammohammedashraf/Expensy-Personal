@@ -306,7 +306,14 @@ void main() {
 
     final app = await _seed();
     final now = DateTime.now();
-    final soon = now.add(const Duration(days: 2));
+    // The bill is pinned to the day before payday, not to two days from the
+    // wall clock: on a 24th those two days landed after payday and the bar read
+    // zero, so the test passed or failed by the calendar rather than by the bar.
+    final paydayDate = app.buildCashFlowPlanView().nextPayday!.date;
+    final dayBefore = paydayDate.subtract(const Duration(days: 1));
+    final due = dayBefore.isBefore(DateTime(now.year, now.month, now.day))
+        ? paydayDate
+        : dayBefore;
     await app.addRecurring(RecurringPayment(
       id: 'rec_rent',
       name: 'Rent',
@@ -316,7 +323,7 @@ void main() {
       freqVal: 1,
       freqUnit: 'months',
       startDate: now.subtract(const Duration(days: 60)),
-      nextDate: soon,
+      nextDate: due,
       paidPayments: 2,
     ));
     await app.load();

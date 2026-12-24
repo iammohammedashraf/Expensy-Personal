@@ -282,13 +282,15 @@ class WhatsNewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final card = cardSince(kAppVersion, rangeFrom);
-    final sections = card.sections.isEmpty
-        ? cardSections(rangeFrom)
-        : card.sections;
+    final data = cardSince(kAppVersion, rangeFrom);
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final card = data.card;
+    final sections = data.sections;
     final running = sections.isEmpty ? null : _sectionNotes(sections.first);
-    final accent = running?.color ?? const Color(0xFFFF6F5E);
-    final skipped = sections.length > 1 ? sections.sublist(1) : const <CardSection>[];
+    final accent = card != null
+        ? _colourFor(card.key)
+        : (running?.color ?? const Color(0xFFFF6F5E));
+    final earlier = data.earlier;
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -325,9 +327,14 @@ class WhatsNewScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (running != null)
-                    ReleaseCard(notes: running, active: true),
-                  if (skipped.isNotEmpty) ...[
+                  if (card != null && sections.isNotEmpty)
+                    CardWithSections(
+                      cardName: isAr ? card.nameAr : card.nameEn,
+                      sections: sections,
+                      colour: accent,
+                      isAr: isAr,
+                    ),
+                  if (earlier.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 12, 2),
                       child: Text(
@@ -340,12 +347,12 @@ class WhatsNewScreen extends StatelessWidget {
                             color: accent.withValues(alpha: 0.8)),
                       ),
                     ),
-                    for (final s in skipped)
+                    for (final c in earlier)
                       SkippedVersionSection(
-                        notes: _sectionNotes(s),
-                        isAr: Localizations.localeOf(context).languageCode == 'ar',
+                        notes: _cardAsNotes(c),
+                        isAr: isAr,
                       ),
-                    if (card.capped)
+                    if (data.capped)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
                         child: Text(l.whatsNew_moreInChangelog,
@@ -410,20 +417,85 @@ class WhatsNewScreen extends StatelessWidget {
   }
 }
 
+/// The card itself: one subject, named for the build that started it, with
+/// every build that refined it inside it as its own section, each carrying its
+/// own number and its own name. The builds are rows, so the card stays one
+/// card however many builds it grew through.
+class CardWithSections extends StatelessWidget {
+  const CardWithSections(
+      {super.key,
+      required this.cardName,
+      required this.sections,
+      required this.colour,
+      required this.isAr});
+  final String cardName;
+  final List<CardSection> sections;
+  final Color colour;
+  final bool isAr;
+
+  @override
+  Widget build(BuildContext context) {
+    final newest = sections.first;
+    return Container(
+      key: const Key('whatsNewCard'),
+      margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [colour.withValues(alpha: 0.35), const Color(0xFF0B0B0B)],
+        ),
+        border: Border.all(color: colour.withValues(alpha: 0.55)),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 18, 14, 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration:
+              BoxDecoration(color: colour, borderRadius: BorderRadius.circular(20)),
+          child: Text('v${newest.version}',
+              style: const TextStyle(
+                  color: Colors.black, fontWeight: FontWeight.w800)),
+        ),
+        const SizedBox(height: 12),
+        Text(cardName,
+            key: const Key('whatsNewCardName'),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 6),
+        for (var i = 0; i < sections.length; i++)
+          SkippedVersionSection(
+            notes: _sectionNotes(sections[i]),
+            isAr: isAr,
+            initiallyOpen: i == 0,
+          ),
+      ]),
+    );
+  }
+}
+
 /// A version he skipped, under the running one: its number, its name and how
 /// much it carried, closed until he opens it. It is the same card's section,
 /// not a second card.
 class SkippedVersionSection extends StatefulWidget {
   const SkippedVersionSection(
-      {super.key, required this.notes, required this.isAr});
+      {super.key,
+      required this.notes,
+      required this.isAr,
+      this.initiallyOpen = false});
   final ReleaseNotes notes;
   final bool isAr;
+
+  /// A build inside the card opens on its own: the card is the whole subject,
+  /// and its newest build is what he came to read. An older card below starts
+  /// closed, because it is a door, not the reading.
+  final bool initiallyOpen;
   @override
   State<SkippedVersionSection> createState() => _SkippedVersionSectionState();
 }
 
 class _SkippedVersionSectionState extends State<SkippedVersionSection> {
-  bool _open = false;
+  late bool _open = widget.initiallyOpen;
 
   @override
   Widget build(BuildContext context) {
