@@ -88,8 +88,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -97,9 +96,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -4360,6 +4357,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Monthly Payment'**
   String get loans_monthlyPayment;
+
+  /// No description provided for @loans_nextInstalment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next instalment'**
+  String get loans_nextInstalment;
+
+  /// No description provided for @loans_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get loans_overdue;
+
+  /// No description provided for @loans_overdueSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue since {date}'**
+  String loans_overdueSince(Object date);
+
+  /// No description provided for @loans_seededRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded when the loan was added'**
+  String get loans_seededRow;
+
+  /// No description provided for @loans_overdueTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue total'**
+  String get loans_overdueTotal;
+
+  /// No description provided for @loans_alreadyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments already paid'**
+  String get loans_alreadyPaid;
+
+  /// No description provided for @loans_firstMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'First missed {date}'**
+  String loans_firstMissed(Object date);
 
   /// No description provided for @loans_totalPayable.
   ///
@@ -8951,6 +8990,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid {paid} of {total}'**
   String lended_paidOf(Object paid, Object total);
+
+  /// No description provided for @lended_overdueIOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue, you owe'**
+  String get lended_overdueIOwe;
 
   /// No description provided for @add_transaction_hideKeypad.
   ///

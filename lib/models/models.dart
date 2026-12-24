@@ -1789,6 +1789,30 @@ class Loan {
     return d;
   }
 
+  /// The first month this loan can bill: its start month, unless the reminder
+  /// day has already gone by when the loan began, in which case the first
+  /// instalment is the following month. A loan entered on the 24th with the
+  /// default day of 1 cannot have been due on the 1st, so it must not greet
+  /// him as already behind.
+  DateTime get firstInstalmentMonth {
+    final lastDay = DateTime(startDate.year, startDate.month + 1, 0).day;
+    final day = reminderDay.clamp(1, lastDay);
+    final firstDue = DateTime(startDate.year, startDate.month, day);
+    final began = DateTime(startDate.year, startDate.month, startDate.day);
+    if (firstDue.isBefore(began)) {
+      return DateTime(startDate.year, startDate.month + 1, 1);
+    }
+    return DateTime(startDate.year, startDate.month, 1);
+  }
+
+  /// The last month the schedule bills. It moves with [firstInstalmentMonth]:
+  /// a schedule that starts a month late also ends a month late, so the term
+  /// still holds the same number of instalments.
+  DateTime get lastInstalmentMonth => DateTime(
+      firstInstalmentMonth.year,
+      firstInstalmentMonth.month + durationMonths - 1,
+      1);
+
   /// Whole months between start and end, minimum 1, so a same-month
   /// loan never divides by zero.
   int get durationMonths {
@@ -1939,6 +1963,14 @@ class LoanPayment {
   final String? accountId;   // account debited for this payment, if any
   final String notes;
 
+  /// The schedule month this row settles, 'yyyy-MM'. Null on rows written
+  /// before it was recorded, where the month is read from [date].
+  final String? settledMonth;
+
+  /// 'logged' when he recorded it, 'seeded' when the add form wrote it for
+  /// instalments he said were already paid.
+  final String origin;
+
   /// A skipped instalment is stored as a zero-amount payment. It advances
   /// the schedule but never counts toward paid progress.
   bool get isSkipped => amount <= 0;
@@ -1951,7 +1983,29 @@ class LoanPayment {
     required this.currency,
     this.accountId,
     this.notes = '',
+    this.settledMonth,
+    this.origin = 'logged',
   });
+
+  LoanPayment copyWith({
+    double? amount,
+    DateTime? date,
+    String? accountId,
+    String? notes,
+    String? settledMonth,
+    String? origin,
+  }) =>
+      LoanPayment(
+        id: id,
+        loanId: loanId,
+        date: date ?? this.date,
+        amount: amount ?? this.amount,
+        currency: currency,
+        accountId: accountId ?? this.accountId,
+        notes: notes ?? this.notes,
+        settledMonth: settledMonth ?? this.settledMonth,
+        origin: origin ?? this.origin,
+      );
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -1961,6 +2015,8 @@ class LoanPayment {
         'currency': currency,
         'account_id': accountId,
         'notes': notes,
+        'settled_month': settledMonth,
+        'origin': origin,
       };
 
   static LoanPayment fromMap(Map<String, dynamic> m) => LoanPayment(
@@ -1973,6 +2029,8 @@ class LoanPayment {
         currency: (m['currency'] as String?) ?? 'EGP',
         accountId: m['account_id'] as String?,
         notes: (m['notes'] as String?) ?? '',
+        settledMonth: m['settled_month'] as String?,
+        origin: (m['origin'] as String?) ?? 'logged',
       );
 }
 

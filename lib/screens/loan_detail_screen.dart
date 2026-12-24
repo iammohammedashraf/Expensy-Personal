@@ -214,12 +214,47 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                     ),
                     const SizedBox(height: 3),
                     // When the next one is, and what it costs: the two things
-                    // he opens this page to find.
-                    Text(
-                      '${l10n.recurring_nextDue(df.format(_loan.nextDueDate))}'
-                      ' · ${formatAmount(_loan.monthlyPayment, cur)}',
-                      style: const TextStyle(fontSize: 11.5, color: Ember.muted),
-                    ),
+                    // he opens this page to find, and the same pair the card
+                    // shows. While anything is late the pair describes the
+                    // earliest unsettled instalment and says it is late,
+                    // rather than dressing it with a future date.
+                    Builder(builder: (context) {
+                      final late = app.loanOverdueAmount(_loan) > 0;
+                      final when = late
+                          ? (app.loanEarliestUnsettledDay(_loan) ??
+                              app.loanNextDue(_loan))
+                          : app.loanNextDue(_loan);
+                      if (when == null) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${late ? l10n.loans_overdueSince(df.format(when)) : l10n.recurring_nextDue(df.format(when))}'
+                            ' · ${formatAmount(app.loanNextInstalmentAmount(_loan), cur)}',
+                            key: const Key('loanDetailNextLine'),
+                            style: TextStyle(
+                                fontSize: 11.5,
+                                color: late ? Ember.danger : Ember.muted,
+                                fontWeight:
+                                    late ? FontWeight.w700 : FontWeight.w400),
+                          ),
+                          // The one instalment above is what is asked for
+                          // next; the total is how far behind he is. Two
+                          // different questions, so two lines - and the card
+                          // carries the same pair.
+                          if (late)
+                            Text(
+                              '${l10n.loans_overdueTotal}: '
+                              '${formatAmount(app.loanOverdueAmount(_loan), cur)}',
+                              key: const Key('loanDetailOverdueTotal'),
+                              style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Ember.danger,
+                                  fontWeight: FontWeight.w800),
+                            ),
+                        ],
+                      );
+                    }),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -416,7 +451,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
         listenOnly: true,
         borderRadius: BorderRadius.circular(14),
         shadowBlur: 10,
-        child: ListTile(
+        // A Material of its own: the card behind it is a decorated box, and a
+        // ListTile inside one paints its ink on nothing.
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
                             onTap: () => _openLogPaymentSheet(context, existing: p),
                             leading: Container(
                               width: 36,
@@ -439,6 +478,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                             ),
                             subtitle: Text(
                               [
+                                // A row the add form wrote for an instalment he
+                                // paid before the loan reached the app. The log
+                                // says so, so it never reads as something he
+                                // logged himself.
+                                if (p.origin == 'seeded') l10n.loans_seededRow,
                                 df.format(p.date),
                                 if (acc != null) acc.name,
                                 if (p.notes.trim().isNotEmpty) p.notes
@@ -448,7 +492,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                                 color: cs.onSurface.withValues(alpha: 0.5),
                               ),
                             ),
-                          )),
+                          ))),
                         ),
                         ),
                       );
@@ -495,6 +539,10 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   late DateTime _date;
   bool _skipped = false;
   late double _due;
+  /// One controller for the notes field. Building a fresh one in build() made
+  /// a new controller on every rebuild, which moved the cursor to the end
+  /// while he was typing in the middle of a note.
+  late final TextEditingController _notesCtrl;
   late final TextEditingController _amtCtrl;
 
   bool get _isEdit => widget.existing != null;
@@ -502,12 +550,14 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   @override
   void initState() {
     super.initState();
+    _notesCtrl = TextEditingController();
     final e = widget.existing;
     if (e != null) {
       _amount = e.amount;
       _accountId = e.accountId;
       _noTx = e.accountId == null && e.amount > 0;
       _notes = e.notes;
+      _notesCtrl.text = e.notes;
       _date = e.date;
       _skipped = e.isSkipped;
       final app0 = context.read<AppProvider>();
@@ -520,12 +570,14 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
       return;
     }
     final app = context.read<AppProvider>();
-    final paidCount = app.loanPayments
-        .where((p) => p.loanId == widget.loan.id)
-        .length;
+    // The instalment the loan is actually asking for next, which is what the
+    // card prints and what the forecast reserves. Counting the rows and
+    // indexing the schedule read the same number only while every month is
+    // answered in order; one gap and the sheet pre-filled a different
+    // instalment from the one the card named.
+    final next = app.loanNextInstalmentAmount(widget.loan);
     final months = widget.loan.durationMonths;
-    _amount = widget.loan
-        .paymentForMonth(paidCount >= months ? months - 1 : paidCount);
+    _amount = next > 0 ? next : widget.loan.paymentForMonth(months - 1);
     _due = _amount;
     _accountId = widget.loan.accountId;
     _date = DateTime.now();
@@ -535,6 +587,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   @override
   void dispose() {
     _amtCtrl.dispose();
+    _notesCtrl.dispose();
     super.dispose();
   }
 
@@ -648,6 +701,9 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
           noTransaction: _noTx,
           notes: _notes,
           date: _date,
+          // The instalment the sheet named, so a payment made out of order
+          // settles the month it was shown for.
+          instalmentIndex: app.loanNextInstalmentIndex(widget.loan),
         );
       } on LoanOverpaymentException catch (err) {
         messenger.showSnackBar(SnackBar(content: Text(err.message)));
@@ -804,7 +860,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
         EntryTextRow(
           icon: Icons.notes_rounded,
           label: l10n.loans_notes,
-          controller: TextEditingController(text: _notes),
+          controller: _notesCtrl,
           hint: l10n.loans_notes,
           maxLines: 2,
           accent: accent,

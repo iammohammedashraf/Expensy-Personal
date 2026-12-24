@@ -78,7 +78,9 @@ Future<AppProvider> _seed({String lang = 'en'}) async {
     type: 'lent',
     accountId: 'acc_cib',
     date: DateTime(2026, 11, 20, 14, 30),
-    dueDate: DateTime(2026, 12, 28),
+    // Behind him, so the module's overdue caption has something to say: the
+    // caption is a string of its own and has to be seen in both languages.
+    dueDate: DateTime(2026, 11, 28),
     paidAmount: 1000,
     notes: 'Kitchen',
   ));
@@ -99,7 +101,8 @@ Future<AppProvider> _seed({String lang = 'en'}) async {
     type: 'borrowed',
     accountId: 'acc_cib',
     date: DateTime(2026, 12, 2, 11, 15),
-    dueDate: DateTime(2027, 2, 2),
+    // Also behind, on the side he owes, so both halves of the caption render.
+    dueDate: DateTime(2026, 11, 15),
   ));
 
   await app.addLoan(Loan(
@@ -204,10 +207,61 @@ void main() {
       await captureFrame(tester, 'loans-1-list$suffix');
     });
 
+    // The mark has to disappear as well as appear: a frame of the overdue
+    // state alone proves half of it. This one is the same screen with a loan
+    // that is current, so the two can be read against each other.
+    testWidgets('the loans list with nothing overdue ($lang)', (tester) async {
+      final app = await open(tester, (_) => const LoansScreen(), lang: lang);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final dueDay = today.day + 2 > 28 ? 28 : today.day + 2;
+      final loan = app.loans.first;
+      await app.updateLoan(loan.copyWith(
+        startDate: DateTime(today.year, today.month, 1),
+        endDate: DateTime(today.year + 2, today.month, 1),
+        reminderDay: dueDay,
+      ));
+      await tester.pumpWidget(_host(app, const LoansScreen(), lang: lang));
+      await settle(tester);
+      expect(app.loanOverdueAmount(app.loans.first), 0,
+          reason: 'this frame is the nothing-overdue state');
+      await captureFrame(tester, 'loans-2-current$suffix');
+    });
+
     testWidgets('a loan, opened from the debts module ($lang)', (tester) async {
       await open(tester, (app) => LoanDetailScreen(loan: app.loans.first),
           lang: lang);
       await captureFrame(tester, 'loan-detail-1$suffix');
+    });
+
+
+    // The rows the add form writes for instalments he paid before the loan
+    // reached the app. They are real history, and the log has to say so
+    // rather than let them read as payments he logged.
+    testWidgets('a loan whose early instalments came from the add form ($lang)',
+        (tester) async {
+      final app = await open(tester, (_) => const LoansScreen(), lang: lang);
+      final now = DateTime.now();
+      final start = DateTime(now.year, now.month - 5, 1);
+      await app.addLoan(
+        Loan(
+          id: 'ln_seeded',
+          // A loan name is his data, not UI copy: it is never translated.
+          name: 'Furniture',
+          principal: 1200,
+          currency: 'EGP',
+          startDate: start,
+          endDate: DateTime(start.year + 1, start.month, 1),
+          reminderDay: 12,
+        ),
+        alreadyPaid: 3,
+      );
+      final seeded = app.loans.firstWhere((l) => l.id == 'ln_seeded');
+      expect(app.loanPaymentsFor(seeded.id).length, 3,
+          reason: 'this frame is about the seeded rows');
+      await tester.pumpWidget(_host(app, LoanDetailScreen(loan: seeded), lang: lang));
+      await settle(tester);
+      await captureFrame(tester, 'loan-seeded-1$suffix');
     });
 
     testWidgets('a lent record ($lang)', (tester) async {

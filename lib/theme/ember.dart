@@ -2679,7 +2679,12 @@ ButtonStyle sheetActionStyle({Color? background, Color? foreground}) =>
 
 class EmberMoney extends StatelessWidget {
   /// The app's own formatted amount, as [formatAmount] writes it:
-  /// "2,480.00 EGP", "٢٬٤٨٠.٠٠ ج.م", "-1,234.56 EGP".
+  /// "2,480.00 EGP", "٢,٤٨٠.٠٠ ج.م", "-1,234.56 EGP".
+  ///
+  /// The separators are the ASCII comma and period in both languages, per the
+  /// ruling recorded in Numerals: the Arabic marks U+066C and U+066B were
+  /// tried and dropped. An example written with them here is how the next
+  /// person comes to build a second formatter.
   final String text;
   final double size;
 
@@ -3189,8 +3194,11 @@ class EmberAmountTile extends StatelessWidget {
           ),
           if (caption != null) ...[
             const SizedBox(height: 2),
+            // Two lines: a caption that names its figure ("Overdue, you owe
+            // 1,200.00") does not fit across a third of the row, and an
+            // ellipsis there cuts the number the caption exists to show.
             Text(caption!,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 10.5, color: Ember.muted)),
           ],

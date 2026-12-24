@@ -1191,6 +1191,13 @@
   "loans_lastPayment": "Last payment",
   "loans_account": "Linked Account",
   "loans_monthlyPayment": "Monthly Payment",
+  "loans_nextInstalment": "Next instalment",
+  "loans_overdue": "Overdue",
+  "loans_overdueSince": "Overdue since {date}",
+  "loans_seededRow": "Recorded when the loan was added",
+  "loans_overdueTotal": "Overdue total",
+  "loans_alreadyPaid": "Instalments already paid",
+  "loans_firstMissed": "First missed {date}",
   "loans_totalPayable": "Total Payable",
   "loans_remaining": "Remaining",
   "loans_paid": "Paid",
@@ -3086,6 +3093,7 @@
       "total": {}
     }
   },
+  "lended_overdueIOwe": "Overdue, you owe",
   "add_transaction_hideKeypad": "Hide keypad",
   "add_transaction_transferFeeOptional": "Transfer fee (optional)",
   "add_transaction_feeChargedTo": "Fee charged to",
