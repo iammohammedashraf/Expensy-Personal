@@ -2605,15 +2605,15 @@ String emberDateTimeShort(DateTime when, String localeName) {
       ? '$hour12:$minute ${when.hour < 12 ? 'ص' : 'م'}'
       : AppDate('h:mm a').format(when);
   if (isArabic) {
-    // The month follows the language, the digits follow the amounts: the app
-    // writes every figure in Latin digits, so the date does too. An Arabic
-    // month with Arabic-Indic figures in the same list was two rows disagreeing
-    // about what language the screen is in.
+    // The month is the app's word; the digits are the app's numeral set, the
+    // same one the amount beside this date is written in. Writing Latin digits
+    // here whatever the set was left one row disagreeing with itself: an
+    // Arabic-Indic amount next to a Latin day.
     const months = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
       'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
     ];
-    return '${when.day} ${months[when.month - 1]} · $time';
+    return Numerals.digits('${when.day} ${months[when.month - 1]} · $time');
   }
   return '${AppDate('d MMM').format(when)} · $time';
 }
