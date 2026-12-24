@@ -471,11 +471,15 @@ void main() {
       expect(transfer, closeTo(payment, 0.5),
           reason: 'a transfer row must sit at the height of a payment row');
 
-      await captureFrame(
-          tester,
-          lang == 'en'
-              ? 'ledger-transfer-row-390'
-              : 'ledger-transfer-row-390-$lang');
+      // No frame of its own: this screen at 390 is the picture the ledger frame
+      // already draws, and the duplicate-frame guard proved it byte for byte, so
+      // a capture here would claim a state the screen does not have. The
+      // evidence is the height assertion. The tree is taken down inside the
+      // test so the font relayout callback it scheduled cannot outlive it.
+      await tester.runAsync(() async {
+        await Future<void>.delayed(Duration.zero);
+      });
+      await settle(tester);
     });
 
     testWidgets('Certificate dialog ($lang)', (tester) async {

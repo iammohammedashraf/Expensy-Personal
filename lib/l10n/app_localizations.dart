@@ -8196,6 +8196,12 @@ abstract class AppLocalizations {
   String outlook_committedBeforePayday(
       Object amount, Object available, Object date);
 
+  /// No description provided for @outlook_leftOutAll.
+  ///
+  /// In en, this message translates to:
+  /// **'No circle is counted in this forecast: no turn month is set on any of them.'**
+  String get outlook_leftOutAll;
+
   /// No description provided for @outlook_assumesNoPayout.
   ///
   /// In en, this message translates to:
@@ -8207,12 +8213,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Left out of this forecast: {names}. No turn month is set on the circle yet.'**
   String outlook_leftOutNoTurn(Object names);
-
-  /// No description provided for @outlook_leftOutAll.
-  ///
-  /// In en, this message translates to:
-  /// **'No circle is counted in this forecast: no turn month is set on any of them.'**
-  String get outlook_leftOutAll;
 
   /// No description provided for @outlook_dueInHorizon.
   ///
@@ -8472,6 +8472,12 @@ abstract class AppLocalizations {
   /// **'Optional. Used in your cash-flow plan instead of spreading the rest to the target date.'**
   String get savings_monthlyTargetHint;
 
+  /// No description provided for @gam3ya_noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account linked'**
+  String get gam3ya_noAccount;
+
   /// No description provided for @gam3ya_payoutLine.
   ///
   /// In en, this message translates to:
@@ -8585,12 +8591,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Linked account'**
   String get gam3ya_linkedAccount;
-
-  /// No description provided for @gam3ya_noAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'No account linked'**
-  String get gam3ya_noAccount;
 
   /// No description provided for @card_instalments.
   ///
@@ -10050,6 +10050,12 @@ abstract class AppLocalizations {
   /// **'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.'**
   String get update_refused;
 
+  /// No description provided for @version_stateUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked yet'**
+  String get version_stateUnknown;
+
   /// In-app updater
   ///
   /// In en, this message translates to:
@@ -10350,12 +10356,6 @@ abstract class AppLocalizations {
   /// **'Outdated'**
   String get version_stateOutdated;
 
-  /// No description provided for @version_stateUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Not checked yet'**
-  String get version_stateUnknown;
-
   /// Cards tab hero
   ///
   /// In en, this message translates to:
@@ -10518,6 +10518,12 @@ abstract class AppLocalizations {
   /// **'{amount} all time'**
   String home_netChangedAllTime(String amount);
 
+  /// No description provided for @home_netUnchangedAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No change since you started'**
+  String get home_netUnchangedAllTime;
+
   /// Net worth card
   ///
   /// In en, this message translates to:
@@ -10535,12 +10541,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No change in net worth since {date}'**
   String home_netUnchangedSince(String date);
-
-  /// No description provided for @home_netUnchangedAllTime.
-  ///
-  /// In en, this message translates to:
-  /// **'No change since you started'**
-  String get home_netUnchangedAllTime;
 
   /// No description provided for @home_netAfterDebts.
   ///

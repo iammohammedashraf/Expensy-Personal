@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.3.1.140';
-const String kChangelogBuild = '140';
-const String kChangelogWork = 'one-card';
-const String kChangelogVersionName = 'One Card';
+const String kChangelogVersion = '1.22.3.2.141';
+const String kChangelogBuild = '141';
+const String kChangelogWork = 'one-frame';
+const String kChangelogVersionName = 'One Frame';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'one-frame': ChangelogWork('one-frame', 'One Frame', 'فريم واحد', '1.22.3.2.141'),
   'one-card': ChangelogWork('one-card', 'One Card', 'كارت واحد', '1.22.3.1.140'),
   'almanac': ChangelogWork('almanac', 'Almanac', 'حولية', '1.22.3.0.139'),
   'in-place': ChangelogWork('in-place', 'In Place', 'في مكانه', '1.22.2.3.138'),
@@ -89,6 +90,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.3.2.141', '2026-12-24', 'one-frame', 'one-frame', <ChangelogLine>[
+    ChangelogLine('Fixed', 'Every frame is its own frame', 'The render tests draw through one theme and one capture path, and the guard that compares them proved three frames byte-identical to their neighbours: two that never moved and one that repeated the ledger at 390. Each draws the state it claims now', 'كل فريم بقى فريم لوحده', 'تستات الرسم بترسم من ثيم واحد ومسار لقطة واحد، والحرس اللي بيقارنهم أثبت إن تلات فريمات طلعت زي جيرانها بالبايت: اتنين مكانوش بيتحركوا وواحد كان بيكرر دفتر ٣٩٠. كل واحد بقى بيرسم الحالة اللي بيقولها', null),
+    ChangelogLine('Fixed', 'A row\'s date no longer needs the app around it', 'The shared row builds its own formatter, so a test that measures it has to load the locale first; the one that did not threw before it measured anything', 'تاريخ السطر مش محتاج التطبيق حواليه', 'السطر المشترك بيبني الفورمات بتاعه، فالتست اللي بيقيسه لازم يحمّل اللغة الأول؛ اللي مكانش بيعمل كده كان بيرمي قبل ما يقيس حاجة', null),
+    ChangelogLine('Fixed', 'A category row\'s ink is visible again', 'The row sits in a box with a colour of its own and its ListTile painted the splash underneath it; it paints on its own Material now', 'حبر سطر التصنيف باين تاني', 'السطر قاعد في بوكس ليه لون لوحده والـListTile كان بيرسم الضغطة تحته؛ بقى بيرسم على Material بتاعه', null),
+  ]),
   ChangelogEntry('1.22.3.1.140', '2026-12-24', 'one-card', 'glass', <ChangelogLine>[
     ChangelogLine('Fixed', 'The card is one card', 'The sheet drew one card per build and pushed the rest into Earlier versions, so the subject\'s own name never reached the screen; it opens on the card now, named for the build that started it, with every build that refined it inside it as its own section, its own number and its own name', 'الكارت بقى كارت واحد', 'الشيت كان بيرسم كارت لكل بيلد وبيزق الباقي في «نسخ سابقة»، فاسم الموضوع نفسه مكانش بيوصل للشاشة؛ بقى بيفتح على الكارت، باسم البيلد اللي بداه، وجواه كل بيلد ظبطه كقسم لوحده برقمه واسمه', null),
     ChangelogLine('Fixed', 'The versions below it are subjects, not builds', 'Earlier versions listed every build back to the one he was on; it lists one row per older card, so it begins at the subject before this one - One Figure, not In Place', 'اللي تحته بقى مواضيع مش بيلدات', '«نسخ سابقة» كانت بتسرد كل بيلد لحد اللي كان عليه؛ بقت سطر واحد لكل كارت أقدم، فبتبدأ من الموضوع اللي قبله — رقم واحد، مش في مكانه', null),

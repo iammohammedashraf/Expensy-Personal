@@ -429,8 +429,10 @@ void main() {
       await settle(tester);
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
+      // "All" is the at-rest screen, which this test already captured above:
+      // the guard proved the two frames byte-identical, so it is not a state of
+      // its own and gets no frame here.
       for (final chip in [
-        ('all', l10n.transactions_all),
         ('income', l10n.transactions_income),
         ('expense', l10n.transactions_expenses),
         ('transfer', l10n.transactions_transfers),

@@ -204,6 +204,11 @@ class _CatTile extends StatelessWidget {
         listenOnly: true,
         borderRadius: BorderRadius.circular(14),
         shadowBlur: 10,
+        // The row sits in a decorated box with a colour of its own, and a
+        // ListTile paints its ink on the nearest Material: without this the
+        // splash and the background are painted under the box and never seen.
+        child: Material(
+        type: MaterialType.transparency,
         child: ListTile(
             onTap: () => Navigator.push(
                 context,
@@ -243,7 +248,7 @@ class _CatTile extends StatelessWidget {
                   onPressed: () =>
                       CategoriesScreen._deleteFlow(context, cat)),
             ]),
-          )),
+          ))),
           if (subcategories.isNotEmpty)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 10, 10),

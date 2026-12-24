@@ -138,7 +138,10 @@ void main() {
       await captureFrame(
           tester, lang == 'en' ? 'cards-1-deck-top' : 'cards-1-deck-top-$lang');
       final pay = find.widgetWithText(FilledButton, l10n.creditCard_payBill);
-      await Scrollable.ensureVisible(tester.element(pay), alignment: 1);
+      // A real drag, not ensureVisible: when the button is already on screen
+      // ensureVisible moves nothing, and the frame it produced was byte for
+      // byte the one above it - the guard was right that it drew nothing new.
+      await tester.drag(find.byKey(const ValueKey('cards_list')), const Offset(0, -160));
       await settle(tester);
       final list = find.byKey(const ValueKey('cards_list'));
       expect(tester.getRect(pay).bottom,

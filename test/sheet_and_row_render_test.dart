@@ -5,6 +5,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -90,6 +91,9 @@ void main() {
 
   testWidgets('the fee sits under the amount in the shared row', (tester) async {
     await loadTestFonts();
+    // The row builds its own date formatter, so the locale has to be loaded
+    // here: without it the row throws before it can be measured.
+    await initializeDateFormatting('en');
     final app = await _seed();
     Numerals.setLanguageCode('en');
     addTearDown(() => Numerals.setLanguageCode('en'));
