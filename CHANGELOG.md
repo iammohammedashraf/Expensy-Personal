@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+graft:
+  en: Graft
+  ar: تطعيم
+  opened: 1.22.7.1.148
 plumb:
   en: Plumb
   ar: شاقول
@@ -229,8 +233,18 @@ one-build: 1.22.5.0.145
 what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 plumb: 1.22.7.0.147
+graft: 1.22.7.1.148
 -->
 
+
+## [1.22.7.1.148] - 2026-12-24 · graft
+
+### Fixed
+- **The home-screen widgets draw again.** Both widgets asked the app for a provider name that does not exist, so the call threw and the widget drew nothing, and that has been true since build 117. They find their data again, and when the app cannot answer they say so on the widget instead of throwing.
+- **The guard that keeps them honest.** A test reads Gradle, the manifest and the Kotlin sources together, so a provider renamed on one side and not the other fails before a build goes out.
+
+### Changed
+- **120 reads inside What's Left.** The Every Line Holds card is gone: that build's lines now sit inside the What's Left card, so the record shows one card for the work instead of two. Nothing on any screen moved.
 
 ## [1.22.7.0.147] - 2026-12-24 · plumb
 
@@ -1242,6 +1256,15 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.7.1.148] - 2026-12-24 · graft
+
+### مصلح
+- **ودجت الشاشة الرئيسية بقت بترسم تاني.** الاتنين كانوا بيطلبوا من التطبيق اسم مزوّد مش موجود، فالنداء كان بيرمي والودجت مش بترسم حاجة، وده من بيلد 117. رجعوا يلاقوا بياناتهم، ولما التطبيق ما يقدرش يجاوب بيقولوا كده على الودجت بدل ما يرمي.
+- **الحاجز اللي بيخليهم في السليم.** اختبار بيقرا Gradle والمانيفست وكود الكوتلن مع بعض، فلو مزوّد اتغير اسمه في ناحية ولسه زي ما هو في التانية، البيلد بيفشل قبل ما ينزل.
+
+### متغير
+- **120 بقى مقروء جوه اللي فاضل.** كارت "كل سطر ماسك" اتشال: سطور البيلد ده بقت جوه كارت "اللي فاضل"، فالسجل بقى فيه كارت واحد للشغل بدل اتنين. ومفيش حاجة على أي شاشة اتحركت.
 
 ## [1.22.7.0.147] - 2026-12-24 · plumb
 

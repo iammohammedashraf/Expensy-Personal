@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.7.0.147';
-const String kChangelogBuild = '147';
-const String kChangelogWork = 'plumb';
-const String kChangelogVersionName = 'Plumb';
+const String kChangelogVersion = '1.22.7.1.148';
+const String kChangelogBuild = '148';
+const String kChangelogWork = 'graft';
+const String kChangelogVersionName = 'Graft';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'graft': ChangelogWork('graft', 'Graft', 'تطعيم', '1.22.7.1.148'),
   'plumb': ChangelogWork('plumb', 'Plumb', 'شاقول', '1.22.7.0.147'),
   'alloy': ChangelogWork('alloy', 'Alloy', 'سبيكة', '1.22.6.0.146'),
   'one-build': ChangelogWork('one-build', 'One Build', 'بيلد واحد', '1.22.5.0.145'),
@@ -96,6 +97,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.7.1.148', '2026-12-24', 'graft', 'graft', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The home-screen widgets draw again', 'Both widgets asked the app for a provider name that does not exist, so the call threw and the widget drew nothing, and that has been true since build 117. They find their data again, and when the app cannot answer they say so on the widget instead of throwing', 'ودجت الشاشة الرئيسية بقت بترسم تاني', 'الاتنين كانوا بيطلبوا من التطبيق اسم مزوّد مش موجود، فالنداء كان بيرمي والودجت مش بترسم حاجة، وده من بيلد 117. رجعوا يلاقوا بياناتهم، ولما التطبيق ما يقدرش يجاوب بيقولوا كده على الودجت بدل ما يرمي', null),
+    ChangelogLine('Fixed', 'The guard that keeps them honest', 'A test reads Gradle, the manifest and the Kotlin sources together, so a provider renamed on one side and not the other fails before a build goes out', 'الحاجز اللي بيخليهم في السليم', 'اختبار بيقرا Gradle والمانيفست وكود الكوتلن مع بعض، فلو مزوّد اتغير اسمه في ناحية ولسه زي ما هو في التانية، البيلد بيفشل قبل ما ينزل', null),
+    ChangelogLine('Changed', '120 reads inside What\'s Left', 'The Every Line Holds card is gone: that build\'s lines now sit inside the What\'s Left card, so the record shows one card for the work instead of two. Nothing on any screen moved', '120 بقى مقروء جوه اللي فاضل', 'كارت "كل سطر ماسك" اتشال: سطور البيلد ده بقت جوه كارت "اللي فاضل"، فالسجل بقى فيه كارت واحد للشغل بدل اتنين. ومفيش حاجة على أي شاشة اتحركت', null),
+  ]),
   ChangelogEntry('1.22.7.0.147', '2026-12-24', 'plumb', 'plumb', <ChangelogLine>[
     ChangelogLine('Changed', 'The body copy starts at the start edge', 'The four paragraphs of your monthly story, the quick tour\'s step body and the welcome screen\'s description now begin where the line begins, right in Arabic and left in English, with their headlines still centred over the icon. No string moved and nothing else changed', 'نص الشرح بقى يبدأ من أول السطر', 'الفقرات الأربعة بتاعة قصتك الشهرية، ونص خطوة الجولة السريعة، ووصف شاشة الترحيب، بقوا بيبدأوا من أول السطر، يمين في العربي وشمال في الإنجليزي، والعنوان فوقهم لسه في النص فوق الأيقونة. مفيش نص اتغيّر ومفيش حاجة تانية اتحركت', null),
     ChangelogLine('Changed', 'What was centred stays centred', 'Dialog copy, the lock screen, empty states, the stat tiles, chip labels and the short numeric fields are still centred, because the centre is the shape there', 'اللي كان في النص فضل في النص', 'نص الحوارات وشاشة القفل والشاشات الفاضية وبلاطات الأرقام ولافتات الشرائح والحقول الرقمية القصيرة لسه في النص، لأن النص هو شكلها', null),
