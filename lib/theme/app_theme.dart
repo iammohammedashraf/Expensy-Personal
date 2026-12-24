@@ -609,7 +609,15 @@ String signedAmount(double amount, String code, String sign) =>
 /// Everything that prints money goes through this: a row, a total, a card, the
 /// activity log. A second builder is how the same amount came to read three
 /// different ways on one screen.
-String moneyAmount(num amount, String code, {String sign = ''}) {
+/// The figure on its own, with its sign and nothing after it: the run a
+/// surface draws when it prints the currency as a label of its own.
+///
+/// It is the same run [moneyAmount] builds, so a figure that is separated from
+/// its unit still reads with the sign attached and the digits in one
+/// left-to-right order. A surface must never strip the unit off a finished
+/// amount string: that is how the Accounts overview came to print "EGP EGP"
+/// when the amount grew an isolate and the strip stopped matching.
+String moneyFigure(num amount, {String sign = ''}) {
   var v = amount.toDouble();
   if (v.isNaN || v.isInfinite) v = 0;
   final rounded = (v.abs() * 100).round() / 100;
@@ -620,6 +628,10 @@ String moneyAmount(num amount, String code, {String sign = ''}) {
   final lead = negative || sign == '-'
       ? '\u2212'
       : (sign.isEmpty ? '' : sign);
+  return '\u2066$lead$body\u2069';
+}
+
+String moneyAmount(num amount, String code, {String sign = ''}) {
   final unit = Numerals.currency(code);
   // Two isolates, and the order of the two pieces follows the language.
   //
@@ -634,7 +646,7 @@ String moneyAmount(num amount, String code, {String sign = ''}) {
   // left of the figure; in English the unit follows the figure as it always
   // has. Measured with the renderer's own boxes in a bare line, after Arabic
   // text and before it: the unit sits where the language puts it every time.
-  final figureRun = '\u2066$lead$body\u2069';
+  final figureRun = moneyFigure(amount, sign: sign);
   final unitRun = '\u2066$unit\u2069';
   return Numerals.arabicIndic
       ? '\u2066$unitRun $figureRun\u2069'

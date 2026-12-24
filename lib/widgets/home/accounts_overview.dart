@@ -20,13 +20,7 @@ import '../../utils/numerals.dart';
 
 /// The figure on its own. [formatAmount] carries the currency code; the card
 /// prints the code once, in smaller type, so the number is not repeated.
-String _amountOnly(double value, String code) {
-  final text = formatAmount(value, code);
-  final suffix = ' ${Numerals.currency(code)}';
-  return text.endsWith(suffix)
-      ? text.substring(0, text.length - suffix.length)
-      : text;
-}
+String _amountOnly(double value) => moneyFigure(value);
 
 class AccountsOverview extends StatelessWidget {
   const AccountsOverview({super.key});
@@ -211,7 +205,7 @@ class _OwnedCard extends StatelessWidget {
             children: [
               Flexible(
                 child: EmberMoney(
-                  _amountOnly(total, currency),
+                  _amountOnly(total),
                   size: 32,
                   weight: FontWeight.w800,
                   color: Ember.text,
@@ -239,7 +233,7 @@ class _OwnedCard extends StatelessWidget {
               Expanded(
                 child: _SplitValue(
                   label: l10n.accountsOverview_spendableNow,
-                  value: _amountOnly(spendable, currency),
+                  value: _amountOnly(spendable),
                   currency: currency,
                 ),
               ),
@@ -252,7 +246,7 @@ class _OwnedCard extends StatelessWidget {
               Expanded(
                 child: _SplitValue(
                   label: l10n.accountsOverview_setAside,
-                  value: _amountOnly(setAside, currency),
+                  value: _amountOnly(setAside),
                   currency: currency,
                 ),
               ),
@@ -432,7 +426,7 @@ class _TierCard extends StatelessWidget {
                   // column as every other figure.
                   EmberMoney(
                 
-                    _amountOnly(leftOutValue, currency),
+                    _amountOnly(leftOutValue),
                 size: 11,
                 weight: FontWeight.w700,
                 color: Ember.muted,
@@ -539,7 +533,7 @@ class _AccountRow extends StatelessWidget {
             ),
             EmberMoney(
                 
-              _amountOnly(account.balance, account.currency),
+              _amountOnly(account.balance),
                 size: 15,
                 weight: FontWeight.w800,
                 color: Ember.text,

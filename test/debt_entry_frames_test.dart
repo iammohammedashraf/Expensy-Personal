@@ -14,6 +14,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
+import 'package:expensy/screens/lended_screen.dart';
 
 import 'support/capture.dart';
 import 'support/publish_ledger.dart';
@@ -81,6 +82,44 @@ void main() {
             ),
           ),
         );
+
+    for (final state in const ['new', 'edit']) {
+      testWidgets('the person form ($tag, $state)', (tester) async {
+        await loadTestFonts();
+        tester.view.physicalSize = const Size(1170, 2400);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final (app, person, _) = await seed();
+        await tester.pumpWidget(host(
+          app,
+          (ctx) => Center(
+            child: TextButton(
+              onPressed: () => LendedScreen.openPersonSheet(
+                ctx,
+                existing: state == 'edit' ? person : null,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ));
+        await settle(tester, steps: 6);
+        await tester.tap(find.text('open'));
+        await settle(tester, steps: 16);
+        final title = state == 'edit'
+            ? (tag == 'ar' ? 'تعديل الشخص' : 'Edit Person')
+            : (tag == 'ar' ? 'إضافة شخص' : 'Add Person');
+        await captureFrame(tester, 'person-form-$state-$tag',
+            onStage: find.text(title).first);
+        // The colour swatches are the card's last row and the save button is
+        // pinned over the scroll, so the whole form is only in one picture
+        // once the card is scrolled to its end.
+        await tester.drag(find.byType(Scrollable).last, const Offset(0, -160));
+        await settle(tester, steps: 6);
+        await captureFrame(tester, 'person-form-$state-$tag-colors',
+            onStage: find.text(tag == 'ar' ? 'اللون' : 'Color').first);
+      });
+    }
 
     for (final state in const ['new', 'edit']) {
       testWidgets('the debt record form ($tag, $state)', (tester) async {
