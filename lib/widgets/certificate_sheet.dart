@@ -212,7 +212,11 @@ class _CertificateSheetState extends State<CertificateSheet> {
         ),
         EntryTextRow(
           icon: Icons.event_repeat_rounded,
-          label: l10n.certificates_dayRange,
+          // The light round turned this into a message with the two bounds
+          // as placeholders so the digits follow the setting; the label passes
+          // the bounds it means rather than a literal with the digits baked in.
+          label: l10n.certificates_dayRange(
+              Numerals.count(1), Numerals.count(31)),
           controller: _dayCtrl,
           hint: '1',
           accent: Ember.income,
