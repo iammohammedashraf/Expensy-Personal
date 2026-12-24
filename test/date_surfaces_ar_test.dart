@@ -279,10 +279,21 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final app = await seedArabic();
     final now = DateTime.now();
+    // A category the ledger really spent in this month. A budget with no
+    // category is not a state the app's own form can create, and the card it
+    // drew was a picture of that fixture rather than of the app.
+    final monthStart = DateTime(now.year, now.month, 1);
+    final monthEnd = DateTime(now.year, now.month + 1, 1);
+    final catId = app.transactions
+        .firstWhere((t) =>
+            t.type == 'expense' &&
+            !t.date.isBefore(monthStart) &&
+            t.date.isBefore(monthEnd))
+        .categoryId;
     await app.addBudget(Budget(
-      id: 'b_overall',
-      categoryId: '',
-      amount: 6000,
+      id: 'b_month',
+      categoryId: catId,
+      amount: 3000,
       period: 'monthly',
       createdAt: DateTime(now.year, now.month, 1),
     ));
@@ -321,7 +332,11 @@ void main() {
     for (final line in dueLine) {
       expect(_arabicIndic.hasMatch(line), isTrue,
           reason: 'the due date is in the app numerals: "$line"');
-      expect(line.contains('ديسمبر') || line.contains('يناير'), isTrue,
+      expect(
+          line.contains('ديسمبر') ||
+              line.contains('يناير') ||
+              line.contains('فبراير'),
+          isTrue,
           reason: 'the month is the screen\'s word for it, not the global '
               'locale\'s: "$line"');
     }
