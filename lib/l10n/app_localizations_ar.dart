@@ -7270,4 +7270,56 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get whatsNew_kindRemoved => 'محذوف';
+
+  @override
+  String get lock_title => 'قرش مقفول';
+
+  @override
+  String get lock_subtitle => 'اكتب الأربع أرقام';
+
+  @override
+  String get lock_wrong => 'الرقم مش صح';
+
+  @override
+  String get lock_setTitle => 'اختار رقم سري';
+
+  @override
+  String get lock_setSubtitle => 'أربع أرقام، هيتسألوا في كل مرة التطبيق يفتح';
+
+  @override
+  String get lock_confirmTitle => 'كرر الرقم السري';
+
+  @override
+  String get lock_confirmSubtitle => 'اكتب نفس الأربع أرقام تاني';
+
+  @override
+  String get lock_mismatch => 'الرقمين مش زي بعض';
+
+  @override
+  String get settings_appLockChange => 'تغيير الرقم السري';
+
+  @override
+  String get settings_appLockRecovery =>
+      'الرقم السري مفيش طريقة ترجعه. القفل مش بيتكتب في النسخة الاحتياطية، فإعادة التثبيت واسترجاع نسخة بيرجع التطبيق مفتوح.';
+
+  @override
+  String get settings_textSizeSmall => 'صغير';
+
+  @override
+  String get settings_textSizeNormal => 'عادي';
+
+  @override
+  String get settings_textSizeLarge => 'كبير';
+
+  @override
+  String get settings_periodAsLeft => 'زي ما سبتها';
+
+  @override
+  String get settings_periodThisMonth => 'الشهر ده';
+
+  @override
+  String get settings_periodLast30 => 'آخر ٣٠ يوم';
+
+  @override
+  String get settings_periodAll => 'كل الوقت';
 }

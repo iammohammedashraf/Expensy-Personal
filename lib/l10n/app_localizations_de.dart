@@ -7220,4 +7220,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get whatsNew_kindRemoved => 'Removed';
+
+  @override
+  String get lock_title => 'Qirsh is locked';
+
+  @override
+  String get lock_subtitle => 'Enter the four digits';
+
+  @override
+  String get lock_wrong => 'Wrong PIN';
+
+  @override
+  String get lock_setTitle => 'Choose a PIN';
+
+  @override
+  String get lock_setSubtitle =>
+      'Four digits, asked for every time the app opens';
+
+  @override
+  String get lock_confirmTitle => 'Repeat the PIN';
+
+  @override
+  String get lock_confirmSubtitle => 'Type the same four digits again';
+
+  @override
+  String get lock_mismatch => 'The two do not match';
+
+  @override
+  String get settings_appLockChange => 'Change the PIN';
+
+  @override
+  String get settings_appLockRecovery =>
+      'A PIN cannot be recovered. The lock is never written into a backup, so reinstalling and restoring a copy comes back open.';
+
+  @override
+  String get settings_textSizeSmall => 'Small';
+
+  @override
+  String get settings_textSizeNormal => 'Normal';
+
+  @override
+  String get settings_textSizeLarge => 'Large';
+
+  @override
+  String get settings_periodAsLeft => 'As you left it';
+
+  @override
+  String get settings_periodThisMonth => 'This month';
+
+  @override
+  String get settings_periodLast30 => 'Last 30 days';
+
+  @override
+  String get settings_periodAll => 'All time';
 }

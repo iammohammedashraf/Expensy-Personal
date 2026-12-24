@@ -2434,5 +2434,22 @@
   "whatsNew_kindAdded": "مضاف",
   "whatsNew_kindChanged": "متغير",
   "whatsNew_kindFixed": "مصلح",
-  "whatsNew_kindRemoved": "محذوف"
+  "whatsNew_kindRemoved": "محذوف",
+  "lock_title": "قرش مقفول",
+  "lock_subtitle": "اكتب الأربع أرقام",
+  "lock_wrong": "الرقم مش صح",
+  "lock_setTitle": "اختار رقم سري",
+  "lock_setSubtitle": "أربع أرقام، هيتسألوا في كل مرة التطبيق يفتح",
+  "lock_confirmTitle": "كرر الرقم السري",
+  "lock_confirmSubtitle": "اكتب نفس الأربع أرقام تاني",
+  "lock_mismatch": "الرقمين مش زي بعض",
+  "settings_appLockChange": "تغيير الرقم السري",
+  "settings_appLockRecovery": "الرقم السري مفيش طريقة ترجعه. القفل مش بيتكتب في النسخة الاحتياطية، فإعادة التثبيت واسترجاع نسخة بيرجع التطبيق مفتوح.",
+  "settings_textSizeSmall": "صغير",
+  "settings_textSizeNormal": "عادي",
+  "settings_textSizeLarge": "كبير",
+  "settings_periodAsLeft": "زي ما سبتها",
+  "settings_periodThisMonth": "الشهر ده",
+  "settings_periodLast30": "آخر ٣٠ يوم",
+  "settings_periodAll": "كل الوقت"
 }

@@ -15,6 +15,7 @@ import 'theming_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:intl/intl.dart';
 import 'whats_new_screen.dart';
 import 'changelog_screen.dart';
 import 'trash_screen.dart';
@@ -23,6 +24,11 @@ import 'backup_screen.dart';
 import 'export_screen.dart';
 import '../utils/numerals.dart';
 import '../widgets/motion.dart';
+import '../theme/ember.dart';
+import '../theme/glass.dart';
+import '../services/app_lock.dart';
+import '../services/auto_backup_service.dart';
+import 'lock_screen.dart';
 
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
@@ -48,6 +54,36 @@ class _SettingsBodyState extends State<SettingsBody> {
     AppHaptics.tap(context, HapticStrength.selection);
     Scrollable.ensureVisible(target,
         duration: const Duration(milliseconds: 260), alignment: 0.08);
+  }
+
+  /// One reminder family. The switch is the whole control: a family that is
+  /// off schedules nothing, and the provider reschedules every family when one
+  /// of them moves, so turning one off clears what it had queued.
+  Widget _familyRow({
+    required String settingKey,
+    required String label,
+    required String sub,
+    required IconData icon,
+    required bool value,
+    required ColorScheme cs,
+  }) {
+    final app = context.read<AppProvider>();
+    return SwitchListTile.adaptive(
+      key: Key('switch_$settingKey'),
+      secondary: Icon(icon, color: cs.primary),
+      title: Text(label,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+      subtitle: Text(sub),
+      value: value,
+      onChanged: (v) async {
+        AppHaptics.tap(context, HapticStrength.selection);
+        if (v) {
+          final granted = await NotificationPermissions.ensure(context);
+          if (!granted) return;
+        }
+        app.updateSetting(settingKey, v);
+      },
+    );
   }
 
   @override
@@ -338,6 +374,88 @@ class _SettingsBodyState extends State<SettingsBody> {
                       ]),
                 ),
               ),
+              // Text size and the period the app opens on. Both are read
+              // before anything else is drawn, so both sit above the rows that
+              // only change how a screen looks once it is open.
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Column(children: [
+                  PressLift(
+                      listenOnly: true,
+                      borderRadius: BorderRadius.circular(14),
+                      shadowBlur: 10,
+                      child: ListTile(
+                        key: const Key('openTextSize'),
+                        leading: Icon(Icons.format_size_rounded,
+                            color: cs.primary),
+                        title: Text(l10n.settings_textSize,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14)),
+                        subtitle: Text(l10n.settings_textSizeSub,
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: cs.onSurface.withValues(alpha: 0.55))),
+                        trailing: Text(_textSizeName(l10n, s.textScale),
+                            style: TextStyle(
+                                color: cs.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13)),
+                        onTap: () async {
+                          final picked = await _pickSetting(context,
+                              title: l10n.settings_textSize,
+                              options: {
+                                '0.9': l10n.settings_textSizeSmall,
+                                '1.0': l10n.settings_textSizeNormal,
+                                '1.3': l10n.settings_textSizeLarge,
+                              },
+                              current: _textSizeKey(s.textScale));
+                          if (picked != null) {
+                            app.updateSetting(
+                                'textScale', double.parse(picked));
+                          }
+                        },
+                      )),
+                  const Divider(height: 1, indent: 56),
+                  PressLift(
+                      listenOnly: true,
+                      borderRadius: BorderRadius.circular(14),
+                      shadowBlur: 10,
+                      child: ListTile(
+                        key: const Key('openDefaultPeriod'),
+                        leading: Icon(Icons.event_repeat_rounded,
+                            color: cs.primary),
+                        title: Text(l10n.settings_defaultPeriod,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14)),
+                        subtitle: Text(l10n.settings_defaultPeriodSub,
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: cs.onSurface.withValues(alpha: 0.55))),
+                        trailing: Text(
+                            _defaultPeriodName(l10n, s.defaultPeriod),
+                            style: TextStyle(
+                                color: cs.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13)),
+                        onTap: () async {
+                          final picked = await _pickSetting(context,
+                              title: l10n.settings_defaultPeriod,
+                              options: {
+                                'last': l10n.settings_periodAsLeft,
+                                'thisMonth': l10n.settings_periodThisMonth,
+                                'last30': l10n.settings_periodLast30,
+                                'all': l10n.settings_periodAll,
+                              },
+                              current: s.defaultPeriod);
+                          if (picked != null) {
+                            app.updateSetting('defaultPeriod', picked);
+                          }
+                        },
+                      )),
+                ]),
+              ),
               KeyedSubtree(
                 key: _kLanguage,
                 child:               _SectionCard(
@@ -556,6 +674,174 @@ class _SettingsBodyState extends State<SettingsBody> {
                           builder: (_) => const CategoriesScreen())),
                     )),
                   ])),
+              // ── Security ──────────────────────────────────────────
+              SectionHeader(title: l10n.settings_sectionSecurity),
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Column(children: [
+                  SwitchListTile.adaptive(
+                    key: const Key('appLockSwitch'),
+                    secondary:
+                        Icon(Icons.lock_outline_rounded, color: cs.primary),
+                    title: Text(l10n.settings_appLock,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 14)),
+                    subtitle: Text(l10n.settings_appLockSub),
+                    // A lock with no PIN cannot lock, so the switch reads off
+                    // until a PIN is stored.
+                    value: s.appLockEnabled && s.appLockPinHash.isNotEmpty,
+                    onChanged: (v) async {
+                      AppHaptics.tap(context, HapticStrength.selection);
+                      if (v) {
+                        // The PIN is chosen and confirmed before the lock is
+                        // switched on, so it can never be on without one.
+                        await showSetPinSheet(context);
+                      } else {
+                        app.updateSetting('appLockEnabled', false);
+                        app.updateSetting('appLockPinHash', '');
+                        AppLock.unlock();
+                      }
+                    },
+                  ),
+                  if (s.appLockEnabled && s.appLockPinHash.isNotEmpty) ...[
+                    const Divider(height: 1, indent: 56),
+                    PressLift(
+                        listenOnly: true,
+                        borderRadius: BorderRadius.circular(14),
+                        shadowBlur: 10,
+                        child: ListTile(
+                          key: const Key('openLockDelay'),
+                          leading: Icon(Icons.timer_outlined,
+                              color: cs.primary),
+                          title: Text(l10n.settings_appLockDelay,
+                              style: const TextStyle(fontSize: 14)),
+                          trailing: Text(
+                              l10n.settings_appLockDelayMinutes(
+                                  s.appLockDelayMinutes,
+                                  Numerals.count(s.appLockDelayMinutes)),
+                              style: TextStyle(
+                                  color: cs.primary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13)),
+                          onTap: () async {
+                            final picked = await _pickSetting(context,
+                                title: l10n.settings_appLockDelay,
+                                options: {
+                                  for (final m in const [1, 5, 15, 30])
+                                    '$m': l10n.settings_appLockDelayMinutes(
+                                        m, Numerals.count(m)),
+                                },
+                                current: '${s.appLockDelayMinutes}');
+                            if (picked != null) {
+                              app.updateSetting(
+                                  'appLockDelayMinutes', int.parse(picked));
+                            }
+                          },
+                        )),
+                    const Divider(height: 1, indent: 56),
+                    PressLift(
+                        listenOnly: true,
+                        borderRadius: BorderRadius.circular(14),
+                        shadowBlur: 10,
+                        child: ListTile(
+                          key: const Key('changePin'),
+                          leading: Icon(Icons.password_rounded,
+                              color: cs.primary),
+                          title: Text(l10n.settings_appLockChange,
+                              style: const TextStyle(fontSize: 14)),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => showSetPinSheet(context),
+                        )),
+                  ],
+                ]),
+              ),
+              // ── Reminders ─────────────────────────────────────────
+              SectionHeader(title: l10n.settings_reminders),
+              _SectionCard(
+                cs: cs,
+                isDark: isDark,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Column(children: [
+                  _familyRow(
+                      settingKey: 'remindersCards',
+                      label: l10n.settings_remindersCards,
+                      sub: l10n.settings_remindersCardsSub,
+                      icon: Icons.credit_card_outlined,
+                      value: s.remindersCards,
+                      cs: cs),
+                  const Divider(height: 1, indent: 56),
+                  _familyRow(
+                      settingKey: 'remindersLoans',
+                      label: l10n.settings_remindersLoans,
+                      sub: l10n.settings_remindersLoansSub,
+                      icon: Icons.account_balance_outlined,
+                      value: s.remindersLoans,
+                      cs: cs),
+                  const Divider(height: 1, indent: 56),
+                  _familyRow(
+                      settingKey: 'remindersCertificates',
+                      label: l10n.settings_remindersCertificates,
+                      sub: l10n.settings_remindersCertificatesSub,
+                      icon: Icons.workspace_premium_outlined,
+                      value: s.remindersCertificates,
+                      cs: cs),
+                  const Divider(height: 1, indent: 56),
+                  _familyRow(
+                      settingKey: 'remindersRecurring',
+                      label: l10n.settings_remindersRecurring,
+                      sub: l10n.settings_remindersRecurringSub,
+                      icon: Icons.repeat_rounded,
+                      value: s.remindersRecurring,
+                      cs: cs),
+                  const Divider(height: 1, indent: 56),
+                  _familyRow(
+                      settingKey: 'remindersLended',
+                      label: l10n.settings_remindersLended,
+                      sub: l10n.settings_remindersLendedSub,
+                      icon: Icons.handshake_outlined,
+                      value: s.remindersLended,
+                      cs: cs),
+                  const Divider(height: 1, indent: 56),
+                  // How far ahead the notice fires, for every family that has
+                  // a date: one number, because five would be five questions
+                  // for one answer.
+                  PressLift(
+                      listenOnly: true,
+                      borderRadius: BorderRadius.circular(14),
+                      shadowBlur: 10,
+                      child: ListTile(
+                        key: const Key('openReminderLead'),
+                        leading: Icon(Icons.notifications_active_outlined,
+                            color: cs.primary),
+                        title: Text(l10n.settings_reminderLead,
+                            style: const TextStyle(fontSize: 14)),
+                        trailing: Text(
+                            l10n.settings_reminderLeadDays(
+                                s.reminderLeadDays,
+                                Numerals.count(s.reminderLeadDays)),
+                            style: TextStyle(
+                                color: cs.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13)),
+                        onTap: () async {
+                          final picked = await _pickSetting(context,
+                              title: l10n.settings_reminderLead,
+                              options: {
+                                for (final d in const [0, 1, 2, 3, 7, 14])
+                                  '$d': l10n.settings_reminderLeadDays(
+                                      d, Numerals.count(d)),
+                              },
+                              current: '${s.reminderLeadDays}');
+                          if (picked != null) {
+                            app.updateSetting(
+                                'reminderLeadDays', int.parse(picked));
+                          }
+                        },
+                      )),
+                ]),
+              ),
               SectionHeader(title: l10n.settings_sectionData),
               _SectionCard(
                 cs: cs,
@@ -610,6 +896,63 @@ class _SettingsBodyState extends State<SettingsBody> {
                           builder: (_) => const TrashScreen())),
                     )),
                     const Divider(height: 1, indent: 56),
+                    // How long a deleted row stays recoverable. The window is
+                    // the promise the trash screen makes when it offers to
+                    // restore, so it belongs next to the trash itself.
+                    PressLift(
+                        listenOnly: true,
+                        borderRadius: BorderRadius.circular(14),
+                        shadowBlur: 10,
+                        child: ListTile(
+                          key: const Key('openTrashRetention'),
+                          leading: Icon(Icons.timelapse_rounded,
+                              color: cs.primary),
+                          title: Text(l10n.settings_trashRetention,
+                              style: const TextStyle(fontSize: 14)),
+                          trailing: Text(
+                              l10n.settings_trashRetentionDays(
+                                  app.trashRetentionDays),
+                              style: TextStyle(
+                                  color: cs.primary,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13)),
+                          onTap: () async {
+                            final picked = await _pickSetting(context,
+                                title: l10n.settings_trashRetention,
+                                options: {
+                                  for (final d in const [7, 14, 30, 60, 90])
+                                    '$d':
+                                        l10n.settings_trashRetentionDays(d),
+                                },
+                                current: '${app.trashRetentionDays}');
+                            if (picked != null) {
+                              await app.setTrashRetentionDays(
+                                  int.parse(picked));
+                            }
+                          },
+                        )),
+                    const Divider(height: 1, indent: 56),
+                    // What the automatic backup is doing, and when it last
+                    // copied. A backup nobody can see is a backup nobody
+                    // trusts.
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+                      child: Row(children: [
+                        Icon(Icons.schedule_rounded,
+                            size: 18,
+                            color: cs.onSurface.withValues(alpha: 0.6)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                              _backupStateLine(
+                                  context, l10n, app.autoBackup),
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color:
+                                      cs.onSurface.withValues(alpha: 0.6))),
+                        ),
+                      ]),
+                    ),
                     // What the backup above would actually be copying: the one
                     // place where what he owns is countable before he copies it.
                     Padding(
@@ -1061,6 +1404,144 @@ class _SettingsChips extends StatelessWidget {
             ),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// The three sizes the app draws at, as the sheet writes them. The stored
+/// value is the scale itself, so a value that is not one of the three still
+/// reads as the nearest name.
+String _textSizeKey(double scale) {
+  if (scale < 0.95) return '0.9';
+  if (scale > 1.05) return '1.3';
+  return '1.0';
+}
+
+String _textSizeName(AppLocalizations l10n, double scale) {
+  switch (_textSizeKey(scale)) {
+    case '0.9':
+      return l10n.settings_textSizeSmall;
+    case '1.3':
+      return l10n.settings_textSizeLarge;
+    default:
+      return l10n.settings_textSizeNormal;
+  }
+}
+
+String _defaultPeriodName(AppLocalizations l10n, String value) {
+  switch (value) {
+    case 'thisMonth':
+      return l10n.settings_periodThisMonth;
+    case 'last30':
+      return l10n.settings_periodLast30;
+    case 'all':
+      return l10n.settings_periodAll;
+    default:
+      return l10n.settings_periodAsLeft;
+  }
+}
+
+/// The automatic backup, in one line: off, or on with the date of the last
+/// copy it took.
+String _backupStateLine(
+    BuildContext context, AppLocalizations l10n, AutoBackupState state) {
+  if (!state.enabled) {
+    return '${l10n.settings_backupState} · ${l10n.settings_backupStateOff}';
+  }
+  final when = state.lastSuccessMs == 0
+      ? l10n.settings_notSet
+      : Numerals.digits(DateFormat('d MMM',
+              Localizations.maybeLocaleOf(context)?.toString())
+          .format(DateTime.fromMillisecondsSinceEpoch(state.lastSuccessMs)));
+  return '${l10n.settings_backupState} · '
+      '${l10n.settings_backupStateOn(when)}';
+}
+
+/// One sheet for the short choices on this page: the label, the current one
+/// ticked. Returns the value picked, or null when it was dismissed.
+Future<String?> _pickSetting(
+  BuildContext context, {
+  required String title,
+  required Map<String, String> options,
+  required String current,
+}) {
+  return showGlassSheet<String>(
+    context,
+    builder: (_) =>
+        _OptionSheet(title: title, options: options, current: current),
+  );
+}
+
+class _OptionSheet extends StatelessWidget {
+  final String title;
+  final Map<String, String> options;
+  final String current;
+
+  const _OptionSheet({
+    required this.title,
+    required this.options,
+    required this.current,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Ember.surfaceAlt,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(top: BorderSide(color: Ember.lineStrong)),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Ember.lineStrong,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 16, 2, 6),
+            child: Text(title,
+                style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: Ember.text)),
+          ),
+          for (final entry in options.entries)
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => Navigator.of(context).pop(entry.key),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(
+                      entry.value,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: entry.key == current
+                            ? FontWeight.w800
+                            : FontWeight.w500,
+                        color: Ember.text,
+                      ),
+                    ),
+                  ),
+                  if (entry.key == current)
+                    const Icon(Icons.check_rounded,
+                        size: 18, color: Ember.accent),
+                ]),
+              ),
+            ),
+        ],
       ),
     );
   }
