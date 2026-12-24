@@ -1961,7 +1961,12 @@ class BlendedAccount {
 /// instead of turning into a row of numbers.
 class AccountBlendPill extends StatelessWidget {
   final List<BlendedAccount> accounts;
-  const AccountBlendPill({super.key, required this.accounts});
+
+  /// True for a transfer: the two names are its two ends, so they are joined
+  /// by an arrow that follows the reading direction (right to left in Arabic)
+  /// instead of the plus a split uses.
+  final bool arrow;
+  const AccountBlendPill({super.key, required this.accounts, this.arrow = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1982,13 +1987,19 @@ class AccountBlendPill extends StatelessWidget {
             color: accounts.last.color.withValues(alpha: dark ? 0.35 : 0.22)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.call_split_rounded,
+        Icon(arrow ? Icons.swap_horiz_rounded : Icons.call_split_rounded,
             size: 10,
             color: cs.onSurface.withValues(alpha: dark ? 0.6 : 0.5)),
         const SizedBox(width: 4),
         Flexible(
           child: Text(
-            accounts.map((a) => a.name).join(' + '),
+            accounts
+                .map((a) => a.name)
+                .join(arrow
+                    ? (Directionality.of(context) == TextDirection.rtl
+                        ? ' \u2190 '
+                        : ' \u2192 ')
+                    : ' + '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
