@@ -64,6 +64,7 @@ LazyDatabase _openConnection() {
   LendedPayments,
   BalanceEdits,
   BillShares,
+  ActivityLog,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
@@ -76,7 +77,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 47;
+  static const int currentSchemaVersion = 48;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -108,9 +109,16 @@ class AppDatabase extends _$AppDatabase {
               'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
           await customStatement(
               'CREATE INDEX IF NOT EXISTS idx_bs_transaction_id ON bill_shares(transaction_id);');
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_activity_at ON activity_log(at DESC);');
           await _insertDefaultCategories();
         },
         onUpgrade: (m, from, to) async {
+          if (from < 48) {
+            await m.createTable(activityLog);
+            await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_activity_at ON activity_log(at DESC);');
+          }
           if (from < 47) await _ensureImportSchema();
           if (from < 21) {
             await m.createTable(transactionPresets);
@@ -1130,6 +1138,37 @@ class AppDatabase extends _$AppDatabase {
       variables: [Variable<String>(id)]);
 
   Future<void> clearTrash() async => customUpdate('DELETE FROM trash_items');
+
+  // ── Activity log ─────────────────────────────────────────────────────────
+  /// Everything kept, newest first. The caller passes the cut-off so the
+  /// 24-hour window is one rule in one place rather than a literal here.
+  Future<List<ActivityEntry>> getActivitySince(DateTime since) async {
+    final rows = await customSelect(
+      'SELECT * FROM activity_log WHERE at >= ? ORDER BY at DESC',
+      variables: [Variable<String>(since.toIso8601String())],
+    ).get();
+    return rows.map((r) => ActivityEntry.fromMap(r.data)).toList();
+  }
+
+  /// Writes one row and prunes anything older than [keepFrom] in the same
+  /// statement pair: the table never grows past the window, and no background
+  /// job is needed to keep it that way.
+  Future<void> insertActivity(ActivityEntry e, DateTime keepFrom) async {
+    await customUpdate(
+      'DELETE FROM activity_log WHERE at < ?',
+      variables: [Variable<String>(keepFrom.toIso8601String())],
+    );
+    await insertMap('activity_log', e.toMap());
+  }
+
+  /// Drops what has aged out of the window. Runs on open as well as on every
+  /// write, so a phone left alone for days comes back to an empty log.
+  Future<void> pruneActivity(DateTime keepFrom) async => customUpdate(
+      'DELETE FROM activity_log WHERE at < ?',
+      variables: [Variable<String>(keepFrom.toIso8601String())]);
+
+  Future<void> clearActivity() async =>
+      customUpdate('DELETE FROM activity_log');
 
   // ── Lended People ────────────────────────────────────────────────────────
   Future<List<LendedPerson>> getLendedPeople() async {

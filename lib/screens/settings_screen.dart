@@ -24,6 +24,7 @@ import 'export_screen.dart';
 import '../utils/numerals.dart';
 import '../widgets/motion.dart';
 import '../widgets/version_sheet.dart';
+import 'activity_log_screen.dart';
 
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
@@ -799,6 +800,23 @@ class _SettingsBodyState extends State<SettingsBody> {
                       onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                               builder: (_) => const ChangelogScreen())),
+                    )),
+                    const Divider(height: 1, indent: 56),
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
+                      key: const Key('openActivityLog'),
+                      leading: Icon(Icons.history_toggle_off_rounded,
+                          color: cs.primary),
+                      title: Text(l10n.settings_activityLog,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.settings_activityLogSub(Numerals.count(24))),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const ActivityLogScreen())),
                     )),
                     const Divider(height: 1, indent: 56),
                     Padding(

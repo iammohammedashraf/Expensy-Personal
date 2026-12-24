@@ -365,6 +365,14 @@ class AppProvider extends ChangeNotifier {
       };
 
   AppSettings settings = AppSettings();
+
+  /// Everything that happened to his records in the last 24 hours, newest
+  /// first. Rolling from now, not from midnight: the log answers "what did I
+  /// just do", and a calendar day would empty itself at an arbitrary hour.
+  /// See D-005.
+  static const Duration activityWindow = Duration(hours: 24);
+  List<ActivityEntry> activity = [];
+  DateTime get activityCutoff => DateTime.now().subtract(activityWindow);
   List<Account> _accounts = [];
   Map<String, Account> _accountsById = {};
   List<Account> get accounts => _accounts;
@@ -497,6 +505,50 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Boot ─────────────────────────────────────────────────────────────
+  /// What a transaction is called in the log: its figure and the category it
+  /// was filed under, as both read at the time.
+  String activityLabelForTx(AppTransaction t) {
+    final name = categoryDisplayName(t.categoryId, fallback: '');
+    final figure = formatAmount(t.amount, txCurrency(t));
+    return name.isEmpty ? figure : '$figure · $name';
+  }
+
+  /// Writes one row of the activity log. Never throws: a log that cannot be
+  /// written is not a reason for the change it describes to fail, so the write
+  /// is best-effort and the in-memory row still shows for this run.
+  Future<void> logActivity(String action, String kind, String? objectId,
+      String label, {String detail = ''}) async {
+    final entry = ActivityEntry(
+      id: newId(),
+      at: DateTime.now(),
+      action: action,
+      kind: kind,
+      objectId: objectId,
+      label: label,
+      detail: detail,
+    );
+    activity = [entry, ...activity];
+    try {
+      await DBHelper.insertActivity(entry, activityCutoff);
+      // The table prunes on write; the list holds the same window.
+      final cutoff = activityCutoff;
+      activity = activity.where((e) => e.at.isAfter(cutoff)).toList();
+    } catch (e) {
+      debugPrint('Activity log write failed: $e');
+    }
+  }
+
+  /// Reads the window and drops what has aged out while the app was closed.
+  Future<void> loadActivityLog() async {
+    try {
+      activity = await DBHelper.getActivitySince(activityCutoff);
+      final cutoff = activityCutoff;
+      await DBHelper.pruneActivity(cutoff);
+    } catch (e) {
+      debugPrint('Activity log load failed: $e');
+    }
+  }
+
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('settings');
@@ -506,6 +558,7 @@ class AppProvider extends ChangeNotifier {
     ServiceLocalizations.setLanguageCode(settings.languageCode);
     Numerals.setStyle(settings.numeralStyle);
     ThemeTints.load(settings.themeOverrides);
+    await loadActivityLog();
     try {
       await loadTrashSettings();
     } catch (_) {}
@@ -1646,6 +1699,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addAccount(Account a) async {
     await _serializeMutation(() async {
       await DBHelper.insertAccount(a);
+      await logActivity('added', 'account', a.id, a.name);
       accounts = await DBHelper.getAccounts();
       if (a.isCreditLike && a.creditReminderEnabled) {
         await CreditReminderService().scheduleReminder(a);
@@ -1670,6 +1724,7 @@ class AppProvider extends ChangeNotifier {
           balanceDelta != null &&
           balanceDelta.abs() >= 0.005;
       final correctionId = postsRow ? const Uuid().v4() : null;
+      await logActivity('edited', 'account', a.id, a.name);
       await DBHelper.updateAccount(a,
           balanceDelta: balanceDelta,
           balanceSource: balanceSource,
@@ -2212,6 +2267,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addCategory(AppCategory c) async {
     await _serializeMutation(() async {
       await DBHelper.insertCategory(c);
+      await logActivity('added', 'category', c.id, c.name);
       categories = await DBHelper.getCategories();
       notifyListeners();
     });
@@ -2220,6 +2276,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateCategory(AppCategory c) async {
     await _serializeMutation(() async {
       await DBHelper.updateCategory(c);
+      await logActivity('edited', 'category', c.id, c.name);
       categories = await DBHelper.getCategories();
       notifyListeners();
     });
@@ -2228,6 +2285,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> deleteCategory(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deleteCategory(id);
+      await logActivity('deleted', 'category', id, categoryById(id)?.name ?? '');
       categories = await DBHelper.getCategories();
       notifyListeners();
     });
@@ -2431,6 +2489,11 @@ class AppProvider extends ChangeNotifier {
 
       await DBHelper.transaction(() async {
         await DBHelper.applyTransactionWithBalance(txToSave, delta);
+        await logActivity(
+            'added',
+            txToSave.isTransfer ? 'transfer' : 'transaction',
+            txToSave.id,
+            activityLabelForTx(txToSave));
         if (splits != null) {
           await DBHelper.saveTransactionSplits(txToSave.id, splits);
         }
@@ -2688,7 +2751,12 @@ class AppProvider extends ChangeNotifier {
       // the split rows, not on its main account: reverse those instead.
       if (oldAccSplits.isNotEmpty) {
         await _applyAccountSplits(original, oldAccSplits, reverse: true);
-      }
+      }      await logActivity(
+          'edited',
+          txToSave.isTransfer ? 'transfer' : 'transaction',
+          txToSave.id,
+          activityLabelForTx(txToSave));
+
       await DBHelper.applyTransactionEdit(
         updated: txToSave,
         oldAccountId: oldBalanceAccId,
@@ -3196,6 +3264,13 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       final t = transactions.where((x) => x.id == id).firstOrNull;
       if (t != null) {
+        await logActivity(
+            'deleted',
+            t.isTransfer ? 'transfer' : 'transaction',
+            t.id,
+            activityLabelForTx(t));
+      }
+      if (t != null) {
         if (t.transferGroupId != null && t.transferGroupId!.isNotEmpty) {
           final pair = transactions
               .where((tx) => tx.transferGroupId == t.transferGroupId)
@@ -3458,6 +3533,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addPreset(TransactionPreset p) async {
     await _serializeMutation(() async {
       await DBHelper.insertPreset(p);
+      await logActivity('added', 'preset', p.id, p.title);
       presets = await DBHelper.getPresets();
       notifyListeners();
     });
@@ -3466,6 +3542,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updatePreset(TransactionPreset p) async {
     await _serializeMutation(() async {
       await DBHelper.updatePreset(p);
+      await logActivity('edited', 'preset', p.id, p.title);
       presets = await DBHelper.getPresets();
       notifyListeners();
     });
@@ -3474,6 +3551,8 @@ class AppProvider extends ChangeNotifier {
   Future<void> deletePreset(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deletePreset(id);
+      await logActivity('deleted', 'preset', id,
+          presets.firstWhereOrNull((x) => x.id == id)?.title ?? '');
       presets = presets.where((p) => p.id != id).toList();
       notifyListeners();
     });
@@ -3643,6 +3722,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addRecurring(RecurringPayment r) async {
     await _serializeMutation(() async {
       await DBHelper.insertRecurring(r);
+      await logActivity('added', 'recurring', r.id, r.name);
       recurring = await DBHelper.getRecurring();
       notifyListeners();
       if (r.reminderEnabled) {
@@ -3658,6 +3738,7 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       await _notif.cancelReminder(r.id);
       await DBHelper.updateRecurring(r);
+      await logActivity('edited', 'recurring', r.id, r.name);
       recurring = await DBHelper.getRecurring();
       notifyListeners();
       if (r.reminderEnabled) {
@@ -3703,6 +3784,8 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       await _notif.cancelReminder(id);
       await DBHelper.deleteRecurring(id);
+      await logActivity('deleted', 'recurring', id,
+          recurring.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       await DBHelper.deleteRecurringHistoryFor(id);
       _historyCache.remove(id);
       recurring = await DBHelper.getRecurring();
@@ -3984,6 +4067,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addWishlist(WishlistItem w) async {
     await _serializeMutation(() async {
       await DBHelper.insertWishlist(w);
+      await logActivity('added', 'wishlist', w.id, w.name);
       wishlist = await DBHelper.getWishlist();
       notifyListeners();
     });
@@ -3992,6 +4076,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateWishlist(WishlistItem w) async {
     await _serializeMutation(() async {
       await DBHelper.updateWishlist(w);
+      await logActivity('edited', 'wishlist', w.id, w.name);
       wishlist = await DBHelper.getWishlist();
       notifyListeners();
     });
@@ -4004,6 +4089,8 @@ class AppProvider extends ChangeNotifier {
       }
       savingsGoals = await DBHelper.getSavingsGoals();
       await DBHelper.deleteWishlist(id);
+      await logActivity('deleted', 'wishlist', id,
+          wishlist.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       wishlist = await DBHelper.getWishlist();
       notifyListeners();
     });
@@ -4098,6 +4185,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addLendedPerson(LendedPerson p) async {
     await _serializeMutation(() async {
       await DBHelper.insertLendedPerson(p);
+      await logActivity('added', 'person', p.id, p.name);
       lendedPeople = await DBHelper.getLendedPeople();
       notifyListeners();
     });
@@ -4106,6 +4194,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateLendedPerson(LendedPerson p) async {
     await _serializeMutation(() async {
       await DBHelper.updateLendedPerson(p);
+      await logActivity('edited', 'person', p.id, p.name);
       lendedPeople = await DBHelper.getLendedPeople();
       notifyListeners();
     });
@@ -4126,6 +4215,8 @@ class AppProvider extends ChangeNotifier {
         }
       }
       await DBHelper.deleteLendedForPerson(id);
+      await logActivity('deleted', 'person', id,
+          personById(id)?.name ?? '');
       await DBHelper.deleteLendedPerson(id);
       lended       = await DBHelper.getLended();
       lendedPeople = await DBHelper.getLendedPeople();
@@ -4479,6 +4570,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> addAsset(AssetItem a) async {
     await _serializeMutation(() async {
       await DBHelper.insertAsset(a);
+      await logActivity('added', 'asset', a.id, a.name);
       assets = await DBHelper.getAssets();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -4488,6 +4580,7 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateAsset(AssetItem a) async {
     await _serializeMutation(() async {
       await DBHelper.updateAsset(a);
+      await logActivity('edited', 'asset', a.id, a.name);
       assets = await DBHelper.getAssets();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -4497,6 +4590,8 @@ class AppProvider extends ChangeNotifier {
   Future<void> deleteAsset(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deleteAsset(id);
+      await logActivity('deleted', 'asset', id,
+          assets.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       assets = await DBHelper.getAssets();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -4530,6 +4625,8 @@ class AppProvider extends ChangeNotifier {
   Future<void> addBudget(Budget b) async {
     await _serializeMutation(() async {
       await DBHelper.insertBudget(b);
+      await logActivity('added', 'budget', b.id,
+          categoryDisplayName(b.categoryId, fallback: 'Budget'));
       budgets = await DBHelper.getBudgets();
       notifyListeners();
       updateHomeWidgets();
@@ -4539,6 +4636,8 @@ class AppProvider extends ChangeNotifier {
   Future<void> updateBudget(Budget b) async {
     await _serializeMutation(() async {
       await DBHelper.updateBudget(b);
+      await logActivity('edited', 'budget', b.id,
+          categoryDisplayName(b.categoryId, fallback: 'Budget'));
       budgets = await DBHelper.getBudgets();
       notifyListeners();
       updateHomeWidgets();
@@ -4548,6 +4647,10 @@ class AppProvider extends ChangeNotifier {
   Future<void> deleteBudget(String id) async {
     await _serializeMutation(() async {
       await DBHelper.deleteBudget(id);
+      await logActivity('deleted', 'budget', id,
+          categoryDisplayName(
+              budgets.firstWhereOrNull((x) => x.id == id)?.categoryId ?? '',
+              fallback: 'Budget'));
       budgets = await DBHelper.getBudgets();
       notifyListeners();
       updateHomeWidgets();
@@ -5809,12 +5912,14 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> addSavingsGoal(SavingsGoal g) async {
     await DBHelper.insertSavingsGoal(g);
+    await logActivity('added', 'goal', g.id, g.name);
     savingsGoals = await DBHelper.getSavingsGoals();
     notifyListeners();
   }
 
   Future<void> updateSavingsGoal(SavingsGoal g) async {
     await DBHelper.updateSavingsGoal(g);
+    await logActivity('edited', 'goal', g.id, g.name);
     savingsGoals = await DBHelper.getSavingsGoals();
     notifyListeners();
   }
@@ -6020,6 +6125,7 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       await DBHelper.insertLoan(l);
       if (l.transferAccountId != null) {
+      await logActivity('added', 'loan', l.id, l.name);
         await _updateAccountBalance(l.transferAccountId!,
             _amountForAccount(l.principal, l.currency, l.transferAccountId!));
       }
@@ -6048,6 +6154,7 @@ class AppProvider extends ChangeNotifier {
 
       await DBHelper.updateLoan(l);
       loans = await DBHelper.getLoans();
+      await logActivity('edited', 'loan', l.id, l.name);
       notifyListeners();
       recordNetWorthSnapshot();
       if (l.reminderEnabled) await _loanNotif.scheduleReminder(l);
@@ -6073,6 +6180,8 @@ class AppProvider extends ChangeNotifier {
       }
       await DBHelper.deleteLoan(id);
       loans = await DBHelper.getLoans();
+      await logActivity('deleted', 'loan', id,
+          loans.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       loanPayments = await DBHelper.getAllLoanPayments();
       notifyListeners();
       recordNetWorthSnapshot();
@@ -6579,6 +6688,7 @@ class AppProvider extends ChangeNotifier {
       await addTransaction(tx);
 
       await DBHelper.insertCertificate(c);
+      await logActivity('added', 'certificate', c.id, c.name);
       certificates = [c, ...certificates];
       notifyListeners();
       recordNetWorthSnapshot();
@@ -6651,6 +6761,8 @@ class AppProvider extends ChangeNotifier {
       }
 
       await DBHelper.deleteCertificate(id);
+      await logActivity('deleted', 'certificate', id,
+          certificates.firstWhereOrNull((x) => x.id == id)?.name ?? '');
       certificates = certificates.where((item) => item.id != id).toList();
       notifyListeners();
       updateHomeWidgets();
@@ -6995,6 +7107,9 @@ class AppProvider extends ChangeNotifier {
       }
 
       // Parse & validate settings before wiping the database (B9)
+      await DBHelper.clearActivity();
+      activity = [];
+      await logActivity('backup_restored', 'backup', null, 'Backup');
       AppSettings? parsedSettings;
       if (data['settings'] is Map) {
         parsedSettings = AppSettings.fromJson(
@@ -8117,6 +8232,7 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> emptyTrash() async {
     await DBHelper.clearTrash();
+    await logActivity('trash_emptied', 'trash', null, '');
     trash = [];
     notifyListeners();
   }

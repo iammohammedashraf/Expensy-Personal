@@ -1,0 +1,103 @@
+// The three additions and the digits setting, at the seams a render test would
+// not see: the numeral layer the setting sits above, the settings field that
+// carries it, the Arabic strings that still carry digits of their own, and the
+// line a long press copies.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/widgets/version_sheet.dart';
+
+final RegExp _eastern = RegExp(r'[\u0660-\u0669]');
+final RegExp _latin = RegExp(r'[0-9]');
+
+void main() {
+  tearDown(() {
+    Numerals.setStyle('auto');
+    Numerals.setLanguageCode('en');
+  });
+
+  group('the digits setting', () {
+    test('the language decides while the setting says auto', () {
+      Numerals.setLanguageCode('ar');
+      expect(Numerals.arabicIndic, isTrue);
+      expect(_eastern.hasMatch(Numerals.amount(1234.5)), isTrue);
+      Numerals.setLanguageCode('en');
+      expect(Numerals.arabicIndic, isFalse);
+      expect(_latin.hasMatch(Numerals.amount(1234.5)), isTrue);
+    });
+
+    test('latin writes 123 on an Arabic screen', () {
+      Numerals.setLanguageCode('ar');
+      Numerals.setStyle('latin');
+      final figure = Numerals.amount(1234.5);
+      expect(Numerals.arabicIndic, isFalse);
+      expect(_eastern.hasMatch(figure), isFalse,
+          reason: 'got "$figure": the setting is the whole point of D-002');
+      expect(figure, '1,234.50');
+    });
+
+    test('auto hands the choice back to the language', () {
+      Numerals.setLanguageCode('ar');
+      Numerals.setStyle('latin');
+      Numerals.setStyle('auto');
+      expect(Numerals.arabicIndic, isTrue);
+    });
+
+    test('a count in a sentence follows the setting too', () {
+      Numerals.setLanguageCode('ar');
+      Numerals.setStyle('latin');
+      expect(Numerals.count(45), '45');
+      Numerals.setStyle('auto');
+      expect(Numerals.count(45), '٤٥');
+    });
+  });
+
+  group('the settings field', () {
+    test('defaults to auto and survives a backup round trip', () {
+      expect(AppSettings().numeralStyle, 'auto');
+      final carried = AppSettings(numeralStyle: 'latin');
+      final restored = AppSettings.fromJson(
+          jsonDecode(jsonEncode(carried.toJson())) as Map<String, dynamic>);
+      expect(restored.numeralStyle, 'latin');
+    });
+
+    test('a value it does not know falls back to auto', () {
+      final restored = AppSettings.fromJson({'numeralStyle': 'roman'});
+      expect(restored.numeralStyle, 'auto');
+    });
+  });
+
+  group('the Arabic strings', () {
+    test('no used string still carries an Arabic-Indic digit', () {
+      final arb = jsonDecode(File('lib/l10n/app_ar.arb').readAsStringSync())
+          as Map<String, dynamic>;
+      final carrying = <String>[
+        for (final e in arb.entries)
+          if (!e.key.startsWith('@') &&
+              e.value is String &&
+              _eastern.hasMatch(e.value as String))
+            e.key,
+      ];
+      // Four messages no screen calls; they are the known debt, and this list
+      // is what keeps a new literal from slipping in unnoticed.
+      expect(carrying, unorderedEquals([
+        'insights_12MonthTrend',
+        'statistics_6MonthOverviewAccount',
+        'statistics_6MonthOverview',
+        'settings_textSizePreview',
+      ]));
+    });
+  });
+
+  group('the version line', () {
+    test('prints the release identity, the name and the build once', () {
+      final line = versionCopyLine();
+      expect(line, 'Qirsh 1.22.4.2.144 · In Bounds · build 144');
+      expect('build'.allMatches(line).length, 1);
+    });
+  });
+}

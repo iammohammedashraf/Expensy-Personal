@@ -10512,6 +10512,90 @@ abstract class AppLocalizations {
   /// **'Every version, newest first ({count})'**
   String settings_changelogSub(Object count);
 
+  /// Settings row opening the 24-hour activity log
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get settings_activityLog;
+
+  /// Subtitle of the activity log row
+  ///
+  /// In en, this message translates to:
+  /// **'Everything that changed in the last {hours} hours'**
+  String settings_activityLogSub(String hours);
+
+  /// Title of the activity log screen
+  ///
+  /// In en, this message translates to:
+  /// **'Activity log'**
+  String get activity_title;
+
+  /// The window the activity log covers
+  ///
+  /// In en, this message translates to:
+  /// **'The last {hours} hours'**
+  String activity_window(String hours);
+
+  /// Empty state of the activity log
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has changed in the last {hours} hours.'**
+  String activity_empty(String hours);
+
+  /// Activity log action: a record was created
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get activity_added;
+
+  /// Activity log action: a record was changed
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get activity_edited;
+
+  /// Activity log action: a record was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get activity_deleted;
+
+  /// Activity log action: a record came back from the Trash
+  ///
+  /// In en, this message translates to:
+  /// **'Restored'**
+  String get activity_restored;
+
+  /// Activity log action: an import was applied
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get activity_imported;
+
+  /// Activity log action: a backup was restored
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get activity_backupRestored;
+
+  /// Activity log action: the Trash was emptied
+  ///
+  /// In en, this message translates to:
+  /// **'Trash emptied'**
+  String get activity_trashEmptied;
+
+  /// A deleted row that can still be reached through the Trash
+  ///
+  /// In en, this message translates to:
+  /// **'in the trash'**
+  String get activity_openTrash;
+
+  /// Tapping an activity row whose object no longer exists
+  ///
+  /// In en, this message translates to:
+  /// **'That item is no longer there'**
+  String get activity_gone;
+
   /// No description provided for @recurring_restOfMonth.
   ///
   /// In en, this message translates to:

@@ -6253,6 +6253,54 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get settings_activityLog => 'Activity log';
+
+  @override
+  String settings_activityLogSub(String hours) {
+    return 'Everything that changed in the last $hours hours';
+  }
+
+  @override
+  String get activity_title => 'Activity log';
+
+  @override
+  String activity_window(String hours) {
+    return 'The last $hours hours';
+  }
+
+  @override
+  String activity_empty(String hours) {
+    return 'Nothing has changed in the last $hours hours.';
+  }
+
+  @override
+  String get activity_added => 'Added';
+
+  @override
+  String get activity_edited => 'Edited';
+
+  @override
+  String get activity_deleted => 'Deleted';
+
+  @override
+  String get activity_restored => 'Restored';
+
+  @override
+  String get activity_imported => 'Imported';
+
+  @override
+  String get activity_backupRestored => 'Backup restored';
+
+  @override
+  String get activity_trashEmptied => 'Trash emptied';
+
+  @override
+  String get activity_openTrash => 'in the trash';
+
+  @override
+  String get activity_gone => 'That item is no longer there';
+
+  @override
   String recurring_restOfMonth(Object month) {
     return 'Rest of $month';
   }

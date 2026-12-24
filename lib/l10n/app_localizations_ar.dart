@@ -6307,6 +6307,54 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_activityLog => 'سجل النشاط';
+
+  @override
+  String settings_activityLogSub(String hours) {
+    return 'كل اللي اتغير في آخر $hours ساعة';
+  }
+
+  @override
+  String get activity_title => 'سجل النشاط';
+
+  @override
+  String activity_window(String hours) {
+    return 'آخر $hours ساعة';
+  }
+
+  @override
+  String activity_empty(String hours) {
+    return 'مفيش حاجة اتغيرت في آخر $hours ساعة.';
+  }
+
+  @override
+  String get activity_added => 'إضافة';
+
+  @override
+  String get activity_edited => 'تعديل';
+
+  @override
+  String get activity_deleted => 'حذف';
+
+  @override
+  String get activity_restored => 'استرجاع';
+
+  @override
+  String get activity_imported => 'استيراد';
+
+  @override
+  String get activity_backupRestored => 'استرجاع نسخة';
+
+  @override
+  String get activity_trashEmptied => 'تفريغ السلة';
+
+  @override
+  String get activity_openTrash => 'في السلة';
+
+  @override
+  String get activity_gone => 'الحاجة دي مش موجودة خلاص';
+
+  @override
   String recurring_restOfMonth(Object month) {
     return 'بقية $month';
   }
