@@ -4174,6 +4174,14 @@
   "@card_instalmentsSetAsideOneMonth": {
     "placeholders": {"amount": {"type": "String"}}
   },
+  "card_instalmentsSetAsideTwoMonths": "Set aside {amount} a month for the 2 months left",
+  "@card_instalmentsSetAsideTwoMonths": {
+    "placeholders": {"amount": {"type": "String"}}
+  },
+  "card_instalmentsSetAsideManyMonths": "Set aside {amount} a month for the {months} months left",
+  "@card_instalmentsSetAsideManyMonths": {
+    "placeholders": {"amount": {"type": "String"}, "months": {"type": "String"}}
+  },
   "card_instalmentsSetAsideDueNow": "The rest falls due this month",
   "@card_instalmentsSetAsideDueNow": {
     "description": "Beside the instalments month figure when the last payment lands in the current month."

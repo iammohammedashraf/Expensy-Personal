@@ -6744,6 +6744,16 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String card_instalmentsSetAsideTwoMonths(String amount) {
+    return 'Set aside $amount a month for the 2 months left';
+  }
+
+  @override
+  String card_instalmentsSetAsideManyMonths(String amount, String months) {
+    return 'Set aside $amount a month for the $months months left';
+  }
+
+  @override
   String get card_instalmentsSetAsideDueNow => 'The rest falls due this month';
 
   @override

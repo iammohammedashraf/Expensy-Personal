@@ -598,16 +598,39 @@ void main() {
   group('10. what to set aside each month', () {
     final now = DateTime(2026, 12, 24);
 
-    test('the rest is divided across the months left, rounded up', () {
+    test('nothing due this month: the current month is one of the months counted',
+        () {
+      // Due March 2027 with nothing falling due in December: four months to put
+      // money aside in, December among them.
       final s = setAsidePerMonth(100, DateTime(2027, 3, 1), now);
-      expect(s.monthsLeft, 3);
-      expect(s.perMonth, 34); // 33.33 rounded up to a whole pound
+      expect(s.monthsLeft, 4);
+      expect(s.perMonth, 25);
     });
 
-    test('one month left sets aside the whole rest', () {
-      final s = setAsidePerMonth(100, DateTime(2027, 1, 20), now);
+    test('this month is taken out of the pot before the division', () {
+      // 21,000 left on a plan with 2,100 due in December and a last payment in
+      // September 2027: 18,900 over nine months is 2,100, the plan's own figure.
+      final s = setAsidePerMonth(21000, DateTime(2027, 9, 1), now,
+          dueThisMonth: 2100);
+      expect(s.monthsLeft, 9);
+      expect(s.perMonth, 2100);
+    });
+
+    test('one month left sets aside the rest after this month', () {
+      final s = setAsidePerMonth(300, DateTime(2027, 1, 20), now,
+          dueThisMonth: 100);
       expect(s.monthsLeft, 1);
-      expect(s.perMonth, 100);
+      expect(s.perMonth, 200);
+    });
+
+    test('the month count printed is the number the amount is divided by', () {
+      for (final after in [1, 2, 3, 9, 11, 14]) {
+        final due = DateTime(now.year, now.month + after, 5);
+        final s = setAsidePerMonth(1000, due, now);
+        expect(s.monthsLeft, after + 1);
+        expect(s.perMonth, (1000 / s.monthsLeft).ceilToDouble());
+        expect(s.perMonth * s.monthsLeft, greaterThanOrEqualTo(1000));
+      }
     });
 
     test('due inside this month does not divide by zero', () {

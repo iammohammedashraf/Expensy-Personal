@@ -113,9 +113,11 @@ class _CardInstalmentsScreenState extends State<CardInstalmentsScreen> {
                 centerTitle: true,
                 onBack: () => Navigator.maybePop(context),
               ),
-              // The month, once, above the total it belongs to.
+              // The month, once, above the total it belongs to. Tall enough
+              // for the Arabic line box: at 32 the Tajawal month was clipped
+              // at the top of the pager in Arabic while the Latin one fitted.
               SizedBox(
-                height: 32,
+                height: 42,
                 child: PageView.builder(
                   key: const Key('instScreenMonthPager'),
                   controller: _pager,

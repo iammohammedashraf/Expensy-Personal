@@ -6804,16 +6804,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String card_instalmentsSetAsideMonths(String amount, String months) {
-    return 'خصّص $amount كل شهر على مدى $months شهر';
+    return 'خصّص $amount كل شهر على مدى $months أشهر';
   }
 
   @override
   String card_instalmentsSetAsideOneMonth(String amount) {
-    return 'خصّص $amount قبل الشهر الجاي';
+    return 'خصّص $amount قبل الشهر القادم';
   }
 
   @override
-  String get card_instalmentsSetAsideDueNow => 'الباقي كله مستحق الشهر ده';
+  String card_instalmentsSetAsideTwoMonths(String amount) {
+    return 'خصّص $amount كل شهر على مدى شهرين';
+  }
+
+  @override
+  String card_instalmentsSetAsideManyMonths(String amount, String months) {
+    return 'خصّص $amount كل شهر على مدى $months شهرًا';
+  }
+
+  @override
+  String get card_instalmentsSetAsideDueNow => 'المتبقي كله مستحق هذا الشهر';
 
   @override
   String card_instalmentsRemainingLine(

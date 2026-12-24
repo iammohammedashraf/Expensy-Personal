@@ -6,20 +6,31 @@ import '../models/models.dart';
 typedef CurrencyConverter = double Function(double amount, String currency);
 typedef TransactionCurrencyResolver = String Function(AppTransaction tx);
 
-/// What has to be set aside each month for money that falls due on [due]:
-/// how many calendar months are left before it does, and the amount rounded up
-/// to a whole unit of the currency so the monthly figure never leaves a
-/// remainder unaccounted for. When it falls due in the current month there are
-/// no months to divide across, so the whole amount is what is due.
+/// What has to be set aside each month for money that falls due on [due]: the
+/// months the pot is divided across, and the monthly amount rounded up to a
+/// whole unit of the currency.
+///
+/// The month count returned is always the number the pot is divided by, so the
+/// line can print it and the figures cannot disagree. What falls due in the
+/// current month is taken out of the pot first and the rest is divided across
+/// the months after it; when nothing falls due in the current month, that month
+/// is one of the months counted, because its money is still there to be put
+/// aside. When the due date is inside the current month there is nothing to
+/// divide, and the whole amount is what falls due.
 ({int monthsLeft, double perMonth}) setAsidePerMonth(
   double remaining,
   DateTime due,
-  DateTime now,
-) {
+  DateTime now, {
+  double dueThisMonth = 0,
+}) {
   if (remaining <= 0) return (monthsLeft: 0, perMonth: 0);
-  final months = (due.year - now.year) * 12 + (due.month - now.month);
-  if (months <= 0) return (monthsLeft: 0, perMonth: remaining);
-  return (monthsLeft: months, perMonth: (remaining / months).ceilToDouble());
+  final monthsAfter = (due.year - now.year) * 12 + (due.month - now.month);
+  if (monthsAfter <= 0) return (monthsLeft: 0, perMonth: remaining);
+  final thisMonth = dueThisMonth > 0 ? dueThisMonth : 0.0;
+  final pot = remaining - thisMonth;
+  final months = thisMonth > 0 ? monthsAfter : monthsAfter + 1;
+  if (pot <= 0) return (monthsLeft: months, perMonth: 0);
+  return (monthsLeft: months, perMonth: (pot / months).ceilToDouble());
 }
 
 class PeriodTotals {

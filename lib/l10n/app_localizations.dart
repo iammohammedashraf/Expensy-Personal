@@ -11353,6 +11353,18 @@ abstract class AppLocalizations {
   /// **'Set aside {amount} before next month'**
   String card_instalmentsSetAsideOneMonth(String amount);
 
+  /// No description provided for @card_instalmentsSetAsideTwoMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} a month for the 2 months left'**
+  String card_instalmentsSetAsideTwoMonths(String amount);
+
+  /// No description provided for @card_instalmentsSetAsideManyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} a month for the {months} months left'**
+  String card_instalmentsSetAsideManyMonths(String amount, String months);
+
   /// Beside the instalments month figure when the last payment lands in the current month.
   ///
   /// In en, this message translates to:
