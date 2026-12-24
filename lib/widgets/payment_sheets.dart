@@ -224,7 +224,13 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
     // sheet's answer, so it leads as a figure and the name sits under it.
     final parts = widget.summary.split(' · ');
     final subject = parts.first;
-    final figure = parts.length > 1 ? parts.sublist(1).join(' · ') : null;
+    // On an Arabic screen the currency is جنيه مصري, never the code: the
+    // caller built the line with the code, so it is swapped here.
+    final currencyLabel = emberCurrencyLabel(
+        widget.currency, Localizations.localeOf(context).languageCode);
+    final figure = parts.length > 1
+        ? parts.sublist(1).join(' · ').replaceAll(widget.currency, currencyLabel)
+        : null;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -283,7 +289,7 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                   labelText: widget.deposit
                       ? l10n.payConfirm_amountReceived
                       : l10n.payConfirm_amount,
-                  suffixText: widget.currency,
+                  suffixText: currencyLabel,
                   border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setState(() {}),
