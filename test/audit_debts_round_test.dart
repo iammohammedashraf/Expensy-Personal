@@ -1,0 +1,260 @@
+import 'package:drift/native.dart';
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The loans-and-debts audit round. One group per ranked defect, each named
+/// for what it breaks, so a regression says which number went wrong.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppDatabase db;
+  late AppProvider app;
+  late Map<String, double> opening;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+    app = AppProvider();
+    await app.addAccount(Account(
+      id: 'a1',
+      name: 'Main',
+      type: 'bank',
+      balance: 10000,
+      colorValue: 0xFF1565C0,
+      currency: 'EGP',
+    ));
+    await app.addAccount(Account(
+      id: 'a2',
+      name: 'Wallet',
+      type: 'cash',
+      balance: 2000,
+      colorValue: 0xFF00897B,
+      currency: 'EGP',
+    ));
+    await app.addLendedPerson(LendedPerson(
+      id: 'p1',
+      name: 'Mona',
+      colorValue: 0xFF6A5ACD,
+    ));
+    opening = {
+      for (final a in app.accounts) a.id: a.balance,
+    };
+  });
+
+  tearDown(() async {
+    app.dispose();
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  double bal(String id) => app.accountById(id)!.balance;
+
+  /// The spine: what the app stored must equal what its own history says, and
+  /// the movements it can itemise must add up to the balance change. Every
+  /// balance case below ends here.
+  void spineHolds() {
+    for (final a in app.accounts) {
+      // The preview rebuilds the balance from what happened *after* the
+      // account was opened, so the opening balance is the baseline.
+      final preview = app.accountReconcilePreview(a);
+      final expected = a.balance - (opening[a.id] ?? 0);
+      expect(preview.computed, closeTo(expected, 0.005),
+          reason: '${a.id}: history says ${preview.computed}, stored '
+              '${preview.current} less its opening ${opening[a.id]}');
+      final moved = app
+          .accountMovements(a.id)
+          .fold<double>(0.0, (sum, m) => sum + m.amount);
+      expect(moved, closeTo(a.balance - (opening[a.id] ?? 0), 0.005),
+          reason: '${a.id}: movements add to $moved but the balance moved '
+              '${a.balance - (opening[a.id] ?? 0)}');
+    }
+  }
+
+  Future<LendedMoney> lend({
+    String? accountId,
+    double amount = 1000,
+    String type = 'lent',
+  }) async {
+    final l = LendedMoney(
+      id: 'ld_${DateTime.now().microsecondsSinceEpoch}',
+      personId: 'p1',
+      amount: amount,
+      type: type,
+      accountId: accountId,
+      date: DateTime(2026, 3, 1),
+      currency: 'EGP',
+    );
+    await app.addLended(l);
+    return app.lended.firstWhere((x) => x.id == l.id);
+  }
+
+  LendedMoney live(String id) => app.lended.firstWhere((x) => x.id == id);
+
+  group('item 1 - delete after settle must not credit the account twice', () {
+    test('1a: lend, settle, delete leaves the account where it started',
+        () async {
+      final l = await lend(accountId: 'a1');
+      expect(bal('a1'), closeTo(9000, 0.01));
+
+      await app.settleLended(l);
+      expect(bal('a1'), closeTo(10000, 0.01));
+      // The settlement is recorded as history, not as a bare balance move.
+      final paid = app.paymentsFor(l.id);
+      expect(paid.length, 1);
+      expect(paid.first.amount, closeTo(1000, 0.01));
+      expect(paid.first.accountId, 'a1',
+          reason: 'it landed on the entry account');
+      expect(paid.first.noTransaction, isFalse);
+      expect(live(l.id).isSettled, isTrue);
+
+      await app.deleteLended(l.id);
+      expect(bal('a1'), closeTo(10000, 0.01),
+          reason: 'deleting a settled entry must not credit it a second time');
+      expect(app.paymentsFor(l.id), isEmpty);
+      spineHolds();
+    });
+
+    test('1b: same shape on a borrowed record', () async {
+      final l = await lend(accountId: 'a1', amount: 500, type: 'borrowed');
+      expect(bal('a1'), closeTo(10500, 0.01));
+
+      await app.settleLended(l);
+      expect(bal('a1'), closeTo(10000, 0.01));
+
+      await app.deleteLended(l.id);
+      expect(bal('a1'), closeTo(10000, 0.01),
+          reason: 'a settled borrow must not be debited again on delete');
+      spineHolds();
+    });
+
+    test('1c: partial payment then settle then delete', () async {
+      final l = await lend(accountId: 'a1');
+      await app.recordLendedPayment(l, 400);
+      expect(bal('a1'), closeTo(9400, 0.01));
+
+      await app.settleLended(live(l.id));
+      expect(bal('a1'), closeTo(10000, 0.01));
+      expect(app.paymentsFor(l.id).length, 2);
+
+      await app.deleteLended(l.id);
+      expect(bal('a1'), closeTo(10000, 0.01));
+      spineHolds();
+    });
+
+    test('1d: an entry with no account settles without moving anything',
+        () async {
+      final l = await lend(accountId: null, amount: 700);
+      await app.settleLended(l);
+      expect(live(l.id).isSettled, isTrue);
+      expect(app.paymentsFor(l.id).single.noTransaction, isTrue);
+      expect(bal('a1'), closeTo(10000, 0.01));
+      expect(bal('a2'), closeTo(2000, 0.01));
+
+      await app.deleteLended(l.id);
+      expect(bal('a1'), closeTo(10000, 0.01));
+      expect(bal('a2'), closeTo(2000, 0.01));
+      spineHolds();
+    });
+  });
+
+  group('item 2 - reconcile must not report drift that is not there', () {
+    test('2a: a settled lend leaves the account agreeing with its history',
+        () async {
+      final l = await lend(accountId: 'a1');
+      await app.settleLended(l);
+
+      final acc = app.accountById('a1')!;
+      final preview = app.accountReconcilePreview(acc);
+      expect(preview.current, closeTo(10000, 0.01));
+      // Nothing moved after the account was opened: the lend and the
+      // settlement cancel out. Today this reads -1,000 because the settled
+      // entry is still counted as an open loan.
+      expect(preview.computed, closeTo(0, 0.01),
+          reason: 'a settled entry reads as still open here today');
+      spineHolds();
+    });
+
+    test('2b: with a partial payment before the settle, and reconcile',
+        () async {
+      // An account opened at zero, so the reconcile figure is the whole story
+      // and the opening balance cannot be confused with drift.
+      await app.addAccount(Account(
+        id: 'c1',
+        name: 'Card',
+        type: 'credit',
+        balance: 0,
+        creditLimit: 5000,
+        colorValue: 0xFF6D4C41,
+        currency: 'EGP',
+      ));
+      opening['c1'] = 0;
+
+      final l = await lend(accountId: 'c1');
+      expect(bal('c1'), closeTo(-1000, 0.01));
+      await app.recordLendedPayment(l, 400);
+      expect(bal('c1'), closeTo(-600, 0.01));
+      await app.settleLended(live(l.id));
+      expect(bal('c1'), closeTo(0, 0.01));
+
+      final preview = app.accountReconcilePreview(app.accountById('c1')!);
+      expect(preview.computed, closeTo(0, 0.01));
+      await app.reconcileAccountBalance('c1');
+      expect(bal('c1'), closeTo(0, 0.01),
+          reason: 'reconcile must not write a balance the history does not show');
+      spineHolds();
+    });
+  });
+
+  group('item 7 - deleting a person must leave every account as it was', () {
+    test('7a: payment history is reversed, not only the entry account',
+        () async {
+      final first = await lend(accountId: 'a1', amount: 1000);
+      await app.recordLendedPayment(first, 300, accountId: 'a2');
+      expect(bal('a1'), closeTo(9000, 0.01));
+      expect(bal('a2'), closeTo(2300, 0.01));
+
+      final second = await lend(accountId: null, amount: 500);
+      await app.recordLendedPayment(second, 500, accountId: 'a2');
+      expect(bal('a2'), closeTo(2800, 0.01));
+
+      await app.deleteLendedPerson('p1');
+      expect(bal('a1'), closeTo(10000, 0.01),
+          reason: 'the 300 that came back into a2 must be pulled back too');
+      expect(bal('a2'), closeTo(2000, 0.01));
+      expect(app.lendedPayments, isEmpty);
+      spineHolds();
+    });
+  });
+
+  group('item 10 - undo after deleting a person restores the history', () {
+    test('10a: the payments come back, so a later delete still balances',
+        () async {
+      final l = await lend(accountId: 'a1');
+      await app.recordLendedPayment(l, 300, accountId: 'a2');
+
+      final undo = await app.deleteLendedPersonWithUndo('p1');
+      expect(bal('a1'), closeTo(10000, 0.01));
+      expect(bal('a2'), closeTo(2000, 0.01));
+
+      await (undo as Future<void> Function())();
+      final restored = app.paymentsFor(l.id);
+      expect(restored.length, 1, reason: 'the payment history was lost');
+      expect(restored.single.amount, closeTo(300, 0.01));
+      expect(restored.single.accountId, 'a2');
+      expect(bal('a1'), closeTo(9000, 0.01));
+      expect(bal('a2'), closeTo(2300, 0.01));
+      spineHolds();
+
+      // Only holds if the payments came back: without them the 300 stays
+      // stranded on a2.
+      await app.deleteLended(l.id);
+      expect(bal('a1'), closeTo(10000, 0.01));
+      expect(bal('a2'), closeTo(2000, 0.01));
+      spineHolds();
+    });
+  });
+}

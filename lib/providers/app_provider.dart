@@ -4438,21 +4438,22 @@ class AppProvider extends ChangeNotifier {
     await _serializeMutation(() async {
       for (final l in lended.where((l) => l.personId == id)) {
         await _lendedNotif.cancelLendedReminder(l.id);
-        if (l.accountId != null && !l.isSettled) {
-          final delta = -_lendedBalanceEffect(l);
-          if (delta != 0) {
-            final target = balanceAccountIdFor(l.accountId!);
-            await DBHelper.applyBalanceDelta(target, delta);
-          }
+        // The entry is reversed exactly the way deleting it on its own is:
+        // every account its history touched, not only the one it was opened
+        // from, so payments redirected elsewhere are pulled back too.
+        for (final e in _lendedDeletionDeltas(l).entries) {
+          await DBHelper.applyBalanceDelta(e.key, e.value);
         }
+        await DBHelper.deleteLendedPaymentsFor(l.id);
       }
       await DBHelper.deleteLendedForPerson(id);
       await logActivity('deleted', 'person', id,
           personById(id)?.name ?? '');
       await DBHelper.deleteLendedPerson(id);
-      lended       = await DBHelper.getLended();
-      lendedPeople = await DBHelper.getLendedPeople();
-      accounts     = await DBHelper.getAccounts();
+      lended         = await DBHelper.getLended();
+      lendedPayments = await DBHelper.getLendedPayments();
+      lendedPeople   = await DBHelper.getLendedPeople();
+      accounts       = await DBHelper.getAccounts();
       notifyListeners();
       recordNetWorthSnapshot();
     });
@@ -4567,23 +4568,48 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> settleLended(LendedMoney l) async {
-    await _serializeMutation(() async {
-      if (l.accountId != null && !l.isSettled) {
-        final delta = -_lendedBalanceEffect(l);
-        if (delta != 0) {
-          final target = balanceAccountIdFor(l.accountId!);
-          await DBHelper.applyBalanceDelta(target, delta);
-        }
-      }
-      final settled = l.copyWith(isSettled: true);
-      await DBHelper.updateLended(settled);
-      lended   = await DBHelper.getLended();
-      accounts = await DBHelper.getAccounts();
-      notifyListeners();
-      recordNetWorthSnapshot();
-      await _lendedNotif.cancelLendedReminder(l.id); // no reminder needed after settlement
-    });
+  /// Closes [l] in full, recording *how* the money came back rather than
+  /// moving a balance and leaving nothing behind it.
+  ///
+  /// A settlement is a payment like any other: from a registered account it is
+  /// a real movement into that account, in cash or through a third party it is
+  /// a repayment recorded without inventing a movement. Writing it as a
+  /// [LendedPayment] is what makes the rest of the ledger agree - deleting the
+  /// entry reverses the payment history and therefore cannot credit the
+  /// account a second time, and the reconcile preview, which rebuilds the
+  /// balance from that history, no longer reports drift that is not there.
+  Future<void> settleLended(
+    LendedMoney l, {
+    String? accountId,
+    bool noTransaction = false,
+    DateTime? date,
+    String notes = '',
+  }) async {
+    if (l.isSettled) return;
+    final outstanding = l.outstanding;
+    if (outstanding <= 0.005) {
+      // Everything was already paid back; there is no money left to move.
+      await _serializeMutation(() async {
+        await DBHelper.updateLended(l.copyWith(isSettled: true));
+        lended = await DBHelper.getLended();
+        accounts = await DBHelper.getAccounts();
+        notifyListeners();
+        recordNetWorthSnapshot();
+        await _lendedNotif.cancelLendedReminder(l.id);
+      });
+      return;
+    }
+    // No account on the entry and none chosen means nothing to move: the
+    // repayment is recorded, the account is left alone.
+    final cash = noTransaction || (accountId ?? l.accountId) == null;
+    await recordLendedPayment(
+      l,
+      outstanding,
+      accountId: cash ? null : (accountId ?? l.accountId),
+      noTransaction: cash,
+      date: date ?? DateTime.now(),
+      notes: notes,
+    );
   }
 
   /// Preview of what [settleLended] would do to the linked account: the
@@ -8530,18 +8556,45 @@ class AppProvider extends ChangeNotifier {
     final person = lendedPeople.firstWhereOrNull((p) => p.id == id);
     if (person == null) return () async {};
     final personLended = lended.where((l) => l.personId == id).toList();
-    
+    final personPayments = [
+      for (final l in personLended) ...paymentsFor(l.id),
+    ];
+
     await deleteLendedPerson(id);
     final tid = await _trashPush('lended_person', person.name, {
       'person': person.toMap(),
       'lended': [for (final l in personLended) l.toMap()],
+      'payments': [for (final p in personPayments) p.toMap()],
     });
     return () async {
       await _trashDrop(tid);
       await addLendedPerson(person);
-      for (final l in personLended) {
-        await addLended(l);
-      }
+      await _serializeMutation(() async {
+        for (final l in personLended) {
+          await DBHelper.insertLended(l);
+        }
+        for (final p in personPayments) {
+          await DBHelper.insertLendedPayment(p);
+        }
+        lendedPayments = await DBHelper.getLendedPayments();
+        // Put back exactly what the delete took: the same per-account deltas,
+        // negated, now that the payment history is present again.
+        for (final l in personLended) {
+          for (final e in _lendedDeletionDeltas(l).entries) {
+            await DBHelper.applyBalanceDelta(e.key, -e.value);
+          }
+        }
+        lended = await DBHelper.getLended();
+        accounts = await DBHelper.getAccounts();
+        for (final l in lended.where((x) => x.personId == id)) {
+          if (l.reminderEnabled && l.dueDate != null && !l.isSettled) {
+            await _lendedNotif.scheduleLendedReminder(l, settings.currency,
+                personName: person.name);
+          }
+        }
+        notifyListeners();
+        recordNetWorthSnapshot();
+      });
     };
   }
 
