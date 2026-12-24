@@ -61,8 +61,11 @@ void main() {
     );
     await app.addTransaction(parent, feeAmount: 40, feeAccountId: 'acc_cib');
     // Then the entry's currency becomes USD while its fee stays in EGP: the
-    // pair the guard refuses, and one the form cannot produce today because a
-    // currency change clears the fee.
+    // pair the guard refuses. A fresh entry cannot produce it - the chip is
+    // gated when no account holds the currency, and a currency change clears
+    // the fee - so a row that already carries a fee in the old currency is the
+    // only shape in which the guard's message reaches a screen. That is the
+    // shape worth proving.
     await db.customStatement(
         "UPDATE transactions SET currency = 'USD' WHERE id = 'tx_fx_parent'");
     await app.load();

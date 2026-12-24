@@ -1217,7 +1217,22 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                             ? _currency
                                             : accCurrency);
                                     if (picked != null && mounted) {
-                                      setState(() => _currency = picked);
+                                      setState(() {
+                                        _currency = picked;
+                                        // A fee is charged from an account in
+                                        // the entry's currency, and the chip is
+                                        // the only way into the fee sheet: a
+                                        // fee kept across a currency change can
+                                        // end up with no account to hold it,
+                                        // drawn quiet and impossible to edit or
+                                        // clear. It goes with the currency it
+                                        // was typed in.
+                                        _feeCtrl.clear();
+                                        _txFeeTarget = 'same';
+                                        _txFeeOtherId = null;
+                                        _feeSource = 'from';
+                                        _feeOtherId = null;
+                                      });
                                     }
                                   },
                                 ),
