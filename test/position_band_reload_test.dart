@@ -12,7 +12,8 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/position_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
+
+import 'support/test_theme.dart';
 
 Widget _wrap(AppProvider app, Widget child) =>
     ChangeNotifierProvider<AppProvider>.value(
@@ -21,7 +22,7 @@ Widget _wrap(AppProvider app, Widget child) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+        theme: testTheme(),
         home: child,
       ),
     );

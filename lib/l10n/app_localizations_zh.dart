@@ -4560,6 +4560,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get outlook_leftOutAll =>
+      'No circle is counted in this forecast: no turn month is set on any of them.';
+
+  @override
   String outlook_assumesNoPayout(String names) {
     return 'Assumes no payout from $names: the turn date has passed and no payout is recorded.';
   }
@@ -4568,10 +4572,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String outlook_leftOutNoTurn(Object names) {
     return 'Left out of this forecast: $names. No turn month is set on the circle yet.';
   }
-
-  @override
-  String get outlook_leftOutAll =>
-      'No circle is counted in this forecast: no turn month is set on any of them.';
 
   @override
   String outlook_dueInHorizon(String amount, String months) {
@@ -4739,6 +4739,9 @@ class AppLocalizationsZh extends AppLocalizations {
       'Optional. Used in your cash-flow plan instead of spreading the rest to the target date.';
 
   @override
+  String get gam3ya_noAccount => 'No account linked';
+
+  @override
   String gam3ya_payoutLine(String amount, String date) {
     return 'Payout $amount on $date';
   }
@@ -4800,9 +4803,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gam3ya_linkedAccount => 'Linked account';
-
-  @override
-  String get gam3ya_noAccount => 'No account linked';
 
   @override
   String get card_instalments => 'Instalment plans';
@@ -5789,6 +5789,9 @@ class AppLocalizationsZh extends AppLocalizations {
       'Android refused the package. That happens when the new build is signed with a different key than the one installed, and the app cannot work around it: install it by hand once, from the file the app downloaded.';
 
   @override
+  String get version_stateUnknown => '尚未检查';
+
+  @override
   String get update_checking => 'Checking for a newer build';
 
   @override
@@ -5985,9 +5988,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get version_stateOutdated => '已过期';
 
   @override
-  String get version_stateUnknown => '尚未检查';
-
-  @override
   String get accounts_cardsOwed => 'Card balances';
 
   @override
@@ -6113,6 +6113,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get home_netUnchangedAllTime => 'No change since you started';
+
+  @override
   String get home_netUnchanged => 'No change in net worth in this period';
 
   @override
@@ -6122,9 +6125,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String home_netUnchangedSince(String date) {
     return 'No change in net worth since $date';
   }
-
-  @override
-  String get home_netUnchangedAllTime => 'No change since you started';
 
   @override
   String home_netAfterDebts(String assets, String debtLabel, String amount) {

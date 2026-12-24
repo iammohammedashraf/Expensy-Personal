@@ -1,14 +1,9 @@
 // The date and time sheet is a flow now: the date first, Next, then the time -
 // an analog clock with the typed time above it, and Done at the foot. This
 // drives the flow and writes a frame of each step.
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,33 +13,12 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/widgets/ember_date_sheet.dart';
 
-const Key _shotKey = Key('sheetShot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
 /// The test runner draws every glyph as a box unless a font is loaded, so the
 /// frames would show layout and no words. These are the app's own fonts.
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter =
-      FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,20 +35,8 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
-  Future<void> shoot(WidgetTester tester, String name) async {
-    final boundary =
-        tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-    await tester.runAsync(() async {
-      final image = await boundary.toImage(pixelRatio: 2.0);
-      final data = await image.toByteData(format: ui.ImageByteFormat.png);
-      Directory('build/screenshots').createSync(recursive: true);
-      File('build/screenshots/$name.png')
-          .writeAsBytesSync(data!.buffer.asUint8List());
-    });
-  }
-
   testWidgets('the sheet asks for the date, then the time', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     final provider = AppProvider();
     await provider.load();
     tester.view.physicalSize = const Size(1179, 2556);
@@ -85,12 +47,12 @@ void main() {
     await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
       value: provider,
       child: RepaintBoundary(
-        key: _shotKey,
+        key: shotKey,
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
-          theme: ThemeData(fontFamily: 'Inter', useMaterial3: true),
+          theme: testTheme(),
           home: Builder(
             builder: (context) => Scaffold(
               body: Center(
@@ -116,7 +78,7 @@ void main() {
     expect(find.byKey(const Key('dateTimeCalendar')), findsOneWidget);
     expect(find.byKey(const Key('dateTimeDial')), findsNothing);
     expect(find.byKey(const Key('dateTimeTypeField')), findsNothing);
-    await shoot(tester, 'date-sheet-date-step');
+    await captureFrame(tester, 'date-sheet-date-step', pixelRatio: 2.0);
 
     // Picking a day keeps the date on screen; Next is the way on.
     await tester.tap(find.byKey(const Key('day-15')));
@@ -129,7 +91,7 @@ void main() {
     // no longer draws a dial of its own.
     expect(find.byKey(const Key('dateTimeTimeField')), findsOneWidget);
     expect(find.byKey(const Key('dateTimeDial')), findsNothing);
-    await shoot(tester, 'date-sheet-time-step');
+    await captureFrame(tester, 'date-sheet-time-step', pixelRatio: 2.0);
     await tester.tap(find.byKey(const Key('dateTimeTimeField')));
     await tester.pumpAndSettle();
     expect(find.byType(TimePickerDialog), findsOneWidget);
@@ -137,7 +99,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.keyboard_outlined));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNWidgets(2));
-    await shoot(tester, 'date-sheet-time-typed');
+    await captureFrame(tester, 'date-sheet-time-typed', pixelRatio: 2.0);
     // OK hands the time back; the sheet finishes and returns the day it showed.
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();

@@ -2,14 +2,9 @@
 // numeral pass is looked at rather than trusted: Home, the transactions list
 // and the entry card. Every figure here comes from the app's own widgets.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,39 +20,10 @@ import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  // The Arabic separators, which Tajawal leaves out.
-  final marks = FontLoader(kArabicMarksFontFamily)
-    ..addFont(_fontBytes('assets/fonts/NotoSansArabic.ttf'));
-  await marks.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 Future<AppProvider> _seed() async {
   SharedPreferences.setMockInitialValues({});
@@ -142,7 +108,7 @@ Future<AppProvider> _seed() async {
 // in the picture too.
 Widget _app(AppProvider app, Widget child, {required bool arabic}) =>
     RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -150,37 +116,20 @@ Widget _app(AppProvider app, Widget child, {required bool arabic}) =>
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(arabic ? 'ar' : 'en'),
-          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          theme: testTheme(),
           home: child,
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Arabic percent stays after the digits in an RTL sentence',
       (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     ServiceLocalizations.setLanguageCode('ar');
     // The provider re-applies the saved language when it loads, so the
     // language goes where the app reads it, not only into the setter.
@@ -235,35 +184,35 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(_app(app, child, arabic: arabic));
-    await _settle(tester);
+    await settle(tester);
   }
 
   testWidgets('Numerals: Home in English', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, const HomeScreen(), arabic: false);
-    await _capture(tester, 'numerals-1-home-en');
+    await captureFrame(tester, 'numerals-1-home-en');
   });
 
   testWidgets('Numerals: Home in Arabic', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, const HomeScreen(), arabic: true);
     // The frame is for reading; this is for failing. A real screen, in
     // Arabic, carries Arabic-Indic digits and no Latin one in its figures.
     expect(find.textContaining(RegExp(r'[\u0660-\u0669]')), findsWidgets,
         reason: 'an Arabic Home drew no Arabic-Indic digit at all');
-    await _capture(tester, 'numerals-2-home-ar');
+    await captureFrame(tester, 'numerals-2-home-ar');
   });
 
   testWidgets('Numerals: transactions list in English', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, const TransactionsScreen(), arabic: false);
-    await _capture(tester, 'numerals-3-transactions-en');
+    await captureFrame(tester, 'numerals-3-transactions-en');
   });
 
   testWidgets('Numerals: transactions list in Arabic', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, const TransactionsScreen(), arabic: true);
-    await _capture(tester, 'numerals-4-transactions-ar');
+    await captureFrame(tester, 'numerals-4-transactions-ar');
   });
 
   // The keys read in the app's numerals, so the tap targets the right label.
@@ -273,21 +222,21 @@ void main() {
       await tester.tap(find.text(label).last);
       await tester.pump(const Duration(milliseconds: 40));
     }
-    await _settle(tester);
+    await settle(tester);
   }
 
   testWidgets('Numerals: entry card in English', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, const AddTransactionScreen(), arabic: false);
     await typeAmount(tester, arabic: false);
-    await _capture(tester, 'numerals-5-entry-en');
+    await captureFrame(tester, 'numerals-5-entry-en');
   });
 
   testWidgets('Numerals: entry card in Arabic', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, const AddTransactionScreen(), arabic: true);
     await typeAmount(tester, arabic: true);
-    await _capture(tester, 'numerals-6-entry-ar');
+    await captureFrame(tester, 'numerals-6-entry-ar');
   });
 
   // The category picker's grid tile is 3px too tall for its cell at this
@@ -304,30 +253,30 @@ void main() {
     addTearDown(() => FlutterError.onError = previous);
     await open(tester, const AddTransactionScreen(), arabic: arabic);
     await tester.tap(find.text(rowLabel).first);
-    await _settle(tester);
+    await settle(tester);
   }
 
   testWidgets('Numerals: category picker in English', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await openSheet(tester, 'Category', arabic: false);
-    await _capture(tester, 'numerals-7-category-picker-en');
+    await captureFrame(tester, 'numerals-7-category-picker-en');
   });
 
   testWidgets('Numerals: category picker in Arabic', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await openSheet(tester, 'الفئة', arabic: true);
-    await _capture(tester, 'numerals-8-category-picker-ar');
+    await captureFrame(tester, 'numerals-8-category-picker-ar');
   });
 
   testWidgets('Numerals: account picker in English', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await openSheet(tester, 'Account', arabic: false);
-    await _capture(tester, 'numerals-9-account-picker-en');
+    await captureFrame(tester, 'numerals-9-account-picker-en');
   });
 
   testWidgets('Numerals: account picker in Arabic', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await openSheet(tester, 'الحساب', arabic: true);
-    await _capture(tester, 'numerals-10-account-picker-ar');
+    await captureFrame(tester, 'numerals-10-account-picker-ar');
   });
 }

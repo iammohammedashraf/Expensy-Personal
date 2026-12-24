@@ -19,7 +19,8 @@ import 'package:expensy/screens/net_worth_screen.dart';
 import 'package:expensy/screens/statistics_screen.dart';
 import 'package:expensy/screens/wrapped_screen.dart';
 import 'package:expensy/screens/yearly_analysis_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
+
+import 'support/test_theme.dart';
 
 AppProvider _seededProvider({bool withTransactions = true}) {
   final app = AppProvider();
@@ -119,7 +120,7 @@ Widget _wrap(AppProvider app, Widget child) => ChangeNotifierProvider<AppProvide
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+        theme: testTheme(),
         home: child,
       ),
     );

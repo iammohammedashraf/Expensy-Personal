@@ -5,13 +5,9 @@
 // radius; the frames are the choice, and the test only guarantees each one
 // actually opened.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,40 +19,13 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/widgets/ember_date_sheet.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter =
-      FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 String _catNamed(AppProvider app, String needle, {String type = 'expense'}) {
   final ofType =
@@ -72,7 +41,7 @@ String _catNamed(AppProvider app, String needle, {String type = 'expense'}) {
 /// be compared with the frame that shipped it.
 Widget _wrap(AppProvider app, String lang, Widget home, {bool dark = false}) =>
     RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -83,34 +52,15 @@ Widget _wrap(AppProvider app, String lang, Widget home, {bool dark = false}) =>
           // Dark with AMOLED is what a themed screen sits on in dark mode: the
           // page is black, so a tint has to read against black rather than
           // against a light sheet.
-          theme: buildTheme(
-              seed: 'violet',
-              dark: dark,
-              amoled: dark,
-              appFont: 'inter'),
+          theme: testTheme(
+              surface: dark ? TestSurface.dark : TestSurface.light,
+              amoled: dark),
           home: home,
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 12; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 /// A bill someone else was in, written through the same path the app uses:
 /// the bill is one expense from CIB, Baba's 200 lands in Cash, and Mohand's
@@ -198,7 +148,7 @@ void main() {
 
   for (final lang in ['en', 'ar']) {
     testWidgets('Bill funding ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
@@ -251,11 +201,11 @@ void main() {
 
       // 1. The bill as it is entered.
       await tester.pumpWidget(_wrap(app, lang, const AddTransactionScreen()));
-      await _settle(tester);
+      await settle(tester);
       final hide = find.byIcon(Icons.keyboard_hide_outlined);
       if (hide.evaluate().isNotEmpty) {
         await tester.tap(hide.first);
-        await _settle(tester);
+        await settle(tester);
       }
       // Every row that can be on or off is on the form, whether it is on or
       // not: nothing hides until it is switched on.
@@ -269,29 +219,29 @@ void main() {
       expect(find.byKey(const Key('repeatIcon')), findsOneWidget);
       // A future date is the only way to make an entry upcoming.
       expect(find.byKey(const Key('upcomingRow')), findsNothing);
-      await _capture(tester, 'entry-rows-$lang');
+      await captureFrame(tester, 'entry-rows-$lang');
 
       // The Note sheet, with its field focused: the state lives inside the
       // field's own shape and the button takes the sheet's radius.
       await tester.tap(find.byKey(const Key('noteRow')));
-      await _settle(tester);
-      await _capture(tester, 'note-sheet-after-$lang');
+      await settle(tester);
+      await captureFrame(tester, 'note-sheet-after-$lang');
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-      await _settle(tester);
+      await settle(tester);
 
       // The bill is a row now, and its work happens in its own sheet.
       final billRow = find.byKey(const Key('billSquare'));
       await tester.ensureVisible(billRow);
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(billRow);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('billSheet')), findsOneWidget);
-      await _capture(tester, 'bill-sheet-$lang');
+      await captureFrame(tester, 'bill-sheet-$lang');
 
       // 2. The folded ledger: the bill is the only row it adds.
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
-      await _capture(tester, 'bill-ledger-$lang');
+      await settle(tester);
+      await captureFrame(tester, 'bill-ledger-$lang');
       expect(find.text(bill.description), findsOneWidget,
           reason: 'one row for the bill, not three');
       expect(find.text('200.00 EGP'), findsNothing,
@@ -300,30 +250,30 @@ void main() {
       // 3. The bill opened again: its lines are on the form, ready to correct.
       await tester.pumpWidget(
           _wrap(app, lang, AddTransactionScreen(existing: bill)));
-      await _settle(tester);
+      await settle(tester);
       // The sheet the step above opened is still on the navigator, and the
       // tap that used to reach the pad now lands on its barrier and dismisses
       // it. Both are cleared here before the form is used again: the sheet is
       // popped, then the one toggle at the bottom left edge puts the pad away.
       while (find.byKey(const Key('billSheet')).evaluate().isNotEmpty) {
         tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-        await _settle(tester);
+        await settle(tester);
       }
       final editHide = find.byIcon(Icons.keyboard_hide_outlined);
       if (editHide.evaluate().isNotEmpty) {
         await tester.tap(editHide.first, warnIfMissed: false);
-        await _settle(tester);
+        await settle(tester);
       }
       // The people and their parts live in the bill's own sheet now.
       final editRow = find.byKey(const Key('billSquare'));
       await tester.ensureVisible(editRow);
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(editRow);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('billOwnShare')), findsOneWidget);
-      await _capture(tester, 'bill-sheet-edit-$lang');
+      await captureFrame(tester, 'bill-sheet-edit-$lang');
       await tester.tap(find.byKey(const Key('billDone')));
-      await _settle(tester);
+      await settle(tester);
 
       // 4. Correcting a bill replaces its lines, and what the old lines wrote
       // is taken back out first, so nothing is left doubled.
@@ -348,7 +298,7 @@ void main() {
     });
 
     testWidgets('Detail card ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
@@ -375,19 +325,19 @@ void main() {
 
       final salary = app.transactions.firstWhere((t) => t.id == 'tx_salary');
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(find.text(salary.description).first);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('transactionDetailCard')), findsOneWidget);
       expect(find.byType(AddTransactionScreen), findsNothing,
           reason: 'the form stays shut until Edit');
       expect(find.byKey(const Key('transactionDetailBill')), findsNothing,
           reason: 'an entry with no people carries no bill section');
-      await _capture(tester, 'detail-entry-$lang');
+      await captureFrame(tester, 'detail-entry-$lang');
     });
 
     testWidgets('Bill detail card ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
@@ -414,13 +364,13 @@ void main() {
 
       final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(find.text(bill.description).first);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('transactionDetailCard')), findsOneWidget);
       expect(find.byKey(const Key('transactionDetailBill')), findsOneWidget,
           reason: "a bill's people read on the card");
-      await _capture(tester, 'detail-bill-$lang');
+      await captureFrame(tester, 'detail-bill-$lang');
 
       // Edit sits on the card, and the editor waits for it.
       expect(find.byKey(const Key('transactionDetailEdit')), findsOneWidget);
@@ -429,7 +379,7 @@ void main() {
     });
 
     testWidgets('Edit chips ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
@@ -457,11 +407,11 @@ void main() {
       final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
       await tester.pumpWidget(
           _wrap(app, lang, AddTransactionScreen(existing: bill)));
-      await _settle(tester);
+      await settle(tester);
       final hide = find.byIcon(Icons.keyboard_hide_outlined);
       if (hide.evaluate().isNotEmpty) {
         await tester.tap(hide.first);
-        await _settle(tester);
+        await settle(tester);
       }
       // The controls an existing entry needs are rows on the form, not chips
       // under it.
@@ -470,13 +420,13 @@ void main() {
       expect(find.byKey(const Key('entryReviewBox')), findsOneWidget,
           reason: 'the form ends in one review box');
       await tester.ensureVisible(find.byKey(const Key('entryReviewBox')));
-      await _settle(tester);
-      await _capture(tester, 'edit-rows-$lang');
+      await settle(tester);
+      await captureFrame(tester, 'edit-rows-$lang');
     });
 
     testWidgets('The repeat rule opens from an edited entry ($lang)',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
@@ -530,23 +480,23 @@ void main() {
       final tx = app.transactions.firstWhere((t) => t.id == 'tx_net');
       await tester.pumpWidget(
           _wrap(app, lang, AddTransactionScreen(existing: tx)));
-      await _settle(tester);
+      await settle(tester);
       final hide = find.byIcon(Icons.keyboard_hide_outlined);
       if (hide.evaluate().isNotEmpty) {
         await tester.tap(hide.first);
-        await _settle(tester);
+        await settle(tester);
       }
 
       // The mark is live on an edited entry and opens the rule it belongs to.
       await tester.tap(find.byKey(const Key('repeatIcon')));
-      await _settle(tester);
-      await _capture(tester, 'repeat-rule-$lang');
+      await settle(tester);
+      await captureFrame(tester, 'repeat-rule-$lang');
       expect(find.byKey(const Key('repeatSheetTitle')), findsOneWidget);
       expect(find.byKey(const Key('repeatSheetSwitch')), findsOneWidget);
     });
 
     testWidgets('Upcoming rows ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
@@ -621,67 +571,69 @@ void main() {
         await app.updateTransaction(t.copyWith(settled: false), t);
       }
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
       // No future entry sits in the list at all. Two quiet lines are the way
       // in: the ones inside 48 hours, and the dates further out.
       expect(find.byKey(const Key('upcomingSection')), findsNothing);
       expect(find.text('Phone bill'), findsNothing);
       expect(find.byKey(const Key('soonLine')), findsOneWidget);
       expect(find.byKey(const Key('comingLine')), findsOneWidget);
-      await _capture(tester, 'list-future-$lang');
+      await captureFrame(tester, 'list-future-$lang');
 
       // Due soon: one level, straight to the entries.
       await tester.tap(find.byKey(const Key('soonLine')));
-      await _settle(tester);
-      await _capture(tester, 'coming-soon-$lang');
+      await settle(tester);
+      await captureFrame(tester, 'coming-soon-$lang');
       await tester.tap(find.text('Phone bill'));
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('transactionDetailPay')), findsOneWidget);
-      await _capture(tester, 'detail-pending-$lang');
+      await captureFrame(tester, 'detail-pending-$lang');
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-      await _settle(tester);
+      await settle(tester);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-      await _settle(tester);
+      await settle(tester);
 
       // Further out: the dates first, each with its total, then the day.
       await tester.tap(find.byKey(const Key('comingLine')));
-      await _settle(tester);
-      await _capture(tester, 'coming-dates-$lang');
-      // The card at rest, then the same card dragged up by its header.
-      await _capture(tester, 'coming-rest-$lang');
+      await settle(tester);
+      await captureFrame(tester, 'coming-dates-$lang');
+      // The card at rest and the card dragged up are the same card in two
+      // states, and the rest state was already drawn before the dates opened:
+      // capturing it twice produced a frame identical to the one above it, which
+      // the guard in captureFrame refuses and should.
       await tester.fling(find.byKey(const Key('popupHeader')), const Offset(0, -300), 1200);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(Key(salaryKey)), findsOneWidget);
-      await _capture(tester, 'coming-dragged-$lang');
+      await captureFrame(tester, 'coming-dragged-$lang');
       await tester.tap(find.byKey(Key(salaryKey)));
-      await _settle(tester);
-      await _capture(tester, 'coming-day-$lang');
+      await settle(tester);
+      await captureFrame(tester, 'coming-day-$lang');
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-      await _settle(tester);
+      await settle(tester);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-      await _settle(tester);
+      await settle(tester);
 
       // The gesture: down once brings the tall card back to its content's
       // height, down again past the bottom closes it.
       await tester.tap(find.byKey(const Key('comingLine')));
-      await _settle(tester);
+      await settle(tester);
       await tester.fling(
           find.byKey(const Key('popupHeader')), const Offset(0, -300), 1200);
-      await _settle(tester);
+      await settle(tester);
       await tester.fling(
           find.byKey(const Key('popupHeader')), const Offset(0, 300), 1200);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(Key(salaryKey)), findsOneWidget,
           reason: 'one drag down returns the card, it does not close it');
       await tester.fling(
           find.byKey(const Key('popupHeader')), const Offset(0, 300), 1200);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(Key(salaryKey)), findsNothing,
           reason: 'the second drag down closes the popup');
     });
 
     testWidgets('Date and time in one sheet ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
@@ -709,18 +661,18 @@ void main() {
       final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
       await tester.pumpWidget(
           _wrap(app, lang, AddTransactionScreen(existing: bill)));
-      await _settle(tester);
+      await settle(tester);
       final hide = find.byIcon(Icons.keyboard_hide_outlined);
       if (hide.evaluate().isNotEmpty) {
         await tester.tap(hide.first);
-        await _settle(tester);
+        await settle(tester);
       }
 
       // The date row opens one sheet carrying the calendar, the hour, the
       // minute and the AM/PM marker: the day and the time finish together.
       final ctx = tester.element(find.byType(AddTransactionScreen));
       showEmberDateTimeSheet(ctx, initial: bill.date);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('dateTimeCalendar')), findsOneWidget);
       expect(find.byKey(const Key('dateTimeNext')), findsOneWidget);
 
@@ -755,21 +707,21 @@ void main() {
       final x21 = tester.getCenter(find.byKey(const Key('day-21'))).dx;
       expect((x21 - colX(monCol)).abs() < 0.5, isTrue,
           reason: 'the 21st sits in the Monday column of the header');
-      await _capture(tester, 'date-time-$lang');
+      await captureFrame(tester, 'date-time-$lang');
 
       // The flow: the date, then Next, then the time. The sheet draws no dial
       // of its own any more; the time line opens the framework picker, which
       // entry_time_step_test covers in both languages.
       await tester.tap(find.byKey(const Key('dateTimeNext')));
-      await _settle(tester);
-      await _capture(tester, 'date-time-time-$lang');
+      await settle(tester);
+      await captureFrame(tester, 'date-time-time-$lang');
       expect(find.byKey(const Key('dateTimeTimeField')), findsOneWidget);
       expect(find.byKey(const Key('dateTimeDial')), findsNothing);
       expect(find.byKey(const Key('dateTimeDone')), findsOneWidget);
     });
 
     testWidgets('Pickers ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       tester.view.devicePixelRatio = 3.0;
@@ -797,17 +749,17 @@ void main() {
       final bill = app.transactions.firstWhere((t) => t.id == 'tx_bill');
       await tester.pumpWidget(
           _wrap(app, lang, AddTransactionScreen(existing: bill)));
-      await _settle(tester);
+      await settle(tester);
       final hide = find.byIcon(Icons.keyboard_hide_outlined);
       if (hide.evaluate().isNotEmpty) {
         await tester.tap(hide.first);
-        await _settle(tester);
+        await settle(tester);
       }
 
       // The category sheet: two ways through it at the top, and the parents
       // in a grid rather than a column.
       await tester.tap(find.byIcon(Icons.sell_outlined).first);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('pickerModeMultiple')), findsOneWidget);
       expect(find.byKey(const Key('pickerModeSingle')), findsOneWidget);
       expect(find.byKey(const Key('categoryGrid')), findsOneWidget);
@@ -815,7 +767,7 @@ void main() {
       // Multiple: a parent opens its own screen, a subcategory asks for the
       // amount, and the choice comes back with the figure on the tile.
       await tester.tap(find.byKey(const Key('pickerModeMultiple')));
-      await _settle(tester);
+      await settle(tester);
       final parents = app.userCategories
           .where((c) => c.type == 'expense' && !c.isSubcategory)
           .toList();
@@ -823,53 +775,53 @@ void main() {
           (p) => app.userCategories.any((c) => c.parentId == p.id),
           orElse: () => parents.first);
       await tester.tap(find.byKey(Key('categoryTile_${withKids.id}')));
-      await _settle(tester);
+      await settle(tester);
       final kids = app.userCategories
           .where((c) => c.parentId == withKids.id)
           .toList();
       if (kids.isNotEmpty) {
         expect(find.byKey(Key('subcategoryRow_${kids.first.id}')),
             findsOneWidget);
-        await _capture(tester, 'picker-subcategory-$lang');
+        await captureFrame(tester, 'picker-subcategory-$lang');
         await tester.tap(find.byKey(Key('subcategoryRow_${kids.first.id}')));
-        await _settle(tester);
+        await settle(tester);
         expect(find.byKey(const Key('pickerAmountField')), findsOneWidget);
-        await _capture(tester, 'picker-amount-$lang');
+        await captureFrame(tester, 'picker-amount-$lang');
         await tester.enterText(
             find.byKey(const Key('pickerAmountField')), '400');
         await tester.tap(find.byKey(const Key('pickerAmountDone')));
-        await _settle(tester);
+        await settle(tester);
       }
-      await _capture(tester, 'picker-multiple-$lang');
+      await captureFrame(tester, 'picker-multiple-$lang');
 
       // Pick 1 after amounts are in: it says the split goes, and does not
       // block.
       await tester.tap(find.byKey(const Key('pickerModeSingle')));
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('pickerVoidWarning')), findsOneWidget);
-      await _capture(tester, 'picker-single-$lang');
+      await captureFrame(tester, 'picker-single-$lang');
       await tester.tapAt(const Offset(360, 120));
-      await _settle(tester);
+      await settle(tester);
 
       // The account sheet carries the same two ways through it.
       await tester.tap(
           find.byIcon(Icons.account_balance_wallet_outlined).first);
-      await _settle(tester);
+      await settle(tester);
       expect(find.byKey(const Key('pickerModeMultiple')), findsOneWidget);
       await tester.tap(find.byKey(const Key('pickerModeMultiple')));
-      await _settle(tester);
+      await settle(tester);
       final accs = app.spendableAccounts;
       await tester.tap(find.byKey(Key('accountRow_${accs.first.id}')));
-      await _settle(tester);
+      await settle(tester);
       if (find.byKey(const Key('pickerAmountField')).evaluate().isNotEmpty) {
         await tester.enterText(
             find.byKey(const Key('pickerAmountField')), '300');
         await tester.tap(find.byKey(const Key('pickerAmountDone')));
-        await _settle(tester);
+        await settle(tester);
       }
-      await _capture(tester, 'picker-account-multiple-$lang');
+      await captureFrame(tester, 'picker-account-multiple-$lang');
       await tester.tapAt(const Offset(360, 120));
-      await _settle(tester);
+      await settle(tester);
 
       expect(find.byKey(const Key('pickerVoidWarning')), findsNothing);
     });

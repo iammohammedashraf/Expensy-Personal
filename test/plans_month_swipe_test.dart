@@ -15,7 +15,8 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/card_instalments_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
+
+import 'support/test_theme.dart';
 
 Future<AppProvider> _seed() async {
   SharedPreferences.setMockInitialValues({
@@ -91,7 +92,7 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
-        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+        theme: testTheme(),
         home: const CardInstalmentsScreen(),
       ),
     ));

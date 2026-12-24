@@ -8,8 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/services/update_service.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/update_card.dart';
+
+import 'support/test_theme.dart';
 
 String _longBody() {
   final b = StringBuffer('## Qirsh 1.2.3.4.5 "Name"\n\n');
@@ -35,7 +36,7 @@ Widget _wrap(Widget child, String lang) => MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: Locale(lang),
-      theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+      theme: testTheme(),
       home: Scaffold(backgroundColor: const Color(0xFF14090B), body: child),
     );
 

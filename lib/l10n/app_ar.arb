@@ -377,8 +377,6 @@
   "more_assetsSub": "{count, plural, =1{أصل واحد} other{{count} أصول}}",
   "more_categories": "الفئات",
   "more_categoriesSub": "{count, plural, zero{لا فئات} one{فئة واحدة} two{فئتان} few{{countText} فئات} many{{countText} فئة} other{{countText} فئة}}",
-  "more_hubDebts": "الديون",
-  "more_hubInstalments": "الأقساط",
   "@more_categoriesSub": {
     "placeholders": {
       "count": {
@@ -389,6 +387,8 @@
       }
     }
   },
+  "more_hubDebts": "الديون",
+  "more_hubInstalments": "الأقساط",
   "more_exportTransactions": "تصدير المعاملات",
   "more_exportTransactionsSub": "حفظ كـ Excel (.xlsx)",
   "more_backupRestore": "النسخ الاحتياطي والاستعادة",
@@ -1430,9 +1430,8 @@
   "outlook_kindCard": "بطاقة",
   "outlook_kindSavings": "توفير",
   "outlook_committedBeforePayday": "{amount} من {available} اللي في إيدك محجوزين قبل يوم القبض {date}.",
-  "outlook_assumesNoPayout": "الخطة مفترضة إن مفيش مبلغ جاي من {names}: فات ميعاد الدور ومفيش مبلغ متسجل.",
-  "outlook_leftOutNoTurn": "مش داخلين في الخطة: {names}. مفيش شهر دور متسجل للجمعية لسه.",
   "outlook_leftOutAll": "مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.",
+  "outlook_assumesNoPayout": "الخطة مفترضة إن مفيش مبلغ جاي من {names}: فات ميعاد الدور ومفيش مبلغ متسجل.",
   "@outlook_assumesNoPayout": {
     "placeholders": {
       "names": {
@@ -1440,6 +1439,7 @@
       }
     }
   },
+  "outlook_leftOutNoTurn": "مش داخلين في الخطة: {names}. مفيش شهر دور متسجل للجمعية لسه.",
   "outlook_dueInHorizon": "{amount} مستحق على الـ {months} شهر الجايين",
   "@outlook_dueInHorizon": {
     "placeholders": {
@@ -1516,6 +1516,13 @@
     }
   },
   "gam3ya_turnDerived": "من الاستلام يوم {date}",
+  "@gam3ya_turnDerived": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "gam3ya_turnUnsetHint": "مش محسوب في التوقعات",
   "gam3ya_payoutAmount": "مبلغ القبض {amount}",
   "gam3ya_overdueLine": "{count, plural, one{{countText} متأخر · أقدمها {date}} two{{countText} متأخران · أقدمها {date}} few{{countText} متأخرة · أقدمها {date}} many{{countText} متأخرًا · أقدمها {date}} other{{countText} متأخر · أقدمها {date}}}",
@@ -1524,13 +1531,6 @@
       "count": {
         "type": "int"
       },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@gam3ya_turnDerived": {
-    "placeholders": {
       "date": {
         "type": "String"
       }
@@ -1591,7 +1591,18 @@
   "gam3ya_save": "حفظ",
   "savings_monthlyTargetOptional": "هدف التوفير الشهري",
   "savings_monthlyTargetHint": "اختياري. يُستخدم في خطة التدفق النقدي بدل توزيع المتبقي على تاريخ الهدف.",
+  "gam3ya_noAccount": "لا يوجد حساب مرتبط",
   "gam3ya_payoutLine": "المبلغ {amount} في {date}",
+  "@gam3ya_payoutLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "nav_debts": "الديون",
   "nav_customizeTabs": "تخصيص التبويبات",
   "nav_customizeTabsSubtitle": "أعد ترتيب التبويبات وثبّت الوحدات الأكثر استخداماً.",
@@ -1624,17 +1635,6 @@
   "gam3ya_autoPayNeedsAccount": "اربط حسابًا لتفعيل الدفع التلقائي.",
   "gam3ya_reminder": "تذكير بالدفع",
   "gam3ya_linkedAccount": "الحساب المرتبط",
-  "gam3ya_noAccount": "لا يوجد حساب مرتبط",
-  "@gam3ya_payoutLine": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "card_instalments": "خطط التقسيط",
   "card_instalmentsAddCard": "إضافة بطاقة ائتمان",
   "card_instalmentEveryN": "كل (شهور)",
@@ -1771,8 +1771,6 @@
   },
   "more_cards": "البطاقات",
   "more_cardsSub": "{count, plural, =1{بطاقة واحدة} other{{countText} بطاقات}}",
-  "more_circlesSub": "{count, plural, =1{جمعية واحدة} =2{جمعيتين} few{{countText} جمعيات} many{{countText} جمعية} other{{countText} جمعية}}",
-  "more_plansSub": "{count, plural, =1{خطة واحدة} =2{خطتين} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}",
   "@more_cardsSub": {
     "placeholders": {
       "count": {
@@ -1783,6 +1781,8 @@
       }
     }
   },
+  "more_circlesSub": "{count, plural, =1{جمعية واحدة} =2{جمعيتين} few{{countText} جمعيات} many{{countText} جمعية} other{{countText} جمعية}}",
+  "more_plansSub": "{count, plural, =1{خطة واحدة} =2{خطتين} few{{countText} خطط} many{{countText} خطة} other{{countText} خطة}}",
   "more_recurringSub": "{count, plural, =1{دفعة واحدة} other{{countText} دفعات}}",
   "@more_recurringSub": {
     "placeholders": {

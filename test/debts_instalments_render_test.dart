@@ -3,14 +3,9 @@
 // languages, in the theme the app actually uses, so the Ember pass on them can
 // be judged before and after instead of described.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,38 +19,11 @@ import 'package:expensy/screens/debts_loans_screen.dart';
 import 'package:expensy/screens/lended_screen.dart';
 import 'package:expensy/screens/loan_detail_screen.dart';
 import 'package:expensy/screens/loans_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter =
-      FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// A module with something in every tab: money he lent, money he borrowed, a
 /// loan with a bank, and an instalment plan on a card.
@@ -179,29 +147,12 @@ Widget _host(AppProvider app, Widget child, {required String lang}) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(lang),
-        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
-        home: RepaintBoundary(key: _shotKey, child: child),
+        theme: testTheme(),
+        home: RepaintBoundary(key: shotKey, child: child),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 10; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -220,14 +171,14 @@ void main() {
 
   Future<AppProvider> open(WidgetTester tester, Widget Function(AppProvider)
       build, {required String lang}) async {
-    await _loadFonts();
+    await loadTestFonts();
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final app = await _seed(lang: lang);
     await tester.pumpWidget(_host(app, build(app), lang: lang));
-    await _settle(tester);
+    await settle(tester);
     return app;
   }
 
@@ -236,27 +187,27 @@ void main() {
 
     testWidgets('the module shell, every tab ($lang)', (tester) async {
       await open(tester, (_) => const DebtsLoansScreen(), lang: lang);
-      await _capture(tester, 'debts-1-all$suffix');
+      await captureFrame(tester, 'debts-1-all$suffix');
 
       // Two tabs since the revamp: the people list, then the loans.
       for (final tab in [
         [1, 'debts-2-loans'],
       ]) {
         await tester.tap(find.byKey(Key('debtsTab${tab[0]}')));
-        await _settle(tester);
-        await _capture(tester, '${tab[1]}$suffix');
+        await settle(tester);
+        await captureFrame(tester, '${tab[1]}$suffix');
       }
     });
 
     testWidgets('the loans list ($lang)', (tester) async {
       await open(tester, (_) => const LoansScreen(), lang: lang);
-      await _capture(tester, 'loans-1-list$suffix');
+      await captureFrame(tester, 'loans-1-list$suffix');
     });
 
     testWidgets('a loan, opened from the debts module ($lang)', (tester) async {
       await open(tester, (app) => LoanDetailScreen(loan: app.loans.first),
           lang: lang);
-      await _capture(tester, 'loan-detail-1$suffix');
+      await captureFrame(tester, 'loan-detail-1$suffix');
     });
 
     testWidgets('a lent record ($lang)', (tester) async {
@@ -265,12 +216,12 @@ void main() {
           (app) =>
               DebtDetailScreen(entry: app.lended.firstWhere((l) => l.id == 'l_mom_1')),
           lang: lang);
-      await _capture(tester, 'debt-detail-1$suffix');
+      await captureFrame(tester, 'debt-detail-1$suffix');
     });
 
     testWidgets('the people he lent to ($lang)', (tester) async {
       await open(tester, (_) => const LendedScreen(), lang: lang);
-      await _capture(tester, 'lended-1-list$suffix');
+      await captureFrame(tester, 'lended-1-list$suffix');
     });
   }
 }

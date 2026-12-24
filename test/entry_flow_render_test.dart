@@ -1,14 +1,9 @@
 // Draws the entry flow (add/edit transaction) at phone size with the
 // mockup's own figures and keeps the pixels in build/screenshots, so the
 // layout is looked at rather than trusted.
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,43 +14,12 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  // The Arabic marks Tajawal leaves out, so a figure written in Arabic-Indic
-  // numerals shows its separator instead of a missing-glyph box.
-  final marks = FontLoader(kArabicMarksFontFamily)
-    ..addFont(_fontBytes('assets/fonts/NotoSansArabic.ttf'));
-  await marks.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 Account _acc(String id, String name, String type, double balance, int color) =>
     Account(
@@ -110,40 +74,26 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
+// The boundary sits outside MaterialApp so a sheet, which lives in the app's
+// overlay rather than in the page, is in the picture too: with it inside, the
+// split frame drew the form underneath the picker and the guard caught it.
 Widget _app(AppProvider app, {bool arabic = false, String initialType = 'expense'}) =>
-    ChangeNotifierProvider<AppProvider>.value(
-      value: app,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale(arabic ? 'ar' : 'en'),
-        theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
-        home: RepaintBoundary(
-          key: _shotKey,
-          child: AddTransactionScreen(initialType: initialType),
+    RepaintBoundary(
+      key: shotKey,
+      child: ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale(arabic ? 'ar' : 'en'),
+          theme: testTheme(surface: TestSurface.light),
+          home: AddTransactionScreen(initialType: initialType),
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -176,7 +126,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(_app(app, arabic: arabic, initialType: initialType));
-    await _settle(tester);
+    await settle(tester);
     if (amount.isNotEmpty) {
       for (final k in amount.split('')) {
         // The key draws the numeral set of the language the app is in, so the
@@ -184,26 +134,26 @@ void main() {
         await tester.tap(find.text(Numerals.digits(k)).last);
         await tester.pump(const Duration(milliseconds: 40));
       }
-      await _settle(tester);
+      await settle(tester);
     }
   }
 
   testWidgets('Entry flow: expense', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester);
-    await _capture(tester, 'entry-1-expense');
+    await captureFrame(tester, 'entry-1-expense');
   });
 
   testWidgets('Entry flow: income', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, initialType: 'income');
-    await _capture(tester, 'entry-2-income');
+    await captureFrame(tester, 'entry-2-income');
   });
 
   testWidgets('Entry flow: transfer', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, initialType: 'transfer');
-    await _capture(tester, 'entry-3-transfer');
+    await captureFrame(tester, 'entry-3-transfer');
   });
 
   testWidgets('Entry flow: the figure and the subline open their editors',
@@ -224,20 +174,20 @@ void main() {
   });
 
   testWidgets('Entry flow: the whole form card', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester);
     // Keypad away, so the card and the pills under it are in the picture.
     await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
     await tester.pumpAndSettle();
-    await _capture(tester, 'entry-7-expense-full');
+    await captureFrame(tester, 'entry-7-expense-full');
   });
 
   testWidgets('Entry flow: the whole form card in Arabic', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, arabic: true);
     await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
     await tester.pumpAndSettle();
-    await _capture(tester, 'entry-8-arabic-full');
+    await captureFrame(tester, 'entry-8-arabic-full');
   });
 
   testWidgets('Entry flow: Arabic prints the zeros, and the unit is the target',
@@ -270,7 +220,7 @@ void main() {
   });
 
   testWidgets('Entry flow: split categories', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester);
     // Put the keypad away so the sheet has the screen.
     await tester.tap(find.byIcon(Icons.keyboard_hide_outlined).first);
@@ -278,13 +228,22 @@ void main() {
     // The split lives inside the category sheet now: Multiple is the way in.
     await tester.tap(find.byIcon(Icons.sell_outlined).first);
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pickerModeMultiple')), findsOneWidget,
+        reason: 'the category picker has to be open before its mode is used');
     await tester.tap(find.byKey(const Key('pickerModeMultiple')));
     await tester.pumpAndSettle();
-    await _capture(tester, 'entry-6-split');
+    // Multiple mode is what makes this frame a split: the Done pill only
+    // exists there, and the guard proved the frame was otherwise the plain
+    // form, so the state is asserted rather than assumed.
+    expect(find.byKey(const Key('pickerSplitDone')), findsOneWidget,
+        reason: 'the sheet is in Multiple mode, which is what a split is');
+    await tester.pumpAndSettle();
+    await captureFrame(tester, 'entry-6-split',
+        onStage: find.byKey(const Key('pickerSplitDone')));
   });
 
   testWidgets('Entry flow: debt payment sheet', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     final app = await _seed();
     final person = LendedPerson(
       id: 'p1',
@@ -309,7 +268,7 @@ void main() {
     // The RepaintBoundary sits outside MaterialApp so a sheet, which lives in
     // the app's overlay rather than in the page, is in the picture too.
     await tester.pumpWidget(RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -317,20 +276,20 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
-          theme: buildTheme(seed: 'violet', dark: true, appFont: 'inter'),
+          theme: testTheme(surface: TestSurface.light),
           home: LendedPersonScreen(person: person),
         ),
       ),
     ));
-    await _settle(tester);
+    await settle(tester);
     await tester.tap(find.text('Receive debt payment').first);
     await tester.pumpAndSettle();
-    await _capture(tester, 'entry-5-debt-payment');
+    await captureFrame(tester, 'entry-5-debt-payment');
   });
 
   testWidgets('Entry flow: expense in Arabic', (tester) async {
-    await _loadFonts();
+    await loadTestFonts();
     await open(tester, arabic: true);
-    await _capture(tester, 'entry-4-arabic');
+    await captureFrame(tester, 'entry-4-arabic');
   });
 }

@@ -4698,6 +4698,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get outlook_leftOutAll =>
+      'مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.';
+
+  @override
   String outlook_assumesNoPayout(String names) {
     return 'الخطة مفترضة إن مفيش مبلغ جاي من $names: فات ميعاد الدور ومفيش مبلغ متسجل.';
   }
@@ -4706,10 +4710,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String outlook_leftOutNoTurn(Object names) {
     return 'مش داخلين في الخطة: $names. مفيش شهر دور متسجل للجمعية لسه.';
   }
-
-  @override
-  String get outlook_leftOutAll =>
-      'مفيش جمعية محسوبة في التوقعات: مفيش شهر دور متسجل لأي واحدة منهم.';
 
   @override
   String outlook_dueInHorizon(String amount, String months) {
@@ -4880,6 +4880,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختياري. يُستخدم في خطة التدفق النقدي بدل توزيع المتبقي على تاريخ الهدف.';
 
   @override
+  String get gam3ya_noAccount => 'لا يوجد حساب مرتبط';
+
+  @override
   String gam3ya_payoutLine(String amount, String date) {
     return 'المبلغ $amount في $date';
   }
@@ -4940,9 +4943,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gam3ya_linkedAccount => 'الحساب المرتبط';
-
-  @override
-  String get gam3ya_noAccount => 'لا يوجد حساب مرتبط';
 
   @override
   String get card_instalments => 'خطط التقسيط';
@@ -5966,6 +5966,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'أندرويد رفض الحزمة. ده بيحصل لما النسخة الجديدة تكون موقعة بمفتاح مختلف عن المثبتة، والتطبيق مش قادر يلتف حولها: ثبّتها بإيدك مرة واحدة من الملف اللي التطبيق نزّله.';
 
   @override
+  String get version_stateUnknown => 'لسه متشيكش';
+
+  @override
   String get update_checking => 'بيشوف فيه نسخة أحدث';
 
   @override
@@ -6182,9 +6185,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get version_stateOutdated => 'قديمة';
 
   @override
-  String get version_stateUnknown => 'لسه متشيكش';
-
-  @override
   String get accounts_cardsOwed => 'أرصدة الكروت';
 
   @override
@@ -6310,6 +6310,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
+
+  @override
   String get home_netUnchanged => 'مفيش تغيير في صافي الثروة في الفترة دي';
 
   @override
@@ -6319,9 +6322,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String home_netUnchangedSince(String date) {
     return 'مفيش تغيير في صافي الثروة من $date';
   }
-
-  @override
-  String get home_netUnchangedAllTime => 'مفيش تغيير في صافي الثروة من الأول';
 
   @override
   String home_netAfterDebts(String assets, String debtLabel, String amount) {

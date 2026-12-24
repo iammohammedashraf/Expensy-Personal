@@ -709,8 +709,6 @@
   "more_assetsSub": "{count, plural, =1{1 item} other{{count} items}}",
   "more_categories": "Categories",
   "more_categoriesSub": "{count, plural, =1{1 category} other{{countText} categories}}",
-  "more_hubDebts": "Debts",
-  "more_hubInstalments": "Instalments",
   "@more_categoriesSub": {
     "placeholders": {
       "count": {
@@ -721,6 +719,8 @@
       }
     }
   },
+  "more_hubDebts": "Debts",
+  "more_hubInstalments": "Instalments",
   "more_exportTransactions": "Export Transactions",
   "more_exportTransactionsSub": "Save as Excel (.xlsx)",
   "more_backupRestore": "Backup & Restore",
@@ -2596,9 +2596,8 @@
   "outlook_kindCard": "Card",
   "outlook_kindSavings": "Savings",
   "outlook_committedBeforePayday": "{amount} of the {available} in hand is already claimed before payday on {date}.",
-  "outlook_assumesNoPayout": "Assumes no payout from {names}: the turn date has passed and no payout is recorded.",
-  "outlook_leftOutNoTurn": "Left out of this forecast: {names}. No turn month is set on the circle yet.",
   "outlook_leftOutAll": "No circle is counted in this forecast: no turn month is set on any of them.",
+  "outlook_assumesNoPayout": "Assumes no payout from {names}: the turn date has passed and no payout is recorded.",
   "@outlook_assumesNoPayout": {
     "placeholders": {
       "names": {
@@ -2606,6 +2605,7 @@
       }
     }
   },
+  "outlook_leftOutNoTurn": "Left out of this forecast: {names}. No turn month is set on the circle yet.",
   "outlook_dueInHorizon": "{amount} due over the next {months} months",
   "@outlook_dueInHorizon": {
     "placeholders": {
@@ -2682,6 +2682,13 @@
     }
   },
   "gam3ya_turnDerived": "From the payout on {date}",
+  "@gam3ya_turnDerived": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "gam3ya_turnUnsetHint": "Not counted in the forecast",
   "gam3ya_payoutAmount": "Payout {amount}",
   "gam3ya_overdueLine": "{count, plural, one{{countText} overdue · oldest {date}} other{{countText} overdue · oldest {date}}}",
@@ -2693,13 +2700,6 @@
       "countText": {
         "type": "String"
       },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "@gam3ya_turnDerived": {
-    "placeholders": {
       "date": {
         "type": "String"
       }
@@ -2760,7 +2760,18 @@
   "gam3ya_save": "Save",
   "savings_monthlyTargetOptional": "Monthly saving target",
   "savings_monthlyTargetHint": "Optional. Used in your cash-flow plan instead of spreading the rest to the target date.",
+  "gam3ya_noAccount": "No account linked",
   "gam3ya_payoutLine": "Payout {amount} on {date}",
+  "@gam3ya_payoutLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "gam3ya_periods": "Contributions",
   "gam3ya_periodPaidBaseline": "Paid (before tracking)",
   "gam3ya_periodPaidOn": "Paid {date}",
@@ -2786,17 +2797,6 @@
   "gam3ya_autoPayNeedsAccount": "Link an account to enable auto-pay.",
   "gam3ya_reminder": "Payment reminder",
   "gam3ya_linkedAccount": "Linked account",
-  "gam3ya_noAccount": "No account linked",
-  "@gam3ya_payoutLine": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "card_instalments": "Instalment plans",
   "card_instalmentsAddCard": "Add credit card",
   "card_instalmentEveryN": "Every (months)",
@@ -2974,8 +2974,6 @@
   },
   "more_cards": "Cards",
   "more_cardsSub": "{count, plural, =1{1 card} other{{countText} cards}}",
-  "more_circlesSub": "{count, plural, =1{1 circle} other{{countText} circles}}",
-  "more_plansSub": "{count, plural, =1{1 plan} other{{countText} plans}}",
   "@more_cardsSub": {
     "placeholders": {
       "count": {
@@ -2986,6 +2984,8 @@
       }
     }
   },
+  "more_circlesSub": "{count, plural, =1{1 circle} other{{countText} circles}}",
+  "more_plansSub": "{count, plural, =1{1 plan} other{{countText} plans}}",
   "more_recurringSub": "{count, plural, =1{1 payment} other{{countText} payments}}",
   "@more_recurringSub": {
     "placeholders": {
@@ -3276,6 +3276,13 @@
     }
   },
   "gam3ya_monthsLeft": "{count} months left",
+  "@gam3ya_monthsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "gam3ya_monthsCount": "{count, plural, one{{countText} month} other{{countText} months}}",
   "@gam3ya_monthsCount": {
     "placeholders": {
@@ -3283,13 +3290,6 @@
         "type": "int"
       },
       "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "@gam3ya_monthsLeft": {
-    "placeholders": {
-      "count": {
         "type": "String"
       }
     }
@@ -3371,12 +3371,12 @@
     "description": "A paylater card's face: the day the money is due"
   },
   "accounts_cardsBalanceCounted": "{count, plural, =1{1 card, its balance} other{{countText} cards, their balance}}",
+  "@accounts_cardsBalanceCounted": {
+    "description": "Cards tab hero when no card carries credit"
+  },
   "accounts_cardsBalanceOne": "one card, its balance",
   "@accounts_cardsBalanceOne": {
     "description": "Cards tab balance hero when a single card is counted"
-  },
-  "@accounts_cardsBalanceCounted": {
-    "description": "Cards tab hero when no card carries credit"
   },
   "accounts_cardsBalanceExcluded": "{count} cards, {names} left out",
   "@accounts_cardsBalanceExcluded": {
@@ -3447,7 +3447,11 @@
   "@update_refused": {
     "description": "In-app updater"
   },
+  "version_stateUnknown": "Not checked yet",
   "update_checking": "Checking for a newer build",
+  "@update_checking": {
+    "description": "In-app updater"
+  },
   "correction_title": "Balance correction",
   "correction_deposit": "Deposit",
   "correction_withdrawal": "Withdrawal",
@@ -3537,10 +3541,6 @@
   "version_stateLatest": "Latest version",
   "version_stateUpdate": "Update available",
   "version_stateOutdated": "Outdated",
-  "version_stateUnknown": "Not checked yet",
-  "@update_checking": {
-    "description": "In-app updater"
-  },
   "accounts_cardsOwed": "Card balances",
   "@accounts_cardsOwed": {
     "description": "Cards tab hero"
@@ -3664,6 +3664,13 @@
     }
   },
   "home_netChanged": "{amount} in this period",
+  "@home_netChanged": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "home_netChangedToday": "{amount} today",
   "@home_netChangedToday": {
     "placeholders": {
@@ -3691,14 +3698,11 @@
       }
     }
   },
-  "@home_netChanged": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
+  "home_netUnchangedAllTime": "No change since you started",
   "home_netUnchanged": "No change in net worth in this period",
+  "@home_netUnchanged": {
+    "description": "Net worth card"
+  },
   "home_netUnchangedToday": "No change in net worth today",
   "home_netUnchangedSince": "No change in net worth since {date}",
   "@home_netUnchangedSince": {
@@ -3707,10 +3711,6 @@
         "type": "String"
       }
     }
-  },
-  "home_netUnchangedAllTime": "No change since you started",
-  "@home_netUnchanged": {
-    "description": "Net worth card"
   },
   "home_netAfterDebts": "Assets {assets} − {debtLabel} {amount}",
   "@home_netAfterDebts": {

@@ -3,14 +3,9 @@
 // advanced filters. Every figure the frames show is asserted here first, so a
 // day's total that does not add up fails the test rather than the review.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -27,36 +22,10 @@ import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter =
-      FontLoader('Inter')..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 /// A seeded category by the word in its name or id, so the frames show the
 /// category each entry would really carry rather than whatever sits first in
@@ -251,7 +220,7 @@ Future<AppProvider> _seed() async {
 
 Widget _wrap(AppProvider app, String lang, Widget home) =>
     RepaintBoundary(
-      key: _shotKey,
+      key: shotKey,
       child: ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(
@@ -259,30 +228,13 @@ Widget _wrap(AppProvider app, String lang, Widget home) =>
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: Locale(lang),
-          theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
+          theme: testTheme(surface: TestSurface.light),
           home: home,
         ),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 10; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -301,7 +253,7 @@ void main() {
 
   for (final lang in ['en', 'ar']) {
     testWidgets('Ledger at 360, 390 and 400 ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -324,7 +276,7 @@ void main() {
             Size((entry[0] as int).toDouble(), (entry[1] as int).toDouble());
         await tester.pumpWidget(
             _wrap(app, lang, const TransactionsScreen()));
-        await _settle(tester);
+        await settle(tester);
 
         final l10n = AppLocalizations.of(
             tester.element(find.byType(TransactionsScreen)))!;
@@ -356,14 +308,14 @@ void main() {
         expect(find.text(signedAmount(320, 'EGP', '-')), findsOneWidget);
 
         final name = entry[2] as String;
-        await _capture(tester, lang == 'en' ? name : '$name-$lang');
+        await captureFrame(tester, lang == 'en' ? name : '$name-$lang');
       }
 
       // One tall frame of the whole ledger, so every day card can be read in
       // one picture, and each day's total checked against its own rows.
       tester.view.physicalSize = const Size(1170, 3350);
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
       // The restored day header names the day and its net; it does not count
@@ -389,12 +341,12 @@ void main() {
       expect(find.text(signedAmount(500, 'EGP', '-')), findsOneWidget);
       // The bill is alone on its day too, so it also appears once.
       expect(find.text(signedAmount(249.99, 'EGP', '-')), findsOneWidget);
-      await _capture(
+      await captureFrame(
           tester, lang == 'en' ? 'ledger-full-390' : 'ledger-full-390-$lang');
     });
 
     testWidgets('Split breakdown ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -414,14 +366,14 @@ void main() {
       expect(app.getSplits('tx_split').length, 2);
       await tester.pumpWidget(
           _wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
       // Opened the way a person opens it: by tapping the row.
       final row = find.text(split.description);
       // The upcoming card above the ledger can push the row past the fold.
       await Scrollable.ensureVisible(tester.element(row), alignment: 0.65);
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(row);
-      await _settle(tester);
+      await settle(tester);
 
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
@@ -434,12 +386,12 @@ void main() {
       expect(find.text(Numerals.percent(400 / 600 * 100)), findsOneWidget);
       expect(find.text(Numerals.percent(200 / 600 * 100)), findsOneWidget);
 
-      await _capture(
+      await captureFrame(
           tester, lang == 'en' ? 'ledger-split-390' : 'ledger-split-390-$lang');
     });
 
     testWidgets('Transfer detail card ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -456,7 +408,7 @@ void main() {
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
 
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
       // Opened the way a person opens it: by tapping the transfer row, which
@@ -464,7 +416,7 @@ void main() {
       final row = find.textContaining('\u2192').first;
       await tester.ensureVisible(row);
       await tester.tap(row);
-      await _settle(tester);
+      await settle(tester);
 
       // The card every entry opens, not a delete-only dialog: the transfer is
       // read first, and edit and delete sit where they sit on a payment.
@@ -480,7 +432,7 @@ void main() {
       // The old dialog's only action is gone from the build.
       expect(find.text(l10n.transactions_deleteTransfer), findsNothing);
 
-      await _capture(
+      await captureFrame(
           tester,
           lang == 'en'
               ? 'ledger-transfer-detail-390'
@@ -489,7 +441,7 @@ void main() {
 
     testWidgets('Transfer row is the height of a payment row ($lang)',
         (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -504,7 +456,7 @@ void main() {
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
 
       await tester.pumpWidget(_wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
 
       // The transfer row sits at the height of the payment rows beside it: a
       // fee inside the row must not make its row taller than its neighbours.
@@ -519,15 +471,19 @@ void main() {
       expect(transfer, closeTo(payment, 0.5),
           reason: 'a transfer row must sit at the height of a payment row');
 
-      await _capture(
-          tester,
-          lang == 'en'
-              ? 'ledger-transfer-row-390'
-              : 'ledger-transfer-row-390-$lang');
+      // No frame of its own: this screen at 390 is the picture the ledger frame
+      // already draws, and the duplicate-frame guard proved it byte for byte, so
+      // a capture here would claim a state the screen does not have. The
+      // evidence is the height assertion. The tree is taken down inside the
+      // test so the font relayout callback it scheduled cannot outlive it.
+      await tester.runAsync(() async {
+        await Future<void>.delayed(Duration.zero);
+      });
+      await settle(tester);
     });
 
     testWidgets('Certificate dialog ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -545,19 +501,19 @@ void main() {
 
       await tester.pumpWidget(
           _wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
       // Opened from the certificate's own row.
       final row = find.text('شهادة CIB');
       await tester.ensureVisible(row);
       await tester.tap(row);
-      await _settle(tester);
+      await settle(tester);
 
       expect(find.text(l10n.transactions_certTitle), findsOneWidget);
       expect(find.text(l10n.transactions_viewCertificate), findsOneWidget);
 
-      await _capture(
+      await captureFrame(
           tester,
           lang == 'en'
               ? 'ledger-certificate-390'
@@ -565,7 +521,7 @@ void main() {
     });
 
     testWidgets('Advanced filters ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -583,16 +539,16 @@ void main() {
 
       await tester.pumpWidget(
           _wrap(app, lang, const TransactionsScreen()));
-      await _settle(tester);
+      await settle(tester);
       await tester.tap(find.byIcon(Icons.filter_alt_outlined));
-      await _settle(tester);
+      await settle(tester);
 
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
       expect(find.text(l10n.transactions_advancedFilters), findsOneWidget);
       expect(find.text(l10n.transactions_applyFilters), findsOneWidget);
 
-      await _capture(
+      await captureFrame(
           tester,
           lang == 'en'
               ? 'ledger-filters-390'

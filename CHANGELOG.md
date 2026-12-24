@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-frame:
+  en: One Frame
+  ar: فريم واحد
+  opened: 1.22.3.2.141
 one-card:
   en: One Card
   ar: كارت واحد
@@ -199,6 +203,13 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.3.2.141] - 2026-12-24 · one-frame
+
+### Fixed
+- **Every frame is its own frame.** The render tests draw through one theme and one capture path, and the guard that compares them proved three frames byte-identical to their neighbours: two that never moved and one that repeated the ledger at 390. Each draws the state it claims now.
+- **A row's date no longer needs the app around it.** The shared row builds its own formatter, so a test that measures it has to load the locale first; the one that did not threw before it measured anything.
+- **A category row's ink is visible again.** The row sits in a box with a colour of its own and its ListTile painted the splash underneath it; it paints on its own Material now.
 
 ## [1.22.3.1.140] - 2026-12-24 · one-card
 
@@ -914,6 +925,10 @@ glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2
 <!-- migrated: legacy-notes -->
 
 <!-- works
+one-frame:
+  en: One Frame
+  ar: فريم واحد
+  opened: 1.22.3.2.141
 one-card:
   en: One Card
   ar: كارت واحد
@@ -1110,6 +1125,13 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 -->
 
+
+## [1.22.3.2.141] - 2026-12-24 · one-frame
+
+### مصلح
+- **كل فريم بقى فريم لوحده.** تستات الرسم بترسم من ثيم واحد ومسار لقطة واحد، والحرس اللي بيقارنهم أثبت إن تلات فريمات طلعت زي جيرانها بالبايت: اتنين مكانوش بيتحركوا وواحد كان بيكرر دفتر ٣٩٠. كل واحد بقى بيرسم الحالة اللي بيقولها.
+- **تاريخ السطر مش محتاج التطبيق حواليه.** السطر المشترك بيبني الفورمات بتاعه، فالتست اللي بيقيسه لازم يحمّل اللغة الأول؛ اللي مكانش بيعمل كده كان بيرمي قبل ما يقيس حاجة.
+- **حبر سطر التصنيف باين تاني.** السطر قاعد في بوكس ليه لون لوحده والـListTile كان بيرسم الضغطة تحته؛ بقى بيرسم على Material بتاعه.
 
 ## [1.22.3.1.140] - 2026-12-24 · one-card
 

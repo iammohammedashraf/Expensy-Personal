@@ -1,14 +1,9 @@
 // Draws the Cards tab at phone size with two cards, and keeps the pixels in
 // build/screenshots.
 import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
@@ -19,39 +14,12 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
-import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
 
-const Key _shotKey = Key('shot');
+import 'support/capture.dart';
+import 'support/test_theme.dart';
 
-Future<ByteData> _fontBytes(String path) async {
-  try {
-    return await rootBundle.load(path);
-  } catch (_) {
-    return ByteData.view(File(path).readAsBytesSync().buffer);
-  }
-}
 
-Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter')
-    ..addFont(_fontBytes('assets/fonts/Inter.ttf'));
-  await inter.load();
-  final tajawal = FontLoader(kArabicFontFamily);
-  for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
-    tajawal.addFont(_fontBytes('assets/fonts/Tajawal-$weight.ttf'));
-  }
-  await tajawal.load();
-  final root = Platform.environment['FLUTTER_ROOT'];
-  if (root != null) {
-    final icons = File(
-        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
-    if (icons.existsSync()) {
-      final loader = FontLoader('MaterialIcons')
-        ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
-      await loader.load();
-    }
-  }
-}
 
 Future<AppProvider> _seed() async {
   final app = AppProvider();
@@ -115,29 +83,12 @@ Widget _app(AppProvider app, Widget child, String lang) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(lang),
-        theme: buildTheme(seed: 'violet', dark: false, appFont: 'inter'),
-        home: RepaintBoundary(key: _shotKey, child: child),
+        theme: testTheme(),
+        home: RepaintBoundary(key: shotKey, child: child),
       ),
     );
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 8; i++) {
-    await tester.pump(const Duration(milliseconds: 100));
-  }
-}
 
-Future<void> _capture(WidgetTester tester, String name) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shotKey));
-  await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 3.0);
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    Directory('build/screenshots').createSync(recursive: true);
-    File('build/screenshots/$name.png')
-        .writeAsBytesSync(data!.buffer.asUint8List());
-  });
-  expect(File('build/screenshots/$name.png').lengthSync(), greaterThan(20000));
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -156,7 +107,7 @@ void main() {
 
   for (final lang in ['en', 'ar']) {
     testWidgets('Cards at phone size ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -178,32 +129,35 @@ void main() {
       });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
-      await _settle(tester);
+      await settle(tester);
 
       final l10n =
           AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
       await tester.tap(find.text(l10n.accounts_tabCards));
-      await _settle(tester);
-      await _capture(
+      await settle(tester);
+      await captureFrame(
           tester, lang == 'en' ? 'cards-1-deck-top' : 'cards-1-deck-top-$lang');
       final pay = find.widgetWithText(FilledButton, l10n.creditCard_payBill);
-      await Scrollable.ensureVisible(tester.element(pay), alignment: 1);
-      await _settle(tester);
+      // A real drag, not ensureVisible: when the button is already on screen
+      // ensureVisible moves nothing, and the frame it produced was byte for
+      // byte the one above it - the guard was right that it drew nothing new.
+      await tester.drag(find.byKey(const ValueKey('cards_list')), const Offset(0, -160));
+      await settle(tester);
       final list = find.byKey(const ValueKey('cards_list'));
       expect(tester.getRect(pay).bottom,
           lessThanOrEqualTo(tester.getRect(list).bottom + 0.01));
       expect(pay.hitTestable(), findsOneWidget);
-      await _capture(
+      await captureFrame(
           tester, lang == 'en' ? 'cards-1-deck' : 'cards-1-deck-$lang');
 
       // Fanned out and scrolled to its end, with the Add button in place: the
       // last card's last row has to sit clear of the button.
       await tester.tap(find.byKey(const ValueKey('deckToggle')));
-      await _settle(tester);
+      await settle(tester);
       await tester.drag(
           find.byKey(const ValueKey('cards_list')), const Offset(0, -1400));
-      await _settle(tester);
-      await _capture(
+      await settle(tester);
+      await captureFrame(
           tester, lang == 'en' ? 'cards-2-bottom' : 'cards-2-bottom-$lang');
       expect(find.text('Fawry+'), findsOneWidget);
       expect(tester.getRect(find.text('Fawry+')).bottom,
@@ -212,7 +166,7 @@ void main() {
 
     // A debit card on its own: its face carries the balance and nothing else.
     testWidgets('A debit card face ($lang)', (tester) async {
-      await _loadFonts();
+      await loadTestFonts();
       await initializeDateFormatting(lang);
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -256,13 +210,13 @@ void main() {
       });
       addTearDown(() => ServiceLocalizations.setLanguageCode('en'));
       await tester.pumpWidget(_app(app, const AccountsScreen(), lang));
-      await _settle(tester);
+      await settle(tester);
 
       final l10n =
           AppLocalizations.of(tester.element(find.byType(AccountsScreen)))!;
       await tester.tap(find.text(l10n.accounts_tabCards));
-      await _settle(tester);
-      await _capture(
+      await settle(tester);
+      await captureFrame(
           tester, lang == 'en' ? 'cards-3-debit' : 'cards-3-debit-$lang');
       // The face answers one question: the balance, with no limit strip. The
       // hero carries the word AVAILABLE for its own figure, so the strip is
