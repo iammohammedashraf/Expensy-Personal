@@ -76,7 +76,9 @@ jobs:
         run: |
           set -euo pipefail
           cd android
-          ./gradlew :app:compileReleaseKotlin --no-daemon --console=plain
+          # The wrapper is checked in without its executable bit, so it is run
+          # through sh rather than relied on as a program.
+          sh ./gradlew :app:compileReleaseKotlin --no-daemon --console=plain
 
       # The four Analysis tabs and Net Worth, drawn at phone size with the
       # bundled fonts, kept with the run. Run before the suite and without
