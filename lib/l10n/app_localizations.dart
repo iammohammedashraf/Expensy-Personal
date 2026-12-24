@@ -4388,6 +4388,12 @@ abstract class AppLocalizations {
   /// **'Overdue total'**
   String get loans_overdueTotal;
 
+  /// No description provided for @loans_alreadyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalments already paid'**
+  String get loans_alreadyPaid;
+
   /// No description provided for @loans_totalPayable.
   ///
   /// In en, this message translates to:

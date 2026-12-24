@@ -361,6 +361,78 @@ void main() {
 
 
 
+
+  group('round 2 blockers - the walk, the edit, and the module figures', () {
+    test('b1: a mid-month loan asks the right instalment after the first',
+        () async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final l = await addLoan(
+        principal: 1200,
+        months: 12,
+        day: 1,
+        start: today,
+        fixedInterest: 120,
+        timing: 'upfront',
+      );
+      // The 1st of this month came before the loan existed.
+      expect(l.firstInstalmentMonth,
+          DateTime(today.year, today.month + 1, 1));
+      expect(app.loanNextInstalmentAmount(l), closeTo(220, 0.01),
+          reason: 'the first instalment carries the interest');
+
+      await app.payLoanInstallment(l, amount: 220, date: today, instalmentIndex: 0);
+      expect(app.loanNextInstalmentAmount(liveLoan(l.id)), closeTo(100, 0.01),
+          reason: 'February is 100, not the first instalment for ever');
+    });
+
+    test('b2: editing a payment keeps its month and who wrote it', () async {
+      final l = await addLoan(alreadyPaid: 2);
+      final seeded = app.loanPaymentsFor(l.id).first;
+      expect(seeded.origin, 'seeded');
+      final month = seeded.settledMonth;
+      expect(month, isNotNull);
+
+      await app.updateLoanPayment(seeded.copyWith(amount: 90));
+      final after = app.loanPaymentsFor(l.id).firstWhere((p) => p.id == seeded.id);
+      expect(after.settledMonth, month,
+          reason: 'correcting an amount must not un-settle the month');
+      expect(after.origin, 'seeded',
+          reason: 'a seeded row must not become a logged one');
+      expect(after.amount, closeTo(90, 0.01));
+    });
+
+    test('b4: the module figures convert, and late is the late part only',
+        () async {
+      // A person owed 1,000 due ten days ago and 2,000 due in a month.
+      final p = LendedPerson(id: 'p2', name: 'Ali', colorValue: 0xFF112233);
+      await app.addLendedPerson(p);
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      await app.addLended(LendedMoney(
+        id: 'ld_late',
+        personId: 'p2',
+        amount: 1000,
+        type: 'lent',
+        date: today.subtract(const Duration(days: 40)),
+        dueDate: today.subtract(const Duration(days: 10)),
+        currency: 'EGP',
+      ));
+      await app.addLended(LendedMoney(
+        id: 'ld_future',
+        personId: 'p2',
+        amount: 2000,
+        type: 'lent',
+        date: today,
+        dueDate: today.add(const Duration(days: 30)),
+        currency: 'EGP',
+      ));
+      expect(app.owedToMe, closeTo(3000, 0.01));
+      expect(app.overdueOwedToMe, closeTo(1000, 0.01),
+          reason: 'the 2,000 is not late, so it is not in the overdue figure');
+    });
+  });
+
   group('item 13b - the term holds exactly its own instalments', () {
     test('a twelve-month loan bills twelve times and never a thirteenth',
         () async {

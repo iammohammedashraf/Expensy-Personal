@@ -1987,6 +1987,26 @@ class LoanPayment {
     this.origin = 'logged',
   });
 
+  LoanPayment copyWith({
+    double? amount,
+    DateTime? date,
+    String? accountId,
+    String? notes,
+    String? settledMonth,
+    String? origin,
+  }) =>
+      LoanPayment(
+        id: id,
+        loanId: loanId,
+        date: date ?? this.date,
+        amount: amount ?? this.amount,
+        currency: currency,
+        accountId: accountId ?? this.accountId,
+        notes: notes ?? this.notes,
+        settledMonth: settledMonth ?? this.settledMonth,
+        origin: origin ?? this.origin,
+      );
+
   Map<String, dynamic> toMap() => {
         'id': id,
         'loan_id': loanId,

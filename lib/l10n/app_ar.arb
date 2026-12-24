@@ -710,6 +710,7 @@
   "loans_overdueSince": "متأخر من {date}",
   "loans_seededRow": "مسجّل عند إضافة القرض",
   "loans_overdueTotal": "إجمالي المتأخر",
+  "loans_alreadyPaid": "الأقساط المدفوعة بالفعل",
   "loans_totalPayable": "إجمالي المستحق",
   "loans_remaining": "المتبقي",
   "loans_paid": "المدفوع",

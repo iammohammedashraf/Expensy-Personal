@@ -2463,6 +2463,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loans_overdueTotal => 'Overdue total';
 
   @override
+  String get loans_alreadyPaid => 'Instalments already paid';
+
+  @override
   String get loans_totalPayable => 'মোট পরিশোধযোগ্য';
 
   @override

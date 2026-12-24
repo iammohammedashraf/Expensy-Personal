@@ -5530,7 +5530,10 @@ class AppProvider extends ChangeNotifier {
   /// an even split of the total. One figure for the loan card, the detail
   /// screen and the payment sheet.
   double loanNextInstalmentAmount(Loan loan) {
-    final start = DateTime(loan.startDate.year, loan.startDate.month);
+    // From the first billable month, like every other walk: starting from the
+    // loan's start month began on a month that bills nothing for a loan added
+    // mid-month, and returned paymentForMonth(0) for ever.
+    final start = loan.firstInstalmentMonth;
     for (var i = 0; i < loan.durationMonths; i++) {
       final month = DateTime(start.year, start.month + i);
       if (!loanMonthSettled(loan, month)) {
@@ -6959,7 +6962,16 @@ class AppProvider extends ChangeNotifier {
         await _updateAccountBalance(updated.accountId!,
             -_amountForAccount(updated.amount, updated.currency, updated.accountId!));
       }
-      await DBHelper.updateLoanPayment(updated);
+      // An edit is about the amount, the date or the account. Which
+      // instalment the row settles and who wrote it are facts about the row,
+      // not fields on the sheet, so they survive an edit that does not name
+      // them - otherwise correcting an amount reverts the settled month and
+      // turns a seeded row into a logged one.
+      final written = updated.copyWith(
+        settledMonth: updated.settledMonth ?? old.settledMonth,
+        origin: updated.origin == 'logged' ? old.origin : updated.origin,
+      );
+      await DBHelper.updateLoanPayment(written);
       loanPayments = await DBHelper.getAllLoanPayments();
 
       final loan = loans.where((l) => l.id == updated.loanId).firstOrNull;
@@ -6995,12 +7007,12 @@ class AppProvider extends ChangeNotifier {
         currency: l.currency,
         accountId: null,
         notes: notes,
-        // A skip answers the instalment that is next in the schedule.
+        // A skip answers the instalment that is next in the schedule - the
+        // first month nothing answers for, not the row count, which drifts as
+        // soon as one month is part-paid or paid out of order.
         settledMonth: scheduleMonthKey(loanScheduleMonth(
             l,
-            loanPayments
-                .where((p) => p.loanId == l.id)
-                .length
+            (loanNextInstalmentIndex(l) ?? l.durationMonths - 1)
                 .clamp(0, l.durationMonths - 1))),
       );
       await DBHelper.insertLoanPayment(payment);
@@ -7172,13 +7184,21 @@ class AppProvider extends ChangeNotifier {
     var sum = 0.0;
     for (final l in loans) {
       if (l.isSettled) continue;
-      if (month.isBefore(DateTime(l.startDate.year, l.startDate.month))) {
+      final inSchedule = !month.isBefore(l.firstInstalmentMonth) &&
+          !month.isAfter(l.lastInstalmentMonth);
+      if (inSchedule) {
+        final unpaid = loanUnpaidFor(l, month);
+        if (unpaid > 0.005) sum += convertToMain(unpaid, l.currency);
         continue;
       }
-      if (month.isAfter(DateTime(l.endDate.year, l.endDate.month))) continue;
-      final unpaid = loanUnpaidFor(l, month);
-      if (unpaid <= 0.005) continue;
-      sum += convertToMain(unpaid, l.currency);
+      // A balance that outlived its schedule is still owed this month, and
+      // the tile must not read zero while it is.
+      final carry = loanCarryOverMonth(l);
+      if (carry != null &&
+          month.year == carry.year &&
+          month.month == carry.month) {
+        sum += convertToMain(loanRemaining(l), l.currency);
+      }
     }
     return sum;
   }

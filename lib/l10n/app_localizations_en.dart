@@ -2469,6 +2469,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loans_overdueTotal => 'Overdue total';
 
   @override
+  String get loans_alreadyPaid => 'Instalments already paid';
+
+  @override
   String get loans_totalPayable => 'Total Payable';
 
   @override

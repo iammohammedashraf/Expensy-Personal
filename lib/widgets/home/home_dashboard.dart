@@ -372,12 +372,21 @@ List<_Spec> _buildSpecs() {
         // What falls due next in this module, loans first because a loan has a
         // schedule and a lent record only has a date he chose.
         _TileWhen? when;
-        final loans = app.loans.where((l) => !l.isSettled).toList()
-          ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
-        if (loans.isNotEmpty) {
-          final loan = loans.first;
-          when = _whenFor(c, loan.nextDueDate,
-              (plan) => LoanDetailScreen(loan: loan), loans.first);
+        // The same date the loans list shows: the first month that is not
+        // answered, on the day the loan actually falls due. Loan.nextDueDate
+        // clamps to the 28th and never looks at settled months, so Home and
+        // the list disagreed about the same loan.
+        final dated = <(Loan, DateTime)>[];
+        for (final l in app.loans) {
+          if (l.isSettled) continue;
+          final when = app.loanEarliestUnsettledDay(l) ?? app.loanNextDue(l);
+          if (when != null) dated.add((l, when));
+        }
+        dated.sort((a, b) => a.$2.compareTo(b.$2));
+        if (dated.isNotEmpty) {
+          final loan = dated.first.$1;
+          when = _whenFor(c, dated.first.$2,
+              (plan) => LoanDetailScreen(loan: loan), loan);
         }
         return _TileData(
           fmt(owed - owe),

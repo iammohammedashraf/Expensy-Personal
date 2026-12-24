@@ -1196,6 +1196,7 @@
   "loans_overdueSince": "Overdue since {date}",
   "loans_seededRow": "Recorded when the loan was added",
   "loans_overdueTotal": "Overdue total",
+  "loans_alreadyPaid": "Instalments already paid",
   "loans_totalPayable": "Total Payable",
   "loans_remaining": "Remaining",
   "loans_paid": "Paid",

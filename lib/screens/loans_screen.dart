@@ -225,8 +225,14 @@ class _LoanCard extends StatelessWidget {
                                     app.loanNextDue(loan)!)
                                 : app.loanNextDue(loan)!;
                             return Text(
+                              // Behind: the date names the instalment he
+                              // missed first and the amount beside it is that
+                              // instalment's, sitting under the total on the
+                              // right. Current: the next date and its amount
+                              // are the pair on the right.
                               late
-                                  ? l10n.loans_overdueSince(df.format(when))
+                                  ? '${l10n.loans_overdueSince(df.format(when))}'
+                                      ' · ${formatAmount(app.loanNextInstalmentAmount(loan), cur)}'
                                   : l10n.recurring_nextDue(df.format(when)),
                               key: late ? const Key('loanOverdueMark') : null,
                               style: TextStyle(
@@ -236,17 +242,7 @@ class _LoanCard extends StatelessWidget {
                                   color: late ? Ember.danger : Ember.muted),
                             );
                           }),
-                        if (app.loanOverdueAmount(loan) > 0) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            '${l10n.loans_overdue} · '
-                            '${formatAmount(app.loanOverdueAmount(loan), cur)}',
-                            style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: Ember.danger),
-                          ),
-                        ],
+
                       ],
                     ),
                   ),
@@ -254,17 +250,26 @@ class _LoanCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      // The instalment he is actually asked for, from the
-                      // loan's own schedule - the same figure the payment
-                      // sheet pre-fills.
+                      // Two states, two figures, each named for what it is.
+                      // Behind: the total he owes, with the date line above
+                      // naming the instalment he missed first. Current: the
+                      // instalment he is asked for next, from the loan's own
+                      // schedule - the same figure the payment sheet
+                      // pre-fills.
                       EmberMoney(
-                        formatAmount(app.loanNextInstalmentAmount(loan), cur),
+                        formatAmount(
+                            app.loanOverdueAmount(loan) > 0
+                                ? app.loanOverdueAmount(loan)
+                                : app.loanNextInstalmentAmount(loan),
+                            cur),
                         size: 15,
                         color: Ember.text,
                         weight: FontWeight.w900,
                       ),
                       Text(
-                        l10n.loans_nextInstalment,
+                        app.loanOverdueAmount(loan) > 0
+                            ? l10n.loans_overdueTotal
+                            : l10n.loans_nextInstalment,
                         style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -327,6 +332,9 @@ class _LoanSheetState extends State<LoanSheet> {
   String? _transferAccountId;
   late bool _reminderEnabled;
   late int _reminderDay;
+  /// How many instalments he had already paid before the loan reached the
+  /// app. Only asked when adding: the rows are written once, at save.
+  int _alreadyPaid = 0;
   late String _reminderTime;
   late String _notes;
 
@@ -476,7 +484,7 @@ class _LoanSheetState extends State<LoanSheet> {
     );
 
     if (widget.existing == null) {
-      await app.addLoan(loan);
+      await app.addLoan(loan, alreadyPaid: _alreadyPaid);
     } else {
       await app.updateLoan(loan);
     }
@@ -684,6 +692,28 @@ class _LoanSheetState extends State<LoanSheet> {
             }
           },
         ),
+        // Instalments he paid before the loan reached the app. Without this
+        // the schedule starts from zero and a loan that began last year
+        // reports every month since as overdue the moment it is saved.
+        if (widget.existing == null)
+          EntryChoiceRow(
+            icon: Icons.history_rounded,
+            label: l10n.loans_alreadyPaid,
+            value: '$_alreadyPaid',
+            placeholder: '0',
+            accent: Ember.transfer,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<int>(
+                context,
+                title: l10n.loans_alreadyPaid,
+                options: [
+                  for (var n = 0; n <= _durationMonths; n++) ('$n', n),
+                ],
+                selected: _alreadyPaid,
+              );
+              if (picked != null) setState(() => _alreadyPaid = picked);
+            },
+          ),
         EntryTextRow(
           icon: Icons.notes_rounded,
           label: l10n.loans_notes,

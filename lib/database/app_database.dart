@@ -239,10 +239,16 @@ class AppDatabase extends _$AppDatabase {
             // this branch would have taken if the reader had landed second;
             // both are below this block so neither can skip it.
             final cols = await customSelect('PRAGMA table_info(loan_payments)').get();
-            if (cols.isNotEmpty &&
-                !cols.any((c) => c.data['name'] == 'settled_month')) {
-              await m.addColumn(loanPayments, loanPayments.settledMonth);
-              await m.addColumn(loanPayments, loanPayments.origin);
+            if (cols.isNotEmpty) {
+              // Guarded one column at a time: a crash between the two used to
+              // leave origin permanently missing, because the guard keyed on
+              // settled_month and that would already exist.
+              if (!cols.any((c) => c.data['name'] == 'settled_month')) {
+                await m.addColumn(loanPayments, loanPayments.settledMonth);
+              }
+              if (!cols.any((c) => c.data['name'] == 'origin')) {
+                await m.addColumn(loanPayments, loanPayments.origin);
+              }
             }
             // Rows written before the month was recorded: their date is the
             // best statement of which month they answered - and it is the

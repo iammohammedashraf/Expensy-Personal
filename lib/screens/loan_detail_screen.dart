@@ -539,6 +539,10 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   late DateTime _date;
   bool _skipped = false;
   late double _due;
+  /// One controller for the notes field. Building a fresh one in build() made
+  /// a new controller on every rebuild, which moved the cursor to the end
+  /// while he was typing in the middle of a note.
+  late final TextEditingController _notesCtrl;
   late final TextEditingController _amtCtrl;
 
   bool get _isEdit => widget.existing != null;
@@ -546,12 +550,14 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
   @override
   void initState() {
     super.initState();
+    _notesCtrl = TextEditingController();
     final e = widget.existing;
     if (e != null) {
       _amount = e.amount;
       _accountId = e.accountId;
       _noTx = e.accountId == null && e.amount > 0;
       _notes = e.notes;
+      _notesCtrl.text = e.notes;
       _date = e.date;
       _skipped = e.isSkipped;
       final app0 = context.read<AppProvider>();
@@ -853,7 +859,7 @@ class _LogPaymentSheetState extends State<_LogPaymentSheet> {
         EntryTextRow(
           icon: Icons.notes_rounded,
           label: l10n.loans_notes,
-          controller: TextEditingController(text: _notes),
+          controller: _notesCtrl,
           hint: l10n.loans_notes,
           maxLines: 2,
           accent: accent,

@@ -32,24 +32,16 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
     final app = context.watch<AppProvider>();
     final currency = app.settings.currency;
 
-    var owedToMe = 0.0;
-    var iOwe = 0.0;
-    for (final l in app.lended) {
-      if (l.isCleared) continue;
-      if (l.type == 'lent') {
-        owedToMe += l.outstanding;
-      } else {
-        iOwe += l.outstanding;
-      }
-    }
-    var late = 0.0;
-    for (final p in app.lendedPeople) {
-      if (app.personHasOverdue(p.id)) {
-        final bal = app.personBalance(p.id);
-        if (bal > 0) late += bal;
-      }
-    }
-    final lateOwed = 0.0;
+    // The module's own figures, converted once in the engine, so the header
+    // cannot disagree with Home or Position and a mixed-currency book is not
+    // added up raw.
+    final owedToMe = app.owedToMe;
+    final iOwe = app.iOwe;
+    // The overdue entries themselves, on both sides: not the whole balance of
+    // anyone who happens to have one, and never dropped when it is money he
+    // owes.
+    final late = app.overdueOwedToMe;
+    final lateOwed = app.overdueIOwe;
 
     // Two tabs, not four. "Owed to me" and "I owe" are answered by the two
     // figures above them, so a tab for each was a filter for something the
