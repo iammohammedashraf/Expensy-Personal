@@ -389,7 +389,7 @@ class CardDetailScreen extends StatelessWidget {
                     leading: const Icon(Icons.date_range_rounded, size: 20),
                     title: Text(l10n.cardDetail_expiry,
                         style: const TextStyle(fontSize: 13)),
-                    trailing: Text(acc.cardExpiry!,
+                    trailing: Text(Numerals.digits(acc.cardExpiry!),
                         style: const TextStyle(
                             fontSize: 13, fontWeight: FontWeight.w600)),
                   )),

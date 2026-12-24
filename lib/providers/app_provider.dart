@@ -2337,6 +2337,13 @@ class AppProvider extends ChangeNotifier {
         statedOn.day == statementDate.day) {
       statementBalance = stated;
       statementSource = StatementSource.parse(acc.statementAmountSource);
+      // The stated figure owns the cycle. What is unbilled is what the
+      // statement does not already account for, which is the debt less the
+      // statement - not the entries after the statement date. Computed from
+      // dates instead, a statement that disagrees with the app's own entries
+      // (which is the whole reason for reading the bank) would subtract the
+      // same money twice and make available credit wrong.
+      unbilledBalance = (debt - stated).clamp(0.0, debt);
     }
 
     double minPayment = 0.0;

@@ -22,7 +22,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$days يوم',
+      other: '$days يومًا',
       few: '$days أيام',
       two: 'يومين',
       one: 'يوم واحد',

@@ -54,18 +54,24 @@ void main() {
       final card = app.accountById('acc_card')!;
       final statement = app.getCreditCardStatement(card);
 
-      // The bank's own number for the statement the card is on, which is the
-      // case the row exists for.
+      // The bank's own number for the statement the card is on: the two
+      // purchases before the statement date, and the one after it left
+      // unbilled. A real statement is this, not the whole balance.
       await app.setCardStatement(
         account: card,
-        amount: 7420.50,
+        amount: 5000.00,
         closedOn: statement.statementDate,
         source: StatementSource.bank,
       );
       final stored = app.accountById('acc_card')!;
       final after = app.getCreditCardStatement(stored);
-      expect(after.statementBalance, 7420.50);
+      expect(after.statementBalance, 5000.00);
       expect(after.statementSource, StatementSource.bank);
+      // The three figures reconcile: statement + unbilled is the balance, and
+      // available credit is the limit less that same balance.
+      expect(after.unbilledBalance, 2420.50);
+      expect(after.statementBalance + after.unbilledBalance, 7420.50);
+      expect(after.availableCredit, 60000.00 - 7420.50);
 
       await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
         value: app,
