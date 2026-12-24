@@ -27,6 +27,7 @@ import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/widgets/preset_sheet.dart';
 import 'package:expensy/screens/gam3ya_screen.dart';
 import 'package:expensy/screens/recurring_screen.dart';
+import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
@@ -486,6 +487,60 @@ void main() {
       await captureFrame(tester, 'entry-gam3ya-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The recurring history edit card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const RecurringScreen(), locale));
+      await settle(tester);
+
+      showRecurringHistoryEditSheet(
+        tester.element(find.byType(RecurringScreen)),
+        RecurringHistoryEntry(
+          id: 'hist_1',
+          recurringId: 'rec_1',
+          action: 'paid',
+          date: DateTime(2026, 12, 20, 9, 30),
+          amount: 1200,
+          currency: 'EGP',
+        ),
+      );
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the history edit sheet is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-history-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The payment confirm sheet ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const RecurringScreen(), locale));
+      await settle(tester);
+
+      showAmountConfirmSheet(
+        tester.element(find.byType(RecurringScreen)),
+        summary: 'Netflix · EGP 350.00',
+        amount: 0,
+        currency: 'EGP',
+      );
+      await settle(tester);
+
+      await captureFrame(tester, 'pay-confirm-$tag',
+          onStage: find.byKey(const Key('payConfirmBtn')));
     });
 
     testWidgets('The recurring card ($tag)', (tester) async {
