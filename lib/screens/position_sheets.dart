@@ -594,7 +594,6 @@ class _SGroupTitle extends StatelessWidget {
 
 class _SRow extends StatelessWidget {
   const _SRow({
-    super.key,
     required this.label,
     required this.value,
     this.subtitle,
