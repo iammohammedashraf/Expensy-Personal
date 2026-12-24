@@ -14,7 +14,6 @@ import 'package:expensy/database/db_helper.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/widgets/app_numeric_keypad.dart';
 import 'package:expensy/widgets/card_instalments_section.dart';
 import 'package:expensy/widgets/entry_card.dart';
 

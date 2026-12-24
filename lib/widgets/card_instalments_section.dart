@@ -769,6 +769,23 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     );
   }
 
+
+  /// A section heading, drawn the way this app draws every caption: the same
+  /// size, weight and tracking the entry screen's review label uses, so a
+  /// section here looks like a section everywhere else.
+  Widget _sectionLabel(String text) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
+        child: Text(
+          text,
+          style: const TextStyle(
+            color: Ember.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.3,
+          ),
+        ),
+      );
+
   /// The down payment, posted today on this card, with both charges under it:
   /// one transaction, two lines - the extra fee and the advance fees.
   Future<void> _postDownPayment(
@@ -816,9 +833,165 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     String money(double v) =>
         formatAmount(v, currency).replaceAll(currency, currencyLabel);
 
+    // The three sections, in the order he reads them: what he is buying, what
+    // it costs him, and the plan itself. The price and what it comes to a
+    // month are pinned above the scroll, so the answer stays put while the
+    // fields under it are filled in.
+    final buying = <Widget>[
+      EntryTextRow(
+        rowKey: const Key('instalmentName'),
+        icon: Icons.shopping_bag_outlined,
+        label: l10n.card_instalmentDesc,
+        controller: _nameCtrl,
+        hint: l10n.card_instalmentDesc,
+        accent: cardColor,
+        showRequiredError: _submitted,
+        onChanged: (_) => setState(() {}),
+      ),
+      EntryTextRow(
+        rowKey: const Key('instalmentMonths'),
+        icon: Icons.calendar_view_month_rounded,
+        label: l10n.card_instalmentMonths,
+        controller: _monthsCtrl,
+        hint: '6',
+        accent: cardColor,
+        onChanged: (_) => setState(() {}),
+      ),
+      EntryTextRow(
+        rowKey: const Key('instalmentEvery'),
+        icon: Icons.repeat_rounded,
+        label: l10n.card_instalmentEveryN,
+        controller: _everyCtrl,
+        hint: '1',
+        accent: cardColor,
+        onChanged: (_) => setState(() {}),
+      ),
+      EntryChoiceRow(
+        rowKey: const Key('instalmentFirst'),
+        icon: Icons.event_outlined,
+        // The date belongs in the value, not in the label too.
+        label: l10n.card_instalmentFirst('').trim(),
+        value: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
+        placeholder: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
+        accent: cardColor,
+        onTap: () async {
+          final picked = await showDatePicker(
+            context: context,
+            initialDate: _first,
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2140),
+          );
+          if (picked != null) setState(() => _first = picked);
+        },
+      ),
+      if (widget.card.statementDay != null)
+        EmberRow(
+          icon: Icons.receipt_long_outlined,
+          label: l10n.card_instalmentStatementCycle,
+          labelMaxLines: 2,
+          accent: cardColor,
+          trailing: Switch(
+            value: _alignToStatement,
+            activeThumbColor: cardColor,
+            onChanged: (v) => setState(() => _alignToStatement = v),
+          ),
+          onTap: () => setState(() => _alignToStatement = !_alignToStatement),
+        ),
+      EntryChoiceRow(
+        rowKey: const Key('instalmentCategory'),
+        icon: Icons.category_outlined,
+        label: l10n.card_instalmentCategory,
+        // An unset category must not read as the label said twice.
+        value: cat?.name,
+        placeholder: l10n.shared_widgets_none,
+        accent: cardColor,
+        onTap: () async {
+          final picked = await showEmberOptionSheet<String>(
+            context,
+            title: l10n.card_instalmentCategory,
+            selected: _categoryId,
+            options: [for (final c in cats) (c.name, c.id)],
+          );
+          if (picked != null) setState(() => _categoryId = picked);
+        },
+      ),
+    ];
+
+    final costs = <Widget>[
+      // Interest, with its unit inside the line it governs: a rate on what is
+      // financed, or a fixed amount financed and spread the same way.
+      EmberRow(
+        key: const Key('instalmentInterest'),
+        icon: Icons.percent_rounded,
+        label: l10n.card_instalmentInterestLabel,
+        accent: cardColor,
+        trailing: EntryPills(
+          label: null,
+          accent: cardColor,
+          options: [
+            EntryPillOption(
+              label: '%',
+              selected: !_interestFixed,
+              color: cardColor,
+              onTap: () => setState(() => _interestFixed = false),
+            ),
+            EntryPillOption(
+              label: currencyLabel,
+              selected: _interestFixed,
+              color: cardColor,
+              onTap: () => setState(() => _interestFixed = true),
+            ),
+          ],
+        ),
+        onTap: _openInterestSheet,
+      ),
+      // The value sits on the same trailing column as every other row's value
+      // on this sheet, one line under the row that carries it.
+      Padding(
+        padding: const EdgeInsetsDirectional.only(top: 2, bottom: 8, end: 4),
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text(
+            _amountInUnit(l10n, _interestText, _interestFixed, currencyLabel),
+            key: const Key('instalmentInterestValue'),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: _interestValue > 0 ? cardColor : Ember.muted,
+            ),
+          ),
+        ),
+      ),
+      // What he pays today. Both charges below are charged from this payment,
+      // so it comes before them rather than after.
+      EntryTextRow(
+        rowKey: const Key('instalmentDown'),
+        icon: Icons.savings_outlined,
+        label: l10n.card_instalmentDownPayment,
+        controller: _downCtrl,
+        hint: currencyLabel,
+        accent: cardColor,
+        onChanged: (_) => setState(() {}),
+      ),
+    ];
+
+    final planRows = <Widget>[
+      EmberRow(
+        icon: Icons.notifications_outlined,
+        label: l10n.recurring_reminder,
+        accent: cardColor,
+        trailing: Switch(
+          value: _reminderEnabled,
+          activeThumbColor: cardColor,
+          onChanged: (v) => setState(() => _reminderEnabled = v),
+        ),
+        onTap: () => setState(() => _reminderEnabled = !_reminderEnabled),
+      ),
+    ];
+
     return EntryCard(
       title: l10n.card_instalmentNew,
-      hero: EntryAmountHero(
+      pinnedTop: EntryAmountHero(
         controller: _totalCtrl,
         currencyLabel: currencyLabel,
         eyebrow: l10n.card_instalmentTotal,
@@ -829,154 +1002,19 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         dotColor: cardColor,
         onTapAmount: () => setState(() => _showKeypad = true),
       ),
-      rows: [
-        EntryTextRow(
-          rowKey: const Key('instalmentName'),
-          icon: Icons.shopping_bag_outlined,
-          label: l10n.card_instalmentDesc,
-          controller: _nameCtrl,
-          hint: l10n.card_instalmentDesc,
-          accent: cardColor,
-          showRequiredError: _submitted,
-          onChanged: (_) => setState(() {}),
-        ),
-        EntryTextRow(
-          rowKey: const Key('instalmentMonths'),
-          icon: Icons.calendar_view_month_rounded,
-          label: l10n.card_instalmentMonths,
-          controller: _monthsCtrl,
-          hint: '6',
-          accent: cardColor,
-          onChanged: (_) => setState(() {}),
-        ),
-        EntryTextRow(
-          rowKey: const Key('instalmentEvery'),
-          icon: Icons.repeat_rounded,
-          label: l10n.card_instalmentEveryN,
-          controller: _everyCtrl,
-          hint: '1',
-          accent: cardColor,
-          onChanged: (_) => setState(() {}),
-        ),
-        // Interest, with its unit inside the line it governs: a rate on what
-        // is financed, or a fixed amount financed and spread the same way.
-        EmberRow(
-          key: const Key('instalmentInterest'),
-          icon: Icons.percent_rounded,
-          label: l10n.card_instalmentInterestLabel,
-          accent: cardColor,
-          trailing: EntryPills(
-            label: null,
-            accent: cardColor,
-            options: [
-              EntryPillOption(
-                label: '%',
-                selected: !_interestFixed,
-                color: cardColor,
-                onTap: () => setState(() => _interestFixed = false),
-              ),
-              EntryPillOption(
-                label: currencyLabel,
-                selected: _interestFixed,
-                color: cardColor,
-                onTap: () => setState(() => _interestFixed = true),
-              ),
-            ],
-          ),
-          onTap: _openInterestSheet,
-        ),
-        // The value sits on the same trailing column as every other row's
-        // value on this sheet, one line under the row that carries it.
-        Padding(
-          padding: const EdgeInsetsDirectional.only(top: 2, bottom: 8, end: 4),
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Text(
-              _amountInUnit(l10n, _interestText, _interestFixed, currencyLabel),
-              key: const Key('instalmentInterestValue'),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: _interestValue > 0 ? cardColor : Ember.muted,
-              ),
-            ),
-          ),
-        ),
-        EntryTextRow(
-          rowKey: const Key('instalmentDown'),
-          icon: Icons.savings_outlined,
-          label: l10n.card_instalmentDownPayment,
-          controller: _downCtrl,
-          hint: currencyLabel,
-          accent: cardColor,
-          onChanged: (_) => setState(() {}),
-        ),
-        EntryChoiceRow(
-          rowKey: const Key('instalmentFirst'),
-          icon: Icons.event_outlined,
-          // The date belongs in the value, not in the label too.
-          label: l10n.card_instalmentFirst('').trim(),
-          value: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
-          placeholder: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
-          accent: cardColor,
-          onTap: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: _first,
-              firstDate: DateTime(2000),
-              lastDate: DateTime(2140),
-            );
-            if (picked != null) setState(() => _first = picked);
-          },
-        ),
-        if (widget.card.statementDay != null)
-          EmberRow(
-            icon: Icons.receipt_long_outlined,
-            label: l10n.card_instalmentStatementCycle,
-            labelMaxLines: 2,
-            accent: cardColor,
-            trailing: Switch(
-              value: _alignToStatement,
-              activeThumbColor: cardColor,
-              onChanged: (v) => setState(() => _alignToStatement = v),
-            ),
-            onTap: () => setState(() => _alignToStatement = !_alignToStatement),
-          ),
-        EntryChoiceRow(
-          rowKey: const Key('instalmentCategory'),
-          icon: Icons.category_outlined,
-          label: l10n.card_instalmentCategory,
-          // An unset category must not read as the label said twice.
-          value: cat?.name,
-          placeholder: l10n.shared_widgets_none,
-          accent: cardColor,
-          onTap: () async {
-            final picked = await showEmberOptionSheet<String>(
-              context,
-              title: l10n.card_instalmentCategory,
-              selected: _categoryId,
-              options: [for (final c in cats) (c.name, c.id)],
-            );
-            if (picked != null) setState(() => _categoryId = picked);
-          },
-        ),
-        EmberRow(
-          icon: Icons.notifications_outlined,
-          label: l10n.recurring_reminder,
-          accent: cardColor,
-          trailing: Switch(
-            value: _reminderEnabled,
-            activeThumbColor: cardColor,
-            onChanged: (v) => setState(() => _reminderEnabled = v),
-          ),
-          onTap: () => setState(() => _reminderEnabled = !_reminderEnabled),
-        ),
-      ],
+      rows: const <Widget>[],
       extras: [
-        // The extra fee: an amount charged today from an account, and it
-        // belongs to the down payment, so it appears with one - or with a
-        // charge a reopened plan already carries.
+        _sectionLabel(l10n.card_instalmentSectionBuying),
+        EmberGroup(children: buying),
+        const SizedBox(height: 16),
+        _sectionLabel(l10n.card_instalmentSectionCosts),
+        EmberGroup(children: costs),
+        // The two charges: each is a line of what the plan costs him, and each
+        // is charged from the down payment, so they sit under it rather than in
+        // an appendix under the form. They appear once there is a payment to
+        // charge them from, or once one is already set.
         if (_down > 0 || _extraFeeValue > 0 || _advanceFeeValue > 0) ...[
+          const SizedBox(height: 10),
           EntryFeeChip(
             key: const Key('instalmentFee'),
             amountText: _extraFeeText,
@@ -989,7 +1027,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
             child: Text(l10n.card_instalmentExtraFeeWhere,
                 style: const TextStyle(fontSize: 11.5, color: Ember.faint)),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           // The advance fees: paid today together with the down payment, and
           // they do not reduce what is financed.
           EntryFeeChip(
@@ -1005,20 +1043,51 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
             child: Text(l10n.card_instalmentAdvanceFeeWhere,
                 style: const TextStyle(fontSize: 11.5, color: Ember.faint)),
           ),
-          const SizedBox(height: 12),
         ],
-        if (_monthly > 0 && _hasCosts)
+        if (_monthly > 0 && _hasCosts) ...[
+          const SizedBox(height: 12),
+          // Everything he pays: what leaves today and what is repaid. The
+          // advance fees are cash out today, so they belong here too.
           Text(
-            // Everything he pays: what leaves today and what is repaid. The
-            // advance fees are cash out today, so they belong here too.
             l10n.card_instalmentTotalCost(money(instalmentCashToday(
                     down: _down,
                     extraFee: _extraFeeValue,
                     advanceFee: _advanceFeeValue) +
                 _financed)),
-            style: const TextStyle(fontSize: 12, color: Ember.muted),
+            key: const Key('instalmentTotalCost'),
+            style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: Ember.muted),
           ),
-        if (_monthly > 0 && _hasCosts) const SizedBox(height: 6),
+        ],
+        const SizedBox(height: 16),
+        _sectionLabel(l10n.card_instalmentSectionPlan),
+        // The plan in one line, first: how many payments, what each one is,
+        // the account it comes from and when the first one lands. The settings
+        // under it are settings, not the plan.
+        if (_monthly > 0) ...[
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+            child: Text(
+            l10n.card_instalmentSchedule(
+              Numerals.count(_months),
+              money(_monthly),
+              widget.card.name,
+              AppDate('d MMM', localeName).format(_effectiveFirst),
+            ),
+              key: const Key('instalmentSchedule'),
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                fontWeight: FontWeight.w700,
+                color: Ember.text,
+              ),
+            ),
+          ),
+        ],
+        EmberGroup(children: planRows),
+        const SizedBox(height: 10),
         Text(
           l10n.card_instalmentHint,
           style: const TextStyle(

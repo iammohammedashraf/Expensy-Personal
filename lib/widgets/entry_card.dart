@@ -37,6 +37,12 @@ class EntryCard extends StatefulWidget {
   /// collects no amount (a name, a date, a colour).
   final Widget? hero;
 
+  /// Pinned above the scroll: the figure and the line under it stay put while
+  /// the fields beneath are filled in. When set, the card's title moves into
+  /// the pinned strip with it, so the sheet does not open with its title
+  /// scrolled under its own answer.
+  final Widget? pinnedTop;
+
   /// Sits directly under the hero, before the fields: the choice that says
   /// what kind of record this is, the way the entry screen's three type pills
   /// sit under its tabs.
@@ -71,6 +77,7 @@ class EntryCard extends StatefulWidget {
     required this.title,
     this.titleAction,
     this.hero,
+    this.pinnedTop,
     this.underHero = const <Widget>[],
     this.rows = const <Widget>[],
     this.extras = const <Widget>[],
@@ -127,8 +134,31 @@ class _EntryCardState extends State<EntryCard> {
     final pinAction = widget.pinnedSave || widget.keypad != null;
     if (pinAction) pinned.add(action);
 
+    final pinTop = widget.pinnedTop;
+    final titleRow = Row(
+      children: [
+        Expanded(
+          child: Text(
+            widget.title,
+            style: const TextStyle(
+              color: Ember.text,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        if (widget.titleAction != null) widget.titleAction!,
+      ],
+    );
     return SheetShell(
       showHandle: true,
+      pinnedTop: pinTop == null
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [titleRow, const SizedBox(height: 14), pinTop],
+            ),
       // Taller than a plain sheet: the card carries a hero, the rows, the
       // keypad and the action, and a phone should not have to scroll to see
       // the pills that belong to the field above them.
@@ -146,21 +176,7 @@ class _EntryCardState extends State<EntryCard> {
               children: pinned,
             ),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.title,
-                style: const TextStyle(
-                  color: Ember.text,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            if (widget.titleAction != null) widget.titleAction!,
-          ],
-        ),
+        if (pinTop == null) titleRow,
         if (widget.hero != null) ...[
           const SizedBox(height: 14),
           widget.hero!,

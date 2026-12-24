@@ -3092,6 +3092,26 @@
   },
   "card_instalmentSave": "Create plan",
   "card_instalmentHint": "Each monthly instalment is recorded as an expense on this card when it comes due.",
+  "card_instalmentSectionBuying": "What you are buying",
+  "card_instalmentSectionCosts": "What it costs",
+  "card_instalmentSectionPlan": "The plan",
+  "card_instalmentSchedule": "{count} × {monthly} from {account}, first on {date}",
+  "@card_instalmentSchedule": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "monthly": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "card_instalmentDesc": "What did you buy?",
   "card_instalmentsNoCards": "Add a credit card first, then instalment purchases can be planned here.",
   "netWorth_gam3yaSavings": "Gam3ya savings",

@@ -8976,6 +8976,31 @@ abstract class AppLocalizations {
   /// **'Each monthly instalment is recorded as an expense on this card when it comes due.'**
   String get card_instalmentHint;
 
+  /// No description provided for @card_instalmentSectionBuying.
+  ///
+  /// In en, this message translates to:
+  /// **'What you are buying'**
+  String get card_instalmentSectionBuying;
+
+  /// No description provided for @card_instalmentSectionCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'What it costs'**
+  String get card_instalmentSectionCosts;
+
+  /// No description provided for @card_instalmentSectionPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan'**
+  String get card_instalmentSectionPlan;
+
+  /// No description provided for @card_instalmentSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {monthly} from {account}, first on {date}'**
+  String card_instalmentSchedule(
+      String count, String monthly, String account, String date);
+
   /// No description provided for @card_instalmentDesc.
   ///
   /// In en, this message translates to:

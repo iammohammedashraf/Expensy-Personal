@@ -5223,6 +5223,21 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.';
 
   @override
+  String get card_instalmentSectionBuying => 'اللي هتشتريه';
+
+  @override
+  String get card_instalmentSectionCosts => 'اللي هتدفعه';
+
+  @override
+  String get card_instalmentSectionPlan => 'الخطة';
+
+  @override
+  String card_instalmentSchedule(
+      String count, String monthly, String account, String date) {
+    return '$count × $monthly من $account، أول قسط $date';
+  }
+
+  @override
   String get card_instalmentDesc => 'ما الذي اشتريته؟';
 
   @override

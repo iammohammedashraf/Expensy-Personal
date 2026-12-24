@@ -5243,6 +5243,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Each monthly instalment is recorded as an expense on this card when it comes due.';
 
   @override
+  String get card_instalmentSectionBuying => 'What you are buying';
+
+  @override
+  String get card_instalmentSectionCosts => 'What it costs';
+
+  @override
+  String get card_instalmentSectionPlan => 'The plan';
+
+  @override
+  String card_instalmentSchedule(
+      String count, String monthly, String account, String date) {
+    return '$count × $monthly from $account, first on $date';
+  }
+
+  @override
   String get card_instalmentDesc => 'What did you buy?';
 
   @override
