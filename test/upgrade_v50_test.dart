@@ -35,8 +35,9 @@ void main() {
       if (dbFile.existsSync()) dbFile.deleteSync();
     });
 
-    test('a lend settled before this build gains the payment it never wrote',
-        () async {
+    for (final from in [48, 49]) {
+      test('a $from database upgrades: settled lend gains its payment, and the '
+          'loan-payment column arrives', () async {
       var db = AppDatabase(NativeDatabase(dbFile));
       AppDatabase.setInstanceForTesting(db);
       await db.insertAccount(Account(
@@ -70,7 +71,7 @@ void main() {
       db = AppDatabase(NativeDatabase(dbFile));
       await db.customStatement(
           'ALTER TABLE loan_payments DROP COLUMN instalment_index');
-      await db.customStatement('PRAGMA user_version = 49');
+      await db.customStatement('PRAGMA user_version = $from');
       await db.close();
 
       // Reopen: the real v50 migration block runs.
@@ -103,7 +104,8 @@ void main() {
       app.dispose();
       await db.close();
       AppDatabase.setInstanceForTesting(null);
-    });
+      });
+    }
   });
 
   test('the schema version is never behind a migration block', () {

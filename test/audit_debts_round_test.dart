@@ -324,6 +324,33 @@ void main() {
     });
   });
 
+
+  group('item 4b - an overdue instalment is reserved in the plan', () {
+    test('4a: the plan carries a line dated today for what is late', () async {
+      final l = await addLoan();
+      final today = DateTime(2026, 1, 15);
+      final items = expandMonth(
+          app.forecastInputs(now: today, months: 3), DateTime(2026, 1, 1));
+      final todayLines = items
+          .where((i) => i.source == ForecastSource.loan && i.date == today)
+          .toList();
+      expect(todayLines.length, 1,
+          reason: 'January is late and must be reserved, not skipped');
+      expect(todayLines.single.amount, closeTo(100, 0.01));
+      expect(todayLines.single.label, liveLoan(l.id).name);
+    });
+
+    test('4b: nothing overdue means no line today', () async {
+      await addLoan();
+      final today = DateTime(2026, 1, 5);
+      final items = expandMonth(
+          app.forecastInputs(now: today, months: 3), DateTime(2026, 1, 1));
+      expect(
+          items.where((i) => i.source == ForecastSource.loan && i.date == today),
+          isEmpty);
+    });
+  });
+
   group('item 5 - one instalment, one figure, on every surface', () {
     test('5a: upfront interest prices the first instalment, not an even split',
         () async {

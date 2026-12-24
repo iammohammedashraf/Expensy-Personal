@@ -6160,6 +6160,20 @@ class AppProvider extends ChangeNotifier {
     final now = today ?? DateTime.now();
     final todayDate = DateTime(now.year, now.month, now.day);
     final out = <ForecastItem>[];
+    // Money he is already behind on is money he still has to find. The plan
+    // keeps only lines dated today or later, so an instalment from last month
+    // was simply absent from safe to spend and he was planning without it.
+    // Each overdue instalment gets one line dated today, at what is still
+    // unpaid for it.
+    for (final o in overdueLoanInstalments(today: todayDate)) {
+      out.add(ForecastItem(
+        label: o.loan.name,
+        date: todayDate,
+        amount: convertToMain(o.amount, o.loan.currency),
+        kind: ForecastItemKind.loan,
+        source: ForecastSource.loan,
+      ));
+    }
     for (final g in gam3yas) {
       final currency = g.currency.isNotEmpty ? g.currency : settings.currency;
       // No turn month means the pot has no date, so the instalments have no
