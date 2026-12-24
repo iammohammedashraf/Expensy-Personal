@@ -145,41 +145,49 @@ if [ "$REQUESTED" != "1" ]; then
   tail -20 "$OUT/widget_pin_drive.log" | cut -c1-200 | tee -a "$RESULT" || true
 else
   note "PASS: the app asked the launcher to pin the accounts widget"
-  sleep 6
-  # The launcher's own dialog: one tap places it, and that tap is the whole
-  # difference between a frame of the widget and a frame of an empty home
-  # screen. Its button says "Add to home screen"; the other two are there for
-  # launchers that word it differently.
-  ANSWERED=0
-  for _ in $(seq 1 10); do
+  # The launcher's own dialog: one tap places each widget, and that tap is the
+  # whole difference between a frame of the widgets and a frame of an empty
+  # home screen. Its button says "Add to home screen"; the other two are there
+  # for launchers that word it differently. Two widgets are pinned, so the loop
+  # keeps answering until the second dialog has been answered too.
+  ANSWERS=0
+  for _ in $(seq 1 26); do
     if tap_node 'text="Add to home screen"' widget_pin_ui \
        || tap_node 'text="Add automatically"' widget_pin_ui \
        || tap_node 'text="Add"' widget_pin_ui; then
-      ANSWERED=1
-      break
+      ANSWERS=$((ANSWERS + 1))
+      note "answered the launcher's pin dialog ($ANSWERS)"
+      sleep 4
     fi
+    [ "$ANSWERS" -ge 2 ] && break
     sleep 2
   done
-  if [ "$ANSWERED" = "1" ]; then
-    note "answered the launcher's pin dialog the way a person would"
-  else
-    note "FAIL: the pin dialog's add button was not found; the dump is in widget_pin_ui.xml"
+  if [ "$ANSWERS" -lt 2 ]; then
+    note "FAIL: the launcher's pin dialog was answered $ANSWERS time(s); the dump is in widget_pin_ui.xml"
   fi
   sleep 8
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
   sleep 8
   shot widget_home
+  # The second widget may sit on the next page, so both pages are kept.
+  adb shell input swipe 900 900 120 900 250 >/dev/null 2>&1 || true
+  sleep 4
+  shot widget_home_2
+  adb shell input swipe 120 900 900 900 250 >/dev/null 2>&1 || true
+  sleep 3
   adb shell dumpsys appwidget > "$OUT/widget_dumpsys.txt" 2>/dev/null || true
   # A bound widget is an entry under "Widgets:", not the provider listing: the
   # listing names every provider the app declares whether or not one is on the
   # home screen, and a check that accepted it passed on an empty home screen.
   awk '/^Widgets:/{f=1;next} /^Hosts:/{f=0} f' "$OUT/widget_dumpsys.txt" > "$OUT/widget_bound.txt" 2>/dev/null || true
-  if grep -q "AccountsWidgetProvider" "$OUT/widget_bound.txt"; then
-    note "PASS: the launcher holds a bound $NS.AccountsWidgetProvider"
-    head -6 "$OUT/widget_bound.txt" | tee -a "$RESULT"
-  else
-    note "FAIL: no bound AccountsWidgetProvider in the launcher's widget state (the frame shows no widget)"
-  fi
+  for provider in AccountsWidgetProvider BudgetWidgetProvider; do
+    if grep -q "$provider" "$OUT/widget_bound.txt"; then
+      note "PASS: the launcher holds a bound $NS.$provider"
+    else
+      note "FAIL: no bound $NS.$provider in the launcher's widget state"
+    fi
+  done
+  head -12 "$OUT/widget_bound.txt" | tee -a "$RESULT" || true
   # What the widget was drawn from, read while the app is still installed.
   DATA2=$(prefs)
   if printf '%s' "$DATA2" | grep -q 'Emulator Widget Account'; then
@@ -192,9 +200,14 @@ else
   # is the provider saying it drew the seeded account, and it is the one thing
   # the frame cannot show a reader on its own.
   if grep -q 'AccountsWidgetProvider: drew 1 of 1 accounts' "$OUT/widget_frame_logcat.txt"; then
-    note "PASS: the widget on the home screen drew the seeded account"
+    note "PASS: the accounts widget on the home screen drew the seeded account"
   else
-    note "FAIL: the widget on the home screen logged no draw of the seeded account"
+    note "FAIL: the accounts widget on the home screen logged no draw of the seeded account"
+  fi
+  if grep -q 'BudgetWidgetProvider: drew 1 of 1 budgets' "$OUT/widget_frame_logcat.txt"; then
+    note "PASS: the budgets widget on the home screen drew the seeded budget"
+  else
+    note "FAIL: the budgets widget on the home screen logged no draw of the seeded budget"
   fi
   grep -m2 'QirshWidget.*AccountsWidgetProvider' "$OUT/widget_frame_logcat.txt" | tr -d '\r' | cut -c1-200 | tee -a "$RESULT" || true
 fi

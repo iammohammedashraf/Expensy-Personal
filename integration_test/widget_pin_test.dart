@@ -36,7 +36,8 @@ void main() {
         tester.element(find.byType(app.ExpensyApp)),
         listen: false);
 
-    // The account the frame is shot at. Throw-away, on the emulator only.
+    // The account and the budget the frames are shot at. Throw-away, on the
+    // emulator only.
     const seededId = 'emu_widget_1';
     if (provider.accountById(seededId) == null) {
       await provider.addAccount(Account(
@@ -48,8 +49,18 @@ void main() {
         colorValue: 0xFF2A9D8F,
       ));
     }
+    const seededBudgetId = 'emu_widget_budget_1';
+    if (!provider.budgets.any((b) => b.id == seededBudgetId)) {
+      await provider.addBudget(Budget(
+        id: seededBudgetId,
+        categoryId: 'cw_general_misc',
+        amount: 3000,
+        period: 'monthly',
+        createdAt: DateTime.now(),
+      ));
+    }
     // The widget data is written on a short debounce after a change.
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 3));
 
     final supported = await HomeWidget.isRequestPinWidgetSupported();
     debugPrint('QIRSH_WIDGET_PIN_SUPPORTED $supported');
@@ -57,7 +68,18 @@ void main() {
     await HomeWidget.requestPinWidget(
       qualifiedAndroidName: widgetProviderClassName(kAccountsWidgetProvider),
     );
-    debugPrint('QIRSH_WIDGET_PIN_REQUESTED');
+    debugPrint('QIRSH_WIDGET_PIN_REQUESTED accounts');
+
+    // The harness answers this dialog before the next request goes out: two
+    // pin dialogs at once would stack on each other.
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+
+    await HomeWidget.requestPinWidget(
+      qualifiedAndroidName: widgetProviderClassName(kBudgetWidgetProvider),
+    );
+    debugPrint('QIRSH_WIDGET_PIN_REQUESTED budgets');
 
     // The harness answers the launcher's dialog and photographs the home
     // screen while this runs, so the app stays up for that window.
