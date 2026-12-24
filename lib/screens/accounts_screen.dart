@@ -1056,17 +1056,6 @@ class _AccountSheetState extends State<_AccountSheet> {
     super.dispose();
   }
 
-  /// The chosen currency in one line: its symbol once, and its name only when
-  /// the name is in the screen's own language. The row used to print the code
-  /// twice and an English name on an Arabic sheet.
-  String _currencyLabel(AppLocalizations l10n) {
-    final info = currencyInfo(_currency);
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final name = info.displayName(arabic: arabic);
-    final latinNameOnArabic = arabic && !info.name.startsWith(RegExp(r'[\u0600-\u06FF]'));
-    if (latinNameOnArabic) return info.symbol;
-    return '${info.symbol}  —  $name';
-  }
 
   /// Live-preview the gold value in the selected currency.
   double? _previewGoldValue(AppProvider app) {
@@ -1308,6 +1297,13 @@ class _AccountSheetState extends State<_AccountSheet> {
               accent: const Color(0xFFC9A227),
               dotColor: const Color(0xFFC9A227),
               onTapAmount: () => setState(() {}),
+              onTapCurrency: () async {
+                final picked =
+                    await showCurrencyPicker(context, current: _currency);
+                if (picked != null && mounted) {
+                  setState(() => _currency = picked);
+                }
+              },
               errorText: _submitted && _gramsCtrl.text.trim().isEmpty
                   ? l10n.error_required
                   : null,
@@ -1358,18 +1354,6 @@ class _AccountSheetState extends State<_AccountSheet> {
           accent: colour,
           showRequiredError: _submitted,
           onChanged: (_) => setState(() {}),
-        ),
-        EntryChoiceRow(
-          icon: Icons.monetization_on_outlined,
-          label: l10n.accounts_currency,
-          value: _currencyLabel(l10n),
-          placeholder: _currency,
-          accent: colour,
-          onTap: () async {
-            final picked =
-                await showCurrencyPicker(context, current: _currency);
-            if (picked != null) setState(() => _currency = picked);
-          },
         ),
         if (isGold)
           EntryChoiceRow(
@@ -1877,7 +1861,7 @@ class _CardSheetState extends State<_CardSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
+    final localeName = Localizations.localeOf(context).languageCode;
 
     // The four kinds as plain words, so a person choosing for a bank card is
     // picking debit or credit and not decoding two card names that both say
@@ -1890,345 +1874,201 @@ class _CardSheetState extends State<_CardSheet> {
       ['paylater', l10n.card_kindPaylater],
     ];
 
-    return SheetShell(
-      maxHeightFactor: 0.85,
-      children: [
-        Text(isEdit ? l10n.accounts_editCard : l10n.accounts_addCardBtn,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 16),
+    final banks = app.accounts.where((a) => a.type == 'bank').toList();
+    final linkedBank = banks.where((a) => a.id == _linkedAccountId).toList();
 
-        TextField(
-          textInputAction: TextInputAction.next,
-          controller: _nameCtrl,
-          decoration: InputDecoration(
-            labelText: l10n.accounts_cardNameHint,
-            prefixIcon: const Icon(Icons.label_outline),
-            errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                ? l10n.error_required
-                : null,
-          ),
-        ),
-        const SizedBox(height: 14),
+    final balanceLabel = isCredit
+        ? (isEdit ? l10n.accounts_amountCurrentlyOwed : l10n.accounts_initialAmountOwed)
+        : (isEdit ? l10n.accounts_balance : l10n.accounts_initialBalance);
 
-        // ── Type cards ──────────────────────────────────────────────
-        Text(l10n.accounts_accountType,
-            style: Theme.of(context)
-                .textTheme
-                .labelMedium
-                ?.copyWith(letterSpacing: 1)),
-        const SizedBox(height: 8),
-        Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: typeOptions.map((opt) {
-              final val = opt[0];
-              final lbl = opt[1];
-              final sel = _type == val;
-              return GestureDetector(
+    return EntryCard(
+      title: isEdit ? l10n.accounts_editCard : l10n.accounts_addCardBtn,
+      hero: isDebit
+          ? null
+          : EntryAmountHero(
+              controller: _balCtrl,
+              currencyLabel: emberCurrencyLabel(_currency, localeName),
+              eyebrow: balanceLabel,
+              helperText: isCredit ? l10n.accounts_cardDebtHint : null,
+              accent: Color(_color),
+              dotColor: Color(_color),
+              onTapAmount: () => setState(() {}),
+              onTapCurrency: () async {
+                final picked =
+                    await showCurrencyPicker(context, current: _currency);
+                if (picked != null && mounted) {
+                  setState(() => _currency = picked);
+                }
+              },
+            ),
+      underHero: [
+        EntryPills(
+          label: null,
+          accent: Color(_color),
+          options: [
+            for (final opt in typeOptions)
+              EntryPillOption(
+                label: opt[1],
+                icon: _typeIcon(opt[0]),
+                color: Color(_color),
+                selected: _type == opt[0],
                 onTap: () => setState(() {
-                  _type = val;
-                  // When switching to gold, default currency to main currency.
-                  if (val == 'gold') {
-                    _currency = app.settings.currency;
-                  } else if (val == 'debit' && _linkedAccountId == null) {
-                    final banks =
-                        app.accounts.where((a) => a.type == 'bank').toList();
-                    if (banks.isNotEmpty) {
-                      _linkedAccountId = banks.first.id;
-                    }
+                  _type = opt[0];
+                  // The same defaults the chips set: a debit card starts
+                  // linked to the first bank, and a card that is not debit
+                  // no longer shares a balance.
+                  if (_type == 'debit' && _linkedAccountId == null) {
+                    if (banks.isNotEmpty) _linkedAccountId = banks.first.id;
                   }
                 }),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: sel
-                        ? (val == 'gold' ? kGoldColor : cs.primary)
-                        : cs.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(_typeIcon(val),
-                        size: 16, color: sel ? Colors.white : cs.onSurface),
-                    const SizedBox(width: 6),
-                    Text(lbl,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                            color: sel ? Colors.white : cs.onSurface)),
-                  ]),
-                ),
-              );
-            }).toList()),
-        const SizedBox(height: 14),
-
-        // ── Currency picker ─────────────────────────────────────────
-        Text(l10n.accounts_currency,
-            style: Theme.of(context)
-                .textTheme
-                .labelMedium
-                ?.copyWith(letterSpacing: 1)),
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTap: () async {
-            final picked =
-                await showCurrencyPicker(context, current: _currency);
-            if (picked != null) setState(() => _currency = picked);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: cs.primary.withValues(alpha: 0.5)),
-            ),
-            child: Row(children: [
-              Icon(Icons.monetization_on_outlined, size: 18, color: cs.primary),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: Text(
-                      '$_currency  ${currencyInfo(_currency).symbol}  —  ${currencyInfo(_currency).name}',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 14))),
-              const Icon(Icons.arrow_drop_down_rounded),
-            ]),
-          ),
+              ),
+          ],
         ),
-        const SizedBox(height: 14),
-
-        // ── Card-specific fields ────────────────────────────────────
-        if (isDebit) ...[
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: cs.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: cs.primary.withValues(alpha: 0.2)),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.info_outline_rounded, size: 20, color: cs.primary),
+        if (isDebit)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: Color(_color).withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Color(_color).withValues(alpha: 0.22)),
+              ),
+              child: Row(children: [
+                Icon(Icons.info_outline_rounded,
+                    size: 18, color: Color(_color)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     l10n.accounts_debitSharesBalance,
-                    style: TextStyle(fontSize: 13, color: cs.onSurface),
+                    style: const TextStyle(fontSize: 12.5, color: Ember.text),
                   ),
                 ),
-              ],
+              ]),
             ),
           ),
-        ] else ...[
-          // ── Regular balance field ─────────────────────────────────
-          TextField(
-            textInputAction: TextInputAction.next,
-            controller: _balCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [ThousandsFormatter()],
-            decoration: InputDecoration(
-                labelText: isCredit
-                    ? (isEdit
-                        ? l10n.accounts_amountCurrentlyOwed
-                        : l10n.accounts_initialAmountOwed)
-                    : (isEdit
-                        ? l10n.accounts_balance
-                        : l10n.accounts_initialBalance),
-                helperText: isCredit ? l10n.accounts_cardDebtHint : null,
-                helperMaxLines: 2,
-                prefixText: '${currencyInfo(_currency).symbol} '),
+      ],
+      rows: [
+        EntryTextRow(
+          rowKey: const Key('cardName'),
+          icon: Icons.label_outline_rounded,
+          label: l10n.accounts_cardNameHint,
+          controller: _nameCtrl,
+          hint: l10n.accounts_cardNameHint,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        // Only a debit card needs this row: it has no amount of its own, so
+        // there is no hero label to tap. Every other card picks the currency
+        // on the figure, the way the rest of the entry forms do.
+        if (isDebit)
+          EntryChoiceRow(
+            icon: Icons.monetization_on_outlined,
+            label: l10n.accounts_currency,
+            value: emberCurrencyLabel(_currency, localeName),
+            placeholder: _currency,
+            onTap: () async {
+              final picked =
+                  await showCurrencyPicker(context, current: _currency);
+              if (picked != null) setState(() => _currency = picked);
+            },
           ),
-        ],
-        if (_type != 'gold') const SizedBox(height: 6),
-
         if (isCard) ...[
-          const SizedBox(height: 12),
-          TextField(
-            textInputAction: TextInputAction.next,
+          EntryTextRow(
+            icon: Icons.person_outline_rounded,
+            label: l10n.accounts_cardHolderOptional,
             controller: _cardHolderNameCtrl,
-            decoration: InputDecoration(
-              labelText: l10n.accounts_cardHolderOptional,
-              prefixIcon: const Icon(Icons.person_outline),
-            ),
+            hint: l10n.accounts_cardHolderOptional,
+            onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  controller: _cardNumberLast4Ctrl,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_last4Digits(Numerals.count(4)),
-                    counterText: '',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  textInputAction:
-                      isCredit ? TextInputAction.next : TextInputAction.done,
-                  onSubmitted: (_) {
-                    if (!isCredit) _submit();
-                  },
-                  controller: _cardExpiryCtrl,
-                  keyboardType: TextInputType.datetime,
-                  maxLength: 5,
-                  inputFormatters: [CardExpiryInputFormatter()],
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_expiryDate,
-                    prefixIcon: const Icon(Icons.calendar_month),
-                    counterText: '',
-                  ),
-                ),
-              ),
-            ],
+          EntryTextRow(
+            icon: Icons.pin_outlined,
+            label: l10n.accounts_last4Digits(Numerals.count(4)),
+            controller: _cardNumberLast4Ctrl,
+            hint: l10n.accounts_last4Digits(Numerals.count(4)),
+            onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 16),
+          EntryTextRow(
+            icon: Icons.event_available_outlined,
+            label: l10n.accounts_expiryDate,
+            controller: _cardExpiryCtrl,
+            hint: l10n.accounts_expiryDate,
+            onChanged: (_) => setState(() {}),
+          ),
         ],
-
         if (isCreditLike) ...[
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  controller: _creditLimitCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: const [ThousandsFormatter()],
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_creditLimitOptional,
-                    prefixText: '${currencyInfo(_currency).symbol} ',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  controller: _minPaymentAmountCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: const [ThousandsFormatter()],
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_minPaymentOptional,
-                    prefixText: '${currencyInfo(_currency).symbol} ',
-                  ),
-                ),
-              ),
-            ],
+          EntryTextRow(
+            icon: Icons.speed_rounded,
+            label: l10n.accounts_creditLimitOptional,
+            controller: _creditLimitCtrl,
+            hint: l10n.accounts_creditLimitOptional,
+            onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  textInputAction: TextInputAction.next,
-                  controller: _statementDayCtrl,
-                  keyboardType: TextInputType.number,
-                  maxLength: 2,
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_statementDayOptional,
-                    hintText: l10n.accounts_statementDayExample(Numerals.count(20)),
-                    counterText: '',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _submit(),
-                  controller: _dueDayCtrl,
-                  keyboardType: TextInputType.number,
-                  maxLength: 2,
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_dueDayOptional,
-                    hintText: l10n.accounts_dueDayExample(Numerals.count(10)),
-                    counterText: '',
-                  ),
-                ),
-              ),
-            ],
+          EntryTextRow(
+            icon: Icons.payments_outlined,
+            label: l10n.accounts_minPaymentOptional,
+            controller: _minPaymentAmountCtrl,
+            hint: l10n.accounts_minPaymentOptional,
+            onChanged: (_) => setState(() {}),
+          ),
+          EntryTextRow(
+            icon: Icons.receipt_long_outlined,
+            label: l10n.accounts_statementDayOptional,
+            controller: _statementDayCtrl,
+            hint: l10n.accounts_statementDayExample(Numerals.count(20)),
+            onChanged: (_) => setState(() {}),
+          ),
+          EntryTextRow(
+            icon: Icons.event_busy_outlined,
+            label: l10n.accounts_dueDayOptional,
+            controller: _dueDayCtrl,
+            hint: l10n.accounts_dueDayExample(Numerals.count(10)),
+            onChanged: (_) => setState(() {}),
           ),
         ],
-
-        if (!isPrepaid) ...[
-          const SizedBox(height: 16),
-          Text(
-              isDebit
-                  ? l10n.accounts_linkedBankRequired
-                  : l10n.accounts_linkedAccountOptional,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(letterSpacing: 1)),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                if (!isDebit)
-                  GestureDetector(
-                    onTap: () => setState(() => _linkedAccountId = null),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 140),
-                      margin: const EdgeInsetsDirectional.only(end: 10),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: _linkedAccountId == null
-                            ? cs.primary
-                            : cs.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(l10n.shared_widgets_none,
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: _linkedAccountId == null
-                                  ? Colors.white
-                                  : cs.onSurface)),
-                    ),
-                  ),
-                ...app.accounts.where((a) => a.type == 'bank').map((a) {
-                  final sel = _linkedAccountId == a.id;
-                  return GestureDetector(
-                    onTap: () => setState(() => _linkedAccountId = a.id),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 140),
-                      margin: const EdgeInsetsDirectional.only(end: 10),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: sel ? cs.primary : cs.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(a.name,
-                          style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: sel ? Colors.white : cs.onSurface)),
-                    ),
-                  );
-                }),
-              ],
+        if (!isPrepaid)
+          EntryChoiceRow(
+            icon: Icons.account_balance_outlined,
+            label: isDebit
+                ? l10n.accounts_linkedBankRequired
+                : l10n.accounts_linkedAccountOptional,
+            value: linkedBank.isEmpty ? null : linkedBank.first.name,
+            placeholder: l10n.shared_widgets_none,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<String?>(
+                context,
+                title: isDebit
+                    ? l10n.accounts_linkedBankRequired
+                    : l10n.accounts_linkedAccountOptional,
+                selected: _linkedAccountId,
+                options: [
+                  if (!isDebit) (l10n.shared_widgets_none, null),
+                  for (final b in banks) (b.name, b.id),
+                ],
+              );
+              // Null is both "the sheet was dismissed" and "no linked
+              // account"; only a tap that chose None clears the link, so the
+              // choice comes back through the selected value.
+              if (picked == _linkedAccountId) return;
+              setState(() => _linkedAccountId = picked);
+            },
+          ),
+        if (!isDebit)
+          EmberRow(
+            icon: Icons.visibility_off_outlined,
+            label: l10n.accounts_excludeFromTotalBala,
+            trailing: Switch(
+              key: const Key('cardExclude'),
+              value: _excludeFromTotal,
+              activeThumbColor: Color(_color),
+              onChanged: (v) => setState(() => _excludeFromTotal = v),
             ),
+            onTap: () =>
+                setState(() => _excludeFromTotal = !_excludeFromTotal),
           ),
-          const SizedBox(height: 4),
-        ],
-
-        if (isCreditLike) ...[
-          const SizedBox(height: 8),
+      ],
+      extras: [
+        if (isCreditLike)
           _CreditReminderSection(
             enabled: _creditReminderEnabled,
             earlyEnabled: _creditEarlyReminderEnabled,
@@ -2244,105 +2084,61 @@ class _CardSheetState extends State<_CardSheet> {
                 setState(() => _creditEarlyReminderEnabled = v),
             onPickTime: _pickTime,
           ),
-        ],
-
-        // ── Exclude from total ──────────────────────────────────────
-        if (!isDebit)
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.accounts_excludeFromTotalBala,
-                style:
-                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-            subtitle: Text(l10n.accounts_wontCountTowardYourHome,
-                style: TextStyle(
-                    fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5))),
-            value: _excludeFromTotal,
-            onChanged: (v) => setState(() => _excludeFromTotal = v),
-          ),
-        const SizedBox(height: 14),
-
-        // ── Color picker ────────────────────────────────────────────
-        Text(l10n.accounts_color,
-            style: Theme.of(context)
-                .textTheme
-                .labelMedium
-                ?.copyWith(letterSpacing: 1)),
-        const SizedBox(height: 8),
+        if (isCreditLike) const SizedBox(height: 14),
+        Text(
+          l10n.accounts_color,
+          style: const TextStyle(
+              color: Ember.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2),
+        ),
+        const SizedBox(height: 10),
         SizedBox(
           height: 44,
-          child: SingleChildScrollView(
+          child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _kColors.map((c) {
-                final sel = _color == c;
-                return GestureDetector(
-                  onTap: () => setState(() => _color = c),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 36,
-                    height: 36,
-                    margin: const EdgeInsetsDirectional.only(end: 8),
-                    decoration: BoxDecoration(
-                      color: Color(c),
-                      shape: BoxShape.circle,
-                      border: sel
-                          ? Border.all(color: cs.onSurface, width: 2)
-                          : null,
-                      boxShadow: sel
-                          ? [
-                              BoxShadow(
-                                  color: Color(c).withValues(alpha: 0.4),
-                                  blurRadius: 8)
-                            ]
-                          : [],
-                    ),
-                    child: sel
-                        ? const Icon(Icons.check, color: Colors.white, size: 18)
-                        : null,
+            itemCount: _kColors.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, i) {
+              final c = _kColors[i];
+              final sel = _color == c;
+              return GestureDetector(
+                onTap: () => setState(() => _color = c),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Color(c),
+                    shape: BoxShape.circle,
+                    border:
+                        sel ? Border.all(color: Ember.text, width: 2.5) : null,
+                    boxShadow: sel
+                        ? [
+                            BoxShadow(
+                                color: Color(c).withValues(alpha: 0.45),
+                                blurRadius: 10)
+                          ]
+                        : [],
                   ),
-                );
-              }).toList(),
-            ),
+                  child: sel
+                      ? const Icon(Icons.check, color: Colors.white, size: 18)
+                      : null,
+                ),
+              );
+            },
           ),
         ),
-        const SizedBox(height: 8),
       ],
-      // Pinned like the account sheet: the form scrolls under this bar, so the
-      // last field can never sit behind the Save button.
-      pinnedBottom: Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Row(children: [
-          Expanded(
-              child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Ember.muted,
-              side: const BorderSide(color: Ember.lineStrong),
-              minimumSize: const Size.fromHeight(46),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.shared_widgets_cancel),
-          )),
-          const SizedBox(width: 12),
-          Expanded(
-              child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Ember.saveExpense,
-              foregroundColor: Ember.saveText,
-              minimumSize: const Size.fromHeight(46),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            onPressed: () {
-              AppHaptics.tap(context, HapticStrength.light);
-              _submit();
-            },
-            child: Text(isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-          )),
-        ]),
-      ),
+      saveLabel: isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
+      saveKey: const Key('cardSave'),
+      saveColor: Color(_color),
+      saveLabelColor: Colors.white,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 }
