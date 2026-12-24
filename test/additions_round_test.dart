@@ -7,6 +7,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:expensy/utils/app_version.dart';
+
 import 'package:expensy/l10n/app_localizations_ar.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/utils/numerals.dart';
@@ -111,7 +113,10 @@ void main() {
   group('the version line', () {
     test('prints the release identity, the name and the build once', () {
       final line = versionCopyLine();
-      expect(line, 'Qirsh 1.22.4.2.144 · In Bounds · build 144');
+      // The build's own identity, not a literal: a line pinned to one version
+      // fails the next build for being the next build.
+      expect(line,
+          'Qirsh $kAppVersion · $kAppVersionName · build $kAppBuild');
       expect('build'.allMatches(line).length, 1);
     });
   });

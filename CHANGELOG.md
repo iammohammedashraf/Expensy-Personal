@@ -238,7 +238,7 @@ one-build: 1.22.5.0.145
 - **Rollover carries the period's own allowance** instead of recomputing it from the base amount.
 - **A paused series no longer counts** in what is committed for Outlook and pacing.
 - **Two rows with one category name are one category**, and a category that came in without an Arabic name gets the one the app knows.
-- **The faded decimals keep to the hero figures.**
+- **The faded decimals keep to the hero figures.** Only the hero amount dims its decimals; a row's own figure keeps its weight.
 
 ### Fixed
 - **The set-aside line adds up.** The months it prints are the months it divides by, the current month's due comes out of the pot first, and the Arabic plural and the clipped month header are fixed.
@@ -1227,7 +1227,7 @@ one-build: 1.22.5.0.145
 - **الترحيل بيشيل سماح الفترة نفسها** بدل ما يحسبها من المبلغ الأساسي.
 - **السلسلة الموقوفة مش بتتحسب** في الملتزم لـ«قادم» وللإيقاع.
 - **صفّين بنفس اسم التصنيف بقوا تصنيف واحد**، والتصنيف اللي جاي من غير اسم عربي بياخد الاسم اللي التطبيق عارفه.
-- **الكسور الباهتة بقت على أرقام البطل بس.**
+- **الكسور الباهتة بقت على أرقام البطل بس.** البطل هو اللي بيبهت كسوره، ورقم الصف بيفضل بوزنه.
 
 ### مصلح
 - **سطر التخصيص بيجمع صح.** الشهور اللي بيطبعها هي الشهور اللي بيقسم عليها، ومستحق الشهر ده بيطلع من الوعاء الأول، وجمع العربي ورأس الشهر المقطوع اتصلحوا.
