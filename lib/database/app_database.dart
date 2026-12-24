@@ -299,6 +299,7 @@ class AppDatabase extends _$AppDatabase {
             // category, so they are merged into one - the row the most
             // entries point at - and a row that came in without an Arabic
             // name is given the one the app knows for that name.
+            await repairDuplicateCategories();
             await fillCategoryArabicNames();
           }
         },
@@ -1795,6 +1796,137 @@ class AppDatabase extends _$AppDatabase {
     'import_batches',
   ];
 
+  /// Merges categories that carry the same name, in the same direction, into
+  /// one row.
+  ///
+  /// A duplicate is not cosmetic: two "Healthcare" rows split one picker in
+  /// two, so an entry lands under whichever one is tapped and no total sees
+  /// both. The row kept is the one the most entries already point at, because
+  /// that is the one whose history is longest; a tie goes to the row with an
+  /// Arabic name, then to the app's own seeded row, then to the lower order.
+  /// Everything the other row held - entries, plans, budgets, presets, splits,
+  /// children - is moved onto the kept row before the other is deleted, and a
+  /// name the loser had and the keeper did not is carried over.
+  ///
+  /// Idempotent: a second run finds no pair and writes nothing.
+  Future<int> repairDuplicateCategories() async {
+    final rows = await customSelect(
+      'SELECT id, name, name_ar, type, order_index FROM categories',
+    ).get();
+    if (rows.length < 2) return 0;
+
+    final groups = <String, List<QueryRow>>{};
+    for (final row in rows) {
+      final id = (row.data['id'] as String?) ?? '';
+      // System rows are the app's own single rows; never merged.
+      if (id.startsWith('sys_')) continue;
+      final type = (row.data['type'] as String?) ?? 'expense';
+      final key = categoryNameKey((row.data['name'] as String?) ?? '');
+      if (key.isEmpty) continue;
+      groups.putIfAbsent('$type|$key', () => []).add(row);
+    }
+
+    var merged = 0;
+    for (final group in groups.values) {
+      if (group.length < 2) continue;
+
+      final scored = <(QueryRow, int)>[];
+      for (final row in group) {
+        final r = await customSelect(
+          'SELECT COUNT(*) AS n FROM transactions WHERE category_id = ?',
+          variables: [Variable<String>(row.data['id'] as String)],
+        ).getSingle();
+        scored.add((row, (r.data['n'] as int?) ?? 0));
+      }
+      scored.sort((a, b) {
+        final byUsage = b.$2.compareTo(a.$2);
+        if (byUsage != 0) return byUsage;
+        final aAr = ((a.$1.data['name_ar'] as String?) ?? '').trim().isNotEmpty;
+        final bAr = ((b.$1.data['name_ar'] as String?) ?? '').trim().isNotEmpty;
+        if (aAr != bAr) return aAr ? -1 : 1;
+        final aSeed = (a.$1.data['id'] as String).startsWith('cw_');
+        final bSeed = (b.$1.data['id'] as String).startsWith('cw_');
+        if (aSeed != bSeed) return aSeed ? -1 : 1;
+        final aOrder = (a.$1.data['order_index'] as int?) ?? 0;
+        final bOrder = (b.$1.data['order_index'] as int?) ?? 0;
+        if (aOrder != bOrder) return aOrder.compareTo(bOrder);
+        return (a.$1.data['id'] as String).compareTo(b.$1.data['id'] as String);
+      });
+
+      final keeper = scored.first.$1;
+      final keeperId = keeper.data['id'] as String;
+      var keeperAr = ((keeper.data['name_ar'] as String?) ?? '').trim();
+
+      for (final entry in scored.skip(1)) {
+        final loserId = entry.$1.data['id'] as String;
+        final loserAr = ((entry.$1.data['name_ar'] as String?) ?? '').trim();
+
+        for (final table in const [
+          'transactions',
+          'recurring_payments',
+          'budgets',
+          'transaction_presets',
+          'transaction_splits',
+        ]) {
+          try {
+            await customUpdate(
+              'UPDATE OR IGNORE $table SET category_id = ? WHERE category_id = ?',
+              variables: [
+                Variable<String>(keeperId),
+                Variable<String>(loserId),
+              ],
+            );
+          } catch (_) {
+            // A table this database has not got; nothing to move there.
+          }
+        }
+        // A subcategory of the duplicate is now the kept row's child.
+        await customUpdate(
+          'UPDATE OR IGNORE categories SET parent_id = ? WHERE parent_id = ?',
+          variables: [Variable<String>(keeperId), Variable<String>(loserId)],
+        );
+        if (keeperAr.isEmpty && loserAr.isNotEmpty) {
+          keeperAr = loserAr;
+          await customUpdate(
+            'UPDATE categories SET name_ar = ? WHERE id = ?',
+            variables: [Variable<String>(loserAr), Variable<String>(keeperId)],
+          );
+        }
+        await customUpdate(
+          'DELETE FROM categories WHERE id = ?',
+          variables: [Variable<String>(loserId)],
+        );
+        merged++;
+      }
+    }
+    return merged;
+  }
+
+  /// Gives a category with no Arabic name the one the app knows for its
+  /// English name, and leaves every other row exactly as it is. A row he
+  /// renamed to something the app does not know keeps reading as he typed it.
+  /// Idempotent: a second run finds nothing empty it can name.
+  Future<int> fillCategoryArabicNames() async {
+    final rows = await customSelect(
+      "SELECT id, name FROM categories WHERE name_ar IS NULL OR TRIM(name_ar) = ''",
+    ).get();
+    var filled = 0;
+    for (final row in rows) {
+      final arabic =
+          kCategoryArabicByEnglishName[categoryNameKey((row.data['name'] as String?) ?? '')];
+      if (arabic == null || arabic.isEmpty) continue;
+      await customUpdate(
+        'UPDATE categories SET name_ar = ? WHERE id = ?',
+        variables: [
+          Variable<String>(arabic),
+          Variable<String>(row.data['id'] as String),
+        ],
+      );
+      filled++;
+    }
+    return filled;
+  }
+
   /// Executes idempotent data-integrity repairs.
   /// Pre-v28 repairs (D1, D3, D5) only run when [fromVersion] < 28 so that
   /// legitimate v28+ states (e.g. positive credit card overpayments) are never
@@ -2109,6 +2241,7 @@ class AppDatabase extends _$AppDatabase {
       // A backup written before the merge existed can carry the same category
       // twice; restoring it must not put the duplicates back.
       if (backupVersion < 48) {
+        await repairDuplicateCategories();
         await fillCategoryArabicNames();
       }
     });
