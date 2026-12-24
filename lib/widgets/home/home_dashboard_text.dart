@@ -10,12 +10,11 @@ const List<MapEntry<String, String>> _ar = [
   MapEntry('Reset to default layout', 'إعادة التخطيط الافتراضي'),
   MapEntry('Small, medium or large', 'صغير أو متوسط أو كبير'),
   MapEntry('No spending yet this month', 'لا مصروفات الشهر ده لسه'),
-  MapEntry('No spending last month to compare',
-      'مفيش مصروف الشهر اللي فات للمقارنة'),
+  MapEntry('No spending last month', 'لا إنفاق الشهر الماضي'),
   MapEntry('vs same days last month', 'مقارنة بنفس الأيام الشهر الماضي'),
   MapEntry('Last month so far', 'الشهر الماضي حتى الآن'),
   MapEntry('Last month total', 'إجمالي الشهر الماضي'),
-  MapEntry('Nothing due this week', 'لا مستحقات هذا الأسبوع'),
+  MapEntry('Nothing due in 7 days', 'لا مستحقات في ٧ أيام'),
   MapEntry('Cards (available credit)', 'البطاقات (الرصيد المتاح)'),
   MapEntry('Net worth history', 'تاريخ صافي الثروة'),
   MapEntry('Tap to set a budget', 'اضغط لتحديد ميزانية'),
@@ -29,7 +28,7 @@ const List<MapEntry<String, String>> _ar = [
   MapEntry('Savings goals', 'أهداف الادخار'),
   MapEntry('No goals yet', 'لا أهداف بعد'),
   MapEntry('Daily budget', 'ميزانية اليوم'),
-  MapEntry('Cash due in 7 days', 'كاش مستحق خلال 7 أيام'),
+  MapEntry('Cash due in 7 days', 'كاش مستحق خلال ٧ أيام'),
   MapEntry('Add a widget', 'إضافة ودجت'),
   MapEntry('Add widget', 'إضافة ودجت'),
   MapEntry('Instalment plans', 'خطط التقسيط'),
@@ -55,15 +54,28 @@ const List<MapEntry<String, String>> _ar = [
   MapEntry('goals', 'أهداف'),
   MapEntry('goal', 'هدف'),
   MapEntry('next ', 'التالي '),
-  MapEntry('of ', 'من '),
 ];
 
 /// Translates [s] when the app language is Arabic; otherwise returns it as is.
+///
+/// A phrase is replaced only where it stands as a word. Plain `replaceAll`
+/// matched inside longer words and inside the user's own names, so a goal
+/// called "Opened in March" came back with a broken first word and an account
+/// called "Bank of America" had its "of" translated. A phrase that is only
+/// part of a longer word is not that phrase.
 String dash(BuildContext context, String s) {
   if (Localizations.localeOf(context).languageCode != 'ar') return s;
   var out = s;
   for (final e in _ar) {
-    out = out.replaceAll(e.key, e.value);
+    out = out.replaceAllMapped(_asWord(e.key), (_) => e.value);
   }
   return out;
 }
+
+final Map<String, RegExp> _wordCache = {};
+
+/// [phrase] as a whole word: no Latin letter on either side of it.
+RegExp _asWord(String phrase) => _wordCache.putIfAbsent(
+    phrase,
+    () => RegExp(
+        '(?<![A-Za-z])${RegExp.escape(phrase.trim())}(?![A-Za-z])'));

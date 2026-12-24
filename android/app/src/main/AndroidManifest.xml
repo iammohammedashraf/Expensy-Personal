@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- The bank reader: read the messages the bank sends about card
+         transactions. Asked for at the moment the reader is switched on, never
+         at launch, and used only for the senders he lists in the app. -->
+    <uses-permission android:name="android.permission.READ_SMS"/>
+
     <!-- Notification permissions -->
     <!-- Required for Android 13+ (API 33+) to post notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

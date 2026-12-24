@@ -3,6 +3,7 @@
 // the account's transactions for the shared period. Editing lives in the top
 // bar so tapping an account anywhere in the app lands here first.
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
@@ -177,7 +178,11 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     // row, so the header is the account's real movement and not the sum of the
     // rows that happen to be drawn.
     final dayTotals = AccountPeriodMath.dayNet(
-        app, acc, txs, (d) => AppDate('EEEE, d MMMM').format(d));
+        app,
+        acc,
+        txs,
+        (d) => emberWeekdayDate(
+            d, Localizations.localeOf(context).languageCode));
 
     final linkedGam3yas =
         app.gam3yas.where((g) => g.accountId == acc.id).toList();
@@ -262,108 +267,115 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
         children: staggerChildren([
           // ── Balance hero ────────────────────────────────────────────
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: Ember.surface,
-              border: Border.all(color: Ember.lineStrong),
-              // The account's own colour stays, as a wash behind the figure
-              // rather than a slab the page has to fight.
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: [
-                  color.withValues(alpha: 0.18),
-                  Ember.surface,
-                ],
+          // A tap from the activity log asks for this account by id,
+          // and the balance card says "I am here" once.
+          FlashOnTarget(
+            kind: 'account',
+            id: acc.id,
+            radius: 20,
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: Ember.surface,
+                border: Border.all(color: Ember.lineStrong),
+                // The account's own colour stays, as a wash behind the figure
+                // rather than a slab the page has to fight.
+                gradient: LinearGradient(
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                  colors: [
+                    color.withValues(alpha: 0.18),
+                    Ember.surface,
+                  ],
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    AccountTypeIcon(type: acc.type, size: 26, color: color),
-                    const SizedBox(width: 8),
-                    Text(
-                      _typeLabel(acc, l10n).toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 10,
-                        letterSpacing: 1.1,
-                        fontWeight: FontWeight.w700,
-                        color: Ember.muted,
-                      ),
-                    ),
-                    if (acc.excludeFromTotal) ...[
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      AccountTypeIcon(type: acc.type, size: 26, color: color),
                       const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Ember.surfaceAlt,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          l10n.accounts_excluded,
-                          style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              color: Ember.text),
-                        ),
-                      ),
-                    ],
-                    const Spacer(),
-                    if (isCard)
                       Text(
-                        '•••• ${acc.cardNumberLast4 ?? '----'}',
+                        _typeLabel(acc, l10n).toUpperCase(),
                         style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 10,
+                          letterSpacing: 1.1,
+                          fontWeight: FontWeight.w700,
                           color: Ember.muted,
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                if (hideBalance)
-                  const Text(
-                    '• • • •',
-                    style: TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.w900,
+                      if (acc.excludeFromTotal) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Ember.surfaceAlt,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            l10n.accounts_excluded,
+                            style: const TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                color: Ember.text),
+                          ),
+                        ),
+                      ],
+                      const Spacer(),
+                      if (isCard)
+                        Text(
+                          '•••• ${acc.cardNumberLast4 ?? '----'}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Ember.muted,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  if (hideBalance)
+                    const Text(
+                      '• • • •',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w900,
+                        color: Ember.text,
+                        letterSpacing: -0.6,
+                      ),
+                    )
+                  else
+                    EmberMoney(
+                      formatAmount(balanceOf(acc), acc.currency),
+                      size: 30,
                       color: Ember.text,
-                      letterSpacing: -0.6,
+                      weight: FontWeight.w900,
                     ),
-                  )
-                else
-                  EmberMoney(
-                    formatAmount(balanceOf(acc), acc.currency),
-                    size: 30,
-                    color: Ember.text,
-                    weight: FontWeight.w900,
-                  ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.accounts_balance,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Ember.muted,
-                  ),
-                ),
-                if (acc.isCreditLike && acc.creditLimit != null) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 4),
                   Text(
-                    '${l10n.accounts_creditLimitOptional.split(' (').first}: '
-                    '${formatAmount(acc.creditLimit!, acc.currency)}',
+                    l10n.accounts_balance,
                     style: TextStyle(
                       fontSize: 11,
-                      color: Ember.faint,
+                      fontWeight: FontWeight.w600,
+                      color: Ember.muted,
                     ),
                   ),
+                  if (acc.isCreditLike && acc.creditLimit != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      '${l10n.accounts_creditLimitOptional.split(' (').first}: '
+                      '${formatAmount(acc.creditLimit!, acc.currency)}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Ember.faint,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -899,7 +911,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
     final dayRows = <String, List<Widget>>{};
     final dayOrder = <String>[];
     for (final t in txs) {
-      final day = AppDate('EEEE, d MMMM').format(t.date);
+      final day = emberWeekdayDate(
+          t.date, Localizations.localeOf(context).languageCode);
       if (!dayRows.containsKey(day)) {
         dayRows[day] = <Widget>[];
         dayOrder.add(day);
@@ -914,7 +927,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
       ];
       dayRows[day]!.add(TransactionRow(
         key: Key('accTx_${t.id}'),
-        data: transactionRowData(app, t, fees: fees, localeName: Localizations.localeOf(context).languageCode, hideAmount: hideBalance, feeTag: AppLocalizations.of(context)!.transactions_feeTag, splitLabel: AppLocalizations.of(context)!.chip_split, correctionLabel: AppLocalizations.of(context)!.correction_title,
+        data: transactionRowData(app, t, fees: fees, localeName: Localizations.localeOf(context).languageCode, hideAmount: hideBalance, feeTag: AppLocalizations.of(context)!.transactions_feeTag, splitLabel: AppLocalizations.of(context)!.chip_split, correctionLabel: AppLocalizations.of(context)!.correction_title, transferLabel: AppLocalizations.of(context)!.transfer_transfer,
           correctionDepositLabel: AppLocalizations.of(context)!.correction_deposit,
           correctionWithdrawalLabel: AppLocalizations.of(context)!.correction_withdrawal),
         isSelected: _selected.contains(t.id),
@@ -959,7 +972,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
             Builder(builder: (_) {
               final total = dayTotals[day] ?? 0;
               if (total == 0) return const SizedBox.shrink();
-              final text = formatAmount(total.abs(), acc.currency);
               // The transactions list's day header answers what came in minus
               // what went out. This one answers what the day did to the
               // balance, transfers and corrections included, so it says which
@@ -976,7 +988,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  (total > 0 ? '+' : '−') + text,
+                  moneyAmount(total, acc.currency,
+                      sign: total > 0 ? '+' : ''),
                   key: const Key('accDayTotal'),
                   style: TextStyle(
                     fontSize: 11,

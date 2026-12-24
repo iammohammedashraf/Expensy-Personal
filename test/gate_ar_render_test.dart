@@ -20,9 +20,9 @@ import 'package:expensy/screens/home_screen.dart';
 import 'package:expensy/screens/outlook_screen.dart';
 import 'package:expensy/screens/recurring_screen.dart';
 import 'package:expensy/screens/settings_screen.dart';
-import 'package:expensy/utils/numerals.dart';
 
 import 'support/capture.dart';
+import 'support/frame_locale.dart';
 import 'support/test_theme.dart';
 
 // The settings rows live on the More screen now. This wraps them in a scroll so
@@ -160,7 +160,7 @@ void main() {
   tearDown(() async {
     await db.close();
     AppDatabase.setInstanceForTesting(null);
-    Numerals.setArabicIndic(false);
+    clearFrameLocale();
   });
 
   for (final locale in const ['en', 'ar']) {
@@ -173,7 +173,7 @@ void main() {
       final app = await _seed();
       // After the seed: loading the settings sets the numerals from the stored
       // language, so the switch has to come after it.
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       final screens = <String, Widget>{
         'home': const HomeScreen(),
         'outlook': const OutlookScreen(),

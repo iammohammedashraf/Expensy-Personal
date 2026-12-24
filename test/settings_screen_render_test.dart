@@ -15,11 +15,11 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/utils/app_version.dart';
-import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/screens/settings_screen.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
+import 'support/frame_locale.dart';
 
 // The settings rows live on the More screen now. This wraps them in a scroll so
 // a test can still render them on their own, without a second screen class.
@@ -123,7 +123,7 @@ void main() {
   tearDown(() async {
     await db.close();
     AppDatabase.setInstanceForTesting(null);
-    Numerals.setArabicIndic(false);
+    clearFrameLocale();
   });
 
   for (final locale in const ['en', 'ar']) {
@@ -136,7 +136,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(

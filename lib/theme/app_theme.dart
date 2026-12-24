@@ -590,25 +590,71 @@ CurrencyInfo currencyInfo(String code) => kCurrencies
 /// ١,٢٣٤.٥٦ ج.م in Arabic. A minus and the figure it belongs to are one
 /// left-to-right run, so the sign stays in front of the digits instead of
 /// drifting to the far end of an Arabic line.
-String formatAmount(double amount, String code) {
-  var v = amount;
-  if (v.isNaN || v.isInfinite) v = 0;
-  final rounded = (v.abs() * 100).round() / 100;
-  final neg = v < 0 && rounded > 0;
-  final body = Numerals.amount(rounded);
-  final figure = neg ? Numerals.signedRun('-', body) : body;
-  return '$figure ${Numerals.currency(code)}';
-}
+String formatAmount(double amount, String code) =>
+    moneyAmount(amount, code);
 
 /// A signed amount where the sign only appears when there is something to
 /// sign: a zero expense reads "0.00 EGP", never "-0.00 EGP".
-String signedAmount(double amount, String code, String sign) {
-  if (amount.isNaN || amount.isInfinite) return formatAmount(0, code);
-  if ((amount.abs() * 100).round() == 0) return formatAmount(0, code);
-  final body = Numerals.amount((amount.abs() * 100).round() / 100);
-  // One run for the whole figure: a currency outside the isolate is a second
-  // token, and in Arabic bidi can put it in front of the sign.
-  return '\u2066$sign$body ${Numerals.currency(code)}\u2069';
+String signedAmount(double amount, String code, String sign) =>
+    moneyAmount(amount, code, sign: sign);
+
+/// The one way the app writes an amount.
+///
+/// One figure, one run: sign, whole number, fraction and currency, wrapped in a
+/// left-to-right isolate so the reading direction of the page cannot reorder
+/// them. The sign is U+2212, the minus an Arabic reader expects, in both
+/// languages - a figure written with an ASCII hyphen beside one written with a
+/// real minus was two amounts disagreeing about how they are spelled.
+///
+/// Everything that prints money goes through this: a row, a total, a card, the
+/// activity log. A second builder is how the same amount came to read three
+/// different ways on one screen.
+/// The figure on its own, with its sign and nothing after it: the run a
+/// surface draws when it prints the currency as a label of its own.
+///
+/// It is the same run [moneyAmount] builds, so a figure that is separated from
+/// its unit still reads with the sign attached and the digits in one
+/// left-to-right order. A surface must never strip the unit off a finished
+/// amount string: that is how the Accounts overview came to print "EGP EGP"
+/// when the amount grew an isolate and the strip stopped matching.
+String moneyFigure(num amount, {String sign = ''}) {
+  var v = amount.toDouble();
+  if (v.isNaN || v.isInfinite) v = 0;
+  final rounded = (v.abs() * 100).round() / 100;
+  final negative = v < 0 && rounded > 0;
+  final body = Numerals.amount(rounded);
+  // One minus for the whole app: a caller that asks for a sign gets the same
+  // U+2212 the negative branch writes, never an ASCII hyphen.
+  final lead = negative || sign == '-'
+      ? '\u2212'
+      : (sign.isEmpty ? '' : sign);
+  return '\u2066$lead$body\u2069';
+}
+
+String moneyAmount(num amount, String code, {String sign = ''}) {
+  final unit = Numerals.currency(code);
+  // Two isolates, and the order of the two pieces follows the language.
+  //
+  // The figure is isolated on its own so the sign and the digits stay one
+  // object. With a single isolate the Arabic-Indic digits sit at a deeper
+  // level than the Arabic unit, and the bidi algorithm put the unit between
+  // the sign and the figure - the row read "- ج.م ١٬٨٤٠" and looked like a
+  // figure with no currency at all.
+  //
+  // Then the piece that comes first: his entry-card rule is number first, then
+  // the currency word, read right to left. In Arabic that puts the unit on the
+  // left of the figure; in English the unit follows the figure as it always
+  // has. Measured with the renderer's own boxes in a bare line, after Arabic
+  // text and before it: the unit sits where the language puts it every time.
+  final figureRun = moneyFigure(amount, sign: sign);
+  final unitRun = '\u2066$unit\u2069';
+  // The space between the two is a no-break space: the unit is part of the
+  // figure, and a line that runs out of width must wrap before the amount or
+  // after it, never between the number and its currency. The budgets card was
+  // printing "Spent this month: 1,840.00" with "EGP" alone on the next line.
+  return Numerals.arabicIndic
+      ? '\u2066$unitRun\u00A0$figureRun\u2069'
+      : '\u2066$figureRun\u00A0$unitRun\u2069';
 }
 
 /// Parses what the user typed in an amount field: thousands commas and

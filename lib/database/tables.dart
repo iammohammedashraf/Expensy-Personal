@@ -34,6 +34,14 @@ class Accounts extends Table {
   RealColumn get savingsYield => real().named('savings_yield').nullable()();
   TextColumn get savingsLockUntil => text().named('savings_lock_until').nullable()();
 
+  /// The statement figure and the statement it belongs to, with where the
+  /// figure came from: 'bank' (a message he accepted), 'typed' (his own
+  /// number) or 'calculated' (the app's arithmetic). One slot, one row on the
+  /// card page, and the source always visible beside it.
+  RealColumn get statementAmount => real().named('statement_amount').nullable()();
+  TextColumn get statementAmountDate => text().named('statement_amount_date').nullable()();
+  TextColumn get statementAmountSource => text().named('statement_amount_source').nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -547,6 +555,42 @@ class BalanceEdits extends Table {
   TextColumn get transactionId => text().named('transaction_id').nullable()();
   TextColumn get note => text().named('note').nullable()();
   TextColumn get createdAt => text().named('created_at')();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One message the bank sent, kept whole.
+///
+/// The row is the message, not a summary of it: [body] is the text exactly as
+/// it arrived, and [parseJson] is what the reader made of it. Keeping both
+/// means a parse can be re-run and argued with later without asking the phone
+/// again, and a message he rejected stays rejected instead of returning on the
+/// next scan.
+@DataClassName('BankMessageEntry')
+class BankMessages extends Table {
+  /// The phone's own id for the message, or a digest of (sender, time, text)
+  /// when the phone had none. The primary key, so one message is one row
+  /// however often the inbox is read.
+  TextColumn get id => text().named('id')();
+  TextColumn get sender => text().named('sender')();
+  TextColumn get body => text().named('body')();
+
+  /// When the phone received it, and when this app first stored it.
+  TextColumn get receivedAt => text().named('received_at')();
+  TextColumn get storedAt => text().named('stored_at')();
+
+  /// 'pending' until he decides, then 'accepted' or 'rejected'.
+  TextColumn get state => text().named('state').withDefault(const Constant('pending'))();
+
+  /// The parse, as JSON: kind, amount, currency, last4, merchant, date and the
+  /// statement figures. Null when the reader understood nothing.
+  TextColumn get parseJson => text().named('parse_json').nullable()();
+
+  /// The entry acceptance wrote, when it wrote one. Null on a rejected
+  /// message and on one whose kind writes nothing.
+  TextColumn get transactionId => text().named('transaction_id').nullable()();
+  TextColumn get decidedAt => text().named('decided_at').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

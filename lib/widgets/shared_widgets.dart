@@ -296,7 +296,8 @@ class LinearProgressCard extends StatelessWidget {
 }
 
 // ── Delete confirm ────────────────────────────────────────────────────────────
-Future<bool> showDeleteConfirm(BuildContext context, String name) async {
+Future<bool> showDeleteConfirm(BuildContext context, String name,
+    {Widget? detail}) async {
   AppHaptics.tap(context, HapticStrength.medium);
   final l10n = AppLocalizations.of(context)!;
   final cs = Theme.of(context).colorScheme;
@@ -314,9 +315,22 @@ Future<bool> showDeleteConfirm(BuildContext context, String name) async {
         child: Icon(Icons.delete_outline_rounded, color: cs.error, size: 26),
       ),
       title: Text(l10n.shared_widgets_delete, textAlign: TextAlign.center),
-      content: Text(
-        l10n.shared_widgets_deleteConfirm(name),
-        textAlign: TextAlign.center,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.shared_widgets_deleteConfirm(name),
+            textAlign: TextAlign.center,
+          ),
+          // What is being deleted, drawn rather than spelled: a pair of
+          // accounts joined by an arrow inside a sentence is one bidi puzzle,
+          // and this tab already knows which way the arrow points.
+          if (detail != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Center(child: detail),
+            ),
+        ],
       ),
       actionsAlignment: MainAxisAlignment.center,
       actions: [
@@ -1961,43 +1975,66 @@ class BlendedAccount {
 /// instead of turning into a row of numbers.
 class AccountBlendPill extends StatelessWidget {
   final List<BlendedAccount> accounts;
-  const AccountBlendPill({super.key, required this.accounts});
+
+  /// True for a transfer: the two names are its two ends, so they are joined
+  /// by an arrow that follows the reading direction (right to left in Arabic)
+  /// instead of the plus a split uses.
+  final bool arrow;
+  const AccountBlendPill({super.key, required this.accounts, this.arrow = false});
 
   @override
   Widget build(BuildContext context) {
     if (accounts.isEmpty) return const SizedBox.shrink();
     final cs = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final tint = dark ? 0.26 : 0.16;
     final colors = [for (final a in accounts) a.color.withValues(alpha: tint)];
+    final ink = cs.onSurface.withValues(alpha: dark ? 0.75 : 0.65);
+    final glyphInk = cs.onSurface.withValues(alpha: dark ? 0.6 : 0.5);
+    final style = TextStyle(
+        fontSize: 10.5, fontWeight: FontWeight.w600, color: ink);
     return Container(
       constraints: const BoxConstraints(maxWidth: 180),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
+        // The blend follows the names: the first account's colour sits under
+        // the first name, which in Arabic is the one on the right.
         gradient: LinearGradient(
+          begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+          end: rtl ? Alignment.centerLeft : Alignment.centerRight,
           colors: colors.length == 1 ? [colors.first, colors.first] : colors,
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
             color: accounts.last.color.withValues(alpha: dark ? 0.35 : 0.22)),
       ),
+      // The run is built as widgets in logical order - from, arrow, to - and
+      // the ambient direction places them. Joining the names into one string
+      // around an arrow character left them in left-to-right order in Arabic
+      // while only the arrow mirrored, so the arrow pointed back at the account
+      // the money came from.
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.call_split_rounded,
-            size: 10,
-            color: cs.onSurface.withValues(alpha: dark ? 0.6 : 0.5)),
+        Icon(arrow ? Icons.swap_horiz_rounded : Icons.call_split_rounded,
+            size: 10, color: glyphInk),
         const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            accounts.map((a) => a.name).join(' + '),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-              color: cs.onSurface.withValues(alpha: dark ? 0.75 : 0.65),
+        for (var i = 0; i < accounts.length; i++) ...[
+          if (i > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              // A plain glyph with the direction chosen here, not a Material
+              // arrow: those carry matchTextDirection and already mirror
+              // themselves under RTL, so swapping them by hand as well mirrored
+              // twice and the Arabic arrow pointed back at the account the
+              // money came from.
+              child: Text(arrow ? (rtl ? '\u2190' : '\u2192') : '+',
+                  style: style),
             ),
+          Flexible(
+            child: Text(accounts[i].name,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
           ),
-        ),
+        ],
       ]),
     );
   }

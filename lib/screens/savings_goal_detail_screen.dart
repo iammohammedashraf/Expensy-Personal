@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_provider.dart';
@@ -64,7 +65,13 @@ class SavingsGoalDetailScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          Padding(
+          // A tap from the activity log names this goal by id, and the
+          // card at the top says "I am here" once.
+          FlashOnTarget(
+            kind: 'goal',
+            id: currentGoal.id,
+            radius: 20,
+            child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
               padding: const EdgeInsets.all(20),
@@ -148,6 +155,7 @@ class SavingsGoalDetailScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
           ),
           if (app.wishlistForGoal(currentGoal) != null) ...[

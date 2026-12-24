@@ -28,6 +28,7 @@ import '../utils/transfer_pairs.dart';
 import '../utils/record_time.dart';
 import '../widgets/transfer_pair_tile.dart';
 import '../widgets/coming_sheet.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/transactions/transaction_detail_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
 import '../utils/numerals.dart';
@@ -90,6 +91,69 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
   // New selections & advanced filters
   final Set<String> _selectedIds = {};
+
+  // Bringing a row into view for the activity log: the controller the list
+  // scrolls with, and the keys the rows register themselves under.
+  final ScrollController _scroll = ScrollController();
+  final Map<String, GlobalKey> _rowKeys = {};
+  AppProvider? _revealApp;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final app = context.read<AppProvider>();
+    if (app != _revealApp) {
+      _revealApp?.revealNotifier.removeListener(_onReveal);
+      _revealApp = app;
+      app.revealNotifier.addListener(_onReveal);
+      _onReveal();
+    }
+  }
+
+  @override
+  void dispose() {
+    _revealApp?.revealNotifier.removeListener(_onReveal);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onReveal() {
+    final app = _revealApp;
+    final req = app?.reveal;
+    if (app == null || req == null || !mounted) return;
+    final cut = req.indexOf(':');
+    if (cut < 0) return;
+    final kind = req.substring(0, cut);
+    final id = req.substring(cut + 1);
+    if (kind != 'transaction' && kind != 'lended') return;
+    app.clearReveal();
+    _revealRow(app, kind, id);
+  }
+
+  /// Walks the list down until the row exists, brings it into view, and only
+  /// then asks for the highlight: a row lit while it is still off screen is a
+  /// flash nobody sees. Bounded, so a row that is not in this list ends the
+  /// walk instead of spinning.
+  Future<void> _revealRow(AppProvider app, String kind, String id) async {
+    for (var step = 0; step < 40; step++) {
+      if (!mounted) return;
+      final ctx = _rowKeys[id]?.currentContext;
+      if (ctx != null) {
+        await Scrollable.ensureVisible(ctx,
+            alignment: 0.35, duration: const Duration(milliseconds: 220));
+        if (mounted) app.requestHighlight(kind, id);
+        return;
+      }
+      if (!_scroll.hasClients) break;
+      final pos = _scroll.position;
+      final next = (pos.pixels + pos.viewportDimension * 0.8)
+          .clamp(0.0, pos.maxScrollExtent);
+      if ((next - pos.pixels).abs() < 1) break;
+      _scroll.jumpTo(next);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (mounted) app.requestHighlight(kind, id);
+  }
 
   // A day ahead of today reads as closed and opens itself once 48 hours or
   // less remain before it. These two sets remember what he did by hand.
@@ -689,6 +753,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       subMessage: l10n.transactions_tapPlusToAddOne,
                     )
                   : ListView.builder(
+                      controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(0, 6, 0, 140),
                       itemCount: keys.length,
                       itemBuilder: (_, i) {
@@ -704,7 +769,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             key) {
                           label = l10n.transactions_yesterday;
                         } else {
-                          label = AppDate('d MMMM yyyy').format(date);
+                          // The same helper the row's own date uses, told the
+                          // language this screen is drawing in: the header and
+                          // the row under it cannot disagree about the month
+                          // or the day's position.
+                          label = emberDateLong(date,
+                              Localizations.localeOf(context).languageCode,
+                              pattern: 'd MMMM yyyy');
                         }
 
                         double dayTotal = 0.0;
@@ -856,7 +927,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               children: [
                                 if (_dayOpen(key, date))
                                   for (int idx = 0; idx < items.length; idx++)
-                                    _buildItemTile(context, items[idx], app),
+                                    _flashWrap(items[idx],
+                                        _buildItemTile(context, items[idx], app)),
                               ],
                             ));
                       },
@@ -1014,6 +1086,41 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
   }
 
+  /// Wraps a row so a request from the activity log can light it up where it
+  /// sits. The kind is the one the log records for that row.
+  Widget _flashWrap(_TxItem item, Widget child) {
+    final String? id;
+    final String kind;
+    if (item.tx != null) {
+      id = item.tx!.id;
+      kind = 'transaction';
+    } else if (item.pair != null) {
+      id = item.pair!.out.id;
+      kind = 'transaction';
+    } else if (item.lended != null) {
+      id = item.lended!.id;
+      kind = 'lended';
+    } else if (item.contribution != null) {
+      id = item.contribution!.id;
+      kind = 'goal';
+    } else if (item.loanPayment != null) {
+      id = item.loanPayment!.id;
+      kind = 'loan';
+    } else {
+      id = null;
+      kind = 'transaction';
+    }
+    if (id == null) return child;
+    return FlashOnTarget(
+      // One stable key per row, so the reveal can find it after a scroll.
+      key: _rowKeys.putIfAbsent(id, () => GlobalKey()),
+      kind: kind,
+      id: id,
+      radius: 14,
+      child: child,
+    );
+  }
+
   // Helper method `_buildItemTile`: handles user action or computes derived UI state.
   Widget _buildItemTile(BuildContext context, _TxItem item, AppProvider app) {
     if (item.pair != null) {
@@ -1023,9 +1130,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       final same = outCur == inCur && pr.out.amount == pr.inn.amount;
       String acc(AppTransaction t) =>
           app.accountById(t.paidViaAccountId ?? t.accountId)?.name ?? '';
+      // The tab under the row's name is blended from the two accounts' own
+      // colours, so the tile needs them, not just their names.
+      final outAcc = app.accountById(pr.out.paidViaAccountId ?? pr.out.accountId);
+      final inAcc = app.accountById(pr.inn.paidViaAccountId ?? pr.inn.accountId);
       return TransferPairTile(
         fromName: acc(pr.out),
         toName: acc(pr.inn),
+        fromColor:
+            outAcc == null ? Ember.transfer : Color(outAcc.colorValue),
+        toColor: inAcc == null ? Ember.transfer : Color(inAcc.colorValue),
         title: transferUserTitle(pr.out),
         // The whole line as one run in the app's own language: without it,
         // bidi lifts the day off the front and strands it at the end
@@ -1307,7 +1421,7 @@ class _TxTile extends StatelessWidget {
           localeName: Localizations.localeOf(context).languageCode,
           feeTag: AppLocalizations.of(context)!.transactions_feeTag,
           splitLabel: AppLocalizations.of(context)!.chip_split,
-          correctionLabel: AppLocalizations.of(context)!.correction_title,
+          correctionLabel: AppLocalizations.of(context)!.correction_title, transferLabel: AppLocalizations.of(context)!.transfer_transfer,
           correctionDepositLabel: AppLocalizations.of(context)!.correction_deposit,
           correctionWithdrawalLabel: AppLocalizations.of(context)!.correction_withdrawal),
       isSelected: isSelected,

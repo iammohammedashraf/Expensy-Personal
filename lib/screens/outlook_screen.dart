@@ -997,7 +997,15 @@ class _OutlookScreenState extends State<OutlookScreen> {
                             ),
                           ),
                           Text(
-                            '${item.isIncome ? '+' : '−'}${fmt(item.amount)}',
+                            // One builder for every signed figure: sign,
+                            // number, currency in a single left-to-right run.
+                            moneyAmount(
+                                item.isIncome ? item.amount : -item.amount,
+                                context
+                                    .read<AppProvider>()
+                                    .settings
+                                    .currency,
+                                sign: item.isIncome ? '+' : ''),
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,

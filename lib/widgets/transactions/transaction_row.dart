@@ -77,6 +77,7 @@ TransactionRowData transactionRowData(
   String correctionLabel = 'Balance correction',
   String correctionDepositLabel = 'Deposit',
   String correctionWithdrawalLabel = 'Withdrawal',
+  String transferLabel = 'Transfer',
   String? localeName,
 }) {
   final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
@@ -99,6 +100,13 @@ TransactionRowData transactionRowData(
           if (app.accountById(sp.accountId) != null)
             BlendedAccount(app.accountById(sp.accountId)!.name,
                 Color(app.accountById(sp.accountId)!.colorValue))
+      ])
+    else if (t.isTransfer)
+      // A transfer draws on two accounts: one faded tab with both names in a
+      // blend of their own colours, the same treatment the split uses.
+      AccountBlendPill(arrow: true, accounts: [
+        for (final a in _transferEnds(app, t))
+          BlendedAccount(a.name, Color(a.colorValue))
       ])
     else if (acc != null)
       TintedPill(label: acc.name, color: Color(acc.colorValue)),
@@ -125,15 +133,19 @@ TransactionRowData transactionRowData(
               ? correctionDepositLabel
               : correctionWithdrawalLabel,
           color: Ember.muted)
-    else if (mainCat != null)
+    // A transfer's type is its title now, so the category pill would only
+    // repeat it: "Transfer" over "Transfers between accounts".
+    else if (mainCat != null && !t.isTransfer)
       TintedPill(
           label: app.categoryDisplayName(mainCat.id, fallback: mainCat.name),
-          color: Color(mainCat.colorValue)),
+          color: Color(mainCat.colorValue))
   ];
 
   return TransactionRowData(
     title: t.isCorrection
         ? correctionLabel
+        : t.isTransfer
+        ? transferLabel
         : t.description.isNotEmpty
         ? (t.isInvestment
             ? t.description
@@ -451,4 +463,21 @@ Future<bool> deleteSelectedTransactions(
     });
   }
   return true;
+}
+
+/// The two accounts a transfer moved between, source first. A transfer is
+/// stored as two legs under one group, so the pair is read from the group; a
+/// lone leg falls back to the account its own row names.
+List<Account> _transferEnds(AppProvider app, AppTransaction t) {
+  final g = t.transferGroupId;
+  if (g != null && g.isNotEmpty) {
+    final pair = pairTransfers(app.transactions)[g];
+    if (pair != null) {
+      final from = app.accountById(pair.out.accountId);
+      final to = app.accountById(pair.inn.accountId);
+      if (from != null && to != null) return [from, to];
+    }
+  }
+  final own = app.accountById(t.paidViaAccountId ?? t.accountId);
+  return [if (own != null) own];
 }

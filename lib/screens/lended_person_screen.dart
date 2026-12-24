@@ -1,6 +1,7 @@
 // lib/screens/lended_person_screen.dart
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../utils/record_time.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -94,7 +95,13 @@ class LendedPersonScreen extends StatelessWidget {
         ],
       ),
       body: Column(children: [
-        Padding(
+        // A tap from the activity log names this person by id, and the
+        // card at the top says "I am here" once.
+        FlashOnTarget(
+          kind: 'person',
+          id: current.id,
+          radius: 20,
+          child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Container(
             width: double.infinity,
@@ -142,6 +149,7 @@ class LendedPersonScreen extends StatelessWidget {
                         color: balColor)),
               ),
             ]),
+          ),
           ),
         ),
         Expanded(
@@ -678,6 +686,38 @@ class _EntrySheetState extends State<_EntrySheet> {
           accent: lent ? Ember.income : Ember.danger,
           onChanged: (_) => setState(() {}),
         ),
+        // The account this record draws on, as a row like every other field:
+        // it opens the app's own account sheet. The old picker under the card
+        // printed the four account groups as chip walls, which is the one
+        // thing no other form still did.
+        EntryChoiceRow(
+          icon: Icons.account_balance_wallet_outlined,
+          label: l10n.lended_person_accountOptional,
+          value: _accountId == null
+              ? null
+              : app.accountById(_accountId!)?.name,
+          placeholder: l10n.common_none,
+          accent: lent ? Ember.income : Ember.danger,
+          onTap: () async {
+            final picked = await showEmberAccountSheet(
+              context,
+              accounts: app.spendableAccounts,
+              selectedId: _accountId,
+              title: l10n.lended_person_accountOptional,
+              splitFormat: (v) => formatAmount(v, app.settings.currency),
+            );
+            if (picked?.id != null) {
+              setState(() => _accountId = picked!.id);
+            }
+          },
+          trailing: _accountId == null
+              ? null
+              : IconButton(
+                  key: const Key('lendedAccountClear'),
+                  icon: const Icon(Icons.clear, size: 18, color: Ember.muted),
+                  onPressed: () => setState(() => _accountId = null),
+                ),
+        ),
         EmberRow(
           icon: _reminderEnabled
               ? Icons.notifications_active_outlined
@@ -737,24 +777,6 @@ class _EntrySheetState extends State<_EntrySheet> {
               onTap: () => setState(() => _type = 'borrowed'),
             ),
           ],
-        ),
-      ],
-      extras: [
-        // The account this record draws on, when it draws on one at all.
-        Text(
-          l10n.lended_person_accountOptional,
-          style: const TextStyle(
-              color: Ember.muted,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2),
-        ),
-        const SizedBox(height: 8),
-        AccountCardPicker(
-          accounts: app.spendableAccounts,
-          selectedId: _accountId,
-          allowNone: true,
-          onSelected: (id) => setState(() => _accountId = id),
         ),
       ],
       keypad: showPad

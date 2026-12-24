@@ -111,7 +111,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Supermarket Run'), findsOneWidget);
-      expect(find.text('Food & Dining'), findsOneWidget);
+      // Twice on purpose: the payment is in Food & Dining and so is its
+      // first part, and the sheet draws the payment and its parts as the same
+      // row shape.
+      expect(find.text('Food & Dining'), findsNWidgets(2));
       expect(find.text('Bills & Utilities'), findsOneWidget);
       expect(find.text('Groceries'), findsOneWidget);
       expect(find.text('Cleaning supplies'), findsOneWidget);

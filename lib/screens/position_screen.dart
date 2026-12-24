@@ -5,7 +5,6 @@
 // lib/screens/position_screen.dart
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -16,6 +15,7 @@ import '../theme/ember.dart';
 import '../utils/nav_metrics.dart';
 import '../utils/numerals.dart';
 import '../utils/position_parts.dart';
+import '../widgets/section_header_inset.dart';
 import '../widgets/motion.dart';
 import 'analysis_screen.dart';
 import 'card_instalments_screen.dart';
@@ -89,7 +89,7 @@ class _PositionScreenState extends State<PositionScreen> {
     });
   }
 
-  String _day(DateTime d) => Numerals.digits(DateFormat(
+  String _day(DateTime d) => Numerals.digits(AppDate(
     'd MMM', Localizations.maybeLocaleOf(context)?.toString()).format(d));
 
   @override
@@ -380,7 +380,7 @@ class _NextBand extends StatelessWidget {
                 if (i > 0) const _RowDivider(),
                 _Row(
                   icon: Icons.calendar_month_outlined,
-                  label: Numerals.digits(DateFormat('MMMM',
+                  label: Numerals.digits(AppDate('MMMM',
                           Localizations.maybeLocaleOf(context)?.toString())
                       .format(months[i].month)),
                   value: formatAmount(months[i].safeToSpend, currency),
@@ -458,7 +458,7 @@ class _MonthGridState extends State<_MonthGrid> {
           Row(
             children: [
               Text(
-                Numerals.digits(DateFormat(
+                Numerals.digits(AppDate(
                         'MMMM', Localizations.maybeLocaleOf(context)?.toString())
                     .format(first)),
                 style: const TextStyle(
@@ -707,13 +707,15 @@ class _BandHeading extends StatelessWidget {
     // as a label pulls an Arabic word apart, so it is for the capitals only.
     final isArabic =
         Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
-    return Text(
-      title,
-      style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          letterSpacing: isArabic ? 0 : 0.8,
-          color: Ember.accent),
+    return SectionHeaderInset(
+      child: Text(
+        title,
+        style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            letterSpacing: isArabic ? 0 : 0.8,
+            color: Ember.accent),
+      ),
     );
   }
 }

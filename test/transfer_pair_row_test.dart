@@ -9,6 +9,8 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/aggregations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transfer_pair_tile.dart';
 import 'package:expensy/utils/transfer_pairs.dart';
 import 'package:flutter/material.dart';
@@ -140,13 +142,17 @@ void main() {
       await tester.pump();
 
       expect(find.byType(TransferPairTile), findsOneWidget);
-      expect(find.text('Savings → Cash'), findsOneWidget);
+      // The type is the row's name; the two accounts it moved between are the
+      // blended tab under it, and the title he gave it follows the type on the
+      // same line.
+      expect(find.text('Savings → Cash'), findsNothing);
+      expect(find.byType(AccountBlendPill), findsOneWidget);
       expect(find.text('Cash top up'), findsOneWidget);
       expect(find.textContaining('Fee '), findsOneWidget);
       expect(find.textContaining('Transfer out'), findsNothing);
       expect(find.textContaining('Transfer in'), findsNothing);
       // The 10.00 fee is a tab inside the row, not a second row.
-      expect(find.text('Fee 10.00 EGP'), findsOneWidget);
+      expect(find.text('Fee ${formatAmount(10.00, 'EGP')}'), findsOneWidget);
     });
 
     testWidgets('different amounts out and in show both figures',

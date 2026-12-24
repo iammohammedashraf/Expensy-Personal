@@ -14,6 +14,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/theme/app_theme.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
@@ -121,8 +122,13 @@ void main() {
     final l10n = AppLocalizations.of(
         tester.element(find.byType(TransactionsScreen)))!;
     // Both rows carry the fee, and it is written the way the screen writes it.
-    expect(find.text(l10n.transactions_feeTag('10.00 EGP')), findsOneWidget);
-    expect(find.text(l10n.transactions_feeTag('25.00 EGP')), findsOneWidget);
+    // The fee tag wraps the amount the screen itself writes, so the
+    // expectation is that same string: in Arabic the unit comes first and the
+    // figures are Arabic-Indic, and the tag must not be given a hand-typed one.
+    expect(find.text(l10n.transactions_feeTag(formatAmount(10, 'EGP'))),
+        findsOneWidget);
+    expect(find.text(l10n.transactions_feeTag(formatAmount(25, 'EGP'))),
+        findsOneWidget);
     await captureFrame(tester, 'transfer-row-fee-$lang');
   });
 }

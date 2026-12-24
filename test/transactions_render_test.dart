@@ -16,6 +16,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transfer_pair_tile.dart';
 import 'package:expensy/widgets/transactions/transaction_row.dart';
 import 'package:expensy/theme/app_theme.dart';
@@ -412,8 +413,9 @@ void main() {
       final l10n = AppLocalizations.of(
           tester.element(find.byType(TransactionsScreen)))!;
       // Opened the way a person opens it: by tapping the transfer row, which
-      // the restored ledger titles with the two accounts and an arrow.
-      final row = find.textContaining('\u2192').first;
+      // the restored ledger titles with its type and names the two accounts in
+      // the tab under it.
+      final row = find.byType(TransferPairTile).first;
       await tester.ensureVisible(row);
       await tester.tap(row);
       await settle(tester);
@@ -426,8 +428,12 @@ void main() {
       // The card names its own locked category once; the ledger row behind it
       // carries the same two account names, so those are findsWidgets.
       expect(find.text(app.categoryDisplayName('sys_transfer')), findsOneWidget);
-      // The two ends and the fee it carried.
-      expect(find.text('CIB \u2192 Cash'), findsWidgets);
+      // The two ends sit in one blended tab under the card's own title, and
+      // the fee it carried is still a fact of the card.
+      expect(find.text('CIB \u2192 Cash'), findsNothing,
+          reason: 'the card no longer titles a transfer with the account names');
+      // One in the card, one on the ledger row behind it.
+      expect(find.byType(AccountBlendPill), findsNWidgets(2));
       expect(find.text(formatAmount(10, 'EGP')), findsWidgets);
       // The old dialog's only action is gone from the build.
       expect(find.text(l10n.transactions_deleteTransfer), findsNothing);

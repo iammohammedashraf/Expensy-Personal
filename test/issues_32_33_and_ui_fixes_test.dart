@@ -295,7 +295,12 @@ void main() {
     // pair of pills on it, not a row of chips of its own.
     expect(find.byType(EntryCard), findsOneWidget);
     expect(find.text('Borrowed'), findsWidgets);
-    expect(find.text('Main Bank'), findsOneWidget);
+    // The account is a row now, not a wall of chips: it names the account the
+    // record draws on, and the sheet behind it lists the ones he can pick.
+    expect(find.text('Account (optional)'), findsOneWidget);
+    await tester.tap(find.text('Account (optional)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Main Bank'), findsWidgets);
   });
 
   testWidgets('AccountsScreen.openSheet(isCard: false) defaults to Bank, not Credit Card',

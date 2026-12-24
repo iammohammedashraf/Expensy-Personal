@@ -6,6 +6,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/widgets/home/accounts_overview.dart';
+import 'package:expensy/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -109,12 +110,16 @@ void main() {
 
     expect(find.text('OWNED'), findsOneWidget);
     expect(find.text('3 of 4 counted'), findsOneWidget);
-    expect(find.text('10,274.43'), findsOneWidget);
-    expect(find.text('274.43'), findsWidgets);
-    expect(find.text('10,000.00'), findsWidgets);
+    // Every figure on this section is drawn by moneyFigure, the card's own
+    // figure with no unit: the expectation is that builder's run, isolates and
+    // all, not a copy of today's output.
+    expect(find.text(moneyFigure(10274.43)), findsOneWidget);
+    expect(find.text(moneyFigure(274.43)), findsWidgets);
+    expect(find.text(moneyFigure(10000)), findsWidgets);
     expect(find.text('LEFT OUT'), findsOneWidget);
     expect(find.text('NOT COUNTED'), findsOneWidget);
-    expect(find.text('CIB left out · 648.96 EGP'), findsOneWidget);
+    expect(find.text('CIB left out · ${formatAmount(648.96, 'EGP')}'),
+        findsOneWidget);
   });
 
   testWidgets('the eye leaves an account out and puts it back', (tester) async {
@@ -127,7 +132,7 @@ void main() {
     provider.accounts = [cash, wallet];
     await pump(tester);
 
-    expect(find.text('600.00'), findsWidgets);
+    expect(find.text(moneyFigure(600)), findsWidgets);
     expect(find.text('2 of 2 counted'), findsOneWidget);
 
     await tester.runAsync(() async {
@@ -138,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(provider.accountById('wallet')!.excludeFromTotal, isTrue);
-    expect(find.text('500.00'), findsWidgets);
+    expect(find.text(moneyFigure(500)), findsWidgets);
     expect(find.text('1 of 2 counted'), findsOneWidget);
     expect(find.text('NOT COUNTED'), findsOneWidget);
 
@@ -150,7 +155,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(provider.accountById('wallet')!.excludeFromTotal, isFalse);
-    expect(find.text('600.00'), findsWidgets);
+    expect(find.text(moneyFigure(600)), findsWidgets);
   });
 
   test('a database from schema 40 gains the column and keeps savings set aside',

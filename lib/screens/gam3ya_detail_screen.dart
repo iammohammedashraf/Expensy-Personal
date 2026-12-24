@@ -3,6 +3,7 @@
 // contribution period. Paying a period creates the expense transaction;
 // removing a payment deletes it - the two stay in strict two-way sync.
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
 import '../widgets/payment_sheets.dart';
 import '../widgets/gam3ya_sheets.dart';
@@ -107,7 +108,13 @@ class Gam3yaDetailScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                 children: staggerChildren([
-                  EmberCard(
+                  // A tap from the activity log names this circle by id, and the
+                  // hero card says "I am here" once.
+                  FlashOnTarget(
+                    kind: 'gam3ya',
+                    id: g.id,
+                    radius: 20,
+                    child: EmberCard(
                     hero: true,
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
                     child: Column(
@@ -238,6 +245,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
                           ),
                         ],
                       ],
+                    ),
                     ),
                   ),
                   EmberSectionTitle(

@@ -4,7 +4,6 @@
 // width, m = full width, l = full width with extra detail. Hidden widgets are
 // simply absent from the list and can be added back from the gallery.
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
@@ -305,14 +304,14 @@ class _DataTile extends StatelessWidget {
     return (text: 'No spending yet this month', pct: null);
   }
   if (lastSame <= 0) {
-    return (text: 'No spending last month to compare', pct: null);
+    return (text: 'No spending last month', pct: null);
   }
   final pct = ((thisMonth - lastSame) / lastSame * 100).round();
   return (text: '${Numerals.percent(pct, showPlus: true)} vs same days last month', pct: pct);
 }
 
 String _dateLabel(BuildContext context, DateTime d) =>
-    DateFormat.MMMd(Localizations.localeOf(context).toString()).format(d);
+    AppDate('MMM d', Localizations.localeOf(context).toString()).format(d);
 
 List<_Spec> _buildSpecs() {
   Widget tile(BuildContext c, HomeSize size, IconData icon, String title,
@@ -510,8 +509,11 @@ List<_Spec> _buildSpecs() {
         return _TileData(
           fmt(total),
           soon.isEmpty
-              ? 'Nothing due this week'
-              : '${soon.length} payment${soon.length == 1 ? '' : 's'}'
+              ? 'Nothing due in 7 days'
+              // The count is a figure like any other: it goes through the
+              // numeral set, so an Arabic tile does not read "1 دفعة".
+              : '${Numerals.count(soon.length)} '
+                  'payment${soon.length == 1 ? '' : 's'}'
                   ' · next ${soon.first.name}',
           lines: [
             for (final r in soon.take(4))
@@ -584,7 +586,10 @@ List<_Spec> _buildSpecs() {
           fmt(saved),
           goals.isEmpty
               ? 'No goals yet'
-              : 'of ${fmt(target)} · ${goals.length} goal${goals.length == 1 ? '' : 's'}',
+              // No preposition here: the title above is the saved figure, so
+              // the pair reads "12,000" over "50,000 · 3 goals". The Arabic
+              // table cannot carry a bare "of" without rewriting a name.
+              : '${fmt(target)} · ${goals.length} goal${goals.length == 1 ? '' : 's'}',
           lines: [
             for (final g in goals.take(3))
               '${g.name} · ${Numerals.percent(g.targetAmount > 0 ? g.currentAmount / g.targetAmount * 100 : 0)}'

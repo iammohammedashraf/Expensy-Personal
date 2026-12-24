@@ -203,6 +203,24 @@ class $AccountsTable extends Accounts
   late final GeneratedColumn<String> savingsLockUntil = GeneratedColumn<String>(
       'savings_lock_until', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _statementAmountMeta =
+      const VerificationMeta('statementAmount');
+  @override
+  late final GeneratedColumn<double> statementAmount = GeneratedColumn<double>(
+      'statement_amount', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _statementAmountDateMeta =
+      const VerificationMeta('statementAmountDate');
+  @override
+  late final GeneratedColumn<String> statementAmountDate =
+      GeneratedColumn<String>('statement_amount_date', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _statementAmountSourceMeta =
+      const VerificationMeta('statementAmountSource');
+  @override
+  late final GeneratedColumn<String> statementAmountSource =
+      GeneratedColumn<String>('statement_amount_source', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -234,7 +252,10 @@ class $AccountsTable extends Accounts
         walletPhone,
         savingsTarget,
         savingsYield,
-        savingsLockUntil
+        savingsLockUntil,
+        statementAmount,
+        statementAmountDate,
+        statementAmountSource
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -418,6 +439,24 @@ class $AccountsTable extends Accounts
           savingsLockUntil.isAcceptableOrUnknown(
               data['savings_lock_until']!, _savingsLockUntilMeta));
     }
+    if (data.containsKey('statement_amount')) {
+      context.handle(
+          _statementAmountMeta,
+          statementAmount.isAcceptableOrUnknown(
+              data['statement_amount']!, _statementAmountMeta));
+    }
+    if (data.containsKey('statement_amount_date')) {
+      context.handle(
+          _statementAmountDateMeta,
+          statementAmountDate.isAcceptableOrUnknown(
+              data['statement_amount_date']!, _statementAmountDateMeta));
+    }
+    if (data.containsKey('statement_amount_source')) {
+      context.handle(
+          _statementAmountSourceMeta,
+          statementAmountSource.isAcceptableOrUnknown(
+              data['statement_amount_source']!, _statementAmountSourceMeta));
+    }
     return context;
   }
 
@@ -488,6 +527,13 @@ class $AccountsTable extends Accounts
           .read(DriftSqlType.double, data['${effectivePrefix}savings_yield']),
       savingsLockUntil: attachedDatabase.typeMapping.read(
           DriftSqlType.string, data['${effectivePrefix}savings_lock_until']),
+      statementAmount: attachedDatabase.typeMapping.read(
+          DriftSqlType.double, data['${effectivePrefix}statement_amount']),
+      statementAmountDate: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}statement_amount_date']),
+      statementAmountSource: attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}statement_amount_source']),
     );
   }
 
@@ -528,6 +574,14 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
   final double? savingsTarget;
   final double? savingsYield;
   final String? savingsLockUntil;
+
+  /// The statement figure and the statement it belongs to, with where the
+  /// figure came from: 'bank' (a message he accepted), 'typed' (his own
+  /// number) or 'calculated' (the app's arithmetic). One slot, one row on the
+  /// card page, and the source always visible beside it.
+  final double? statementAmount;
+  final String? statementAmountDate;
+  final String? statementAmountSource;
   const AccountEntry(
       {required this.id,
       required this.name,
@@ -558,7 +612,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       this.walletPhone,
       this.savingsTarget,
       this.savingsYield,
-      this.savingsLockUntil});
+      this.savingsLockUntil,
+      this.statementAmount,
+      this.statementAmountDate,
+      this.statementAmountSource});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -628,6 +685,15 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
     }
     if (!nullToAbsent || savingsLockUntil != null) {
       map['savings_lock_until'] = Variable<String>(savingsLockUntil);
+    }
+    if (!nullToAbsent || statementAmount != null) {
+      map['statement_amount'] = Variable<double>(statementAmount);
+    }
+    if (!nullToAbsent || statementAmountDate != null) {
+      map['statement_amount_date'] = Variable<String>(statementAmountDate);
+    }
+    if (!nullToAbsent || statementAmountSource != null) {
+      map['statement_amount_source'] = Variable<String>(statementAmountSource);
     }
     return map;
   }
@@ -700,6 +766,15 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       savingsLockUntil: savingsLockUntil == null && nullToAbsent
           ? const Value.absent()
           : Value(savingsLockUntil),
+      statementAmount: statementAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statementAmount),
+      statementAmountDate: statementAmountDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statementAmountDate),
+      statementAmountSource: statementAmountSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statementAmountSource),
     );
   }
 
@@ -742,6 +817,11 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       savingsTarget: serializer.fromJson<double?>(json['savingsTarget']),
       savingsYield: serializer.fromJson<double?>(json['savingsYield']),
       savingsLockUntil: serializer.fromJson<String?>(json['savingsLockUntil']),
+      statementAmount: serializer.fromJson<double?>(json['statementAmount']),
+      statementAmountDate:
+          serializer.fromJson<String?>(json['statementAmountDate']),
+      statementAmountSource:
+          serializer.fromJson<String?>(json['statementAmountSource']),
     );
   }
   @override
@@ -779,6 +859,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       'savingsTarget': serializer.toJson<double?>(savingsTarget),
       'savingsYield': serializer.toJson<double?>(savingsYield),
       'savingsLockUntil': serializer.toJson<String?>(savingsLockUntil),
+      'statementAmount': serializer.toJson<double?>(statementAmount),
+      'statementAmountDate': serializer.toJson<String?>(statementAmountDate),
+      'statementAmountSource':
+          serializer.toJson<String?>(statementAmountSource),
     };
   }
 
@@ -812,7 +896,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           Value<String?> walletPhone = const Value.absent(),
           Value<double?> savingsTarget = const Value.absent(),
           Value<double?> savingsYield = const Value.absent(),
-          Value<String?> savingsLockUntil = const Value.absent()}) =>
+          Value<String?> savingsLockUntil = const Value.absent(),
+          Value<double?> statementAmount = const Value.absent(),
+          Value<String?> statementAmountDate = const Value.absent(),
+          Value<String?> statementAmountSource = const Value.absent()}) =>
       AccountEntry(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -863,6 +950,15 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
         savingsLockUntil: savingsLockUntil.present
             ? savingsLockUntil.value
             : this.savingsLockUntil,
+        statementAmount: statementAmount.present
+            ? statementAmount.value
+            : this.statementAmount,
+        statementAmountDate: statementAmountDate.present
+            ? statementAmountDate.value
+            : this.statementAmountDate,
+        statementAmountSource: statementAmountSource.present
+            ? statementAmountSource.value
+            : this.statementAmountSource,
       );
   AccountEntry copyWithCompanion(AccountsCompanion data) {
     return AccountEntry(
@@ -931,6 +1027,15 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
       savingsLockUntil: data.savingsLockUntil.present
           ? data.savingsLockUntil.value
           : this.savingsLockUntil,
+      statementAmount: data.statementAmount.present
+          ? data.statementAmount.value
+          : this.statementAmount,
+      statementAmountDate: data.statementAmountDate.present
+          ? data.statementAmountDate.value
+          : this.statementAmountDate,
+      statementAmountSource: data.statementAmountSource.present
+          ? data.statementAmountSource.value
+          : this.statementAmountSource,
     );
   }
 
@@ -966,7 +1071,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           ..write('walletPhone: $walletPhone, ')
           ..write('savingsTarget: $savingsTarget, ')
           ..write('savingsYield: $savingsYield, ')
-          ..write('savingsLockUntil: $savingsLockUntil')
+          ..write('savingsLockUntil: $savingsLockUntil, ')
+          ..write('statementAmount: $statementAmount, ')
+          ..write('statementAmountDate: $statementAmountDate, ')
+          ..write('statementAmountSource: $statementAmountSource')
           ..write(')'))
         .toString();
   }
@@ -1002,7 +1110,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
         walletPhone,
         savingsTarget,
         savingsYield,
-        savingsLockUntil
+        savingsLockUntil,
+        statementAmount,
+        statementAmountDate,
+        statementAmountSource
       ]);
   @override
   bool operator ==(Object other) =>
@@ -1037,7 +1148,10 @@ class AccountEntry extends DataClass implements Insertable<AccountEntry> {
           other.walletPhone == this.walletPhone &&
           other.savingsTarget == this.savingsTarget &&
           other.savingsYield == this.savingsYield &&
-          other.savingsLockUntil == this.savingsLockUntil);
+          other.savingsLockUntil == this.savingsLockUntil &&
+          other.statementAmount == this.statementAmount &&
+          other.statementAmountDate == this.statementAmountDate &&
+          other.statementAmountSource == this.statementAmountSource);
 }
 
 class AccountsCompanion extends UpdateCompanion<AccountEntry> {
@@ -1071,6 +1185,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
   final Value<double?> savingsTarget;
   final Value<double?> savingsYield;
   final Value<String?> savingsLockUntil;
+  final Value<double?> statementAmount;
+  final Value<String?> statementAmountDate;
+  final Value<String?> statementAmountSource;
   final Value<int> rowid;
   const AccountsCompanion({
     this.id = const Value.absent(),
@@ -1103,6 +1220,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     this.savingsTarget = const Value.absent(),
     this.savingsYield = const Value.absent(),
     this.savingsLockUntil = const Value.absent(),
+    this.statementAmount = const Value.absent(),
+    this.statementAmountDate = const Value.absent(),
+    this.statementAmountSource = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AccountsCompanion.insert({
@@ -1136,6 +1256,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     this.savingsTarget = const Value.absent(),
     this.savingsYield = const Value.absent(),
     this.savingsLockUntil = const Value.absent(),
+    this.statementAmount = const Value.absent(),
+    this.statementAmountDate = const Value.absent(),
+    this.statementAmountSource = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -1174,6 +1297,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     Expression<double>? savingsTarget,
     Expression<double>? savingsYield,
     Expression<String>? savingsLockUntil,
+    Expression<double>? statementAmount,
+    Expression<String>? statementAmountDate,
+    Expression<String>? statementAmountSource,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1211,6 +1337,11 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       if (savingsTarget != null) 'savings_target': savingsTarget,
       if (savingsYield != null) 'savings_yield': savingsYield,
       if (savingsLockUntil != null) 'savings_lock_until': savingsLockUntil,
+      if (statementAmount != null) 'statement_amount': statementAmount,
+      if (statementAmountDate != null)
+        'statement_amount_date': statementAmountDate,
+      if (statementAmountSource != null)
+        'statement_amount_source': statementAmountSource,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1246,6 +1377,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       Value<double?>? savingsTarget,
       Value<double?>? savingsYield,
       Value<String?>? savingsLockUntil,
+      Value<double?>? statementAmount,
+      Value<String?>? statementAmountDate,
+      Value<String?>? statementAmountSource,
       Value<int>? rowid}) {
     return AccountsCompanion(
       id: id ?? this.id,
@@ -1280,6 +1414,10 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
       savingsTarget: savingsTarget ?? this.savingsTarget,
       savingsYield: savingsYield ?? this.savingsYield,
       savingsLockUntil: savingsLockUntil ?? this.savingsLockUntil,
+      statementAmount: statementAmount ?? this.statementAmount,
+      statementAmountDate: statementAmountDate ?? this.statementAmountDate,
+      statementAmountSource:
+          statementAmountSource ?? this.statementAmountSource,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1380,6 +1518,17 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
     if (savingsLockUntil.present) {
       map['savings_lock_until'] = Variable<String>(savingsLockUntil.value);
     }
+    if (statementAmount.present) {
+      map['statement_amount'] = Variable<double>(statementAmount.value);
+    }
+    if (statementAmountDate.present) {
+      map['statement_amount_date'] =
+          Variable<String>(statementAmountDate.value);
+    }
+    if (statementAmountSource.present) {
+      map['statement_amount_source'] =
+          Variable<String>(statementAmountSource.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1419,6 +1568,9 @@ class AccountsCompanion extends UpdateCompanion<AccountEntry> {
           ..write('savingsTarget: $savingsTarget, ')
           ..write('savingsYield: $savingsYield, ')
           ..write('savingsLockUntil: $savingsLockUntil, ')
+          ..write('statementAmount: $statementAmount, ')
+          ..write('statementAmountDate: $statementAmountDate, ')
+          ..write('statementAmountSource: $statementAmountSource, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14819,6 +14971,494 @@ class ActivityLogCompanion extends UpdateCompanion<ActivityLogEntry> {
   }
 }
 
+class $BankMessagesTable extends BankMessages
+    with TableInfo<$BankMessagesTable, BankMessageEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BankMessagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _senderMeta = const VerificationMeta('sender');
+  @override
+  late final GeneratedColumn<String> sender = GeneratedColumn<String>(
+      'sender', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+      'body', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _receivedAtMeta =
+      const VerificationMeta('receivedAt');
+  @override
+  late final GeneratedColumn<String> receivedAt = GeneratedColumn<String>(
+      'received_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _storedAtMeta =
+      const VerificationMeta('storedAt');
+  @override
+  late final GeneratedColumn<String> storedAt = GeneratedColumn<String>(
+      'stored_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+      'state', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('pending'));
+  static const VerificationMeta _parseJsonMeta =
+      const VerificationMeta('parseJson');
+  @override
+  late final GeneratedColumn<String> parseJson = GeneratedColumn<String>(
+      'parse_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _transactionIdMeta =
+      const VerificationMeta('transactionId');
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+      'transaction_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _decidedAtMeta =
+      const VerificationMeta('decidedAt');
+  @override
+  late final GeneratedColumn<String> decidedAt = GeneratedColumn<String>(
+      'decided_at', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        sender,
+        body,
+        receivedAt,
+        storedAt,
+        state,
+        parseJson,
+        transactionId,
+        decidedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bank_messages';
+  @override
+  VerificationContext validateIntegrity(Insertable<BankMessageEntry> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('sender')) {
+      context.handle(_senderMeta,
+          sender.isAcceptableOrUnknown(data['sender']!, _senderMeta));
+    } else if (isInserting) {
+      context.missing(_senderMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+          _bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('received_at')) {
+      context.handle(
+          _receivedAtMeta,
+          receivedAt.isAcceptableOrUnknown(
+              data['received_at']!, _receivedAtMeta));
+    } else if (isInserting) {
+      context.missing(_receivedAtMeta);
+    }
+    if (data.containsKey('stored_at')) {
+      context.handle(_storedAtMeta,
+          storedAt.isAcceptableOrUnknown(data['stored_at']!, _storedAtMeta));
+    } else if (isInserting) {
+      context.missing(_storedAtMeta);
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+          _stateMeta, state.isAcceptableOrUnknown(data['state']!, _stateMeta));
+    }
+    if (data.containsKey('parse_json')) {
+      context.handle(_parseJsonMeta,
+          parseJson.isAcceptableOrUnknown(data['parse_json']!, _parseJsonMeta));
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+          _transactionIdMeta,
+          transactionId.isAcceptableOrUnknown(
+              data['transaction_id']!, _transactionIdMeta));
+    }
+    if (data.containsKey('decided_at')) {
+      context.handle(_decidedAtMeta,
+          decidedAt.isAcceptableOrUnknown(data['decided_at']!, _decidedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BankMessageEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BankMessageEntry(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      sender: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sender'])!,
+      body: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}body'])!,
+      receivedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}received_at'])!,
+      storedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}stored_at'])!,
+      state: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}state'])!,
+      parseJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}parse_json']),
+      transactionId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}transaction_id']),
+      decidedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}decided_at']),
+    );
+  }
+
+  @override
+  $BankMessagesTable createAlias(String alias) {
+    return $BankMessagesTable(attachedDatabase, alias);
+  }
+}
+
+class BankMessageEntry extends DataClass
+    implements Insertable<BankMessageEntry> {
+  /// The phone's own id for the message, or a digest of (sender, time, text)
+  /// when the phone had none. The primary key, so one message is one row
+  /// however often the inbox is read.
+  final String id;
+  final String sender;
+  final String body;
+
+  /// When the phone received it, and when this app first stored it.
+  final String receivedAt;
+  final String storedAt;
+
+  /// 'pending' until he decides, then 'accepted' or 'rejected'.
+  final String state;
+
+  /// The parse, as JSON: kind, amount, currency, last4, merchant, date and the
+  /// statement figures. Null when the reader understood nothing.
+  final String? parseJson;
+
+  /// The entry acceptance wrote, when it wrote one. Null on a rejected
+  /// message and on one whose kind writes nothing.
+  final String? transactionId;
+  final String? decidedAt;
+  const BankMessageEntry(
+      {required this.id,
+      required this.sender,
+      required this.body,
+      required this.receivedAt,
+      required this.storedAt,
+      required this.state,
+      this.parseJson,
+      this.transactionId,
+      this.decidedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['sender'] = Variable<String>(sender);
+    map['body'] = Variable<String>(body);
+    map['received_at'] = Variable<String>(receivedAt);
+    map['stored_at'] = Variable<String>(storedAt);
+    map['state'] = Variable<String>(state);
+    if (!nullToAbsent || parseJson != null) {
+      map['parse_json'] = Variable<String>(parseJson);
+    }
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<String>(transactionId);
+    }
+    if (!nullToAbsent || decidedAt != null) {
+      map['decided_at'] = Variable<String>(decidedAt);
+    }
+    return map;
+  }
+
+  BankMessagesCompanion toCompanion(bool nullToAbsent) {
+    return BankMessagesCompanion(
+      id: Value(id),
+      sender: Value(sender),
+      body: Value(body),
+      receivedAt: Value(receivedAt),
+      storedAt: Value(storedAt),
+      state: Value(state),
+      parseJson: parseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parseJson),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
+      decidedAt: decidedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(decidedAt),
+    );
+  }
+
+  factory BankMessageEntry.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BankMessageEntry(
+      id: serializer.fromJson<String>(json['id']),
+      sender: serializer.fromJson<String>(json['sender']),
+      body: serializer.fromJson<String>(json['body']),
+      receivedAt: serializer.fromJson<String>(json['receivedAt']),
+      storedAt: serializer.fromJson<String>(json['storedAt']),
+      state: serializer.fromJson<String>(json['state']),
+      parseJson: serializer.fromJson<String?>(json['parseJson']),
+      transactionId: serializer.fromJson<String?>(json['transactionId']),
+      decidedAt: serializer.fromJson<String?>(json['decidedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sender': serializer.toJson<String>(sender),
+      'body': serializer.toJson<String>(body),
+      'receivedAt': serializer.toJson<String>(receivedAt),
+      'storedAt': serializer.toJson<String>(storedAt),
+      'state': serializer.toJson<String>(state),
+      'parseJson': serializer.toJson<String?>(parseJson),
+      'transactionId': serializer.toJson<String?>(transactionId),
+      'decidedAt': serializer.toJson<String?>(decidedAt),
+    };
+  }
+
+  BankMessageEntry copyWith(
+          {String? id,
+          String? sender,
+          String? body,
+          String? receivedAt,
+          String? storedAt,
+          String? state,
+          Value<String?> parseJson = const Value.absent(),
+          Value<String?> transactionId = const Value.absent(),
+          Value<String?> decidedAt = const Value.absent()}) =>
+      BankMessageEntry(
+        id: id ?? this.id,
+        sender: sender ?? this.sender,
+        body: body ?? this.body,
+        receivedAt: receivedAt ?? this.receivedAt,
+        storedAt: storedAt ?? this.storedAt,
+        state: state ?? this.state,
+        parseJson: parseJson.present ? parseJson.value : this.parseJson,
+        transactionId:
+            transactionId.present ? transactionId.value : this.transactionId,
+        decidedAt: decidedAt.present ? decidedAt.value : this.decidedAt,
+      );
+  BankMessageEntry copyWithCompanion(BankMessagesCompanion data) {
+    return BankMessageEntry(
+      id: data.id.present ? data.id.value : this.id,
+      sender: data.sender.present ? data.sender.value : this.sender,
+      body: data.body.present ? data.body.value : this.body,
+      receivedAt:
+          data.receivedAt.present ? data.receivedAt.value : this.receivedAt,
+      storedAt: data.storedAt.present ? data.storedAt.value : this.storedAt,
+      state: data.state.present ? data.state.value : this.state,
+      parseJson: data.parseJson.present ? data.parseJson.value : this.parseJson,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      decidedAt: data.decidedAt.present ? data.decidedAt.value : this.decidedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankMessageEntry(')
+          ..write('id: $id, ')
+          ..write('sender: $sender, ')
+          ..write('body: $body, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('storedAt: $storedAt, ')
+          ..write('state: $state, ')
+          ..write('parseJson: $parseJson, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('decidedAt: $decidedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, sender, body, receivedAt, storedAt, state,
+      parseJson, transactionId, decidedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BankMessageEntry &&
+          other.id == this.id &&
+          other.sender == this.sender &&
+          other.body == this.body &&
+          other.receivedAt == this.receivedAt &&
+          other.storedAt == this.storedAt &&
+          other.state == this.state &&
+          other.parseJson == this.parseJson &&
+          other.transactionId == this.transactionId &&
+          other.decidedAt == this.decidedAt);
+}
+
+class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
+  final Value<String> id;
+  final Value<String> sender;
+  final Value<String> body;
+  final Value<String> receivedAt;
+  final Value<String> storedAt;
+  final Value<String> state;
+  final Value<String?> parseJson;
+  final Value<String?> transactionId;
+  final Value<String?> decidedAt;
+  final Value<int> rowid;
+  const BankMessagesCompanion({
+    this.id = const Value.absent(),
+    this.sender = const Value.absent(),
+    this.body = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+    this.storedAt = const Value.absent(),
+    this.state = const Value.absent(),
+    this.parseJson = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.decidedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BankMessagesCompanion.insert({
+    required String id,
+    required String sender,
+    required String body,
+    required String receivedAt,
+    required String storedAt,
+    this.state = const Value.absent(),
+    this.parseJson = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.decidedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        sender = Value(sender),
+        body = Value(body),
+        receivedAt = Value(receivedAt),
+        storedAt = Value(storedAt);
+  static Insertable<BankMessageEntry> custom({
+    Expression<String>? id,
+    Expression<String>? sender,
+    Expression<String>? body,
+    Expression<String>? receivedAt,
+    Expression<String>? storedAt,
+    Expression<String>? state,
+    Expression<String>? parseJson,
+    Expression<String>? transactionId,
+    Expression<String>? decidedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sender != null) 'sender': sender,
+      if (body != null) 'body': body,
+      if (receivedAt != null) 'received_at': receivedAt,
+      if (storedAt != null) 'stored_at': storedAt,
+      if (state != null) 'state': state,
+      if (parseJson != null) 'parse_json': parseJson,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (decidedAt != null) 'decided_at': decidedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BankMessagesCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? sender,
+      Value<String>? body,
+      Value<String>? receivedAt,
+      Value<String>? storedAt,
+      Value<String>? state,
+      Value<String?>? parseJson,
+      Value<String?>? transactionId,
+      Value<String?>? decidedAt,
+      Value<int>? rowid}) {
+    return BankMessagesCompanion(
+      id: id ?? this.id,
+      sender: sender ?? this.sender,
+      body: body ?? this.body,
+      receivedAt: receivedAt ?? this.receivedAt,
+      storedAt: storedAt ?? this.storedAt,
+      state: state ?? this.state,
+      parseJson: parseJson ?? this.parseJson,
+      transactionId: transactionId ?? this.transactionId,
+      decidedAt: decidedAt ?? this.decidedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sender.present) {
+      map['sender'] = Variable<String>(sender.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (receivedAt.present) {
+      map['received_at'] = Variable<String>(receivedAt.value);
+    }
+    if (storedAt.present) {
+      map['stored_at'] = Variable<String>(storedAt.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (parseJson.present) {
+      map['parse_json'] = Variable<String>(parseJson.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (decidedAt.present) {
+      map['decided_at'] = Variable<String>(decidedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankMessagesCompanion(')
+          ..write('id: $id, ')
+          ..write('sender: $sender, ')
+          ..write('body: $body, ')
+          ..write('receivedAt: $receivedAt, ')
+          ..write('storedAt: $storedAt, ')
+          ..write('state: $state, ')
+          ..write('parseJson: $parseJson, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('decidedAt: $decidedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -14857,6 +15497,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BalanceEditsTable balanceEdits = $BalanceEditsTable(this);
   late final $BillSharesTable billShares = $BillSharesTable(this);
   late final $ActivityLogTable activityLog = $ActivityLogTable(this);
+  late final $BankMessagesTable bankMessages = $BankMessagesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14888,7 +15529,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         lendedPayments,
         balanceEdits,
         billShares,
-        activityLog
+        activityLog,
+        bankMessages
       ];
 }
 
@@ -14923,6 +15565,9 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<double?> savingsTarget,
   Value<double?> savingsYield,
   Value<String?> savingsLockUntil,
+  Value<double?> statementAmount,
+  Value<String?> statementAmountDate,
+  Value<String?> statementAmountSource,
   Value<int> rowid,
 });
 typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
@@ -14956,6 +15601,9 @@ typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<double?> savingsTarget,
   Value<double?> savingsYield,
   Value<String?> savingsLockUntil,
+  Value<double?> statementAmount,
+  Value<String?> statementAmountDate,
+  Value<String?> statementAmountSource,
   Value<int> rowid,
 });
 
@@ -15068,6 +15716,18 @@ class $$AccountsTableFilterComposer
 
   ColumnFilters<String> get savingsLockUntil => $composableBuilder(
       column: $table.savingsLockUntil,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get statementAmount => $composableBuilder(
+      column: $table.statementAmount,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get statementAmountDate => $composableBuilder(
+      column: $table.statementAmountDate,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get statementAmountSource => $composableBuilder(
+      column: $table.statementAmountSource,
       builder: (column) => ColumnFilters(column));
 }
 
@@ -15184,6 +15844,18 @@ class $$AccountsTableOrderingComposer
   ColumnOrderings<String> get savingsLockUntil => $composableBuilder(
       column: $table.savingsLockUntil,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get statementAmount => $composableBuilder(
+      column: $table.statementAmount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get statementAmountDate => $composableBuilder(
+      column: $table.statementAmountDate,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get statementAmountSource => $composableBuilder(
+      column: $table.statementAmountSource,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$AccountsTableAnnotationComposer
@@ -15284,6 +15956,15 @@ class $$AccountsTableAnnotationComposer
 
   GeneratedColumn<String> get savingsLockUntil => $composableBuilder(
       column: $table.savingsLockUntil, builder: (column) => column);
+
+  GeneratedColumn<double> get statementAmount => $composableBuilder(
+      column: $table.statementAmount, builder: (column) => column);
+
+  GeneratedColumn<String> get statementAmountDate => $composableBuilder(
+      column: $table.statementAmountDate, builder: (column) => column);
+
+  GeneratedColumn<String> get statementAmountSource => $composableBuilder(
+      column: $table.statementAmountSource, builder: (column) => column);
 }
 
 class $$AccountsTableTableManager extends RootTableManager<
@@ -15339,6 +16020,9 @@ class $$AccountsTableTableManager extends RootTableManager<
             Value<double?> savingsTarget = const Value.absent(),
             Value<double?> savingsYield = const Value.absent(),
             Value<String?> savingsLockUntil = const Value.absent(),
+            Value<double?> statementAmount = const Value.absent(),
+            Value<String?> statementAmountDate = const Value.absent(),
+            Value<String?> statementAmountSource = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AccountsCompanion(
@@ -15372,6 +16056,9 @@ class $$AccountsTableTableManager extends RootTableManager<
             savingsTarget: savingsTarget,
             savingsYield: savingsYield,
             savingsLockUntil: savingsLockUntil,
+            statementAmount: statementAmount,
+            statementAmountDate: statementAmountDate,
+            statementAmountSource: statementAmountSource,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -15405,6 +16092,9 @@ class $$AccountsTableTableManager extends RootTableManager<
             Value<double?> savingsTarget = const Value.absent(),
             Value<double?> savingsYield = const Value.absent(),
             Value<String?> savingsLockUntil = const Value.absent(),
+            Value<double?> statementAmount = const Value.absent(),
+            Value<String?> statementAmountDate = const Value.absent(),
+            Value<String?> statementAmountSource = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               AccountsCompanion.insert(
@@ -15438,6 +16128,9 @@ class $$AccountsTableTableManager extends RootTableManager<
             savingsTarget: savingsTarget,
             savingsYield: savingsYield,
             savingsLockUntil: savingsLockUntil,
+            statementAmount: statementAmount,
+            statementAmountDate: statementAmountDate,
+            statementAmountSource: statementAmountSource,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -22068,6 +22761,244 @@ typedef $$ActivityLogTableProcessedTableManager = ProcessedTableManager<
     ),
     ActivityLogEntry,
     PrefetchHooks Function()>;
+typedef $$BankMessagesTableCreateCompanionBuilder = BankMessagesCompanion
+    Function({
+  required String id,
+  required String sender,
+  required String body,
+  required String receivedAt,
+  required String storedAt,
+  Value<String> state,
+  Value<String?> parseJson,
+  Value<String?> transactionId,
+  Value<String?> decidedAt,
+  Value<int> rowid,
+});
+typedef $$BankMessagesTableUpdateCompanionBuilder = BankMessagesCompanion
+    Function({
+  Value<String> id,
+  Value<String> sender,
+  Value<String> body,
+  Value<String> receivedAt,
+  Value<String> storedAt,
+  Value<String> state,
+  Value<String?> parseJson,
+  Value<String?> transactionId,
+  Value<String?> decidedAt,
+  Value<int> rowid,
+});
+
+class $$BankMessagesTableFilterComposer
+    extends Composer<_$AppDatabase, $BankMessagesTable> {
+  $$BankMessagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sender => $composableBuilder(
+      column: $table.sender, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get receivedAt => $composableBuilder(
+      column: $table.receivedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get storedAt => $composableBuilder(
+      column: $table.storedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get state => $composableBuilder(
+      column: $table.state, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get parseJson => $composableBuilder(
+      column: $table.parseJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get transactionId => $composableBuilder(
+      column: $table.transactionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get decidedAt => $composableBuilder(
+      column: $table.decidedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$BankMessagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BankMessagesTable> {
+  $$BankMessagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sender => $composableBuilder(
+      column: $table.sender, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get receivedAt => $composableBuilder(
+      column: $table.receivedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get storedAt => $composableBuilder(
+      column: $table.storedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get state => $composableBuilder(
+      column: $table.state, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get parseJson => $composableBuilder(
+      column: $table.parseJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get transactionId => $composableBuilder(
+      column: $table.transactionId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get decidedAt => $composableBuilder(
+      column: $table.decidedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$BankMessagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BankMessagesTable> {
+  $$BankMessagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sender =>
+      $composableBuilder(column: $table.sender, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get receivedAt => $composableBuilder(
+      column: $table.receivedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get storedAt =>
+      $composableBuilder(column: $table.storedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get parseJson =>
+      $composableBuilder(column: $table.parseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get transactionId => $composableBuilder(
+      column: $table.transactionId, builder: (column) => column);
+
+  GeneratedColumn<String> get decidedAt =>
+      $composableBuilder(column: $table.decidedAt, builder: (column) => column);
+}
+
+class $$BankMessagesTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $BankMessagesTable,
+    BankMessageEntry,
+    $$BankMessagesTableFilterComposer,
+    $$BankMessagesTableOrderingComposer,
+    $$BankMessagesTableAnnotationComposer,
+    $$BankMessagesTableCreateCompanionBuilder,
+    $$BankMessagesTableUpdateCompanionBuilder,
+    (
+      BankMessageEntry,
+      BaseReferences<_$AppDatabase, $BankMessagesTable, BankMessageEntry>
+    ),
+    BankMessageEntry,
+    PrefetchHooks Function()> {
+  $$BankMessagesTableTableManager(_$AppDatabase db, $BankMessagesTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BankMessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BankMessagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BankMessagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> sender = const Value.absent(),
+            Value<String> body = const Value.absent(),
+            Value<String> receivedAt = const Value.absent(),
+            Value<String> storedAt = const Value.absent(),
+            Value<String> state = const Value.absent(),
+            Value<String?> parseJson = const Value.absent(),
+            Value<String?> transactionId = const Value.absent(),
+            Value<String?> decidedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BankMessagesCompanion(
+            id: id,
+            sender: sender,
+            body: body,
+            receivedAt: receivedAt,
+            storedAt: storedAt,
+            state: state,
+            parseJson: parseJson,
+            transactionId: transactionId,
+            decidedAt: decidedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String sender,
+            required String body,
+            required String receivedAt,
+            required String storedAt,
+            Value<String> state = const Value.absent(),
+            Value<String?> parseJson = const Value.absent(),
+            Value<String?> transactionId = const Value.absent(),
+            Value<String?> decidedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              BankMessagesCompanion.insert(
+            id: id,
+            sender: sender,
+            body: body,
+            receivedAt: receivedAt,
+            storedAt: storedAt,
+            state: state,
+            parseJson: parseJson,
+            transactionId: transactionId,
+            decidedAt: decidedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$BankMessagesTable, BankMessageEntry>(table),
+                    BaseReferences<_$AppDatabase, $BankMessagesTable,
+                        BankMessageEntry>(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$BankMessagesTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $BankMessagesTable,
+    BankMessageEntry,
+    $$BankMessagesTableFilterComposer,
+    $$BankMessagesTableOrderingComposer,
+    $$BankMessagesTableAnnotationComposer,
+    $$BankMessagesTableCreateCompanionBuilder,
+    $$BankMessagesTableUpdateCompanionBuilder,
+    (
+      BankMessageEntry,
+      BaseReferences<_$AppDatabase, $BankMessagesTable, BankMessageEntry>
+    ),
+    BankMessageEntry,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -22127,4 +23058,6 @@ class $AppDatabaseManager {
       $$BillSharesTableTableManager(_db, _db.billShares);
   $$ActivityLogTableTableManager get activityLog =>
       $$ActivityLogTableTableManager(_db, _db.activityLog);
+  $$BankMessagesTableTableManager get bankMessages =>
+      $$BankMessagesTableTableManager(_db, _db.bankMessages);
 }

@@ -13,11 +13,11 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/theme/ember.dart';
-import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/widgets/transactions/transaction_row.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
+import 'support/frame_locale.dart';
 
 
 
@@ -84,7 +84,7 @@ void main() {
   tearDown(() async {
     await db.close();
     AppDatabase.setInstanceForTesting(null);
-    Numerals.setArabicIndic(false);
+    clearFrameLocale();
   });
 
   for (final locale in const ['en', 'ar']) {
@@ -97,7 +97,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(

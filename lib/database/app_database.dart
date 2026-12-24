@@ -65,6 +65,7 @@ LazyDatabase _openConnection() {
   BalanceEdits,
   BillShares,
   ActivityLog,
+  BankMessages,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
@@ -77,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 48;
+  static const int currentSchemaVersion = 49;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -327,6 +328,29 @@ class AppDatabase extends _$AppDatabase {
               if (!await _hasColumn('transaction_presets', 'last_used_at')) {
                 await m.addColumn(
                     transactionPresets, transactionPresets.lastUsedAt);
+              }
+            }
+          }
+          if (from < 49) {
+            // The bank reader: one row per message the bank sent, with the
+            // parse kept beside the raw text, and the statement figure the
+            // card page reads with where it came from.
+            if (!await _hasTable('bank_messages')) {
+              await m.createTable(bankMessages);
+              await customStatement(
+                  'CREATE INDEX IF NOT EXISTS idx_bm_state ON bank_messages(state);');
+            }
+            if (await _hasTable('accounts')) {
+              for (final col in const [
+                'statement_amount',
+                'statement_amount_date',
+                'statement_amount_source',
+              ]) {
+                if (!await _hasColumn('accounts', col)) {
+                  await customStatement(
+                      'ALTER TABLE accounts ADD COLUMN $col '
+                      '${col == 'statement_amount' ? 'REAL' : 'TEXT'}');
+                }
               }
             }
           }

@@ -15,7 +15,6 @@ import 'theming_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:intl/intl.dart';
 import 'whats_new_screen.dart';
 import 'changelog_screen.dart';
 import 'trash_screen.dart';
@@ -31,6 +30,7 @@ import '../services/auto_backup_service.dart';
 import 'lock_screen.dart';
 import '../widgets/version_sheet.dart';
 import 'activity_log_screen.dart';
+import 'bank_reader_screen.dart';
 
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
@@ -1164,6 +1164,22 @@ class _SettingsBodyState extends State<SettingsBody> {
                               builder: (_) => const ActivityLogScreen())),
                     )),
                     const Divider(height: 1, indent: 56),
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
+                      key: const Key('openBankReader'),
+                      leading: Icon(Icons.sms_outlined, color: cs.primary),
+                      title: Text(l10n.bank_settingsTitle,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.bank_settingsSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const BankReaderScreen())),
+                    )),
+                    const Divider(height: 1, indent: 56),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
                       child: Row(children: [
@@ -1543,7 +1559,7 @@ String _backupStateLine(
   }
   final when = state.lastSuccessMs == 0
       ? l10n.settings_notSet
-      : Numerals.digits(DateFormat('d MMM',
+      : Numerals.digits(AppDate('d MMM',
               Localizations.maybeLocaleOf(context)?.toString())
           .format(DateTime.fromMillisecondsSinceEpoch(state.lastSuccessMs)));
   return '${l10n.settings_backupState} · '

@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+clerk:
+  en: Clerk
+  ar: كاتب
+  opened: 1.22.8.0.150
 prune:
   en: Prune
   ar: تشذيب
@@ -239,8 +243,28 @@ alloy: 1.22.6.0.146
 plumb: 1.22.7.0.147
 graft: 1.22.7.1.148
 prune: 1.22.7.2.149
+clerk: 1.22.8.0.150
 -->
 
+
+## [1.22.8.0.150] - 2026-12-24 · clerk
+
+### Added
+- **The app reads what the bank already sent you.** List the senders the bank writes from, and each message from them is kept exactly as it arrived and read for its amount, its currency, whether it was a charge or a payment, the card's last four digits, the merchant and the date. Nothing reaches an account until you accept it on the review screen, and a message it cannot read is shown as unrecognised with its raw text, so accepting it writes nothing.
+- **The activity log can act on what it remembers.** A row opens its destination, or lights the account, the ledger row or the budget row it belongs to, so an entry is one tap from where it happened.
+
+### Changed
+- **The unit sits where your language puts it.** The currency follows the figure in English and comes before it in Arabic, so the number is what reads first on an Arabic screen. One builder writes every signed amount, and nothing strips a unit off a finished string.
+- **One numeral set on a screen, and dates in its language.** A day header, a row's date and a confirm sheet's date are written in the screen's own language and its own numerals, whichever digits you have chosen.
+- **A transfer row is one row.** It is titled by its type and shows its two ends in one blended chip - CIB to Cash, and the arrow turns round in Arabic - and the detail card it opens draws the same title, the same chip and the same figure.
+- **The split sheet is the ledger row.** The payment sits at the top in the ledger's own row, one row per part with its share, and the parts added up in a total row, so the sum is on the screen. A long category name wraps instead of being cut, and a transaction with no recorded time stops printing a midnight.
+- **The loan payment sheet draws on the entry card**, like every other form that asks for a figure.
+- **Two figures are no longer both called safe to spend.** The budgets screen names each question its own name.
+- **Arabic counts take the plural they are owed.** Two takes the dual, and the strings that glued a number to a noun use ICU plurals like the rest.
+
+### Fixed
+- **A date with no language named is written in the screen's language**, instead of falling back to the process's own, which is what put a Latin month in an Arabic budgets line.
+- **The budgets card reconciles the figures it prints**, and its test now checks the daily figure against the three figures the card shows rather than against the provider.
 
 ## [1.22.7.2.149] - 2026-12-24 · prune
 
@@ -1269,6 +1293,25 @@ what-s-left: 1.20.0.0.118 1.21.1.0.120
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.8.0.150] - 2026-12-24 · clerk
+
+### مضاف
+- **التطبيق بقى يقرا اللي البنك بعته لك.** اكتب المرسلين اللي البنك بيبعت منهم، وكل رسالة منهم بتتحفظ زي ما جت بالظبط وبتتقرا عشان مبلغها وعملتها وهل هي خصم ولا دفعة وآخر أربع أرقام من الكارت والتاجر والتاريخ. مفيش حاجة بتوصل لحساب قبل ما توافق عليها في شاشة المراجعة، والرسالة اللي مش مفهومة بتتعرض مش مفهومة بنصها الخام، فلو وافقت عليها مفيش حاجة بتتكتب.
+- **سجل النشاط بقى بيتصرف على اللي فاكره.** السطر بيفتح مكانه، أو بينوّر الحساب أو سطر السجل أو سطر الميزانية اللي بيخصه، فالسجل على ضغطة من مكانه.
+
+### متغير
+- **الوحدة قعدت في المكان اللي لغتك بتحطه فيه.** العملة بتيجي بعد الرقم في الإنجليزي وقبله في العربي، فالرقم هو اللي بيتقرا الأول على شاشة عربية. وبنّاء واحد بيكتب كل مبلغ، ومفيش حاجة بتشيل الوحدة من نص جاهز.
+- **مجموعة أرقام واحدة على الشاشة، والتواريخ بلغتها.** عنوان اليوم وتاريخ السطر وتاريخ شيت التأكيد بيتكتبوا بلغة الشاشة وأرقامها، أيًا كان الأرقام اللي انت مختارها.
+- **سطر التحويل بقى سطر واحد.** عنوانه نوعه وبيوري طرفيه في شيب واحد مدموج - من CIB إلى Cash، والسهم بيلف في العربي - والكارت اللي بيفتحه بيرسم نفس العنوان ونفس الشيب ونفس الرقم.
+- **شيت التقسيم بقى سطر السجل.** الدفعة فوق في سطر السجل نفسه، وسطر لكل جزء بنصيبه، والأجزاء متجمّعة في سطر إجمالي، فالمجموع على الشاشة. واسم الفئة الطويل بيلف بدل ما يتقطع، والمعاملة اللي مش مسجّل لها وقت مابقاش بيطبع ١٢:٠٠.
+- **شيت دفع القرض بقى بيترسم على كارت الإدخال**، زي كل فورم بيطلب رقم.
+- **رقمين مابقوش الاتنين اسمهم آمن للصرف.** شاشة الميزانيات بقت تسمّي كل سؤال باسمه.
+- **الأعداد العربية بقت بتاخد صيغة الجمع اللي ليها.** الاتنين بياخدوا المثنى، والنصوص اللي كانت بتلزق رقم في اسم بقت على plurals زي الباقي.
+
+### مصلح
+- **التاريخ اللي مفيش له لغة متسمّاة بيتكتب بلغة الشاشة**، بدل ما يرجع للغة العملية نفسها، وده اللي حط شهر لاتيني في سطر ميزانية عربي.
+- **كارت الميزانيات بقى يوفّق بين الأرقام اللي بيطبعها**، واختباره بقى يقارن الرقم اليومي بالأرقام التلاتة اللي الكارت بيوريها بدل ما يقارنه بالمزوّد.
 
 ## [1.22.7.2.149] - 2026-12-24 · prune
 

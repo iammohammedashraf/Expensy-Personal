@@ -984,8 +984,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pacing_dailyBudget => 'ميزانية اليوم';
 
   @override
-  String pacing_safeToSpend(Object amount, Object days) {
-    return 'الصرف الآمن: $amount/يوم (متبقي $days أيام)';
+  String pacing_safeToSpend(Object amount, int days, String daysText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متبقي $daysText يوم',
+      many: 'متبقي $daysText يوماً',
+      few: 'متبقي $daysText أيام',
+      two: 'متبقي يومان',
+      one: 'متبقي يوم',
+    );
+    return 'الصرف الآمن: $amount/يوم ($_temp0)';
+  }
+
+  @override
+  String pacing_leftInBudget(Object amount, int days, String daysText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متبقي $daysText يوم',
+      many: 'متبقي $daysText يوماً',
+      few: 'متبقي $daysText أيام',
+      two: 'متبقي يومان',
+      one: 'متبقي يوم',
+    );
+    return 'متبقي في الباقة: $amount/يوم ($_temp0)';
   }
 
   @override
@@ -3546,6 +3569,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get split_total => 'الإجمالي';
+
+  @override
   String get transactions_splitBadge => 'مقسّم';
 
   @override
@@ -3556,7 +3582,7 @@ class AppLocalizationsAr extends AppLocalizations {
       other: '$countText جزء',
       many: '$countText جزءاً',
       few: '$countText أجزاء',
-      two: 'جزءين',
+      two: 'جزءان',
       one: 'جزء واحد',
     );
     return '$_temp0';
@@ -7532,4 +7558,217 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get presets_saveAsTemplate => 'حفظ كنموذج';
+
+  @override
+  String get bank_title => 'رسائل البنك';
+
+  @override
+  String get bank_settingsTitle => 'رسائل البنك';
+
+  @override
+  String get bank_settingsSubtitle =>
+      'اقرأ رسائل البنك عن البطاقة، وراجع ما فهمه التطبيق منها';
+
+  @override
+  String get bank_introTitle => 'التطبيق يقرأ ما أرسله البنك إليك';
+
+  @override
+  String get bank_introBody =>
+      'كل رسالة من مرسل تضيفه أدناه تُحفظ كما وصلت تمامًا، ويُقرأ منها المبلغ والعملة ونوع العملية (خصم أم سداد) وآخر أربعة أرقام في البطاقة والتاجر والتاريخ. ولا يُضاف شيء إلى حساباتك قبل أن تقبل الرسالة في شاشة المراجعة.';
+
+  @override
+  String get bank_introLimit =>
+      'لا يرى التطبيق إلا الرسائل التي تصل إلى هذا الهاتف، ومن المرسلين الذين تسمّيهم هنا فقط. والرسالة التي تصل والهاتف مغلق، أو التي لم يرسلها البنك أصلًا، لا يمكن قراءتها.';
+
+  @override
+  String get bank_permissionTitle => 'قراءة الرسائل';
+
+  @override
+  String get bank_permissionOn =>
+      'التطبيق مسموح له بقراءة الرسائل، ولا يقرأ إلا من المرسلين المذكورين أدناه.';
+
+  @override
+  String get bank_permissionOff =>
+      'لا يستطيع التطبيق قراءة الرسائل بعد. سيسألك أندرويد مرة واحدة، ولا يحفظ التطبيق شيئًا قبل موافقتك.';
+
+  @override
+  String get bank_permissionGranted => 'مسموح';
+
+  @override
+  String get bank_allow => 'السماح بقراءة الرسائل';
+
+  @override
+  String get bank_sendersTitle => 'رسائل مَن هي رسائل البنك';
+
+  @override
+  String get bank_sendersSub =>
+      'أضف المعرّف الذي يوقّع به البنك رسائله، مثل CIB، أو الرقم الذي يرسل منه. والمطابقة تتجاهل المسافات والشرطات ومقدمة الدولة.';
+
+  @override
+  String get bank_senderHint => 'CIB أو رقم';
+
+  @override
+  String get bank_addSender => 'إضافة مرسل';
+
+  @override
+  String get bank_noSenders =>
+      'لم يُضف مرسل بعد. ويبقى القارئ متوقفًا حتى تضيف واحدًا.';
+
+  @override
+  String get bank_scanNow => 'اقرأ الرسائل الآن';
+
+  @override
+  String get bank_scanning => 'جارٍ القراءة…';
+
+  @override
+  String get bank_scanNothingNew => 'لا توجد رسالة جديدة من هؤلاء المرسلين.';
+
+  @override
+  String get bank_reviewTitle => 'المراجعة';
+
+  @override
+  String get bank_reviewShowDecided => 'إظهار الرسائل المبتوت فيها';
+
+  @override
+  String bank_reviewPending(int count) {
+    return 'رسائل في انتظار قرارك: $count';
+  }
+
+  @override
+  String get bank_reviewNonePending => 'لا شيء في انتظار قرار';
+
+  @override
+  String get bank_reviewRule =>
+      'القبول يكتب القيد الذي تصفه الرسالة. والرفض لا يكتب شيئًا، ويُبقي الرسالة خارج القراءة التالية.';
+
+  @override
+  String get bank_reviewEmpty =>
+      'لا توجد رسالة في الانتظار. اقرأ الرسائل من الشاشة السابقة.';
+
+  @override
+  String get bank_reviewEmptyAll => 'لم تُقرأ أي رسالة بعد.';
+
+  @override
+  String bank_reviewWithCount(int count) {
+    return 'راجع الرسائل ($count)';
+  }
+
+  @override
+  String get bank_reviewAll => 'افتح شاشة المراجعة';
+
+  @override
+  String get bank_accept => 'قبول';
+
+  @override
+  String get bank_reject => 'رفض';
+
+  @override
+  String get bank_stateAccepted => 'مقبولة';
+
+  @override
+  String get bank_stateRejected => 'مرفوضة';
+
+  @override
+  String get bank_factAmount => 'المبلغ';
+
+  @override
+  String get bank_factCard => 'البطاقة';
+
+  @override
+  String get bank_factMerchant => 'التاجر';
+
+  @override
+  String get bank_factDate => 'التاريخ';
+
+  @override
+  String get bank_factMinimum => 'الحد الأدنى';
+
+  @override
+  String get bank_factDue => 'تاريخ السداد';
+
+  @override
+  String get bank_notUnderstood =>
+      'لم يُفهم من هذه الرسالة ما يكفي لكتابة قيد. ويمكن قبولها أو رفضها رغم ذلك.';
+
+  @override
+  String get bank_kindCharge => 'خصم على البطاقة';
+
+  @override
+  String get bank_kindPayment => 'سداد إلى البطاقة';
+
+  @override
+  String get bank_kindStatement => 'كشف حساب';
+
+  @override
+  String get bank_kindUnknown => 'رسالة غير معروفة';
+
+  @override
+  String get bank_decidedRejected => 'رُفضت. ولم يُكتب شيء.';
+
+  @override
+  String get bank_decidedEntry => 'قُبلت. وأُضيف القيد إلى البطاقة.';
+
+  @override
+  String get bank_decidedAlready =>
+      'قُبلت. هذا المبلغ مسجّل بالفعل في ذلك اليوم، فلم يُضف شيء.';
+
+  @override
+  String get bank_decidedStatement => 'قُبلت. وحُفظ مبلغ الكشف على البطاقة.';
+
+  @override
+  String get bank_decidedNeedsAccount =>
+      'البطاقة التي تذكرها الرسالة غير موجودة في التطبيق. ولم يُكتب شيء.';
+
+  @override
+  String get bank_decidedNothing => 'قُبلت. وهذه الرسالة لا تضيف قيدًا.';
+
+  @override
+  String get bank_statementSourceBank => 'من البنك';
+
+  @override
+  String get bank_statementSourceTyped => 'مكتوب بيدك';
+
+  @override
+  String get bank_statementSourceCalculated => 'محسوب';
+
+  @override
+  String activity_selectedCount(int count, String countText) {
+    return '$countText محددة';
+  }
+
+  @override
+  String get activity_edit => 'تعديل';
+
+  @override
+  String get activity_delete => 'حذف';
+
+  @override
+  String get activity_cancel => 'إلغاء';
+
+  @override
+  String get activity_editHint => 'التعديل يفتح نموذج العنصر نفسه';
+
+  @override
+  String get activity_editOneOnly => 'يمكن تعديل عنصر واحد في المرة.';
+
+  @override
+  String get activity_editUnavailable => 'هذا النوع لا نموذج تعديل له هنا';
+
+  @override
+  String activity_deleteTitle(int count, String countText) {
+    return 'حذف $countText من التطبيق؟';
+  }
+
+  @override
+  String get activity_deleteWarn =>
+      'ستُحذف من التطبيق نهائياً، وليس من هذا السجل فقط. لا يمكن التراجع.';
+
+  @override
+  String get activity_deleteTrashNote =>
+      'يمكن استعادة ما تحتفظ به سلة المهملات منها.';
+
+  @override
+  String activity_deletedDone(int count, String countText) {
+    return 'تم حذف $countText';
+  }
 }

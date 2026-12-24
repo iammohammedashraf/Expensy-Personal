@@ -14,6 +14,7 @@ import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import 'package:flutter/material.dart';
 
+import 'app_theme.dart';
 import 'glass.dart';
 import 'theme_tints.dart';
 import '../widgets/motion.dart';
@@ -1625,7 +1626,12 @@ double emberParseAmount(String text) {
 /// reads as he would type it.
 String emberAmountText(double value) {
   final s = value.toStringAsFixed(2);
-  return s.endsWith('.00') ? s.substring(0, s.length - 3) : s;
+  final plain = s.endsWith('.00') ? s.substring(0, s.length - 3) : s;
+  // Grouped the way the app writes every other figure, so a card seeded with
+  // an amount reads "5,000" beside one seeded from a formatted string that
+  // already carried the comma - and the keypad, which groups what is typed,
+  // does not change the number's shape the moment the person touches it.
+  return groupThousandsText(plain);
 }
 
 class _EmberAccountPicker extends StatefulWidget {
@@ -2573,10 +2579,16 @@ String emberDateTime(
 /// A whole date with its year, spelled in the language the app is in: the
 /// month is named in Arabic rather than left Latin on an Arabic page, and the
 /// day stays in front of it instead of being carried to the end of the line by
-/// bidi. English keeps the shape the app already writes.
-String emberDateLong(DateTime when, String localeName) {
+/// bidi. English keeps the shape the app already writes, and [pattern] is how
+/// a caller asks for the long month.
+///
+/// The locale is a parameter, not the global `Intl.defaultLocale`: a ledger
+/// header and the row under it have to read the same language even if the two
+/// are built at different moments.
+String emberDateLong(DateTime when, String localeName,
+    {String pattern = 'd MMM yyyy'}) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
-  if (!isArabic) return AppDate('d MMM yyyy').format(when);
+  if (!isArabic) return AppDate(pattern).format(when);
   const months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
@@ -2585,10 +2597,32 @@ String emberDateLong(DateTime when, String localeName) {
       '${when.day} ${months[when.month - 1]} ${when.year}');
 }
 
-String emberDateOnlyShort(DateTime when, String localeName) {
+/// A day header: "Tuesday, 22 December" or "الثلاثاء، ٢٢ ديسمبر".
+///
+/// The weekday is the app's word like the month is, and the figures are the
+/// app's numeral set, so a header cannot read English on an Arabic screen or
+/// write Latin digits above Arabic-Indic amounts. The locale is a parameter for
+/// the same reason it is on [emberDateLong]: the header is told the language of
+/// the screen it sits on, not the language of whatever loaded last.
+String emberWeekdayDate(DateTime when, String localeName) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
-  if (isArabic) return Numerals.digits('${when.day}/${when.month}');
-  return AppDate('d MMM').format(when);
+  if (!isArabic) return AppDate('EEEE, d MMMM', 'en').format(when);
+  const weekdays = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return Numerals.digits(
+      '${weekdays[when.weekday - 1]}، ${when.day} ${months[when.month - 1]}');
+}
+
+String emberDateOnlyShort(DateTime when, String localeName) {
+  // One shape in both languages: the day and the short month, "22 Dec" and
+  // "٢٢ ديسمبر". The Arabic side used to print "٢٢/١٢" and the same field read
+  // two different ways depending on the language of the screen.
+  return AppDate('d MMM', localeName).format(when);
 }
 
 String emberDateTimeShort(DateTime when, String localeName) {
@@ -2599,15 +2633,15 @@ String emberDateTimeShort(DateTime when, String localeName) {
       ? '$hour12:$minute ${when.hour < 12 ? 'ص' : 'م'}'
       : AppDate('h:mm a').format(when);
   if (isArabic) {
-    // The month follows the language, the digits follow the amounts: the app
-    // writes every figure in Latin digits, so the date does too. An Arabic
-    // month with Arabic-Indic figures in the same list was two rows disagreeing
-    // about what language the screen is in.
+    // The month is the app's word; the digits are the app's numeral set, the
+    // same one the amount beside this date is written in. Writing Latin digits
+    // here whatever the set was left one row disagreeing with itself: an
+    // Arabic-Indic amount next to a Latin day.
     const months = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
       'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
     ];
-    return '${when.day} ${months[when.month - 1]} · $time';
+    return Numerals.digits('${when.day} ${months[when.month - 1]} · $time');
   }
   return '${AppDate('d MMM').format(when)} · $time';
 }
@@ -2675,11 +2709,22 @@ class EmberMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final raw = text.trim();
-    // The unit is the last space-separated word; a sign stays with the figure
-    // it belongs to.
+    // The run is two pieces - the figure and its unit - and which one comes
+    // first is the builder's business, not this widget's: Arabic puts the unit
+    // on the left, English on the right. So the pieces are found by what they
+    // are (the one with digits is the figure), and the spans are laid out in
+    // the order the builder wrote them, which is the order the renderer
+    // measured. A sign stays with the figure it belongs to.
     final cut = raw.lastIndexOf(' ');
-    final figure = cut < 0 ? raw : raw.substring(0, cut);
-    final unit = cut < 0 ? '' : raw.substring(cut + 1);
+    var figure = cut < 0 ? raw : raw.substring(0, cut);
+    var unit = cut < 0 ? '' : raw.substring(cut + 1);
+    final hasDigits = RegExp(r'[0-9\u0660-\u0669]');
+    final unitFirst = cut >= 0 && !hasDigits.hasMatch(figure);
+    if (unitFirst) {
+      final swap = figure;
+      figure = unit;
+      unit = swap;
+    }
     final dot = figure.lastIndexOf('.');
     final whole = dot < 0 ? figure : figure.substring(0, dot);
     final frac = dot < 0 ? '' : figure.substring(dot);
@@ -2692,8 +2737,7 @@ class EmberMoney extends StatelessWidget {
     final base = color ??
         DefaultTextStyle.of(context).style.color ??
         Ember.text;
-    return Text.rich(
-      TextSpan(children: [
+    final figureSpans = <InlineSpan>[
         TextSpan(
             text: whole,
             style: TextStyle(
@@ -2719,15 +2763,28 @@ class EmberMoney extends StatelessWidget {
                   fontWeight: weight,
                   height: 1.0,
                   fontFeatures: figureFeatures)),
-        if (unit.isNotEmpty)
-          TextSpan(
-              text: ' $unit',
-              style: TextStyle(
-                  color: base.withValues(alpha: 0.8),
-                  fontSize: size,
-                  fontWeight: weight,
-                  height: 1.0)),
-      ]),
+    ];
+    final unitSpan = TextSpan(
+        text: unit,
+        style: TextStyle(
+            color: base.withValues(alpha: 0.8),
+            fontSize: size,
+            fontWeight: weight,
+            height: 1.0));
+    return Text.rich(
+      TextSpan(children: unit.isEmpty
+          ? figureSpans
+          : (unitFirst
+              ? <InlineSpan>[
+                  unitSpan,
+                  const TextSpan(text: ' '),
+                  ...figureSpans
+                ]
+              : <InlineSpan>[
+                  ...figureSpans,
+                  const TextSpan(text: ' '),
+                  unitSpan
+                ])),
       textAlign: textAlign,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -2840,8 +2897,13 @@ class EmberAmountDisplay extends StatelessWidget {
 
     // The whole number and its dimmed zeros share a baseline, so the run
     // reads as one figure whatever the page direction is.
+    // The figure's parts are a number, and a number reads left to right in
+    // both languages: without this the page's direction put the dimmed decimals
+    // on the far side of the integer, so an Arabic row showed "٠٠. ١٬٨٤٠" and
+    // the fraction read as a fragment of another figure.
     final figureRun = Row(
       mainAxisSize: MainAxisSize.min,
+      textDirection: ui.TextDirection.ltr,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [

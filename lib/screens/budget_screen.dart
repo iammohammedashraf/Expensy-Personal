@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // lib/screens/budget_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
 import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -244,10 +245,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           child: Text(
                             l10n.pacing_afterCommitted(
                               formatAmount(overallPacing.committed, cur),
-                              AppDate('d MMM').format(DateTime(
-                                  DateTime.now().year,
-                                  DateTime.now().month + 1,
-                                  0)),
+                              AppDate('d MMM',
+                                      Localizations.localeOf(context)
+                                          .languageCode)
+                                  .format(DateTime(DateTime.now().year,
+                                      DateTime.now().month + 1, 0)),
                             ),
                             style: TextStyle(
                               fontSize: 11,
@@ -310,7 +312,13 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     itemCount: app.budgets.length,
                     itemBuilder: (_, i) => FadeSlideIn(
                         index: i,
-                        child: _BudgetCard(budget: app.budgets[i], app: app)),
+                        // A tap from the activity log names this budget by id,
+                        // and its row says "I am here" once.
+                        child: FlashOnTarget(
+                            kind: 'budget',
+                            id: app.budgets[i].id,
+                            radius: 18,
+                            child: _BudgetCard(budget: app.budgets[i], app: app))),
                   ),
           ),
         ],
@@ -601,9 +609,14 @@ class _BudgetPacingRow extends StatelessWidget {
         fgColor = isDark ? const Color(0xFF81C784) : kSuccessColor;
         borderTint = kSuccessColor.withValues(alpha: isDark ? 0.35 : 0.22);
         statusIcon = Icons.check_circle_outline_rounded;
-        statusMessage = l10n.pacing_safeToSpend(
+        // The category row answers a narrower question than the header: what
+        // this budget alone has left a day. The header subtracts the bills
+        // still to be paid, which are not this category's bills, so the row
+        // says its own name instead of borrowing "safe to spend".
+        statusMessage = l10n.pacing_leftInBudget(
           formatAmount(pacing.safeDailyAllowance, cur),
-          pacing.daysRemaining.toString(),
+          pacing.daysRemaining,
+          Numerals.count(pacing.daysRemaining),
         );
         break;
       case BudgetPacingStatus.caution:

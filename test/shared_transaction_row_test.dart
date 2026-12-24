@@ -52,7 +52,12 @@ void main() {
     expect(find.text('Fast food'), findsOneWidget);
     expect(find.text('11 Dec · 2:30 PM'), findsOneWidget);
     expect(find.text('-40.00 EGP'), findsOneWidget);
-    expect(find.text('Cash + CIB'), findsOneWidget);
+    // The names are separate runs laid out by the reading direction, so the
+    // tab mirrors in Arabic instead of only its arrow doing so.
+    final pill = find.byType(AccountBlendPill);
+    expect(find.descendant(of: pill, matching: find.text('Cash')), findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('CIB')), findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('+')), findsOneWidget);
     expect(find.text('Fee 1.00 EGP'), findsOneWidget);
     final amount = tester.widget<EmberMoney>(find.byType(EmberMoney));
     expect(amount.text, '-40.00 EGP');
@@ -146,8 +151,13 @@ void main() {
       onLongPress: () {},
     )));
     await tester.pumpAndSettle();
-    expect(find.text('Cash + CIB'), findsOneWidget);
-    expect(find.text('Fee 1.00 EGP'), findsOneWidget);
+    // The names are separate runs laid out by the reading direction, so the
+    // tab mirrors in Arabic instead of only its arrow doing so.
+    final pill = find.byType(AccountBlendPill);
+    expect(find.descendant(of: pill, matching: find.text('Cash')), findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('CIB')), findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('+')), findsOneWidget);
+    expect(find.text('Fee ${formatAmount(1.00, 'EGP')}'), findsOneWidget);
     // No per-account amounts in the tab.
     expect(find.textContaining('20.00'), findsNothing);
   });
