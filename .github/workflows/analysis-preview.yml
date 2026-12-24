@@ -67,6 +67,17 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-pub --no-fatal-infos lib test
 
+      # Dart analysis cannot see the Kotlin the app ships, and the release build
+      # is the only other place it is compiled: a missing paren in a widget
+      # provider got through this gate and cost a full build cycle. This
+      # compiles every Kotlin source without packaging or signing, so that class
+      # of mistake fails here in a minute instead.
+      - name: The Android sources compile
+        run: |
+          set -euo pipefail
+          cd android
+          ./gradlew :app:compileReleaseKotlin --no-daemon --console=plain
+
       # The four Analysis tabs and Net Worth, drawn at phone size with the
       # bundled fonts, kept with the run. Run before the suite and without
       # failing the job, so a red assertion never costs the screenshots.
