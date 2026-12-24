@@ -38,6 +38,7 @@ import 'package:expensy/screens/wishlist_screen.dart';
 import 'package:expensy/theme/glass.dart';
 import 'package:expensy/widgets/savings_goal_sheet.dart';
 import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/widgets/app_numeric_keypad.dart';
 import 'package:expensy/widgets/entry_card.dart';
 
 import 'support/capture.dart';
@@ -467,6 +468,10 @@ void main() {
           reason: 'the quick preset form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-preset-$tag',
           onStage: find.byType(EntryCard));
+      await tester.tap(find.byType(EntryAmountHero));
+      await settle(tester);
+      await captureFrame(tester, 'entry-preset-$tag-keypad',
+          onStage: find.byType(AppNumericKeypad));
       expectScriptsFitLocale(tester, locale);
     });
 
@@ -488,6 +493,11 @@ void main() {
           reason: 'the gam3ya form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-gam3ya-$tag',
           onStage: find.byType(EntryCard));
+      // The keypad's own frame: it appears when the amount is tapped.
+      await tester.tap(find.byType(EntryAmountHero));
+      await settle(tester);
+      await captureFrame(tester, 'entry-gam3ya-$tag-keypad',
+          onStage: find.byType(AppNumericKeypad));
       expectScriptsFitLocale(tester, locale);
     });
 

@@ -347,11 +347,12 @@ class AppNumericKeypad extends StatelessWidget {
     final double vSpacing = compact ? 3.0 : 6.0;
 
     if (ember) {
+      // No horizontal padding: the panel is the card's width, so a card that
+      // pins the keypad does not show a strip of itself down its side. The
+      // keys keep their own inner padding, and the last row keeps a margin
+      // under it so it never sits on the action.
       return Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 8 : 12,
-          vertical: compact ? 4 : 6,
-        ),
+        padding: EdgeInsets.only(top: compact ? 4 : 6, bottom: compact ? 8 : 10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
