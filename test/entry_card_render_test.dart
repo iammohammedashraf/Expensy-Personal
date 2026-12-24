@@ -18,6 +18,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/assets_screen.dart';
 import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/screens/wishlist_screen.dart';
 import 'package:expensy/widgets/entry_card.dart';
 
 import 'support/capture.dart';
@@ -123,6 +124,27 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the budget form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-budget-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The wishlist card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const WishlistScreen(), locale));
+      await settle(tester);
+
+      WishlistScreen.openSheet(tester.element(find.byType(WishlistScreen)));
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the wishlist form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-wish-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });
