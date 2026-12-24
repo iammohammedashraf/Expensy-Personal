@@ -7643,4 +7643,156 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get bank_statementSourceCalculated => 'calculated';
+
+  @override
+  String get bank_kindTransfer => 'A transfer between your accounts';
+
+  @override
+  String get bank_factFrom => 'From';
+
+  @override
+  String get bank_factTo => 'To';
+
+  @override
+  String get bank_factFee => 'Fee';
+
+  @override
+  String get bank_transferUnclear =>
+      'This reads as a transfer, but one end is not an account in the app. Nothing is written until you choose the account.';
+
+  @override
+  String get bank_edit => 'Edit';
+
+  @override
+  String get bank_decidedTransfer =>
+      'Accepted. The transfer was written, with its fee inside it.';
+
+  @override
+  String get bank_decidedNeedsDestination =>
+      'Nothing was written: this reads as a transfer, so both accounts have to be chosen first.';
+
+  @override
+  String get bank_editTitle => 'Edit the entry';
+
+  @override
+  String get bank_editAmount => 'Amount';
+
+  @override
+  String get bank_editDescription => 'Description';
+
+  @override
+  String get bank_editAccount => 'Account';
+
+  @override
+  String get bank_editTransfer => 'This is a transfer';
+
+  @override
+  String get bank_editTransferSub =>
+      'Money moving between two of your accounts, not a payment to someone else.';
+
+  @override
+  String get bank_editToAccount => 'To account';
+
+  @override
+  String get bank_editFee => 'Fee';
+
+  @override
+  String get bank_editFeeSub =>
+      'Kept inside the transfer, never a row of its own.';
+
+  @override
+  String get bank_editCategory => 'Category';
+
+  @override
+  String get bank_editDate => 'Date';
+
+  @override
+  String get bank_editSave => 'Save';
+
+  @override
+  String get bank_editNotePending =>
+      'The message stays in review with these values until you accept it.';
+
+  @override
+  String get bank_editNoteAccepted =>
+      'Saving rewrites the entry this message wrote. The old entry goes to the trash, so it can be brought back.';
+
+  @override
+  String get bank_labSwitch => 'Bank message reader';
+
+  @override
+  String get bank_labSwitchSub =>
+      'Read the bank\'s messages and review what the app understood before anything is written';
+
+  @override
+  String get bank_pairExact => 'One transfer, found by its two messages';
+
+  @override
+  String get bank_pairProbable => 'Probably one transfer, with a fee';
+
+  @override
+  String get bank_pairConfirm => 'This is one transfer';
+
+  @override
+  String get bank_decidedNeedsCategory =>
+      'Nothing was written: this charge needs a category first.';
+
+  @override
+  String get bank_mapTitle => 'Which account each sender is about';
+
+  @override
+  String get bank_mapSub =>
+      'Used when a message does not carry the card\'s last four digits. A message that still cannot be placed stays in review.';
+
+  @override
+  String get bank_mapNone => 'Not set';
+
+  @override
+  String get bank_gapTitle => 'The transfer gap';
+
+  @override
+  String get bank_gapSub =>
+      'Money leaving one account and arriving in another, for the same amount, inside this gap, is one transfer.';
+
+  @override
+  String get bank_scanWindowTitle => 'How far back the first read goes';
+
+  @override
+  String get bank_scanWindowSub =>
+      'A first read is a list you have to get through, so it does not start at the beginning of time.';
+
+  @override
+  String bank_months(String count) {
+    return '$count months';
+  }
+
+  @override
+  String bank_minutes(String count) {
+    return '$count minutes';
+  }
+
+  @override
+  String bank_hours(String count) {
+    return '$count hours';
+  }
+
+  @override
+  String get bank_statementFillTitle =>
+      'Statement messages fill the statement figure';
+
+  @override
+  String get bank_statementFillSub =>
+      'An accepted statement message sets the card\'s statement amount and date.';
+
+  @override
+  String get bank_clearTitle => 'Clear the messages I have decided about';
+
+  @override
+  String get bank_clearSub =>
+      'Removes the messages already accepted or rejected. The entries they wrote stay.';
+
+  @override
+  String bank_cleared(String count) {
+    return 'Removed $count message(s).';
+  }
 }

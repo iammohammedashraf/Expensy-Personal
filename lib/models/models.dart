@@ -3007,6 +3007,11 @@ class BankMessage {
   final String? transactionId;
   final DateTime? decidedAt;
 
+  /// His edit on top of the reading, when he changed something. Null means the
+  /// row is exactly what the reader understood.
+  final BankDraft? draft;
+  final DateTime? editedAt;
+
   const BankMessage({
     required this.id,
     required this.sender,
@@ -3017,6 +3022,8 @@ class BankMessage {
     this.parse,
     this.transactionId,
     this.decidedAt,
+    this.draft,
+    this.editedAt,
   });
 
   bool get isPending => state == 'pending';
@@ -3028,6 +3035,8 @@ class BankMessage {
     BankParse? parse,
     String? transactionId,
     DateTime? decidedAt,
+    BankDraft? draft,
+    DateTime? editedAt,
   }) =>
       BankMessage(
         id: id,
@@ -3039,6 +3048,8 @@ class BankMessage {
         parse: parse ?? this.parse,
         transactionId: transactionId ?? this.transactionId,
         decidedAt: decidedAt ?? this.decidedAt,
+        draft: draft ?? this.draft,
+        editedAt: editedAt ?? this.editedAt,
       );
 
   factory BankMessage.fromMap(Map<String, dynamic> m) => BankMessage(
@@ -3053,6 +3064,8 @@ class BankMessage {
         parse: BankParse.fromJsonString(m['parse_json'] as String?),
         transactionId: m['transaction_id'] as String?,
         decidedAt: DateTime.tryParse((m['decided_at'] as String?) ?? ''),
+        draft: BankDraft.fromJsonString(m['draft_json'] as String?),
+        editedAt: DateTime.tryParse((m['edited_at'] as String?) ?? ''),
       );
 
   Map<String, dynamic> toMap() => {
@@ -3065,7 +3078,117 @@ class BankMessage {
         'parse_json': parse == null ? null : _jsonOf(parse!),
         'transaction_id': transactionId,
         'decided_at': decidedAt?.toIso8601String(),
+        'draft_json': draft == null ? null : jsonEncode(draft!.toJson()),
+        'edited_at': editedAt?.toIso8601String(),
       };
 
   static String _jsonOf(BankParse p) => jsonEncode(p.toJson());
+}
+
+/// What he changed about a message before accepting it, or after.
+///
+/// Every field is nullable and a null means "leave what the reader said": an
+/// edit that only moves the amount does not have to restate the card. The
+/// transfer flag is the one that can say no as well as yes, because "this is
+/// not a transfer" is itself a decision, and a message that looked like one
+/// must be able to become an expense.
+class BankDraft {
+  final double? amount;
+  final String? currency;
+  final DateTime? date;
+  final String? description;
+  final String? accountId;
+  final String? categoryId;
+  final String? toAccountId;
+  final bool? isTransfer;
+  final double? feeAmount;
+
+  const BankDraft({
+    this.amount,
+    this.currency,
+    this.date,
+    this.description,
+    this.accountId,
+    this.categoryId,
+    this.toAccountId,
+    this.isTransfer,
+    this.feeAmount,
+  });
+
+  bool get isEmpty =>
+      amount == null &&
+      currency == null &&
+      date == null &&
+      description == null &&
+      accountId == null &&
+      categoryId == null &&
+      toAccountId == null &&
+      isTransfer == null &&
+      feeAmount == null;
+
+  BankDraft copyWith({
+    double? amount,
+    String? currency,
+    DateTime? date,
+    String? description,
+    String? accountId,
+    String? categoryId,
+    String? toAccountId,
+    bool? isTransfer,
+    double? feeAmount,
+    bool clearAmount = false,
+    bool clearDescription = false,
+    bool clearAccount = false,
+    bool clearCategory = false,
+    bool clearToAccount = false,
+    bool clearFee = false,
+  }) =>
+      BankDraft(
+        amount: clearAmount ? null : (amount ?? this.amount),
+        currency: currency ?? this.currency,
+        date: date ?? this.date,
+        description:
+            clearDescription ? null : (description ?? this.description),
+        accountId: clearAccount ? null : (accountId ?? this.accountId),
+        categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
+        toAccountId:
+            clearToAccount ? null : (toAccountId ?? this.toAccountId),
+        isTransfer: isTransfer ?? this.isTransfer,
+        feeAmount: clearFee ? null : (feeAmount ?? this.feeAmount),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'amount': amount,
+        'currency': currency,
+        'date': date?.toIso8601String(),
+        'description': description,
+        'accountId': accountId,
+        'categoryId': categoryId,
+        'toAccountId': toAccountId,
+        'isTransfer': isTransfer,
+        'feeAmount': feeAmount,
+      };
+
+  static BankDraft fromJson(Map<String, dynamic> m) => BankDraft(
+        amount: (m['amount'] as num?)?.toDouble(),
+        currency: m['currency'] as String?,
+        date: m['date'] == null
+            ? null
+            : DateTime.tryParse(m['date'] as String),
+        description: m['description'] as String?,
+        accountId: m['accountId'] as String?,
+        categoryId: m['categoryId'] as String?,
+        toAccountId: m['toAccountId'] as String?,
+        isTransfer: m['isTransfer'] as bool?,
+        feeAmount: (m['feeAmount'] as num?)?.toDouble(),
+      );
+
+  static BankDraft? fromJsonString(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      return BankDraft.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
 }

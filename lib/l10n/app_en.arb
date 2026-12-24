@@ -4703,5 +4703,76 @@
   "bank_decidedNothing": "Accepted. This message adds no entry.",
   "bank_statementSourceBank": "from the bank",
   "bank_statementSourceTyped": "typed",
-  "bank_statementSourceCalculated": "calculated"
+  "bank_statementSourceCalculated": "calculated",
+  "bank_kindTransfer": "A transfer between your accounts",
+  "bank_factFrom": "From",
+  "bank_factTo": "To",
+  "bank_factFee": "Fee",
+  "bank_transferUnclear": "This reads as a transfer, but one end is not an account in the app. Nothing is written until you choose the account.",
+  "bank_edit": "Edit",
+  "bank_decidedTransfer": "Accepted. The transfer was written, with its fee inside it.",
+  "bank_decidedNeedsDestination": "Nothing was written: this reads as a transfer, so both accounts have to be chosen first.",
+  "bank_editTitle": "Edit the entry",
+  "bank_editAmount": "Amount",
+  "bank_editDescription": "Description",
+  "bank_editAccount": "Account",
+  "bank_editTransfer": "This is a transfer",
+  "bank_editTransferSub": "Money moving between two of your accounts, not a payment to someone else.",
+  "bank_editToAccount": "To account",
+  "bank_editFee": "Fee",
+  "bank_editFeeSub": "Kept inside the transfer, never a row of its own.",
+  "bank_editCategory": "Category",
+  "bank_editDate": "Date",
+  "bank_editSave": "Save",
+  "bank_editNotePending": "The message stays in review with these values until you accept it.",
+  "bank_editNoteAccepted": "Saving rewrites the entry this message wrote. The old entry goes to the trash, so it can be brought back.",
+  "bank_labSwitch": "Bank message reader",
+  "bank_labSwitchSub": "Read the bank's messages and review what the app understood before anything is written",
+  "bank_pairExact": "One transfer, found by its two messages",
+  "bank_pairProbable": "Probably one transfer, with a fee",
+  "bank_pairConfirm": "This is one transfer",
+  "bank_decidedNeedsCategory": "Nothing was written: this charge needs a category first.",
+  "bank_mapTitle": "Which account each sender is about",
+  "bank_mapSub": "Used when a message does not carry the card's last four digits. A message that still cannot be placed stays in review.",
+  "bank_mapNone": "Not set",
+  "bank_gapTitle": "The transfer gap",
+  "bank_gapSub": "Money leaving one account and arriving in another, for the same amount, inside this gap, is one transfer.",
+  "bank_scanWindowTitle": "How far back the first read goes",
+  "bank_scanWindowSub": "A first read is a list you have to get through, so it does not start at the beginning of time.",
+  "bank_months": "{count} months",
+  "@bank_months": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_minutes": "{count} minutes",
+  "@bank_minutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_hours": "{count} hours",
+  "@bank_hours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_statementFillTitle": "Statement messages fill the statement figure",
+  "bank_statementFillSub": "An accepted statement message sets the card's statement amount and date.",
+  "bank_clearTitle": "Clear the messages I have decided about",
+  "bank_clearSub": "Removes the messages already accepted or rejected. The entries they wrote stay.",
+  "bank_cleared": "Removed {count} message(s).",
+  "@bank_cleared": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

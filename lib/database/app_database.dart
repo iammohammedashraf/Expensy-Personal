@@ -78,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 49;
+  static const int currentSchemaVersion = 50;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -350,6 +350,18 @@ class AppDatabase extends _$AppDatabase {
                   await customStatement(
                       'ALTER TABLE accounts ADD COLUMN $col '
                       '${col == 'statement_amount' ? 'REAL' : 'TEXT'}');
+                }
+              }
+            }
+          }
+          if (from < 50) {
+            // Stage 2: his edit on top of the reader's reading, kept beside it
+            // rather than replacing it.
+            if (await _hasTable('bank_messages')) {
+              for (final col in const ['draft_json', 'edited_at']) {
+                if (!await _hasColumn('bank_messages', col)) {
+                  await customStatement(
+                      'ALTER TABLE bank_messages ADD COLUMN $col TEXT');
                 }
               }
             }

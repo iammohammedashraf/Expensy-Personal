@@ -2592,5 +2592,76 @@
   "bank_decidedNothing": "قُبلت. وهذه الرسالة لا تضيف قيدًا.",
   "bank_statementSourceBank": "من البنك",
   "bank_statementSourceTyped": "مكتوب بيدك",
-  "bank_statementSourceCalculated": "محسوب"
+  "bank_statementSourceCalculated": "محسوب",
+  "bank_kindTransfer": "تحويل بين حساباتك",
+  "bank_factFrom": "من",
+  "bank_factTo": "إلى",
+  "bank_factFee": "الرسوم",
+  "bank_transferUnclear": "هذه الرسالة تُقرأ كتحويل، لكن أحد الطرفين ليس حسابًا في التطبيق. ولا يُكتب شيء قبل أن تختار الحساب.",
+  "bank_edit": "تعديل",
+  "bank_decidedTransfer": "قُبلت. وكُتب التحويل، ورسومه داخله.",
+  "bank_decidedNeedsDestination": "لم يُكتب شيء: هذه الرسالة تُقرأ كتحويل، فيجب اختيار الحسابين أولًا.",
+  "bank_editTitle": "تعديل القيد",
+  "bank_editAmount": "المبلغ",
+  "bank_editDescription": "الوصف",
+  "bank_editAccount": "الحساب",
+  "bank_editTransfer": "هذا تحويل",
+  "bank_editTransferSub": "مال ينتقل بين حسابين لك، لا دفعة إلى شخص آخر.",
+  "bank_editToAccount": "الحساب المستقبِل",
+  "bank_editFee": "الرسوم",
+  "bank_editFeeSub": "تبقى داخل التحويل، ولا تصير صفًا مستقلًا.",
+  "bank_editCategory": "التصنيف",
+  "bank_editDate": "التاريخ",
+  "bank_editSave": "حفظ",
+  "bank_editNotePending": "تبقى الرسالة في المراجعة بهذه القيم حتى تقبلها.",
+  "bank_editNoteAccepted": "الحفظ يعيد كتابة القيد الذي كتبته هذه الرسالة. والقيد القديم يذهب إلى المهملات، فيمكن استرجاعه.",
+  "bank_labSwitch": "قارئ رسائل البنك",
+  "bank_labSwitchSub": "اقرأ رسائل البنك وراجع ما فهمه التطبيق قبل أن يُكتب شيء",
+  "bank_pairExact": "تحويل واحد، من رسالتيه",
+  "bank_pairProbable": "تحويل على الأرجح، مع رسوم",
+  "bank_pairConfirm": "هذا تحويل واحد",
+  "bank_decidedNeedsCategory": "لم يُكتب شيء: هذا الخصم يحتاج تصنيفًا أولًا.",
+  "bank_mapTitle": "الحساب الذي يخص كل مرسل",
+  "bank_mapSub": "يُستعمل حين لا تحمل الرسالة آخر أربعة أرقام في البطاقة. والرسالة التي لا يمكن تحديد حسابها تبقى في المراجعة.",
+  "bank_mapNone": "غير محدد",
+  "bank_gapTitle": "الفارق الزمني للتحويل",
+  "bank_gapSub": "مال يخرج من حساب ويصل إلى حساب آخر بالمبلغ نفسه داخل هذا الفارق يُعدّ تحويلًا واحدًا.",
+  "bank_scanWindowTitle": "إلى أي مدى تعود القراءة الأولى",
+  "bank_scanWindowSub": "القراءة الأولى قائمة تحتاج إلى مراجعة، فلا تبدأ من أول التاريخ.",
+  "bank_months": "{count} شهرًا",
+  "@bank_months": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_minutes": "{count} دقيقة",
+  "@bank_minutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_hours": "{count} ساعة",
+  "@bank_hours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "bank_statementFillTitle": "رسائل الكشف تملأ مبلغ الكشف",
+  "bank_statementFillSub": "رسالة كشف مقبولة تضبط مبلغ الكشف وتاريخه على البطاقة.",
+  "bank_clearTitle": "حذف الرسائل المبتوت فيها",
+  "bank_clearSub": "يحذف الرسائل المقبولة أو المرفوضة. أما القيود التي كتبتها فتبقى.",
+  "bank_cleared": "حُذفت {count} رسالة.",
+  "@bank_cleared": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

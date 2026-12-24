@@ -7704,4 +7704,153 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bank_statementSourceCalculated => 'محسوب';
+
+  @override
+  String get bank_kindTransfer => 'تحويل بين حساباتك';
+
+  @override
+  String get bank_factFrom => 'من';
+
+  @override
+  String get bank_factTo => 'إلى';
+
+  @override
+  String get bank_factFee => 'الرسوم';
+
+  @override
+  String get bank_transferUnclear =>
+      'هذه الرسالة تُقرأ كتحويل، لكن أحد الطرفين ليس حسابًا في التطبيق. ولا يُكتب شيء قبل أن تختار الحساب.';
+
+  @override
+  String get bank_edit => 'تعديل';
+
+  @override
+  String get bank_decidedTransfer => 'قُبلت. وكُتب التحويل، ورسومه داخله.';
+
+  @override
+  String get bank_decidedNeedsDestination =>
+      'لم يُكتب شيء: هذه الرسالة تُقرأ كتحويل، فيجب اختيار الحسابين أولًا.';
+
+  @override
+  String get bank_editTitle => 'تعديل القيد';
+
+  @override
+  String get bank_editAmount => 'المبلغ';
+
+  @override
+  String get bank_editDescription => 'الوصف';
+
+  @override
+  String get bank_editAccount => 'الحساب';
+
+  @override
+  String get bank_editTransfer => 'هذا تحويل';
+
+  @override
+  String get bank_editTransferSub =>
+      'مال ينتقل بين حسابين لك، لا دفعة إلى شخص آخر.';
+
+  @override
+  String get bank_editToAccount => 'الحساب المستقبِل';
+
+  @override
+  String get bank_editFee => 'الرسوم';
+
+  @override
+  String get bank_editFeeSub => 'تبقى داخل التحويل، ولا تصير صفًا مستقلًا.';
+
+  @override
+  String get bank_editCategory => 'التصنيف';
+
+  @override
+  String get bank_editDate => 'التاريخ';
+
+  @override
+  String get bank_editSave => 'حفظ';
+
+  @override
+  String get bank_editNotePending =>
+      'تبقى الرسالة في المراجعة بهذه القيم حتى تقبلها.';
+
+  @override
+  String get bank_editNoteAccepted =>
+      'الحفظ يعيد كتابة القيد الذي كتبته هذه الرسالة. والقيد القديم يذهب إلى المهملات، فيمكن استرجاعه.';
+
+  @override
+  String get bank_labSwitch => 'قارئ رسائل البنك';
+
+  @override
+  String get bank_labSwitchSub =>
+      'اقرأ رسائل البنك وراجع ما فهمه التطبيق قبل أن يُكتب شيء';
+
+  @override
+  String get bank_pairExact => 'تحويل واحد، من رسالتيه';
+
+  @override
+  String get bank_pairProbable => 'تحويل على الأرجح، مع رسوم';
+
+  @override
+  String get bank_pairConfirm => 'هذا تحويل واحد';
+
+  @override
+  String get bank_decidedNeedsCategory =>
+      'لم يُكتب شيء: هذا الخصم يحتاج تصنيفًا أولًا.';
+
+  @override
+  String get bank_mapTitle => 'الحساب الذي يخص كل مرسل';
+
+  @override
+  String get bank_mapSub =>
+      'يُستعمل حين لا تحمل الرسالة آخر أربعة أرقام في البطاقة. والرسالة التي لا يمكن تحديد حسابها تبقى في المراجعة.';
+
+  @override
+  String get bank_mapNone => 'غير محدد';
+
+  @override
+  String get bank_gapTitle => 'الفارق الزمني للتحويل';
+
+  @override
+  String get bank_gapSub =>
+      'مال يخرج من حساب ويصل إلى حساب آخر بالمبلغ نفسه داخل هذا الفارق يُعدّ تحويلًا واحدًا.';
+
+  @override
+  String get bank_scanWindowTitle => 'إلى أي مدى تعود القراءة الأولى';
+
+  @override
+  String get bank_scanWindowSub =>
+      'القراءة الأولى قائمة تحتاج إلى مراجعة، فلا تبدأ من أول التاريخ.';
+
+  @override
+  String bank_months(String count) {
+    return '$count شهرًا';
+  }
+
+  @override
+  String bank_minutes(String count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String bank_hours(String count) {
+    return '$count ساعة';
+  }
+
+  @override
+  String get bank_statementFillTitle => 'رسائل الكشف تملأ مبلغ الكشف';
+
+  @override
+  String get bank_statementFillSub =>
+      'رسالة كشف مقبولة تضبط مبلغ الكشف وتاريخه على البطاقة.';
+
+  @override
+  String get bank_clearTitle => 'حذف الرسائل المبتوت فيها';
+
+  @override
+  String get bank_clearSub =>
+      'يحذف الرسائل المقبولة أو المرفوضة. أما القيود التي كتبتها فتبقى.';
+
+  @override
+  String bank_cleared(String count) {
+    return 'حُذفت $count رسالة.';
+  }
 }

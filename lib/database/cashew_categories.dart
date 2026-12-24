@@ -80,6 +80,13 @@ const List<CashewCat> kCashewCategories = [
 /// The categories the app writes to itself. Same rule as the tree above: the
 /// Arabic name lives with the seed and the row keeps the name it was given.
 const List<CashewCat> kSystemCategories = [
+  // The pile that still needs sorting. A category like any other - it shows in
+  // the pickers and in reports as its own line - so the bank reader has
+  // somewhere honest to put an accepted charge, and so he can see what he has
+  // not sorted yet. Nothing is filed under it as a parent, and anything he
+  // later categorises leaves it. Ruled Dec 24, 2026 ("موافق؛ غير مصنف").
+  CashewCat('sys_uncategorised', 'Uncategorised', 'غير مصنف', 'expense',
+      0xFF607D8B, 'Unknown'),
   CashewCat('sys_deposit', 'Deposit', 'إيداع', 'transfer', 0xFF26A69A, 'Cash'),
   CashewCat('sys_withdraw', 'Withdraw', 'سحب', 'transfer', 0xFFEF6C00, 'Cash'),
   CashewCat('sys_gam3ya_contribution', 'Gam3ya contribution', 'مساهمة جمعية',

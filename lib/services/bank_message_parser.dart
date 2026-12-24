@@ -29,6 +29,12 @@ enum BankMessageKind {
   /// The monthly statement: what is due, by when.
   statement,
 
+  /// Money moved from one of his accounts to another: a transfer, not a
+  /// purchase. Whether both ends are accounts the app holds is the app's
+  /// question, not the parser's - this only says the bank described a move
+  /// between two accounts.
+  transfer,
+
   /// Recognised as the bank's, but not as any of the above.
   unknown,
 }
@@ -44,8 +50,16 @@ class BankParse {
   /// none and the account's own currency has to stand in.
   final String currency;
 
-  /// The last four digits of the card or account the message is about.
+  /// The last four digits of the card or account the message is about. On a
+  /// transfer this is the account the money left.
   final String? last4;
+
+  /// On a transfer, the last four digits of the account the money went to.
+  final String? toLast4;
+
+  /// The fee the bank charged for the move, when the message names one. It is
+  /// part of the same transaction, never a row of its own.
+  final double? feeAmount;
 
   /// Where the money went, when the message says. Already trimmed of the
   /// punctuation that follows it in the sentence.
@@ -68,6 +82,8 @@ class BankParse {
     this.amount,
     this.currency = '',
     this.last4,
+    this.toLast4,
+    this.feeAmount,
     this.merchant,
     this.date,
     this.minimumDue,
@@ -77,7 +93,11 @@ class BankParse {
 
   /// True when the reader would write an entry for this message if he accepts
   /// it: a charge with an amount and a card to put it on.
-  bool get isWritable => kind == BankMessageKind.charge && amount != null;
+  bool get isWritable => amount != null &&
+      (kind == BankMessageKind.charge || kind == BankMessageKind.transfer);
+
+  /// A transfer the message placed between two accounts it named.
+  bool get isTransfer => kind == BankMessageKind.transfer;
 
   bool get isStatement => kind == BankMessageKind.statement && amount != null;
 
@@ -86,6 +106,8 @@ class BankParse {
         'amount': amount,
         'currency': currency,
         'last4': last4,
+        'toLast4': toLast4,
+        'feeAmount': feeAmount,
         'merchant': merchant,
         'date': date?.toIso8601String(),
         'minimumDue': minimumDue,
@@ -101,6 +123,8 @@ class BankParse {
         amount: (m['amount'] as num?)?.toDouble(),
         currency: (m['currency'] as String?) ?? '',
         last4: m['last4'] as String?,
+        toLast4: m['toLast4'] as String?,
+        feeAmount: (m['feeAmount'] as num?)?.toDouble(),
         merchant: m['merchant'] as String?,
         date: _parseIso(m['date'] as String?),
         minimumDue: (m['minimumDue'] as num?)?.toDouble(),
@@ -163,6 +187,13 @@ class BankMessageParser {
     'سداد', 'إيداع', 'دائن', 'استرداد', 'دفعة',
   ];
 
+  /// Words that say the money moved between two accounts rather than out to
+  /// a shop.
+  static const List<String> _transferWords = [
+    'transfer', 'transferred', 'own account', 'between your accounts',
+    'تحويل', 'حوالة', 'بين حساباتك', 'إلى حسابك', 'الى حسابك',
+  ];
+
   /// Words that make a message a statement rather than a single transaction.
   static const List<String> _statementWords = [
     'statement', 'billing cycle', 'amount due', 'total due', 'minimum due',
@@ -204,6 +235,29 @@ class BankMessageParser {
         fieldsRead: 3 +
             (last4 != null ? 1 : 0) +
             (date != null ? 1 : 0),
+      );
+    }
+
+    // A move between two accounts is a transfer whatever the direction words
+    // say: the bank calls both ends "from" and "to", and reading it as an
+    // expense would charge him for moving his own money.
+    final from = _fromLast4(text);
+    final to = _toLast4(text);
+    final transferWord = _transferWords.any(lower.contains);
+    if (transferWord && amount != null && (from != null || to != null)) {
+      final fee = _fee(text);
+      return BankParse(
+        kind: BankMessageKind.transfer,
+        amount: amount,
+        currency: currency,
+        last4: from,
+        toLast4: to,
+        feeAmount: fee,
+        date: _date(text, receivedAt),
+        fieldsRead: 2 +
+            (from != null ? 1 : 0) +
+            (to != null ? 1 : 0) +
+            (_date(text, receivedAt) != null ? 1 : 0),
       );
     }
 
@@ -465,6 +519,47 @@ class BankMessageParser {
       if (i >= 0 && (best < 0 || i < best)) best = i;
     }
     return best;
+  }
+
+
+  /// The account the money left, when the message says "from account ...1234".
+  static String? _fromLast4(String text) {
+    for (final p in const [
+      r'from\s+(?:your\s+)?(?:account|card|a/c)?\s*(?:no\.?|number|ending|ends)?\s*[*x#]*\s*([0-9]{4})\b',
+      r'من\s+(?:حساب|بطاقة|كارت)[^0-9]{0,14}([0-9]{4})\b',
+    ]) {
+      final m = RegExp(p, caseSensitive: false).firstMatch(text);
+      final v = m?.group(1);
+      if (v != null) return v;
+    }
+    return null;
+  }
+
+  /// The account the money went to, when the message says "to account ...5678".
+  static String? _toLast4(String text) {
+    for (final p in const [
+      r'to\s+(?:your\s+)?(?:account|card|a/c)?\s*(?:no\.?|number|ending|ends)?\s*[*x#]*\s*([0-9]{4})\b',
+      r'إلى\s+(?:حساب|بطاقة|كارت)[^0-9]{0,14}([0-9]{4})\b',
+      r'الى\s+(?:حساب|بطاقة|كارت)[^0-9]{0,14}([0-9]{4})\b',
+    ]) {
+      final m = RegExp(p, caseSensitive: false).firstMatch(text);
+      final v = m?.group(1);
+      if (v != null) return v;
+    }
+    return null;
+  }
+
+  /// The fee a transfer message names, if it names one.
+  static double? _fee(String text) {
+    for (final p in const [
+      r'(?:fees?|commission)\s*(?:of|:)?\s*(?:EGP|USD|EUR|GBP|SAR|AED|LE)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+      r'(?:رسوم|عمولة)[^0-9]{0,12}([0-9][0-9,]*(?:\.[0-9]{1,2})?)',
+    ]) {
+      final m = RegExp(p, caseSensitive: false).firstMatch(text);
+      final v = _toAmount(m?.group(1));
+      if (v != null) return v;
+    }
+    return null;
   }
 
   /// Whether [address] is the sender [configured] names. A bank signs its

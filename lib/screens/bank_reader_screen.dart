@@ -15,6 +15,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
 import '../services/bank_sms.dart';
 import '../utils/haptics.dart';
+import '../utils/numerals.dart';
 import 'bank_review_screen.dart';
 
 class BankReaderScreen extends StatefulWidget {
@@ -233,6 +234,165 @@ class _BankReaderScreenState extends State<BankReaderScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.bank_mapTitle,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 14)),
+                const SizedBox(height: 4),
+                Text(l10n.bank_mapSub,
+                    style: TextStyle(
+                        fontSize: 12,
+                        height: 1.45,
+                        color: cs.onSurface.withValues(alpha: 0.6))),
+                const SizedBox(height: 8),
+                if (senders.isEmpty)
+                  Text(l10n.bank_noSenders,
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: cs.onSurface.withValues(alpha: 0.5)))
+                else
+                  for (final s in senders)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Row(children: [
+                        Expanded(
+                          child: Text(s,
+                              style: const TextStyle(
+                                  fontSize: 13, fontWeight: FontWeight.w600)),
+                        ),
+                        DropdownButton<String>(
+                          key: Key('bank_map_$s'),
+                          value: app.settings.bankSenderAccounts[s],
+                          hint: Text(l10n.bank_mapNone,
+                              style: const TextStyle(fontSize: 12)),
+                          items: [
+                            for (final a in app.accounts)
+                              DropdownMenuItem(
+                                  value: a.id, child: Text(a.name)),
+                          ],
+                          onChanged: (v) {
+                            final map = Map<String, String>.from(
+                                app.settings.bankSenderAccounts);
+                            if (v == null) {
+                              map.remove(s);
+                            } else {
+                              map[s] = v;
+                            }
+                            app.updateSetting('bankSenderAccounts', map);
+                            setState(() {});
+                          },
+                        ),
+                      ]),
+                    ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.bank_gapTitle,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 14)),
+                const SizedBox(height: 4),
+                Text(l10n.bank_gapSub,
+                    style: TextStyle(
+                        fontSize: 12,
+                        height: 1.45,
+                        color: cs.onSurface.withValues(alpha: 0.6))),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final m in const [30, 60, 120, 180, 360, 720, 1440])
+                      ChoiceChip(
+                        key: Key('bank_gap_$m'),
+                        label: Text(_gapLabel(l10n, m)),
+                        selected: app.settings.bankTransferGapMinutes == m,
+                        onSelected: (_) => app.updateSetting(
+                            'bankTransferGapMinutes', m),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.bank_scanWindowTitle,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 14)),
+                const SizedBox(height: 4),
+                Text(l10n.bank_scanWindowSub,
+                    style: TextStyle(
+                        fontSize: 12,
+                        height: 1.45,
+                        color: cs.onSurface.withValues(alpha: 0.6))),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final m in const [1, 3, 6, 12])
+                      ChoiceChip(
+                        key: Key('bank_scan_months_$m'),
+                        label: Text(l10n.bank_months(Numerals.count(m))),
+                        selected: app.settings.bankScanMonths == m,
+                        onSelected: (_) =>
+                            app.updateSetting('bankScanMonths', m),
+                      ),
+                  ],
+                ),
+                const Divider(height: 24),
+                // A tile inside a coloured card needs its own Material, or its
+                // ink has nowhere to land.
+                Material(
+                  color: Colors.transparent,
+                  child: SwitchListTile.adaptive(
+                  key: const Key('bank_statement_fill'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.bank_statementFillTitle,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
+                  subtitle: Text(l10n.bank_statementFillSub,
+                      style: const TextStyle(fontSize: 12)),
+                  value: app.settings.bankStatementFill,
+                  onChanged: (v) =>
+                      app.updateSetting('bankStatementFill', v),
+                )),
+                const Divider(height: 24),
+                Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                  key: const Key('bank_clear_decided'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.cleaning_services_outlined,
+                      color: cs.primary),
+                  title: Text(l10n.bank_clearTitle,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
+                  subtitle: Text(l10n.bank_clearSub,
+                      style: const TextStyle(fontSize: 12)),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () async {
+                    final n = await app.clearDecidedBankMessages();
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l10n.bank_cleared(Numerals.count(n)))));
+                  },
+                )),
+              ],
+            ),
+          ),
           const SizedBox(height: 18),
           FilledButton.icon(
             key: const Key('bank_scan'),
@@ -252,6 +412,12 @@ class _BankReaderScreenState extends State<BankReaderScreen> {
       ),
     );
   }
+}
+
+String _gapLabel(AppLocalizations l10n, int minutes) {
+  if (minutes < 60) return l10n.bank_minutes(Numerals.count(minutes));
+  final hours = minutes ~/ 60;
+  return l10n.bank_hours(Numerals.count(hours));
 }
 
 class _Card extends StatelessWidget {

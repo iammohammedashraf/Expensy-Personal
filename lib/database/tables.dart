@@ -592,6 +592,13 @@ class BankMessages extends Table {
   TextColumn get transactionId => text().named('transaction_id').nullable()();
   TextColumn get decidedAt => text().named('decided_at').nullable()();
 
+  /// What he changed before accepting, as JSON. The parse stays as the reader
+  /// produced it; this is his edit on top of it, so the two can always be told
+  /// apart - a wrong reading is still visible as a wrong reading after he has
+  /// corrected it.
+  TextColumn get draftJson => text().named('draft_json').nullable()();
+  TextColumn get editedAt => text().named('edited_at').nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

@@ -15029,6 +15029,18 @@ class $BankMessagesTable extends BankMessages
   late final GeneratedColumn<String> decidedAt = GeneratedColumn<String>(
       'decided_at', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _draftJsonMeta =
+      const VerificationMeta('draftJson');
+  @override
+  late final GeneratedColumn<String> draftJson = GeneratedColumn<String>(
+      'draft_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _editedAtMeta =
+      const VerificationMeta('editedAt');
+  @override
+  late final GeneratedColumn<String> editedAt = GeneratedColumn<String>(
+      'edited_at', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -15039,7 +15051,9 @@ class $BankMessagesTable extends BankMessages
         state,
         parseJson,
         transactionId,
-        decidedAt
+        decidedAt,
+        draftJson,
+        editedAt
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -15100,6 +15114,14 @@ class $BankMessagesTable extends BankMessages
       context.handle(_decidedAtMeta,
           decidedAt.isAcceptableOrUnknown(data['decided_at']!, _decidedAtMeta));
     }
+    if (data.containsKey('draft_json')) {
+      context.handle(_draftJsonMeta,
+          draftJson.isAcceptableOrUnknown(data['draft_json']!, _draftJsonMeta));
+    }
+    if (data.containsKey('edited_at')) {
+      context.handle(_editedAtMeta,
+          editedAt.isAcceptableOrUnknown(data['edited_at']!, _editedAtMeta));
+    }
     return context;
   }
 
@@ -15127,6 +15149,10 @@ class $BankMessagesTable extends BankMessages
           .read(DriftSqlType.string, data['${effectivePrefix}transaction_id']),
       decidedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}decided_at']),
+      draftJson: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}draft_json']),
+      editedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}edited_at']),
     );
   }
 
@@ -15160,6 +15186,13 @@ class BankMessageEntry extends DataClass
   /// message and on one whose kind writes nothing.
   final String? transactionId;
   final String? decidedAt;
+
+  /// What he changed before accepting, as JSON. The parse stays as the reader
+  /// produced it; this is his edit on top of it, so the two can always be told
+  /// apart - a wrong reading is still visible as a wrong reading after he has
+  /// corrected it.
+  final String? draftJson;
+  final String? editedAt;
   const BankMessageEntry(
       {required this.id,
       required this.sender,
@@ -15169,7 +15202,9 @@ class BankMessageEntry extends DataClass
       required this.state,
       this.parseJson,
       this.transactionId,
-      this.decidedAt});
+      this.decidedAt,
+      this.draftJson,
+      this.editedAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -15187,6 +15222,12 @@ class BankMessageEntry extends DataClass
     }
     if (!nullToAbsent || decidedAt != null) {
       map['decided_at'] = Variable<String>(decidedAt);
+    }
+    if (!nullToAbsent || draftJson != null) {
+      map['draft_json'] = Variable<String>(draftJson);
+    }
+    if (!nullToAbsent || editedAt != null) {
+      map['edited_at'] = Variable<String>(editedAt);
     }
     return map;
   }
@@ -15208,6 +15249,12 @@ class BankMessageEntry extends DataClass
       decidedAt: decidedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(decidedAt),
+      draftJson: draftJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(draftJson),
+      editedAt: editedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(editedAt),
     );
   }
 
@@ -15224,6 +15271,8 @@ class BankMessageEntry extends DataClass
       parseJson: serializer.fromJson<String?>(json['parseJson']),
       transactionId: serializer.fromJson<String?>(json['transactionId']),
       decidedAt: serializer.fromJson<String?>(json['decidedAt']),
+      draftJson: serializer.fromJson<String?>(json['draftJson']),
+      editedAt: serializer.fromJson<String?>(json['editedAt']),
     );
   }
   @override
@@ -15239,6 +15288,8 @@ class BankMessageEntry extends DataClass
       'parseJson': serializer.toJson<String?>(parseJson),
       'transactionId': serializer.toJson<String?>(transactionId),
       'decidedAt': serializer.toJson<String?>(decidedAt),
+      'draftJson': serializer.toJson<String?>(draftJson),
+      'editedAt': serializer.toJson<String?>(editedAt),
     };
   }
 
@@ -15251,7 +15302,9 @@ class BankMessageEntry extends DataClass
           String? state,
           Value<String?> parseJson = const Value.absent(),
           Value<String?> transactionId = const Value.absent(),
-          Value<String?> decidedAt = const Value.absent()}) =>
+          Value<String?> decidedAt = const Value.absent(),
+          Value<String?> draftJson = const Value.absent(),
+          Value<String?> editedAt = const Value.absent()}) =>
       BankMessageEntry(
         id: id ?? this.id,
         sender: sender ?? this.sender,
@@ -15263,6 +15316,8 @@ class BankMessageEntry extends DataClass
         transactionId:
             transactionId.present ? transactionId.value : this.transactionId,
         decidedAt: decidedAt.present ? decidedAt.value : this.decidedAt,
+        draftJson: draftJson.present ? draftJson.value : this.draftJson,
+        editedAt: editedAt.present ? editedAt.value : this.editedAt,
       );
   BankMessageEntry copyWithCompanion(BankMessagesCompanion data) {
     return BankMessageEntry(
@@ -15278,6 +15333,8 @@ class BankMessageEntry extends DataClass
           ? data.transactionId.value
           : this.transactionId,
       decidedAt: data.decidedAt.present ? data.decidedAt.value : this.decidedAt,
+      draftJson: data.draftJson.present ? data.draftJson.value : this.draftJson,
+      editedAt: data.editedAt.present ? data.editedAt.value : this.editedAt,
     );
   }
 
@@ -15292,14 +15349,16 @@ class BankMessageEntry extends DataClass
           ..write('state: $state, ')
           ..write('parseJson: $parseJson, ')
           ..write('transactionId: $transactionId, ')
-          ..write('decidedAt: $decidedAt')
+          ..write('decidedAt: $decidedAt, ')
+          ..write('draftJson: $draftJson, ')
+          ..write('editedAt: $editedAt')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(id, sender, body, receivedAt, storedAt, state,
-      parseJson, transactionId, decidedAt);
+      parseJson, transactionId, decidedAt, draftJson, editedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -15312,7 +15371,9 @@ class BankMessageEntry extends DataClass
           other.state == this.state &&
           other.parseJson == this.parseJson &&
           other.transactionId == this.transactionId &&
-          other.decidedAt == this.decidedAt);
+          other.decidedAt == this.decidedAt &&
+          other.draftJson == this.draftJson &&
+          other.editedAt == this.editedAt);
 }
 
 class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
@@ -15325,6 +15386,8 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
   final Value<String?> parseJson;
   final Value<String?> transactionId;
   final Value<String?> decidedAt;
+  final Value<String?> draftJson;
+  final Value<String?> editedAt;
   final Value<int> rowid;
   const BankMessagesCompanion({
     this.id = const Value.absent(),
@@ -15336,6 +15399,8 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
     this.parseJson = const Value.absent(),
     this.transactionId = const Value.absent(),
     this.decidedAt = const Value.absent(),
+    this.draftJson = const Value.absent(),
+    this.editedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BankMessagesCompanion.insert({
@@ -15348,6 +15413,8 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
     this.parseJson = const Value.absent(),
     this.transactionId = const Value.absent(),
     this.decidedAt = const Value.absent(),
+    this.draftJson = const Value.absent(),
+    this.editedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         sender = Value(sender),
@@ -15364,6 +15431,8 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
     Expression<String>? parseJson,
     Expression<String>? transactionId,
     Expression<String>? decidedAt,
+    Expression<String>? draftJson,
+    Expression<String>? editedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -15376,6 +15445,8 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
       if (parseJson != null) 'parse_json': parseJson,
       if (transactionId != null) 'transaction_id': transactionId,
       if (decidedAt != null) 'decided_at': decidedAt,
+      if (draftJson != null) 'draft_json': draftJson,
+      if (editedAt != null) 'edited_at': editedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -15390,6 +15461,8 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
       Value<String?>? parseJson,
       Value<String?>? transactionId,
       Value<String?>? decidedAt,
+      Value<String?>? draftJson,
+      Value<String?>? editedAt,
       Value<int>? rowid}) {
     return BankMessagesCompanion(
       id: id ?? this.id,
@@ -15401,6 +15474,8 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
       parseJson: parseJson ?? this.parseJson,
       transactionId: transactionId ?? this.transactionId,
       decidedAt: decidedAt ?? this.decidedAt,
+      draftJson: draftJson ?? this.draftJson,
+      editedAt: editedAt ?? this.editedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -15435,6 +15510,12 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
     if (decidedAt.present) {
       map['decided_at'] = Variable<String>(decidedAt.value);
     }
+    if (draftJson.present) {
+      map['draft_json'] = Variable<String>(draftJson.value);
+    }
+    if (editedAt.present) {
+      map['edited_at'] = Variable<String>(editedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -15453,6 +15534,8 @@ class BankMessagesCompanion extends UpdateCompanion<BankMessageEntry> {
           ..write('parseJson: $parseJson, ')
           ..write('transactionId: $transactionId, ')
           ..write('decidedAt: $decidedAt, ')
+          ..write('draftJson: $draftJson, ')
+          ..write('editedAt: $editedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -22772,6 +22855,8 @@ typedef $$BankMessagesTableCreateCompanionBuilder = BankMessagesCompanion
   Value<String?> parseJson,
   Value<String?> transactionId,
   Value<String?> decidedAt,
+  Value<String?> draftJson,
+  Value<String?> editedAt,
   Value<int> rowid,
 });
 typedef $$BankMessagesTableUpdateCompanionBuilder = BankMessagesCompanion
@@ -22785,6 +22870,8 @@ typedef $$BankMessagesTableUpdateCompanionBuilder = BankMessagesCompanion
   Value<String?> parseJson,
   Value<String?> transactionId,
   Value<String?> decidedAt,
+  Value<String?> draftJson,
+  Value<String?> editedAt,
   Value<int> rowid,
 });
 
@@ -22823,6 +22910,12 @@ class $$BankMessagesTableFilterComposer
 
   ColumnFilters<String> get decidedAt => $composableBuilder(
       column: $table.decidedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get draftJson => $composableBuilder(
+      column: $table.draftJson, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get editedAt => $composableBuilder(
+      column: $table.editedAt, builder: (column) => ColumnFilters(column));
 }
 
 class $$BankMessagesTableOrderingComposer
@@ -22861,6 +22954,12 @@ class $$BankMessagesTableOrderingComposer
 
   ColumnOrderings<String> get decidedAt => $composableBuilder(
       column: $table.decidedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get draftJson => $composableBuilder(
+      column: $table.draftJson, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get editedAt => $composableBuilder(
+      column: $table.editedAt, builder: (column) => ColumnOrderings(column));
 }
 
 class $$BankMessagesTableAnnotationComposer
@@ -22898,6 +22997,12 @@ class $$BankMessagesTableAnnotationComposer
 
   GeneratedColumn<String> get decidedAt =>
       $composableBuilder(column: $table.decidedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get draftJson =>
+      $composableBuilder(column: $table.draftJson, builder: (column) => column);
+
+  GeneratedColumn<String> get editedAt =>
+      $composableBuilder(column: $table.editedAt, builder: (column) => column);
 }
 
 class $$BankMessagesTableTableManager extends RootTableManager<
@@ -22935,6 +23040,8 @@ class $$BankMessagesTableTableManager extends RootTableManager<
             Value<String?> parseJson = const Value.absent(),
             Value<String?> transactionId = const Value.absent(),
             Value<String?> decidedAt = const Value.absent(),
+            Value<String?> draftJson = const Value.absent(),
+            Value<String?> editedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               BankMessagesCompanion(
@@ -22947,6 +23054,8 @@ class $$BankMessagesTableTableManager extends RootTableManager<
             parseJson: parseJson,
             transactionId: transactionId,
             decidedAt: decidedAt,
+            draftJson: draftJson,
+            editedAt: editedAt,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -22959,6 +23068,8 @@ class $$BankMessagesTableTableManager extends RootTableManager<
             Value<String?> parseJson = const Value.absent(),
             Value<String?> transactionId = const Value.absent(),
             Value<String?> decidedAt = const Value.absent(),
+            Value<String?> draftJson = const Value.absent(),
+            Value<String?> editedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               BankMessagesCompanion.insert(
@@ -22971,6 +23082,8 @@ class $$BankMessagesTableTableManager extends RootTableManager<
             parseJson: parseJson,
             transactionId: transactionId,
             decidedAt: decidedAt,
+            draftJson: draftJson,
+            editedAt: editedAt,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

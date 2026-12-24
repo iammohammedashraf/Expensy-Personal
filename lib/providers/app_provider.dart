@@ -102,6 +102,30 @@ class AppSettings {
   bool   hapticsEnabled;
   List<String> pinnedWidgetAccountIds;
 
+  /// The Lab switch the bank reader lives behind. Experimental work is off
+  /// until it is switched on, and the Lab section in Settings owns the switch;
+  /// this is the key it sets.
+  bool labBankReader;
+
+  /// The gap between the two legs of one transfer: money out of one account
+  /// and into another, for the same amount, inside this many minutes, is one
+  /// transfer. He ruled the default at three hours.
+  int bankTransferGapMinutes;
+
+  /// Which account each sender's messages are about, when the message does not
+  /// carry the card's last four digits: {sender: accountId}.
+  Map<String, String> bankSenderAccounts;
+
+  /// How far back the first read goes, in months.
+  int bankScanMonths;
+
+  /// The category an accepted charge lands in when the message names nothing
+  /// the app knows.
+  String bankDefaultCategory;
+
+  /// Whether an accepted statement message fills the card's statement figure.
+  bool bankStatementFill;
+
   /// The senders whose messages are the bank's: SMS sender ids ("CIB") and
   /// phone numbers, as he typed them. Empty means the reader has not been told
   /// whose messages to read, and it reads nothing until he says.
@@ -172,6 +196,12 @@ class AppSettings {
     this.hapticsEnabled = true,
     this.pinnedWidgetAccountIds = const [],
     this.bankSenders = const [],
+    this.labBankReader = true,
+    this.bankTransferGapMinutes = 180,
+    this.bankSenderAccounts = const {},
+    this.bankScanMonths = 12,
+    this.bankDefaultCategory = 'sys_uncategorised',
+    this.bankStatementFill = true,
     this.remindersCards = true,
     this.remindersLoans = true,
     this.remindersCertificates = true,
@@ -208,6 +238,12 @@ class AppSettings {
     'hapticsEnabled': hapticsEnabled,
     'pinnedWidgetAccountIds': pinnedWidgetAccountIds,
     'bankSenders': bankSenders,
+    'labBankReader': labBankReader,
+    'bankTransferGapMinutes': bankTransferGapMinutes,
+    'bankSenderAccounts': bankSenderAccounts,
+    'bankScanMonths': bankScanMonths,
+    'bankDefaultCategory': bankDefaultCategory,
+    'bankStatementFill': bankStatementFill,
     'remindersCards': remindersCards,
     'remindersLoans': remindersLoans,
     'remindersCertificates': remindersCertificates,
@@ -297,6 +333,12 @@ class AppSettings {
       hapticsEnabled: (j['hapticsEnabled'] as bool?) ?? true,
       pinnedWidgetAccountIds: (j['pinnedWidgetAccountIds'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
       bankSenders: (j['bankSenders'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
+      labBankReader: (j['labBankReader'] as bool?) ?? true,
+      bankTransferGapMinutes: ((j['bankTransferGapMinutes'] as num?)?.toInt() ?? 180).clamp(5, 1440),
+      bankSenderAccounts: (j['bankSenderAccounts'] as Map?)?.map((k, v) => MapEntry(k.toString(), v.toString())) ?? const {},
+      bankScanMonths: (j['bankScanMonths'] as num?)?.toInt() ?? 12,
+      bankDefaultCategory: (j['bankDefaultCategory'] as String?) ?? 'sys_uncategorised',
+      bankStatementFill: (j['bankStatementFill'] as bool?) ?? true,
       remindersCards: (j['remindersCards'] as bool?) ?? true,
       remindersLoans: (j['remindersLoans'] as bool?) ?? true,
       remindersCertificates: (j['remindersCertificates'] as bool?) ?? true,
@@ -1056,6 +1098,12 @@ class AppProvider extends ChangeNotifier {
       case 'defaultPeriod': settings.defaultPeriod = value as String; break;
       case 'pinnedWidgetAccountIds': settings.pinnedWidgetAccountIds = value as List<String>; break;
       case 'bankSenders': settings.bankSenders = List<String>.from(value as List); break;
+      case 'labBankReader': settings.labBankReader = value as bool; break;
+      case 'bankTransferGapMinutes': settings.bankTransferGapMinutes = (value as num).toInt(); break;
+      case 'bankSenderAccounts': settings.bankSenderAccounts = Map<String, String>.from(value as Map); break;
+      case 'bankScanMonths': settings.bankScanMonths = (value as num).toInt(); break;
+      case 'bankDefaultCategory': settings.bankDefaultCategory = value as String; break;
+      case 'bankStatementFill': settings.bankStatementFill = value as bool; break;
       case 'minCashReserve': settings.minCashReserve = (value as num).toDouble(); break;
       case 'homeLayout': settings.homeLayout = List<String>.from(value as List); break;
     }
@@ -8929,7 +8977,7 @@ class AppProvider extends ChangeNotifier {
 
     try {
       final now = DateTime.now();
-      var since = now.subtract(const Duration(days: 365));
+      var since = now.subtract(Duration(days: 30 * settings.bankScanMonths.clamp(1, 60)));
       final newest = bankMessages.isEmpty ? null : bankMessages.first.receivedAt;
       if (newest != null) {
         final fromNewest = newest.subtract(const Duration(days: 2));
@@ -9003,21 +9051,34 @@ class AppProvider extends ChangeNotifier {
     }
 
     final parse = m.parse;
-    final account = _accountForLast4(parse?.last4);
+    final draft = m.draft;
 
-    if (parse == null || parse.amount == null) {
+    // What he changed wins over what the reader read, field by field: a null
+    // in the draft means he left that field alone.
+    final amount = draft?.amount ?? parse?.amount;
+    final account =
+        _accountByIdOrNull(draft?.accountId) ?? _accountForLast4(parse?.last4);
+    final toAccount = _accountByIdOrNull(draft?.toAccountId) ??
+        _accountForLast4(parse?.toLast4);
+    final date = draft?.date ?? parse?.date ?? m.receivedAt;
+    final isTransfer =
+        draft?.isTransfer ?? (parse?.kind == BankMessageKind.transfer);
+
+    if (amount == null || amount <= 0) {
       await _writeBankDecision(m.id, 'accepted', null);
       await loadBankMessages();
       notifyListeners();
       return BankDecision.acceptedNothing;
     }
 
-    if (parse.kind == BankMessageKind.statement) {
+    if (!isTransfer &&
+        settings.bankStatementFill &&
+        parse?.kind == BankMessageKind.statement) {
       if (account == null) return BankDecision.needsAccount;
-      final day = parse.date ?? m.receivedAt;
+      final day = date;
       final closed = DateTime(day.year, day.month, day.day);
       await updateAccount(account.copyWith(
-        statementAmount: parse.amount,
+        statementAmount: amount,
         statementAmountDate: closed.toIso8601String(),
         statementAmountSource: StatementSource.bank.key,
       ));
@@ -9027,9 +9088,32 @@ class AppProvider extends ChangeNotifier {
       return BankDecision.statementStored;
     }
 
-    if (parse.kind != BankMessageKind.charge) {
-      // A payment names no account on this side: marking it accepted records
-      // that the bank said so, and leaves the money to stage 2.
+    if (isTransfer) {
+      // Both ends have to be accounts he holds. One that does not resolve is
+      // not guessed at: the row stays in review until he says which account,
+      // because a transfer to the wrong account moves real money.
+      if (account == null ||
+          toAccount == null ||
+          account.id == toAccount.id) {
+        return BankDecision.needsDestination;
+      }
+      final entry = await addTransfer(
+        fromId: account.id,
+        toId: toAccount.id,
+        fromAmount: amount,
+        note: m.body,
+        date: date,
+        feeAmount: draft?.feeAmount ?? parse?.feeAmount ?? 0,
+        feeAccountId: account.id,
+      );
+      if (entry == null) return BankDecision.needsDestination;
+      await _writeBankDecision(m.id, 'accepted', entry.id);
+      await loadBankMessages();
+      notifyListeners();
+      return BankDecision.transferWritten;
+    }
+
+    if (parse?.kind == BankMessageKind.payment) {
       await _writeBankDecision(m.id, 'accepted', null);
       await loadBankMessages();
       notifyListeners();
@@ -9038,14 +9122,23 @@ class AppProvider extends ChangeNotifier {
 
     if (account == null) return BankDecision.needsAccount;
 
-    final date = parse.date ?? m.receivedAt;
+    final categoryId = (draft?.categoryId?.isNotEmpty ?? false)
+        ? draft!.categoryId!
+        : settings.bankDefaultCategory;
+    if (categoryId.isEmpty) {
+      // The app has no uncategorised bucket, and a charge dropped into a real
+      // category he did not choose is a wrong line in every report. He picks
+      // it on the row instead.
+      return BankDecision.needsCategory;
+    }
+
     final sameDay = DateTime(date.year, date.month, date.day);
     final existing = transactions
         .where((t) =>
             t.accountId == account.id &&
             t.type == 'expense' &&
             !t.isTransfer &&
-            (t.amount - parse.amount!).abs() < 0.01 &&
+            (t.amount - amount).abs() < 0.01 &&
             DateTime(t.date.year, t.date.month, t.date.day)
                     .difference(sameDay)
                     .inDays
@@ -9053,9 +9146,6 @@ class AppProvider extends ChangeNotifier {
                 1)
         .toList();
     if (existing.isNotEmpty) {
-      // He already has this one, typed or imported. Writing it again would
-      // double what he spent, so the message is linked to the row it matches
-      // and the screen says so.
       await _writeBankDecision(m.id, 'accepted', existing.first.id);
       await loadBankMessages();
       notifyListeners();
@@ -9066,20 +9156,248 @@ class AppProvider extends ChangeNotifier {
     await addTransaction(AppTransaction(
       id: entryId,
       type: 'expense',
-      amount: parse.amount!,
-      description: (parse.merchant != null && parse.merchant!.isNotEmpty)
-          ? parse.merchant!
-          : m.sender,
+      amount: amount,
+      description: (draft?.description?.isNotEmpty ?? false)
+          ? draft!.description!
+          : ((parse?.merchant?.isNotEmpty ?? false) ? parse!.merchant! : m.sender),
       accountId: account.id,
-      categoryId: 'cw_general_misc',
+      categoryId: categoryId,
       date: date,
       note: m.body,
-      currency: parse.currency.isEmpty ? account.currency : parse.currency,
+      currency: (draft?.currency ?? parse?.currency ?? '').isEmpty
+          ? account.currency
+          : (draft?.currency ?? parse!.currency),
     ));
     await _writeBankDecision(m.id, 'accepted', entryId);
     await loadBankMessages();
     notifyListeners();
     return BankDecision.entryWritten;
+  }
+
+  /// The account a message is about: his choice first, then the card digits
+  /// the message carries, then the sender map he set. Nothing is inferred
+  /// beyond those three.
+  Account? accountForMessage(BankMessage m) {
+    final byChoice = _accountByIdOrNull(m.draft?.accountId);
+    if (byChoice != null) return byChoice;
+    final byDigits = _accountForLast4(m.parse?.last4);
+    if (byDigits != null) return byDigits;
+    final mapped = settings.bankSenderAccounts[m.sender] ??
+        settings.bankSenderAccounts.entries
+            .where((e) => BankMessageParser.senderMatches(m.sender, e.key))
+            .map((e) => e.value)
+            .firstOrNull;
+    return _accountByIdOrNull(mapped);
+  }
+
+  /// The two-leg transfer the messages describe, found rather than picked.
+  ///
+  /// His rule: money leaving one of his accounts and money arriving in another
+  /// of his accounts, for the same amount, inside the gap he set, is one
+  /// transfer - not an expense plus an income. The pairing is by amount and
+  /// time, nearest first, and each message pairs at most once. A message that
+  /// could pair with two others goes to the nearest, which is the only
+  /// judgement in here.
+  List<BankTransferPair> get pendingTransferPairs {
+    final gap = Duration(minutes: settings.bankTransferGapMinutes);
+    final pending = bankMessages.where((m) => m.isPending).toList();
+
+    final outs = <_Leg>[];
+    final ins = <_Leg>[];
+    for (final m in pending) {
+      final parse = m.parse;
+      final amount = m.draft?.amount ?? parse?.amount;
+      if (amount == null || amount <= 0) continue;
+      final account = accountForMessage(m);
+      if (account == null) continue;
+      final forced = m.draft?.isTransfer;
+      if (forced == false) continue;
+      final isOut = forced == true || parse?.kind == BankMessageKind.charge;
+      final isIn = parse?.kind == BankMessageKind.payment;
+      // The clock the gap is measured on is when the phone got each message,
+      // not the day the bank printed inside it: a message says "23/12" and
+      // nothing finer, and two messages on one day would always look
+      // simultaneous.
+      if (isOut) {
+        outs.add(_Leg(m, account, amount, m.receivedAt));
+      } else if (isIn) {
+        ins.add(_Leg(m, account, amount, m.receivedAt));
+      }
+    }
+
+    final candidates = <_PairCandidate>[];
+    for (final o in outs) {
+      for (final i in ins) {
+        if (o.account.id == i.account.id) continue;
+        if ((o.amount - i.amount).abs() >= 0.01) continue;
+        final diff = o.when.difference(i.when).abs();
+        if (diff > gap) continue;
+        candidates.add(_PairCandidate(o, i, diff));
+      }
+    }
+    candidates.sort((a, b) => a.gap.compareTo(b.gap));
+
+    final used = <String>{};
+    final pairs = <BankTransferPair>[];
+    for (final c in candidates) {
+      if (used.contains(c.out.message.id) ||
+          used.contains(c.incoming.message.id)) {
+        continue;
+      }
+      used.add(c.out.message.id);
+      used.add(c.incoming.message.id);
+      pairs.add(BankTransferPair(
+        out: c.out.message,
+        incoming: c.incoming.message,
+        from: c.out.account,
+        to: c.incoming.account,
+        amount: c.out.amount,
+      ));
+    }
+    return pairs;
+  }
+
+  /// Pairs that are one fee away from being a transfer: money left one of his
+  /// accounts and arrived in another inside the gap, and the amounts differ by
+  /// what a transfer fee would be. He confirms them in one tap; the engine
+  /// never decides them, because "nearly the same" is not "the same".
+  List<BankTransferPair> get probableTransferPairs {
+    final exact = pendingTransferPairs;
+    final used = <String>{
+      for (final p in exact) ...[p.out.id, p.incoming.id],
+    };
+    final gap = Duration(minutes: settings.bankTransferGapMinutes);
+
+    final outs = <_Leg>[];
+    final ins = <_Leg>[];
+    for (final m in bankMessages.where((m) => m.isPending)) {
+      if (used.contains(m.id)) continue;
+      final parse = m.parse;
+      final amount = m.draft?.amount ?? parse?.amount;
+      if (amount == null || amount <= 0) continue;
+      final account = accountForMessage(m);
+      if (account == null) continue;
+      if (m.draft?.isTransfer == false) continue;
+      final when = m.receivedAt;
+      if (parse?.kind == BankMessageKind.charge) {
+        outs.add(_Leg(m, account, amount, when));
+      } else if (parse?.kind == BankMessageKind.payment) {
+        ins.add(_Leg(m, account, amount, when));
+      }
+    }
+
+    final pairs = <BankTransferPair>[];
+    final seen = <String>{};
+    for (final o in outs) {
+      for (final i in ins) {
+        if (o.account.id == i.account.id) continue;
+        if (seen.contains(o.message.id) || seen.contains(i.message.id)) continue;
+        if (o.when.difference(i.when).abs() > gap) continue;
+        final difference = o.amount - i.amount;
+        // The credit is smaller by a fee: a transfer that owns its fee.
+        if (difference <= 0.01 || difference > o.amount * 0.05) continue;
+        seen.add(o.message.id);
+        seen.add(i.message.id);
+        pairs.add(BankTransferPair(
+          out: o.message,
+          incoming: i.message,
+          from: o.account,
+          to: i.account,
+          amount: o.amount,
+          probableFee: difference,
+        ));
+      }
+    }
+    return pairs;
+  }
+
+  /// Writes one paired transfer and marks both messages accepted, or rejects
+  /// both. Nothing is written for a rejection, and the pair is never half
+  /// written: either the two legs exist or neither does.
+  Future<BankDecision> decideTransferPair(BankTransferPair pair,
+      {required bool accept}) async {
+    if (!accept) {
+      await _writeBankDecision(pair.out.id, 'rejected', null);
+      await _writeBankDecision(pair.incoming.id, 'rejected', null);
+      await loadBankMessages();
+      notifyListeners();
+      return BankDecision.rejected;
+    }
+
+    final entry = await addTransfer(
+      fromId: pair.from.id,
+      toId: pair.to.id,
+      fromAmount: pair.amount,
+      note: '${pair.out.body}\n${pair.incoming.body}',
+      date: pair.out.draft?.date ??
+          pair.out.parse?.date ??
+          pair.out.receivedAt,
+      feeAmount: pair.probableFee > 0
+          ? pair.probableFee
+          : (pair.out.draft?.feeAmount ?? pair.out.parse?.feeAmount ?? 0),
+      feeAccountId: pair.from.id,
+    );
+    if (entry == null) return BankDecision.needsDestination;
+
+    await _writeBankDecision(pair.out.id, 'accepted', entry.id);
+    await _writeBankDecision(pair.incoming.id, 'accepted', entry.id);
+    await loadBankMessages();
+    notifyListeners();
+    return BankDecision.transferWritten;
+  }
+
+  /// Saves what he changed about a message. A pending message keeps the edit
+  /// until he accepts it; an accepted one is rewritten with it.
+  Future<BankDecision> saveBankEdit(BankMessage m, BankDraft draft) async {
+    await AppDatabase.instance.customStatement(
+      'UPDATE bank_messages SET draft_json = ?, edited_at = ? WHERE id = ?',
+      [
+        draft.isEmpty ? null : jsonEncode(draft.toJson()),
+        DateTime.now().toIso8601String(),
+        m.id,
+      ],
+    );
+    await loadBankMessages();
+    final fresh = bankMessages.firstWhere((x) => x.id == m.id, orElse: () => m);
+    if (fresh.isAccepted) {
+      // An accepted message has an entry behind it, so an edit is a rewrite:
+      // the entry goes (through the trash, so it can come back) and the
+      // corrected one is written from the same message.
+      if (fresh.transactionId != null) {
+        await deleteTransactionWithUndo(fresh.transactionId!);
+        await AppDatabase.instance.customStatement(
+          'UPDATE bank_messages SET transaction_id = NULL, decided_at = NULL, '
+          'state = ? WHERE id = ?',
+          ['pending', fresh.id],
+        );
+        await loadBankMessages();
+      }
+      final again = bankMessages.firstWhere((x) => x.id == m.id,
+          orElse: () => fresh);
+      return decideBankMessage(again, accept: true);
+    }
+    notifyListeners();
+    return BankDecision.acceptedNothing;
+  }
+
+  /// Removes the messages he has decided about, and nothing else: the entries
+  /// they wrote stay, because they are his records now and not the reader's.
+  Future<int> clearDecidedBankMessages() async {
+    final before = bankMessages.length;
+    await AppDatabase.instance.customStatement(
+      "DELETE FROM bank_messages WHERE state != 'pending'",
+    );
+    await loadBankMessages();
+    notifyListeners();
+    return before - bankMessages.length;
+  }
+
+  Account? _accountByIdOrNull(String? id) {
+    if (id == null || id.isEmpty) return null;
+    for (final a in accounts) {
+      if (a.id == id) return a;
+    }
+    return null;
   }
 
   /// The card or account a message is about, by its last four digits.
@@ -9138,7 +9456,59 @@ enum BankDecision {
   /// A statement figure was stored on the card it belongs to.
   statementStored,
 
+  /// A transfer was written: two legs, one transaction, with its fee if the
+  /// message named one.
+  transferWritten,
+
+  /// The message reads as a transfer but one end is not an account the app
+  /// holds. Nothing was written; he picks the account in the edit screen.
+  needsDestination,
+
   /// The message names a card this app does not hold. Nothing was written and
   /// the message stays pending, so adding the card and accepting again works.
   needsAccount,
+
+  /// A charge with no category: the app has no uncategorised bucket, so the
+  /// category is his to pick before anything is written.
+  needsCategory,
+}
+
+/// One side of a possible transfer: the message, the account it belongs to,
+/// the amount and the day it says.
+class _Leg {
+  _Leg(this.message, this.account, this.amount, this.when);
+  final BankMessage message;
+  final Account account;
+  final double amount;
+  final DateTime when;
+}
+
+class _PairCandidate {
+  _PairCandidate(this.out, this.incoming, this.gap);
+  final _Leg out;
+  final _Leg incoming;
+  final Duration gap;
+}
+
+/// Two messages the app reads as one transfer between two of his accounts.
+class BankTransferPair {
+  const BankTransferPair({
+    required this.out,
+    required this.incoming,
+    required this.from,
+    required this.to,
+    required this.amount,
+    this.probableFee = 0,
+  });
+
+  /// Set when the two legs differ by what a fee would be: the pair is
+  /// probable, not certain, and it is he who confirms it.
+  final double probableFee;
+
+  /// The message that took the money out, and the one that brought it in.
+  final BankMessage out;
+  final BankMessage incoming;
+  final Account from;
+  final Account to;
+  final double amount;
 }

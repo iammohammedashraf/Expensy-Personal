@@ -126,8 +126,11 @@ void main() {
       final l10n = AppLocalizations.of(
           tester.element(find.byType(BankReaderScreen)))!;
       // The sender he configured is on the screen, as a chip he can remove.
-      expect(find.text('CIB'), findsOneWidget);
+      // The sender appears twice now: once as the chip he manages, once as the
+      // row that maps it to an account.
+      expect(find.text('CIB'), findsWidgets);
       expect(find.text(l10n.bank_sendersTitle), findsOneWidget);
+      expect(find.text(l10n.bank_mapTitle), findsOneWidget);
       await captureFrame(tester,
           lang == 'en' ? 'bank-1-senders' : 'bank-1-senders-$lang');
     });
