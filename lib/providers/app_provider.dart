@@ -7335,6 +7335,12 @@ class AppProvider extends ChangeNotifier {
         rowCount: result.transactions,
         fileName: fileName,
       ));
+      // One row for the import, not one per record: the file is the thing he
+      // did, and the count is what he would want to read back.
+      await logActivity(
+          'imported', 'import', batchId,
+          fileName.isEmpty ? 'Cashew' : fileName,
+          detail: Numerals.count(result.transactions));
       await load();
       lastExternalImportCount = result.transactions;
       return result;
