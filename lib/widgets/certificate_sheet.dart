@@ -347,6 +347,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
                 otherId: _extraFeeOtherId,
                 currency: emberCurrencyLabel(
                     _currency, Localizations.localeOf(context).languageCode),
+                currencyCode: _currency,
                 sameAccountName: app.accountById(_accountId ?? '')?.name ?? '',
                 accounts: app.spendableAccounts,
               );
@@ -512,6 +513,21 @@ class _CertificateSheetState extends State<CertificateSheet> {
     );
   }
 
+
+  /// Runs a write and turns a cross-currency fee refusal into the sentence the
+  /// provider carries, so an edit over old data says why instead of throwing
+  /// into the void. The picker no longer offers those accounts; this is what
+  /// catches a row that already has one.
+  Future<bool> _guardFeeCurrency(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } on FeeCurrencyMismatchException catch (e) {
+      if (mounted) showAppSnackbar(context, e.message);
+      return false;
+    }
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final app = context.read<AppProvider>();
@@ -542,10 +558,12 @@ class _CertificateSheetState extends State<CertificateSheet> {
         notes: _notes,
         createdAt: DateTime.now(),
       );
-      await app.addCertificate(cert,
-          feeAmount: parseAmountText(_extraFeeText) ?? 0,
-          feeAccountId:
-              _extraFeeTarget == 'other' ? _extraFeeOtherId : _accountId);
+      if (!await _guardFeeCurrency(() => app.addCertificate(cert,
+              feeAmount: parseAmountText(_extraFeeText) ?? 0,
+              feeAccountId:
+                  _extraFeeTarget == 'other' ? _extraFeeOtherId : _accountId))) {
+        return;
+      }
     } else {
       final updated = widget.existing!.copyWith(
         name: _name,
@@ -563,10 +581,12 @@ class _CertificateSheetState extends State<CertificateSheet> {
         reminderEarlyEnabled: _reminderEarlyEnabled,
         notes: _notes,
       );
-      await app.updateCertificate(updated,
-          feeAmount: parseAmountText(_extraFeeText) ?? 0,
-          feeAccountId:
-              _extraFeeTarget == 'other' ? _extraFeeOtherId : _accountId);
+      if (!await _guardFeeCurrency(() => app.updateCertificate(updated,
+              feeAmount: parseAmountText(_extraFeeText) ?? 0,
+              feeAccountId:
+                  _extraFeeTarget == 'other' ? _extraFeeOtherId : _accountId))) {
+        return;
+      }
     }
 
     if (mounted) Navigator.pop(context);

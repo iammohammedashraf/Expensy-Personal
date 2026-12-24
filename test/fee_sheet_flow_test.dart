@@ -169,6 +169,7 @@ void main() {
                 target: 'same',
                 otherId: null,
                 currency: 'EGP',
+                currencyCode: 'EGP',
                 sameAccountName: 'CIB',
                 accounts: app.spendableAccounts,
               );

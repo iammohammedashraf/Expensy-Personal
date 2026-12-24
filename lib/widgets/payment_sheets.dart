@@ -238,6 +238,8 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
       target: _feeTarget,
       otherId: _feeOtherId,
       currency: currencyLabel,
+      currencyCode:
+          widget.currency.isEmpty ? app.settings.currency : widget.currency,
       sameAccountName: chosen == null
           ? currencyLabel
           : (app.accountById(chosen)?.name ?? currencyLabel),
@@ -538,6 +540,7 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
                 otherId: _feeOtherId,
                 currency: emberCurrencyLabel(
                     e.currency, Localizations.localeOf(context).languageCode),
+                currencyCode: e.currency,
                 sameAccountName: account?.name ?? '',
                 accounts: app.spendableAccounts,
               );
@@ -557,11 +560,16 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
       saveLabelColor: Colors.white,
       onSave: () async {
         final nav = Navigator.of(context);
-        await app.editRecurringHistory(e,
-            paid: _paid,
-            date: _at,
-            feeAmount: parseAmountText(_feeText) ?? 0,
-            feeAccountId: _feeTarget == 'other' ? _feeOtherId : null);
+        try {
+          await app.editRecurringHistory(e,
+              paid: _paid,
+              date: _at,
+              feeAmount: parseAmountText(_feeText) ?? 0,
+              feeAccountId: _feeTarget == 'other' ? _feeOtherId : null);
+        } on FeeCurrencyMismatchException catch (err) {
+          if (context.mounted) showAppSnackbar(context, err.message);
+          return;
+        }
         nav.pop();
       },
     );
@@ -612,6 +620,9 @@ Future<bool> payRecurringWithConfirm(
     if (context.mounted) showAppSnackbar(context, e.message);
     return false;
   } on FeeWithoutTransactionException catch (e) {
+    if (context.mounted) showAppSnackbar(context, e.message);
+    return false;
+  } on FeeCurrencyMismatchException catch (e) {
     if (context.mounted) showAppSnackbar(context, e.message);
     return false;
   }

@@ -2206,6 +2206,7 @@
   "entry_reviewFlags": "خيارات",
   "add_transaction_date": "التاريخ",
   "entry_row_extraFee": "رسوم إضافية",
+  "entry_fee_currencyMismatch": "تُخصم الرسوم من حساب بعملة مختلفة عن هذه الحركة، لذلك لم تُحفظ. اختر حسابًا بنفس العملة أو احذف الرسوم.",
   "entry_row_description": "الوصف",
   "entry_row_note": "ملاحظة",
   "transactions_whatKind": "نوع الحركة",

@@ -6541,6 +6541,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get entry_row_extraFee => 'Extra fee';
 
   @override
+  String get entry_fee_currencyMismatch =>
+      'The fee is charged from an account in a different currency from this entry, so it was not saved. Pick an account in the same currency, or clear the fee.';
+
+  @override
   String get entry_row_description => 'Description';
 
   @override

@@ -1439,6 +1439,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       target: currentTarget,
       otherId: currentOther,
       currency: app.settings.currency,
+      currencyCode: _currency.isEmpty ? app.settings.currency : _currency,
       sameAccountName: sameName,
       accounts: accounts,
     );

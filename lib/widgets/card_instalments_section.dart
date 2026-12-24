@@ -732,6 +732,7 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
                 target: _extraFeeTarget,
                 otherId: _extraFeeOtherId,
                 currency: currencyLabel,
+                currencyCode: currency,
                 sameAccountName: widget.card.name,
                 accounts: app.spendableAccounts,
               );

@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/snackbar.dart';
 import '../theme/ember.dart';
 import 'entry_fee_sheet.dart';
 import 'payment_sheets.dart';
@@ -151,6 +152,7 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       target: _feeTarget,
       otherId: _feeOtherId,
       currency: currency,
+      currencyCode: currency,
       sameAccountName: _accountId == null
           ? currency
           : (app.accountById(_accountId!)?.name ?? currency),
@@ -162,6 +164,21 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       _feeTarget = res.target;
       _feeOtherId = res.otherId;
     });
+  }
+
+
+  /// Runs a write and turns a cross-currency fee refusal into the sentence the
+  /// provider carries, so an edit over old data says why instead of throwing
+  /// into the void. The picker no longer offers those accounts; this is what
+  /// catches a row that already has one.
+  Future<bool> _guardFeeCurrency(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } on FeeCurrencyMismatchException catch (e) {
+      if (mounted) showAppSnackbar(context, e.message);
+      return false;
+    }
   }
 
   Future<void> _save() async {
@@ -180,21 +197,25 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       final fee = parseAmountText(_feeText) ?? 0;
       final feeAcc = _feeTarget == 'other' ? _feeOtherId : _accountId;
       if (_isEditPayout) {
-        await app.editGam3yaPayout(g,
-            accountId: _accountId!,
-            date: _at,
-            amount: amount,
-            notes: _noteCtrl.text.trim(),
-            feeAmount: fee,
-            feeAccountId: feeAcc);
+        if (!await _guardFeeCurrency(() => app.editGam3yaPayout(g,
+                accountId: _accountId!,
+                date: _at,
+                amount: amount,
+                notes: _noteCtrl.text.trim(),
+                feeAmount: fee,
+                feeAccountId: feeAcc))) {
+          return;
+        }
       } else {
-        await app.receiveGam3yaPayout(g,
-            accountId: _accountId!,
-            date: _at,
-            amount: amount,
-            notes: _noteCtrl.text.trim(),
-            feeAmount: fee,
-            feeAccountId: feeAcc);
+        if (!await _guardFeeCurrency(() => app.receiveGam3yaPayout(g,
+                accountId: _accountId!,
+                date: _at,
+                amount: amount,
+                notes: _noteCtrl.text.trim(),
+                feeAmount: fee,
+                feeAccountId: feeAcc))) {
+          return;
+        }
       }
     } else if (_isEdit) {
       if (_paid && !_noTx && (_accountId == null || amount == null || amount <= 0)) return;

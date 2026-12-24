@@ -71,6 +71,21 @@ class FeeWithoutTransactionException implements Exception {
   String toString() => 'FeeWithoutTransactionException: $message';
 }
 
+/// A fee was given to an account in a different currency from the entry it
+/// sits under.
+///
+/// The fee row carries its account's currency, so a foreign fee account writes
+/// a charge in one currency beneath a record in another - the screen reads as
+/// one record and he would catch it in a screenshot. The picker no longer
+/// offers those accounts; this is the truth behind the courtesy.
+class FeeCurrencyMismatchException implements Exception {
+  const FeeCurrencyMismatchException();
+  String get message =>
+      ServiceLocalizations.current.entry_fee_currencyMismatch;
+  @override
+  String toString() => 'FeeCurrencyMismatchException: $message';
+}
+
 class LoanOverpaymentException implements Exception {
   final double remaining;
   final String currency;
@@ -2512,6 +2527,12 @@ class AppProvider extends ChangeNotifier {
     String? feeAccountId,
     List<BillShare>? shares,
   }) async {
+    // A fee is charged from an account, in that account's currency. A foreign
+    // fee account would print a charge under a row it does not match, so it is
+    // refused here - before the mutation opens - and the sheet says why.
+    if (feeAmount > 0 && !t.isTransfer) {
+      _assertFeeCurrency(t, feeAccountId ?? t.accountId);
+    }
     await _serializeMutation(() async {
       final useAccountSplits =
           accountSplits != null && accountSplits.length >= 2;
@@ -2845,6 +2866,9 @@ class AppProvider extends ChangeNotifier {
     double feeAmount = 0,
     String? feeAccountId,
   }) async {
+    if (feeAmount > 0 && !updated.isTransfer) {
+      _assertFeeCurrency(updated, feeAccountId ?? updated.accountId);
+    }
     await _serializeMutation(() async {
       final oldAccSplits = getAccountSplits(original.id);
       final oldDelta = _txDelta(original, reverse: true);
@@ -3956,11 +3980,29 @@ class AppProvider extends ChangeNotifier {
   /// Builds the expense transaction recording an extra fee paid on top of
   /// [parent]'s total. Linked via [parent]'s xfee group so it is deleted
   /// and restored together with the parent.
+  /// Refuses a fee charged from an account whose currency differs from the
+  /// entry's. Called before the mutation opens, so nothing is written.
+  void _assertFeeCurrency(AppTransaction parent, String feeAccountId) {
+    final parentCurrency = txCurrency(parent);
+    final feeCurrency = accountById(balanceAccountIdFor(feeAccountId))
+            ?.currency ??
+        settings.currency;
+    if (parentCurrency.isNotEmpty &&
+        feeCurrency.isNotEmpty &&
+        parentCurrency != feeCurrency) {
+      throw const FeeCurrencyMismatchException();
+    }
+  }
+
   AppTransaction _buildFeeTx({
     required AppTransaction parent,
     required double feeAmount,
     required String feeAccountId,
   }) {
+    // The backstop: every fee row is built here, so no caller can slip a
+    // foreign-currency charge past the check at the head of the public
+    // methods.
+    _assertFeeCurrency(parent, feeAccountId);
     final feeBalId = balanceAccountIdFor(feeAccountId);
     final feeAcc = accountById(feeBalId);
     return AppTransaction(

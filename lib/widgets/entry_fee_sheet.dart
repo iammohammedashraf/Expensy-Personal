@@ -43,6 +43,7 @@ Future<EntryFeeResult?> showEntryFeeSheet(
   required String target,
   required String? otherId,
   required String currency,
+  required String currencyCode,
   required String sameAccountName,
   required List<Account> accounts,
 }) {
@@ -53,6 +54,7 @@ Future<EntryFeeResult?> showEntryFeeSheet(
       target: target,
       otherId: otherId,
       currency: currency,
+      currencyCode: currencyCode,
       sameAccountName: sameAccountName,
       accounts: accounts,
     ),
@@ -64,6 +66,11 @@ class _EntryFeeSheet extends StatefulWidget {
   final String target;
   final String? otherId;
   final String currency;
+
+  /// The entry's currency as a code. Only accounts in it are offered: the fee
+  /// row takes its currency from its account, so any other choice would write
+  /// a charge in a different currency from the row it sits under.
+  final String currencyCode;
   final String sameAccountName;
   final List<Account> accounts;
 
@@ -72,6 +79,7 @@ class _EntryFeeSheet extends StatefulWidget {
     required this.target,
     required this.otherId,
     required this.currency,
+    required this.currencyCode,
     required this.sameAccountName,
     required this.accounts,
   });
@@ -99,12 +107,23 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
     final l10n = AppLocalizations.of(context)!;
     final localeName = Localizations.localeOf(context).languageCode;
     final currencyLabel = emberCurrencyLabel(widget.currency, localeName);
-    final chosen = _target == 'other'
-        ? widget.accounts.where((a) => a.id == _otherId).cast<Account?>().firstWhere(
-              (a) => true,
-              orElse: () => null,
-            )
-        : null;
+    final eligible = widget.currencyCode.isEmpty
+        ? widget.accounts
+        : widget.accounts
+            .where((a) => a.currency == widget.currencyCode)
+            .toList();
+    // An account picked before the list narrowed is no longer a choice.
+    final otherId =
+        eligible.any((a) => a.id == _otherId) ? _otherId : null;
+    Account? chosen;
+    if (_target == 'other' && otherId != null) {
+      for (final a in eligible) {
+        if (a.id == otherId) {
+          chosen = a;
+          break;
+        }
+      }
+    }
     final sameLabel = widget.sameAccountName.isEmpty
         ? l10n.add_transaction_sameAccount
         : '${l10n.add_transaction_sameAccount} · ${widget.sameAccountName}';
@@ -141,12 +160,12 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
             final picked = await showEmberOptionSheet<String>(
               context,
               title: l10n.add_transaction_feePaidFrom,
-              selected: _target == 'same' ? 'same' : (_otherId ?? 'other'),
+              selected: _target == 'same' ? 'same' : (otherId ?? 'other'),
               options: [
                 (sameLabel, 'same'),
-                if (widget.accounts.isEmpty)
+                if (eligible.isEmpty)
                   (l10n.add_transaction_otherAccount, 'other'),
-                for (final a in widget.accounts) (a.name, a.id),
+                for (final a in eligible) (a.name, a.id),
               ],
             );
             if (picked == null) return;
@@ -162,7 +181,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
             });
           },
         ),
-        if (_target == 'other' && widget.accounts.isEmpty)
+        if (_target == 'other' && eligible.isEmpty)
           EntryChoiceRow(
             icon: Icons.info_outline_rounded,
             label: l10n.add_transaction_feePaidFrom,
@@ -187,7 +206,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
         Navigator.of(context).pop(EntryFeeResult(
           amountText: text,
           target: _target,
-          otherId: _target == 'other' ? _otherId : null,
+          otherId: _target == 'other' ? otherId : null,
         ));
       },
     );
