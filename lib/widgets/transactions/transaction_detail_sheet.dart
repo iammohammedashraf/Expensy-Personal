@@ -58,9 +58,6 @@ class _TransactionDetailCard extends StatelessWidget {
     final toAcc = pair == null
         ? null
         : app.accountById(pair.inn.paidViaAccountId ?? pair.inn.accountId);
-    final transferNames = (acc != null && toAcc != null)
-        ? '${acc.name} → ${toAcc.name}'
-        : null;
     final transferFee = pair?.feeAmount ?? 0.0;
     final currency = t.currency.isNotEmpty
         ? t.currency
@@ -99,13 +96,14 @@ class _TransactionDetailCard extends StatelessWidget {
                         // row does.
                         t.isCorrection
                             ? l10n.correction_title
-                            : transferNames ??
-                                (t.description.isEmpty
-                                    ? (mainCat != null
-                                        ? app.categoryDisplayName(mainCat.id,
-                                            fallback: mainCat.name)
-                                        : t.type)
-                                    : t.description),
+                            : t.isTransfer
+                            ? l10n.transfer_transfer
+                            : t.description.isEmpty
+                                ? (mainCat != null
+                                    ? app.categoryDisplayName(mainCat.id,
+                                        fallback: mainCat.name)
+                                    : t.type)
+                                : t.description,
                         style: const TextStyle(
                             color: Ember.text,
                             fontSize: 17,
@@ -130,6 +128,23 @@ class _TransactionDetailCard extends StatelessWidget {
                             fontSize: 22,
                             fontWeight: FontWeight.w800),
                       ),
+                      // A transfer's two ends, in one faded tab blended from
+                      // both accounts' colours with the arrow pointing at the
+                      // one the money reached: the same tab its row draws, so
+                      // the card and the row cannot disagree about the pair.
+                      if (acc != null && toAcc != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: AccountBlendPill(
+                            arrow: true,
+                            accounts: [
+                              BlendedAccount(acc.name,
+                                  Color(acc.colorValue)),
+                              BlendedAccount(toAcc.name,
+                                  Color(toAcc.colorValue)),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -148,7 +163,16 @@ class _TransactionDetailCard extends StatelessWidget {
                     // A transfer is named by its two ends, not by the leg the
                     // card was opened from.
                     if (!await showDeleteConfirm(
-                        context, transferNames ?? t.description)) {
+                      context,
+                      t.isTransfer ? l10n.transfer_transfer : t.description,
+                      detail: (acc != null && toAcc != null)
+                          ? AccountBlendPill(arrow: true, accounts: [
+                              BlendedAccount(acc.name, Color(acc.colorValue)),
+                              BlendedAccount(
+                                  toAcc.name, Color(toAcc.colorValue)),
+                            ])
+                          : null,
+                    )) {
                       return;
                     }
                     await app.deleteTransaction(t.id);
@@ -162,13 +186,13 @@ class _TransactionDetailCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: EmberGroup(children: [
-                if (acc != null)
+                // A transfer's account row would only repeat the tab under
+                // the title, so the card drops it and keeps the tab.
+                if (acc != null && toAcc == null)
                   EmberRow(
-                    icon: toAcc != null
-                        ? Icons.swap_horiz_rounded
-                        : Icons.account_balance_wallet_outlined,
+                    icon: Icons.account_balance_wallet_outlined,
                     label: l10n.detail_account,
-                    value: transferNames ?? acc.name,
+                    value: acc.name,
                     accent: Ember.accent,
                   ),
                 if (mainCat != null)

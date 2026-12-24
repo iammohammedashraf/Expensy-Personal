@@ -704,7 +704,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             key) {
                           label = l10n.transactions_yesterday;
                         } else {
-                          label = AppDate('d MMMM yyyy').format(date);
+                          // The same helper the row's own date uses, told the
+                          // language this screen is drawing in: the header and
+                          // the row under it cannot disagree about the month
+                          // or the day's position.
+                          label = emberDateLong(date,
+                              Localizations.localeOf(context).languageCode,
+                              pattern: 'd MMMM yyyy');
                         }
 
                         double dayTotal = 0.0;
@@ -1023,9 +1029,16 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       final same = outCur == inCur && pr.out.amount == pr.inn.amount;
       String acc(AppTransaction t) =>
           app.accountById(t.paidViaAccountId ?? t.accountId)?.name ?? '';
+      // The tab under the row's name is blended from the two accounts' own
+      // colours, so the tile needs them, not just their names.
+      final outAcc = app.accountById(pr.out.paidViaAccountId ?? pr.out.accountId);
+      final inAcc = app.accountById(pr.inn.paidViaAccountId ?? pr.inn.accountId);
       return TransferPairTile(
         fromName: acc(pr.out),
         toName: acc(pr.inn),
+        fromColor:
+            outAcc == null ? Ember.transfer : Color(outAcc.colorValue),
+        toColor: inAcc == null ? Ember.transfer : Color(inAcc.colorValue),
         title: transferUserTitle(pr.out),
         // The whole line as one run in the app's own language: without it,
         // bidi lifts the day off the front and strands it at the end
@@ -1307,7 +1320,7 @@ class _TxTile extends StatelessWidget {
           localeName: Localizations.localeOf(context).languageCode,
           feeTag: AppLocalizations.of(context)!.transactions_feeTag,
           splitLabel: AppLocalizations.of(context)!.chip_split,
-          correctionLabel: AppLocalizations.of(context)!.correction_title,
+          correctionLabel: AppLocalizations.of(context)!.correction_title, transferLabel: AppLocalizations.of(context)!.transfer_transfer,
           correctionDepositLabel: AppLocalizations.of(context)!.correction_deposit,
           correctionWithdrawalLabel: AppLocalizations.of(context)!.correction_withdrawal),
       isSelected: isSelected,

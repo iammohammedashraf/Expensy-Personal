@@ -2573,10 +2573,16 @@ String emberDateTime(
 /// A whole date with its year, spelled in the language the app is in: the
 /// month is named in Arabic rather than left Latin on an Arabic page, and the
 /// day stays in front of it instead of being carried to the end of the line by
-/// bidi. English keeps the shape the app already writes.
-String emberDateLong(DateTime when, String localeName) {
+/// bidi. English keeps the shape the app already writes, and [pattern] is how
+/// a caller asks for the long month.
+///
+/// The locale is a parameter, not the global `Intl.defaultLocale`: a ledger
+/// header and the row under it have to read the same language even if the two
+/// are built at different moments.
+String emberDateLong(DateTime when, String localeName,
+    {String pattern = 'd MMM yyyy'}) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
-  if (!isArabic) return AppDate('d MMM yyyy').format(when);
+  if (!isArabic) return AppDate(pattern).format(when);
   const months = [
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
@@ -2599,15 +2605,15 @@ String emberDateTimeShort(DateTime when, String localeName) {
       ? '$hour12:$minute ${when.hour < 12 ? 'ص' : 'م'}'
       : AppDate('h:mm a').format(when);
   if (isArabic) {
-    // The month follows the language, the digits follow the amounts: the app
-    // writes every figure in Latin digits, so the date does too. An Arabic
-    // month with Arabic-Indic figures in the same list was two rows disagreeing
-    // about what language the screen is in.
+    // The month is the app's word; the digits are the app's numeral set, the
+    // same one the amount beside this date is written in. Writing Latin digits
+    // here whatever the set was left one row disagreeing with itself: an
+    // Arabic-Indic amount next to a Latin day.
     const months = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
       'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
     ];
-    return '${when.day} ${months[when.month - 1]} · $time';
+    return Numerals.digits('${when.day} ${months[when.month - 1]} · $time');
   }
   return '${AppDate('d MMM').format(when)} · $time';
 }

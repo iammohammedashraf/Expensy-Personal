@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../section_header_inset.dart';
 import '../../models/models.dart';
 import '../../providers/app_provider.dart';
 import '../../screens/account_detail_screen.dart';
@@ -80,6 +81,10 @@ class AccountsOverview extends StatelessWidget {
       child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        SectionHeaderInset(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
         Text(
           l10n.accountsOverview_title,
           style: const TextStyle(
@@ -91,6 +96,9 @@ class AccountsOverview extends StatelessWidget {
           style: TextStyle(
             fontSize: 12.5,
             color: Ember.muted,
+          ),
+        ),
+            ],
           ),
         ),
         const SizedBox(height: 12),
@@ -154,6 +162,7 @@ class _OwnedCard extends StatelessWidget {
     final currency = app.settings.currency;
 
     return Container(
+      key: const Key('accountsOwnedCard'),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: Ember.surface,

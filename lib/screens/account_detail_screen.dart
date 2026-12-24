@@ -914,7 +914,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
       ];
       dayRows[day]!.add(TransactionRow(
         key: Key('accTx_${t.id}'),
-        data: transactionRowData(app, t, fees: fees, localeName: Localizations.localeOf(context).languageCode, hideAmount: hideBalance, feeTag: AppLocalizations.of(context)!.transactions_feeTag, splitLabel: AppLocalizations.of(context)!.chip_split, correctionLabel: AppLocalizations.of(context)!.correction_title,
+        data: transactionRowData(app, t, fees: fees, localeName: Localizations.localeOf(context).languageCode, hideAmount: hideBalance, feeTag: AppLocalizations.of(context)!.transactions_feeTag, splitLabel: AppLocalizations.of(context)!.chip_split, correctionLabel: AppLocalizations.of(context)!.correction_title, transferLabel: AppLocalizations.of(context)!.transfer_transfer,
           correctionDepositLabel: AppLocalizations.of(context)!.correction_deposit,
           correctionWithdrawalLabel: AppLocalizations.of(context)!.correction_withdrawal),
         isSelected: _selected.contains(t.id),
