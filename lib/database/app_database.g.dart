@@ -9083,9 +9083,15 @@ class $LoanPaymentsTable extends LoanPayments
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       defaultValue: const Constant(''));
+  static const VerificationMeta _instalmentIndexMeta =
+      const VerificationMeta('instalmentIndex');
+  @override
+  late final GeneratedColumn<int> instalmentIndex = GeneratedColumn<int>(
+      'instalment_index', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, loanId, date, amount, currency, accountId, notes];
+      [id, loanId, date, amount, currency, accountId, notes, instalmentIndex];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -9133,6 +9139,12 @@ class $LoanPaymentsTable extends LoanPayments
       context.handle(
           _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
     }
+    if (data.containsKey('instalment_index')) {
+      context.handle(
+          _instalmentIndexMeta,
+          instalmentIndex.isAcceptableOrUnknown(
+              data['instalment_index']!, _instalmentIndexMeta));
+    }
     return context;
   }
 
@@ -9156,6 +9168,8 @@ class $LoanPaymentsTable extends LoanPayments
           .read(DriftSqlType.string, data['${effectivePrefix}account_id']),
       notes: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}notes'])!,
+      instalmentIndex: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}instalment_index']),
     );
   }
 
@@ -9174,6 +9188,11 @@ class LoanPaymentEntry extends DataClass
   final String currency;
   final String? accountId;
   final String notes;
+
+  /// Which instalment of the loan's own schedule this row settles (0-based).
+  /// A payment made early or late still belongs to the instalment it paid, so
+  /// the settled month is the instalment's month, not the payment date's.
+  final int? instalmentIndex;
   const LoanPaymentEntry(
       {required this.id,
       required this.loanId,
@@ -9181,7 +9200,8 @@ class LoanPaymentEntry extends DataClass
       required this.amount,
       required this.currency,
       this.accountId,
-      required this.notes});
+      required this.notes,
+      this.instalmentIndex});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -9194,6 +9214,9 @@ class LoanPaymentEntry extends DataClass
       map['account_id'] = Variable<String>(accountId);
     }
     map['notes'] = Variable<String>(notes);
+    if (!nullToAbsent || instalmentIndex != null) {
+      map['instalment_index'] = Variable<int>(instalmentIndex);
+    }
     return map;
   }
 
@@ -9208,6 +9231,9 @@ class LoanPaymentEntry extends DataClass
           ? const Value.absent()
           : Value(accountId),
       notes: Value(notes),
+      instalmentIndex: instalmentIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(instalmentIndex),
     );
   }
 
@@ -9222,6 +9248,7 @@ class LoanPaymentEntry extends DataClass
       currency: serializer.fromJson<String>(json['currency']),
       accountId: serializer.fromJson<String?>(json['accountId']),
       notes: serializer.fromJson<String>(json['notes']),
+      instalmentIndex: serializer.fromJson<int?>(json['instalmentIndex']),
     );
   }
   @override
@@ -9235,6 +9262,7 @@ class LoanPaymentEntry extends DataClass
       'currency': serializer.toJson<String>(currency),
       'accountId': serializer.toJson<String?>(accountId),
       'notes': serializer.toJson<String>(notes),
+      'instalmentIndex': serializer.toJson<int?>(instalmentIndex),
     };
   }
 
@@ -9245,7 +9273,8 @@ class LoanPaymentEntry extends DataClass
           double? amount,
           String? currency,
           Value<String?> accountId = const Value.absent(),
-          String? notes}) =>
+          String? notes,
+          Value<int?> instalmentIndex = const Value.absent()}) =>
       LoanPaymentEntry(
         id: id ?? this.id,
         loanId: loanId ?? this.loanId,
@@ -9254,6 +9283,9 @@ class LoanPaymentEntry extends DataClass
         currency: currency ?? this.currency,
         accountId: accountId.present ? accountId.value : this.accountId,
         notes: notes ?? this.notes,
+        instalmentIndex: instalmentIndex.present
+            ? instalmentIndex.value
+            : this.instalmentIndex,
       );
   LoanPaymentEntry copyWithCompanion(LoanPaymentsCompanion data) {
     return LoanPaymentEntry(
@@ -9264,6 +9296,9 @@ class LoanPaymentEntry extends DataClass
       currency: data.currency.present ? data.currency.value : this.currency,
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
       notes: data.notes.present ? data.notes.value : this.notes,
+      instalmentIndex: data.instalmentIndex.present
+          ? data.instalmentIndex.value
+          : this.instalmentIndex,
     );
   }
 
@@ -9276,14 +9311,15 @@ class LoanPaymentEntry extends DataClass
           ..write('amount: $amount, ')
           ..write('currency: $currency, ')
           ..write('accountId: $accountId, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('instalmentIndex: $instalmentIndex')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, loanId, date, amount, currency, accountId, notes);
+  int get hashCode => Object.hash(
+      id, loanId, date, amount, currency, accountId, notes, instalmentIndex);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9294,7 +9330,8 @@ class LoanPaymentEntry extends DataClass
           other.amount == this.amount &&
           other.currency == this.currency &&
           other.accountId == this.accountId &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.instalmentIndex == this.instalmentIndex);
 }
 
 class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
@@ -9305,6 +9342,7 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
   final Value<String> currency;
   final Value<String?> accountId;
   final Value<String> notes;
+  final Value<int?> instalmentIndex;
   final Value<int> rowid;
   const LoanPaymentsCompanion({
     this.id = const Value.absent(),
@@ -9314,6 +9352,7 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
     this.currency = const Value.absent(),
     this.accountId = const Value.absent(),
     this.notes = const Value.absent(),
+    this.instalmentIndex = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LoanPaymentsCompanion.insert({
@@ -9324,6 +9363,7 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
     required String currency,
     this.accountId = const Value.absent(),
     this.notes = const Value.absent(),
+    this.instalmentIndex = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         loanId = Value(loanId),
@@ -9338,6 +9378,7 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
     Expression<String>? currency,
     Expression<String>? accountId,
     Expression<String>? notes,
+    Expression<int>? instalmentIndex,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -9348,6 +9389,7 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
       if (currency != null) 'currency': currency,
       if (accountId != null) 'account_id': accountId,
       if (notes != null) 'notes': notes,
+      if (instalmentIndex != null) 'instalment_index': instalmentIndex,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9360,6 +9402,7 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
       Value<String>? currency,
       Value<String?>? accountId,
       Value<String>? notes,
+      Value<int?>? instalmentIndex,
       Value<int>? rowid}) {
     return LoanPaymentsCompanion(
       id: id ?? this.id,
@@ -9369,6 +9412,7 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
       currency: currency ?? this.currency,
       accountId: accountId ?? this.accountId,
       notes: notes ?? this.notes,
+      instalmentIndex: instalmentIndex ?? this.instalmentIndex,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9397,6 +9441,9 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (instalmentIndex.present) {
+      map['instalment_index'] = Variable<int>(instalmentIndex.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9413,6 +9460,7 @@ class LoanPaymentsCompanion extends UpdateCompanion<LoanPaymentEntry> {
           ..write('currency: $currency, ')
           ..write('accountId: $accountId, ')
           ..write('notes: $notes, ')
+          ..write('instalmentIndex: $instalmentIndex, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19863,6 +19911,7 @@ typedef $$LoanPaymentsTableCreateCompanionBuilder = LoanPaymentsCompanion
   required String currency,
   Value<String?> accountId,
   Value<String> notes,
+  Value<int?> instalmentIndex,
   Value<int> rowid,
 });
 typedef $$LoanPaymentsTableUpdateCompanionBuilder = LoanPaymentsCompanion
@@ -19874,6 +19923,7 @@ typedef $$LoanPaymentsTableUpdateCompanionBuilder = LoanPaymentsCompanion
   Value<String> currency,
   Value<String?> accountId,
   Value<String> notes,
+  Value<int?> instalmentIndex,
   Value<int> rowid,
 });
 
@@ -19906,6 +19956,10 @@ class $$LoanPaymentsTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get instalmentIndex => $composableBuilder(
+      column: $table.instalmentIndex,
+      builder: (column) => ColumnFilters(column));
 }
 
 class $$LoanPaymentsTableOrderingComposer
@@ -19937,6 +19991,10 @@ class $$LoanPaymentsTableOrderingComposer
 
   ColumnOrderings<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get instalmentIndex => $composableBuilder(
+      column: $table.instalmentIndex,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$LoanPaymentsTableAnnotationComposer
@@ -19968,6 +20026,9 @@ class $$LoanPaymentsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<int> get instalmentIndex => $composableBuilder(
+      column: $table.instalmentIndex, builder: (column) => column);
 }
 
 class $$LoanPaymentsTableTableManager extends RootTableManager<
@@ -20003,6 +20064,7 @@ class $$LoanPaymentsTableTableManager extends RootTableManager<
             Value<String> currency = const Value.absent(),
             Value<String?> accountId = const Value.absent(),
             Value<String> notes = const Value.absent(),
+            Value<int?> instalmentIndex = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LoanPaymentsCompanion(
@@ -20013,6 +20075,7 @@ class $$LoanPaymentsTableTableManager extends RootTableManager<
             currency: currency,
             accountId: accountId,
             notes: notes,
+            instalmentIndex: instalmentIndex,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -20023,6 +20086,7 @@ class $$LoanPaymentsTableTableManager extends RootTableManager<
             required String currency,
             Value<String?> accountId = const Value.absent(),
             Value<String> notes = const Value.absent(),
+            Value<int?> instalmentIndex = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               LoanPaymentsCompanion.insert(
@@ -20033,6 +20097,7 @@ class $$LoanPaymentsTableTableManager extends RootTableManager<
             currency: currency,
             accountId: accountId,
             notes: notes,
+            instalmentIndex: instalmentIndex,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

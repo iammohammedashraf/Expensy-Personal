@@ -78,7 +78,9 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 49;
+  // 49 is the bank reader's schema, already on main; this branch is 50's
+  // successor, so it takes 51.
+  static const int currentSchemaVersion = 51;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -229,6 +231,16 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 50) {
+            // Which instalment a payment settled, so a payment made in one
+            // month for another month's instalment stops marking the wrong
+            // month paid. 49 is the bank reader's schema.
+            final cols = await customSelect('PRAGMA table_info(loan_payments)').get();
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'instalment_index')) {
+              await m.addColumn(loanPayments, loanPayments.instalmentIndex);
+            }
           }
           if (from < 43) {
             // The plan a payment came from, so the row can carry a chip

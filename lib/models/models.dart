@@ -1939,6 +1939,11 @@ class LoanPayment {
   final String? accountId;   // account debited for this payment, if any
   final String notes;
 
+  /// Which instalment of the loan's schedule this row settles (0-based).
+  /// Null on rows written before the schedule position was recorded, where
+  /// the month has to be read from [date] as it used to be.
+  final int? instalmentIndex;
+
   /// A skipped instalment is stored as a zero-amount payment. It advances
   /// the schedule but never counts toward paid progress.
   bool get isSkipped => amount <= 0;
@@ -1951,6 +1956,7 @@ class LoanPayment {
     required this.currency,
     this.accountId,
     this.notes = '',
+    this.instalmentIndex,
   });
 
   Map<String, dynamic> toMap() => {
@@ -1961,6 +1967,7 @@ class LoanPayment {
         'currency': currency,
         'account_id': accountId,
         'notes': notes,
+        'instalment_index': instalmentIndex,
       };
 
   static LoanPayment fromMap(Map<String, dynamic> m) => LoanPayment(
@@ -1973,6 +1980,7 @@ class LoanPayment {
         currency: (m['currency'] as String?) ?? 'EGP',
         accountId: m['account_id'] as String?,
         notes: (m['notes'] as String?) ?? '',
+        instalmentIndex: (m['instalment_index'] as num?)?.toInt(),
       );
 }
 

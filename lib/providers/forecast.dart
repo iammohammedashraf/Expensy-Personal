@@ -90,6 +90,17 @@ class ForecastInputs {
   final List<SavingsGoal> savingsGoals;
   final double Function(RecurringPayment) recurringAmount;
   final double Function(Loan) loanAmount;
+
+  /// The instalment that falls on a given due date, read from the loan's own
+  /// schedule. Null falls back to [loanAmount] for callers that do not model
+  /// interest timing.
+  final double Function(Loan, DateTime)? loanAmountFor;
+
+  /// True when the instalment due on that date is already recorded - paid, or
+  /// skipped, which is his own answer that the month carries nothing. A month
+  /// already settled is not a bill and must not appear in anything
+  /// forward-looking.
+  final bool Function(Loan, DateTime)? loanSettledOn;
   final double Function(SavingsGoal) savingsAmount;
   final Map<String, double> monthlyExpenseHistory; // 'yyyy-MM' -> expenses
   final double minCashReserve;
@@ -121,6 +132,8 @@ class ForecastInputs {
     this.cards = const [],
     this.savingsGoals = const [],
     required this.recurringAmount,
+    this.loanAmountFor,
+    this.loanSettledOn,
     required this.loanAmount,
     required this.savingsAmount,
     this.monthlyExpenseHistory = const {},
@@ -275,10 +288,14 @@ List<ForecastItem> expandMonth(
 
   for (final l in inputs.loans) {
     if (l.isSettled) continue;
-    final amount = inputs.loanAmount(l);
-    if (amount <= 0) continue;
     for (final d in loanOccurrences(l, from, to)) {
       if (!keep(d)) continue;
+      // An instalment already paid or skipped is not a bill: it used to be
+      // billed again every month, which is what made safe to spend, the
+      // Outlook list and the thirty-day band all understate his money.
+      if (inputs.loanSettledOn?.call(l, d) ?? false) continue;
+      final amount = inputs.loanAmountFor?.call(l, d) ?? inputs.loanAmount(l);
+      if (amount <= 0) continue;
       items.add(ForecastItem(
         label: l.name,
         date: d,
@@ -779,6 +796,8 @@ ForecastInputs _withExtras(
     savingsGoals: inputs.savingsGoals,
     recurringAmount: inputs.recurringAmount,
     loanAmount: inputs.loanAmount,
+    loanAmountFor: inputs.loanAmountFor,
+    loanSettledOn: inputs.loanSettledOn,
     savingsAmount: inputs.savingsAmount,
     monthlyExpenseHistory: inputs.monthlyExpenseHistory,
     minCashReserve: inputs.minCashReserve,

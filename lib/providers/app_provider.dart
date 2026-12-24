@@ -5354,28 +5354,53 @@ class AppProvider extends ChangeNotifier {
     return DateTime(month.year, month.month, day);
   }
 
+  /// Which instalment of [loan]'s schedule falls in [month]: 0 for the month
+  /// the loan starts, one more for every month after. This is the position a
+  /// payment settles, and the index the amount is read at.
+  int loanInstalmentIndexFor(Loan loan, DateTime month) {
+    final months = (month.year - loan.startDate.year) * 12 +
+        (month.month - loan.startDate.month);
+    return months.clamp(0, loan.durationMonths - 1);
+  }
+
   /// True when the instalment that falls in [month] is already recorded - paid,
   /// or skipped, which is his own answer that the month carries nothing.
+  ///
+  /// The month is matched by the instalment the row settles, not by the date
+  /// the money moved: an instalment paid on the 25th of the month before still
+  /// settles its own month, and it used to mark the month of the payment
+  /// instead, leaving the real month asking and the wrong one quiet. Rows
+  /// written before the position was recorded fall back to the old date test.
   bool loanMonthSettled(Loan loan, DateTime month) {
     final start = DateTime(month.year, month.month, 1);
     final end = DateTime(month.year, month.month + 1, 1);
-    return loanPayments.any((p) =>
-        p.loanId == loan.id &&
-        !p.date.isBefore(start) &&
-        p.date.isBefore(end));
+    final index = loanInstalmentIndexFor(loan, month);
+    return loanPayments.any((p) {
+      if (p.loanId != loan.id) return false;
+      final at = p.instalmentIndex;
+      if (at != null) return at == index;
+      return !p.date.isBefore(start) && p.date.isBefore(end);
+    });
   }
 
   /// What the instalment falling in [month] actually costs, read from the
   /// loan's own schedule: [Loan.paymentForMonth] honours interest paid up front
-  /// or deferred, where the even monthly split would not. The index is the same
-  /// one the loan page asks for - the number of instalments already recorded.
-  double loanInstalmentAmount(Loan loan, DateTime month) {
-    final monthStart = DateTime(month.year, month.month, 1);
-    final recorded = loanPayments
-        .where((p) => p.loanId == loan.id && p.date.isBefore(monthStart))
-        .length;
-    final index = recorded.clamp(0, loan.durationMonths - 1);
-    return loan.paymentForMonth(index);
+  /// or deferred, where the even monthly split would not.
+  double loanInstalmentAmount(Loan loan, DateTime month) =>
+      loan.paymentForMonth(loanInstalmentIndexFor(loan, month));
+
+  /// The instalment he is asked for next, from the schedule rather than from
+  /// an even split of the total. One figure for the loan card, the detail
+  /// screen and the payment sheet.
+  double loanNextInstalmentAmount(Loan loan) {
+    final start = DateTime(loan.startDate.year, loan.startDate.month);
+    for (var i = 0; i < loan.durationMonths; i++) {
+      final month = DateTime(start.year, start.month + i);
+      if (!loanMonthSettled(loan, month)) {
+        return loanInstalmentAmount(loan, month);
+      }
+    }
+    return 0;
   }
 
   /// Active loans with a payment due on [day]. A month whose instalment is
@@ -6113,6 +6138,9 @@ class AppProvider extends ChangeNotifier {
       minCashReserve: settings.minCashReserve,
       recurringAmount: (r) => convertToMain(r.amount, accountCurrency(r.accountId)),
       loanAmount: (l) => convertToMain(l.monthlyPayment, l.currency),
+      loanAmountFor: (l, due) =>
+          convertToMain(loanInstalmentAmount(l, due), l.currency),
+      loanSettledOn: (l, due) => loanMonthSettled(l, due),
       savingsAmount: (g) {
         final remaining = g.targetAmount - g.currentAmount;
         if (remaining <= 0) return 0.0;
@@ -6575,14 +6603,16 @@ class AppProvider extends ChangeNotifier {
     };
   }
 
-  Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, bool noTransaction = false, String notes = '', DateTime? date}) async {
+  Future<void> payLoanInstallment(Loan l, {double? amount, String? accountId, bool noTransaction = false, String notes = '', DateTime? date, int? instalmentIndex}) async {
     await _serializeMutation(() async {
       // Default to the amount due for the next unpaid month so interest
-      // timing (upfront/deferred) lands on the right payment.
+      // timing (upfront/deferred) lands on the right payment. A caller that
+      // names the instalment - the schedule row he tapped - wins, so paying
+      // February's instalment early still settles February.
       final paidCount =
           loanPayments.where((p) => p.loanId == l.id).length;
-      final nextIndex =
-          paidCount >= l.durationMonths ? l.durationMonths - 1 : paidCount;
+      final nextIndex = (instalmentIndex ?? paidCount)
+          .clamp(0, l.durationMonths - 1);
       final left = loanRemaining(l);
       final payAmount = amount ?? (l.paymentForMonth(nextIndex) > left
           ? left
@@ -6603,6 +6633,9 @@ class AppProvider extends ChangeNotifier {
         currency: l.currency,
         accountId: useAccount,
         notes: notes,
+        // The instalment this money settles, so a payment made early or late
+        // still closes the month it belongs to.
+        instalmentIndex: nextIndex,
       );
       await DBHelper.insertLoanPayment(payment);
       if (useAccount != null) {
@@ -6683,6 +6716,11 @@ class AppProvider extends ChangeNotifier {
         currency: l.currency,
         accountId: null,
         notes: notes,
+        // A skip answers for the instalment that is next in the schedule.
+        instalmentIndex: loanPayments
+            .where((p) => p.loanId == l.id)
+            .length
+            .clamp(0, l.durationMonths - 1),
       );
       await DBHelper.insertLoanPayment(payment);
       loanPayments = await DBHelper.getAllLoanPayments();
@@ -6829,9 +6867,24 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  double get totalMonthlyLoanObligation => loans
-      .where((l) => !l.isSettled)
-      .fold(0.0, (s, l) => s + convertToMain(l.monthlyPayment, l.currency));
+  /// What the loans ask of him this month, from each loan's own schedule and
+  /// skipping the months already settled - the same figure the forecast line
+  /// for this month carries, and the same one the loan card shows.
+  double get totalMonthlyLoanObligation {
+    final now = DateTime.now();
+    final month = DateTime(now.year, now.month);
+    var sum = 0.0;
+    for (final l in loans) {
+      if (l.isSettled) continue;
+      if (month.isBefore(DateTime(l.startDate.year, l.startDate.month))) {
+        continue;
+      }
+      if (month.isAfter(DateTime(l.endDate.year, l.endDate.month))) continue;
+      if (loanMonthSettled(l, month)) continue;
+      sum += convertToMain(loanInstalmentAmount(l, month), l.currency);
+    }
+    return sum;
+  }
 
   double get totalOutstandingLoanDebt => loans
       .where((l) => !l.isSettled)

@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/providers/forecast.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -93,6 +94,8 @@ void main() {
   }
 
   LendedMoney live(String id) => app.lended.firstWhere((x) => x.id == id);
+
+  Loan liveLoan(String id) => app.loans.firstWhere((x) => x.id == id);
 
   group('item 1 - delete after settle must not credit the account twice', () {
     test('1a: lend, settle, delete leaves the account where it started',
@@ -206,6 +209,143 @@ void main() {
       expect(bal('c1'), closeTo(0, 0.01),
           reason: 'reconcile must not write a balance the history does not show');
       spineHolds();
+    });
+  });
+
+
+  Future<Loan> addLoan({
+    double principal = 1200,
+    int months = 12,
+    int day = 10,
+    DateTime? start,
+    double? fixedInterest,
+    String timing = 'amortized',
+  }) async {
+    final s0 = start ?? DateTime(2026, 1, 1);
+    final l = Loan(
+      id: 'ln_${DateTime.now().microsecondsSinceEpoch}',
+      name: 'Car Loan',
+      principal: principal,
+      currency: 'EGP',
+      startDate: s0,
+      endDate: DateTime(s0.year, s0.month + months),
+      reminderDay: day,
+      accountId: 'a1',
+      interestMode: fixedInterest != null ? 'fixed' : 'percent',
+      interestFixed: fixedInterest,
+      interestTiming: timing,
+    );
+    await app.addLoan(l);
+    return app.loans.firstWhere((x) => x.id == l.id);
+  }
+
+  List<ForecastItem> loanItemsFor(DateTime today, DateTime month) {
+    final inputs = app.forecastInputs(now: today, months: 14);
+    return expandMonth(inputs, month)
+        .where((i) => i.source == ForecastSource.loan)
+        .toList();
+  }
+
+  group('item 3 - a paid or skipped instalment is not billed again', () {
+    test('3a: paying January takes January out of the forecast', () async {
+      final l = await addLoan();
+      expect(loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1)).length, 1);
+      final safeBefore =
+          app.buildCashFlowPlanView(today: DateTime(2026, 1, 6)).safeToSpend;
+
+      await app.payLoanInstallment(l,
+          amount: 100, date: DateTime(2026, 1, 5));
+
+      expect(loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1)), isEmpty,
+          reason: 'the January instalment is paid and must not be a bill');
+      expect(loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 2, 1)).length, 1,
+          reason: 'February is still to come');
+      final safeAfter =
+          app.buildCashFlowPlanView(today: DateTime(2026, 1, 6)).safeToSpend;
+      expect(safeAfter, closeTo(safeBefore, 0.01),
+          reason: 'the 100 left the account and the 100 bill went: net zero');
+    });
+
+    test('3b: skipping January also takes it out', () async {
+      final l = await addLoan();
+      await app.skipLoanInstallment(l, date: DateTime(2026, 1, 3));
+      expect(loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1)), isEmpty);
+    });
+
+    test('3c: of two loans only the unpaid one appears', () async {
+      final paid = await addLoan();
+      await addLoan(principal: 600);
+      await app.payLoanInstallment(paid, amount: 100, date: DateTime(2026, 1, 5));
+
+      final items = loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1));
+      expect(items.length, 1);
+      expect(items.single.amount, closeTo(50, 0.01));
+    });
+  });
+
+  group('item 4 - the settled month is the instalment, not the date', () {
+    test('4a: February paid on 25 January settles February', () async {
+      final l = await addLoan();
+      await app.payLoanInstallment(l,
+          amount: 100, date: DateTime(2026, 1, 25), instalmentIndex: 1);
+
+      final row = app.loanPaymentsFor(l.id).first;
+      expect(row.instalmentIndex, 1, reason: 'the payment must say what it settled');
+      expect(app.loanMonthSettled(liveLoan(l.id), DateTime(2026, 2, 1)), isTrue);
+      expect(app.loanMonthSettled(liveLoan(l.id), DateTime(2026, 1, 1)), isFalse);
+
+      expect(app.loansDueOnDay(DateTime(2026, 2, 10)), isEmpty,
+          reason: 'February is paid');
+      expect(app.loansDueOnDay(DateTime(2026, 1, 10)).length, 1,
+          reason: 'January was never paid');
+    });
+
+    test('4b: January paid on 3 February does not settle February', () async {
+      final l = await addLoan();
+      await app.payLoanInstallment(l,
+          amount: 100, date: DateTime(2026, 2, 3), instalmentIndex: 0);
+
+      expect(app.loanMonthSettled(liveLoan(l.id), DateTime(2026, 1, 1)), isTrue);
+      expect(app.loanMonthSettled(liveLoan(l.id), DateTime(2026, 2, 1)), isFalse);
+      expect(app.loansDueOnDay(DateTime(2026, 2, 10)).length, 1);
+    });
+  });
+
+  group('item 5 - one instalment, one figure, on every surface', () {
+    test('5a: upfront interest prices the first instalment, not an even split',
+        () async {
+      final l = await addLoan(
+          principal: 12000, fixedInterest: 2400, timing: 'upfront');
+      expect(l.totalPayable, closeTo(14400, 0.01));
+
+      final jan = loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1));
+      expect(jan.single.amount, closeTo(3400, 0.01),
+          reason: 'the card says 1,200.00 today');
+      final feb = loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 2, 1));
+      expect(feb.single.amount, closeTo(1000, 0.01));
+
+      var sum = 0.0;
+      for (var i = 0; i < 12; i++) {
+        final items =
+            loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1 + i, 1));
+        sum += items.isEmpty ? 0 : items.single.amount;
+      }
+      expect(sum, closeTo(l.totalPayable, 0.01),
+          reason: 'the twelve instalments must add to what he owes');
+
+      // The loan card and the payment sheet ask the same number.
+      expect(app.loanNextInstalmentAmount(liveLoan(l.id)), closeTo(3400, 0.01));
+      expect(liveLoan(l.id).paymentForMonth(0), closeTo(3400, 0.01));
+    });
+
+    test('5b: deferred interest puts it on the last instalment', () async {
+      final l = await addLoan(
+          principal: 12000, fixedInterest: 2400, timing: 'deferred');
+      final jan = loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1));
+      expect(jan.single.amount, closeTo(1000, 0.01));
+      final dec = loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 12, 1));
+      expect(dec.single.amount, closeTo(3400, 0.01));
+      expect(app.loanNextInstalmentAmount(liveLoan(l.id)), closeTo(1000, 0.01));
     });
   });
 

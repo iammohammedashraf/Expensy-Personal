@@ -362,6 +362,12 @@ class LoanPayments extends Table {
   TextColumn get accountId => text().named('account_id').nullable()();
   TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
 
+  /// Which instalment of the loan's own schedule this row settles (0-based).
+  /// A payment made early or late still belongs to the instalment it paid, so
+  /// the settled month is the instalment's month, not the payment date's.
+  IntColumn get instalmentIndex =>
+      integer().named('instalment_index').nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
