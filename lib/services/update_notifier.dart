@@ -247,6 +247,14 @@ class UpdateNotifier {
     }
   }
 
+  /// Debug-only breadcrumbs for the device harness. A hang inside [run] has
+  /// nothing to print otherwise: the run that proved nothing sat silent for
+  /// seven minutes and named no call. Guarded by [kDebugMode], so a release
+  /// build prints none of it.
+  static void _trace(String step) {
+    if (kDebugMode) debugPrint('QIRSH_STEP run: $step');
+  }
+
   /// Ask the feed and post the notice when there is something to say.
   ///
   /// [answer] lets a caller hand over a check it already made. [canAsk] is
@@ -256,10 +264,16 @@ class UpdateNotifier {
     UpdateCheck? answer,
     bool canAsk = true,
   }) async {
-    if (!kSelfUpdaterEnabled) return const UpdateNoticeResult();
+    if (!kSelfUpdaterEnabled) {
+      _trace('self updater is off, nothing to do');
+      return const UpdateNoticeResult();
+    }
+    _trace(answer == null ? 'asking the feed' : 'answer handed in');
     final check = answer ?? await service.check();
     final release = check.release;
+    _trace('asking SharedPreferences');
     final prefs = await SharedPreferences.getInstance();
+    _trace('SharedPreferences returned');
     final announced = (prefs.getString(announcedKey) ?? '').trim();
 
     if (release == null) {
@@ -281,7 +295,9 @@ class UpdateNotifier {
           version: release.version, alreadyAnnounced: true);
     }
 
+    _trace('asking hasPermission');
     var allowed = await announcer.hasPermission();
+    _trace('hasPermission returned $allowed');
     if (!allowed && canAsk && !(prefs.getBool(askedKey) ?? false)) {
       // The one ask, spent the first time there is something to tell him.
       await prefs.setBool(askedKey, true);
@@ -298,13 +314,16 @@ class UpdateNotifier {
     // The version in the numerals the app is reading in: an Arabic shade shows
     // Arabic-Indic digits like every other figure (D-001).
     final version = Numerals.digits(release.version);
+    _trace('asking show');
     await announcer.show(
       title: loc.notif_updateReadyTitle(version),
       body: loc.notif_updateReadyBody,
       channelName: loc.notif_updateChannelName,
       channelDescription: loc.notif_updateChannelDescription,
     );
+    _trace('show returned');
     await prefs.setString(announcedKey, release.version);
+    _trace('announced version written');
     return UpdateNoticeResult(version: release.version, posted: true);
   }
 
