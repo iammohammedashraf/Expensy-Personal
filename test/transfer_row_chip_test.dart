@@ -16,6 +16,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/utils/service_localizations.dart';
+import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transactions/transaction_row.dart';
 
 import 'support/capture.dart';
@@ -111,9 +112,27 @@ void main() {
       // The title is the type name, and the pill under it names both accounts.
       expect(find.text(l10n.transfer_transfer), findsWidgets,
           reason: 'a transfer is titled by its type');
-      final pill = tester.widget<Text>(find.textContaining('CIB'));
-      expect(pill.data, contains('Cash'),
-          reason: 'the pill names both ends of the transfer');
+      final pill = find.byType(AccountBlendPill);
+      expect(pill, findsOneWidget);
+      // The ends are laid out in logical order, from then to, so the reading
+      // direction places them: left to right in English, right to left in
+      // Arabic. A single joined string put them in left-to-right order in both.
+      final names = tester
+          .widgetList<Text>(find.descendant(of: pill, matching: find.byType(Text)))
+          .map((t) => t.data)
+          .toList();
+      expect(names, ['CIB', 'Cash'],
+          reason: 'the pill names the account it left, then the one it reached');
+      // And the arrow points at the account the money reached, in whichever
+      // direction the reader is going.
+      expect(
+          find.descendant(
+              of: pill,
+              matching: find.byIcon(tag == 'ar'
+                  ? Icons.arrow_back_rounded
+                  : Icons.arrow_forward_rounded)),
+          findsOneWidget,
+          reason: 'the arrow follows the reading direction to the destination');
       await captureFrame(tester, 'transfer-row-$tag',
           onStage: find.byType(TransactionRow));
     });

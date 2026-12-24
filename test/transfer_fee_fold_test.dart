@@ -238,7 +238,12 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Cash + CIB'), findsOneWidget);
+    // The names are separate runs laid out by the reading direction, so the
+    // tab mirrors in Arabic instead of only its arrow doing so.
+    final pill = find.byType(AccountBlendPill);
+    expect(find.descendant(of: pill, matching: find.text('Cash')), findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('CIB')), findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('+')), findsOneWidget);
     expect(find.textContaining('20.00'), findsNothing);
   });
 }
