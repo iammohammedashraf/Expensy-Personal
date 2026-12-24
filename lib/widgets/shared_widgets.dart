@@ -1412,7 +1412,9 @@ class _SheetShellState extends State<SheetShell> {
             ],
             if (pinnedTop != null) ...[
               pinnedTop,
-              const SizedBox(height: 12),
+              // Enough air that the first row does not butt against the line
+              // under the pinned figure.
+              const SizedBox(height: 18),
             ],
             Flexible(
                 child: Stack(children: [

@@ -1751,6 +1751,7 @@
   },
   "card_instalmentSave": "إنشاء الخطة",
   "card_instalmentHint": "كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.",
+  "card_instalmentDownPosted": "المقدم اتخصم بالفعل من البطاقة، فمش ممكن يتشال من الخطة.",
   "card_instalmentSectionBuying": "اللي هتشتريه",
   "card_instalmentSectionCosts": "اللي هتدفعه",
   "card_instalmentSectionPlan": "الخطة",

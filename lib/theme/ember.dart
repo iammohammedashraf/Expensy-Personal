@@ -841,6 +841,11 @@ class EmberRow extends StatelessWidget {
   /// longer than the row and cutting it to "Target Date ..." says nothing.
   final int labelMaxLines;
 
+  /// A second line under the label: what the row's own name cannot say in a
+  /// few words ("Charged today from an account"). One line, quiet, and absent
+  /// by default so every row that has nothing to add draws exactly as before.
+  final String? sub;
+
   /// How many lines the value may take. One everywhere: a row is a line of
   /// facts. The transfer category's own name is longer than the column, and
   /// cutting it to "Transfers between a..." says nothing, so that one row is
@@ -861,7 +866,41 @@ class EmberRow extends StatelessWidget {
     this.valueMaxLines = 1,
     this.hugValue = false,
     this.labelMaxLines = 1,
+    this.sub,
   });
+
+  /// The label, with its second line when it has one. Both are the same
+  /// width, so a row with a subtitle and a row without keep their values on
+  /// the same column.
+  Widget _label() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            maxLines: labelMaxLines,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Ember.muted,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          if (sub != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              sub!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Ember.faint,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -883,33 +922,11 @@ class EmberRow extends StatelessWidget {
             Icon(icon, size: 20, color: Ember.muted),
             const SizedBox(width: 14),
             if (hasValue)
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: labelMaxLines,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Ember.muted,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              )
+              Expanded(child: _label())
             else
               // With no value the label owns the whole row, so a long one is
               // never cut for a gap that holds nothing.
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: labelMaxLines,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Ember.muted,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
+              Expanded(child: _label()),
             if (hasValue) ...[
               const SizedBox(width: 10),
               // A fixed value column: every row's value ends on the same edge

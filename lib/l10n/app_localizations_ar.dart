@@ -5223,6 +5223,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.';
 
   @override
+  String get card_instalmentDownPosted =>
+      'المقدم اتخصم بالفعل من البطاقة، فمش ممكن يتشال من الخطة.';
+
+  @override
   String get card_instalmentSectionBuying => 'اللي هتشتريه';
 
   @override

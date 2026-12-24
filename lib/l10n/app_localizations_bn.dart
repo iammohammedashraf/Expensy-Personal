@@ -5202,6 +5202,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'Each monthly instalment is recorded as an expense on this card when it comes due.';
 
   @override
+  String get card_instalmentDownPosted =>
+      'The down payment has already been charged to the card, so it cannot be cleared from the plan.';
+
+  @override
   String get card_instalmentSectionBuying => 'What you are buying';
 
   @override

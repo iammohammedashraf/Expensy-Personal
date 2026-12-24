@@ -19,6 +19,7 @@ import 'entry_fee_sheet.dart';
 import 'app_numeric_keypad.dart';
 import '../utils/instalment_math.dart';
 import '../utils/numerals.dart';
+import '../utils/snackbar.dart';
 
 /// Instalment dates of [plan] that fall inside month [m] (first of month).
 List<DateTime> planDatesInMonth(RecurringPayment plan, DateTime m) {
@@ -473,7 +474,13 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     final extra = app.transactions
         .where((t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(down.id))
         .firstOrNull;
-    if (extra != null && extra.accountId != widget.card.id) {
+    // Both sides resolved the way the app resolves an account everywhere: a
+    // card with a linked account is paid through the linked one, and comparing
+    // a stored balance id to a card id flipped this branch and named the
+    // linked account as the payer.
+    if (extra != null &&
+        app.balanceAccountIdFor(extra.accountId) !=
+            app.balanceAccountIdFor(widget.card.id)) {
       _extraFeeTarget = 'other';
       _extraFeeOtherId = extra.accountId;
     }
@@ -481,21 +488,36 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         .where(
             (t) => t.feeGroupId == AppProvider.xadvanceGroupIdFor(down.id))
         .firstOrNull;
-    if (advance != null && advance.accountId != widget.card.id) {
+    if (advance != null &&
+        app.balanceAccountIdFor(advance.accountId) !=
+            app.balanceAccountIdFor(widget.card.id)) {
       _advanceFeeTarget = 'other';
       _advanceFeeOtherId = advance.accountId;
     }
   }
 
   /// The expense that paid this plan's down payment, if it was entered.
+  ///
+  /// The charge rows carry their parent's note, so a note match alone returns
+  /// three rows and whichever comes first: when a charge came first the sheet
+  /// opened on it, read its 40 as the down payment, and the next save built
+  /// two charges under a charge. The payment is the tagged row that is not a
+  /// charge.
   AppTransaction? _downRow(AppProvider app, String planId) => app.transactions
-      .where((t) => t.note.contains('[instalment:$planId]'))
+      .where((t) =>
+          t.note.contains('[instalment:$planId]') &&
+          (t.feeGroupId == null || t.feeGroupId!.isEmpty))
       .firstOrNull;
 
-  /// A stored amount as the sheet shows it: no trailing zeros.
+  /// A stored amount as the sheet shows it: no trailing zeros, and grouped
+  /// the way every other figure in the app is. Seeded bare, the price read
+  /// "12000.00" on the hero while the total cost three lines down read
+  /// "13,140.00" - the same screen writing the same kind of number two ways.
   String _plain(double? v) {
     if (v == null || v <= 0) return '';
-    return v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+    final text =
+        v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+    return groupThousandsText(text);
   }
 
   @override
@@ -698,6 +720,15 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       // of adding a second one beside it.
       await app.updateRecurring(plan);
       final down = _downRow(app, plan.id);
+      if (_down <= 0 && down != null) {
+        // The money already left the card. Clearing the plan's field cannot
+        // take a posted expense back, so the save is refused and says why
+        // rather than leaving the plan and the card disagreeing.
+        if (mounted) {
+          showAppSnackbar(context, l10n.card_instalmentDownPosted);
+        }
+        return;
+      }
       if (_down > 0) {
         if (down == null) {
           await _postDownPayment(app, plan.id, name, categoryId, currency,
@@ -975,6 +1006,43 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       ),
     ];
 
+    // The two charges: rows of the costs card, in the same shape as the down
+    // payment above them - the name, the line that says when the money leaves,
+    // the amount on the value column, and a tap that opens the sheet. As chips
+    // under the card they read as an appendix to the form rather than as what
+    // the plan costs. They appear once there is a payment to charge them from,
+    // or once one is already set.
+    final chargeRows = <Widget>[
+      if (_down > 0 || _extraFeeValue > 0 || _advanceFeeValue > 0) ...[
+        EmberRow(
+          key: const Key('instalmentFee'),
+          icon: Icons.request_quote_outlined,
+          label: l10n.entry_row_extraFee,
+          sub: l10n.card_instalmentExtraFeeWhere,
+          value: _extraFeeValue > 0 ? money(_extraFeeValue) : null,
+          valueColor: cardColor,
+          accent: cardColor,
+          hugValue: true,
+          labelMaxLines: 2,
+          onTap: _openExtraFeeSheet,
+        ),
+        // The advance fees: paid today together with the down payment, and
+        // they do not reduce what is financed.
+        EmberRow(
+          key: const Key('instalmentAdvanceFee'),
+          icon: Icons.payments_outlined,
+          label: l10n.card_instalmentAdvanceFeeLabel,
+          sub: l10n.card_instalmentAdvanceFeeWhere,
+          value: _advanceFeeValue > 0 ? money(_advanceFeeValue) : null,
+          valueColor: cardColor,
+          accent: cardColor,
+          hugValue: true,
+          labelMaxLines: 2,
+          onTap: _openAdvanceFeeSheet,
+        ),
+      ],
+    ];
+
     final planRows = <Widget>[
       EmberRow(
         icon: Icons.notifications_outlined,
@@ -1000,6 +1068,10 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
             : null,
         accent: cardColor,
         dotColor: cardColor,
+        // Pinned, the hero keeps a line of the form on screen underneath it:
+        // on a short phone the full-size figure took the room the first field
+        // needed.
+        size: MediaQuery.sizeOf(context).height < 720 ? 34 : 42,
         onTapAmount: () => setState(() => _showKeypad = true),
       ),
       rows: const <Widget>[],
@@ -1008,42 +1080,8 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         EmberGroup(children: buying),
         const SizedBox(height: 16),
         _sectionLabel(l10n.card_instalmentSectionCosts),
-        EmberGroup(children: costs),
-        // The two charges: each is a line of what the plan costs him, and each
-        // is charged from the down payment, so they sit under it rather than in
-        // an appendix under the form. They appear once there is a payment to
-        // charge them from, or once one is already set.
-        if (_down > 0 || _extraFeeValue > 0 || _advanceFeeValue > 0) ...[
-          const SizedBox(height: 10),
-          EntryFeeChip(
-            key: const Key('instalmentFee'),
-            amountText: _extraFeeText,
-            currency: currencyLabel,
-            accent: cardColor,
-            onTap: _openExtraFeeSheet,
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 4, top: 4),
-            child: Text(l10n.card_instalmentExtraFeeWhere,
-                style: const TextStyle(fontSize: 11.5, color: Ember.faint)),
-          ),
-          const SizedBox(height: 10),
-          // The advance fees: paid today together with the down payment, and
-          // they do not reduce what is financed.
-          EntryFeeChip(
-            key: const Key('instalmentAdvanceFee'),
-            label: l10n.card_instalmentAdvanceFeeLabel,
-            amountText: _advanceFeeText,
-            currency: currencyLabel,
-            accent: cardColor,
-            onTap: _openAdvanceFeeSheet,
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 4, top: 4),
-            child: Text(l10n.card_instalmentAdvanceFeeWhere,
-                style: const TextStyle(fontSize: 11.5, color: Ember.faint)),
-          ),
-        ],
+        EmberGroup(children: [...costs, ...chargeRows]),
+
         if (_monthly > 0 && _hasCosts) ...[
           const SizedBox(height: 12),
           // Everything he pays: what leaves today and what is repaid. The

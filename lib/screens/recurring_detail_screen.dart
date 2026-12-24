@@ -86,28 +86,32 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
         elevation: 0,
         title: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () {
-              // An instalment plan is edited on the sheet it was entered on:
-              // the generic recurring sheet knows nothing about its three
-              // lines, its price or its down payment, and saving from there
-              // would blank them.
-              final card = app.accountById(r.accountId);
-              if (r.recurringType == 'installment' && card != null) {
-                showModalBottomSheet<void>(
-                  sheetAnimationStyle: kSheetMotion,
-                  context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  builder: (_) =>
-                      InstalmentPurchaseSheet(card: card, existing: r),
-                );
-                return;
-              }
-              openRecurringSheet(context, existing: r);
-            },
-          ),
+          // An instalment plan is edited on the sheet it was entered on: the
+          // generic recurring sheet knows nothing about its three lines, its
+          // price or its down payment, and saving from there would blank them.
+          // When the card itself is gone there is no such sheet to open, so
+          // the action is not offered at all rather than falling through to
+          // the one that would wipe the plan.
+          if (!(r.recurringType == 'installment' &&
+              app.accountById(r.accountId) == null))
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () {
+                final card = app.accountById(r.accountId);
+                if (r.recurringType == 'installment' && card != null) {
+                  showModalBottomSheet<void>(
+                    sheetAnimationStyle: kSheetMotion,
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    builder: (_) =>
+                        InstalmentPurchaseSheet(card: card, existing: r),
+                  );
+                  return;
+                }
+                openRecurringSheet(context, existing: r);
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () {

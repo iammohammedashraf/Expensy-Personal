@@ -8976,6 +8976,12 @@ abstract class AppLocalizations {
   /// **'Each monthly instalment is recorded as an expense on this card when it comes due.'**
   String get card_instalmentHint;
 
+  /// No description provided for @card_instalmentDownPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'The down payment has already been charged to the card, so it cannot be cleared from the plan.'**
+  String get card_instalmentDownPosted;
+
   /// No description provided for @card_instalmentSectionBuying.
   ///
   /// In en, this message translates to:

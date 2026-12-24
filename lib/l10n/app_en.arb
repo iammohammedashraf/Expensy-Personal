@@ -3092,6 +3092,7 @@
   },
   "card_instalmentSave": "Create plan",
   "card_instalmentHint": "Each monthly instalment is recorded as an expense on this card when it comes due.",
+  "card_instalmentDownPosted": "The down payment has already been charged to the card, so it cannot be cleared from the plan.",
   "card_instalmentSectionBuying": "What you are buying",
   "card_instalmentSectionCosts": "What it costs",
   "card_instalmentSectionPlan": "The plan",
