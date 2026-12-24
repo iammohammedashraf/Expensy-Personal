@@ -12,7 +12,7 @@ import 'screens/main_shell.dart';
 import 'screens/lock_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/add_transaction_screen.dart';
-import 'widgets/preset_sheet.dart';
+import 'screens/presets_screen.dart';
 import 'widgets/update_card.dart';
 import 'utils/build_flags.dart';
 import 'services/notification_bootstrap.dart';
@@ -132,10 +132,11 @@ class _ExpensyAppState extends State<ExpensyApp> {
         );
         break;
       case QuickAddService.routePresets:
-        final navContext = rootNavigatorKey.currentContext;
-        if (navContext != null) {
-          PresetSheet.show(navContext);
-        }
+        // The shortcut is named for the templates themselves, so it opens the
+        // list rather than a blank new-template form.
+        nav.push(
+          ExpensySlideUpRoute(builder: (_) => const PresetsScreen()),
+        );
         break;
     }
   }

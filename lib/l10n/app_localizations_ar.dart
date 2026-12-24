@@ -2855,7 +2855,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get presets_new => 'جديد';
 
   @override
-  String get presets_presetName => 'اسم القالب (مثال: قهوة الصباح)';
+  String get presets_presetName => 'اسم النموذج (مثال: قهوة الصبح)';
 
   @override
   String get presets_defaultAmount => 'المبلغ الافتراضي';
@@ -3025,10 +3025,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get presets_createPreset => 'إنشاء نموذج';
 
   @override
-  String get presets_editQuickPreset => 'تعديل النموذج السريع';
+  String get presets_editQuickPreset => 'تعديل النموذج';
 
   @override
-  String get presets_newQuickPreset => 'نموذج سريع جديد';
+  String get presets_newQuickPreset => 'نموذج جديد';
 
   @override
   String get savings_addContribution => 'إضافة مساهمة';
@@ -3052,7 +3052,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savings_toAccount => 'إلى حساب';
 
   @override
-  String get presets_quickLog => 'تسجيل سريع';
+  String get presets_quickLog => 'النماذج الجاهزة';
 
   @override
   String accounts_dueOnDay(String day) {
@@ -7411,6 +7411,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatsNew_kindRemoved => 'محذوف';
 
   @override
+<<<<<<< HEAD
   String get lock_title => 'قرش مقفول';
 
   @override
@@ -7461,4 +7462,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_periodAll => 'كل الوقت';
+=======
+  String get presets_title => 'النماذج الجاهزة';
+
+  @override
+  String presets_count(String count) {
+    return '$count نموذج';
+  }
+
+  @override
+  String get presets_filterAll => 'الكل';
+
+  @override
+  String get presets_duplicate => 'نسخة';
+
+  @override
+  String get presets_deleteTitle => 'تحذف النموذج ده؟';
+
+  @override
+  String presets_deleteBody(String title) {
+    return '«$title» هيتشال. تقدر ترجعه فورًا بعدها.';
+  }
+
+  @override
+  String get presets_emptyWhat =>
+      'النموذج الجاهز بيحفظ معاملة بتعملها كتير، فتبقى ضغطة واحدة بدل فورم.';
+
+  @override
+  String get presets_seeAll => 'شوف الكل';
+
+  @override
+  String get common_delete => 'حذف';
+
+  @override
+  String get presets_starterCoffee => 'قهوة';
+
+  @override
+  String get presets_starterTransport => 'مواصلات';
+
+  @override
+  String get presets_starterGroceries => 'سوبر ماركت';
+
+  @override
+  String get presets_starterInternet => 'إنترنت';
+
+  @override
+  String get presets_amountFixed => 'مبلغ ثابت';
+
+  @override
+  String get presets_amountAsk => 'اسأل كل مرة';
+
+  @override
+  String get presets_note => 'ملاحظة (اختياري)';
+
+  @override
+  String get presets_saveAsTemplate => 'حفظ كنموذج';
+>>>>>>> templates/round
 }

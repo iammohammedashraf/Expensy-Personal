@@ -1341,7 +1341,7 @@
   "transactions_maxAmount": "Max Amount",
   "transactions_applyFilters": "Apply Filters",
   "presets_new": "New",
-  "presets_presetName": "Preset Name (e.g. Morning Coffee)",
+  "presets_presetName": "Template name (e.g. Morning coffee)",
   "presets_defaultAmount": "Default Amount",
   "savings_goalName": "Goal Name",
   "savings_goalNameHint": "e.g. New Car, Vacation",
@@ -1429,9 +1429,9 @@
       }
     }
   },
-  "presets_createPreset": "Create Preset",
-  "presets_editQuickPreset": "Edit Quick Preset",
-  "presets_newQuickPreset": "New Quick Preset",
+  "presets_createPreset": "Create template",
+  "presets_editQuickPreset": "Edit template",
+  "presets_newQuickPreset": "New template",
   "savings_addContribution": "Add Contribution",
   "savings_withdrawFromGoal": "Withdraw from Goal",
   "savings_contribution": "Contribution",
@@ -1439,7 +1439,7 @@
   "savings_unknownAccount": "Unknown Account",
   "savings_fromAccount": "From Account",
   "savings_toAccount": "To Account",
-  "presets_quickLog": "Quick Log",
+  "presets_quickLog": "Templates",
   "accounts_dueOnDay": "Due on {day}",
   "@accounts_dueOnDay": {
     "placeholders": {
@@ -4179,7 +4179,19 @@
     "description": "Beside the instalments month figure when the last payment lands in the current month."
   },
   "card_instalmentsRemainingLine": "{remaining} of {total} left · last payment {month}",
-  "@card_instalmentsRemainingLine": {"placeholders": {"remaining": {"type": "String"}, "total": {"type": "String"}, "month": {"type": "String"}}},
+  "@card_instalmentsRemainingLine": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "calendar_forwardDue": "Due in the next 30 days",
   "@calendar_forwardDue": {
     "description": "What the next 30 days already owe, on the calendar."
@@ -4503,25 +4515,40 @@
   "@whatsNew_stepOf": {
     "description": "Tour progress",
     "placeholders": {
-      "step": {"type": "String"},
-      "total": {"type": "String"}
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
     }
   },
   "whatsNew_changes": "{count, plural, =1{1 change} other{{countText} changes}}",
   "@whatsNew_changes": {
     "description": "How many changes one version brought",
     "placeholders": {
-      "count": {"type": "int"},
-      "countText": {"type": "String"}
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
     }
   },
   "whatsNew_kindAdded": "Added",
-  "@whatsNew_kindAdded": {"description": "Kind heading on the card"},
+  "@whatsNew_kindAdded": {
+    "description": "Kind heading on the card"
+  },
   "whatsNew_kindChanged": "Changed",
-  "@whatsNew_kindChanged": {"description": "Kind heading on the card"},
+  "@whatsNew_kindChanged": {
+    "description": "Kind heading on the card"
+  },
   "whatsNew_kindFixed": "Fixed",
-  "@whatsNew_kindFixed": {"description": "Kind heading on the card"},
+  "@whatsNew_kindFixed": {
+    "description": "Kind heading on the card"
+  },
   "whatsNew_kindRemoved": "Removed",
+<<<<<<< HEAD
   "@whatsNew_kindRemoved": {"description": "Kind heading on the card"},
   "lock_title": "Qirsh is locked",
   "lock_subtitle": "Enter the four digits",
@@ -4541,3 +4568,40 @@
   "settings_periodLast30": "Last 30 days",
   "settings_periodAll": "All time"
 }
+=======
+  "@whatsNew_kindRemoved": {
+    "description": "Kind heading on the card"
+  },
+  "presets_title": "Templates",
+  "presets_count": "{count} templates",
+  "presets_filterAll": "All",
+  "presets_duplicate": "Duplicate",
+  "presets_deleteTitle": "Delete this template?",
+  "presets_deleteBody": "\"{title}\" will be removed. You can undo this straight after.",
+  "presets_emptyWhat": "A template saves a transaction you make often, so it is one tap instead of a form.",
+  "presets_seeAll": "See all",
+  "common_delete": "Delete",
+  "presets_starterCoffee": "Coffee",
+  "presets_starterTransport": "Transport",
+  "presets_starterGroceries": "Groceries",
+  "presets_starterInternet": "Internet",
+  "presets_amountFixed": "Fixed amount",
+  "presets_amountAsk": "Ask each time",
+  "presets_note": "Note (optional)",
+  "@presets_count": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@presets_deleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "presets_saveAsTemplate": "Save as template"
+}
+>>>>>>> templates/round

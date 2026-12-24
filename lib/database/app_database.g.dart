@@ -9360,6 +9360,20 @@ class $TransactionPresetsTable extends TransactionPresets
   late final GeneratedColumn<double> toAmount = GeneratedColumn<double>(
       'to_amount', aliasedName, true,
       type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _amountModeMeta =
+      const VerificationMeta('amountMode');
+  @override
+  late final GeneratedColumn<String> amountMode = GeneratedColumn<String>(
+      'amount_mode', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('fixed'));
+  static const VerificationMeta _lastUsedAtMeta =
+      const VerificationMeta('lastUsedAt');
+  @override
+  late final GeneratedColumn<String> lastUsedAt = GeneratedColumn<String>(
+      'last_used_at', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -9375,7 +9389,9 @@ class $TransactionPresetsTable extends TransactionPresets
         orderIndex,
         createdAt,
         toAccountId,
-        toAmount
+        toAmount,
+        amountMode,
+        lastUsedAt
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9469,6 +9485,18 @@ class $TransactionPresetsTable extends TransactionPresets
       context.handle(_toAmountMeta,
           toAmount.isAcceptableOrUnknown(data['to_amount']!, _toAmountMeta));
     }
+    if (data.containsKey('amount_mode')) {
+      context.handle(
+          _amountModeMeta,
+          amountMode.isAcceptableOrUnknown(
+              data['amount_mode']!, _amountModeMeta));
+    }
+    if (data.containsKey('last_used_at')) {
+      context.handle(
+          _lastUsedAtMeta,
+          lastUsedAt.isAcceptableOrUnknown(
+              data['last_used_at']!, _lastUsedAtMeta));
+    }
     return context;
   }
 
@@ -9506,6 +9534,10 @@ class $TransactionPresetsTable extends TransactionPresets
           .read(DriftSqlType.string, data['${effectivePrefix}to_account_id']),
       toAmount: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}to_amount']),
+      amountMode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}amount_mode'])!,
+      lastUsedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}last_used_at']),
     );
   }
 
@@ -9531,6 +9563,13 @@ class TransactionPresetEntry extends DataClass
   final String createdAt;
   final String? toAccountId;
   final double? toAmount;
+
+  /// 'fixed' logs the saved amount on tap; 'ask' opens the entry screen with
+  /// everything but the amount filled in. Every existing row is 'fixed'.
+  final String amountMode;
+
+  /// Set by logPreset and shown on the manager row only.
+  final String? lastUsedAt;
   const TransactionPresetEntry(
       {required this.id,
       required this.title,
@@ -9545,7 +9584,9 @@ class TransactionPresetEntry extends DataClass
       required this.orderIndex,
       required this.createdAt,
       this.toAccountId,
-      this.toAmount});
+      this.toAmount,
+      required this.amountMode,
+      this.lastUsedAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -9566,6 +9607,10 @@ class TransactionPresetEntry extends DataClass
     }
     if (!nullToAbsent || toAmount != null) {
       map['to_amount'] = Variable<double>(toAmount);
+    }
+    map['amount_mode'] = Variable<String>(amountMode);
+    if (!nullToAbsent || lastUsedAt != null) {
+      map['last_used_at'] = Variable<String>(lastUsedAt);
     }
     return map;
   }
@@ -9590,6 +9635,10 @@ class TransactionPresetEntry extends DataClass
       toAmount: toAmount == null && nullToAbsent
           ? const Value.absent()
           : Value(toAmount),
+      amountMode: Value(amountMode),
+      lastUsedAt: lastUsedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastUsedAt),
     );
   }
 
@@ -9611,6 +9660,8 @@ class TransactionPresetEntry extends DataClass
       createdAt: serializer.fromJson<String>(json['createdAt']),
       toAccountId: serializer.fromJson<String?>(json['toAccountId']),
       toAmount: serializer.fromJson<double?>(json['toAmount']),
+      amountMode: serializer.fromJson<String>(json['amountMode']),
+      lastUsedAt: serializer.fromJson<String?>(json['lastUsedAt']),
     );
   }
   @override
@@ -9631,6 +9682,8 @@ class TransactionPresetEntry extends DataClass
       'createdAt': serializer.toJson<String>(createdAt),
       'toAccountId': serializer.toJson<String?>(toAccountId),
       'toAmount': serializer.toJson<double?>(toAmount),
+      'amountMode': serializer.toJson<String>(amountMode),
+      'lastUsedAt': serializer.toJson<String?>(lastUsedAt),
     };
   }
 
@@ -9648,7 +9701,9 @@ class TransactionPresetEntry extends DataClass
           int? orderIndex,
           String? createdAt,
           Value<String?> toAccountId = const Value.absent(),
-          Value<double?> toAmount = const Value.absent()}) =>
+          Value<double?> toAmount = const Value.absent(),
+          String? amountMode,
+          Value<String?> lastUsedAt = const Value.absent()}) =>
       TransactionPresetEntry(
         id: id ?? this.id,
         title: title ?? this.title,
@@ -9664,6 +9719,8 @@ class TransactionPresetEntry extends DataClass
         createdAt: createdAt ?? this.createdAt,
         toAccountId: toAccountId.present ? toAccountId.value : this.toAccountId,
         toAmount: toAmount.present ? toAmount.value : this.toAmount,
+        amountMode: amountMode ?? this.amountMode,
+        lastUsedAt: lastUsedAt.present ? lastUsedAt.value : this.lastUsedAt,
       );
   TransactionPresetEntry copyWithCompanion(TransactionPresetsCompanion data) {
     return TransactionPresetEntry(
@@ -9687,6 +9744,10 @@ class TransactionPresetEntry extends DataClass
       toAccountId:
           data.toAccountId.present ? data.toAccountId.value : this.toAccountId,
       toAmount: data.toAmount.present ? data.toAmount.value : this.toAmount,
+      amountMode:
+          data.amountMode.present ? data.amountMode.value : this.amountMode,
+      lastUsedAt:
+          data.lastUsedAt.present ? data.lastUsedAt.value : this.lastUsedAt,
     );
   }
 
@@ -9706,7 +9767,9 @@ class TransactionPresetEntry extends DataClass
           ..write('orderIndex: $orderIndex, ')
           ..write('createdAt: $createdAt, ')
           ..write('toAccountId: $toAccountId, ')
-          ..write('toAmount: $toAmount')
+          ..write('toAmount: $toAmount, ')
+          ..write('amountMode: $amountMode, ')
+          ..write('lastUsedAt: $lastUsedAt')
           ..write(')'))
         .toString();
   }
@@ -9726,7 +9789,9 @@ class TransactionPresetEntry extends DataClass
       orderIndex,
       createdAt,
       toAccountId,
-      toAmount);
+      toAmount,
+      amountMode,
+      lastUsedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9744,7 +9809,9 @@ class TransactionPresetEntry extends DataClass
           other.orderIndex == this.orderIndex &&
           other.createdAt == this.createdAt &&
           other.toAccountId == this.toAccountId &&
-          other.toAmount == this.toAmount);
+          other.toAmount == this.toAmount &&
+          other.amountMode == this.amountMode &&
+          other.lastUsedAt == this.lastUsedAt);
 }
 
 class TransactionPresetsCompanion
@@ -9763,6 +9830,8 @@ class TransactionPresetsCompanion
   final Value<String> createdAt;
   final Value<String?> toAccountId;
   final Value<double?> toAmount;
+  final Value<String> amountMode;
+  final Value<String?> lastUsedAt;
   final Value<int> rowid;
   const TransactionPresetsCompanion({
     this.id = const Value.absent(),
@@ -9779,6 +9848,8 @@ class TransactionPresetsCompanion
     this.createdAt = const Value.absent(),
     this.toAccountId = const Value.absent(),
     this.toAmount = const Value.absent(),
+    this.amountMode = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionPresetsCompanion.insert({
@@ -9796,6 +9867,8 @@ class TransactionPresetsCompanion
     required String createdAt,
     this.toAccountId = const Value.absent(),
     this.toAmount = const Value.absent(),
+    this.amountMode = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         title = Value(title),
@@ -9820,6 +9893,8 @@ class TransactionPresetsCompanion
     Expression<String>? createdAt,
     Expression<String>? toAccountId,
     Expression<double>? toAmount,
+    Expression<String>? amountMode,
+    Expression<String>? lastUsedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -9837,6 +9912,8 @@ class TransactionPresetsCompanion
       if (createdAt != null) 'created_at': createdAt,
       if (toAccountId != null) 'to_account_id': toAccountId,
       if (toAmount != null) 'to_amount': toAmount,
+      if (amountMode != null) 'amount_mode': amountMode,
+      if (lastUsedAt != null) 'last_used_at': lastUsedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9856,6 +9933,8 @@ class TransactionPresetsCompanion
       Value<String>? createdAt,
       Value<String?>? toAccountId,
       Value<double?>? toAmount,
+      Value<String>? amountMode,
+      Value<String?>? lastUsedAt,
       Value<int>? rowid}) {
     return TransactionPresetsCompanion(
       id: id ?? this.id,
@@ -9872,6 +9951,8 @@ class TransactionPresetsCompanion
       createdAt: createdAt ?? this.createdAt,
       toAccountId: toAccountId ?? this.toAccountId,
       toAmount: toAmount ?? this.toAmount,
+      amountMode: amountMode ?? this.amountMode,
+      lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9921,6 +10002,12 @@ class TransactionPresetsCompanion
     if (toAmount.present) {
       map['to_amount'] = Variable<double>(toAmount.value);
     }
+    if (amountMode.present) {
+      map['amount_mode'] = Variable<String>(amountMode.value);
+    }
+    if (lastUsedAt.present) {
+      map['last_used_at'] = Variable<String>(lastUsedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9944,6 +10031,8 @@ class TransactionPresetsCompanion
           ..write('createdAt: $createdAt, ')
           ..write('toAccountId: $toAccountId, ')
           ..write('toAmount: $toAmount, ')
+          ..write('amountMode: $amountMode, ')
+          ..write('lastUsedAt: $lastUsedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -19295,6 +19384,8 @@ typedef $$TransactionPresetsTableCreateCompanionBuilder
   required String createdAt,
   Value<String?> toAccountId,
   Value<double?> toAmount,
+  Value<String> amountMode,
+  Value<String?> lastUsedAt,
   Value<int> rowid,
 });
 typedef $$TransactionPresetsTableUpdateCompanionBuilder
@@ -19313,6 +19404,8 @@ typedef $$TransactionPresetsTableUpdateCompanionBuilder
   Value<String> createdAt,
   Value<String?> toAccountId,
   Value<double?> toAmount,
+  Value<String> amountMode,
+  Value<String?> lastUsedAt,
   Value<int> rowid,
 });
 
@@ -19366,6 +19459,12 @@ class $$TransactionPresetsTableFilterComposer
 
   ColumnFilters<double> get toAmount => $composableBuilder(
       column: $table.toAmount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get amountMode => $composableBuilder(
+      column: $table.amountMode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastUsedAt => $composableBuilder(
+      column: $table.lastUsedAt, builder: (column) => ColumnFilters(column));
 }
 
 class $$TransactionPresetsTableOrderingComposer
@@ -19419,6 +19518,12 @@ class $$TransactionPresetsTableOrderingComposer
 
   ColumnOrderings<double> get toAmount => $composableBuilder(
       column: $table.toAmount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get amountMode => $composableBuilder(
+      column: $table.amountMode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastUsedAt => $composableBuilder(
+      column: $table.lastUsedAt, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TransactionPresetsTableAnnotationComposer
@@ -19471,6 +19576,12 @@ class $$TransactionPresetsTableAnnotationComposer
 
   GeneratedColumn<double> get toAmount =>
       $composableBuilder(column: $table.toAmount, builder: (column) => column);
+
+  GeneratedColumn<String> get amountMode => $composableBuilder(
+      column: $table.amountMode, builder: (column) => column);
+
+  GeneratedColumn<String> get lastUsedAt => $composableBuilder(
+      column: $table.lastUsedAt, builder: (column) => column);
 }
 
 class $$TransactionPresetsTableTableManager extends RootTableManager<
@@ -19516,6 +19627,8 @@ class $$TransactionPresetsTableTableManager extends RootTableManager<
             Value<String> createdAt = const Value.absent(),
             Value<String?> toAccountId = const Value.absent(),
             Value<double?> toAmount = const Value.absent(),
+            Value<String> amountMode = const Value.absent(),
+            Value<String?> lastUsedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TransactionPresetsCompanion(
@@ -19533,6 +19646,8 @@ class $$TransactionPresetsTableTableManager extends RootTableManager<
             createdAt: createdAt,
             toAccountId: toAccountId,
             toAmount: toAmount,
+            amountMode: amountMode,
+            lastUsedAt: lastUsedAt,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -19550,6 +19665,8 @@ class $$TransactionPresetsTableTableManager extends RootTableManager<
             required String createdAt,
             Value<String?> toAccountId = const Value.absent(),
             Value<double?> toAmount = const Value.absent(),
+            Value<String> amountMode = const Value.absent(),
+            Value<String?> lastUsedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TransactionPresetsCompanion.insert(
@@ -19567,6 +19684,8 @@ class $$TransactionPresetsTableTableManager extends RootTableManager<
             createdAt: createdAt,
             toAccountId: toAccountId,
             toAmount: toAmount,
+            amountMode: amountMode,
+            lastUsedAt: lastUsedAt,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

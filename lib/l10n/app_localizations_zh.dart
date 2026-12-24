@@ -78,19 +78,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_amoledSubtitle => '在黑暗模式下强制使用黑色背景';
 
   @override
-  String get settings_digits => 'Digits';
-
-  @override
-  String get settings_digitsSub =>
-      'Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.';
-
-  @override
-  String get settings_digitsAuto => 'App language';
-
-  @override
-  String get settings_digitsLatin => '123 Latin';
-
-  @override
   String get settings_systemDefault => '系统默认';
 
   @override
@@ -154,9 +141,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_privacy => '隐私';
 
   @override
-  String settings_privacySubtitle(String percent) {
-    return '所有数据存储在本地 — 100% 离线';
-  }
+  String get settings_privacySubtitle => '所有数据存储在本地 — 100% 离线';
 
   @override
   String get settings_github => 'GitHub';
@@ -698,9 +683,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboarding_getStarted => '开始使用';
 
   @override
-  String onboarding_yourPersonalTracker(String percent) {
-    return '您的个人 100% 离线财务追踪器。\n已经有其他设备的备份或之前的安装？';
-  }
+  String get onboarding_yourPersonalTracker =>
+      '您的个人 100% 离线财务追踪器。\n已经有其他设备的备份或之前的安装？';
 
   @override
   String get onboarding_restoring => '正在恢复...';
@@ -874,16 +858,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get budget_budgeted => '预算';
 
   @override
-  String get budget_budgetedPerMonth => 'Budgeted per month';
-
-  @override
   String get budget_leftToSpend => '剩余可用额度';
 
   @override
   String get budget_spent => '已用';
-
-  @override
-  String get budget_spentThisMonth => 'Spent this month';
 
   @override
   String get budget_overLimit => '超过限制';
@@ -1053,9 +1031,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get calendar_forwardLoans => '贷款还款';
-
-  @override
-  String get calendar_forwardCards => 'Card statements';
 
   @override
   String get calendar_lendedDue => '预计收到的还款';
@@ -2032,9 +2007,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recurring_income => '收入';
 
   @override
-  String recurring_2D(String days) {
-    return '−2天';
-  }
+  String get recurring_2D => '−2天';
 
   @override
   String get recurring_skipNextPayment => '跳过下一次付款？';
@@ -2686,9 +2659,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accounts_cardHolderOptional => '持卡人姓名（可选）';
 
   @override
-  String accounts_last4Digits(String digits) {
-    return '卡号后4位';
-  }
+  String get accounts_last4Digits => '卡号后4位';
 
   @override
   String get accounts_expiryDate => '到期日 (MM/YY)';
@@ -2703,17 +2674,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accounts_statementDayOptional => '账单日（可选）';
 
   @override
-  String accounts_statementDayExample(String day) {
-    return '例如：20';
-  }
+  String get accounts_statementDayExample => '例如：20';
 
   @override
   String get accounts_dueDayOptional => '还款日（可选）';
 
   @override
-  String accounts_dueDayExample(String day) {
-    return '例如：10';
-  }
+  String get accounts_dueDayExample => '例如：10';
 
   @override
   String get accounts_linkedAccountOptional => '关联银行账户（可选）';
@@ -2915,9 +2882,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get split_atLeastTwoCategories => '拆分至少需要 2 个类别。';
 
   @override
-  String split_categoryAndAmountRequired(String zero) {
-    return '每个拆分项必须有类别且金额大于 0。';
-  }
+  String get split_categoryAndAmountRequired => '每个拆分项必须有类别且金额大于 0。';
 
   @override
   String get presets_addQuickPresets => '添加一键快捷预设';
@@ -3085,9 +3050,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboarding_featureBudgetTitle => '预算监控提醒';
 
   @override
-  String onboarding_featureBudgetDesc(String low, String high) {
-    return '当类别支出达到预算的80%或100%时即刻收到预警通知。';
-  }
+  String get onboarding_featureBudgetDesc => '当类别支出达到预算的80%或100%时即刻收到预警通知。';
 
   @override
   String get onboarding_featureRecurringTitle => '周期性订阅';
@@ -3559,9 +3522,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accounts_unpinFromWidget => '从小组件取消固定';
 
   @override
-  String accounts_maxPinnedWarning(String count) {
-    return '最多只能固定 3 个账户';
-  }
+  String get accounts_maxPinnedWarning => '最多只能固定 3 个账户';
 
   @override
   String get accounts_selectLinkedBank => '请为此借记卡选择关联的银行账户。';
@@ -3715,9 +3676,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certificates_payoutOverride => '收益（手动覆盖）';
 
   @override
-  String certificates_dayRange(String from, String to) {
-    return '日期（1-31日）';
-  }
+  String get certificates_dayRange => '日期（1-31日）';
 
   @override
   String get certificates_noBankAccounts => '没有可用的银行账户，请先创建一个银行账户以接收收益。';
@@ -3842,9 +3801,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String netWorth_zeroLiabilities(String zero) {
-    return '暂无负债记录！当前总欠款为 0.00。';
-  }
+  String get netWorth_zeroLiabilities => '暂无负债记录！当前总欠款为 0.00。';
 
   @override
   String get netWorth_lentDebts => '借出 / 借款';
@@ -3876,9 +3833,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboarding_cardholderName => '持卡人姓名';
 
   @override
-  String onboarding_last4Digits(String digits) {
-    return '卡号后四位';
-  }
+  String get onboarding_last4Digits => '卡号后四位';
 
   @override
   String get onboarding_cardColor => '卡片颜色';
@@ -4037,9 +3992,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String backup_nightlySchedule(String time) {
-    return '每晚约凌晨 2:00 备份至所选文件夹';
-  }
+  String get backup_nightlySchedule => '每晚约凌晨 2:00 备份至所选文件夹';
 
   @override
   String get backup_noFolderSelected => '未选择文件夹';
@@ -4067,9 +4020,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_backUpNow => '立即备份';
 
   @override
-  String backup_androidIdleNote(String time) {
-    return '约于凌晨 2:00 运行。设备休眠时 Android 可能会延迟执行。';
-  }
+  String get backup_androidIdleNote => '约于凌晨 2:00 运行。设备休眠时 Android 可能会延迟执行。';
 
   @override
   String get backup_selectAll => '全选';
@@ -4581,14 +4532,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get outlook_upcoming => 'Upcoming';
 
   @override
-  String outlook_next45(String days) {
-    return 'Next $days days';
-  }
+  String get outlook_next45 => 'Next 45 days';
 
   @override
-  String outlook_nothingUpcoming(String days) {
-    return 'Nothing scheduled in the next $days days.';
-  }
+  String get outlook_nothingUpcoming =>
+      'Nothing scheduled in the next 45 days.';
 
   @override
   String get outlook_projection => 'Longer view';
@@ -5859,31 +5807,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get version_stateUnknown => '尚未检查';
 
   @override
-  String get version_copied => 'Version copied';
-
-  @override
-  String get version_sheetTitle => 'Version';
-
-  @override
-  String get version_sheetName => 'Name';
-
-  @override
-  String get version_sheetBuild => 'Build';
-
-  @override
-  String version_sheetBehind(String count) {
-    return '$count builds behind';
-  }
-
-  @override
-  String get version_sheetCouldNotCheck => 'Could not reach the release feed';
-
-  @override
-  String version_sheetLastSeen(String build) {
-    return 'Last answer: build $build';
-  }
-
-  @override
   String get update_checking => 'Checking for a newer build';
 
   @override
@@ -6124,54 +6047,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_activityLog => 'Activity log';
-
-  @override
-  String settings_activityLogSub(String hours) {
-    return 'Everything that changed in the last $hours hours';
-  }
-
-  @override
-  String get activity_title => 'Activity log';
-
-  @override
-  String activity_window(String hours) {
-    return 'The last $hours hours';
-  }
-
-  @override
-  String activity_empty(String hours) {
-    return 'Nothing has changed in the last $hours hours.';
-  }
-
-  @override
-  String get activity_added => 'Added';
-
-  @override
-  String get activity_edited => 'Edited';
-
-  @override
-  String get activity_deleted => 'Deleted';
-
-  @override
-  String get activity_restored => 'Restored';
-
-  @override
-  String get activity_imported => 'Imported';
-
-  @override
-  String get activity_backupRestored => 'Backup restored';
-
-  @override
-  String get activity_trashEmptied => 'Trash emptied';
-
-  @override
-  String get activity_openTrash => 'in the trash';
-
-  @override
-  String get activity_gone => 'That item is no longer there';
-
-  @override
   String recurring_restOfMonth(Object month) {
     return 'Rest of $month';
   }
@@ -6273,9 +6148,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get balanceChanges_title => 'Balance changes';
-
-  @override
-  String get balanceChanges_handEditsTitle => 'Hand edits';
 
   @override
   String get balanceChanges_notSpending => 'Not spending';
@@ -6605,19 +6477,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String card_instalmentsSetAsideMonths(String amount, String months) {
-    return 'Set aside $amount a month for the $months months left';
-  }
-
-  @override
-  String card_instalmentsSetAsideOneMonth(String amount) {
-    return 'Set aside $amount before next month';
-  }
-
-  @override
-  String get card_instalmentsSetAsideDueNow => 'The rest falls due this month';
-
-  @override
   String card_instalmentsRemainingLine(
       String remaining, String total, String month) {
     return '$remaining of $total left · last payment $month';
@@ -6662,8 +6521,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get position_reserve => 'Reserve';
 
   @override
-  String position_due30(Object amount, Object days) {
-    return '$amount due in $days days';
+  String position_due30(Object amount) {
+    return '$amount due in 30 days';
   }
 
   @override
@@ -6745,9 +6604,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get position_lent => 'Money lent out';
-
-  @override
-  String get position_overdrawnAccounts => 'Overdrawn accounts';
 
   @override
   String get position_cards => 'Cards';
@@ -7205,55 +7061,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whatsNew_kindRemoved => 'Removed';
 
   @override
-  String get lock_title => 'Qirsh is locked';
+  String get presets_title => 'Templates';
 
   @override
-  String get lock_subtitle => 'Enter the four digits';
+  String presets_count(String count) {
+    return '$count templates';
+  }
 
   @override
-  String get lock_wrong => 'Wrong PIN';
+  String get presets_filterAll => 'All';
 
   @override
-  String get lock_setTitle => 'Choose a PIN';
+  String get presets_duplicate => 'Duplicate';
 
   @override
-  String get lock_setSubtitle =>
-      'Four digits, asked for every time the app opens';
+  String get presets_deleteTitle => 'Delete this template?';
 
   @override
-  String get lock_confirmTitle => 'Repeat the PIN';
+  String presets_deleteBody(String title) {
+    return '\"$title\" will be removed. You can undo this straight after.';
+  }
 
   @override
-  String get lock_confirmSubtitle => 'Type the same four digits again';
+  String get presets_emptyWhat =>
+      'A template saves a transaction you make often, so it is one tap instead of a form.';
 
   @override
-  String get lock_mismatch => 'The two do not match';
+  String get presets_seeAll => 'See all';
 
   @override
-  String get settings_appLockChange => 'Change the PIN';
+  String get common_delete => 'Delete';
 
   @override
-  String get settings_appLockRecovery =>
-      'A PIN cannot be recovered. The lock is never written into a backup, so reinstalling and restoring a copy comes back open.';
+  String get presets_starterCoffee => 'Coffee';
 
   @override
-  String get settings_textSizeSmall => 'Small';
+  String get presets_starterTransport => 'Transport';
 
   @override
-  String get settings_textSizeNormal => 'Normal';
+  String get presets_starterGroceries => 'Groceries';
 
   @override
-  String get settings_textSizeLarge => 'Large';
+  String get presets_starterInternet => 'Internet';
 
   @override
-  String get settings_periodAsLeft => 'As you left it';
+  String get presets_amountFixed => 'Fixed amount';
 
   @override
-  String get settings_periodThisMonth => 'This month';
+  String get presets_amountAsk => 'Ask each time';
 
   @override
-  String get settings_periodLast30 => 'Last 30 days';
+  String get presets_note => 'Note (optional)';
 
   @override
-  String get settings_periodAll => 'All time';
+  String get presets_saveAsTemplate => 'Save as template';
 }

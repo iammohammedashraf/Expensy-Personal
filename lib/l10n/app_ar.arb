@@ -830,7 +830,7 @@
   "transactions_maxAmount": "الحد الأقصى",
   "transactions_applyFilters": "تطبيق التصفية",
   "presets_new": "جديد",
-  "presets_presetName": "اسم القالب (مثال: قهوة الصباح)",
+  "presets_presetName": "اسم النموذج (مثال: قهوة الصبح)",
   "presets_defaultAmount": "المبلغ الافتراضي",
   "savings_goalName": "اسم الهدف",
   "savings_goalNameHint": "مثال: سيارة جديدة، إجازة",
@@ -878,8 +878,8 @@
   "presets_quickPresetsDesc": "سجّل قهوتك أو مواصلاتك أو وجباتك المتكررة بضغطة واحدة",
   "presets_loggedPreset": "تم تسجيل {title} ({amount})",
   "presets_createPreset": "إنشاء نموذج",
-  "presets_editQuickPreset": "تعديل النموذج السريع",
-  "presets_newQuickPreset": "نموذج سريع جديد",
+  "presets_editQuickPreset": "تعديل النموذج",
+  "presets_newQuickPreset": "نموذج جديد",
   "savings_addContribution": "إضافة مساهمة",
   "savings_withdrawFromGoal": "سحب من الهدف",
   "savings_contribution": "مساهمة",
@@ -887,7 +887,7 @@
   "savings_unknownAccount": "حساب غير معروف",
   "savings_fromAccount": "من حساب",
   "savings_toAccount": "إلى حساب",
-  "presets_quickLog": "تسجيل سريع",
+  "presets_quickLog": "النماذج الجاهزة",
   "accounts_dueOnDay": "الاستحقاق يوم {day}",
   "accounts_cannotDeleteAccount": "لا يمكن حذف الحساب",
   "common_ok": "موافق",
@@ -2468,6 +2468,7 @@
   "whatsNew_kindChanged": "متغير",
   "whatsNew_kindFixed": "مصلح",
   "whatsNew_kindRemoved": "محذوف",
+<<<<<<< HEAD
   "lock_title": "قرش مقفول",
   "lock_subtitle": "اكتب الأربع أرقام",
   "lock_wrong": "الرقم مش صح",
@@ -2486,3 +2487,37 @@
   "settings_periodLast30": "آخر ٣٠ يوم",
   "settings_periodAll": "كل الوقت"
 }
+=======
+  "presets_title": "النماذج الجاهزة",
+  "presets_count": "{count} نموذج",
+  "presets_filterAll": "الكل",
+  "presets_duplicate": "نسخة",
+  "presets_deleteTitle": "تحذف النموذج ده؟",
+  "presets_deleteBody": "«{title}» هيتشال. تقدر ترجعه فورًا بعدها.",
+  "presets_emptyWhat": "النموذج الجاهز بيحفظ معاملة بتعملها كتير، فتبقى ضغطة واحدة بدل فورم.",
+  "presets_seeAll": "شوف الكل",
+  "common_delete": "حذف",
+  "presets_starterCoffee": "قهوة",
+  "presets_starterTransport": "مواصلات",
+  "presets_starterGroceries": "سوبر ماركت",
+  "presets_starterInternet": "إنترنت",
+  "presets_amountFixed": "مبلغ ثابت",
+  "presets_amountAsk": "اسأل كل مرة",
+  "presets_note": "ملاحظة (اختياري)",
+  "@presets_count": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@presets_deleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "presets_saveAsTemplate": "حفظ كنموذج"
+}
+>>>>>>> templates/round

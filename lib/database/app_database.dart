@@ -297,7 +297,7 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 48) {
             // One bump for three rounds, in one migration: the categories
-            // repair, then the activity log, then the preset columns below.
+            // repair, then the activity log, then the preset columns.
             //
             // The same category can arrive twice: once from the app's own
             // seed, once from a row an import or an older backup wrote with
@@ -310,6 +310,10 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(activityLog);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_activity_at ON activity_log(at DESC);');
+            // A template remembers how it was used: whether it fixes the amount
+            // or asks for it, and when it was last tapped.
+            await m.addColumn(transactionPresets, transactionPresets.amountMode);
+            await m.addColumn(transactionPresets, transactionPresets.lastUsedAt);
           }
         },
         beforeOpen: (details) async {

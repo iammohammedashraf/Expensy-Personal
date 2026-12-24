@@ -2849,7 +2849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presets_new => 'New';
 
   @override
-  String get presets_presetName => 'Preset Name (e.g. Morning Coffee)';
+  String get presets_presetName => 'Template name (e.g. Morning coffee)';
 
   @override
   String get presets_defaultAmount => 'Default Amount';
@@ -3013,13 +3013,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get presets_createPreset => 'Create Preset';
+  String get presets_createPreset => 'Create template';
 
   @override
-  String get presets_editQuickPreset => 'Edit Quick Preset';
+  String get presets_editQuickPreset => 'Edit template';
 
   @override
-  String get presets_newQuickPreset => 'New Quick Preset';
+  String get presets_newQuickPreset => 'New template';
 
   @override
   String get savings_addContribution => 'Add Contribution';
@@ -3043,7 +3043,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savings_toAccount => 'To Account';
 
   @override
-  String get presets_quickLog => 'Quick Log';
+  String get presets_quickLog => 'Templates';
 
   @override
   String accounts_dueOnDay(String day) {
@@ -7326,6 +7326,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatsNew_kindRemoved => 'Removed';
 
   @override
+<<<<<<< HEAD
   String get lock_title => 'Qirsh is locked';
 
   @override
@@ -7377,4 +7378,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_periodAll => 'All time';
+=======
+  String get presets_title => 'Templates';
+
+  @override
+  String presets_count(String count) {
+    return '$count templates';
+  }
+
+  @override
+  String get presets_filterAll => 'All';
+
+  @override
+  String get presets_duplicate => 'Duplicate';
+
+  @override
+  String get presets_deleteTitle => 'Delete this template?';
+
+  @override
+  String presets_deleteBody(String title) {
+    return '\"$title\" will be removed. You can undo this straight after.';
+  }
+
+  @override
+  String get presets_emptyWhat =>
+      'A template saves a transaction you make often, so it is one tap instead of a form.';
+
+  @override
+  String get presets_seeAll => 'See all';
+
+  @override
+  String get common_delete => 'Delete';
+
+  @override
+  String get presets_starterCoffee => 'Coffee';
+
+  @override
+  String get presets_starterTransport => 'Transport';
+
+  @override
+  String get presets_starterGroceries => 'Groceries';
+
+  @override
+  String get presets_starterInternet => 'Internet';
+
+  @override
+  String get presets_amountFixed => 'Fixed amount';
+
+  @override
+  String get presets_amountAsk => 'Ask each time';
+
+  @override
+  String get presets_note => 'Note (optional)';
+
+  @override
+  String get presets_saveAsTemplate => 'Save as template';
+>>>>>>> templates/round
 }

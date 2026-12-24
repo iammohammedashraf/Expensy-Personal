@@ -397,6 +397,12 @@ class TransactionPresets extends Table {
   TextColumn get createdAt => text().named('created_at')();
   TextColumn get toAccountId => text().named('to_account_id').nullable()();
   RealColumn get toAmount => real().named('to_amount').nullable()();
+  /// 'fixed' logs the saved amount on tap; 'ask' opens the entry screen with
+  /// everything but the amount filled in. Every existing row is 'fixed'.
+  TextColumn get amountMode =>
+      text().named('amount_mode').withDefault(const Constant('fixed'))();
+  /// Set by logPreset and shown on the manager row only.
+  TextColumn get lastUsedAt => text().named('last_used_at').nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

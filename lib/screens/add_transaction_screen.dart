@@ -21,8 +21,21 @@ class AddTransactionScreen extends StatefulWidget {
   final AppTransaction? existing;
   final String initialType;
   final String? initialAccountId;
+
+  /// A template that asks for its amount opens this screen with everything but
+  /// the amount already filled in, so the person types one number and saves.
+  final String? initialTitle;
+  final String? initialCategoryId;
+  final String? initialNote;
+
   const AddTransactionScreen(
-      {super.key, this.existing, this.initialType = 'expense', this.initialAccountId});
+      {super.key,
+      this.existing,
+      this.initialType = 'expense',
+      this.initialAccountId,
+      this.initialTitle,
+      this.initialCategoryId,
+      this.initialNote});
   @override
   State<AddTransactionScreen> createState() => _AddTransactionScreenState();
 }
@@ -224,6 +237,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
       _loadExistingSplits();
       _loadExistingAccountSplitsAndFee();
+    } else {
+      final t = widget.initialTitle;
+      if (t != null && t.isNotEmpty) _descCtrl.text = t;
+      final c = widget.initialCategoryId;
+      if (c != null && c.isNotEmpty) _categoryId = c;
+      final n = widget.initialNote;
+      if (n != null && n.isNotEmpty) _noteCtrl.text = n;
     }
   }
 

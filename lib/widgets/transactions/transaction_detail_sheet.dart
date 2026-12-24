@@ -14,6 +14,7 @@ import '../../theme/ember.dart';
 import '../../theme/glass.dart';
 import '../../utils/record_time.dart';
 import '../../utils/transfer_pairs.dart';
+import '../../utils/snackbar.dart';
 import '../shared_widgets.dart';
 
 /// Opens the card for [transaction]. Returns when it closes; the Edit button
@@ -339,6 +340,20 @@ class _TransactionDetailCard extends StatelessWidget {
                           builder: (_) => AddTransactionScreen(existing: t)));
                     },
                   ),
+                  if (!t.isTransfer && !t.isCorrection)
+                    EmberPill(
+                      key: const Key('transactionDetailSaveTemplate'),
+                      label: l10n.presets_saveAsTemplate,
+                      icon: Icons.bolt_rounded,
+                      accent: Ember.accent,
+                      plain: true,
+                      onTap: () async {
+                        await app.addPresetFromTransaction(t);
+                        if (context.mounted) {
+                          showAppSnackbar(context, l10n.presets_presetAdded);
+                        }
+                      },
+                    ),
                   if (!t.isTransfer && !t.isCorrection)
                     EmberPill(
                       key: const Key('transactionDetailDuplicate'),
