@@ -36,6 +36,11 @@ class EntryCard extends StatefulWidget {
   /// collects no amount (a name, a date, a colour).
   final Widget? hero;
 
+  /// Sits directly under the hero, before the fields: the choice that says
+  /// what kind of record this is, the way the entry screen's three type pills
+  /// sit under its tabs.
+  final List<Widget> underHero;
+
   /// The fields, in order. Each is an [EmberRow] (or an [EntryTextRow], which
   /// builds one) and the group draws the hairlines between them.
   final List<Widget> rows;
@@ -65,6 +70,7 @@ class EntryCard extends StatefulWidget {
     required this.title,
     this.titleAction,
     this.hero,
+    this.underHero = const <Widget>[],
     this.rows = const <Widget>[],
     this.extras = const <Widget>[],
     this.keypad,
@@ -154,6 +160,10 @@ class _EntryCardState extends State<EntryCard> {
         if (widget.hero != null) ...[
           const SizedBox(height: 14),
           widget.hero!,
+        ],
+        if (widget.underHero.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          ...widget.underHero,
         ],
         if (widget.rows.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -380,13 +390,15 @@ class EntryChoiceRow extends StatelessWidget {
 /// A pill is a tap, not a row: the choice is short and belongs beside the
 /// field it changes, the way the three entry types sit above the amount.
 class EntryPills extends StatelessWidget {
-  final String label;
+  /// The line above the pills. Null when the pills say it themselves - the
+  /// two sides of a record's type need no heading to be read.
+  final String? label;
   final List<EntryPillOption> options;
   final Color accent;
 
   const EntryPills({
     super.key,
-    required this.label,
+    this.label,
     required this.options,
     this.accent = Ember.accent,
   });
@@ -396,10 +408,11 @@ class EntryPills extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (label != null)
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
           child: Text(
-            label,
+            label!,
             style: const TextStyle(
               color: Ember.muted,
               fontSize: 12.5,
