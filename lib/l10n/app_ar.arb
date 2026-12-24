@@ -2434,5 +2434,35 @@
   "whatsNew_kindAdded": "مضاف",
   "whatsNew_kindChanged": "متغير",
   "whatsNew_kindFixed": "مصلح",
-  "whatsNew_kindRemoved": "محذوف"
+  "whatsNew_kindRemoved": "محذوف",
+  "presets_title": "النماذج الجاهزة",
+  "presets_count": "{count} نموذج",
+  "presets_filterAll": "الكل",
+  "presets_duplicate": "نسخة",
+  "presets_deleteTitle": "تحذف النموذج ده؟",
+  "presets_deleteBody": "«{title}» هيتشال. تقدر ترجعه فورًا بعدها.",
+  "presets_emptyWhat": "النموذج الجاهز بيحفظ معاملة بتعملها كتير، فتبقى ضغطة واحدة بدل فورم.",
+  "presets_seeAll": "شوف الكل",
+  "common_delete": "حذف",
+  "presets_starterCoffee": "قهوة",
+  "presets_starterTransport": "مواصلات",
+  "presets_starterGroceries": "سوبر ماركت",
+  "presets_starterInternet": "إنترنت",
+  "presets_amountFixed": "مبلغ ثابت",
+  "presets_amountAsk": "اسأل كل مرة",
+  "presets_note": "ملاحظة (اختياري)",
+  "@presets_count": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "@presets_deleteBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

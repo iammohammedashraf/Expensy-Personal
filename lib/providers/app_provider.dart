@@ -3500,6 +3500,84 @@ class AppProvider extends ChangeNotifier {
     return tx;
   }
 
+  /// Writes the order the person dragged into and keeps it across restarts.
+  Future<void> reorderPresets(int oldIndex, int newIndex) async {
+    if (oldIndex < 0 || oldIndex >= presets.length) return;
+    final list = List<TransactionPreset>.from(presets);
+    final moved = list.removeAt(oldIndex);
+    list.insert(newIndex.clamp(0, list.length), moved);
+    for (var i = 0; i < list.length; i++) {
+      list[i].orderIndex = i;
+      await DBHelper.updatePreset(list[i]);
+    }
+    presets = list;
+    notifyListeners();
+  }
+
+  /// A copy of a template, placed last, so a near-identical one does not have
+  /// to be typed again.
+  Future<TransactionPreset> duplicatePreset(TransactionPreset p) async {
+    final copy = TransactionPreset(
+      id: newId(),
+      title: p.title,
+      type: p.type,
+      amount: p.amount,
+      accountId: p.accountId,
+      categoryId: p.categoryId,
+      currency: p.currency,
+      note: p.note,
+      colorValue: p.colorValue,
+      iconCodePoint: p.iconCodePoint,
+      orderIndex: presets.length,
+      toAccountId: p.toAccountId,
+      toAmount: p.toAmount,
+      amountMode: p.amountMode,
+    );
+    await addPreset(copy);
+    return copy;
+  }
+
+  /// Creates one starter template. Nothing is seeded on its own: this runs
+  /// only when a starter is tapped on the empty state, and it asks for the
+  /// amount each time because a starter cannot know what he pays.
+  Future<TransactionPreset?> addStarterPreset({
+    required String title,
+    required List<String> nameHints,
+    required int colorValue,
+  }) async {
+    final account = spendableAccounts.isNotEmpty
+        ? spendableAccounts.first
+        : (accounts.isNotEmpty ? accounts.first : null);
+    if (account == null) return null;
+    final expenses =
+        userCategories.where((c) => c.type == 'expense' && !c.isSubcategory).toList();
+    AppCategory? picked;
+    for (final hint in nameHints) {
+      final needle = hint.toLowerCase();
+      picked = expenses
+          .where((c) =>
+              c.name.toLowerCase().contains(needle) ||
+              c.nameAr.contains(hint))
+          .firstOrNull;
+      if (picked != null) break;
+    }
+    picked ??= expenses.isNotEmpty ? expenses.first : null;
+    final preset = TransactionPreset(
+      id: newId(),
+      title: title,
+      type: 'expense',
+      amount: 0,
+      accountId: account.id,
+      categoryId: picked?.id ?? '',
+      currency: account.currency,
+      colorValue: picked?.colorValue ?? colorValue,
+      orderIndex: presets.length,
+      amountMode: 'ask',
+    );
+    await addPreset(preset);
+    return preset;
+  }
+
   /// Records that a template was used. Only the manager row reads it; the
   /// ordering on Home is his, so this never moves a chip.
   Future<void> touchPresetUsage(TransactionPreset preset) async {
