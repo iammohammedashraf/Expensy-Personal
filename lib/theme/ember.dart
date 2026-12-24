@@ -746,6 +746,7 @@ class EmberHero extends StatelessWidget {
             const SizedBox(height: 6),
             underAmount!,
           ],
+          if (meta.isNotEmpty) ...[
           const SizedBox(height: 2),
           GestureDetector(
             key: const Key('entryDateTap'),
@@ -776,6 +777,7 @@ class EmberHero extends StatelessWidget {
               ),
             ),
           ),
+          ],
         ],
       ),
     );

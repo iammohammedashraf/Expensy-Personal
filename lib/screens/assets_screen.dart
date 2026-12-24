@@ -9,6 +9,7 @@ import '../models/models.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
+import '../widgets/entry_card.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/app_numeric_keypad.dart';
@@ -205,7 +206,7 @@ class _AssetSheetState extends State<_AssetSheet> {
   final _notesCtrl = TextEditingController();
   String _currency = 'EGP';
   bool _submitted  = false;
-  bool _showKeypad = false;
+  bool _showKeypad = true;
 
   bool get isEdit => widget.existing != null;
 
@@ -260,144 +261,64 @@ class _AssetSheetState extends State<_AssetSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final sym = currencyInfo(_currency).symbol;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final kbOpen = bottomInset > 100;
+    final localeName = Localizations.localeOf(context).languageCode;
+    // The keypad belongs to the amount, so it is up while the figure is being
+    // typed and gives its room back the moment the device keyboard opens.
+    final kbOpen = MediaQuery.viewInsetsOf(context).bottom > 100;
     final showPad = _showKeypad && !kbOpen;
+    final value = parseAmountText(_valueCtrl.text);
+    final valueBad = _submitted && (value == null || value < 0);
 
-    return SheetShell(
-      showHandle: true,
-      children: [
-            Text(isEdit ? l10n.assets_editAsset : l10n.assets_addAsset,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 16),
-
-            // Name
-            TextField(
-              controller: _nameCtrl,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.assets_productAssetName,
-                prefixIcon: const Icon(Icons.inventory_2_outlined),
-                errorText: _submitted && _nameCtrl.text.trim().isEmpty ? l10n.error_required : null,
-              ),
-              onTap: () {
-                if (_showKeypad) setState(() => _showKeypad = false);
-              },
-              onChanged: (_) {
-                if (_submitted) setState(() {});
-              },
-            ),
-            const SizedBox(height: 12),
-
-            // Value + currency on same row
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                flex: 3,
-                child: TextField(
-                  controller: _valueCtrl,
-                  readOnly: true,
-                  showCursor: true,
-                  onTap: () {
-                    FocusScope.of(context).unfocus();
-                    setState(() => _showKeypad = true);
-                  },
-                  decoration: InputDecoration(
-                    labelText: l10n.assets_value,
-                    prefixText: '$sym ',
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        showPad
-                            ? Icons.keyboard_hide_outlined
-                            : Icons.dialpad_outlined,
-                        size: 20,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      onPressed: () {
-                        AppHaptics.tap(context, HapticStrength.light);
-                        FocusScope.of(context).unfocus();
-                        setState(() => _showKeypad = !_showKeypad);
-                      },
-                    ),
-                    errorText: _submitted && (parseAmountText(_valueCtrl.text) == null || parseAmountText(_valueCtrl.text)! < 0) ? l10n.error_required : null,
-                    helperText: _submitted && (parseAmountText(_valueCtrl.text) == null || parseAmountText(_valueCtrl.text)! < 0) ? null : ' ',
-                  ),
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700),
-                  onChanged: (_) {
-                    if (_submitted) setState(() {});
-                  },
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () async {
-                    final picked = await showCurrencyPicker(
-                        context, current: _currency);
-                    if (picked != null) setState(() => _currency = picked);
-                  },
-                  child: Container(
-                    height: 56,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .outline
-                              .withValues(alpha: 0.4)),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(children: [
-                      Expanded(child: Text(_currency,
-                          style: const TextStyle(fontWeight: FontWeight.w700,
-                              fontSize: 15))),
-                        const Icon(Icons.arrow_drop_down, size: 20),
-                      ]),
-                    ),
-                  ),
-                ),
-            ]),
-            const SizedBox(height: 12),
-
-            // Notes
-            TextField(
-              controller: _notesCtrl,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              maxLines: 2,
-              decoration: InputDecoration(
-                labelText: l10n.assets_notesOptional,
-                prefixIcon: const Icon(Icons.sticky_note_2_outlined),
-              ),
-              onTap: () {
-                if (_showKeypad) setState(() => _showKeypad = false);
-              },
-            ),
-            if (showPad) ...[
-              const SizedBox(height: 12),
-              AppNumericKeypad(
-                controller: _valueCtrl,
-                compact: true,
-              ),
-            ],
-            const SizedBox(height: 24),
-
-            FilledButton(
-              onPressed: () { AppHaptics.tap(context, HapticStrength.light); _submit(); },
-              style: FilledButton.styleFrom(
-                backgroundColor: Ember.saveExpense,
-                foregroundColor: Ember.saveText,
-                  minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28))),
-              child: Text(isEdit ? l10n.assets_saveChanges : l10n.assets_addAsset),
-            ),
+    return EntryCard(
+      title: isEdit ? l10n.assets_editAsset : l10n.assets_addAsset,
+      hero: EntryAmountHero(
+        controller: _valueCtrl,
+        currencyLabel: emberCurrencyLabel(_currency, localeName),
+        eyebrow: l10n.assets_value,
+        accent: Ember.transfer,
+        dotColor: Ember.transfer,
+        onTapAmount: () {
+          FocusScope.of(context).unfocus();
+          setState(() => _showKeypad = true);
+        },
+        onTapCurrency: () async {
+          final picked = await showCurrencyPicker(context, current: _currency);
+          if (picked != null && mounted) setState(() => _currency = picked);
+        },
+        errorText: valueBad ? l10n.error_required : null,
+      ),
+      rows: [
+        EntryTextRow(
+          icon: Icons.inventory_2_outlined,
+          label: l10n.assets_productAssetName,
+          controller: _nameCtrl,
+          hint: l10n.assets_productAssetName,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          icon: Icons.sticky_note_2_outlined,
+          label: l10n.assets_notesOptional,
+          controller: _notesCtrl,
+          hint: l10n.assets_notesOptional,
+          maxLines: 2,
+          onChanged: (_) => setState(() {}),
+        ),
       ],
+      keypad: showPad
+          ? AppNumericKeypad(
+              ember: true,
+              controller: _valueCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel: isEdit ? l10n.assets_saveChanges : l10n.assets_addAsset,
+      saveKey: const Key('assetSave'),
+      saveColor: Ember.saveTransfer,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 }
-
