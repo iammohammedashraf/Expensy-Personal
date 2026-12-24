@@ -1211,12 +1211,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                   errorText: amountError,
                                   helperText: amountHelper,
                                   onCurrencyTap: () async {
+                                    final currentCurrency = _currency.isNotEmpty
+                                        ? _currency
+                                        : accCurrency;
                                     final picked = await showCurrencyPicker(
-                                        context,
-                                        current: _currency.isNotEmpty
-                                            ? _currency
-                                            : accCurrency);
-                                    if (picked != null && mounted) {
+                                        context, current: currentCurrency);
+                                    // Only a real change clears the fee. The
+                                    // sheet pops the tapped code even when it
+                                    // is the one already shown, and that tap is
+                                    // how anyone dismisses it - clearing there
+                                    // would delete a charge already on the row.
+                                    if (picked != null &&
+                                        mounted &&
+                                        picked != currentCurrency) {
                                       setState(() {
                                         _currency = picked;
                                         // A fee is charged from an account in

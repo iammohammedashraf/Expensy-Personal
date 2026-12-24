@@ -108,4 +108,70 @@ void main() {
     // Let the snackbar's own timer run out before the tree goes away.
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('picking the currency the row already has keeps its fee',
+      (tester) async {
+    await loadTestFonts();
+    tester.view.physicalSize = const Size(1170, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await seedPublishLedger();
+    final parent = AppTransaction(
+      id: 'tx_same_currency',
+      type: 'expense',
+      amount: 500,
+      description: 'Groceries',
+      accountId: 'acc_cib',
+      categoryId: 'sys_other',
+      date: DateTime(2026, 12, 24),
+      currency: 'EGP',
+    );
+    await app.addTransaction(parent, feeAmount: 40, feeAccountId: 'acc_cib');
+    final stored = app.transactions.firstWhere((t) => t.id == parent.id);
+    final feeBefore = app.transactions.firstWhere(
+        (t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(parent.id));
+
+    await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+      value: app,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        theme: testTheme(),
+        home: AddTransactionScreen(existing: stored),
+      ),
+    ));
+    await settle(tester, steps: 24);
+
+    // The currency sheet, dismissed by tapping the currency the row already
+    // shows - which is how anyone closes it.
+    await tester.tap(find.text('EGP').first);
+    await settle(tester, steps: 8);
+    final sameRow = find.byWidgetPredicate((w) =>
+        w is Text && (w.data?.startsWith('EGP ') ?? false));
+    await tester.scrollUntilVisible(sameRow, 200,
+        scrollable: find.byType(Scrollable).last);
+    await settle(tester, steps: 4);
+    await tester.tap(sameRow);
+    await settle(tester, steps: 12);
+
+    final save = find.byType(EmberSaveButton);
+    await tester.ensureVisible(save);
+    await settle(tester, steps: 4);
+    await tester.tap(save);
+    await settle(tester, steps: 20);
+
+    final fees = app.transactions
+        .where((t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(parent.id))
+        .toList();
+    expect(fees, hasLength(1),
+        reason: 'a no-op pick must not delete the charge the row carries');
+    expect(fees.first.amount, feeBefore.amount,
+        reason: 'the charge is still there, at what it was');
+    expect(fees.first.accountId, feeBefore.accountId);
+
+    await tester.pump(const Duration(seconds: 5));
+  });
 }
