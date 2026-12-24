@@ -1,5 +1,6 @@
 // lib/screens/assets_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -59,13 +60,25 @@ class AssetsScreen extends StatelessWidget {
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(14, 8, 14, 110),
                   itemCount: app.assets.length,
-                  itemBuilder: (_, i) => FadeSlideIn(index: i, child: _AssetCard(
-                    asset: app.assets[i],
-                    mainCurrency: app.settings.currency,
-                    convertedValue: app.assets[i].currency != app.settings.currency
-                        ? app.convertToMain(app.assets[i].value, app.assets[i].currency)
-                        : null,
-                  )),
+                  itemBuilder: (_, i) => FadeSlideIn(
+                      index: i,
+                      // A tap from the activity log names this asset by id,
+                      // and its row says "I am here" once.
+                      child: FlashOnTarget(
+                        kind: 'asset',
+                        id: app.assets[i].id,
+                        radius: 18,
+                        child: _AssetCard(
+                          asset: app.assets[i],
+                          mainCurrency: app.settings.currency,
+                          convertedValue:
+                              app.assets[i].currency != app.settings.currency
+                                  ? app.convertToMain(
+                                      app.assets[i].value,
+                                      app.assets[i].currency)
+                                  : null,
+                        ),
+                      )),
                 ),
         ),
       ]),

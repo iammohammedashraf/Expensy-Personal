@@ -4703,5 +4703,73 @@
   "bank_decidedNothing": "Accepted. This message adds no entry.",
   "bank_statementSourceBank": "from the bank",
   "bank_statementSourceTyped": "typed",
-  "bank_statementSourceCalculated": "calculated"
+  "bank_statementSourceCalculated": "calculated",
+  "activity_selectedCount": "{countText} selected",
+  "@activity_selectedCount": {
+    "description": "How many entries are selected in the activity log",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_edit": "Edit",
+  "@activity_edit": {
+    "description": "Edit action on the activity log selection"
+  },
+  "activity_delete": "Delete",
+  "@activity_delete": {
+    "description": "Delete action on the activity log selection"
+  },
+  "activity_cancel": "Cancel",
+  "@activity_cancel": {
+    "description": "Cancel the delete confirmation"
+  },
+  "activity_editHint": "Edit opens this entry's own form",
+  "@activity_editHint": {
+    "description": "Shown under the title when one entry is selected and can be edited"
+  },
+  "activity_editOneOnly": "Edit works on one entry at a time",
+  "@activity_editOneOnly": {
+    "description": "Shown when more than one entry is selected: edit is disabled, not hidden"
+  },
+  "activity_editUnavailable": "This kind has no edit form here",
+  "@activity_editUnavailable": {
+    "description": "Shown when the single selected entry cannot be edited"
+  },
+  "activity_deleteTitle": "Delete {countText} from the app?",
+  "@activity_deleteTitle": {
+    "description": "Title of the delete confirmation naming how many items go",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_deleteWarn": "They are removed from the app for good, not just from this log. This cannot be undone.",
+  "@activity_deleteWarn": {
+    "description": "The warning under the list of items being deleted"
+  },
+  "activity_deleteTrashNote": "What the trash keeps can still be restored from the trash.",
+  "@activity_deleteTrashNote": {
+    "description": "Shown when the selection holds kinds the trash keeps"
+  },
+  "activity_deletedDone": "Deleted {countText}",
+  "@activity_deletedDone": {
+    "description": "Confirmation after the selected items were deleted",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  }
 }

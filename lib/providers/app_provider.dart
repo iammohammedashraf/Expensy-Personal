@@ -345,6 +345,15 @@ class CardCommitment {
   bool get isScheduled => stillToBeBilled > 0;
 }
 
+/// A one-shot "light this up" request, carried from the activity log to the
+/// screen that draws the item.
+class HighlightRequest {
+  const HighlightRequest({required this.kind, this.id, required this.nonce});
+  final String kind;
+  final String? id;
+  final int nonce;
+}
+
 class AppProvider extends ChangeNotifier {
   late final Set<String> Function() _gam3yaLinkedIdsFn =
       () => gam3yaLinkedTransactionIds;
@@ -8176,6 +8185,46 @@ class AppProvider extends ChangeNotifier {
     }
   }
   final ValueNotifier<int> tabIndexNotifier = ValueNotifier<int>(0);
+
+  /// One item, on whatever screen draws it, asked to say "I am here" once.
+  /// The nonce makes a repeat request for the same item fire again, and lets
+  /// the screen that played it clear only its own request.
+  HighlightRequest? highlight;
+  final ValueNotifier<HighlightRequest?> highlightNotifier =
+      ValueNotifier<HighlightRequest?>(null);
+  int _highlightNonce = 0;
+
+  /// Asks the screen that shows this item to light it up. The screen reads it
+  /// from [highlightNotifier]; nothing is pushed or shown from here.
+  void requestHighlight(String kind, String? id) {
+    _highlightNonce++;
+    highlight = HighlightRequest(kind: kind, id: id, nonce: _highlightNonce);
+    highlightNotifier.value = highlight;
+  }
+
+  /// Clears the request once it has been played, and only that one.
+  void clearHighlight(int nonce) {
+    if (highlight?.nonce != nonce) return;
+    highlight = null;
+    highlightNotifier.value = null;
+  }
+
+  /// A request for a list to bring one of its rows into view before anything
+  /// lights up. Held as "kind:id" so a screen can ignore what is not its own.
+  /// The screen that scrolls it into view then asks for the highlight itself,
+  /// which is what stops a row being lit while it is still off screen.
+  String? reveal;
+  final ValueNotifier<String?> revealNotifier = ValueNotifier<String?>(null);
+
+  void requestReveal(String kind, String id) {
+    reveal = '$kind:$id';
+    revealNotifier.value = reveal;
+  }
+
+  void clearReveal() {
+    reveal = null;
+    revealNotifier.value = null;
+  }
 
   /// Index of tab [id] in the user's current layout, or null when hidden.
   int? navTabIndexOf(String id) => mainTabIndex(id);

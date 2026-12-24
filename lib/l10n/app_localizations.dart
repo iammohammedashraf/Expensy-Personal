@@ -12835,6 +12835,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'calculated'**
   String get bank_statementSourceCalculated;
+
+  /// How many entries are selected in the activity log
+  ///
+  /// In en, this message translates to:
+  /// **'{countText} selected'**
+  String activity_selectedCount(int count, String countText);
+
+  /// Edit action on the activity log selection
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get activity_edit;
+
+  /// Delete action on the activity log selection
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get activity_delete;
+
+  /// Cancel the delete confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get activity_cancel;
+
+  /// Shown under the title when one entry is selected and can be edited
+  ///
+  /// In en, this message translates to:
+  /// **'Edit opens this entry\'s own form'**
+  String get activity_editHint;
+
+  /// Shown when more than one entry is selected: edit is disabled, not hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Edit works on one entry at a time'**
+  String get activity_editOneOnly;
+
+  /// Shown when the single selected entry cannot be edited
+  ///
+  /// In en, this message translates to:
+  /// **'This kind has no edit form here'**
+  String get activity_editUnavailable;
+
+  /// Title of the delete confirmation naming how many items go
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {countText} from the app?'**
+  String activity_deleteTitle(int count, String countText);
+
+  /// The warning under the list of items being deleted
+  ///
+  /// In en, this message translates to:
+  /// **'They are removed from the app for good, not just from this log. This cannot be undone.'**
+  String get activity_deleteWarn;
+
+  /// Shown when the selection holds kinds the trash keeps
+  ///
+  /// In en, this message translates to:
+  /// **'What the trash keeps can still be restored from the trash.'**
+  String get activity_deleteTrashNote;
+
+  /// Confirmation after the selected items were deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {countText}'**
+  String activity_deletedDone(int count, String countText);
 }
 
 class _AppLocalizationsDelegate

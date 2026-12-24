@@ -7704,4 +7704,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get bank_statementSourceCalculated => 'محسوب';
+
+  @override
+  String activity_selectedCount(int count, String countText) {
+    return '$countText محددة';
+  }
+
+  @override
+  String get activity_edit => 'تعديل';
+
+  @override
+  String get activity_delete => 'حذف';
+
+  @override
+  String get activity_cancel => 'إلغاء';
+
+  @override
+  String get activity_editHint => 'التعديل يفتح نموذج العنصر نفسه';
+
+  @override
+  String get activity_editOneOnly => 'يمكن تعديل عنصر واحد في المرة.';
+
+  @override
+  String get activity_editUnavailable => 'هذا النوع لا نموذج تعديل له هنا';
+
+  @override
+  String activity_deleteTitle(int count, String countText) {
+    return 'حذف $countText من التطبيق؟';
+  }
+
+  @override
+  String get activity_deleteWarn =>
+      'ستُحذف من التطبيق نهائياً، وليس من هذا السجل فقط. لا يمكن التراجع.';
+
+  @override
+  String get activity_deleteTrashNote =>
+      'يمكن استعادة ما تحتفظ به سلة المهملات منها.';
+
+  @override
+  String activity_deletedDone(int count, String countText) {
+    return 'تم حذف $countText';
+  }
 }

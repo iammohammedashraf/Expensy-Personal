@@ -7655,4 +7655,45 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bank_statementSourceCalculated => 'calculated';
+
+  @override
+  String activity_selectedCount(int count, String countText) {
+    return '$countText selected';
+  }
+
+  @override
+  String get activity_edit => 'Edit';
+
+  @override
+  String get activity_delete => 'Delete';
+
+  @override
+  String get activity_cancel => 'Cancel';
+
+  @override
+  String get activity_editHint => 'Edit opens this entry\'s own form';
+
+  @override
+  String get activity_editOneOnly => 'Edit works on one entry at a time';
+
+  @override
+  String get activity_editUnavailable => 'This kind has no edit form here';
+
+  @override
+  String activity_deleteTitle(int count, String countText) {
+    return 'Delete $countText from the app?';
+  }
+
+  @override
+  String get activity_deleteWarn =>
+      'They are removed from the app for good, not just from this log. This cannot be undone.';
+
+  @override
+  String get activity_deleteTrashNote =>
+      'What the trash keeps can still be restored from the trash.';
+
+  @override
+  String activity_deletedDone(int count, String countText) {
+    return 'Deleted $countText';
+  }
 }
