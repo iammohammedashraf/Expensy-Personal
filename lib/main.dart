@@ -9,6 +9,7 @@ import 'l10n/app_localizations.dart';
 import 'utils/numerals.dart';
 import 'theme/app_theme.dart';
 import 'screens/main_shell.dart';
+import 'screens/lock_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/add_transaction_screen.dart';
 import 'widgets/preset_sheet.dart';
@@ -183,7 +184,7 @@ class _ExpensyAppState extends State<ExpensyApp> {
     // Watch only the specific settings properties needed by MaterialApp.
     // This prevents the entire app from rebuilding when transactions, accounts, etc. change.
     final settingsRecord = context.select<AppProvider,
-        (bool, String, String, String, String, bool, bool, bool)>((app) {
+        (bool, String, String, String, String, bool, bool, bool, double)>((app) {
       final s = app.settings;
       return (
         s.dynamicColorEnabled,
@@ -194,6 +195,7 @@ class _ExpensyAppState extends State<ExpensyApp> {
         s.amoledSurfaces,
         s.onboarded,
         app.onboardingRestoreInProgress,
+        s.textScale,
       );
     });
 
@@ -206,6 +208,7 @@ class _ExpensyAppState extends State<ExpensyApp> {
     final amoledSurfaces = settingsRecord.$6;
     final onboarded = settingsRecord.$7;
     final restoreInProgress = settingsRecord.$8;
+    final textScale = settingsRecord.$9;
 
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
@@ -218,9 +221,13 @@ class _ExpensyAppState extends State<ExpensyApp> {
             // language it is drawing in.
             Numerals.setLanguageCode(
                 Localizations.localeOf(context).languageCode);
+            // The text-size setting scales every figure and every label from
+            // here, so no screen has to know the setting exists.
             return MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(alwaysUse24HourFormat: false),
+              data: MediaQuery.of(context).copyWith(
+                alwaysUse24HourFormat: false,
+                textScaler: TextScaler.linear(textScale),
+              ),
               child: child ?? const SizedBox.shrink(),
             );
           },
@@ -241,8 +248,10 @@ class _ExpensyAppState extends State<ExpensyApp> {
             appFont: appFont,
             dynamicScheme: usesDynamic ? darkDynamic : null,
           ),
+          // The lock sits over the shell and leaves it mounted, so coming back
+          // to the app lands on the row he was reading.
           home: onboarded && !restoreInProgress
-              ? const MainShell()
+              ? const LockGate(child: MainShell())
               : const OnboardingScreen(),
         );
       },

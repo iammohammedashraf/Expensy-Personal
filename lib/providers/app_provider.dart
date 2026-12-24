@@ -26,6 +26,7 @@ import '../services/notification_service.dart';
 import '../services/lended_notification_service.dart';
 import '../services/budget_notification_service.dart';
 import '../services/daily_reminder_service.dart';
+import '../services/app_lock.dart';
 import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 import 'package:home_widget/home_widget.dart';
@@ -494,6 +495,15 @@ class AppProvider extends ChangeNotifier {
     }
     ServiceLocalizations.setLanguageCode(settings.languageCode);
     ThemeTints.load(settings.themeOverrides);
+    // The lock and the period the app opens on are both settled before the
+    // first frame: a lock that arrives a frame late has already shown the
+    // balances it exists to hide.
+    AppLock.configure(
+      enabled: settings.appLockEnabled,
+      delayMinutes: settings.appLockDelayMinutes,
+      pinHash: settings.appLockPinHash,
+    );
+    applyDefaultPeriod();
     try {
       await loadTrashSettings();
     } catch (_) {}
@@ -956,6 +966,21 @@ class AppProvider extends ChangeNotifier {
     _saveSettings();
     notifyListeners();
     updateHomeWidgets();
+
+    if (key == 'appLockEnabled' ||
+        key == 'appLockDelayMinutes' ||
+        key == 'appLockPinHash') {
+      AppLock.configure(
+        enabled: settings.appLockEnabled,
+        delayMinutes: settings.appLockDelayMinutes,
+        pinHash: settings.appLockPinHash,
+      );
+      // Turning the lock on raises it at once, so the next thing he sees is
+      // the pad he just chose and he knows it works.
+      if (key == 'appLockEnabled' && settings.appLockEnabled) {
+        AppLock.lockNow();
+      }
+    }
 
     if (oldLang != settings.languageCode) {
       // Handled in main by restarting or notifying.
@@ -3050,6 +3075,27 @@ class AppProvider extends ChangeNotifier {
           d--;
         }
         return DateTime(y, m, d);
+    }
+  }
+
+  /// The period the app opens on. 'last' keeps what was stored, which is the
+  /// period he was last reading; the other three set the period before the
+  /// first frame. Nothing here is saved: the setting stays the source, so it
+  /// takes effect on the next launch and 'last' keeps its meaning.
+  void applyDefaultPeriod() {
+    final now = DateTime.now();
+    final choice = settings.defaultPeriod;
+    if (choice == 'thisMonth') {
+      settings.periodType = 'cycle';
+      settings.periodCycleVal = 1;
+      settings.periodCycleUnit = 'months';
+      settings.periodCycleStart =
+          '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-01';
+    } else if (choice == 'last30') {
+      settings.periodType = 'pastDays';
+      settings.periodPastDays = 30;
+    } else if (choice == 'all') {
+      settings.periodType = 'all';
     }
   }
 
