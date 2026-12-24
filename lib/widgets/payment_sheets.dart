@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
 import 'entry_card.dart';
+import 'entry_fee_sheet.dart';
 import '../utils/snackbar.dart';
 import 'shared_widgets.dart';
 import '../utils/numerals.dart';
@@ -133,14 +134,14 @@ class PayChoice {
   PayChoice(this.accountId);
 }
 
-Future<DateTime?> showPaymentConfirmSheet(
+Future<PaymentConfirmResult?> showPaymentConfirmSheet(
   BuildContext context, {
   required bool skip,
   required String summary,
   DateTime? initial,
   PayChoice? choice,
-}) async {
-  final r = await showGlassSheet<PaymentConfirmResult>(
+}) {
+  return showGlassSheet<PaymentConfirmResult>(
     context,
     builder: (_) => _PaymentConfirmSheet(
         skip: skip,
@@ -148,13 +149,20 @@ Future<DateTime?> showPaymentConfirmSheet(
         initial: initial ?? DateTime.now(),
         choice: choice),
   );
-  return r?.at;
 }
 
 class PaymentConfirmResult {
   final DateTime at;
   final double? amount;
-  const PaymentConfirmResult(this.at, this.amount);
+
+  /// The extra fee as typed, and the account that pays it. Both travel with
+  /// the confirmation: a fee the sheet showed and the write then ignored is
+  /// exactly the silent drop this type exists to stop.
+  final double feeAmount;
+  final String? feeAccountId;
+
+  const PaymentConfirmResult(this.at, this.amount,
+      {this.feeAmount = 0, this.feeAccountId});
 }
 
 /// Confirm sheet with an editable amount, for variable-amount recurring items
@@ -207,6 +215,11 @@ class _PaymentConfirmSheet extends StatefulWidget {
 
 class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
   late DateTime _at = widget.initial;
+
+  /// The fee as the sheet keeps it, and where it is charged. Empty means none.
+  String _feeText = '';
+  String _feeTarget = 'same';
+  String? _feeOtherId;
   late final TextEditingController _amtCtrl = TextEditingController(
       text: widget.amount > 0 ? widget.amount.toStringAsFixed(2) : '');
 
@@ -214,6 +227,28 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
   void dispose() {
     _amtCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _openFeeSheet(BuildContext context, String currencyLabel) async {
+    final app = context.read<AppProvider>();
+    final chosen = widget.choice?.accountId;
+    final res = await showEntryFeeSheet(
+      context,
+      amountText: _feeText,
+      target: _feeTarget,
+      otherId: _feeOtherId,
+      currency: currencyLabel,
+      sameAccountName: chosen == null
+          ? currencyLabel
+          : (app.accountById(chosen)?.name ?? currencyLabel),
+      accounts: app.spendableAccounts,
+    );
+    if (res == null) return;
+    setState(() {
+      _feeText = res.amountText;
+      _feeTarget = res.target;
+      _feeOtherId = res.otherId;
+    });
   }
 
   @override
@@ -307,8 +342,27 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                 noTransaction: widget.choice!.noTx,
                 onAccount: (id) =>
                     setState(() => widget.choice!.accountId = id),
-                onNoTransaction: (v) =>
-                    setState(() => widget.choice!.noTx = v),
+                onNoTransaction: (v) => setState(() {
+                  widget.choice!.noTx = v;
+                  // A payment that posts nothing has no account to charge, so
+                  // the fee is cleared with it rather than kept and dropped.
+                  if (v) {
+                    _feeText = '';
+                    _feeTarget = 'same';
+                    _feeOtherId = null;
+                  }
+                }),
+              ),
+            ],
+            if (!widget.skip &&
+                (widget.choice == null || !widget.choice!.noTx)) ...[
+              const SizedBox(height: 10),
+              EntryFeeChip(
+                key: const Key('payConfirmFee'),
+                amountText: _feeText,
+                currency: currencyLabel,
+                accent: color,
+                onTap: () => _openFeeSheet(context, currencyLabel),
               ),
             ],
             const SizedBox(height: 18),
@@ -337,7 +391,13 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                               _at,
                               widget.askAmount
                                   ? parseAmountText(_amtCtrl.text)
-                                  : null)),
+                                  : null,
+                              feeAmount: _feeTarget == 'same'
+                                  ? (parseAmountText(_feeText) ?? 0)
+                                  : (parseAmountText(_feeText) ?? 0),
+                              feeAccountId: _feeTarget == 'other'
+                                  ? _feeOtherId
+                                  : widget.choice?.accountId)),
                   child: Text(widget.skip ? l10n.recurring_skip : l10n.recurring_pay),
                 ),
               ),
@@ -468,6 +528,8 @@ Future<bool> payRecurringWithConfirm(
   final summary = '${r.name} · ${formatAmount(r.amount, cur)}';
   DateTime? at;
   double? amount;
+  double fee = 0;
+  String? feeAccountId;
   final choice = r.isTransfer || r.paymentType == 'income'
       ? null
       : PayChoice(r.accountId);
@@ -481,8 +543,11 @@ Future<bool> payRecurringWithConfirm(
     at = res?.at;
     amount = res?.amount;
   } else {
-    at = await showPaymentConfirmSheet(context,
+    final res = await showPaymentConfirmSheet(context,
         skip: false, summary: summary, choice: choice);
+    at = res?.at;
+    fee = res?.feeAmount ?? 0;
+    feeAccountId = res?.feeAccountId;
   }
   if (at == null || !context.mounted) return false;
   try {
@@ -490,7 +555,9 @@ Future<bool> payRecurringWithConfirm(
         paidAt: at,
         amount: amount,
         accountId: choice?.accountId,
-        noTransaction: choice?.noTx ?? false);
+        noTransaction: choice?.noTx ?? false,
+        feeAmount: fee,
+        feeAccountId: feeAccountId);
     return true;
   } on RatesUnavailableException catch (e) {
     if (context.mounted) showAppSnackbar(context, e.message);

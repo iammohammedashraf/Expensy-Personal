@@ -5253,7 +5253,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get add_transaction_feeOtherAccount => 'حساب آخر';
 
   @override
-  String get cat_sys_transfer_fee => 'رسوم تحويل';
+  String get cat_sys_transfer_fee => 'الرسوم الإضافية';
 
   @override
   String get add_transaction_repeatThis => 'تكرار هذه المعاملة';

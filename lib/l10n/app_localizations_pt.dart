@@ -5243,7 +5243,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get add_transaction_feeOtherAccount => 'Other account';
 
   @override
-  String get cat_sys_transfer_fee => 'Transfer fee';
+  String get cat_sys_transfer_fee => 'Extra fees';
 
   @override
   String get add_transaction_repeatThis => 'Repeat this payment';

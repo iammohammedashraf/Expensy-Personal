@@ -194,3 +194,69 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
   }
 }
 
+
+/// The fee as one line under the amount, the same chip the entry screen draws:
+/// what the fee is when one is set, a quiet offer when none is. The window
+/// that owns the value opens [showEntryFeeSheet] from its own tap handler, so
+/// the chip stays a read-back and cannot disagree with what will be saved.
+class EntryFeeChip extends StatelessWidget {
+  /// The fee as the form keeps it. Empty or zero draws the offer.
+  final String amountText;
+  final String currency;
+  final Color accent;
+  final VoidCallback? onTap;
+
+  /// Says why the chip is not offered, when it is not: a payment in cash has
+  /// no account to charge, so it has no fee either.
+  final String? disabledHint;
+
+  const EntryFeeChip({
+    super.key,
+    required this.amountText,
+    required this.currency,
+    required this.accent,
+    this.onTap,
+    this.disabledHint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final text = amountText.trim();
+    final fee = parseAmountText(text) ?? 0;
+    final on = text.isNotEmpty && fee > 0;
+    final label = on
+        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, currency)}'
+        : '+ ${l10n.entry_row_extraFee}';
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: on ? Ember.tint(accent, 0.14) : Ember.tint(accent, 0.06),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+                color: on ? Ember.tint(accent, 0.45) : Ember.tint(accent, 0.28)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.request_quote_outlined,
+                size: 13,
+                color: on ? accent : Ember.tint(accent, 0.75)),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                color: on ? accent : Ember.tint(accent, 0.85),
+                fontSize: 12,
+                fontWeight: on ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}

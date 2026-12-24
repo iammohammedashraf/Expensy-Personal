@@ -9033,7 +9033,7 @@ abstract class AppLocalizations {
   /// No description provided for @cat_sys_transfer_fee.
   ///
   /// In en, this message translates to:
-  /// **'Transfer fee'**
+  /// **'Extra fees'**
   String get cat_sys_transfer_fee;
 
   /// No description provided for @add_transaction_repeatThis.

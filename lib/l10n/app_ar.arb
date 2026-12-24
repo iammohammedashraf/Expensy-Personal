@@ -1760,7 +1760,7 @@
   "add_transaction_transferFeeOptional": "رسوم التحويل (اختياري)",
   "add_transaction_feeChargedTo": "تُخصم الرسوم من",
   "add_transaction_feeOtherAccount": "حساب آخر",
-  "cat_sys_transfer_fee": "رسوم تحويل",
+  "cat_sys_transfer_fee": "الرسوم الإضافية",
   "add_transaction_repeatThis": "تكرار هذه المعاملة",
   "add_transaction_repeatCount": "{count, plural, =0{لا مدفوعات} =1{دفعة واحدة إجمالاً} =2{دفعتان إجمالاً} few{{countText} دفعات إجمالاً} many{{countText} دفعة إجمالاً} other{{countText} دفعة إجمالاً}}",
   "transactions_changeDate": "تغيير التاريخ",

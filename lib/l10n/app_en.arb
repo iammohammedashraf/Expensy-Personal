@@ -3107,7 +3107,7 @@
   "add_transaction_transferFeeOptional": "Transfer fee (optional)",
   "add_transaction_feeChargedTo": "Fee charged to",
   "add_transaction_feeOtherAccount": "Other account",
-  "cat_sys_transfer_fee": "Transfer fee",
+  "cat_sys_transfer_fee": "Extra fees",
   "add_transaction_repeatThis": "Repeat this payment",
   "add_transaction_repeatCount": "{count, plural, =1{1 payment in total} other{{countText} payments in total}}",
   "@add_transaction_repeatCount": {

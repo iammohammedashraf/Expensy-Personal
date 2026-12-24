@@ -845,7 +845,7 @@ class _RecurringCardState extends State<_RecurringCard> {
                       color: const Color(0xFF785900),
                       onTap: () async {
                         final app0 = context.read<AppProvider>();
-                        final at = await showPaymentConfirmSheet(context,
+                        final confirmed = await showPaymentConfirmSheet(context,
                             skip: true,
                             initial: r.nextDate,
                             summary: paymentSummaryLine(
@@ -854,8 +854,8 @@ class _RecurringCardState extends State<_RecurringCard> {
                                 app0.accountById(r.accountId)?.currency ??
                                     app0.settings.currency,
                                 l10n.recurring_amountVaries));
-                        if (at != null && context.mounted) {
-                          await app0.skipNextRecurring(r, at: at);
+                        if (confirmed?.at != null && context.mounted) {
+                          await app0.skipNextRecurring(r, at: confirmed!.at);
                         }
                       }),
                   const SizedBox(width: 6),

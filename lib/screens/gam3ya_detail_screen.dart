@@ -406,7 +406,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
                     ),
                     onPressed: () async {
                       AppHaptics.tap(context, HapticStrength.light);
-                      final ok = await showPaymentConfirmSheet(context,
+                      final confirmed = await showPaymentConfirmSheet(context,
                           skip: true,
                           initial: g.dueDateForMonth(index),
                           summary: paymentSummaryLine(
@@ -416,7 +416,7 @@ class Gam3yaDetailScreen extends StatelessWidget {
                                   ? app.settings.currency
                                   : g.currency,
                               l10n.recurring_amountVaries));
-                      if (ok != null && context.mounted) {
+                      if (confirmed?.at != null && context.mounted) {
                         await app.skipGam3yaMonth(g, index,
                             date: g.dueDateForMonth(index));
                       }

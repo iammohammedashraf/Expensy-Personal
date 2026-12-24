@@ -566,7 +566,8 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                           }
                         },
                         onSkip: () async {
-                          final at = await showPaymentConfirmSheet(context,
+                          final confirmed =
+                              await showPaymentConfirmSheet(context,
                               skip: true,
                               initial: r.nextDate,
                               summary: paymentSummaryLine(
@@ -575,8 +576,8 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                                   app.accountById(r.accountId)?.currency ??
                                       app.settings.currency,
                                   l10n.recurring_amountVaries));
-                          if (at != null && mounted) {
-                            await app.skipNextRecurring(r, at: at);
+                          if (confirmed?.at != null && mounted) {
+                            await app.skipNextRecurring(r, at: confirmed!.at);
                             await _loadHistory();
                           }
                         },

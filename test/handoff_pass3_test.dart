@@ -147,7 +147,9 @@ void main() {
 
   testWidgets('Pay confirmation sheet returns the edited date and time',
       (tester) async {
-    DateTime? result;
+    // The sheet hands back the whole confirmation now - the moment and the
+    // fee that travels with it - so the test reads the moment off it.
+    PaymentConfirmResult? result;
     await tester.pumpWidget(harness(Builder(
       builder: (ctx) => Scaffold(
         body: Center(
@@ -168,7 +170,7 @@ void main() {
     expect(find.text('10:00 AM'), findsOneWidget);
     await tester.tap(find.byKey(const Key('payConfirmBtn')));
     await tester.pumpAndSettle();
-    expect(result, DateTime(2026, 11, 30, 10, 0));
+    expect(result?.at, DateTime(2026, 11, 30, 10, 0));
   });
 
   // Two tabs, not four: "owed to me" and "I owe" are the two figures above

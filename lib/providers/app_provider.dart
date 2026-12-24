@@ -4050,7 +4050,16 @@ class AppProvider extends ChangeNotifier {
       DateTime? paidAt,
       double? amount,
       String? accountId,
-      bool noTransaction = false}) async {
+      bool noTransaction = false,
+      double feeAmount = 0,
+      String? feeAccountId}) async {
+    // A payment that posts nothing has no account to charge a fee to, and a
+    // fee accepted there would be a fee that silently vanished.
+    if (noTransaction && feeAmount > 0) {
+      throw StateError(
+          'A fee needs the payment to post a transaction: noTransaction '
+          'payments carry none.');
+    }
     // A variable-amount item (amount 0) is paid with the amount confirmed now.
     final r = (amount != null && amount > 0 && amount != r0.amount)
         ? r0.copyWith(amount: amount)
@@ -4077,6 +4086,9 @@ class AppProvider extends ChangeNotifier {
           note: r.notes,
           title: r.name,
           date: txDate,
+          // A transfer owns its fee, the same as one typed on the add screen.
+          feeAmount: feeAmount,
+          feeAccountId: feeAccountId,
         );
       } else {
         final t = AppTransaction(
@@ -4094,7 +4106,9 @@ class AppProvider extends ChangeNotifier {
                   type: r.paymentType),
           date: txDate,
         );
-        await addTransaction(t);
+        // The fee is a line inside this payment, not a transaction of its own.
+        await addTransaction(t,
+            feeAmount: feeAmount, feeAccountId: feeAccountId);
       }
       await _recordHistory(r, 'paid', date: paidAt ?? effectiveDate);
 
@@ -4251,7 +4265,10 @@ class AppProvider extends ChangeNotifier {
   /// date. Paid to skipped removes the recorded expense; skipped to paid
   /// records it on the entry's date.
   Future<void> editRecurringHistory(RecurringHistoryEntry e,
-      {required bool paid, required DateTime date}) async {
+      {required bool paid,
+      required DateTime date,
+      double feeAmount = 0,
+      String? feeAccountId}) async {
     await _serializeMutation(() async {
       final r = recurring.where((x) => x.id == e.recurringId).firstOrNull;
       if (r == null) return;
@@ -4274,7 +4291,7 @@ class AppProvider extends ChangeNotifier {
                   title: r.name,
                   type: r.paymentType),
           date: date,
-        ));
+        ), feeAmount: feeAmount, feeAccountId: feeAccountId);
       }
       await DBHelper.updateRecurringHistoryEntry(
           e.id, paid ? 'paid' : 'skipped', date);
