@@ -6,6 +6,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/screens/add_transaction_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:flutter/material.dart';
@@ -290,10 +291,10 @@ void main() {
     await tester.tap(find.text('Borrowed'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SheetShell), findsOneWidget);
-    expect(find.byType(TypeToggleChips), findsOneWidget);
-    final toggle = tester.widget<TypeToggleChips>(find.byType(TypeToggleChips));
-    expect(toggle.selectedValue, 'borrowed');
+    // The form is the shared entry card now: the lent/borrowed choice is a
+    // pair of pills on it, not a row of chips of its own.
+    expect(find.byType(EntryCard), findsOneWidget);
+    expect(find.text('Borrowed'), findsWidgets);
     expect(find.text('Main Bank'), findsOneWidget);
   });
 
