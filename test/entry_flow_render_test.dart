@@ -74,18 +74,21 @@ Future<AppProvider> _seed() async {
   return app;
 }
 
+// The boundary sits outside MaterialApp so a sheet, which lives in the app's
+// overlay rather than in the page, is in the picture too: with it inside, the
+// split frame drew the form underneath the picker and the guard caught it.
 Widget _app(AppProvider app, {bool arabic = false, String initialType = 'expense'}) =>
-    ChangeNotifierProvider<AppProvider>.value(
-      value: app,
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale(arabic ? 'ar' : 'en'),
-        theme: testTheme(surface: TestSurface.light),
-        home: RepaintBoundary(
-          key: shotKey,
-          child: AddTransactionScreen(initialType: initialType),
+    RepaintBoundary(
+      key: shotKey,
+      child: ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale(arabic ? 'ar' : 'en'),
+          theme: testTheme(surface: TestSurface.light),
+          home: AddTransactionScreen(initialType: initialType),
         ),
       ),
     );
@@ -225,9 +228,18 @@ void main() {
     // The split lives inside the category sheet now: Multiple is the way in.
     await tester.tap(find.byIcon(Icons.sell_outlined).first);
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pickerModeMultiple')), findsOneWidget,
+        reason: 'the category picker has to be open before its mode is used');
     await tester.tap(find.byKey(const Key('pickerModeMultiple')));
     await tester.pumpAndSettle();
-    await captureFrame(tester, 'entry-6-split');
+    // Multiple mode is what makes this frame a split: the Done pill only
+    // exists there, and the guard proved the frame was otherwise the plain
+    // form, so the state is asserted rather than assumed.
+    expect(find.byKey(const Key('pickerSplitDone')), findsOneWidget,
+        reason: 'the sheet is in Multiple mode, which is what a split is');
+    await tester.pumpAndSettle();
+    await captureFrame(tester, 'entry-6-split',
+        onStage: find.byKey(const Key('pickerSplitDone')));
   });
 
   testWidgets('Entry flow: debt payment sheet', (tester) async {
