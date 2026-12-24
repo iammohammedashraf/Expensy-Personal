@@ -79,7 +79,10 @@ one size, one colour:
 The treatment is chosen per call site, by `EmberMoneyVariant.hero` in
 lib/theme/ember.dart, so this is three call sites and no formatter.
 
-**Not built yet.** It queues behind the glass round.
+**Built.** Round "additions and decimals", on a branch off 12f32f8: the
+three call sites named above drop `EmberMoneyVariant.hero` and nothing else
+moves - the formatter, the zero fraction and the Arabic hero exception are
+untouched.
 
 ## D-004 - The deeper sheet, with a dark wash under it
 

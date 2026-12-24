@@ -340,7 +340,6 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                     size: 30,
                     color: Ember.text,
                     weight: FontWeight.w900,
-                    variant: EmberMoneyVariant.hero,
                   ),
                 const SizedBox(height: 4),
                 Text(

@@ -2580,11 +2580,14 @@ String emberDateTimeShort(DateTime when, String localeName) {
 
 /// How much of an amount is the point of the screen.
 ///
-/// [plain] is the default and what every row, list, chip, sub-line and small
-/// tile uses: one size, one weight, nothing dimmed. [hero] is for the single
-/// headline figure of a screen or a card - net worth, an account's balance, a
-/// card's total - and draws the fraction beside the integer smaller and
-/// dimmer. One hero per screen or card; everything else is plain.
+/// [plain] is the default and what every row, list, chip, sub-line, tile and
+/// total uses: one size, one weight, nothing dimmed. [hero] is only for the
+/// one big number a card or screen is built around - the entry amount, safe to
+/// spend, net worth, the day headline and the month projected balance - and
+/// draws the fraction beside the integer smaller and dimmer. It is not for
+/// every headline: an account's own balance, the Home accounts total and the
+/// goals total print one figure at one size and colour, because on a small
+/// card the shrunken fraction reads badly (D-003).
 enum EmberMoneyVariant { plain, hero }
 
 /// A formatted amount drawn the way [EmberAmountDisplay] draws the entry's
@@ -2621,8 +2624,8 @@ class EmberMoney extends StatelessWidget {
   /// take the alignment of the line they sit on.
   final TextAlign? textAlign;
 
-  /// [EmberMoneyVariant.plain] unless this figure is the headline of its
-  /// screen or card.
+  /// [EmberMoneyVariant.plain] unless this figure is the one big number its
+  /// card is built around. See [EmberMoneyVariant].
   final EmberMoneyVariant variant;
 
   const EmberMoney(
