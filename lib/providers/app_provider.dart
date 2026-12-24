@@ -7577,7 +7577,8 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> updateCertificate(Certificate c) async {
+  Future<void> updateCertificate(Certificate c,
+      {double? feeAmount, String? feeAccountId}) async {
     await _serializeMutation(() async {
       final oldCert = certificates.firstWhereOrNull((item) => item.id == c.id);
       if (oldCert != null &&
@@ -7587,12 +7588,25 @@ class AppProvider extends ChangeNotifier {
             (t.description.startsWith('Certificate Principal:') ||
                 t.note.contains('Deposit for certificate:')));
         if (principalTx != null) {
+          // Rewriting the deposit deletes its fee row unless the fee is handed
+          // back with the rewrite. The charge is read here rather than trusted
+          // to a caller: this method is both the caller and the writer, and a
+          // fee it dropped itself would be gone from every screen at once.
+          final existingFee = transactions.firstWhereOrNull((t) =>
+              t.feeGroupId == xfeeGroupIdFor(principalTx.id));
           final updatedTx = principalTx.copyWith(
             amount: c.amount,
             accountId: c.accountId,
             currency: c.currency,
           );
-          await updateTransaction(updatedTx, principalTx);
+          await updateTransaction(
+            updatedTx,
+            principalTx,
+            feeAmount: feeAmount ?? existingFee?.amount ?? 0,
+            feeAccountId: feeAccountId ??
+                existingFee?.accountId ??
+                c.accountId,
+          );
         }
       }
       await DBHelper.updateCertificate(c);

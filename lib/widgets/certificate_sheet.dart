@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
@@ -68,6 +69,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
     _reminderEnabled = ex?.reminderEnabled ?? false;
     _reminderTime = ex?.reminderTime ?? '09:00';
     _reminderEarlyEnabled = ex?.reminderEarlyEnabled ?? false;
+    _readExistingFee();
     _notes = ex?.notes ?? '';
     _initControllers();
   }
@@ -153,6 +155,30 @@ class _CertificateSheetState extends State<CertificateSheet> {
     _customPayoutAmount = parseAmountText(_payoutCtrl.text);
     _collectionDay = int.tryParse(_dayCtrl.text.trim()) ?? _collectionDay;
     _notes = _notesCtrl.text.trim();
+  }
+
+
+  /// The charge already on the deposit, for an edit. The edit rewrites the
+  /// deposit, and the rewrite deletes the fee row unless the sheet hands it
+  /// back - the same shape as the payout edit, one level down.
+  void _readExistingFee() {
+    final existing = widget.existing;
+    if (existing == null) return;
+    final app = context.read<AppProvider>();
+    final principal = app.transactions.firstWhereOrNull((t) =>
+        t.description.startsWith('Certificate Principal:') &&
+        (t.certificateId == existing.id ||
+            t.note.contains('[cert:${existing.id}]')));
+    if (principal == null) return;
+    final fee = app.transactions.firstWhereOrNull(
+        (t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(principal.id));
+    if (fee == null) return;
+    _extraFeeText = fee.amount.toStringAsFixed(2);
+    if (app.balanceAccountIdFor(fee.accountId) !=
+        app.balanceAccountIdFor(existing.accountId)) {
+      _extraFeeTarget = 'other';
+      _extraFeeOtherId = fee.accountId;
+    }
   }
 
   @override
@@ -306,7 +332,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
         ),
       ],
       extras: [
-        if (widget.existing == null) ...[
+        ...[
           EntryFeeChip(
             key: const Key('certificateFee'),
             amountText: _extraFeeText,
@@ -537,7 +563,10 @@ class _CertificateSheetState extends State<CertificateSheet> {
         reminderEarlyEnabled: _reminderEarlyEnabled,
         notes: _notes,
       );
-      await app.updateCertificate(updated);
+      await app.updateCertificate(updated,
+          feeAmount: parseAmountText(_extraFeeText) ?? 0,
+          feeAccountId:
+              _extraFeeTarget == 'other' ? _extraFeeOtherId : _accountId);
     }
 
     if (mounted) Navigator.pop(context);

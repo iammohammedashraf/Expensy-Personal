@@ -69,4 +69,47 @@ void main() {
     expect(before - app.accountById('acc_cib')!.balance, closeTo(10040, 0.01),
         reason: 'money out, so the deposit and its charge both leave');
   });
+
+  test('editing the certificate keeps the charge it already carried', () async {
+    final app = await seedPublishLedger();
+    final cert = Certificate(
+      id: 'cert_2',
+      name: '12 month',
+      amount: 8000,
+      currency: 'EGP',
+      startDate: DateTime(2026, 12, 24),
+      endDate: DateTime(2027, 12, 24),
+      interestRate: 20,
+      collectionType: 'monthly',
+      collectionDay: 1,
+      customPayoutAmount: 0,
+      accountId: 'acc_cib',
+      reminderEnabled: false,
+      reminderTime: '09:00',
+      reminderEarlyEnabled: false,
+      notes: '',
+      createdAt: DateTime(2026, 12, 24),
+    );
+    await app.addCertificate(cert, feeAmount: 40, feeAccountId: 'acc_cib');
+
+    // Correcting the amount rewrites the deposit, and the rewrite deletes the
+    // fee row unless the charge is handed back with it.
+    final stored = app.certificates.firstWhere((c) => c.id == cert.id);
+    await app.updateCertificate(stored.copyWith(amount: 9000));
+
+    final principal = app.transactions.firstWhere(
+        (t) => t.description.startsWith('Certificate Principal:'));
+    final fees = app.transactions
+        .where((t) => t.categoryId == 'sys_transfer_fee')
+        .toList();
+
+    expect(principal.amount, 9000, reason: 'the correction landed');
+    expect(fees, hasLength(1),
+        reason: 'the charge survives the edit; it used to be deleted and the '
+            'money put back with no chip to restore it');
+    expect(fees.first.amount, 40);
+    expect(fees.first.accountId, 'acc_cib');
+    expect(fees.first.feeGroupId, AppProvider.xfeeGroupIdFor(principal.id),
+        reason: 'the charge still belongs to the deposit it was taken with');
+  });
 }

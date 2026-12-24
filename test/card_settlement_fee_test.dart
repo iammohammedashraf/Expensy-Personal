@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
-import 'package:expensy/providers/app_provider.dart';
 
 import 'support/publish_ledger.dart';
 

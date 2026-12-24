@@ -747,7 +747,8 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         ],
         if (_monthly > 0 && (_interestPct > 0 || _down > 0))
           Text(
-            l10n.card_instalmentTotalCost(money(_down + _financed)),
+            l10n.card_instalmentTotalCost(money(
+                _down + _financed + (parseAmountText(_extraFeeText) ?? 0))),
             style: const TextStyle(fontSize: 12, color: Ember.muted),
           ),
         if (_monthly > 0 && (_interestPct > 0 || _down > 0))
