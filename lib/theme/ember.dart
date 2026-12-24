@@ -918,8 +918,12 @@ class EmberRow extends StatelessWidget {
               if (hugValue)
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: rowBox.maxWidth * 0.45),
+                  // widthFactor makes the box take the text's own width: an
+                  // Align without it fills the 45% ceiling, which is the fixed
+                  // column again by another name.
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
+                    widthFactor: 1,
                     child: _valueText(),
                   ),
                 )

@@ -8,8 +8,11 @@ import '../widgets/shared_widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/snackbar.dart';
 import '../utils/notification_permissions.dart';
-import 'fintech_components.dart';
+import '../utils/haptics.dart';
 import '../utils/numerals.dart';
+import 'app_numeric_keypad.dart';
+import 'entry_card.dart';
+import 'fintech_components.dart';
 
 class CertificateSheet extends StatefulWidget {
   final Certificate? existing;
@@ -20,7 +23,6 @@ class CertificateSheet extends StatefulWidget {
 }
 
 class _CertificateSheetState extends State<CertificateSheet> {
-  final _formKey = GlobalKey<FormState>();
   late String _name;
   late double _amount;
   late String _currency;
@@ -35,6 +37,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
   late String _reminderTime;
   late bool _reminderEarlyEnabled;
   late String _notes;
+  bool _showKeypad = true;
 
   @override
   void initState() {
@@ -58,6 +61,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
     _reminderTime = ex?.reminderTime ?? '09:00';
     _reminderEarlyEnabled = ex?.reminderEarlyEnabled ?? false;
     _notes = ex?.notes ?? '';
+    _initControllers();
   }
 
   double get _calculatedPeriodicYield {
@@ -82,525 +86,371 @@ class _CertificateSheetState extends State<CertificateSheet> {
     return _amount * (_interestRate / 100.0) * (years > 0 ? years : 1.0);
   }
 
+  bool _submitted = false;
+
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _amountCtrl;
+  late final TextEditingController _rateCtrl;
+  late final TextEditingController _payoutCtrl;
+  late final TextEditingController _dayCtrl;
+  late final TextEditingController _notesCtrl;
+
+  void _initControllers() {
+    _nameCtrl = TextEditingController(text: _name);
+    _amountCtrl = TextEditingController(
+        text: _amount > 0 ? _amount.toStringAsFixed(2) : '');
+    _rateCtrl = TextEditingController(text: _interestRate.toString());
+    _payoutCtrl = TextEditingController(
+        text: _customPayoutAmount?.toStringAsFixed(2) ?? '');
+    _dayCtrl = TextEditingController(text: _collectionDay.toString());
+    _notesCtrl = TextEditingController(text: _notes);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _amountCtrl.dispose();
+    _rateCtrl.dispose();
+    _payoutCtrl.dispose();
+    _dayCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  /// The rules the form's validators carried, kept one for one: a name, an
+  /// amount above zero, a rate that is a number and not negative, and a
+  /// collection day between 1 and 31. The card has no text boxes to hang a
+  /// validator on, so they are checked here before anything is saved.
+  bool _validate() {
+    final amount = parseAmountText(_amountCtrl.text);
+    final rate = parseAmountText(_rateCtrl.text);
+    final day = int.tryParse(_dayCtrl.text.trim());
+    setState(() => _submitted = true);
+    return _nameCtrl.text.trim().isNotEmpty &&
+        amount != null &&
+        amount > 0 &&
+        rate != null &&
+        rate >= 0 &&
+        day != null &&
+        day >= 1 &&
+        day <= 31;
+  }
+
+  /// What the form's onSaved callbacks did: the fields the rows hold go back
+  /// into the state the save path reads.
+  void _syncState() {
+    _name = _nameCtrl.text.trim();
+    _amount = parseAmountText(_amountCtrl.text) ?? 0;
+    _interestRate = parseAmountText(_rateCtrl.text) ?? 0;
+    _customPayoutAmount = parseAmountText(_payoutCtrl.text);
+    _collectionDay = int.tryParse(_dayCtrl.text.trim()) ?? _collectionDay;
+    _notes = _notesCtrl.text.trim();
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
+    final localeName = Localizations.localeOf(context).languageCode;
     final bankAccounts = app.accounts.where((a) => a.type == 'bank').toList();
+    final kbOpen = MediaQuery.viewInsetsOf(context).bottom > 100;
+    final showPad = _showKeypad && !kbOpen;
+    final amount = parseAmountText(_amountCtrl.text) ?? 0;
+    final amountBad = _submitted && amount <= 0;
+    final account = bankAccounts
+        .where((a) => a.id == _accountId)
+        .cast<Account?>()
+        .firstWhere((a) => true, orElse: () => null);
 
-    return Form(
-      key: _formKey,
-      child: SheetShell(
-        showHandle: true,
-        title: widget.existing == null
-            ? l10n.certificates_addCertificate
-            : l10n.certificates_editCertificate,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-
-              // Name
-              TextFormField(
-                initialValue: _name,
-                decoration: InputDecoration(
-                  labelText: l10n.certificates_name,
-                  prefixIcon: const Icon(Icons.badge_outlined),
-                ),
-                validator: (val) => val == null || val.trim().isEmpty
-                    ? l10n.error_required
-                    : null,
-                onSaved: (val) => _name = val!.trim(),
-              ),
-              const SizedBox(height: 14),
-
-              // Principal Amount & Currency
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextFormField(
-                      initialValue:
-                          _amount > 0 ? _amount.toStringAsFixed(2) : '',
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: const [ThousandsFormatter()],
-                      decoration: InputDecoration(
-                        labelText: l10n.certificates_amount,
-                        prefixText: '${currencyInfo(_currency).symbol} ',
-                      ),
-                      validator: (val) {
-                        final parsed = parseAmountText(val ?? '');
-                        if (parsed == null || parsed <= 0) {
-                          return l10n.error_required;
-                        }
-                        return null;
-                      },
-                      onChanged: (val) {
-                        setState(() {
-                          _amount = parseAmountText(val) ?? 0.0;
-                        });
-                      },
-                      onSaved: (val) => _amount = parseAmountText(val)!,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: GestureDetector(
-                      onTap: () async {
-                        final picked = await showCurrencyPicker(context,
-                            current: _currency);
-                        if (picked != null) setState(() => _currency = picked);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 15),
-                        decoration: BoxDecoration(
-                          color: cs.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: cs.outlineVariant.withValues(alpha: 0.5)),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              _currency,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w700, fontSize: 13),
-                            ),
-                            const Icon(Icons.arrow_drop_down_rounded, size: 20),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Interest Rate & Custom Payout
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      initialValue: _interestRate.toString(),
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: const [ThousandsFormatter()],
-                      decoration: InputDecoration(
-                        labelText: l10n.certificates_interestRate,
-                        suffixText: '%',
-                      ),
-                      validator: (val) {
-                        final parsed = parseAmountText(val ?? '');
-                        if (parsed == null || parsed < 0) {
-                          return l10n.error_required;
-                        }
-                        return null;
-                      },
-                      onChanged: (val) {
-                        setState(() {
-                          _interestRate = parseAmountText(val) ?? 0.0;
-                        });
-                      },
-                      onSaved: (val) => _interestRate = parseAmountText(val)!,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextFormField(
-                      initialValue:
-                          _customPayoutAmount?.toStringAsFixed(2) ?? '',
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      inputFormatters: const [ThousandsFormatter()],
-                      decoration: InputDecoration(
-                        labelText: l10n.certificates_payoutOverride,
-                        prefixText: '${currencyInfo(_currency).symbol} ',
-                      ),
-                      onChanged: (val) {
-                        setState(() {
-                          _customPayoutAmount = parseAmountText(val);
-                        });
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Collection Frequency & Day
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: AppDropdownFormField<String>(
-                      value: _collectionType,
-                      labelText: l10n.certificates_collectionType,
-                      items: [
-                        DropdownMenuItem(
-                            value: 'monthly', child: Text(l10n.recurring_monthly)),
-                        DropdownMenuItem(
-                            value: 'daily', child: Text(l10n.freq_daily)),
-                        DropdownMenuItem(
-                            value: 'yearly', child: Text(l10n.freq_yearly)),
-                      ],
-                      onChanged: (v) =>
-                          setState(() => _collectionType = v ?? 'monthly'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: TextFormField(
-                      initialValue: _collectionDay.toString(),
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: l10n.certificates_dayRange(
-                            Numerals.count(1), Numerals.count(31)),
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .outlineVariant
-                                  .withValues(alpha: 0.6)),
-                        ),
-                      ),
-                      validator: (val) {
-                        final parsed = int.tryParse(val ?? '');
-                        if (parsed == null || parsed < 1 || parsed > 31) {
-                          return l10n.common_invalid;
-                        }
-                        return null;
-                      },
-                      onSaved: (val) => _collectionDay = int.parse(val!),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Linked Bank Account
-              Text(
-                l10n.certificates_linkedBankAccount,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelMedium
-                    ?.copyWith(letterSpacing: 1),
-              ),
-              const SizedBox(height: 8),
-              if (bankAccounts.isEmpty) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: cs.errorContainer.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    l10n.certificates_noBankAccounts,
-                    style: TextStyle(color: cs.onErrorContainer, fontSize: 12),
-                  ),
-                ),
-              ] else ...[
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: bankAccounts.map((a) {
-                      final sel = _accountId == a.id;
-                      return GestureDetector(
-                        onTap: () => setState(() {
-                          _accountId = a.id;
-                          _currency = a.currency;
-                        }),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 140),
-                          margin: const EdgeInsetsDirectional.only(end: 10),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: sel ? cs.primary : cs.surfaceContainerHigh,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.account_balance_outlined,
-                                  size: 16,
-                                  color: sel ? Colors.white : cs.onSurface),
-                              const SizedBox(width: 6),
-                              Text(
-                                a.name,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13,
-                                  color: sel ? Colors.white : cs.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
-
-              // Date pickers (Start Date & End Date)
-              Row(
-                children: [
-                  Expanded(
-                    child: FintechDateField(
-                      label: l10n.certificates_startDate,
-                      value: _startDate,
-                      prefixIcon: Icons.calendar_today_rounded,
-                      onDateSelected: (picked) {
-                        setState(() {
-                          _startDate = picked;
-                          if (_endDate.isBefore(_startDate)) {
-                            _endDate =
-                                _startDate.add(const Duration(days: 365));
-                          }
-                        });
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FintechDateField(
-                      label: l10n.certificates_endDate,
-                      value: _endDate,
-                      firstDate: _startDate,
-                      prefixIcon: Icons.event_available_rounded,
-                      onDateSelected: (picked) {
-                        setState(() => _endDate = picked);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Yield Summary Card
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Ember.income.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                      color: Ember.income.withValues(alpha: 0.3)),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.certificates_periodicYield,
-                          style: const TextStyle(
-                              fontSize: 12, fontWeight: FontWeight.w600),
-                        ),
-                        EmberMoney(
-                          formatAmount(_calculatedPeriodicYield, _currency),
-                          size: 14,
-                          weight: FontWeight.w800,
-                          color: Ember.income,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          l10n.certificates_expectedTotal,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: cs.onSurface.withValues(alpha: 0.6),
-                          ),
-                        ),
-                        EmberMoney(
-                          formatAmount(
-                              _calculatedTotalExpectedReturn, _currency),
-                          size: 12,
-                          weight: FontWeight.w700,
-                          color: cs.onSurface.withValues(alpha: 0.8),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Reminder Switch
-              FintechReminderToggle(
-                value: _reminderEnabled,
-                title: l10n.certificates_paymentReminder,
-                activeColor: Ember.income,
-                onChanged: (v) async {
-                  if (v) {
-                    final granted =
-                        await NotificationPermissions.ensure(context);
-                    if (!granted) return;
+    return EntryCard(
+      title: widget.existing == null
+          ? l10n.certificates_addCertificate
+          : l10n.certificates_editCertificate,
+      hero: EntryAmountHero(
+        controller: _amountCtrl,
+        currencyLabel: emberCurrencyLabel(_currency, localeName),
+        eyebrow: l10n.certificates_amount,
+        accent: Ember.income,
+        dotColor: Ember.income,
+        onTapAmount: () {
+          FocusScope.of(context).unfocus();
+          setState(() => _showKeypad = true);
+        },
+        onTapCurrency: () async {
+          final picked =
+              await showCurrencyPicker(context, current: _currency);
+          if (picked != null && mounted) setState(() => _currency = picked);
+        },
+        errorText: amountBad ? l10n.error_required : null,
+      ),
+      rows: [
+        EntryTextRow(
+          icon: Icons.badge_outlined,
+          label: l10n.certificates_name,
+          controller: _nameCtrl,
+          hint: l10n.certificates_name,
+          accent: Ember.income,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          icon: Icons.percent_rounded,
+          label: l10n.certificates_interestRate,
+          controller: _rateCtrl,
+          hint: '15',
+          accent: Ember.income,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          icon: Icons.payments_outlined,
+          label: l10n.certificates_payoutOverride,
+          controller: _payoutCtrl,
+          hint: l10n.certificates_payoutOverride,
+          accent: Ember.income,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          icon: Icons.event_repeat_rounded,
+          label: l10n.certificates_dayRange,
+          controller: _dayCtrl,
+          hint: '1',
+          accent: Ember.income,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryChoiceRow(
+          icon: Icons.calendar_today_rounded,
+          label: l10n.certificates_startDate,
+          value: AppDate('d MMM yyyy', localeName).format(_startDate),
+          placeholder: l10n.savings_selectDate,
+          accent: Ember.income,
+          onTap: () async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: _startDate,
+              firstDate: DateTime(2000),
+              lastDate: DateTime(2140),
+            );
+            if (picked != null) {
+              setState(() {
+                _startDate = picked;
+                if (_endDate.isBefore(_startDate)) {
+                  _endDate = _startDate.add(const Duration(days: 365));
+                }
+              });
+            }
+          },
+        ),
+        EntryChoiceRow(
+          icon: Icons.event_available_rounded,
+          label: l10n.certificates_endDate,
+          value: AppDate('d MMM yyyy', localeName).format(_endDate),
+          placeholder: l10n.savings_selectDate,
+          accent: Ember.income,
+          onTap: () async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: _endDate,
+              firstDate: _startDate,
+              lastDate: DateTime(2140),
+            );
+            if (picked != null) setState(() => _endDate = picked);
+          },
+        ),
+        EntryChoiceRow(
+          icon: Icons.account_balance_outlined,
+          label: l10n.certificates_linkedBankAccount,
+          value: account?.name,
+          placeholder: l10n.certificates_noBankAccounts,
+          accent: Ember.income,
+          onTap: bankAccounts.isEmpty
+              ? null
+              : () async {
+                  final picked = await showEmberAccountSheet(
+                    context,
+                    accounts: bankAccounts,
+                    selectedId: _accountId,
+                    title: l10n.certificates_linkedBankAccount,
+                    splitFormat: (v) => formatAmount(v, _currency),
+                  );
+                  if (picked?.id != null) {
+                    final acc = bankAccounts.firstWhere((a) => a.id == picked!.id);
+                    setState(() {
+                      _accountId = acc.id;
+                      _currency = acc.currency;
+                    });
                   }
-                  setState(() => _reminderEnabled = v);
                 },
-                expandedContent: Column(
-                  children: [
-                    // Reminder Time Picker Row
-                    InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () async {
-                        final parts = _reminderTime.split(':');
-                        final initialTime = TimeOfDay(
-                          hour: int.tryParse(parts.first) ?? 9,
-                          minute: parts.length > 1
-                              ? (int.tryParse(parts[1]) ?? 0)
-                              : 0,
-                        );
-                        final picked = await showTimePicker(
-                          context: context,
-                          initialTime: initialTime,
-                        );
-                        if (picked != null) {
-                          final formatted =
-                              '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-                          setState(() => _reminderTime = formatted);
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(Icons.access_time_rounded,
-                                    size: 20,
-                                    color: Ember.income),
-                                const SizedBox(width: 10),
-                                Text(
-                                  l10n.certificates_reminderTime,
-                                  style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Ember.income
-                                    .withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                _reminderTime,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: Ember.income,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const Divider(height: 16),
-                    // 2 Days Before Switch
-                    // A Material under the tile: it paints its ink on the
-                    // nearest one, and this block is a coloured box.
-                    Material(
-                      type: MaterialType.transparency,
-                      child: SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      title: Text(
-                        l10n.certificates_reminder2DaysBefore,
-                        style: const TextStyle(
-                            fontSize: 13.5, fontWeight: FontWeight.w600),
-                      ),
-                      value: _reminderEarlyEnabled,
-                      activeTrackColor: Ember.income,
-                      onChanged: (v) =>
-                          setState(() => _reminderEarlyEnabled = v),
-                    ),
-                    ),
-                  ],
-                ),
+        ),
+        EntryTextRow(
+          icon: Icons.notes_rounded,
+          label: l10n.lended_person_notesOptional,
+          controller: _notesCtrl,
+          hint: l10n.lended_person_notesOptional,
+          maxLines: 2,
+          accent: Ember.income,
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      extras: [
+        EntryPills(
+          label: l10n.certificates_collectionType,
+          accent: Ember.income,
+          options: [
+            EntryPillOption(
+              label: l10n.recurring_monthly,
+              selected: _collectionType == 'monthly',
+              color: Ember.income,
+              onTap: () => setState(() => _collectionType = 'monthly'),
+            ),
+            EntryPillOption(
+              label: l10n.freq_daily,
+              selected: _collectionType == 'daily',
+              color: Ember.income,
+              onTap: () => setState(() => _collectionType = 'daily'),
+            ),
+            EntryPillOption(
+              label: l10n.freq_yearly,
+              selected: _collectionType == 'yearly',
+              color: Ember.income,
+              onTap: () => setState(() => _collectionType = 'yearly'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        // What the certificate pays, read back before it is saved.
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Ember.tint(Ember.income, 0.10),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Ember.tint(Ember.income, 0.3)),
+          ),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.certificates_periodicYield,
+                    style: const TextStyle(
+                        color: Ember.muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600),
+                  ),
+                  EmberMoney(
+                    formatAmount(_calculatedPeriodicYield, _currency),
+                    size: 14,
+                    weight: FontWeight.w800,
+                    color: Ember.income,
+                  ),
+                ],
               ),
-              const SizedBox(height: 14),
-
-              // Notes
-              TextFormField(
-                initialValue: _notes,
-                decoration: InputDecoration(
-                  labelText: l10n.lended_person_notesOptional,
-                  prefixIcon: const Icon(Icons.notes_rounded),
-                ),
-                maxLines: 2,
-                onSaved: (val) => _notes = val?.trim() ?? '',
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.certificates_expectedTotal,
+                    style: const TextStyle(color: Ember.faint, fontSize: 11),
+                  ),
+                  EmberMoney(
+                    formatAmount(_calculatedTotalExpectedReturn, _currency),
+                    size: 12,
+                    weight: FontWeight.w700,
+                    color: Ember.muted,
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
             ],
           ),
-        ],
-        // Pinned like every other sheet: the form scrolls under this bar, so
-        // the last field can never sit behind Save.
-        pinnedBottom: Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: Row(children: [
-            Expanded(
-                child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Ember.muted,
-                side: const BorderSide(color: Ember.lineStrong),
-                minimumSize: const Size.fromHeight(46),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-              ),
-              onPressed: () => Navigator.pop(context),
-              child: Text(l10n.shared_widgets_cancel),
-            )),
-            const SizedBox(width: 12),
-            Expanded(
-                child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Ember.saveIncome,
-                foregroundColor: Ember.saveText,
-                minimumSize: const Size.fromHeight(46),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-              ),
-              onPressed: _save,
-              child: Text(
-                widget.existing == null
-                    ? l10n.settings_save
-                    : l10n.accounts_saveChanges,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            )),
-          ]),
         ),
-      ),
+        const SizedBox(height: 14),
+        FintechReminderToggle(
+          value: _reminderEnabled,
+          title: l10n.certificates_paymentReminder,
+          activeColor: Ember.income,
+          onChanged: (v) async {
+            if (v) {
+              final granted = await NotificationPermissions.ensure(context);
+              if (!granted) return;
+            }
+            setState(() => _reminderEnabled = v);
+          },
+          expandedContent: _reminderBlock(l10n),
+        ),
+      ],
+      keypad: showPad
+          ? AppNumericKeypad(
+              ember: true,
+              compact: true,
+              controller: _amountCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel: widget.existing == null
+          ? l10n.settings_save
+          : l10n.accounts_saveChanges,
+      saveKey: const Key('certificateSave'),
+      saveColor: Ember.saveIncome,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _save();
+      },
+    );
+  }
+
+  /// The reminder's own settings, shown under its switch: the time it fires and
+  /// the early notice two days before.
+  Widget _reminderBlock(AppLocalizations l10n) {
+    return Column(
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () async {
+            final parts = _reminderTime.split(':');
+            final initialTime = TimeOfDay(
+              hour: int.tryParse(parts.first) ?? 9,
+              minute: parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
+            );
+            final picked = await showTimePicker(
+              context: context,
+              initialTime: initialTime,
+            );
+            if (picked != null) {
+              setState(() {
+                _reminderTime =
+                    '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+              });
+            }
+          },
+          child: EmberRow(
+            icon: Icons.schedule_rounded,
+            label: l10n.certificates_reminderTime,
+            value: _reminderTime,
+            accent: Ember.income,
+          ),
+        ),
+        EmberRow(
+          icon: Icons.notifications_active_outlined,
+          label: l10n.certificates_reminder2DaysBefore,
+          accent: Ember.income,
+          trailing: Switch(
+            value: _reminderEarlyEnabled,
+            activeThumbColor: Ember.income,
+            onChanged: (v) => setState(() => _reminderEarlyEnabled = v),
+          ),
+        ),
+      ],
     );
   }
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final app = context.read<AppProvider>();
-    if (!_formKey.currentState!.validate()) return;
-    _formKey.currentState!.save();
+    if (!_validate()) return;
+    _syncState();
 
     if (_accountId == null || _accountId!.isEmpty) {
       showAppSnackbar(context, l10n.certificates_selectLinkedBank);

@@ -196,7 +196,7 @@ class _SavingsGoalSheetState extends State<SavingsGoalSheet> {
           label: l10n.savings_targetDateOptional,
           value: target == null
               ? null
-              : AppDate('d MMM yyyy').format(target),
+              : AppDate('d MMM yyyy', localeName).format(target),
           placeholder: l10n.savings_selectDate,
           accent: Ember.income,
           onTap: () async {

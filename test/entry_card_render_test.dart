@@ -18,6 +18,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/assets_screen.dart';
 import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/wishlist_screen.dart';
 import 'package:expensy/theme/glass.dart';
@@ -209,6 +210,28 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the savings goal form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-goal-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The certificate card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const CertificatesScreen(), locale));
+      await settle(tester);
+
+      CertificatesScreen.openSheet(
+          tester.element(find.byType(CertificatesScreen)));
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the certificate form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-certificate-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });
