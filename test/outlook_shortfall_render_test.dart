@@ -15,11 +15,11 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/outlook_screen.dart';
-import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/providers/forecast.dart';
 
 import 'support/capture.dart';
+import 'support/frame_locale.dart';
 import 'support/test_theme.dart';
 
 
@@ -284,7 +284,7 @@ void main() {
     expect(plan.paydayShare, greaterThan(0.8));
     expect(plan.committed, 1400);
 
-    Numerals.setArabicIndic(false);
+    useFrameLocale('en');
     await tester.pumpWidget(_app(app, const OutlookScreen()));
     await settle(tester);
     await captureFrame(tester, 'outlook-4-bar-en');
