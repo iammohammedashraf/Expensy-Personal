@@ -30,6 +30,7 @@ import '../services/auto_backup_service.dart';
 import 'lock_screen.dart';
 import '../widgets/version_sheet.dart';
 import 'activity_log_screen.dart';
+import 'bank_reader_screen.dart';
 
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
@@ -1161,6 +1162,22 @@ class _SettingsBodyState extends State<SettingsBody> {
                       onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                               builder: (_) => const ActivityLogScreen())),
+                    )),
+                    const Divider(height: 1, indent: 56),
+                    PressLift(
+        listenOnly: true,
+        borderRadius: BorderRadius.circular(14),
+        shadowBlur: 10,
+        child: ListTile(
+                      key: const Key('openBankReader'),
+                      leading: Icon(Icons.sms_outlined, color: cs.primary),
+                      title: Text(l10n.bank_settingsTitle,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(l10n.bank_settingsSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                              builder: (_) => const BankReaderScreen())),
                     )),
                     const Divider(height: 1, indent: 56),
                     Padding(

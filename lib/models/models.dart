@@ -1,5 +1,8 @@
 // lib/models/models.dart
+import 'dart:convert';
+
 import '../l10n/app_localizations.dart';
+import '../services/bank_message_parser.dart';
 
 class Account {
   final String id;
@@ -41,6 +44,20 @@ class Account {
   final double? savingsYield; // annual yield %
   final String? savingsLockUntil; // ISO date while funds are locked
 
+  /// The statement figure, when one is known: the total the bank said was due
+  /// on the closed statement, the day that statement closed, and where the
+  /// figure came from - the bank's own message ('bank'), his typing ('typed')
+  /// or the app working it out from the entries it holds ('calculated').
+  ///
+  /// One slot, three sources, on purpose: the card page reads one figure, and
+  /// the row under it says which of the three it is. The engine prefers a
+  /// stated figure while its date still matches the statement the card is on,
+  /// and falls back to the calculation once the cycle has moved on - a
+  /// statement amount that outlives its statement is a wrong number.
+  final double? statementAmount;
+  final String? statementAmountDate;
+  final String? statementAmountSource;
+
   Account({
     required this.id,
     required this.name,
@@ -72,6 +89,9 @@ class Account {
     this.savingsTarget,
     this.savingsYield,
     this.savingsLockUntil,
+    this.statementAmount,
+    this.statementAmountDate,
+    this.statementAmountSource,
   })  : setAside = setAside ?? (type == 'savings'),
         createdAt = createdAt ?? DateTime.now();
 
@@ -129,6 +149,9 @@ class Account {
         'savings_target': savingsTarget,
         'savings_yield': savingsYield,
         'savings_lock_until': savingsLockUntil,
+        'statement_amount': statementAmount,
+        'statement_amount_date': statementAmountDate,
+        'statement_amount_source': statementAmountSource,
       };
 
   static Account fromMap(Map<String, dynamic> m) => Account(
@@ -167,6 +190,9 @@ class Account {
         savingsTarget: (m['savings_target'] as num?)?.toDouble(),
         savingsYield: (m['savings_yield'] as num?)?.toDouble(),
         savingsLockUntil: m['savings_lock_until'] as String?,
+        statementAmount: (m['statement_amount'] as num?)?.toDouble(),
+        statementAmountDate: m['statement_amount_date'] as String?,
+        statementAmountSource: m['statement_amount_source'] as String?,
       );
 
   Account copyWith({
@@ -198,6 +224,10 @@ class Account {
     double? savingsTarget,
     double? savingsYield,
     String? savingsLockUntil,
+    double? statementAmount,
+    String? statementAmountDate,
+    String? statementAmountSource,
+    bool clearStatement = false,
     bool clearGold = false,
     bool clearCredit = false,
     bool clearLinkedAccount = false,
@@ -246,6 +276,14 @@ class Account {
             clearSavings ? null : (savingsYield ?? this.savingsYield),
         savingsLockUntil:
             clearSavings ? null : (savingsLockUntil ?? this.savingsLockUntil),
+        statementAmount:
+            clearStatement ? null : (statementAmount ?? this.statementAmount),
+        statementAmountDate: clearStatement
+            ? null
+            : (statementAmountDate ?? this.statementAmountDate),
+        statementAmountSource: clearStatement
+            ? null
+            : (statementAmountSource ?? this.statementAmountSource),
         orderIndex: orderIndex ?? this.orderIndex,
       );
 }
@@ -2152,6 +2190,12 @@ class CreditCardStatement {
   final DateTime? previousStatementDate;
   final DateTime? dueDate;
   final double statementBalance;
+
+  /// Where [statementBalance] came from: the bank's own message he accepted,
+  /// his typing, or the app's arithmetic. Drawn as a line under the figure, so
+  /// a number he did not type and the app did not work out can never look like
+  /// one it did.
+  final StatementSource statementSource;
   final double unbilledBalance;
   final double totalOutstandingDebt;
   final double creditLimit;
@@ -2169,6 +2213,7 @@ class CreditCardStatement {
     this.previousStatementDate,
     this.dueDate,
     required this.statementBalance,
+    this.statementSource = StatementSource.calculated,
     required this.unbilledBalance,
     required this.totalOutstandingDebt,
     required this.creditLimit,
@@ -2915,4 +2960,112 @@ class BalanceEdit {
         'note': note,
         'created_at': createdAt.toIso8601String(),
       };
+}
+
+// ── Bank reader ─────────────────────────────────────────────────────────────
+
+/// Where a card's statement figure came from.
+enum StatementSource {
+  /// The bank said so, in a message he accepted.
+  bank,
+
+  /// He typed it.
+  typed,
+
+  /// The app worked it out from the entries it holds.
+  calculated;
+
+  static StatementSource parse(String? raw) =>
+      StatementSource.values.firstWhere(
+        (s) => s.name == raw,
+        orElse: () => StatementSource.calculated,
+      );
+
+  String get key => name;
+}
+
+/// One message the bank sent, as the reader saw it: the raw text exactly as it
+/// arrived, the parse kept beside it, and what he decided about it.
+///
+/// The raw text never leaves this row. A parse that turns out wrong can be
+/// re-read, argued with and shown to him, and a message he rejected stays
+/// rejected instead of coming back on the next scan.
+class BankMessage {
+  /// The phone's id for the message, or a digest of (sender, time, text) when
+  /// the phone had none. Unique, so re-reading the inbox stores nothing twice.
+  final String id;
+  final String sender;
+  final String body;
+  final DateTime receivedAt;
+  final DateTime storedAt;
+
+  /// 'pending' until he decides, then 'accepted' or 'rejected'.
+  final String state;
+  final BankParse? parse;
+
+  /// The entry acceptance wrote, when it wrote one.
+  final String? transactionId;
+  final DateTime? decidedAt;
+
+  const BankMessage({
+    required this.id,
+    required this.sender,
+    required this.body,
+    required this.receivedAt,
+    required this.storedAt,
+    this.state = 'pending',
+    this.parse,
+    this.transactionId,
+    this.decidedAt,
+  });
+
+  bool get isPending => state == 'pending';
+  bool get isAccepted => state == 'accepted';
+  bool get isRejected => state == 'rejected';
+
+  BankMessage copyWith({
+    String? state,
+    BankParse? parse,
+    String? transactionId,
+    DateTime? decidedAt,
+  }) =>
+      BankMessage(
+        id: id,
+        sender: sender,
+        body: body,
+        receivedAt: receivedAt,
+        storedAt: storedAt,
+        state: state ?? this.state,
+        parse: parse ?? this.parse,
+        transactionId: transactionId ?? this.transactionId,
+        decidedAt: decidedAt ?? this.decidedAt,
+      );
+
+  factory BankMessage.fromMap(Map<String, dynamic> m) => BankMessage(
+        id: m['id'] as String,
+        sender: (m['sender'] as String?) ?? '',
+        body: (m['body'] as String?) ?? '',
+        receivedAt: DateTime.tryParse((m['received_at'] as String?) ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+        storedAt: DateTime.tryParse((m['stored_at'] as String?) ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+        state: (m['state'] as String?) ?? 'pending',
+        parse: BankParse.fromJsonString(m['parse_json'] as String?),
+        transactionId: m['transaction_id'] as String?,
+        decidedAt: DateTime.tryParse((m['decided_at'] as String?) ?? ''),
+      );
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'sender': sender,
+        'body': body,
+        'received_at': receivedAt.toIso8601String(),
+        'stored_at': storedAt.toIso8601String(),
+        'state': state,
+        'parse_json': parse == null ? null : _jsonOf(parse!),
+        'transaction_id': transactionId,
+        'decided_at': decidedAt?.toIso8601String(),
+      };
+
+  static String _jsonOf(BankParse p) => jsonEncode(p.toJson());
 }

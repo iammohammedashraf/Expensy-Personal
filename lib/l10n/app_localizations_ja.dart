@@ -7343,4 +7343,177 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get presets_saveAsTemplate => 'Save as template';
+
+  @override
+  String get bank_title => 'Bank messages';
+
+  @override
+  String get bank_settingsTitle => 'Bank messages';
+
+  @override
+  String get bank_settingsSubtitle =>
+      'Read the messages the bank sends about your card, and review what the app understood';
+
+  @override
+  String get bank_introTitle => 'The app reads what the bank already sent you';
+
+  @override
+  String get bank_introBody =>
+      'Each message from a sender you list below is kept exactly as it arrived, and read for its amount, its currency, whether it was a charge or a payment, the card\'s last four digits, the merchant and the date. Nothing is added to your accounts until you accept that message on the review screen.';
+
+  @override
+  String get bank_introLimit =>
+      'The app sees only messages that reach this phone, and only from the senders you name here. A message that arrives while the phone is off, or one the bank never sent, cannot be read.';
+
+  @override
+  String get bank_permissionTitle => 'Reading the messages';
+
+  @override
+  String get bank_permissionOn =>
+      'The app may read messages. It reads only the senders you list below.';
+
+  @override
+  String get bank_permissionOff =>
+      'The app cannot read messages yet. Android will ask once; the app stores nothing until you allow it.';
+
+  @override
+  String get bank_permissionGranted => 'Allowed';
+
+  @override
+  String get bank_allow => 'Allow reading messages';
+
+  @override
+  String get bank_sendersTitle => 'Whose messages are the bank\'s';
+
+  @override
+  String get bank_sendersSub =>
+      'Add the sender id the bank signs its messages with, such as CIB, or the number it writes from. Matching ignores spaces, dashes and the country code.';
+
+  @override
+  String get bank_senderHint => 'CIB, or a number';
+
+  @override
+  String get bank_addSender => 'Add sender';
+
+  @override
+  String get bank_noSenders =>
+      'No sender added yet. The reader stays idle until you add one.';
+
+  @override
+  String get bank_scanNow => 'Read the messages now';
+
+  @override
+  String get bank_scanning => 'Reading…';
+
+  @override
+  String get bank_scanNothingNew => 'No new message from these senders.';
+
+  @override
+  String get bank_reviewTitle => 'Review';
+
+  @override
+  String get bank_reviewShowDecided => 'Show decided messages';
+
+  @override
+  String bank_reviewPending(int count) {
+    return 'Waiting for your decision: $count';
+  }
+
+  @override
+  String get bank_reviewNonePending => 'Nothing is waiting for a decision';
+
+  @override
+  String get bank_reviewRule =>
+      'Accepting writes the entry the message describes. Rejecting writes nothing, and keeps the message out of the next scan.';
+
+  @override
+  String get bank_reviewEmpty =>
+      'No message is waiting. Read the messages from the previous screen.';
+
+  @override
+  String get bank_reviewEmptyAll => 'No message has been read yet.';
+
+  @override
+  String bank_reviewWithCount(int count) {
+    return 'Review the messages ($count)';
+  }
+
+  @override
+  String get bank_reviewAll => 'Open the review screen';
+
+  @override
+  String get bank_accept => 'Accept';
+
+  @override
+  String get bank_reject => 'Reject';
+
+  @override
+  String get bank_stateAccepted => 'Accepted';
+
+  @override
+  String get bank_stateRejected => 'Rejected';
+
+  @override
+  String get bank_factAmount => 'Amount';
+
+  @override
+  String get bank_factCard => 'Card';
+
+  @override
+  String get bank_factMerchant => 'Merchant';
+
+  @override
+  String get bank_factDate => 'Date';
+
+  @override
+  String get bank_factMinimum => 'Minimum due';
+
+  @override
+  String get bank_factDue => 'Due date';
+
+  @override
+  String get bank_notUnderstood =>
+      'Not enough was understood from this message to write an entry. It can still be accepted or rejected.';
+
+  @override
+  String get bank_kindCharge => 'A charge on the card';
+
+  @override
+  String get bank_kindPayment => 'A payment to the card';
+
+  @override
+  String get bank_kindStatement => 'A statement';
+
+  @override
+  String get bank_kindUnknown => 'An unrecognised message';
+
+  @override
+  String get bank_decidedRejected => 'Rejected. Nothing was written.';
+
+  @override
+  String get bank_decidedEntry => 'Accepted. The entry was added to the card.';
+
+  @override
+  String get bank_decidedAlready =>
+      'Accepted. This amount is already recorded on that day, so nothing was added.';
+
+  @override
+  String get bank_decidedStatement =>
+      'Accepted. The statement figure was stored on the card.';
+
+  @override
+  String get bank_decidedNeedsAccount =>
+      'The card this message names is not in the app. Nothing was written.';
+
+  @override
+  String get bank_decidedNothing => 'Accepted. This message adds no entry.';
+
+  @override
+  String get bank_statementSourceBank => 'from the bank';
+
+  @override
+  String get bank_statementSourceTyped => 'typed';
+
+  @override
+  String get bank_statementSourceCalculated => 'calculated';
 }
