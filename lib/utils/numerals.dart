@@ -291,7 +291,12 @@ class AppDate extends DateFormat {
         if (out.contains(short)) out = out.replaceAll(short, _months[m]);
       }
     }
-    if (!Numerals.arabicIndic) return out;
+    if (!Numerals.arabicIndic) {
+      // The setting is off, but intl's Arabic locale writes the digits itself.
+      // A date has to follow the same numeral set as the figures beside it, so
+      // the Arabic-Indic digits intl produced are turned back into Latin ones.
+      return Numerals.toLatin(out);
+    }
     out = out.replaceAll('AM', 'ص').replaceAll('PM', 'م');
     return Numerals.digits(out);
   }

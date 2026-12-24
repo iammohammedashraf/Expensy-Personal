@@ -9,8 +9,8 @@ import '../theme/glass.dart';
 import '../utils/haptics.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
-import 'shared_widgets.dart';
 import 'app_numeric_keypad.dart';
+import 'entry_card.dart';
 
 enum _PaymentType {
   statement,
@@ -43,6 +43,10 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
   late String? _sourceAccountId;
   _PaymentType _selectedPaymentType = _PaymentType.statement;
   final _customAmountCtrl = TextEditingController();
+  // The figure when the amount is not the user's to type: the statement, the
+  // full balance or the minimum, written once when the choice changes.
+  final _fixedCtrl = TextEditingController();
+  bool _showKeypad = false;
   final _noteCtrl = TextEditingController();
   bool _isProcessing = false;
 
@@ -74,11 +78,18 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
     } else {
       _selectedPaymentType = _PaymentType.custom;
     }
+    // The hero's figure for a type the user does not type: written once here,
+    // and rewritten whenever the choice changes.
+    if (_selectedPaymentType != _PaymentType.custom) {
+      _fixedCtrl.text = formatAmount(
+          _resolvePaymentAmount(statement), widget.cardAccount.currency);
+    }
   }
 
   @override
   void dispose() {
     _customAmountCtrl.dispose();
+    _fixedCtrl.dispose();
     _noteCtrl.dispose();
     super.dispose();
   }
@@ -153,9 +164,15 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+    final localeName = Localizations.localeOf(context).languageCode;
     final statement = app.getCreditCardStatement(widget.cardAccount);
+    final currency = widget.cardAccount.currency;
+    final currencyLabel = emberCurrencyLabel(currency, localeName);
+    // On an Arabic card the currency is جنيه مصري, not the code: every figure
+    // this sheet prints in the card's own currency says it that way.
+    String money(double v) =>
+        formatAmount(v, currency).replaceAll(currency, currencyLabel);
 
     final eligibleSources = app.accounts
         .where((a) => !['credit', 'debit', 'gold'].contains(a.type))
@@ -166,393 +183,152 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
 
     final payAmount = _resolvePaymentAmount(statement);
     final cardColor = Color(widget.cardAccount.colorValue);
+    final isCustom = _selectedPaymentType == _PaymentType.custom;
 
-    return SheetShell(
-      showHandle: true,
-      children: [
-        // Header Row
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: cardColor.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(Icons.credit_card_rounded,
-                      color: cardColor, size: 24),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.creditCard_payBillTitle,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${widget.cardAccount.name} · •••• ${widget.cardAccount.cardNumberLast4?.isNotEmpty == true ? widget.cardAccount.cardNumberLast4! : '0000'}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-
-            // Card Balance Summary Box
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Ember.surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Ember.lineStrong),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.creditCard_fullBalance,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      EmberMoney(
-                        formatAmount(statement.totalOutstandingDebt,
-                            widget.cardAccount.currency),
-                        size: 20,
-                        weight: FontWeight.w900,
-                        color: statement.totalOutstandingDebt > 0
-                            ? cs.error
-                            : cs.primary,
-                      ),
-                    ],
-                  ),
-                  if (statement.statementBalance > 0)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          l10n.creditCard_statementBalance,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        EmberMoney(
-                          formatAmount(statement.statementBalance,
-                              widget.cardAccount.currency),
-                          size: 16,
-                          weight: FontWeight.w800,
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Select Payment Amount Option
-            Text(
-              l10n.creditCard_paymentAmount,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-            ),
-            const SizedBox(height: 10),
-
-            // Options List
-            if (statement.statementBalance > 0)
-              _buildOptionTile(
-                type: _PaymentType.statement,
-                title: l10n.creditCard_fullStatement,
-                amount: statement.statementBalance,
-                currency: widget.cardAccount.currency,
-                subtitle: l10n.creditCard_closesStatementBillingCycle,
-                selected: _selectedPaymentType == _PaymentType.statement,
-                cs: cs,
-              ),
-
-            if (statement.totalOutstandingDebt > 0 &&
-                (statement.statementBalance <= 0 ||
-                    statement.totalOutstandingDebt != statement.statementBalance))
-              _buildOptionTile(
-                type: _PaymentType.fullBalance,
-                title: l10n.creditCard_fullBalance,
-                amount: statement.totalOutstandingDebt,
-                currency: widget.cardAccount.currency,
-                subtitle: l10n.creditCard_clearsTotalDebt,
-                selected: _selectedPaymentType == _PaymentType.fullBalance,
-                cs: cs,
-              ),
-
-            if (statement.minPaymentAmount > 0 &&
-                statement.minPaymentAmount < statement.totalOutstandingDebt)
-              _buildOptionTile(
-                type: _PaymentType.minPayment,
-                title: l10n.creditCard_minPayment,
-                amount: statement.minPaymentAmount,
-                currency: widget.cardAccount.currency,
-                subtitle: l10n.creditCard_requiredMinPayment,
-                selected: _selectedPaymentType == _PaymentType.minPayment,
-                cs: cs,
-              ),
-
-            _buildOptionTile(
-              type: _PaymentType.custom,
-              title: l10n.creditCard_customAmount,
-              amount: null,
-              currency: widget.cardAccount.currency,
-              subtitle: l10n.creditCard_specifyCustomAmount,
-              selected: _selectedPaymentType == _PaymentType.custom,
-              cs: cs,
-            ),
-
-            if (_selectedPaymentType == _PaymentType.custom) ...[
-              const SizedBox(height: 10),
-              TextField(
-                controller: _customAmountCtrl,
-                readOnly: true,
-                showCursor: true,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: l10n.add_transaction_amount,
-                  prefixText:
-                      '${currencyInfo(widget.cardAccount.currency).symbol} ',
-                  filled: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              AppNumericKeypad(
-                compact: true,
-                controller: _customAmountCtrl,
-                onChanged: (_) => setState(() {}),
-              ),
-            ],
-
-            const SizedBox(height: 20),
-
-            // Funding Source Account
-            Text(
-              l10n.creditCard_payFromAccount,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-            ),
-            const SizedBox(height: 10),
-
-            if (eligibleSources.isEmpty)
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: cs.errorContainer,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  l10n.creditCard_noFundingAccounts,
-                  style: TextStyle(color: cs.error, fontSize: 13),
-                ),
-              )
-            else
-              AppDropdown<String>(
-                isExpanded: true,
-                value: _sourceAccountId,
-                items: eligibleSources.map((acc) {
-                  return DropdownMenuItem<String>(
-                    value: acc.id,
-                    child: Row(
-                      children: [
-                        AccountTypeIcon(
-                          type: acc.type,
-                          size: 16,
-                          color: Color(acc.colorValue),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            acc.name,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        EmberMoney(
-                          formatAmount(acc.balance, acc.currency),
-                          size: 13,
-                          weight: FontWeight.w700,
-                          color: acc.balance >= 0 ? cs.primary : cs.error,
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(),
-                onChanged: (id) {
-                  if (id != null) {
-                    setState(() => _sourceAccountId = id);
-                  }
-                },
-              ),
-
-            // Warning if payment exceeds balance
-            if (selectedSourceAcc != null &&
-                payAmount > 0 &&
-                payAmount > selectedSourceAcc.balance) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Icon(Icons.info_outline, size: 14, color: cs.error),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      l10n.creditCard_insufficientFunds,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: cs.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-
-            const SizedBox(height: 24),
-
-            // Action Pay Button
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton.icon(
-                icon: _isProcessing
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.check_circle_rounded),
-                label: Text(
-                  _isProcessing
-                      ? l10n.creditCard_processing
-                      : payAmount > 0
-                          ? l10n.creditCard_payAmountBtn(
-                              formatAmount(
-                                  payAmount, widget.cardAccount.currency),
-                            )
-                          : l10n.creditCard_payBill,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                style: sheetActionStyle(),
-                onPressed: _isProcessing || eligibleSources.isEmpty
-                    ? null
-                    : () => _submitPayment(app, statement),
-              ),
-            ),
-      ],
-    );
-  }
-
-  Widget _buildOptionTile({
-    required _PaymentType type,
-    required String title,
-    required double? amount,
-    required String currency,
-    required String subtitle,
-    required bool selected,
-    required ColorScheme cs,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        AppHaptics.tap(context, HapticStrength.light);
-        setState(() => _selectedPaymentType = type);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? Ember.tint(Ember.accent, 0.14) : Ember.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? Ember.accent : Ember.line,
-            width: selected ? 1.8 : 1.0,
-          ),
+    // The options the statement offers, as the tiles used to list them.
+    final options = <(String, _PaymentType)>[
+      if (statement.statementBalance > 0)
+        (
+          '${l10n.creditCard_fullStatement} · '
+              '${money(statement.statementBalance)}',
+          _PaymentType.statement
         ),
-        child: Row(
-          children: [
-            Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              color: selected ? cs.primary : cs.onSurfaceVariant,
-              size: 20,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                      color: selected ? cs.onSurface : cs.onSurfaceVariant,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: cs.onSurfaceVariant.withValues(alpha: 0.8),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (amount != null)
-              EmberMoney(
-                formatAmount(amount, currency),
-                size: 14,
-                weight: FontWeight.w800,
-                color: selected ? cs.primary : cs.onSurface,
-              ),
-          ],
+      if (statement.totalOutstandingDebt > 0 &&
+          (statement.statementBalance <= 0 ||
+              statement.totalOutstandingDebt != statement.statementBalance))
+        (
+          '${l10n.creditCard_fullBalance} · '
+              '${money(statement.totalOutstandingDebt)}',
+          _PaymentType.fullBalance
         ),
+      if (statement.minPaymentAmount > 0 &&
+          statement.minPaymentAmount < statement.totalOutstandingDebt)
+        (
+          '${l10n.creditCard_minPayment} · '
+              '${money(statement.minPaymentAmount)}',
+          _PaymentType.minPayment
+        ),
+      (l10n.creditCard_customAmount, _PaymentType.custom),
+    ];
+    // The row breaks before the figure rather than after the separator: a
+    // wrapped "Statement Balance ·" with the amount under it reads as a typo.
+    final chosen = options
+        .where((o) => o.$2 == _selectedPaymentType)
+        .map((o) => o.$1.replaceFirst(' · ', '\n'))
+        .firstOrNull;
+
+    return EntryCard(
+      title: l10n.creditCard_payBillTitle,
+      hero: EntryAmountHero(
+        controller: isCustom ? _customAmountCtrl : _fixedCtrl,
+        currencyLabel: currencyLabel,
+        eyebrow: '${widget.cardAccount.name} · •••• '
+            '${widget.cardAccount.cardNumberLast4?.isNotEmpty == true ? widget.cardAccount.cardNumberLast4! : '0000'}',
+        // One balance on the line under the figure: the statement balance is
+        // the Payment Amount row's own value, and two on one line cut the
+        // second one short.
+        meta: '${l10n.creditCard_fullBalance}  '
+            '${money(statement.totalOutstandingDebt)}',
+        accent: cardColor,
+        dotColor: cardColor,
+        onTapAmount: () => setState(() => _showKeypad = true),
       ),
+      rows: [
+        EntryChoiceRow(
+          rowKey: const Key('settlementAmountChoice'),
+          icon: Icons.payments_outlined,
+          label: l10n.creditCard_paymentAmount,
+          value: chosen,
+          placeholder: l10n.creditCard_paymentAmount,
+          accent: cardColor,
+          onTap: () async {
+            final picked = await showEmberOptionSheet<_PaymentType>(
+              context,
+              title: l10n.creditCard_paymentAmount,
+              selected: _selectedPaymentType,
+              options: options,
+            );
+            if (picked == null) return;
+            setState(() {
+              _selectedPaymentType = picked;
+              if (picked == _PaymentType.custom) {
+                _showKeypad = true;
+              } else {
+                _showKeypad = false;
+                _fixedCtrl.text = money(_resolvePaymentAmount(statement));
+              }
+            });
+          },
+        ),
+        if (eligibleSources.isEmpty)
+          EntryChoiceRow(
+            icon: Icons.error_outline_rounded,
+            label: l10n.creditCard_payFromAccount,
+            value: l10n.creditCard_noFundingAccounts,
+            placeholder: l10n.creditCard_noFundingAccounts,
+            accent: cardColor,
+          )
+        else
+          EntryChoiceRow(
+            rowKey: const Key('settlementSourceAccount'),
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.creditCard_payFromAccount,
+            value: selectedSourceAcc?.name,
+            placeholder: l10n.creditCard_payFromAccount,
+            accent: cardColor,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<String>(
+                context,
+                title: l10n.creditCard_payFromAccount,
+                selected: _sourceAccountId,
+                options: [
+                  for (final a in eligibleSources)
+                    ('${a.name} · ${formatAmount(a.balance, a.currency)}', a.id),
+                ],
+              );
+              if (picked != null) setState(() => _sourceAccountId = picked);
+            },
+          ),
+      ],
+      extras: [
+        if (selectedSourceAcc != null &&
+            payAmount > 0 &&
+            payAmount > selectedSourceAcc.balance)
+          Row(children: [
+            const Icon(Icons.info_outline, size: 14, color: Ember.danger),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.creditCard_insufficientFunds,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Ember.danger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ]),
+      ],
+      keypad: isCustom &&
+              _showKeypad &&
+              MediaQuery.of(context).viewInsets.bottom < 100
+          ? AppNumericKeypad(
+              compact: true,
+              controller: _customAmountCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel: _isProcessing
+          ? l10n.creditCard_processing
+          : payAmount > 0
+              ? l10n.creditCard_payAmountBtn(money(payAmount))
+              : l10n.creditCard_payBill,
+      saveKey: const Key('creditSettlementPay'),
+      saveColor: cardColor,
+      saveLabelColor: Colors.white,
+      onSave: _isProcessing || eligibleSources.isEmpty
+          ? null
+          : () => _submitPayment(app, statement),
     );
   }
 }

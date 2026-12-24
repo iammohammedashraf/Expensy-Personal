@@ -3,7 +3,6 @@
 // Paylater/Valu): a Pay/Skip confirmation with editable date and time, and
 // an edit sheet for history rows with a Paid/Skipped switch and Delete.
 import 'package:flutter/material.dart';
-import 'motion.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -11,6 +10,8 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
+import 'entry_card.dart';
 import '../utils/snackbar.dart';
 import 'shared_widgets.dart';
 import '../utils/numerals.dart';
@@ -25,6 +26,11 @@ class DateTimeFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // The two fields carry the interface language, like every other date and
+    // time on a card: a bare formatter gave "Dec 2026 20" and "AM 9:30" on an
+    // Arabic screen.
+    final localeName = Localizations.localeOf(context).languageCode;
+    final material = MaterialLocalizations.of(context);
     Widget field(
         {required Key key,
         required IconData icon,
@@ -72,7 +78,7 @@ class DateTimeFields extends StatelessWidget {
         key: const Key('payDate'),
         icon: Icons.calendar_today_outlined,
         label: l10n.payConfirm_date,
-        text: AppDate('d MMM yyyy').format(value),
+        text: AppDate('d MMM yyyy', localeName).format(value),
         onTap: () async {
           final d = await showDatePicker(
             context: context,
@@ -90,7 +96,8 @@ class DateTimeFields extends StatelessWidget {
         key: const Key('payTime'),
         icon: Icons.schedule_outlined,
         label: l10n.payConfirm_time,
-        text: AppDate('h:mm a').format(value),
+        text: material.formatTimeOfDay(TimeOfDay.fromDateTime(value),
+            alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context)),
         onTap: () async {
           final t = await showTimePicker(
               context: context, initialTime: TimeOfDay.fromDateTime(value));
@@ -133,11 +140,8 @@ Future<DateTime?> showPaymentConfirmSheet(
   DateTime? initial,
   PayChoice? choice,
 }) async {
-  final r = await showModalBottomSheet<PaymentConfirmResult>(
- sheetAnimationStyle: kSheetMotion,
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  final r = await showGlassSheet<PaymentConfirmResult>(
+    context,
     builder: (_) => _PaymentConfirmSheet(
         skip: skip,
         summary: summary,
@@ -164,11 +168,8 @@ Future<PaymentConfirmResult?> showAmountConfirmSheet(
   DateTime? initial,
   PayChoice? choice,
 }) {
-  return showModalBottomSheet<PaymentConfirmResult>(
- sheetAnimationStyle: kSheetMotion,
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  return showGlassSheet<PaymentConfirmResult>(
+    context,
     builder: (_) => _PaymentConfirmSheet(
         skip: false,
         summary: summary,
@@ -223,7 +224,13 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
     // sheet's answer, so it leads as a figure and the name sits under it.
     final parts = widget.summary.split(' · ');
     final subject = parts.first;
-    final figure = parts.length > 1 ? parts.sublist(1).join(' · ') : null;
+    // On an Arabic screen the currency is جنيه مصري, never the code: the
+    // caller built the line with the code, so it is swapped here.
+    final currencyLabel = emberCurrencyLabel(
+        widget.currency, Localizations.localeOf(context).languageCode);
+    final figure = parts.length > 1
+        ? parts.sublist(1).join(' · ').replaceAll(widget.currency, currencyLabel)
+        : null;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -282,7 +289,7 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                   labelText: widget.deposit
                       ? l10n.payConfirm_amountReceived
                       : l10n.payConfirm_amount,
-                  suffixText: widget.currency,
+                  suffixText: currencyLabel,
                   border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setState(() {}),
@@ -345,11 +352,8 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
 /// Edit sheet for a recurring/instalment history row (paid or skipped).
 Future<void> showRecurringHistoryEditSheet(
     BuildContext context, RecurringHistoryEntry entry) {
-  return showModalBottomSheet<void>(
- sheetAnimationStyle: kSheetMotion,
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  return showGlassSheet<void>(
+    context,
     builder: (_) => _HistoryEditSheet(entry: entry),
   );
 }
@@ -370,93 +374,90 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final app = context.read<AppProvider>();
     final e = widget.entry;
     final wasPaid = e.action == 'paid';
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-            20, 0, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.payEdit_title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            EmberMoney(formatAmount(e.amount, e.currency),
-                textAlign: TextAlign.center,
-                size: 13,
-                color: cs.onSurface.withValues(alpha: 0.65)),
-            const SizedBox(height: 16),
-            SegmentedButton<bool>(
-              key: const Key('historyStatus'),
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                    value: true,
-                    icon: const Icon(Icons.check_rounded, size: 16),
-                    label: Text(l10n.recurring_pay)),
-                ButtonSegment(
-                    value: false,
-                    icon: const Icon(Icons.skip_next_rounded, size: 16),
-                    label: Text(l10n.recurring_skip)),
-              ],
-              selected: {_paid},
-              onSelectionChanged: (s) => setState(() => _paid = s.first),
+    final color = _paid ? Ember.ok : Ember.warn;
+    final localeName = Localizations.localeOf(context).languageCode;
+
+    return EntryCard(
+      title: l10n.payEdit_title,
+      titleAction: IconButton(
+        key: const Key('historyDelete'),
+        icon: const Icon(Icons.delete_outline, color: Ember.danger),
+        onPressed: () async {
+          final nav = Navigator.of(context);
+          final messenger = ScaffoldMessenger.of(context);
+          await app.deleteRecurringHistoryEntry(e,
+              removeTransaction: wasPaid && _removeExpense);
+          nav.pop();
+          messenger.showSnackBar(SnackBar(content: Text(l10n.payEdit_deleted)));
+        },
+      ),
+      hero: EntryAmountHero(
+        // The formatted amount is safe here: the hero strips the currency it
+        // prints as a badge, so the figure says it once.
+        controller: TextEditingController(
+            text: formatAmount(e.amount, e.currency)),
+        currencyLabel: emberCurrencyLabel(e.currency, localeName),
+        eyebrow: l10n.payConfirm_amount,
+        accent: color,
+        dotColor: color,
+        onTapAmount: () {},
+      ),
+      underHero: [
+        EntryPills(
+          label: null,
+          accent: color,
+          options: [
+            EntryPillOption(
+              label: l10n.recurring_pay,
+              icon: Icons.check_rounded,
+              selected: _paid,
+              color: Ember.ok,
+              onTap: () => setState(() => _paid = true),
             ),
-            const SizedBox(height: 14),
-            DateTimeFields(value: _at, onChanged: (v) => setState(() => _at = v)),
-            const SizedBox(height: 18),
-            FilledButton(
-              key: const Key('historySave'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-              onPressed: () async {
-                final nav = Navigator.of(context);
-                await app.editRecurringHistory(e, paid: _paid, date: _at);
-                nav.pop();
-              },
-              child: Text(l10n.payEdit_save),
-            ),
-            const SizedBox(height: 10),
-            if (wasPaid)
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: _removeExpense,
-                onChanged: (v) => setState(() => _removeExpense = v ?? true),
-                title: Text(l10n.payEdit_alsoRemoveExpense,
-                    style: const TextStyle(fontSize: 12)),
-              ),
-            OutlinedButton.icon(
-              key: const Key('historyDelete'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: kDangerColor,
-                minimumSize: const Size.fromHeight(46),
-                side: BorderSide(color: kDangerColor.withValues(alpha: 0.5)),
-              ),
-              icon: const Icon(Icons.delete_outline, size: 18),
-              label: Text(l10n.payEdit_delete),
-              onPressed: () async {
-                final nav = Navigator.of(context);
-                final messenger = ScaffoldMessenger.of(context);
-                await app.deleteRecurringHistoryEntry(e,
-                    removeTransaction: wasPaid && _removeExpense);
-                nav.pop();
-                messenger.showSnackBar(
-                    SnackBar(content: Text(l10n.payEdit_deleted)));
-              },
+            EntryPillOption(
+              label: l10n.recurring_skip,
+              icon: Icons.skip_next_rounded,
+              selected: !_paid,
+              color: Ember.warn,
+              onTap: () => setState(() => _paid = false),
             ),
           ],
         ),
-      ),
+      ],
+      rows: [
+        if (wasPaid)
+          EmberRow(
+            icon: Icons.receipt_long_outlined,
+            label: l10n.payEdit_alsoRemoveExpense,
+            labelMaxLines: 2,
+            accent: color,
+            trailing: Switch(
+              value: _removeExpense,
+              activeThumbColor: color,
+              onChanged: (v) => setState(() => _removeExpense = v),
+            ),
+            onTap: () => setState(() => _removeExpense = !_removeExpense),
+          ),
+      ],
+      extras: [
+        DateTimeFields(
+            value: _at, onChanged: (v) => setState(() => _at = v)),
+      ],
+      saveLabel: l10n.payEdit_save,
+      saveKey: const Key('historySave'),
+      saveColor: color,
+      saveLabelColor: Colors.white,
+      onSave: () async {
+        final nav = Navigator.of(context);
+        await app.editRecurringHistory(e, paid: _paid, date: _at);
+        nav.pop();
+      },
     );
   }
 }
-
 
 /// Pay flow for one recurring item. Variable-amount items (amount 0) and
 /// income items (deposits) ask for the real amount first; everything else

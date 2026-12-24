@@ -26,6 +26,10 @@ import 'package:expensy/screens/categories_screen.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/widgets/preset_sheet.dart';
 import 'package:expensy/screens/gam3ya_screen.dart';
+import 'package:expensy/screens/recurring_screen.dart';
+import 'package:expensy/widgets/payment_sheets.dart';
+import 'package:expensy/widgets/credit_card_settlement_sheet.dart';
+import 'package:expensy/widgets/card_instalments_section.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
@@ -34,6 +38,7 @@ import 'package:expensy/screens/wishlist_screen.dart';
 import 'package:expensy/theme/glass.dart';
 import 'package:expensy/widgets/savings_goal_sheet.dart';
 import 'package:expensy/utils/numerals.dart';
+import 'package:expensy/widgets/app_numeric_keypad.dart';
 import 'package:expensy/widgets/entry_card.dart';
 
 import 'support/capture.dart';
@@ -463,6 +468,10 @@ void main() {
           reason: 'the quick preset form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-preset-$tag',
           onStage: find.byType(EntryCard));
+      await tester.tap(find.byType(EntryAmountHero));
+      await settle(tester);
+      await captureFrame(tester, 'entry-preset-$tag-keypad',
+          onStage: find.byType(AppNumericKeypad));
       expectScriptsFitLocale(tester, locale);
     });
 
@@ -483,6 +492,153 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the gam3ya form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-gam3ya-$tag',
+          onStage: find.byType(EntryCard));
+      // The keypad's own frame: it appears when the amount is tapped.
+      await tester.tap(find.byType(EntryAmountHero));
+      await settle(tester);
+      await captureFrame(tester, 'entry-gam3ya-$tag-keypad',
+          onStage: find.byType(AppNumericKeypad));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The instalment purchase card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      final card = Account(
+        id: 'card_instal',
+        name: 'Platinum Card',
+        type: 'credit',
+        balance: -3000,
+        currency: 'EGP',
+        colorValue: 0xFF1E88E5,
+        cardNumberLast4: '4321',
+        statementDay: 25,
+      );
+      await tester.pumpWidget(_app(app, const AccountsScreen(), locale));
+      await settle(tester);
+
+      await tester.pumpWidget(_app(
+        app,
+        Scaffold(body: InstalmentPurchaseSheet(card: card)),
+        locale,
+      ));
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the instalment plan is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-instalment-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The card settlement card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      final card = Account(
+        id: 'card_settle',
+        name: 'Platinum Card',
+        type: 'credit',
+        balance: -1800,
+        currency: 'EGP',
+        colorValue: 0xFF1E88E5,
+        cardNumberLast4: '4321',
+      );
+      await tester.pumpWidget(_app(app, const AccountsScreen(), locale));
+      await settle(tester);
+
+      CreditCardSettlementSheet.show(
+          tester.element(find.byType(AccountsScreen)), card);
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the settlement sheet is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-settlement-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The recurring history edit card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const RecurringScreen(), locale));
+      await settle(tester);
+
+      showRecurringHistoryEditSheet(
+        tester.element(find.byType(RecurringScreen)),
+        RecurringHistoryEntry(
+          id: 'hist_1',
+          recurringId: 'rec_1',
+          action: 'paid',
+          date: DateTime(2026, 12, 20, 9, 30),
+          amount: 1200,
+          currency: 'EGP',
+        ),
+      );
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the history edit sheet is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-history-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The payment confirm sheet ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const RecurringScreen(), locale));
+      await settle(tester);
+
+      showAmountConfirmSheet(
+        tester.element(find.byType(RecurringScreen)),
+        summary: 'Netflix · EGP 350.00',
+        amount: 0,
+        currency: 'EGP',
+      );
+      await settle(tester);
+
+      await captureFrame(tester, 'pay-confirm-$tag',
+          onStage: find.byKey(const Key('payConfirmBtn')));
+    });
+
+    testWidgets('The recurring card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const RecurringScreen(), locale));
+      await settle(tester);
+
+      openRecurringSheet(tester.element(find.byType(RecurringScreen)),
+          defaultType: 'expense');
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the recurring form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-recurring-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });

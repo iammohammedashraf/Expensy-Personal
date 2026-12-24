@@ -358,15 +358,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Check header and card info
-      expect(find.text('Platinum Card · •••• 4321'), findsOneWidget);
-      expect(find.text('Total Balance'), findsAtLeastNWidgets(1));
+      // Check header and card info: the card's hero carries the card and the
+      // two balances on its eyebrow and meta lines.
+      expect(find.textContaining('•••• 4321'), findsOneWidget);
+      expect(find.textContaining('Total Balance'), findsAtLeastNWidgets(1));
 
-      // Check Pay button
-      expect(find.byType(FilledButton), findsOneWidget);
-
-      // Tap Pay button to settle
-      await tester.tap(find.byType(FilledButton));
+      // Tap the card's own Pay action to settle.
+      await tester.tap(find.byKey(const Key('creditSettlementPay')));
       await tester.pumpAndSettle();
 
       // Card debt should be settled

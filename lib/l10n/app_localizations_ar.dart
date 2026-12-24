@@ -5149,7 +5149,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.';
 
   @override
-  String get card_instalmentDesc => 'اشتريت إيه؟';
+  String get card_instalmentDesc => 'ما الذي اشتريته؟';
 
   @override
   String get card_instalmentsNoCards =>
