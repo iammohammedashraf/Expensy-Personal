@@ -1309,10 +1309,16 @@ class SheetShell extends StatefulWidget {
   /// Long forms can hint at more content before the first scroll.
   final bool fadeAtRest;
 
+  /// Whether the pinned strip is separated from the body by a hairline. A
+  /// sheet that divides its body from its action wants it; the entry card,
+  /// which is one continuous card, does not.
+  final bool pinnedDivider;
+
   const SheetShell({
     super.key,
     this.pinnedBottom,
     this.fadeAtRest = false,
+    this.pinnedDivider = true,
     this.title,
     this.subtitle,
     this.showHandle = false,
@@ -1452,7 +1458,7 @@ class _SheetShellState extends State<SheetShell> {
                 decoration: BoxDecoration(
                   border: Border(
                     top: BorderSide(
-                        color: _showFade
+                        color: !widget.pinnedDivider || _showFade
                             ? const Color(0x00000000)
                             : cs.outlineVariant.withValues(alpha: 0.35)),
                   ),

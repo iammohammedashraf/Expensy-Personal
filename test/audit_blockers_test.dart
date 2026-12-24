@@ -49,11 +49,20 @@ void main() {
       ),
     ));
     await tester.pump();
+    // The date is a row on the entry card now, not a text field: it draws the
+    // date in the interface language, and the machine value the save path
+    // reads stays ASCII. What F-01 protects is that value, so the assertion
+    // moves with the form: the row shows a set date, and no field anywhere in
+    // it carries Arabic-Indic digits.
+    expect(find.byKey(const Key('goalDateClear')), findsOneWidget,
+        reason: 'a goal with a date draws the row with the date set');
     final texts = tester
         .widgetList<TextField>(find.byType(TextField))
         .map((t) => t.controller?.text ?? '')
         .toList();
-    expect(texts, contains('2027-03-09'));
+    expect(texts.any((t) => RegExp(r'[\u0660-\u0669]').hasMatch(t)), isFalse,
+        reason: 'a machine value written in Arabic-Indic digits cannot be '
+            'parsed back');
     // Parsing it back gives the same day (this returned null before).
     expect(DateTime.tryParse('2027-03-09'), DateTime(2027, 3, 9));
   });

@@ -7,6 +7,7 @@ import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/l10n/app_localizations.dart';
 
 void main() {
@@ -451,21 +452,22 @@ void main() {
       await tester.tap(find.text('Groceries').first);
       await tester.pumpAndSettle();
 
-      // Verify the sheet opened with Rollover (Envelope) switch
-      expect(find.text('Rollover (Envelope)'), findsOneWidget);
-      expect(find.byType(SwitchListTile), findsOneWidget);
+      // The form opens on the one entry card, with the rollover switch as a
+      // row on it: the label, the value and the switch in the row's own
+      // trailing slot, not a SwitchListTile of its own.
+      expect(find.byType(EntryCard), findsOneWidget);
+      final rollover = find.byKey(const Key('budgetRollover'));
+      expect(rollover, findsOneWidget);
 
-      final switchWidget = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
-      expect(switchWidget.value, true);
+      expect(tester.widget<Switch>(rollover).value, true);
 
       // Tap the switch to toggle it
-      await tester.ensureVisible(find.byType(SwitchListTile));
+      await tester.ensureVisible(rollover);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(rollover);
       await tester.pumpAndSettle();
 
-      final updatedSwitch = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
-      expect(updatedSwitch.value, false);
+      expect(tester.widget<Switch>(rollover).value, false);
     });
   });
 }
