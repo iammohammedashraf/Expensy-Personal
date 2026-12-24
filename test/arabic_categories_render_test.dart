@@ -21,6 +21,7 @@ import 'package:expensy/widgets/transactions/transaction_row.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
+import 'support/frame_locale.dart';
 
 
 
@@ -99,7 +100,7 @@ void main() {
   tearDown(() async {
     await db.close();
     AppDatabase.setInstanceForTesting(null);
-    Numerals.setArabicIndic(false);
+    clearFrameLocale();
   });
 
   for (final locale in const ['ar', 'en']) {
@@ -114,13 +115,12 @@ void main() {
       final app = await _seed();
       // The app sets the service locale from settings at startup; a widget
       // test has to do the same or every category name resolves to English.
-      ServiceLocalizations.setLanguageCode(locale);
       // The provider re-applies the saved language when it loads, so the
       // language goes where the app reads it, not only into the setter.
       SharedPreferences.setMockInitialValues({
         'settings': jsonEncode({'languageCode': locale}),
       });
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(

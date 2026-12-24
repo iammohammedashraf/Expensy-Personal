@@ -43,6 +43,7 @@ import 'package:expensy/widgets/entry_card.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
+import 'support/frame_locale.dart';
 
 Future<AppProvider> _seed() async {
   final app = AppProvider();
@@ -165,7 +166,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(() => Numerals.setArabicIndic(false));
+    addTearDown(clearFrameLocale);
 
     final app = await _seed();
     await tester.pumpWidget(_app(app, const LoansScreen(), const Locale('ar')));
@@ -212,7 +213,7 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(() => Numerals.setArabicIndic(false));
+    addTearDown(clearFrameLocale);
 
     final app = await _seed();
     await tester.pumpWidget(_app(app, const LoansScreen(), const Locale('ar')));

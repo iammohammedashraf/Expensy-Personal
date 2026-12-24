@@ -17,6 +17,7 @@ import 'package:expensy/theme/ember.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
+import 'support/frame_locale.dart';
 
 
 
@@ -81,7 +82,7 @@ void main() {
   tearDown(() async {
     await db.close();
     AppDatabase.setInstanceForTesting(null);
-    Numerals.setArabicIndic(false);
+    clearFrameLocale();
   });
 
   Future<void> tapContinue(WidgetTester tester) async {
@@ -98,7 +99,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
         value: app,
         child: MaterialApp(

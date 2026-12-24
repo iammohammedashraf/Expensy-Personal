@@ -18,6 +18,7 @@ import 'package:expensy/screens/recurring_screen.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
+import 'support/frame_locale.dart';
 
 
 
@@ -107,7 +108,7 @@ void main() {
   tearDown(() async {
     await db.close();
     AppDatabase.setInstanceForTesting(null);
-    Numerals.setArabicIndic(false);
+    clearFrameLocale();
   });
 
   for (final locale in const ['en', 'ar']) {

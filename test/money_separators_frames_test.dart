@@ -14,11 +14,12 @@ import 'package:expensy/utils/numerals.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
+import 'support/frame_locale.dart';
 
 void main() {
   testWidgets('the same separators on the row and on the card', (tester) async {
     await loadTestFonts();
-    Numerals.setArabicIndic(true);
+    useFrameLocale('en', arabicDigits: true);
     final row = signedAmount(-1840, 'EGP', '-');
     final card = formatAmount(1455, 'EGP');
     // The characters, so the frame cannot be read as two different rules.

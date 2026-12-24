@@ -19,6 +19,7 @@ import 'package:expensy/widgets/category_picker_sheets.dart';
 
 import 'support/capture.dart';
 import 'support/test_theme.dart';
+import 'support/frame_locale.dart';
 
 
 
@@ -109,7 +110,7 @@ void main() {
   tearDown(() async {
     await db.close();
     AppDatabase.setInstanceForTesting(null);
-    Numerals.setArabicIndic(false);
+    clearFrameLocale();
   });
 
   for (final locale in const ['en', 'ar']) {
@@ -121,7 +122,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       await tester.pumpWidget(_host(app, locale, (ctx) async {
         await showEmberAccountSheet(
           ctx,
@@ -232,7 +233,7 @@ void main() {
         recurringType: 'installment',
       ));
 
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       await tester.pumpWidget(_host(app, locale, (ctx) async {
         await showEmberAccountSheet(
           ctx,
@@ -320,7 +321,7 @@ void main() {
         recurringType: 'installment',
       ));
 
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       PickerPick? picked;
       await tester.pumpWidget(_host(app, locale, (ctx) async {
         picked = await showEmberAccountSheet(
@@ -369,7 +370,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       await tester.pumpWidget(_host(app, locale, (ctx) async {
         await showCategoryGridSheet(ctx, type: 'expense', selectedId: 'cat_home',
             splitFormat: (v) => formatAmount(v, app.settings.currency));
@@ -394,7 +395,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       final app = await _seed();
-      Numerals.setArabicIndic(locale == 'ar');
+      useFrameLocale(locale);
       await tester.pumpWidget(_host(app, locale, (ctx) async {
         await showCategoryGridSheet(
           ctx,
