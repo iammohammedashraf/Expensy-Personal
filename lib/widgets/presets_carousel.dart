@@ -81,11 +81,15 @@ class PresetsCarousel extends StatelessWidget {
     final shown = presets.take(kPresetStripCap).toList();
     final hasMore = presets.length > kPresetStripCap;
 
-    return Column(
+    return Padding(
+      // The dashboard hands a single-size widget the full width, so this
+      // section insets itself to the page's 16 like every other card.
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
+          padding: const EdgeInsets.fromLTRB(0, 2, 0, 10),
           child: Row(
             children: [
               const Icon(Icons.bolt_rounded, size: 16, color: Ember.accent),
@@ -102,8 +106,9 @@ class PresetsCarousel extends StatelessWidget {
                   ),
                 ),
               ),
-              if (presets.isNotEmpty)
-                EmberPill(
+              // The create action is there from the start: waiting until a
+              // template exists hides the only way to make one.
+              EmberPill(
                   label: l10n.presets_new,
                   icon: Icons.add_rounded,
                   compact: true,
@@ -201,6 +206,7 @@ class PresetsCarousel extends StatelessWidget {
           ),
           ),
       ],
+    ),
     );
   }
 }

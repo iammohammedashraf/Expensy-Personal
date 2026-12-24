@@ -134,6 +134,14 @@ void main() {
       await settle(tester, steps: 10);
       await captureFrame(tester, 'section-header-$tag',
           onStage: find.byType(HomeScreen));
+
+      // The Templates section: its card must take the page's margins and its
+      // create action must be there before anything is saved.
+      await tester.scrollUntilVisible(find.text(l10n.presets_title), 300,
+          scrollable: find.byType(Scrollable).first);
+      await settle(tester, steps: 10);
+      await captureFrame(tester, 'home-templates-$tag',
+          onStage: find.byType(HomeScreen));
     });
   }
 }

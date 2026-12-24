@@ -305,7 +305,7 @@ class _DataTile extends StatelessWidget {
     return (text: 'No spending yet this month', pct: null);
   }
   if (lastSame <= 0) {
-    return (text: 'No spending last month to compare', pct: null);
+    return (text: 'No spending last month', pct: null);
   }
   final pct = ((thisMonth - lastSame) / lastSame * 100).round();
   return (text: '${Numerals.percent(pct, showPlus: true)} vs same days last month', pct: pct);
@@ -510,7 +510,7 @@ List<_Spec> _buildSpecs() {
         return _TileData(
           fmt(total),
           soon.isEmpty
-              ? 'Nothing due this week'
+              ? 'Nothing due in 7 days'
               : '${soon.length} payment${soon.length == 1 ? '' : 's'}'
                   ' · next ${soon.first.name}',
           lines: [

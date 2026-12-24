@@ -1307,7 +1307,7 @@ class _TxTile extends StatelessWidget {
           localeName: Localizations.localeOf(context).languageCode,
           feeTag: AppLocalizations.of(context)!.transactions_feeTag,
           splitLabel: AppLocalizations.of(context)!.chip_split,
-          correctionLabel: AppLocalizations.of(context)!.correction_title,
+          correctionLabel: AppLocalizations.of(context)!.correction_title, transferLabel: AppLocalizations.of(context)!.transfer_transfer,
           correctionDepositLabel: AppLocalizations.of(context)!.correction_deposit,
           correctionWithdrawalLabel: AppLocalizations.of(context)!.correction_withdrawal),
       isSelected: isSelected,

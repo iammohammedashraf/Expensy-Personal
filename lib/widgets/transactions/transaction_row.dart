@@ -77,6 +77,7 @@ TransactionRowData transactionRowData(
   String correctionLabel = 'Balance correction',
   String correctionDepositLabel = 'Deposit',
   String correctionWithdrawalLabel = 'Withdrawal',
+  String transferLabel = 'Transfer',
   String? localeName,
 }) {
   final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
@@ -128,7 +129,12 @@ TransactionRowData transactionRowData(
     else if (mainCat != null)
       TintedPill(
           label: app.categoryDisplayName(mainCat.id, fallback: mainCat.name),
-          color: Color(mainCat.colorValue)),
+          color: Color(mainCat.colorValue))
+    // A transfer has no category, so it used to carry no type chip at all and
+    // read emptier than the rows above and below it. It says what it is in the
+    // transfer's own indigo, with the fee chip staying beside it.
+    else if (t.isTransfer)
+      TintedPill(label: transferLabel, color: Ember.transfer),
   ];
 
   return TransactionRowData(
