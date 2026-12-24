@@ -78,6 +78,8 @@ TransactionRowData transactionRowData(
   String correctionDepositLabel = 'Deposit',
   String correctionWithdrawalLabel = 'Withdrawal',
   String transferLabel = 'Transfer',
+  String incomeLabel = 'Income',
+  String expenseLabel = 'Expense',
   String? localeName,
 }) {
   final acc = app.accountById(t.paidViaAccountId ?? t.accountId);
@@ -133,25 +135,29 @@ TransactionRowData transactionRowData(
               ? correctionDepositLabel
               : correctionWithdrawalLabel,
           color: Ember.muted)
-    // A transfer's type is its title now, so the category pill would only
-    // repeat it: "Transfer" over "Transfers between accounts".
-    else if (mainCat != null && !t.isTransfer)
-      TintedPill(
-          label: app.categoryDisplayName(mainCat.id, fallback: mainCat.name),
-          color: Color(mainCat.colorValue))
+    // No category pill: the title IS the category. One name for one thing, so
+    // the row cannot read "Food & Drinks" over "Food & Drinks". The account,
+    // the repeat, the split and the state keep their tabs; the category's own
+    // colour stays on the dot at the start of the row.
   ];
 
   return TransactionRowData(
+    // The title is the name of the category he filed the entry under - not the
+    // description, the payee or the note. The category is the one thing every
+    // row has and the one thing he chose, so it is what the row is called.
+    // A row that has no category of its own names its type instead: a transfer
+    // is "Transfer", money in is "Income", money out is "Expense". A split
+    // has several categories and cannot be called by one of them, so it says
+    // what it is and the pill under it carries the count.
     title: t.isCorrection
         ? correctionLabel
         : t.isTransfer
         ? transferLabel
-        : t.description.isNotEmpty
-        ? (t.isInvestment
-            ? t.description
-                .replaceFirst(RegExp(r'^Certificate Principal:\s*'), '')
-            : t.description)
-        : (cat?.name ?? t.type),
+        : isSplit
+        ? splitLabel
+        : mainCat != null
+        ? app.categoryDisplayName(mainCat.id, fallback: mainCat.name)
+        : (isIncome ? incomeLabel : expenseLabel),
     // A record saved without a time carries midnight; the app never shows
     // that as 12:00, so the row prints the day alone when no time was picked.
     // The row's trailing column is narrow: the long form overflows it, so the

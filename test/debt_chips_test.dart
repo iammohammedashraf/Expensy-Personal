@@ -56,12 +56,12 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     await tester.pump();
-    // The restored row names the account and the direction as pills of their
-    // own beside the title, and the state as a pill after them, so each one is
-    // its own string rather than a single joined line.
-    expect(find.text('Lent to Mom'), findsOneWidget);
-    expect(find.text('CIB'), findsOneWidget);
+    // A debt entry has no category, so it is named by its type - the same way
+    // a transfer is - and who it is with is a pill of its own beside it, with
+    // the account and then the state.
     expect(find.text('Lent'), findsOneWidget);
+    expect(find.text('Mom'), findsOneWidget);
+    expect(find.text('CIB'), findsOneWidget);
     expect(find.text('Unsettled'), findsOneWidget);
   });
 
@@ -94,8 +94,8 @@ void main() {
     await tester.pumpWidget(host());
     await tester.pump();
     await tester.pump();
-    expect(find.text('Borrowed from Mom'), findsOneWidget);
     expect(find.text('Borrowed'), findsOneWidget);
+    expect(find.text('Mom'), findsOneWidget);
     expect(find.text('CIB'), findsOneWidget);
     // Settled is named on the row itself as well as in the ledger's own count.
     expect(find.text('Settled'), findsWidgets);
