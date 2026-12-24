@@ -1761,11 +1761,17 @@ class _PageNotification extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            l10n.onboarding_stayOnTopOfFinancesDesc,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 14, color: Ember.muted, height: 1.45),
+          // Body copy under a headline: it reads from the start edge, which
+          // is the right edge on an Arabic screen. The headline above it stays
+          // centred over the icon.
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              l10n.onboarding_stayOnTopOfFinancesDesc,
+              textAlign: TextAlign.start,
+              style: const TextStyle(
+                  fontSize: 14, color: Ember.muted, height: 1.45),
+            ),
           ),
           const SizedBox(height: 26),
 
