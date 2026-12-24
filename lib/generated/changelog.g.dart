@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.7.0.147';
-const String kChangelogBuild = '147';
-const String kChangelogWork = 'plumb';
-const String kChangelogVersionName = 'Plumb';
+const String kChangelogVersion = '1.22.7.1.148';
+const String kChangelogBuild = '148';
+const String kChangelogWork = 'graft';
+const String kChangelogVersionName = 'Graft';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'graft': ChangelogWork('graft', 'Graft', 'تطعيم', '1.22.7.1.148'),
   'plumb': ChangelogWork('plumb', 'Plumb', 'شاقول', '1.22.7.0.147'),
   'alloy': ChangelogWork('alloy', 'Alloy', 'سبيكة', '1.22.6.0.146'),
   'one-build': ChangelogWork('one-build', 'One Build', 'بيلد واحد', '1.22.5.0.145'),
@@ -96,6 +97,11 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.7.1.148', '2026-12-24', 'graft', 'graft', <ChangelogLine>[
+    ChangelogLine('Fixed', 'The home-screen widgets draw again', 'Both widgets asked the app for a provider name that does not exist, so the call threw and the widget drew nothing, and that has been true since build 117. They find their data again, and when the app cannot answer they say so on the widget instead of throwing', 'ودجت الشاشة الرئيسية بقت بترسم تاني', 'الاتنين كانوا بيطلبوا من التطبيق اسم مزوّد مش موجود، فالنداء كان بيرمي والودجت مش بترسم حاجة، وده من بيلد 117. رجعوا يلاقوا بياناتهم، ولما التطبيق ما يقدرش يجاوب بيقولوا كده على الودجت بدل ما يرمي', null),
+    ChangelogLine('Fixed', 'The guard that keeps them honest', 'A test reads Gradle, the manifest and the Kotlin sources together, so a provider renamed on one side and not the other fails before a build goes out', 'الحاجز اللي بيخليهم في السليم', 'اختبار بيقرا Gradle والمانيفست وكود الكوتلن مع بعض، فلو مزوّد اتغير اسمه في ناحية ولسه زي ما هو في التانية، البيلد بيفشل قبل ما ينزل', null),
+    ChangelogLine('Changed', '120 reads inside What\'s Left', 'The Every Line Holds card is gone: that build\'s lines now sit inside the What\'s Left card, so the record shows one card for the work instead of two. Nothing on any screen moved', '120 بقى مقروء جوه اللي فاضل', 'كارت "كل سطر ماسك" اتشال: سطور البيلد ده بقت جوه كارت "اللي فاضل"، فالسجل بقى فيه كارت واحد للشغل بدل اتنين. ومفيش حاجة على أي شاشة اتحركت', null),
+  ]),
   ChangelogEntry('1.22.7.0.147', '2026-12-24', 'plumb', 'plumb', <ChangelogLine>[
     ChangelogLine('Changed', 'The body copy starts at the start edge', 'The four paragraphs of your monthly story, the quick tour\'s step body and the welcome screen\'s description now begin where the line begins, right in Arabic and left in English, with their headlines still centred over the icon. No string moved and nothing else changed', 'نص الشرح بقى يبدأ من أول السطر', 'الفقرات الأربعة بتاعة قصتك الشهرية، ونص خطوة الجولة السريعة، ووصف شاشة الترحيب، بقوا بيبدأوا من أول السطر، يمين في العربي وشمال في الإنجليزي، والعنوان فوقهم لسه في النص فوق الأيقونة. مفيش نص اتغيّر ومفيش حاجة تانية اتحركت', null),
     ChangelogLine('Changed', 'What was centred stays centred', 'Dialog copy, the lock screen, empty states, the stat tiles, chip labels and the short numeric fields are still centred, because the centre is the shape there', 'اللي كان في النص فضل في النص', 'نص الحوارات وشاشة القفل والشاشات الفاضية وبلاطات الأرقام ولافتات الشرائح والحقول الرقمية القصيرة لسه في النص، لأن النص هو شكلها', null),
@@ -287,7 +293,7 @@ const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
     ChangelogLine('Changed', 'The transfer form is four things', 'The description row and the "Transfer fee (optional)" row are gone. The fee has its place on the amount card, and the form is the amount with its fee and date, then From, then To - with the swap control where it was', 'فورم التحويل بقى أربع حاجات', 'سطر الوصف وسطر عمولة التحويل اتشالوا. العمولة ليها مكانها على كارت المبلغ، والفورم بقى المبلغ مع عمولته وتاريخه، وبعده من، وبعده إلى - وزر التبديل زي ما هو', null),
     ChangelogLine('Fixed', 'The dial is one colour', 'The hand ends in a plain line with only the small pivot dot at the centre, the active number no longer carries a dark square inside its accent block, and the number, the ring and the hand are one accent rather than three shades of it', 'الساعة بقت لون واحد', 'العقرب بقى خط عادي، ومفيش غير نقطة المركز الصغيرة. والرقم النشط مابقاش جواه مربع غامق في البلوك الملوّن، والرقم والحلقة والعقرب بقوا لون واحد بدل تلات درجات منه', null),
   ]),
-  ChangelogEntry('1.21.1.0.120', '2026-12-22', 'every-line-holds', 'every-line-holds', <ChangelogLine>[
+  ChangelogEntry('1.21.1.0.120', '2026-12-22', 'every-line-holds', 'what-s-left', <ChangelogLine>[
     ChangelogLine('Changed', 'The Data integrity tile counts every link', 'Four links it used to skip are counted now, so the number it shows is the whole number. The count is read once when the app starts, so the tile carries it without being opened, and it stays quiet while it is zero', 'خانة سلامة البيانات بتحسب كل رابط', 'أربع روابط كانت بتتخطى بقت بتتحسب، فالرقم اللي بتعرضه هو الرقم كله. والعدد بيتقرأ مرة واحدة لما التطبيق يفتح، فالخانة شايلاه من غير ما تفتحها، وبتسكت وهو صفر', null),
     ChangelogLine('Fixed', 'A bill with someone else on it can be deleted', 'A bill that had another person\'s share on it refused to delete, every time. The share lines go with the bill now, and the undo bar and the Trash screen bring them back with it, receivable and all', 'الفاتورة اللي عليها نصيب حد تاني بقت تتمسح', 'الفاتورة اللي كان عليها نصيب شخص تاني كانت بترفض تتمسح، كل مرة. دلوقتي سطور الأنصبة بتمشي مع الفاتورة، وشريط التراجع وسلة المهملات بيرجعوها معاها، ومعاها المستحق', null),
     ChangelogLine('Fixed', 'A category with entries is moved, not deleted', 'Deleting a subcategory now asks where its entries should go, exactly as a parent category does. Before, it deleted the subcategory and left its entries naming something that was gone: the colour left the row, the spending fell out of the budget above it, and the Analysis screen quietly moved it to Other', 'الفئة اللي فيها قيود بتتنقل مش بتتمسح', 'لما تمسح فئة فرعية، التطبيق بقى يسأل القيود تروح فين، زي ما بيعمل مع الفئة الأب. قبل كده كان بيمسحها ويسيب القيود بتشاور على حاجة مش موجودة: اللون يختفي من السطر، والصرف يقع من الميزانية اللي فوقه، وشاشة التحليل تنقله على Other بهدوء', null),
