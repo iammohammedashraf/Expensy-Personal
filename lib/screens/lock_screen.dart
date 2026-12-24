@@ -56,7 +56,13 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
       valueListenable: AppLock.locked,
       builder: (context, locked, _) => Stack(
         children: [
-          widget.child,
+          // Covered is not the same as gone: the app keeps its state under the
+          // lock, but while the lock is up it takes no taps and reads nothing
+          // to a screen reader, so a balance cannot be spoken over it.
+          ExcludeSemantics(
+            excluding: locked,
+            child: IgnorePointer(ignoring: locked, child: widget.child),
+          ),
           if (locked) const Positioned.fill(child: LockScreen()),
         ],
       ),
