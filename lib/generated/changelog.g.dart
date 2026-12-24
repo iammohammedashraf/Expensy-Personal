@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.7.2.149';
-const String kChangelogBuild = '149';
-const String kChangelogWork = 'prune';
-const String kChangelogVersionName = 'Prune';
+const String kChangelogVersion = '1.22.8.0.150';
+const String kChangelogBuild = '150';
+const String kChangelogWork = 'clerk';
+const String kChangelogVersionName = 'Clerk';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'clerk': ChangelogWork('clerk', 'Clerk', 'كاتب', '1.22.8.0.150'),
   'prune': ChangelogWork('prune', 'Prune', 'تشذيب', '1.22.7.2.149'),
   'graft': ChangelogWork('graft', 'Graft', 'تطعيم', '1.22.7.1.148'),
   'plumb': ChangelogWork('plumb', 'Plumb', 'شاقول', '1.22.7.0.147'),
@@ -98,6 +99,19 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.8.0.150', '2026-12-24', 'clerk', 'clerk', <ChangelogLine>[
+    ChangelogLine('Added', 'The app reads what the bank already sent you', 'List the senders the bank writes from, and each message from them is kept exactly as it arrived and read for its amount, its currency, whether it was a charge or a payment, the card\'s last four digits, the merchant and the date. Nothing reaches an account until you accept it on the review screen, and a message it cannot read is shown as unrecognised with its raw text, so accepting it writes nothing', 'التطبيق بقى يقرا اللي البنك بعته لك', 'اكتب المرسلين اللي البنك بيبعت منهم، وكل رسالة منهم بتتحفظ زي ما جت بالظبط وبتتقرا عشان مبلغها وعملتها وهل هي خصم ولا دفعة وآخر أربع أرقام من الكارت والتاجر والتاريخ. مفيش حاجة بتوصل لحساب قبل ما توافق عليها في شاشة المراجعة، والرسالة اللي مش مفهومة بتتعرض مش مفهومة بنصها الخام، فلو وافقت عليها مفيش حاجة بتتكتب', null),
+    ChangelogLine('Added', 'The activity log can act on what it remembers', 'A row opens its destination, or lights the account, the ledger row or the budget row it belongs to, so an entry is one tap from where it happened', 'سجل النشاط بقى بيتصرف على اللي فاكره', 'السطر بيفتح مكانه، أو بينوّر الحساب أو سطر السجل أو سطر الميزانية اللي بيخصه، فالسجل على ضغطة من مكانه', null),
+    ChangelogLine('Changed', 'The unit sits where your language puts it', 'The currency follows the figure in English and comes before it in Arabic, so the number is what reads first on an Arabic screen. One builder writes every signed amount, and nothing strips a unit off a finished string', 'الوحدة قعدت في المكان اللي لغتك بتحطه فيه', 'العملة بتيجي بعد الرقم في الإنجليزي وقبله في العربي، فالرقم هو اللي بيتقرا الأول على شاشة عربية. وبنّاء واحد بيكتب كل مبلغ، ومفيش حاجة بتشيل الوحدة من نص جاهز', null),
+    ChangelogLine('Changed', 'One numeral set on a screen, and dates in its language', 'A day header, a row\'s date and a confirm sheet\'s date are written in the screen\'s own language and its own numerals, whichever digits you have chosen', 'مجموعة أرقام واحدة على الشاشة، والتواريخ بلغتها', 'عنوان اليوم وتاريخ السطر وتاريخ شيت التأكيد بيتكتبوا بلغة الشاشة وأرقامها، أيًا كان الأرقام اللي انت مختارها', null),
+    ChangelogLine('Changed', 'A transfer row is one row', 'It is titled by its type and shows its two ends in one blended chip - CIB to Cash, and the arrow turns round in Arabic - and the detail card it opens draws the same title, the same chip and the same figure', 'سطر التحويل بقى سطر واحد', 'عنوانه نوعه وبيوري طرفيه في شيب واحد مدموج - من CIB إلى Cash، والسهم بيلف في العربي - والكارت اللي بيفتحه بيرسم نفس العنوان ونفس الشيب ونفس الرقم', null),
+    ChangelogLine('Changed', 'The split sheet is the ledger row', 'The payment sits at the top in the ledger\'s own row, one row per part with its share, and the parts added up in a total row, so the sum is on the screen. A long category name wraps instead of being cut, and a transaction with no recorded time stops printing a midnight', 'شيت التقسيم بقى سطر السجل', 'الدفعة فوق في سطر السجل نفسه، وسطر لكل جزء بنصيبه، والأجزاء متجمّعة في سطر إجمالي، فالمجموع على الشاشة. واسم الفئة الطويل بيلف بدل ما يتقطع، والمعاملة اللي مش مسجّل لها وقت مابقاش بيطبع ١٢:٠٠', null),
+    ChangelogLine('Changed', 'The loan payment sheet draws on the entry card', 'like every other form that asks for a figure', 'شيت دفع القرض بقى بيترسم على كارت الإدخال', 'زي كل فورم بيطلب رقم', null),
+    ChangelogLine('Changed', 'Two figures are no longer both called safe to spend', 'The budgets screen names each question its own name', 'رقمين مابقوش الاتنين اسمهم آمن للصرف', 'شاشة الميزانيات بقت تسمّي كل سؤال باسمه', null),
+    ChangelogLine('Changed', 'Arabic counts take the plural they are owed', 'Two takes the dual, and the strings that glued a number to a noun use ICU plurals like the rest', 'الأعداد العربية بقت بتاخد صيغة الجمع اللي ليها', 'الاتنين بياخدوا المثنى، والنصوص اللي كانت بتلزق رقم في اسم بقت على plurals زي الباقي', null),
+    ChangelogLine('Fixed', 'A date with no language named is written in the screen\'s language', 'instead of falling back to the process\'s own, which is what put a Latin month in an Arabic budgets line', 'التاريخ اللي مفيش له لغة متسمّاة بيتكتب بلغة الشاشة', 'بدل ما يرجع للغة العملية نفسها، وده اللي حط شهر لاتيني في سطر ميزانية عربي', null),
+    ChangelogLine('Fixed', 'The budgets card reconciles the figures it prints', 'and its test now checks the daily figure against the three figures the card shows rather than against the provider', 'كارت الميزانيات بقى يوفّق بين الأرقام اللي بيطبعها', 'واختباره بقى يقارن الرقم اليومي بالأرقام التلاتة اللي الكارت بيوريها بدل ما يقارنه بالمزوّد', null),
+  ]),
   ChangelogEntry('1.22.7.2.149', '2026-12-24', 'prune', 'prune', <ChangelogLine>[
     ChangelogLine('Removed', 'Two screens that had no door left', 'Net Worth and Financial Calendar are gone, with their own widget tests. Insights and Outlook stay on purpose: Insights is the Trends sheet, and Outlook holds the what-if simulation', 'شاشتين مابقاش ليهم باب', 'صافي الثروة والتقويم المالي اتشالوا، ومعاهم اختباراتهم. إنسايتس والتوقعات فضلوا عمدًا: الأولى هي شيت الترندز، والتانية فيها محاكاة الافتراضات', null),
     ChangelogLine('Fixed', 'The chip stops inventing a rise', 'Against a previous window that spent nothing, the change chip read 100% up. The comparison badge on the Worth band and the six category trend chips in Trends now say there is nothing to compare instead of putting a percentage on an empty base', 'الشيب بطل يخترع صعود', 'قصاد فترة سابقة مصروفها صفر، شيب التغيير كان بيقرا ١٠٠٪ فوق. بادج المقارنة على شريط القيمة وشرائح الترند الستة بقوا يقولوا "لا شيء للمقارنة" بدل ما يحطوا نسبة على أساس فاضي', null),
