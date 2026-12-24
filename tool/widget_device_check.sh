@@ -140,10 +140,15 @@ if [ "$REQUESTED" != "1" ]; then
 else
   note "PASS: the app asked the launcher to pin the accounts widget"
   sleep 6
-  # The launcher's own dialog: "Add" places it, the only tap a person makes.
+  # The launcher's own dialog: one tap places it, and that tap is the whole
+  # difference between a frame of the widget and a frame of an empty home
+  # screen. Its button says "Add to home screen"; the other two are there for
+  # launchers that word it differently.
   ANSWERED=0
   for _ in $(seq 1 10); do
-    if tap_node 'text="Add"' widget_pin_ui || tap_node 'text="Add automatically"' widget_pin_ui; then
+    if tap_node 'text="Add to home screen"' widget_pin_ui \
+       || tap_node 'text="Add automatically"' widget_pin_ui \
+       || tap_node 'text="Add"' widget_pin_ui; then
       ANSWERED=1
       break
     fi
@@ -152,18 +157,20 @@ else
   if [ "$ANSWERED" = "1" ]; then
     note "answered the launcher's pin dialog the way a person would"
   else
-    note "CHECK: the pin dialog's Add button was not found; the dump is in widget_pin_ui.xml"
+    note "FAIL: the pin dialog's add button was not found; the dump is in widget_pin_ui.xml"
   fi
-  sleep 6
+  sleep 8
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
   sleep 8
   shot widget_home
   adb shell dumpsys appwidget > "$OUT/widget_dumpsys.txt" 2>/dev/null || true
-  if grep -q "$NS.AccountsWidgetProvider" "$OUT/widget_dumpsys.txt"; then
+  # A bound widget is an appWidgetId line, not the provider listing: the
+  # listing names every provider the app declares whether or not one is on the
+  # home screen, and a check that accepted it passed on an empty home screen.
+  if grep -E "appWidgetId=[0-9]+.*AccountsWidgetProvider" "$OUT/widget_dumpsys.txt" | head -2 | tee -a "$RESULT" | grep -q AccountsWidgetProvider; then
     note "PASS: the launcher holds a bound $NS.AccountsWidgetProvider"
-    grep -m2 "appWidgetId=[0-9]*.*AccountsWidgetProvider" "$OUT/widget_dumpsys.txt" | cut -c1-200 | tee -a "$RESULT" || true
   else
-    note "FAIL: no bound AccountsWidgetProvider in the launcher's widget state"
+    note "FAIL: no bound AccountsWidgetProvider in the launcher's widget state (the frame shows no widget)"
   fi
   # What the widget was drawn from, read while the app is still installed.
   DATA2=$(prefs)
@@ -173,6 +180,14 @@ else
     note "FAIL: the widget data does not carry the seeded account"
   fi
   adb logcat -d > "$OUT/widget_frame_logcat.txt" || true
+  # The widget on the home screen draws from the data the app wrote: this line
+  # is the provider saying it drew the seeded account, and it is the one thing
+  # the frame cannot show a reader on its own.
+  if grep -q 'AccountsWidgetProvider: drew 1 of 1 accounts' "$OUT/widget_frame_logcat.txt"; then
+    note "PASS: the widget on the home screen drew the seeded account"
+  else
+    note "FAIL: the widget on the home screen logged no draw of the seeded account"
+  fi
   grep -m2 'QirshWidget.*AccountsWidgetProvider' "$OUT/widget_frame_logcat.txt" | tr -d '\r' | cut -c1-200 | tee -a "$RESULT" || true
 fi
 
