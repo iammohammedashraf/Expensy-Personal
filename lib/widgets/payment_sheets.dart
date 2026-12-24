@@ -377,11 +377,12 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: FilledButton(
+                // The same action as every other form: solid dark, the
+                // record's colour on its edge, a light label. It used to be a
+                // slab of the payment's own colour.
+                child: EmberSaveButton(
                   key: const Key('payConfirmBtn'),
-                  style: FilledButton.styleFrom(
-                      backgroundColor: color,
-                      minimumSize: const Size.fromHeight(46)),
+                  color: color,
                   onPressed: widget.askAmount &&
                           (parseAmountText(_amtCtrl.text) ?? 0) <= 0
                       ? null
@@ -398,7 +399,9 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                               feeAccountId: _feeTarget == 'other'
                                   ? _feeOtherId
                                   : widget.choice?.accountId)),
-                  child: Text(widget.skip ? l10n.recurring_skip : l10n.recurring_pay),
+                  label: widget.skip
+                      ? l10n.recurring_skip
+                      : l10n.recurring_pay,
                 ),
               ),
             ]),

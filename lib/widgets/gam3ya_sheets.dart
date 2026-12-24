@@ -321,15 +321,17 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                 ),
               ),
             const SizedBox(height: 18),
-            FilledButton(
+            EmberSaveButton(
               key: const Key('gam3yaSave'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+              color: Ember.accent,
               onPressed: _save,
-              child: Text(_isEditPayout
+              label: _isEditPayout
                   ? l10n.gam3ya_save
                   : _isPayout
-                  ? l10n.gam3ya_logPayoutTitle
-                  : (_isEdit ? l10n.gam3ya_save : l10n.gam3ya_logPaymentTitle)),
+                      ? l10n.gam3ya_logPayoutTitle
+                      : (_isEdit
+                          ? l10n.gam3ya_save
+                          : l10n.gam3ya_logPaymentTitle),
             ),
             if (_isPayout && !_isEditPayout) ...[
               const SizedBox(height: 10),

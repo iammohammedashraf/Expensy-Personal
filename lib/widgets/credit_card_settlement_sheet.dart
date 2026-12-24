@@ -88,8 +88,12 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
     // The hero's figure for a type the user does not type: written once here,
     // and rewritten whenever the choice changes.
     if (_selectedPaymentType != _PaymentType.custom) {
+      // The figure only: the hero prints the currency as its badge, and
+      // writing the code into the text as well read "5,000.00 EGP EGP".
       _fixedCtrl.text = formatAmount(
-          _resolvePaymentAmount(statement), widget.cardAccount.currency);
+              _resolvePaymentAmount(statement), widget.cardAccount.currency)
+          .replaceAll(widget.cardAccount.currency, '')
+          .trim();
     }
   }
 
@@ -264,7 +268,10 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
                 _showKeypad = true;
               } else {
                 _showKeypad = false;
-                _fixedCtrl.text = money(_resolvePaymentAmount(statement));
+                _fixedCtrl.text = formatAmount(_resolvePaymentAmount(statement),
+                        widget.cardAccount.currency)
+                    .replaceAll(widget.cardAccount.currency, '')
+                    .trim();
               }
             });
           },
