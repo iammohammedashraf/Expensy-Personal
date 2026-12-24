@@ -675,8 +675,9 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
           rowKey: const Key('instalmentCategory'),
           icon: Icons.category_outlined,
           label: l10n.card_instalmentCategory,
+          // An unset category must not read as the label said twice.
           value: cat?.name,
-          placeholder: l10n.card_instalmentCategory,
+          placeholder: l10n.shared_widgets_none,
           accent: cardColor,
           onTap: () async {
             final picked = await showEmberOptionSheet<String>(
