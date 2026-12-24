@@ -2526,6 +2526,8 @@ class AppProvider extends ChangeNotifier {
     List<AccountSplit>? accountSplits,
     double feeAmount = 0,
     String? feeAccountId,
+    double advanceFeeAmount = 0,
+    String? advanceFeeAccountId,
     List<BillShare>? shares,
   }) async {
     // A fee is charged from an account, in that account's currency. A foreign
@@ -2533,6 +2535,9 @@ class AppProvider extends ChangeNotifier {
     // refused here - before the mutation opens - and the sheet says why.
     if (feeAmount > 0 && !t.isTransfer) {
       _assertFeeCurrency(t, feeAccountId ?? t.accountId);
+    }
+    if (advanceFeeAmount > 0 && !t.isTransfer) {
+      _assertFeeCurrency(t, advanceFeeAccountId ?? t.accountId);
     }
     await _serializeMutation(() async {
       final useAccountSplits =
@@ -2566,6 +2571,17 @@ class AppProvider extends ChangeNotifier {
           feeAccountId: feeAccountId ?? txToSave.accountId,
         );
         feeBalId = balanceAccountIdFor(feeTx.accountId);
+      }
+      AppTransaction? advanceTx;
+      String? advanceBalId;
+      if (advanceFeeAmount > 0 && !txToSave.isTransfer) {
+        advanceTx = _buildFeeTx(
+          parent: txToSave,
+          feeAmount: advanceFeeAmount,
+          feeAccountId: advanceFeeAccountId ?? txToSave.accountId,
+          groupId: xadvanceGroupIdFor(txToSave.id),
+        );
+        advanceBalId = balanceAccountIdFor(advanceTx.accountId);
       }
 
       // Every line on the bill is written in the same commit as the bill
@@ -2669,6 +2685,10 @@ class AppProvider extends ChangeNotifier {
         if (feeTx != null) {
           await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
         }
+        if (advanceTx != null) {
+          await DBHelper.applyTransactionWithBalance(
+              advanceTx, -advanceFeeAmount);
+        }
       });
 
       // In-memory updates only after the commit succeeded.
@@ -2704,6 +2724,10 @@ class AppProvider extends ChangeNotifier {
       if (feeTx != null) {
         _patchAccountBalance(feeBalId!, -feeAmount);
         _insertTransactionInMemory(feeTx);
+      }
+      if (advanceTx != null) {
+        _patchAccountBalance(advanceBalId!, -advanceFeeAmount);
+        _insertTransactionInMemory(advanceTx);
       }
 
       notifyListeners();
@@ -2866,9 +2890,14 @@ class AppProvider extends ChangeNotifier {
     List<AccountSplit>? accountSplits,
     double feeAmount = 0,
     String? feeAccountId,
+    double advanceFeeAmount = 0,
+    String? advanceFeeAccountId,
   }) async {
     if (feeAmount > 0 && !updated.isTransfer) {
       _assertFeeCurrency(updated, feeAccountId ?? updated.accountId);
+    }
+    if (advanceFeeAmount > 0 && !updated.isTransfer) {
+      _assertFeeCurrency(updated, advanceFeeAccountId ?? updated.accountId);
     }
     await _serializeMutation(() async {
       final oldAccSplits = getAccountSplits(original.id);
@@ -2971,10 +3000,14 @@ class AppProvider extends ChangeNotifier {
         }
       }
 
-      // Extra fee on an ordinary payment: replace the previous fee row.
+      // The charges under an ordinary payment: the extra fee and the advance
+      // fees. Both are replaced together, because a rewrite that carries one
+      // and drops the other is how a charge disappears without a word.
       if (!original.isTransfer && !updated.isTransfer) {
         final oldFeeTxs = transactions
-            .where((tx) => tx.feeGroupId == xfeeGroupIdFor(original.id))
+            .where((tx) =>
+                tx.feeGroupId == xfeeGroupIdFor(original.id) ||
+                tx.feeGroupId == xadvanceGroupIdFor(original.id))
             .toList();
         for (final feeTx in oldFeeTxs) {
           final feeBalId = balanceAccountIdFor(feeTx.accountId);
@@ -2994,6 +3027,19 @@ class AppProvider extends ChangeNotifier {
           await DBHelper.applyTransactionWithBalance(newFeeTx, -feeAmount);
           _patchAccountBalance(feeBalId, -feeAmount);
           _insertTransactionInMemory(newFeeTx);
+        }
+        if (advanceFeeAmount > 0) {
+          final newAdvanceTx = _buildFeeTx(
+            parent: txToSave,
+            feeAmount: advanceFeeAmount,
+            feeAccountId: advanceFeeAccountId ?? txToSave.accountId,
+            groupId: xadvanceGroupIdFor(txToSave.id),
+          );
+          final advanceBalId = balanceAccountIdFor(newAdvanceTx.accountId);
+          await DBHelper.applyTransactionWithBalance(
+              newAdvanceTx, -advanceFeeAmount);
+          _patchAccountBalance(advanceBalId, -advanceFeeAmount);
+          _insertTransactionInMemory(newAdvanceTx);
         }
       }
 
@@ -3509,9 +3555,12 @@ class AppProvider extends ChangeNotifier {
           _patchAccountBalance(balAccId, delta);
         }
 
-        // Cascade: an extra-fee expense linked to this transaction goes too.
+        // Cascade: the charges linked to this transaction go too - its extra
+        // fee and the advance fees paid with it.
         final feeTxs = transactions
-            .where((tx) => tx.feeGroupId == xfeeGroupIdFor(t.id))
+            .where((tx) =>
+                tx.feeGroupId == xfeeGroupIdFor(t.id) ||
+                tx.feeGroupId == xadvanceGroupIdFor(t.id))
             .toList();
         for (final feeTx in feeTxs) {
           final feeBalId = balanceAccountIdFor(feeTx.accountId);
@@ -4004,6 +4053,7 @@ class AppProvider extends ChangeNotifier {
     required AppTransaction parent,
     required double feeAmount,
     required String feeAccountId,
+    String? groupId,
   }) {
     // The backstop: every fee row is built here, so no caller can slip a
     // foreign-currency charge past the check at the head of the public
@@ -4022,12 +4072,18 @@ class AppProvider extends ChangeNotifier {
       // The same chain the guard used, so the stored row and the comparison
       // agree by construction: a blank account currency stores the app's.
       currency: _accountCurrency(feeAccountId),
-      feeGroupId: xfeeGroupIdFor(parent.id),
+      feeGroupId: groupId ?? xfeeGroupIdFor(parent.id),
     );
   }
 
   /// Group id linking a transaction to its extra-fee expense transaction.
   static String xfeeGroupIdFor(String transactionId) => 'xfee:$transactionId';
+
+  /// Group id linking a transaction to the advance fees paid with it. Its own
+  /// kind, not a second entry in the extra-fee list: the two charges are
+  /// different things and each is found by its own link.
+  static String xadvanceGroupIdFor(String transactionId) =>
+      'xadvance:$transactionId';
 
 
   Future<void> saveTransactionSplits(
