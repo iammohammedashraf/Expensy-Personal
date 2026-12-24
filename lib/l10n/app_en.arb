@@ -1192,6 +1192,15 @@
   "loans_account": "Linked Account",
   "loans_monthlyPayment": "Monthly Payment",
   "loans_nextInstalment": "Next instalment",
+  "loans_termEditStranded": "You have already paid or skipped these months, and the new term would leave them outside the loan: {months}. Nothing was saved.",
+  "@loans_termEditStranded": {
+    "description": "Refusal shown when a term edit would leave settled instalment months outside the new schedule.",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
   "loans_overdue": "Overdue",
   "loans_overdueSince": "Overdue since {date}",
   "loans_seededRow": "Recorded when the loan was added",

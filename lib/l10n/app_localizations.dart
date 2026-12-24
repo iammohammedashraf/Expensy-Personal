@@ -4367,6 +4367,12 @@ abstract class AppLocalizations {
   /// **'Next instalment'**
   String get loans_nextInstalment;
 
+  /// Refusal shown when a term edit would leave settled instalment months outside the new schedule.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already paid or skipped these months, and the new term would leave them outside the loan: {months}. Nothing was saved.'**
+  String loans_termEditStranded(String months);
+
   /// No description provided for @loans_overdue.
   ///
   /// In en, this message translates to:

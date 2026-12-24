@@ -2458,6 +2458,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get loans_nextInstalment => 'Next instalment';
 
   @override
+  String loans_termEditStranded(String months) {
+    return 'You have already paid or skipped these months, and the new term would leave them outside the loan: $months. Nothing was saved.';
+  }
+
+  @override
   String get loans_overdue => 'Overdue';
 
   @override
