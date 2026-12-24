@@ -58,9 +58,6 @@ class _TransactionDetailCard extends StatelessWidget {
     final toAcc = pair == null
         ? null
         : app.accountById(pair.inn.paidViaAccountId ?? pair.inn.accountId);
-    final transferNames = (acc != null && toAcc != null)
-        ? '${acc.name} → ${toAcc.name}'
-        : null;
     final transferFee = pair?.feeAmount ?? 0.0;
     final currency = t.currency.isNotEmpty
         ? t.currency
@@ -166,7 +163,16 @@ class _TransactionDetailCard extends StatelessWidget {
                     // A transfer is named by its two ends, not by the leg the
                     // card was opened from.
                     if (!await showDeleteConfirm(
-                        context, transferNames ?? t.description)) {
+                      context,
+                      t.isTransfer ? l10n.transfer_transfer : t.description,
+                      detail: (acc != null && toAcc != null)
+                          ? AccountBlendPill(arrow: true, accounts: [
+                              BlendedAccount(acc.name, Color(acc.colorValue)),
+                              BlendedAccount(
+                                  toAcc.name, Color(toAcc.colorValue)),
+                            ])
+                          : null,
+                    )) {
                       return;
                     }
                     await app.deleteTransaction(t.id);

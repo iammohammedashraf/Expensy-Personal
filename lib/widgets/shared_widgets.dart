@@ -296,7 +296,8 @@ class LinearProgressCard extends StatelessWidget {
 }
 
 // ── Delete confirm ────────────────────────────────────────────────────────────
-Future<bool> showDeleteConfirm(BuildContext context, String name) async {
+Future<bool> showDeleteConfirm(BuildContext context, String name,
+    {Widget? detail}) async {
   AppHaptics.tap(context, HapticStrength.medium);
   final l10n = AppLocalizations.of(context)!;
   final cs = Theme.of(context).colorScheme;
@@ -314,9 +315,22 @@ Future<bool> showDeleteConfirm(BuildContext context, String name) async {
         child: Icon(Icons.delete_outline_rounded, color: cs.error, size: 26),
       ),
       title: Text(l10n.shared_widgets_delete, textAlign: TextAlign.center),
-      content: Text(
-        l10n.shared_widgets_deleteConfirm(name),
-        textAlign: TextAlign.center,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            l10n.shared_widgets_deleteConfirm(name),
+            textAlign: TextAlign.center,
+          ),
+          // What is being deleted, drawn rather than spelled: a pair of
+          // accounts joined by an arrow inside a sentence is one bidi puzzle,
+          // and this tab already knows which way the arrow points.
+          if (detail != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Center(child: detail),
+            ),
+        ],
       ),
       actionsAlignment: MainAxisAlignment.center,
       actions: [

@@ -704,7 +704,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                             key) {
                           label = l10n.transactions_yesterday;
                         } else {
-                          label = AppDate('d MMMM yyyy').format(date);
+                          // The same helper the row's own date uses, told the
+                          // language this screen is drawing in: the header and
+                          // the row under it cannot disagree about the month
+                          // or the day's position.
+                          label = emberDateLong(date,
+                              Localizations.localeOf(context).languageCode,
+                              pattern: 'd MMMM yyyy');
                         }
 
                         double dayTotal = 0.0;

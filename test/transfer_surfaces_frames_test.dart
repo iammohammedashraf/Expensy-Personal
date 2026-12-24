@@ -97,6 +97,48 @@ void main() {
       await captureFrame(tester, 'pair-row-$tag', onStage: pill);
     });
 
+    testWidgets('the delete confirmation for a transfer ($tag)',
+        (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 1400);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await seed();
+      ServiceLocalizations.setLanguageCode(tag);
+      final out = app.transactions.firstWhere((t) => t.type == 'expense');
+      await tester.pumpWidget(host(
+        app,
+        Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () =>
+                    showTransactionDetailSheet(context, transaction: out),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('open'));
+      await settle(tester, steps: 14);
+      await tester.tap(find.byKey(const Key('transactionDetailDelete')));
+      await settle(tester, steps: 12);
+
+      final pill = find.descendant(
+          of: find.byType(AlertDialog), matching: find.byType(AccountBlendPill));
+      expect(pill, findsOneWidget,
+          reason: 'the confirmation names the transfer with its two ends');
+      final l10n = AppLocalizations.of(tester.element(pill))!;
+      expect(find.text(l10n.shared_widgets_deleteConfirm(l10n.transfer_transfer)),
+          findsOneWidget,
+          reason: 'and it is a sentence about the transfer, not about a pair '
+              'of names glued together');
+      await captureFrame(tester, 'delete-confirm-$tag', onStage: pill);
+    });
+
     testWidgets('the detail card for a transfer ($tag)', (tester) async {
       await loadTestFonts();
       tester.view.physicalSize = const Size(1170, 1400);
