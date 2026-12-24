@@ -241,6 +241,10 @@ class AppDatabase extends _$AppDatabase {
                 !cols.any((c) => c.data['name'] == 'instalment_index')) {
               await m.addColumn(loanPayments, loanPayments.instalmentIndex);
             }
+            // Settles recorded before this build moved the account and left
+            // no row behind them, so the ledger could not explain itself and
+            // deleting one credited the account a second time.
+            await backfillSettledLendPayments();
           }
           if (from < 43) {
             // The plan a payment came from, so the row can carry a chip
@@ -538,6 +542,52 @@ class AppDatabase extends _$AppDatabase {
   }
 
   // ── Generic Map Helpers ───────────────────────────────────────────────────
+  /// Gives every lend that was settled before payments were recorded the row
+  /// the old Settle button never wrote.
+  ///
+  /// That button credited the entry account by exactly what was still
+  /// outstanding and left no history, so an entry marked settled with no
+  /// payment rows is one whose account was credited once already. Writing the
+  /// same amount as a payment is an exact reconstruction: the ledger now
+  /// explains the balance, deleting the entry reverses the history instead of
+  /// crediting it again, and the reconcile preview stops reporting drift.
+  ///
+  /// Idempotent: entries that already have rows are left alone, which is why
+  /// it is safe to run on every upgrade into this schema.
+  Future<int> backfillSettledLendPayments() async {
+    final settled = await customSelect(
+        'SELECT * FROM lended_money WHERE is_settled = 1').get();
+    var written = 0;
+    for (final row in settled) {
+      final id = row.data['id'] as String;
+      final existing = await customSelect(
+          'SELECT COUNT(*) AS c FROM lended_payments WHERE lended_id = ?',
+          variables: [Variable<String>(id)]).getSingle();
+      if (((existing.data['c'] as num?) ?? 0) > 0) continue;
+      final amount = ((row.data['amount'] as num?) ?? 0).toDouble();
+      final paid = ((row.data['paid_amount'] as num?) ?? 0).toDouble();
+      final rest = amount - paid;
+      if (rest <= 0.005) continue;
+      final accountId = row.data['account_id'] as String?;
+      final date = (row.data['due_date'] as String?) ??
+          (row.data['date'] as String?) ??
+          DateTime.now().toIso8601String();
+      await insertMap('lended_payments', {
+        'id': 'lp_settled_$id',
+        'lended_id': id,
+        'amount': rest,
+        // No account on the entry means the old settle moved nothing.
+        'account_id': accountId,
+        'no_transaction': accountId == null ? 1 : 0,
+        'date': date,
+        'notes': '',
+        'created_at': DateTime.now().toIso8601String(),
+      });
+      written++;
+    }
+    return written;
+  }
+
   Future<void> insertMap(String table, Map<String, dynamic> map) async {
     final tableInfo = allTables.firstWhereOrNull((t) => t.actualTableName == table);
     final validCols = tableInfo?.$columns.map((c) => c.$name).toSet();
