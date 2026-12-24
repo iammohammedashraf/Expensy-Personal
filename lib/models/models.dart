@@ -1909,7 +1909,13 @@ class TransactionPreset {
   String? toAccountId;
   double? toAmount;
 
+  /// 'fixed' logs [amount] on tap; 'ask' opens the entry screen so the amount
+  /// is typed each time.
+  String amountMode;
+  DateTime? lastUsedAt;
+
   bool get isTransfer => type == 'transfer';
+  bool get asksAmount => amountMode == 'ask';
 
   TransactionPreset({
     required this.id,
@@ -1926,6 +1932,8 @@ class TransactionPreset {
     DateTime? createdAt,
     this.toAccountId,
     this.toAmount,
+    this.amountMode = 'fixed',
+    this.lastUsedAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toMap() => {
@@ -1943,6 +1951,8 @@ class TransactionPreset {
         'created_at': createdAt.toIso8601String(),
         'to_account_id': toAccountId,
         'to_amount': toAmount,
+        'amount_mode': amountMode,
+        'last_used_at': lastUsedAt?.toIso8601String(),
       };
 
   static TransactionPreset fromMap(Map<String, dynamic> m) => TransactionPreset(
@@ -1964,6 +1974,10 @@ class TransactionPreset {
             ? m['to_account_id'] as String
             : null,
         toAmount: (m['to_amount'] as num?)?.toDouble(),
+        amountMode: (m['amount_mode'] as String?) == 'ask' ? 'ask' : 'fixed',
+        lastUsedAt: m['last_used_at'] != null
+            ? DateTime.tryParse(m['last_used_at'] as String)
+            : null,
       );
 
   TransactionPreset copyWith({
@@ -1981,6 +1995,8 @@ class TransactionPreset {
     bool clearToAccountId = false,
     double? toAmount,
     bool clearToAmount = false,
+    String? amountMode,
+    DateTime? lastUsedAt,
   }) =>
       TransactionPreset(
         id: id,
@@ -1998,6 +2014,8 @@ class TransactionPreset {
         toAccountId:
             clearToAccountId ? null : (toAccountId ?? this.toAccountId),
         toAmount: clearToAmount ? null : (toAmount ?? this.toAmount),
+        amountMode: amountMode ?? this.amountMode,
+        lastUsedAt: lastUsedAt ?? this.lastUsedAt,
       );
 }
 

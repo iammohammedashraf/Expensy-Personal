@@ -3475,6 +3475,7 @@ class AppProvider extends ChangeNotifier {
       if (debit == null) {
         throw const FormatException('Invalid transfer preset accounts or amount.');
       }
+      await touchPresetUsage(preset);
       return debit;
     }
 
@@ -3495,7 +3496,20 @@ class AppProvider extends ChangeNotifier {
     );
 
     await addTransaction(tx);
+    await touchPresetUsage(preset);
     return tx;
+  }
+
+  /// Records that a template was used. Only the manager row reads it; the
+  /// ordering on Home is his, so this never moves a chip.
+  Future<void> touchPresetUsage(TransactionPreset preset) async {
+    final touched = preset.copyWith(lastUsedAt: DateTime.now());
+    await DBHelper.updatePreset(touched);
+    final i = presets.indexWhere((p) => p.id == preset.id);
+    if (i >= 0) {
+      presets[i] = touched;
+      notifyListeners();
+    }
   }
 
   // ── Splits ────────────────────────────────────────────────────────────

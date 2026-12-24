@@ -76,7 +76,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 47;
+  static const int currentSchemaVersion = 48;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -291,6 +291,12 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(billShares);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_bs_transaction_id ON bill_shares(transaction_id);');
+          }
+          if (from < 48) {
+            await m.addColumn(
+                transactionPresets, transactionPresets.amountMode);
+            await m.addColumn(
+                transactionPresets, transactionPresets.lastUsedAt);
           }
         },
         beforeOpen: (details) async {
