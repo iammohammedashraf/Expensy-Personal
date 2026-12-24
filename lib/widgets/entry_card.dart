@@ -126,6 +126,8 @@ class _EntryCardState extends State<EntryCard> {
       // keypad and the action, and a phone should not have to scroll to see
       // the pills that belong to the field above them.
       maxHeightFactor: 0.94,
+      // One continuous card: no rule between the fields and the action.
+      pinnedDivider: false,
       pinnedBottom: pinned.isEmpty
           ? null
           : Column(

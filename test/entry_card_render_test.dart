@@ -18,7 +18,10 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/assets_screen.dart';
 import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/wishlist_screen.dart';
+import 'package:expensy/theme/glass.dart';
+import 'package:expensy/widgets/savings_goal_sheet.dart';
 import 'package:expensy/widgets/entry_card.dart';
 
 import 'support/capture.dart';
@@ -145,6 +148,28 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the wishlist form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-wish-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The savings goal card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const GoalsScreen(), locale));
+      await settle(tester);
+
+      showGlassSheet(tester.element(find.byType(GoalsScreen)),
+          builder: (_) => const SavingsGoalSheet());
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the savings goal form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-goal-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });
