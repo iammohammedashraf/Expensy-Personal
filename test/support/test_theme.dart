@@ -75,8 +75,16 @@ Future<void> _loadFontFiles() async {
   // test placeholder, which is far wider than any real face and overflows rows
   // that fit on a phone. Serving the bundled Latin face under that name keeps
   // the frame's metrics real.
+  // The Arabic faces ride along under the same name. A phone's default face
+  // carries Arabic-Indic figures; this one did not, so an Arabic amount that
+  // asks for tabular figures drew empty boxes while the keypad and the dates,
+  // which set their own family, were fine. Coverage is what was missing, and a
+  // family in Flutter is a list: the Latin face answers for Latin, these answer
+  // for the Arabic block, and neither changes the other's metrics.
   final systemLatin = FontLoader('Roboto')
-    ..addFont(bytes('assets/fonts/Inter.ttf'));
+    ..addFont(bytes('assets/fonts/Inter.ttf'))
+    ..addFont(bytes('assets/fonts/NotoSansArabic.ttf'))
+    ..addFont(bytes('assets/fonts/Tajawal-Regular.ttf'));
   await systemLatin.load();
   final tajawal = FontLoader(kArabicFontFamily);
   for (final weight in ['Regular', 'Medium', 'Bold', 'ExtraBold']) {
