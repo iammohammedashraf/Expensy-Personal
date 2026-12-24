@@ -33,12 +33,20 @@ class Numerals {
   /// Whether the language the app is drawing in is Arabic.
   static bool _languageArabic = false;
 
+  /// The interface language itself, for a formatter that was given no locale.
+  static String? _languageCode;
+
   /// A value a test or a fixture pinned through [setArabicIndic]. The next
   /// [setLanguageCode] clears it, exactly as it always did.
   static bool? _forced;
 
   /// Whether the app is writing Arabic-Indic numerals right now.
   static bool get arabicIndic => _arabicIndic;
+
+  /// The interface language last handed to [setLanguageCode], so a date built
+  /// without one is written in the screen's words rather than in whatever the
+  /// process-wide `Intl.defaultLocale` happens to be.
+  static String? get languageCode => _languageCode;
 
   /// The setting in force, for a screen that has to draw which one is picked.
   static NumeralStyle get style => _style;
@@ -77,6 +85,7 @@ class Numerals {
   /// setting the language still decides what "auto" means; it does not decide
   /// the digits on its own.
   static void setLanguageCode(String? code) {
+    _languageCode = (code == null || code.isEmpty) ? null : code;
     final c = (code ?? '').toLowerCase();
     _languageArabic = c == 'ar' || c.startsWith('ar-') || c.startsWith('ar_');
     _forced = null;
@@ -249,8 +258,13 @@ class Numerals {
 /// code off the tree must call `initializeDateFormatting(locale)` itself or
 /// throw LocaleDataException for Arabic. Inside the app, this just works.
 class AppDate extends DateFormat {
+  /// The locale is the caller's when it names one, and the app's interface
+  /// language otherwise. It is deliberately not `Intl.defaultLocale`: a screen
+  /// that was told to draw Arabic must spell its months in Arabic even where
+  /// nothing set that global - a frame harness, a background isolate, a test.
+  /// The budgets card's due line read "٣١ Dec" for exactly that reason.
   AppDate([String? newPattern, String? locale])
-      : super(_displayPattern(newPattern), locale);
+      : super(_displayPattern(newPattern), locale ?? Numerals.languageCode);
 
   static String? _displayPattern(String? pattern) {
     if (pattern == null || !pattern.contains('MMM')) return pattern;

@@ -16,6 +16,8 @@
 //   the budgets card's due line and day count
 import 'dart:convert';
 
+import 'package:intl/intl.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +29,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
+import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/home_screen.dart';
 import 'package:expensy/screens/position_screen.dart';
@@ -261,5 +264,68 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expectArabicDates(tester, 'the position sheet');
+  });
+
+  // The budgets screen draws its own overall pacing card, and its due line is
+  // the same l10n key Home uses - fixed on Home, left Latin here, reading
+  // "مستحقة قبل ٣١ Dec". The card is named on its own so the next surface that
+  // copies this line has a test to fail against.
+  testWidgets('the budgets screen writes its due line in Arabic',
+      (tester) async {
+    await loadTestFonts();
+    tester.view.physicalSize = const Size(1170, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final app = await seedArabic();
+    final now = DateTime.now();
+    await app.addBudget(Budget(
+      id: 'b_overall',
+      categoryId: '',
+      amount: 6000,
+      period: 'monthly',
+      createdAt: DateTime(now.year, now.month, 1),
+    ));
+    await app.addRecurring(RecurringPayment(
+      id: 'r_bill',
+      name: 'Internet',
+      accountId: app.accounts.first.id,
+      categoryId: app.categories.first.id,
+      amount: 450,
+      paymentType: 'expense',
+      freqVal: 1,
+      freqUnit: 'months',
+      startDate: DateTime(now.year, now.month, 1),
+      nextDate: DateTime(now.year, now.month + 1, 0),
+    ));
+    await app.load();
+    // The screen's language is the app setting; the process-wide Intl default
+    // is not part of that contract. A frame harness that never touched the
+    // global is where this line was caught reading "Dec", so the test starts
+    // from the same place: Arabic screen, default locale left alone.
+    Intl.defaultLocale = 'en_US';
+    addTearDown(() => Intl.defaultLocale = null);
+    await tester.pumpWidget(host(app, const BudgetScreen()));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expectArabicDates(tester, 'the budgets screen');
+
+    final lines = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .toList();
+    final dueLine = lines.where((d) => d.contains('مستحقة قبل')).toList();
+    expect(dueLine, isNotEmpty,
+        reason: 'the budgets screen prints its due line');
+    for (final line in dueLine) {
+      expect(_arabicIndic.hasMatch(line), isTrue,
+          reason: 'the due date is in the app numerals: "$line"');
+      expect(line.contains('ديسمبر') || line.contains('يناير'), isTrue,
+          reason: 'the month is the screen\'s word for it, not the global '
+              'locale\'s: "$line"');
+    }
+    await captureFrame(tester, 'dates-budgets-ar',
+        onStage: find.text(dueLine.first));
   });
 }

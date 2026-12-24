@@ -244,10 +244,11 @@ class _BudgetScreenState extends State<BudgetScreen> {
                           child: Text(
                             l10n.pacing_afterCommitted(
                               formatAmount(overallPacing.committed, cur),
-                              AppDate('d MMM').format(DateTime(
-                                  DateTime.now().year,
-                                  DateTime.now().month + 1,
-                                  0)),
+                              AppDate('d MMM',
+                                      Localizations.localeOf(context)
+                                          .languageCode)
+                                  .format(DateTime(DateTime.now().year,
+                                      DateTime.now().month + 1, 0)),
                             ),
                             style: TextStyle(
                               fontSize: 11,
@@ -603,7 +604,7 @@ class _BudgetPacingRow extends StatelessWidget {
         statusIcon = Icons.check_circle_outline_rounded;
         statusMessage = l10n.pacing_safeToSpend(
           formatAmount(pacing.safeDailyAllowance, cur),
-          pacing.daysRemaining.toString(),
+          Numerals.count(pacing.daysRemaining),
         );
         break;
       case BudgetPacingStatus.caution:
