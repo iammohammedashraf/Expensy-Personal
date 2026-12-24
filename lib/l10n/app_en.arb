@@ -1277,7 +1277,7 @@
   "transactions_maxAmount": "Max Amount",
   "transactions_applyFilters": "Apply Filters",
   "presets_new": "New",
-  "presets_presetName": "Preset Name (e.g. Morning Coffee)",
+  "presets_presetName": "Template name (e.g. Morning coffee)",
   "presets_defaultAmount": "Default Amount",
   "savings_goalName": "Goal Name",
   "savings_goalNameHint": "e.g. New Car, Vacation",
@@ -1358,9 +1358,9 @@
       }
     }
   },
-  "presets_createPreset": "Create Preset",
-  "presets_editQuickPreset": "Edit Quick Preset",
-  "presets_newQuickPreset": "New Quick Preset",
+  "presets_createPreset": "Create template",
+  "presets_editQuickPreset": "Edit template",
+  "presets_newQuickPreset": "New template",
   "savings_addContribution": "Add Contribution",
   "savings_withdrawFromGoal": "Withdraw from Goal",
   "savings_contribution": "Contribution",
@@ -1368,7 +1368,7 @@
   "savings_unknownAccount": "Unknown Account",
   "savings_fromAccount": "From Account",
   "savings_toAccount": "To Account",
-  "presets_quickLog": "Quick Log",
+  "presets_quickLog": "Templates",
   "accounts_dueOnDay": "Due on {day}",
   "@accounts_dueOnDay": {
     "placeholders": {
