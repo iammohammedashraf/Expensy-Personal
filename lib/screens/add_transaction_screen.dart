@@ -1373,44 +1373,16 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   /// is set, and a quiet way to add one when there is none. Tapping either
   /// opens the sheet that holds the amount and the account that pays it.
   Widget _feeChip(AppLocalizations l10n, Color accent, AppProvider app) {
-    final text = _feeCtrl.text.trim();
-    final fee = parseAmountText(text) ?? 0;
-    final on = text.isNotEmpty && fee > 0;
-    final label = on
-        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, emberCurrencyLabel(
-            _currency.isEmpty ? app.settings.currency : _currency,
-            Localizations.localeOf(context).languageCode))}'
-        : '+ ${l10n.entry_row_extraFee}';
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: GestureDetector(
-        key: const Key('feeChip'),
-        behavior: HitTestBehavior.opaque,
-        onTap: _openFeeSheet,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: on ? Ember.tint(accent, 0.14) : Ember.tint(accent, 0.06),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-                color: on ? Ember.tint(accent, 0.45) : Ember.tint(accent, 0.28)),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.request_quote_outlined,
-                size: 13,
-                color: on ? accent : Ember.tint(accent, 0.75)),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: on ? accent : Ember.tint(accent, 0.85),
-                fontSize: 12,
-                fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-              ),
-            ),
-          ]),
-        ),
-      ),
+    // The same chip every other window draws. This row used to be a copy of
+    // the chip's label code, which meant the widget's fix did not reach the
+    // screen he enters most money on, and the copy would drift the next time
+    // the label changed.
+    return EntryFeeChip(
+      key: const Key('feeChip'),
+      amountText: _feeCtrl.text,
+      currency: _currency.isEmpty ? app.settings.currency : _currency,
+      accent: accent,
+      onTap: _openFeeSheet,
     );
   }
 
