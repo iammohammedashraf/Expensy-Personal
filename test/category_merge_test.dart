@@ -2,8 +2,11 @@
 // an import or an older backup wrote with the same name under an id of its
 // own. These prove the merge that makes them one row, and the Arabic name a
 // row without one is given - both on a database that is already imported.
+import 'dart:io';
+
 import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:expensy/database/app_database.dart';
@@ -131,5 +134,37 @@ void main() {
     expect(byId['imported_home'], 'البيت');
     expect(byId['imported_unknown'], '',
         reason: 'a name the app does not know is left as it is');
+  });
+
+  test('a database at 47 merges the pair on its first launch at 48', () async {
+    // His case: the duplicates are already in the file. The merge is in the
+    // upgrade, so it runs once, on the first launch of the new build.
+    final dir = Directory.systemTemp.createTempSync('qirsh_cat_merge');
+    final file = File(p.join(dir.path, 'qirsh.sqlite'));
+    final before = AppDatabase(NativeDatabase(file));
+    AppDatabase.setInstanceForTesting(before);
+    await before.ensureSystemCategories();
+    await before.insertMap('categories', {
+      'id': 'imported_health',
+      'name': 'Healthcare',
+      'name_ar': '',
+      'type': 'expense',
+      'color_value': 0xFF0D2B45,
+      'icon_code_point': 0,
+      'order_index': 91,
+    });
+    await before.customStatement('PRAGMA user_version = 47');
+    await before.close();
+
+    final after = AppDatabase(NativeDatabase(file));
+    AppDatabase.setInstanceForTesting(after);
+    await after.customSelect('SELECT 1').get(); // opens and migrates
+    final rows = await after
+        .customSelect("SELECT id, name_ar FROM categories WHERE name = 'Healthcare'")
+        .get();
+    expect(rows.length, 1, reason: 'the upgrade merged the pair');
+    expect(rows.single.data['name_ar'], 'الصحة');
+    await after.close();
+    dir.deleteSync(recursive: true);
   });
 }
