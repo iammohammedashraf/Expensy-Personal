@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/widgets/app_numeric_keypad.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/card_detail_screen.dart';
@@ -152,11 +154,14 @@ void main() {
     await open(tester);
     await tester.tap(find.byKey(const Key('feeChip')));
     await settle(tester);
-    expect(find.byKey(const Key('feeSheetTitle')), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('feeSheetAmount')), '25');
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('feeSameAccount')));
-    await settle(tester);
+    expect(find.byType(EntryCard), findsOneWidget);
+    // The fee is typed on the card's own keypad now.
+    final pad = find.byType(AppNumericKeypad);
+    for (final digit in ['2', '5']) {
+      await tester.tap(
+          find.descendant(of: pad, matching: find.text(Numerals.digits(digit))).first);
+      await settle(tester, steps: 2);
+    }
     await captureFrame(tester, 'fee-3-sheet-set');
   });
 
@@ -165,10 +170,12 @@ void main() {
     await open(tester);
     await tester.tap(find.byKey(const Key('feeChip')));
     await settle(tester);
-    await tester.enterText(find.byKey(const Key('feeSheetAmount')), '25');
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const Key('feeSameAccount')));
-    await tester.pump(const Duration(milliseconds: 100));
+    final pad = find.byType(AppNumericKeypad);
+    for (final digit in ['2', '5']) {
+      await tester.tap(
+          find.descendant(of: pad, matching: find.text(Numerals.digits(digit))).first);
+      await settle(tester, steps: 2);
+    }
     await tester.tap(find.byKey(const Key('feeSheetDone')));
     await settle(tester);
     expect(find.textContaining('25.00'), findsWidgets);
