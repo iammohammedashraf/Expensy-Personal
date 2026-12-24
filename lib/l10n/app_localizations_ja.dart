@@ -4944,6 +4944,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get card_instalmentEveryN => 'Every (months)';
 
   @override
+  String get card_instalmentInterestLabel => 'Interest';
+
+  @override
+  String get card_instalmentInterestNone => '+ Interest';
+
+  @override
+  String get card_instalmentAdvanceFeeLabel => 'Advance fees';
+
+  @override
+  String get card_instalmentExtraFeeWhere => 'Charged today from an account';
+
+  @override
+  String get card_instalmentAdvanceFeeWhere =>
+      'Paid today with the down payment';
+
+  @override
   String get card_instalmentInterestPct => 'Interest / admin fee (optional)';
 
   @override

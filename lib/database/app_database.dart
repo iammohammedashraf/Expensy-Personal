@@ -80,7 +80,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 49 is the bank reader's schema, already on main; this branch is 50's
   // successor, so it takes 51.
-  static const int currentSchemaVersion = 51;
+  static const int currentSchemaVersion = 52;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -231,6 +231,34 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(balanceEdits);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_be_account ON balance_edits(account_id);');
+          }
+          if (from < 52) {
+            // An instalment plan keeps its own interest now: a rate on what is
+            // financed, or a fixed amount financed the same way. Additive only
+            // - two nullable columns, nothing rewritten, and every plan
+            // written before this build reads exactly as it did.
+            final cols = await customSelect(
+                'PRAGMA table_info(recurring_payments)').get();
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'interest_type')) {
+              await m.addColumn(
+                  recurringPayments, recurringPayments.interestType);
+            }
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'interest_value')) {
+              await m.addColumn(
+                  recurringPayments, recurringPayments.interestValue);
+            }
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'extra_fee_amount')) {
+              await m.addColumn(
+                  recurringPayments, recurringPayments.extraFeeAmount);
+            }
+            if (cols.isNotEmpty &&
+                !cols.any((c) => c.data['name'] == 'advance_fee_amount')) {
+              await m.addColumn(
+                  recurringPayments, recurringPayments.advanceFeeAmount);
+            }
           }
           if (from < 51) {
             // Which instalment a payment settled, so a payment made in one

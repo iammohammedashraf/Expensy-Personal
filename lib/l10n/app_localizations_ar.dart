@@ -5075,6 +5075,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get card_instalmentEveryN => 'كل (شهور)';
 
   @override
+  String get card_instalmentInterestLabel => 'فائدة';
+
+  @override
+  String get card_instalmentInterestNone => '+ فائدة';
+
+  @override
+  String get card_instalmentAdvanceFeeLabel => 'رسوم مدفوعة مقدمًا';
+
+  @override
+  String get card_instalmentExtraFeeWhere => 'تُخصم اليوم من حساب';
+
+  @override
+  String get card_instalmentAdvanceFeeWhere => 'تُدفع اليوم مع المقدم';
+
+  @override
   String get card_instalmentInterestPct => 'فائدة / رسوم إدارية (اختياري)';
 
   @override

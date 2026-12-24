@@ -8742,6 +8742,36 @@ abstract class AppLocalizations {
   /// **'Every (months)'**
   String get card_instalmentEveryN;
 
+  /// No description provided for @card_instalmentInterestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get card_instalmentInterestLabel;
+
+  /// No description provided for @card_instalmentInterestNone.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Interest'**
+  String get card_instalmentInterestNone;
+
+  /// No description provided for @card_instalmentAdvanceFeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance fees'**
+  String get card_instalmentAdvanceFeeLabel;
+
+  /// No description provided for @card_instalmentExtraFeeWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged today from an account'**
+  String get card_instalmentExtraFeeWhere;
+
+  /// No description provided for @card_instalmentAdvanceFeeWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid today with the down payment'**
+  String get card_instalmentAdvanceFeeWhere;
+
   /// No description provided for @card_instalmentInterestPct.
   ///
   /// In en, this message translates to:

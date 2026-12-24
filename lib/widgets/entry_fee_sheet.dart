@@ -46,6 +46,15 @@ Future<EntryFeeResult?> showEntryFeeSheet(
   required String currencyCode,
   required String sameAccountName,
   required List<Account> accounts,
+  /// True when the number being collected is a percentage of what is financed
+  /// rather than an amount. The row that opens the sheet owns the choice.
+  bool percent = false,
+  /// The line at the top. Defaults to the extra fee, which is what most
+  /// windows collect.
+  String? title,
+  /// False when the value is not charged from an account - the plan's interest
+  /// is financed, so there is no account to pick.
+  bool showAccount = true,
 }) {
   return showGlassSheet<EntryFeeResult>(
     context,
@@ -57,6 +66,9 @@ Future<EntryFeeResult?> showEntryFeeSheet(
       currencyCode: currencyCode,
       sameAccountName: sameAccountName,
       accounts: accounts,
+      percent: percent,
+      title: title,
+      showAccount: showAccount,
     ),
   );
 }
@@ -104,6 +116,9 @@ class _EntryFeeSheet extends StatefulWidget {
   final String currencyCode;
   final String sameAccountName;
   final List<Account> accounts;
+  final bool percent;
+  final String? title;
+  final bool showAccount;
 
   const _EntryFeeSheet({
     required this.amountText,
@@ -113,6 +128,9 @@ class _EntryFeeSheet extends StatefulWidget {
     required this.currencyCode,
     required this.sameAccountName,
     required this.accounts,
+    this.percent = false,
+    this.title,
+    this.showAccount = true,
   });
 
   @override
@@ -137,7 +155,10 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final localeName = Localizations.localeOf(context).languageCode;
-    final currencyLabel = emberCurrencyLabel(widget.currency, localeName);
+    // A percentage has no currency: the badge says so, and the sheet collects
+    // the number alone.
+    final currencyLabel =
+        widget.percent ? '%' : emberCurrencyLabel(widget.currency, localeName);
     final eligible = widget.currencyCode.isEmpty
         ? widget.accounts
         : widget.accounts
@@ -163,7 +184,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
         : '${l10n.add_transaction_otherAccount} · ${chosen.name}';
 
     return EntryCard(
-      title: l10n.entry_row_extraFee,
+      title: widget.title ?? l10n.entry_row_extraFee,
       titleAction: _ctrl.text.trim().isEmpty
           ? null
           : IconButton(
@@ -173,6 +194,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
                   const EntryFeeResult(amountText: '', target: 'same')),
             ),
       hero: EntryAmountHero(
+        key: const Key('feeSheetHero'),
         controller: _ctrl,
         currencyLabel: currencyLabel,
         eyebrow: l10n.add_transaction_amount,
@@ -181,6 +203,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
         onTapAmount: () => setState(() => _showKeypad = true),
       ),
       rows: [
+        if (!widget.percent && widget.showAccount)
         EntryChoiceRow(
           icon: Icons.account_balance_wallet_outlined,
           label: l10n.add_transaction_feePaidFrom,
@@ -212,7 +235,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
             });
           },
         ),
-        if (_target == 'other' && eligible.isEmpty)
+        if (!widget.percent && widget.showAccount && _target == 'other' && eligible.isEmpty)
           EntryChoiceRow(
             icon: Icons.info_outline_rounded,
             label: l10n.add_transaction_feePaidFrom,
@@ -223,6 +246,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
       ],
       keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
           ? AppNumericKeypad(
+              key: const Key('feeSheetKeypad'),
               compact: true,
               controller: _ctrl,
               onChanged: (_) => setState(() {}),
@@ -266,6 +290,9 @@ class EntryFeeChip extends StatelessWidget {
   final bool available;
   final VoidCallback? onUnavailable;
 
+  /// What the chip is, on a screen that carries more than one charge.
+  final String? label;
+
   const EntryFeeChip({
     super.key,
     required this.amountText,
@@ -274,6 +301,7 @@ class EntryFeeChip extends StatelessWidget {
     this.onTap,
     this.available = true,
     this.onUnavailable,
+    this.label,
   });
 
   @override
@@ -287,9 +315,10 @@ class EntryFeeChip extends StatelessWidget {
     // «جنيه مصري» everywhere else, and one of them did.
     final unit = emberCurrencyLabel(
         currency, Localizations.localeOf(context).languageCode);
-    final label = on
-        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, unit)}'
-        : '+ ${l10n.entry_row_extraFee}';
+    final name = label ?? l10n.entry_row_extraFee;
+    final chipLabel = on
+        ? '$name · ${formatAmount(fee, unit)}'
+        : '+ $name';
     final tint = available ? accent : Ember.tint(accent, 0.45);
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -310,7 +339,7 @@ class EntryFeeChip extends StatelessWidget {
                 color: on ? tint : Ember.tint(accent, 0.75)),
             const SizedBox(width: 5),
             Text(
-              label,
+              chipLabel,
               key: const Key('feeChipLabel'),
               style: TextStyle(
                 color: on ? tint : Ember.tint(accent, 0.85),

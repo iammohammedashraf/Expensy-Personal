@@ -17,6 +17,7 @@ import '../theme/ember_motion.dart';
 import 'entry_card.dart';
 import 'entry_fee_sheet.dart';
 import 'app_numeric_keypad.dart';
+import '../utils/instalment_math.dart';
 import '../utils/numerals.dart';
 
 /// Instalment dates of [plan] that fall inside month [m] (first of month).
@@ -399,7 +400,12 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
 
 class InstalmentPurchaseSheet extends StatefulWidget {
   final Account card;
-  const InstalmentPurchaseSheet({super.key, required this.card});
+
+  /// A plan being reopened: its three lines are read back into the sheet, so
+  /// what he entered is what he sees.
+  final RecurringPayment? existing;
+
+  const InstalmentPurchaseSheet({super.key, required this.card, this.existing});
 
   @override
   State<InstalmentPurchaseSheet> createState() =>
@@ -418,15 +424,46 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   bool _reminderEnabled = false;
   bool _alignToStatement = false;
   bool _submitted = false;
-  bool _feeFixed = false; // false = percent, true = fixed amount added once
+  /// The interest's unit: a rate on what is financed, or a fixed amount
+  /// financed and spread the same way.
+  bool _interestFixed = false;
 
-  /// The bank's charge on the down payment - the money that actually leaves
-  /// the card. It is not the plan's interest: that field keeps its own name and
-  /// its own row, and this is the only thing on this sheet called a fee.
+  /// The interest as typed, in whichever unit the row is set to.
+  String _interestText = '';
+
+  /// The extra fee, charged today from an account.
   String _extraFeeText = '';
+
+  /// The advance fees, paid today together with the down payment.
+  String _advanceFeeText = '';
+  String _advanceFeeTarget = 'same';
+  String? _advanceFeeOtherId;
   String _extraFeeTarget = 'same';
   String? _extraFeeOtherId;
   bool _showKeypad = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final plan = widget.existing;
+    if (plan == null) return;
+    _nameCtrl.text = plan.name;
+    _monthsCtrl.text = '${plan.totalPayments ?? 12}';
+    _everyCtrl.text = '${plan.freqVal}';
+    _reminderEnabled = plan.reminderEnabled;
+    _first = plan.startDate;
+    _categoryId = plan.categoryId;
+    _interestFixed = plan.interestType == 'amount';
+    _interestText = _plain(plan.interestValue);
+    _extraFeeText = _plain(plan.extraFeeAmount);
+    _advanceFeeText = _plain(plan.advanceFeeAmount);
+  }
+
+  /// A stored amount as the sheet shows it: no trailing zeros.
+  String _plain(double? v) {
+    if (v == null || v <= 0) return '';
+    return v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+  }
 
   @override
   void dispose() {
@@ -447,20 +484,34 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     return v < 1 ? 1 : v;
   }
 
-  double get _interestPct =>
-      parseAmountText(_interestCtrl.text.replaceAll(',', '').trim()) ?? 0;
+  double get _interestValue =>
+      parseAmountText(_interestText.replaceAll(',', '').trim()) ?? 0;
+
+  double get _extraFeeValue =>
+      parseAmountText(_extraFeeText.replaceAll(',', '').trim()) ?? 0;
+
+  double get _advanceFeeValue =>
+      parseAmountText(_advanceFeeText.replaceAll(',', '').trim()) ?? 0;
   double get _down =>
       parseAmountText(_downCtrl.text.replaceAll(',', '').trim()) ?? 0;
 
   /// Amount actually financed after the down payment, plus interest/fees.
-  double get _financed {
-    final principal = _total - _down.clamp(0, _total);
-    return _feeFixed
-        ? principal + _interestPct
-        : principal * (1 + _interestPct / 100);
-  }
+  /// What is repaid across the instalments, from `instalment_math` so the
+  /// arithmetic can be proven without a widget tree.
+  double get _financed => instalmentFinanced(
+        total: _total,
+        down: _down,
+        interest: _interestValue,
+        interestFixed: _interestFixed,
+      );
 
-  double get _monthly => _months <= 0 ? 0 : _financed / _months;
+  double get _monthly => instalmentMonthly(
+        total: _total,
+        down: _down,
+        interest: _interestValue,
+        interestFixed: _interestFixed,
+        months: _months,
+      );
 
   /// First payment date actually used for the plan. When the user turns on
   /// statement-cycle billing, the plan posts on the card's statement day:
@@ -502,6 +553,79 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     return last;
   }
 
+  /// A number in its unit: a percentage, or an amount in the card's currency.
+  String _amountInUnit(
+      AppLocalizations l10n, String text, bool fixed, String currencyLabel) {
+    final v = parseAmountText(text.replaceAll(',', '').trim()) ?? 0;
+    if (v <= 0) return l10n.card_instalmentInterestNone;
+    if (fixed) return formatAmount(v, currencyLabel);
+    final trimmed =
+        v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+    return '$trimmed%';
+  }
+
+  Future<void> _openInterestSheet() async {
+    final app = context.read<AppProvider>();
+    final code = widget.card.currency.isEmpty
+        ? app.settings.currency
+        : widget.card.currency;
+    final res = await showEntryFeeSheet(
+      context,
+      amountText: _interestText,
+      target: 'same',
+      otherId: null,
+      currency: emberCurrencyLabel(
+          code, Localizations.localeOf(context).languageCode),
+      currencyCode: code,
+      sameAccountName: widget.card.name,
+      accounts: const [],
+      percent: !_interestFixed,
+      title: AppLocalizations.of(context)!.card_instalmentInterestLabel,
+      // Interest is financed, not charged from an account.
+      showAccount: false,
+    );
+    if (res == null) return;
+    setState(() => _interestText = res.amountText);
+  }
+
+  Future<void> _openChargeSheet({required bool advance}) async {
+    final app = context.read<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final code = widget.card.currency.isEmpty
+        ? app.settings.currency
+        : widget.card.currency;
+    final res = await showEntryFeeSheet(
+      context,
+      amountText: advance ? _advanceFeeText : _extraFeeText,
+      target: advance ? _advanceFeeTarget : _extraFeeTarget,
+      otherId: advance ? _advanceFeeOtherId : _extraFeeOtherId,
+      currency: emberCurrencyLabel(
+          code, Localizations.localeOf(context).languageCode),
+      currencyCode: code,
+      sameAccountName: widget.card.name,
+      accounts: app.spendableAccounts,
+      title: advance
+          ? l10n.card_instalmentAdvanceFeeLabel
+          : l10n.entry_row_extraFee,
+    );
+    if (res == null) return;
+    setState(() {
+      if (advance) {
+        _advanceFeeText = res.amountText;
+        _advanceFeeTarget = res.target;
+        _advanceFeeOtherId = res.otherId;
+      } else {
+        _extraFeeText = res.amountText;
+        _extraFeeTarget = res.target;
+        _extraFeeOtherId = res.otherId;
+      }
+    });
+  }
+
+  Future<void> _openExtraFeeSheet() => _openChargeSheet(advance: false);
+
+  Future<void> _openAdvanceFeeSheet() => _openChargeSheet(advance: true);
+
   Future<void> _save() async {
     setState(() => _submitted = true);
     final l10n = AppLocalizations.of(context)!;
@@ -525,6 +649,13 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
       endDate: _lastPayment,
       notes: '',
       reminderEnabled: _reminderEnabled,
+      // The plan keeps its interest and its charges, so reopening it reads the
+      // same lines it was entered on instead of a bare monthly figure.
+      interestType:
+          _interestValue > 0 ? (_interestFixed ? 'amount' : 'percent') : null,
+      interestValue: _interestValue > 0 ? _interestValue : null,
+      extraFeeAmount: _extraFeeValue > 0 ? _extraFeeValue : null,
+      advanceFeeAmount: _advanceFeeValue > 0 ? _advanceFeeValue : null,
     );
     await app.addRecurring(plan);
 
@@ -545,11 +676,14 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
           date: DateTime.now(),
           currency: currency,
         ),
-        // The charge the bank took on the money that left: a row inside the
-        // down payment, never a second fee on the plan.
-        feeAmount: parseAmountText(_extraFeeText) ?? 0,
+        // Both charges ride inside the down payment: one transaction, two
+        // lines under it - the extra fee and the advance fees.
+        feeAmount: _extraFeeValue,
         feeAccountId:
             _extraFeeTarget == 'other' ? _extraFeeOtherId : widget.card.id,
+        advanceFeeAmount: _advanceFeeValue,
+        advanceFeeAccountId:
+            _advanceFeeTarget == 'other' ? _advanceFeeOtherId : widget.card.id,
       );
     }
     if (mounted) Navigator.pop(context);
@@ -584,28 +718,6 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         dotColor: cardColor,
         onTapAmount: () => setState(() => _showKeypad = true),
       ),
-      underHero: [
-        // The fee is either a percentage or a fixed amount added once, the
-        // same pair the segmented button offered.
-        EntryPills(
-          label: null,
-          accent: cardColor,
-          options: [
-            EntryPillOption(
-              label: '%',
-              selected: !_feeFixed,
-              color: cardColor,
-              onTap: () => setState(() => _feeFixed = false),
-            ),
-            EntryPillOption(
-              label: currencyLabel,
-              selected: _feeFixed,
-              color: cardColor,
-              onTap: () => setState(() => _feeFixed = true),
-            ),
-          ],
-        ),
-      ],
       rows: [
         EntryTextRow(
           rowKey: const Key('instalmentName'),
@@ -635,16 +747,44 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
           accent: cardColor,
           onChanged: (_) => setState(() {}),
         ),
-        EntryTextRow(
-          rowKey: const Key('instalmentInterest'),
+        // Interest, with its unit inside the line it governs: a rate on what
+        // is financed, or a fixed amount financed and spread the same way.
+        EmberRow(
+          key: const Key('instalmentInterest'),
           icon: Icons.percent_rounded,
-          label: _feeFixed
-              ? l10n.card_instalmentInterestPct
-              : l10n.card_instalmentInterestPct,
-          controller: _interestCtrl,
-          hint: _feeFixed ? currencyLabel : '%',
+          label: l10n.card_instalmentInterestLabel,
           accent: cardColor,
-          onChanged: (_) => setState(() {}),
+          trailing: EntryPills(
+            label: null,
+            accent: cardColor,
+            options: [
+              EntryPillOption(
+                label: '%',
+                selected: !_interestFixed,
+                color: cardColor,
+                onTap: () => setState(() => _interestFixed = false),
+              ),
+              EntryPillOption(
+                label: currencyLabel,
+                selected: _interestFixed,
+                color: cardColor,
+                onTap: () => setState(() => _interestFixed = true),
+              ),
+            ],
+          ),
+          onTap: _openInterestSheet,
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, top: 2, bottom: 8),
+          child: Text(
+            _amountInUnit(l10n, _interestText, _interestFixed, currencyLabel),
+            key: const Key('instalmentInterestValue'),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: _interestValue > 0 ? cardColor : Ember.muted,
+            ),
+          ),
         ),
         EntryTextRow(
           rowKey: const Key('instalmentDown'),
@@ -717,42 +857,52 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         ),
       ],
       extras: [
-        // The fee belongs to the down payment, so it appears with one: with no
-        // down payment there is no transaction for it to live inside.
-        if (_down > 0) ...[
+        // The extra fee: an amount charged today from an account, and it
+        // belongs to the down payment, so it appears with one - or with a
+        // charge a reopened plan already carries.
+        if (_down > 0 || _extraFeeValue > 0 || _advanceFeeValue > 0) ...[
           EntryFeeChip(
             key: const Key('instalmentFee'),
             amountText: _extraFeeText,
             currency: currencyLabel,
             accent: cardColor,
-            onTap: () async {
-              final res = await showEntryFeeSheet(
-                context,
-                amountText: _extraFeeText,
-                target: _extraFeeTarget,
-                otherId: _extraFeeOtherId,
-                currency: currencyLabel,
-                currencyCode: currency,
-                sameAccountName: widget.card.name,
-                accounts: app.spendableAccounts,
-              );
-              if (res == null) return;
-              setState(() {
-                _extraFeeText = res.amountText;
-                _extraFeeTarget = res.target;
-                _extraFeeOtherId = res.otherId;
-              });
-            },
+            onTap: _openExtraFeeSheet,
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, top: 4),
+            child: Text(l10n.card_instalmentExtraFeeWhere,
+                style: const TextStyle(fontSize: 11.5, color: Ember.faint)),
+          ),
+          const SizedBox(height: 12),
+          // The advance fees: paid today together with the down payment, and
+          // they do not reduce what is financed.
+          EntryFeeChip(
+            key: const Key('instalmentAdvanceFee'),
+            label: l10n.card_instalmentAdvanceFeeLabel,
+            amountText: _advanceFeeText,
+            currency: currencyLabel,
+            accent: cardColor,
+            onTap: _openAdvanceFeeSheet,
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, top: 4),
+            child: Text(l10n.card_instalmentAdvanceFeeWhere,
+                style: const TextStyle(fontSize: 11.5, color: Ember.faint)),
           ),
           const SizedBox(height: 12),
         ],
-        if (_monthly > 0 && (_interestPct > 0 || _down > 0))
+        if (_monthly > 0 && (_interestValue > 0 || _down > 0))
           Text(
-            l10n.card_instalmentTotalCost(money(
-                _down + _financed + (parseAmountText(_extraFeeText) ?? 0))),
+            // Everything he pays: what leaves today and what is repaid. The
+            // advance fees are cash out today, so they belong here too.
+            l10n.card_instalmentTotalCost(money(instalmentCashToday(
+                    down: _down,
+                    extraFee: _extraFeeValue,
+                    advanceFee: _advanceFeeValue) +
+                _financed)),
             style: const TextStyle(fontSize: 12, color: Ember.muted),
           ),
-        if (_monthly > 0 && (_interestPct > 0 || _down > 0))
+        if (_monthly > 0 && (_interestValue > 0 || _down > 0))
           const SizedBox(height: 6),
         Text(
           l10n.card_instalmentHint,
