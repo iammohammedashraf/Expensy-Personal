@@ -7160,7 +7160,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_trashRetention => 'Trash retention';
 
   @override
-  String settings_trashRetentionDays(int count) {
+  String settings_trashRetentionDays(String count) {
     return '$count days';
   }
 
@@ -7408,7 +7408,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_periodThisMonth => 'This month';
 
   @override
-  String get settings_periodLast30 => 'Last 30 days';
+  String settings_periodLast30(String count) {
+    return 'Last $count days';
+  }
 
   @override
   String get settings_periodAll => 'All time';

@@ -2485,7 +2485,15 @@
   "settings_textSizeLarge": "كبير",
   "settings_periodAsLeft": "زي ما سبتها",
   "settings_periodThisMonth": "الشهر ده",
-  "settings_periodLast30": "آخر ٣٠ يوم",
+  "settings_periodLast30": "آخر {count} يوم",
+  "@settings_periodLast30": {
+    "description": "الفترة الافتراضية: آخر ٣٠ يوم. العدد بيوصل مكتوب بأرقام التطبيق، فالشاشة العربية بتكتب ٣٠ وإعداد 123 بيكتب 30.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "settings_periodAll": "كل الوقت",
   "presets_title": "النماذج الجاهزة",
   "presets_count": "{count} نموذج",

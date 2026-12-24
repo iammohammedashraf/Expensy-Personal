@@ -4369,7 +4369,7 @@
   "@settings_trashRetentionDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "String"
       }
     }
   },
@@ -4574,7 +4574,16 @@
   "settings_textSizeLarge": "Large",
   "settings_periodAsLeft": "As you left it",
   "settings_periodThisMonth": "This month",
-  "settings_periodLast30": "Last 30 days",
+  "settings_periodLast30": "Last {count} days",
+  "@settings_periodLast30": {
+    "description": "The default period: the last 30 days. The count arrives already written in the app's numeral set, so an Arabic screen writes ٣٠ and the 123 setting writes 30.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+
   "settings_periodAll": "All time",
   "presets_title": "Templates",
   "presets_count": "{count} templates",

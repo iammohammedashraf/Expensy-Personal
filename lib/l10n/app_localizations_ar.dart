@@ -7216,7 +7216,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_trashRetention => 'مدة الاحتفاظ في السلة';
 
   @override
-  String settings_trashRetentionDays(int count) {
+  String settings_trashRetentionDays(String count) {
     return '$count يوم';
   }
 
@@ -7467,7 +7467,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_periodThisMonth => 'الشهر ده';
 
   @override
-  String get settings_periodLast30 => 'آخر ٣٠ يوم';
+  String settings_periodLast30(String count) {
+    return 'آخر $count يوم';
+  }
 
   @override
   String get settings_periodAll => 'كل الوقت';

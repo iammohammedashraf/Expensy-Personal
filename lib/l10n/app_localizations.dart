@@ -12012,7 +12012,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} days'**
-  String settings_trashRetentionDays(int count);
+  String settings_trashRetentionDays(String count);
 
   /// No description provided for @settings_keepFor.
   ///
@@ -12404,11 +12404,11 @@ abstract class AppLocalizations {
   /// **'This month'**
   String get settings_periodThisMonth;
 
-  /// No description provided for @settings_periodLast30.
+  /// The default period: the last 30 days. The count arrives already written in the app's numeral set, so an Arabic screen writes ٣٠ and the 123 setting writes 30.
   ///
   /// In en, this message translates to:
-  /// **'Last 30 days'**
-  String get settings_periodLast30;
+  /// **'Last {count} days'**
+  String settings_periodLast30(String count);
 
   /// No description provided for @settings_periodAll.
   ///

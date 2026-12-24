@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:expensy/l10n/app_localizations_ar.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/widgets/version_sheet.dart';
@@ -90,6 +91,20 @@ void main() {
         'statistics_6MonthOverview',
         'settings_textSizePreview',
       ]));
+    });
+
+    test('a label that names a count follows the setting too', () {
+      // The period label and the trash retention label carried their numbers
+      // as ARB literals, a ٣٠ written straight into the copy, so the 123
+      // setting could not reach them. They take the count from Numerals now,
+      // like every other count the app prints.
+      final ar = AppLocalizationsAr();
+      Numerals.setLanguageCode('ar');
+      expect(ar.settings_periodLast30(Numerals.count(30)), 'آخر ٣٠ يوم');
+      expect(ar.settings_trashRetentionDays(Numerals.count(7)), '٧ يوم');
+      Numerals.setStyle('latin');
+      expect(ar.settings_periodLast30(Numerals.count(30)), 'آخر 30 يوم');
+      expect(ar.settings_trashRetentionDays(Numerals.count(7)), '7 يوم');
     });
   });
 
