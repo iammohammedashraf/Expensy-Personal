@@ -2702,11 +2702,22 @@ class EmberMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final raw = text.trim();
-    // The unit is the last space-separated word; a sign stays with the figure
-    // it belongs to.
+    // The run is two pieces - the figure and its unit - and which one comes
+    // first is the builder's business, not this widget's: Arabic puts the unit
+    // on the left, English on the right. So the pieces are found by what they
+    // are (the one with digits is the figure), and the spans are laid out in
+    // the order the builder wrote them, which is the order the renderer
+    // measured. A sign stays with the figure it belongs to.
     final cut = raw.lastIndexOf(' ');
-    final figure = cut < 0 ? raw : raw.substring(0, cut);
-    final unit = cut < 0 ? '' : raw.substring(cut + 1);
+    var figure = cut < 0 ? raw : raw.substring(0, cut);
+    var unit = cut < 0 ? '' : raw.substring(cut + 1);
+    final hasDigits = RegExp(r'[0-9\u0660-\u0669]');
+    final unitFirst = cut >= 0 && !hasDigits.hasMatch(figure);
+    if (unitFirst) {
+      final swap = figure;
+      figure = unit;
+      unit = swap;
+    }
     final dot = figure.lastIndexOf('.');
     final whole = dot < 0 ? figure : figure.substring(0, dot);
     final frac = dot < 0 ? '' : figure.substring(dot);
@@ -2719,8 +2730,7 @@ class EmberMoney extends StatelessWidget {
     final base = color ??
         DefaultTextStyle.of(context).style.color ??
         Ember.text;
-    return Text.rich(
-      TextSpan(children: [
+    final figureSpans = <InlineSpan>[
         TextSpan(
             text: whole,
             style: TextStyle(
@@ -2746,15 +2756,28 @@ class EmberMoney extends StatelessWidget {
                   fontWeight: weight,
                   height: 1.0,
                   fontFeatures: figureFeatures)),
-        if (unit.isNotEmpty)
-          TextSpan(
-              text: ' $unit',
-              style: TextStyle(
-                  color: base.withValues(alpha: 0.8),
-                  fontSize: size,
-                  fontWeight: weight,
-                  height: 1.0)),
-      ]),
+    ];
+    final unitSpan = TextSpan(
+        text: unit,
+        style: TextStyle(
+            color: base.withValues(alpha: 0.8),
+            fontSize: size,
+            fontWeight: weight,
+            height: 1.0));
+    return Text.rich(
+      TextSpan(children: unit.isEmpty
+          ? figureSpans
+          : (unitFirst
+              ? <InlineSpan>[
+                  unitSpan,
+                  const TextSpan(text: ' '),
+                  ...figureSpans
+                ]
+              : <InlineSpan>[
+                  ...figureSpans,
+                  const TextSpan(text: ' '),
+                  unitSpan
+                ])),
       textAlign: textAlign,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,

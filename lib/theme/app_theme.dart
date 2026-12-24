@@ -621,13 +621,24 @@ String moneyAmount(num amount, String code, {String sign = ''}) {
       ? '\u2212'
       : (sign.isEmpty ? '' : sign);
   final unit = Numerals.currency(code);
-  // Two isolates, not one. The figure is an isolate of its own so the sign and
-  // the digits stay one object; the whole run is isolated so the unit follows
-  // the figure instead of being pulled to the front of the line. With a single
-  // isolate the Arabic-Indic digits sit at a deeper level than the Arabic unit,
-  // and the bidi algorithm put the unit between the sign and the figure - the
-  // row read "- ج.م ١٬٨٤٠" and looked like a figure with no currency at all.
-  return '\u2066\u2066$lead$body\u2069 $unit\u2069';
+  // Two isolates, and the order of the two pieces follows the language.
+  //
+  // The figure is isolated on its own so the sign and the digits stay one
+  // object. With a single isolate the Arabic-Indic digits sit at a deeper
+  // level than the Arabic unit, and the bidi algorithm put the unit between
+  // the sign and the figure - the row read "- ج.م ١٬٨٤٠" and looked like a
+  // figure with no currency at all.
+  //
+  // Then the piece that comes first: his entry-card rule is number first, then
+  // the currency word, read right to left. In Arabic that puts the unit on the
+  // left of the figure; in English the unit follows the figure as it always
+  // has. Measured with the renderer's own boxes in a bare line, after Arabic
+  // text and before it: the unit sits where the language puts it every time.
+  final figureRun = '\u2066$lead$body\u2069';
+  final unitRun = '\u2066$unit\u2069';
+  return Numerals.arabicIndic
+      ? '\u2066$unitRun $figureRun\u2069'
+      : '\u2066$figureRun $unitRun\u2069';
 }
 
 /// Parses what the user typed in an amount field: thousands commas and
