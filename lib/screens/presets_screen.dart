@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../widgets/flash_on_target.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
@@ -156,7 +157,13 @@ class _PresetsScreenState extends State<PresetsScreen> {
                           return Padding(
                             key: ValueKey(preset.id),
                             padding: const EdgeInsets.only(bottom: 8),
-                            child: _PresetRow(
+                            // A tap from the activity log names this preset by
+                            // id, and its row says "I am here" once.
+                            child: FlashOnTarget(
+                              kind: 'preset',
+                              id: preset.id,
+                              radius: 18,
+                              child: _PresetRow(
                               preset: preset,
                               index: i,
                               onTap: () {
@@ -171,6 +178,7 @@ class _PresetsScreenState extends State<PresetsScreen> {
                               },
                               onDelete: () =>
                                   _confirmDelete(context, preset),
+                              ),
                             ),
                           );
                         },
