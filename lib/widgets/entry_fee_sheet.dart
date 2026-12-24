@@ -125,7 +125,7 @@ class _EntryFeeSheetState extends State<_EntryFeeSheet> {
       hero: EntryAmountHero(
         controller: _ctrl,
         currencyLabel: currencyLabel,
-        eyebrow: '',
+        eyebrow: l10n.add_transaction_amount,
         accent: Ember.accent,
         dotColor: Ember.accent,
         onTapAmount: () => setState(() => _showKeypad = true),

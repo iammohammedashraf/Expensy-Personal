@@ -174,9 +174,11 @@ class _EntryCardState extends State<EntryCard> {
           const SizedBox(height: 14),
           ...widget.extras,
         ],
-        // The strip under the scroll, so the last control can always be
-        // brought clear of the action.
-        if (pinAction) SizedBox(height: _pinnedInset + 8),
+        // The pinned strip sits under the scroll, not over it, so the scroll
+        // needs no room reserved for it: a short card that reserved it showed
+        // a blank band the height of the keypad between its last row and the
+        // keypad.
+
         if (!pinAction) ...[
           const SizedBox(height: 18),
           action,
