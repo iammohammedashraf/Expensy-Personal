@@ -716,9 +716,9 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
             feeAccountId, advanceFeeAccountId);
       }
     } else {
-      // A reopened plan keeps its id: saving it again updates the plan instead
-      // of adding a second one beside it.
-      await app.updateRecurring(plan);
+      // The refusal comes before the plan is written, not after: a save that
+      // refuses and has already rewritten the plan leaves the higher monthly
+      // behind the sheet, and the down payment still on the card.
       final down = _downRow(app, plan.id);
       if (_down <= 0 && down != null) {
         // The money already left the card. Clearing the plan's field cannot
@@ -729,6 +729,9 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
         }
         return;
       }
+      // A reopened plan keeps its id: saving it again updates the plan instead
+      // of adding a second one beside it.
+      await app.updateRecurring(plan);
       if (_down > 0) {
         if (down == null) {
           await _postDownPayment(app, plan.id, name, categoryId, currency,

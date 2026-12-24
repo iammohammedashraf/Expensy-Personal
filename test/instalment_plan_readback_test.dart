@@ -286,4 +286,56 @@ void main() {
     expect(find.textContaining('Total cost'), findsOneWidget,
         reason: 'the total cost belongs on a plan that carries a fee');
   });
+
+  testWidgets('clearing a posted down payment is refused before the plan is '
+      'written', (tester) async {
+    final p = plan(interestType: 'percent', interestValue: 10, price: 12000);
+    await db.insertRecurring(p);
+    final down = AppTransaction(
+      id: 'down_1',
+      type: 'expense',
+      amount: 2000,
+      description: 'Down payment',
+      note: '[instalment:plan_1]',
+      accountId: 'card_1',
+      categoryId: 'cat_tech',
+      date: DateTime(2026, 12, 1),
+      currency: 'EGP',
+    );
+    await db.insertTransaction(down);
+    provider.transactions = [down];
+    provider.recurring = await DBHelper.getRecurring();
+    final before = provider.recurring.single.amount;
+
+    await pump(tester, p);
+
+    // The field is emptied directly: this is about the save path, not about
+    // typing.
+    tester
+        .widget<EntryTextRow>(find.byWidgetPredicate(
+            (w) => w is EntryTextRow && w.rowKey == const Key('instalmentDown')))
+        .controller
+        .text = '';
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('instalmentSave')));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+
+    expect(provider.recurring.single.amount, before,
+        reason: 'a refused save must not have rewritten the plan with the '
+            'monthly it computed without the down payment');
+    expect(provider.recurring, hasLength(1));
+    final rows = await DBHelper.getTransactions();
+    expect(
+        rows.where((t) =>
+            t.note.contains('[instalment:plan_1]') &&
+            (t.feeGroupId == null || t.feeGroupId!.isEmpty)),
+        hasLength(1),
+        reason: 'and the posted down payment is still on the card');
+
+    // The refusal is a snackbar with its own timer; let it run out.
+    await tester.pump(const Duration(seconds: 4));
+  });
 }
