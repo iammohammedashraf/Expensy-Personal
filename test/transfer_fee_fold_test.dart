@@ -10,6 +10,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/widgets/transactions/transaction_row.dart';
 import 'package:expensy/widgets/transfer_pair_tile.dart';
 import 'package:expensy/utils/transfer_pairs.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
@@ -157,7 +158,14 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('Fast food'), findsOneWidget);
+      // The row is named by its category now, and this seed files it under no
+      // seeded category, so it is named by its type. What is pinned is the
+      // payment's own row: the one that carries the fee tab.
+      expect(find.text('Fast food'), findsNothing,
+          reason: 'the description is not a title any more');
+      final paymentRow = find.byWidgetPredicate(
+          (w) => w is TransactionRow && w.data.title == 'Expense');
+      expect(paymentRow, findsOneWidget);
       // Both accounts are named on the row, one pill each, with no amounts
       // split between them.
       // One blended tab names both accounts, in whatever order they were
@@ -201,11 +209,13 @@ void main() {
       await tester.pump();
 
       // The history is a lazy ListView, so scroll to the row first.
-      await tester.scrollUntilVisible(find.text('Fast food'), 300,
+      final paymentRow = find.byWidgetPredicate(
+          (w) => w is TransactionRow && w.data.title == 'Expense');
+      await tester.scrollUntilVisible(paymentRow, 300,
           scrollable: find.byType(Scrollable).first);
       await tester.pump();
       // All: the payment itself is listed, and the fee is a tab on it.
-      expect(find.text('Fast food'), findsOneWidget);
+      expect(paymentRow, findsOneWidget);
       expect(find.text('Transfer fee'), findsNothing);
       expect(find.textContaining('Fee ${formatAmount(1.00, 'EGP')}'), findsOneWidget);
 
