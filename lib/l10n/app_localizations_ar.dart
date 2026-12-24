@@ -1179,6 +1179,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_noDataYet => 'لا توجد بيانات بعد';
 
   @override
+  String get compare_nothingToCompare => 'لا شيء للمقارنة';
+
+  @override
   String get insights_addSomeTransactions => 'أضف بعض المعاملات لرؤية الرؤى';
 
   @override

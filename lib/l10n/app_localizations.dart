@@ -2105,6 +2105,12 @@ abstract class AppLocalizations {
   /// **'No data yet'**
   String get insights_noDataYet;
 
+  /// No description provided for @compare_nothingToCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to compare'**
+  String get compare_nothingToCompare;
+
   /// No description provided for @insights_addSomeTransactions.
   ///
   /// In en, this message translates to:

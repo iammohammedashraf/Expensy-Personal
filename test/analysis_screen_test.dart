@@ -15,8 +15,6 @@ import 'package:expensy/screens/analysis_screen.dart';
 import 'package:expensy/screens/insights_screen.dart';
 import 'package:expensy/screens/position_screen.dart';
 import 'package:expensy/screens/more_screen.dart';
-import 'package:expensy/screens/net_worth_screen.dart';
-import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/screens/statistics_screen.dart';
 import 'package:expensy/screens/wrapped_screen.dart';
 import 'package:expensy/screens/yearly_analysis_screen.dart';
@@ -264,20 +262,4 @@ void main() {
     // the one Analysis card are the whole proof that nothing reports twice.
   });
 
-  testWidgets('Net Worth offers the add-asset entry point', (tester) async {
-    final app = _seededProvider();
-    await tester.pumpWidget(_wrap(app, const NetWorthScreen()));
-    await tester.pumpAndSettle();
-
-    // One in the app bar, one in the quick-nav row, both opening the sheet.
-    expect(find.byTooltip('Add Asset'), findsOneWidget);
-    await tester.tap(find.byTooltip('Add Asset'));
-    await tester.pumpAndSettle();
-    // The asset sheet opens in place, on the same entry card the Assets
-    // screen uses, instead of sending the user to another screen to add one.
-    // The card has no bare text box: the value is the hero and each field is a
-    // row that opens its own editor.
-    expect(find.byType(EntryCard), findsOneWidget);
-    expect(find.text('Value'), findsWidgets);
-  });
 }

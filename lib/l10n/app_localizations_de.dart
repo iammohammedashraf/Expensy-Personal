@@ -1191,6 +1191,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_noDataYet => 'Noch keine Daten';
 
   @override
+  String get compare_nothingToCompare => 'Nothing to compare';
+
+  @override
   String get insights_addSomeTransactions =>
       'Füge einige Transaktionen hinzu, um Einblicke zu sehen';
 

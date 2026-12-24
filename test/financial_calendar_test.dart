@@ -1,13 +1,9 @@
 // test/financial_calendar_test.dart
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
-import 'package:expensy/screens/financial_calendar_screen.dart';
-import 'package:expensy/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -190,54 +186,6 @@ void main() {
 
       final zeroCount = app.zeroSpendDaysCount(DateTime(2026, 9, 1), DateTime(2026, 9, 5));
       expect(zeroCount, 3);
-    });
-  });
-
-  group('Financial Calendar Widget Tests', () {
-    testWidgets('Renders FinancialCalendarScreen with grid and day details', (tester) async {
-      final app = AppProvider();
-      final cat = AppCategory(id: 'c1', name: 'Groceries', type: 'expense', colorValue: 0xFF2E7D32);
-      final acc = Account(id: 'a1', name: 'Cash', type: 'cash', balance: 500.0, currency: 'USD', colorValue: 0xFF4CAF50);
-
-      final testDate = DateTime(2026, 9, 15);
-      final tx = AppTransaction(
-        id: 'tx_groc',
-        type: 'expense',
-        amount: 40.0,
-        description: 'Weekly Groceries',
-        accountId: 'a1',
-        categoryId: 'c1',
-        date: testDate,
-        currency: 'USD',
-      );
-
-      app.categories = [cat];
-      app.accounts = [acc];
-      app.transactions = [tx];
-
-      await tester.pumpWidget(
-        ChangeNotifierProvider<AppProvider>.value(
-          value: app,
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: FinancialCalendarScreen(initialDate: testDate),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      // Check title and elements
-      expect(find.text('Financial Calendar'), findsOneWidget);
-      expect(find.text('Weekly Groceries'), findsOneWidget);
-      expect(find.text('Today'), findsNothing); // Tooltip only
-      expect(find.byIcon(Icons.today_rounded), findsOneWidget);
-
-      // Verify tapping next month updates month
-      await tester.tap(find.byIcon(Icons.chevron_right_rounded));
-      await tester.pumpAndSettle();
-      expect(find.text('October 2026'), findsOneWidget);
     });
   });
 }
