@@ -668,9 +668,10 @@ Future<void> openGam3yaSheet(BuildContext context, Gam3ya? existing) async {
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       side: BorderSide(color: Ember.lineStrong),
     ),
-    builder: (_) => EmberTheme(
-      child: SafeArea(top: false, child: _Gam3yaSheet(existing: existing)),
-    ),
+    // No EmberTheme here: every other entry card inherits the app's own
+    // seeded scheme, and this one was the only sheet forcing the Ember one,
+    // which made its keypad the one that read differently.
+    builder: (_) => SafeArea(top: false, child: _Gam3yaSheet(existing: existing)),
   );
 }
 
