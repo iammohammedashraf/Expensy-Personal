@@ -456,6 +456,21 @@ class _EntrySheetState extends State<_EntrySheet> {
       '${_reminderTime.hour.toString().padLeft(2, '0')}:'
       '${_reminderTime.minute.toString().padLeft(2, '0')}';
 
+  /// True when the reminder's own time has already gone by on the due date, so
+  /// the switch would be on with nothing left to fire.
+  bool get _reminderTimeAlreadyPassedToday {
+    if (_dueDate == null) return false;
+    final now = DateTime.now();
+    if (_dueDate!.year == now.year &&
+        _dueDate!.month == now.month &&
+        _dueDate!.day == now.day) {
+      return now.hour > _reminderTime.hour ||
+          (now.hour == _reminderTime.hour &&
+              now.minute >= _reminderTime.minute);
+    }
+    return false;
+  }
+
   static TimeOfDay _parseTime(String s) {
     final parts = s.split(':');
     return TimeOfDay(
@@ -611,11 +626,14 @@ class _EntrySheetState extends State<_EntrySheet> {
                 lastDate: DateTime.now().add(const Duration(days: 366)));
             if (p != null) setState(() => _date = keepTimeOfDay(p, _date));
           },
-          trailing: ActionChip(
+          trailing: EmberPill(
             key: const Key('lendedTime'),
-            avatar: const Icon(Icons.schedule_outlined, size: 16),
-            label: Text(recordedTimeLabel(_date) ?? ''),
-            onPressed: () async {
+            label: recordedTimeLabel(_date, locale: localeName) ?? 'Add time',
+            icon: Icons.schedule_outlined,
+            accent: lent ? Ember.income : Ember.danger,
+            compact: true,
+            plain: true,
+            onTap: () async {
               final t = await showTimePicker(
                   context: context,
                   initialTime: TimeOfDay.fromDateTime(_date));
@@ -678,10 +696,25 @@ class _EntrySheetState extends State<_EntrySheet> {
           EntryChoiceRow(
             icon: Icons.access_time_rounded,
             label: l10n.lended_person_remindMeAt,
-            value: _reminderTime.format(context),
+            value: recordedTimeLabel(
+                    DateTime(_dueDate!.year, _dueDate!.month, _dueDate!.day,
+                        _reminderTime.hour, _reminderTime.minute),
+                    locale: localeName) ??
+                _reminderTime.format(context),
             placeholder: '',
             accent: lent ? Ember.income : Ember.danger,
             onTap: _pickTime,
+          ),
+        // A reminder whose time has already gone by today will not fire, and
+        // the switch would sit on saying nothing about it.
+        if (_reminderEnabled && _reminderTimeAlreadyPassedToday)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: 6, start: 4),
+            child: Text(
+              l10n.lended_person_thatTimePassed,
+              key: const Key('lendedReminderPast'),
+              style: const TextStyle(color: Ember.warn, fontSize: 12),
+            ),
           ),
       ],
       underHero: [

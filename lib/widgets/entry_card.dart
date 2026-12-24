@@ -22,6 +22,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import 'shared_widgets.dart';
 
 /// The frame. Every entry form draws its contents through this widget.
@@ -457,4 +458,59 @@ class EntryPillOption {
     this.color,
     this.icon,
   });
+}
+
+/// A short list of choices, on the same glass card every other picker uses.
+///
+/// A row on an entry card opens its own editor; for a choice with a handful of
+/// options that editor is a list, not a keyboard. Returns the value picked, or
+/// null when the sheet is dismissed.
+Future<T?> showEmberOptionSheet<T>(
+  BuildContext context, {
+  required String title,
+  required List<(String, T)> options,
+  T? selected,
+}) {
+  return showGlassSheet<T>(
+    context,
+    builder: (ctx) => EmberFloatCard(
+      header: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                  color: Ember.text, fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.close_rounded, size: 18, color: Ember.faint),
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+        ],
+      ),
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final option in options)
+                  EmberRow(
+                    icon: option.$2 == selected
+                        ? Icons.radio_button_checked_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    label: option.$1,
+                    value: '',
+                    accent: Ember.accent,
+                    onTap: () => Navigator.of(ctx).pop(option.$2),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
