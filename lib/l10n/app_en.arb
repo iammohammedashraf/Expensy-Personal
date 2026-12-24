@@ -1191,6 +1191,8 @@
   "loans_lastPayment": "Last payment",
   "loans_account": "Linked Account",
   "loans_monthlyPayment": "Monthly Payment",
+  "loans_nextInstalment": "Next instalment",
+  "loans_overdue": "Overdue",
   "loans_totalPayable": "Total Payable",
   "loans_remaining": "Remaining",
   "loans_paid": "Paid",

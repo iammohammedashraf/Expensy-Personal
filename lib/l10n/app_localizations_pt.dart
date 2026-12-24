@@ -2453,6 +2453,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get loans_monthlyPayment => 'Pagamento mensal';
 
   @override
+  String get loans_nextInstalment => 'Next instalment';
+
+  @override
+  String get loans_overdue => 'Overdue';
+
+  @override
   String get loans_totalPayable => 'Total a pagar';
 
   @override

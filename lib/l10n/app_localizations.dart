@@ -88,8 +88,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -97,9 +96,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -4360,6 +4357,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Monthly Payment'**
   String get loans_monthlyPayment;
+
+  /// No description provided for @loans_nextInstalment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next instalment'**
+  String get loans_nextInstalment;
+
+  /// No description provided for @loans_overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get loans_overdue;
 
   /// No description provided for @loans_totalPayable.
   ///

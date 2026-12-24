@@ -2457,6 +2457,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loans_monthlyPayment => 'Ежемесячный платеж';
 
   @override
+  String get loans_nextInstalment => 'Next instalment';
+
+  @override
+  String get loans_overdue => 'Overdue';
+
+  @override
   String get loans_totalPayable => 'Всего к выплате';
 
   @override

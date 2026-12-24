@@ -2405,6 +2405,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loans_monthlyPayment => '月々の返済額';
 
   @override
+  String get loans_nextInstalment => 'Next instalment';
+
+  @override
+  String get loans_overdue => 'Overdue';
+
+  @override
   String get loans_totalPayable => '返済総額';
 
   @override

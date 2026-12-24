@@ -206,12 +206,28 @@ class _LoanCard extends StatelessWidget {
                               fontSize: 15),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          l10n.recurring_nextDue(
-                              df.format(loan.nextDueDate)),
-                          style: const TextStyle(
-                              fontSize: 11, color: Ember.muted),
-                        ),
+                        // A date the loan actually has: the next month whose
+                        // instalment is not answered yet, or nothing at all
+                        // when the schedule is behind him.
+                        if (app.loanNextDue(loan) != null)
+                          Text(
+                            l10n.recurring_nextDue(
+                                df.format(app.loanNextDue(loan)!)),
+                            style: const TextStyle(
+                                fontSize: 11, color: Ember.muted),
+                          ),
+                        if (app.loanOverdueAmount(loan) > 0) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            '${l10n.loans_overdue} · '
+                            '${formatAmount(app.loanOverdueAmount(loan), cur)}',
+                            key: const Key('loanOverdueMark'),
+                            style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Ember.danger),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -219,14 +235,17 @@ class _LoanCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      // The instalment he is actually asked for, from the
+                      // loan's own schedule - the same figure the payment
+                      // sheet pre-fills.
                       EmberMoney(
-                        formatAmount(loan.monthlyPayment, cur),
+                        formatAmount(app.loanNextInstalmentAmount(loan), cur),
                         size: 15,
                         color: Ember.text,
                         weight: FontWeight.w900,
                       ),
                       Text(
-                        l10n.loans_monthlyPayment,
+                        l10n.loans_nextInstalment,
                         style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,

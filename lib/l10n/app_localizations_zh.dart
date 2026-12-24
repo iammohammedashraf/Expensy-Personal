@@ -2394,6 +2394,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get loans_monthlyPayment => '每月还款';
 
   @override
+  String get loans_nextInstalment => 'Next instalment';
+
+  @override
+  String get loans_overdue => 'Overdue';
+
+  @override
   String get loans_totalPayable => '应还总额';
 
   @override

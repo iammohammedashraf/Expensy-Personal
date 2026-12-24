@@ -2446,6 +2446,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loans_monthlyPayment => 'মাসিক কিস্তি';
 
   @override
+  String get loans_nextInstalment => 'Next instalment';
+
+  @override
+  String get loans_overdue => 'Overdue';
+
+  @override
   String get loans_totalPayable => 'মোট পরিশোধযোগ্য';
 
   @override

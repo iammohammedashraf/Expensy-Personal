@@ -350,6 +350,37 @@ void main() {
   });
 
 
+
+  group('item 9 - next due must be a date the loan actually has', () {
+    test('9a: the 31st in February is the 28th', () async {
+      final l = await addLoan(day: 31);
+      expect(app.loanNextDue(l, today: DateTime(2026, 2, 1)), DateTime(2026, 2, 28));
+    });
+
+    test('9b: the 31st in March is the 31st', () async {
+      final l = await addLoan(day: 31);
+      expect(app.loanNextDue(l, today: DateTime(2026, 3, 1)), DateTime(2026, 3, 31));
+    });
+
+    test('9c: a paid month moves to the next unpaid one', () async {
+      final l = await addLoan();
+      await app.payLoanInstallment(l, amount: 100, date: DateTime(2026, 1, 10));
+      expect(app.loanNextDue(liveLoan(l.id), today: DateTime(2026, 1, 11)),
+          DateTime(2026, 2, 10));
+    });
+
+    test('9d: past the end date there is no date', () async {
+      final l = await addLoan(principal: 400, months: 4);
+      expect(app.loanNextDue(l, today: DateTime(2026, 6, 1)), isNull);
+    });
+
+    test('9e: a settled loan has no next due', () async {
+      final l = await addLoan();
+      await app.updateLoan(liveLoan(l.id).copyWith(isSettled: true));
+      expect(app.loanNextDue(liveLoan(l.id), today: DateTime(2026, 1, 1)), isNull);
+    });
+  });
+
   group('item 11 - no loan may end its schedule with a balance nothing asks for',
       () {
     test('11a: skipping the last instalment closes the loan at zero', () async {

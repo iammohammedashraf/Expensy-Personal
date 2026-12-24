@@ -2459,6 +2459,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loans_monthlyPayment => 'القسط الشهري';
 
   @override
+  String get loans_nextInstalment => 'القسط القادم';
+
+  @override
+  String get loans_overdue => 'متأخر';
+
+  @override
   String get loans_totalPayable => 'إجمالي المستحق';
 
   @override

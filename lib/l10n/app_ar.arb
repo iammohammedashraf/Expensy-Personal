@@ -705,6 +705,8 @@
   "loans_lastPayment": "القسط الأخير",
   "loans_account": "الحساب المرتبط",
   "loans_monthlyPayment": "القسط الشهري",
+  "loans_nextInstalment": "القسط القادم",
+  "loans_overdue": "متأخر",
   "loans_totalPayable": "إجمالي المستحق",
   "loans_remaining": "المتبقي",
   "loans_paid": "المدفوع",

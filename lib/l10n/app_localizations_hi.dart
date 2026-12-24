@@ -2456,6 +2456,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get loans_monthlyPayment => 'मासिक किस्त';
 
   @override
+  String get loans_nextInstalment => 'Next instalment';
+
+  @override
+  String get loans_overdue => 'Overdue';
+
+  @override
   String get loans_totalPayable => 'कुल देय राशि';
 
   @override

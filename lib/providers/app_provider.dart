@@ -5383,6 +5383,28 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// When this loan next asks him for money: the first month from today whose
+  /// instalment is not already answered, on the day the loan actually falls
+  /// due - the 31st in a 31-day month, the month's last day in a shorter one.
+  /// Null when the loan is settled or when its schedule is behind him, which
+  /// is the case that used to print a date the loan did not have.
+  DateTime? loanNextDue(Loan loan, {DateTime? today}) {
+    final now = today ?? DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    if (loan.isSettled) return null;
+    var month = DateTime(now.year, now.month);
+    final start = DateTime(loan.startDate.year, loan.startDate.month);
+    if (month.isBefore(start)) month = start;
+    final end = DateTime(loan.endDate.year, loan.endDate.month);
+    var guard = 0;
+    while (!month.isAfter(end) && guard++ < 240) {
+      final due = loanInstalmentDay(loan, month);
+      if (!due.isBefore(day) && !loanMonthSettled(loan, month)) return due;
+      month = DateTime(month.year, month.month + 1);
+    }
+    return null;
+  }
+
   /// What the instalment falling in [month] actually costs, read from the
   /// loan's own schedule: [Loan.paymentForMonth] honours interest paid up front
   /// or deferred, where the even monthly split would not.
