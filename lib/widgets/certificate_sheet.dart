@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
@@ -12,6 +13,7 @@ import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import 'app_numeric_keypad.dart';
 import 'entry_card.dart';
+import 'entry_fee_sheet.dart';
 import 'fintech_components.dart';
 
 class CertificateSheet extends StatefulWidget {
@@ -39,6 +41,13 @@ class _CertificateSheetState extends State<CertificateSheet> {
   late String _notes;
   bool _showKeypad = true;
 
+  /// The bank's charge on the deposit. Only a new certificate writes a
+  /// transaction here, so only a new one offers it: an edit updates the row it
+  /// already wrote, and a fee added there would have nowhere to go.
+  String _extraFeeText = '';
+  String _extraFeeTarget = 'same';
+  String? _extraFeeOtherId;
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +69,7 @@ class _CertificateSheetState extends State<CertificateSheet> {
     _reminderEnabled = ex?.reminderEnabled ?? false;
     _reminderTime = ex?.reminderTime ?? '09:00';
     _reminderEarlyEnabled = ex?.reminderEarlyEnabled ?? false;
+    _readExistingFee();
     _notes = ex?.notes ?? '';
     _initControllers();
   }
@@ -147,6 +157,30 @@ class _CertificateSheetState extends State<CertificateSheet> {
     _notes = _notesCtrl.text.trim();
   }
 
+
+  /// The charge already on the deposit, for an edit. The edit rewrites the
+  /// deposit, and the rewrite deletes the fee row unless the sheet hands it
+  /// back - the same shape as the payout edit, one level down.
+  void _readExistingFee() {
+    final existing = widget.existing;
+    if (existing == null) return;
+    final app = context.read<AppProvider>();
+    final principal = app.transactions.firstWhereOrNull((t) =>
+        t.description.startsWith('Certificate Principal:') &&
+        (t.certificateId == existing.id ||
+            t.note.contains('[cert:${existing.id}]')));
+    if (principal == null) return;
+    final fee = app.transactions.firstWhereOrNull(
+        (t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(principal.id));
+    if (fee == null) return;
+    _extraFeeText = fee.amount.toStringAsFixed(2);
+    if (app.balanceAccountIdFor(fee.accountId) !=
+        app.balanceAccountIdFor(existing.accountId)) {
+      _extraFeeTarget = 'other';
+      _extraFeeOtherId = fee.accountId;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
@@ -162,6 +196,13 @@ class _CertificateSheetState extends State<CertificateSheet> {
         .cast<Account?>()
         .firstWhere((a) => true, orElse: () => null);
 
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: _currency,
+      sameAccountCurrency: app
+          .accountById(app.balanceAccountIdFor(_accountId ?? ''))
+          ?.currency,
+    );
     return EntryCard(
       title: widget.existing == null
           ? l10n.certificates_addCertificate
@@ -298,6 +339,40 @@ class _CertificateSheetState extends State<CertificateSheet> {
         ),
       ],
       extras: [
+        ...[
+          EntryFeeChip(
+            key: const Key('certificateFee'),
+            amountText: _extraFeeText,
+            currency: emberCurrencyLabel(
+                _currency, Localizations.localeOf(context).languageCode),
+            accent: Ember.income,
+            available: feeDefault.available,
+            onUnavailable: () =>
+                showAppSnackbar(context, l10n.entry_fee_noSameCurrencyAccount),
+            onTap: () async {
+              final res = await showEntryFeeSheet(
+                context,
+                amountText: _extraFeeText,
+                target: _extraFeeTarget == 'same' && feeDefault.target == 'other'
+                    ? 'other'
+                    : _extraFeeTarget,
+                otherId: _extraFeeOtherId ?? feeDefault.otherId,
+                currency: emberCurrencyLabel(
+                    _currency, Localizations.localeOf(context).languageCode),
+                currencyCode: _currency,
+                sameAccountName: app.accountById(_accountId ?? '')?.name ?? '',
+                accounts: app.spendableAccounts,
+              );
+              if (res == null) return;
+              setState(() {
+                _extraFeeText = res.amountText;
+                _extraFeeTarget = res.target;
+                _extraFeeOtherId = res.otherId;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
         EntryPills(
           label: l10n.certificates_collectionType,
           accent: Ember.income,
@@ -450,6 +525,21 @@ class _CertificateSheetState extends State<CertificateSheet> {
     );
   }
 
+
+  /// Runs a write and turns a cross-currency fee refusal into the sentence the
+  /// provider carries, so an edit over old data says why instead of throwing
+  /// into the void. The picker no longer offers those accounts; this is what
+  /// catches a row that already has one.
+  Future<bool> _guardFeeCurrency(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } on FeeCurrencyMismatchException catch (e) {
+      if (mounted) showAppSnackbar(context, e.message);
+      return false;
+    }
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context)!;
     final app = context.read<AppProvider>();
@@ -480,7 +570,12 @@ class _CertificateSheetState extends State<CertificateSheet> {
         notes: _notes,
         createdAt: DateTime.now(),
       );
-      await app.addCertificate(cert);
+      if (!await _guardFeeCurrency(() => app.addCertificate(cert,
+              feeAmount: parseAmountText(_extraFeeText) ?? 0,
+              feeAccountId:
+                  _extraFeeTarget == 'other' ? _extraFeeOtherId : _accountId))) {
+        return;
+      }
     } else {
       final updated = widget.existing!.copyWith(
         name: _name,
@@ -498,7 +593,12 @@ class _CertificateSheetState extends State<CertificateSheet> {
         reminderEarlyEnabled: _reminderEarlyEnabled,
         notes: _notes,
       );
-      await app.updateCertificate(updated);
+      if (!await _guardFeeCurrency(() => app.updateCertificate(updated,
+              feeAmount: parseAmountText(_extraFeeText) ?? 0,
+              feeAccountId:
+                  _extraFeeTarget == 'other' ? _extraFeeOtherId : _accountId))) {
+        return;
+      }
     }
 
     if (mounted) Navigator.pop(context);

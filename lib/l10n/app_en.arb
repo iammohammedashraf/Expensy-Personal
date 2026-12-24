@@ -2986,6 +2986,11 @@
   "card_instalments": "Instalment plans",
   "card_instalmentsAddCard": "Add credit card",
   "card_instalmentEveryN": "Every (months)",
+  "card_instalmentInterestLabel": "Interest",
+  "card_instalmentInterestNone": "+ Interest",
+  "card_instalmentAdvanceFeeLabel": "Advance fees",
+  "card_instalmentExtraFeeWhere": "Charged today from an account",
+  "card_instalmentAdvanceFeeWhere": "Paid today with the down payment",
   "card_instalmentInterestPct": "Interest / admin fee (optional)",
   "card_instalmentDownPayment": "Down payment (optional)",
   "card_instalmentDownPaymentDesc": "{name} (down payment)",
@@ -3087,6 +3092,27 @@
   },
   "card_instalmentSave": "Create plan",
   "card_instalmentHint": "Each monthly instalment is recorded as an expense on this card when it comes due.",
+  "card_instalmentDownPosted": "The down payment has already been charged to the card, so it cannot be cleared from the plan.",
+  "card_instalmentSectionBuying": "What you are buying",
+  "card_instalmentSectionCosts": "What it costs",
+  "card_instalmentSectionPlan": "The plan",
+  "card_instalmentSchedule": "{count} × {monthly} from {account}, first on {date}",
+  "@card_instalmentSchedule": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "monthly": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "card_instalmentDesc": "What did you buy?",
   "card_instalmentsNoCards": "Add a credit card first, then instalment purchases can be planned here.",
   "netWorth_gam3yaSavings": "Gam3ya savings",
@@ -3104,10 +3130,9 @@
   },
   "lended_overdueIOwe": "Overdue, you owe",
   "add_transaction_hideKeypad": "Hide keypad",
-  "add_transaction_transferFeeOptional": "Transfer fee (optional)",
   "add_transaction_feeChargedTo": "Fee charged to",
   "add_transaction_feeOtherAccount": "Other account",
-  "cat_sys_transfer_fee": "Transfer fee",
+  "cat_sys_transfer_fee": "Extra fees",
   "add_transaction_repeatThis": "Repeat this payment",
   "add_transaction_repeatCount": "{count, plural, =1{1 payment in total} other{{countText} payments in total}}",
   "@add_transaction_repeatCount": {
@@ -4072,6 +4097,8 @@
   "entry_reviewFlags": "Flags",
   "add_transaction_date": "Date",
   "entry_row_extraFee": "Extra fee",
+  "entry_fee_noSameCurrencyAccount": "None of your accounts is in this entry's currency, so there is nowhere to charge a fee. Add an account in that currency to charge one.",
+  "entry_fee_currencyMismatch": "The fee is charged from an account in a different currency from this entry, so it was not saved. Pick an account in the same currency, or clear the fee.",
   "entry_row_description": "Description",
   "entry_row_note": "Note",
   "transactions_whatKind": "What kind of entry",

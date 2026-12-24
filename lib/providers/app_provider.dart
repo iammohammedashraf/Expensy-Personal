@@ -55,6 +55,37 @@ import '../services/reminder_switches.dart';
 // Thrown when a cross-currency transaction or transfer is attempted before
 // live or cached exchange rates have loaded.
 /// Thrown when a loan payment is larger than what is still owed on the loan.
+/// A fee was given to a payment that posts nothing.
+///
+/// A payment in cash, or one marked plan-side only, moves no account, so there
+/// is no account to charge and no transaction for the fee row to belong to.
+/// The refusal is a type the sheet can catch and say, not a bare StateError
+/// thrown into a tap handler.
+class FeeWithoutTransactionException implements Exception {
+  const FeeWithoutTransactionException();
+  String get message =>
+      'This payment is recorded without moving any account, so there is '
+      'nothing to charge the extra fee to. It was not saved. Pay it from an '
+      'account to keep the fee, or clear the fee to record it as cash.';
+  @override
+  String toString() => 'FeeWithoutTransactionException: $message';
+}
+
+/// A fee was given to an account in a different currency from the entry it
+/// sits under.
+///
+/// The fee row carries its account's currency, so a foreign fee account writes
+/// a charge in one currency beneath a record in another - the screen reads as
+/// one record and he would catch it in a screenshot. The picker no longer
+/// offers those accounts; this is the truth behind the courtesy.
+class FeeCurrencyMismatchException implements Exception {
+  const FeeCurrencyMismatchException();
+  String get message =>
+      ServiceLocalizations.current.entry_fee_currencyMismatch;
+  @override
+  String toString() => 'FeeCurrencyMismatchException: $message';
+}
+
 class LoanOverpaymentException implements Exception {
   final double remaining;
   final String currency;
@@ -2360,13 +2391,19 @@ class AppProvider extends ChangeNotifier {
     required Account fromAccount,
     required double amount,
     String? note,
+    double feeAmount = 0,
+    String? feeAccountId,
   }) async {
     assert(amount > 0, 'Payment amount must be greater than zero');
+    // Paying a card from a bank account is a transfer, and a transfer owns its
+    // fee: one line inside the payment, charged to the account that paid it.
     await addTransfer(
       fromId: fromAccount.id,
       toId: cardAccount.id,
       fromAmount: amount,
       note: note ?? 'Credit card bill payment — ${cardAccount.name}',
+      feeAmount: feeAmount,
+      feeAccountId: feeAccountId ?? fromAccount.id,
     );
 
     final refreshedCard = accountById(cardAccount.id);
@@ -2414,7 +2451,8 @@ class AppProvider extends ChangeNotifier {
     if (t.currency.isNotEmpty) return t.currency;
     final srcAcc = accountById(t.paidViaAccountId ?? t.accountId) ??
         accountById(balanceAccountIdFor(t.accountId));
-    return srcAcc?.currency ?? settings.currency;
+    final code = srcAcc?.currency ?? '';
+    return code.isNotEmpty ? code : settings.currency;
   }
 
   // Computes the signed balance delta in the balance-holding account's currency.
@@ -2488,8 +2526,19 @@ class AppProvider extends ChangeNotifier {
     List<AccountSplit>? accountSplits,
     double feeAmount = 0,
     String? feeAccountId,
+    double advanceFeeAmount = 0,
+    String? advanceFeeAccountId,
     List<BillShare>? shares,
   }) async {
+    // A fee is charged from an account, in that account's currency. A foreign
+    // fee account would print a charge under a row it does not match, so it is
+    // refused here - before the mutation opens - and the sheet says why.
+    if (feeAmount > 0 && !t.isTransfer) {
+      _assertFeeCurrency(t, feeAccountId ?? t.accountId);
+    }
+    if (advanceFeeAmount > 0 && !t.isTransfer) {
+      _assertFeeCurrency(t, advanceFeeAccountId ?? t.accountId);
+    }
     await _serializeMutation(() async {
       final useAccountSplits =
           accountSplits != null && accountSplits.length >= 2;
@@ -2522,6 +2571,17 @@ class AppProvider extends ChangeNotifier {
           feeAccountId: feeAccountId ?? txToSave.accountId,
         );
         feeBalId = balanceAccountIdFor(feeTx.accountId);
+      }
+      AppTransaction? advanceTx;
+      String? advanceBalId;
+      if (advanceFeeAmount > 0 && !txToSave.isTransfer) {
+        advanceTx = _buildFeeTx(
+          parent: txToSave,
+          feeAmount: advanceFeeAmount,
+          feeAccountId: advanceFeeAccountId ?? txToSave.accountId,
+          groupId: xadvanceGroupIdFor(txToSave.id),
+        );
+        advanceBalId = balanceAccountIdFor(advanceTx.accountId);
       }
 
       // Every line on the bill is written in the same commit as the bill
@@ -2625,6 +2685,10 @@ class AppProvider extends ChangeNotifier {
         if (feeTx != null) {
           await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
         }
+        if (advanceTx != null) {
+          await DBHelper.applyTransactionWithBalance(
+              advanceTx, -advanceFeeAmount);
+        }
       });
 
       // In-memory updates only after the commit succeeded.
@@ -2660,6 +2724,10 @@ class AppProvider extends ChangeNotifier {
       if (feeTx != null) {
         _patchAccountBalance(feeBalId!, -feeAmount);
         _insertTransactionInMemory(feeTx);
+      }
+      if (advanceTx != null) {
+        _patchAccountBalance(advanceBalId!, -advanceFeeAmount);
+        _insertTransactionInMemory(advanceTx);
       }
 
       notifyListeners();
@@ -2815,6 +2883,11 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// [keepCharges] hands the charges under the payment back untouched: no
+  /// delete, no rebuild. Paying a future-dated entry moves its date and marks
+  /// it settled and changes nothing about the fees, so a caller doing that must
+  /// not go through the replace path - it would delete both rows, credit the
+  /// money back and rebuild only what it was handed, which is nothing.
   Future<void> updateTransaction(
     AppTransaction updated,
     AppTransaction original, {
@@ -2822,7 +2895,18 @@ class AppProvider extends ChangeNotifier {
     List<AccountSplit>? accountSplits,
     double feeAmount = 0,
     String? feeAccountId,
+    double advanceFeeAmount = 0,
+    String? advanceFeeAccountId,
+    bool keepCharges = false,
   }) async {
+    assert(!keepCharges || (feeAmount == 0 && advanceFeeAmount == 0),
+        'keepCharges leaves the charge rows alone; it cannot also rebuild them');
+    if (feeAmount > 0 && !updated.isTransfer) {
+      _assertFeeCurrency(updated, feeAccountId ?? updated.accountId);
+    }
+    if (advanceFeeAmount > 0 && !updated.isTransfer) {
+      _assertFeeCurrency(updated, advanceFeeAccountId ?? updated.accountId);
+    }
     await _serializeMutation(() async {
       final oldAccSplits = getAccountSplits(original.id);
       final oldDelta = _txDelta(original, reverse: true);
@@ -2924,10 +3008,14 @@ class AppProvider extends ChangeNotifier {
         }
       }
 
-      // Extra fee on an ordinary payment: replace the previous fee row.
-      if (!original.isTransfer && !updated.isTransfer) {
+      // The charges under an ordinary payment: the extra fee and the advance
+      // fees. Both are replaced together, because a rewrite that carries one
+      // and drops the other is how a charge disappears without a word.
+      if (!keepCharges && !original.isTransfer && !updated.isTransfer) {
         final oldFeeTxs = transactions
-            .where((tx) => tx.feeGroupId == xfeeGroupIdFor(original.id))
+            .where((tx) =>
+                tx.feeGroupId == xfeeGroupIdFor(original.id) ||
+                tx.feeGroupId == xadvanceGroupIdFor(original.id))
             .toList();
         for (final feeTx in oldFeeTxs) {
           final feeBalId = balanceAccountIdFor(feeTx.accountId);
@@ -2947,6 +3035,19 @@ class AppProvider extends ChangeNotifier {
           await DBHelper.applyTransactionWithBalance(newFeeTx, -feeAmount);
           _patchAccountBalance(feeBalId, -feeAmount);
           _insertTransactionInMemory(newFeeTx);
+        }
+        if (advanceFeeAmount > 0) {
+          final newAdvanceTx = _buildFeeTx(
+            parent: txToSave,
+            feeAmount: advanceFeeAmount,
+            feeAccountId: advanceFeeAccountId ?? txToSave.accountId,
+            groupId: xadvanceGroupIdFor(txToSave.id),
+          );
+          final advanceBalId = balanceAccountIdFor(newAdvanceTx.accountId);
+          await DBHelper.applyTransactionWithBalance(
+              newAdvanceTx, -advanceFeeAmount);
+          _patchAccountBalance(advanceBalId, -advanceFeeAmount);
+          _insertTransactionInMemory(newAdvanceTx);
         }
       }
 
@@ -3462,9 +3563,12 @@ class AppProvider extends ChangeNotifier {
           _patchAccountBalance(balAccId, delta);
         }
 
-        // Cascade: an extra-fee expense linked to this transaction goes too.
+        // Cascade: the charges linked to this transaction go too - its extra
+        // fee and the advance fees paid with it.
         final feeTxs = transactions
-            .where((tx) => tx.feeGroupId == xfeeGroupIdFor(t.id))
+            .where((tx) =>
+                tx.feeGroupId == xfeeGroupIdFor(t.id) ||
+                tx.feeGroupId == xadvanceGroupIdFor(t.id))
             .toList();
         for (final feeTx in feeTxs) {
           final feeBalId = balanceAccountIdFor(feeTx.accountId);
@@ -3934,13 +4038,36 @@ class AppProvider extends ChangeNotifier {
   /// Builds the expense transaction recording an extra fee paid on top of
   /// [parent]'s total. Linked via [parent]'s xfee group so it is deleted
   /// and restored together with the parent.
+  /// Refuses a fee charged from an account whose currency differs from the
+  /// entry's. Called before the mutation opens, so nothing is written.
+  void _assertFeeCurrency(AppTransaction parent, String feeAccountId) {
+    // The same chain txCurrency uses, on both sides: an account row with a
+    // blank currency falls back to the app's, so the comparison is never
+    // between a currency and an empty string.
+    final parentCurrency = txCurrency(parent);
+    final feeCurrency = _accountCurrency(feeAccountId);
+    if (parentCurrency != feeCurrency) {
+      throw const FeeCurrencyMismatchException();
+    }
+  }
+
+  /// An account's currency, never blank.
+  String _accountCurrency(String accountId) {
+    final code = accountById(balanceAccountIdFor(accountId))?.currency ?? '';
+    return code.isNotEmpty ? code : settings.currency;
+  }
+
   AppTransaction _buildFeeTx({
     required AppTransaction parent,
     required double feeAmount,
     required String feeAccountId,
+    String? groupId,
   }) {
+    // The backstop: every fee row is built here, so no caller can slip a
+    // foreign-currency charge past the check at the head of the public
+    // methods.
+    _assertFeeCurrency(parent, feeAccountId);
     final feeBalId = balanceAccountIdFor(feeAccountId);
-    final feeAcc = accountById(feeBalId);
     return AppTransaction(
       id: newId(),
       type: 'expense',
@@ -3950,13 +4077,21 @@ class AppProvider extends ChangeNotifier {
       categoryId: 'sys_transfer_fee',
       date: parent.date,
       note: parent.note,
-      currency: feeAcc?.currency ?? settings.currency,
-      feeGroupId: xfeeGroupIdFor(parent.id),
+      // The same chain the guard used, so the stored row and the comparison
+      // agree by construction: a blank account currency stores the app's.
+      currency: _accountCurrency(feeAccountId),
+      feeGroupId: groupId ?? xfeeGroupIdFor(parent.id),
     );
   }
 
   /// Group id linking a transaction to its extra-fee expense transaction.
   static String xfeeGroupIdFor(String transactionId) => 'xfee:$transactionId';
+
+  /// Group id linking a transaction to the advance fees paid with it. Its own
+  /// kind, not a second entry in the extra-fee list: the two charges are
+  /// different things and each is found by its own link.
+  static String xadvanceGroupIdFor(String transactionId) =>
+      'xadvance:$transactionId';
 
 
   Future<void> saveTransactionSplits(
@@ -4050,7 +4185,14 @@ class AppProvider extends ChangeNotifier {
       DateTime? paidAt,
       double? amount,
       String? accountId,
-      bool noTransaction = false}) async {
+      bool noTransaction = false,
+      double feeAmount = 0,
+      String? feeAccountId}) async {
+    // A payment that posts nothing has no account to charge a fee to, and a
+    // fee accepted there would be a fee that silently vanished.
+    if (noTransaction && feeAmount > 0) {
+      throw const FeeWithoutTransactionException();
+    }
     // A variable-amount item (amount 0) is paid with the amount confirmed now.
     final r = (amount != null && amount > 0 && amount != r0.amount)
         ? r0.copyWith(amount: amount)
@@ -4077,6 +4219,9 @@ class AppProvider extends ChangeNotifier {
           note: r.notes,
           title: r.name,
           date: txDate,
+          // A transfer owns its fee, the same as one typed on the add screen.
+          feeAmount: feeAmount,
+          feeAccountId: feeAccountId,
         );
       } else {
         final t = AppTransaction(
@@ -4094,7 +4239,9 @@ class AppProvider extends ChangeNotifier {
                   type: r.paymentType),
           date: txDate,
         );
-        await addTransaction(t);
+        // The fee is a line inside this payment, not a transaction of its own.
+        await addTransaction(t,
+            feeAmount: feeAmount, feeAccountId: feeAccountId);
       }
       await _recordHistory(r, 'paid', date: paidAt ?? effectiveDate);
 
@@ -4251,7 +4398,10 @@ class AppProvider extends ChangeNotifier {
   /// date. Paid to skipped removes the recorded expense; skipped to paid
   /// records it on the entry's date.
   Future<void> editRecurringHistory(RecurringHistoryEntry e,
-      {required bool paid, required DateTime date}) async {
+      {required bool paid,
+      required DateTime date,
+      double feeAmount = 0,
+      String? feeAccountId}) async {
     await _serializeMutation(() async {
       final r = recurring.where((x) => x.id == e.recurringId).firstOrNull;
       if (r == null) return;
@@ -4274,7 +4424,7 @@ class AppProvider extends ChangeNotifier {
                   title: r.name,
                   type: r.paymentType),
           date: date,
-        ));
+        ), feeAmount: feeAmount, feeAccountId: feeAccountId);
       }
       await DBHelper.updateRecurringHistoryEntry(
           e.id, paid ? 'paid' : 'skipped', date);
@@ -6048,11 +6198,21 @@ class AppProvider extends ChangeNotifier {
       {required String accountId,
       required DateTime date,
       required double amount,
-      String notes = ''}) async {
+      String notes = '',
+      double feeAmount = 0,
+      String? feeAccountId}) async {
+    // The payout's transaction is replaced rather than edited, and its fee row
+    // goes with the old one, so the fee has to be handed to the new payout or
+    // an edit would quietly delete it.
     await undoGam3yaPayout(g);
     final fresh = gam3yas.firstWhere((x) => x.id == g.id);
     await receiveGam3yaPayout(fresh,
-        accountId: accountId, date: date, amount: amount, notes: notes);
+        accountId: accountId,
+        date: date,
+        amount: amount,
+        notes: notes,
+        feeAmount: feeAmount,
+        feeAccountId: feeAccountId);
   }
 
   /// Flags the payout received without creating a transaction or touching any
@@ -6070,7 +6230,9 @@ class AppProvider extends ChangeNotifier {
       {required String accountId,
       required DateTime date,
       double? amount,
-      String notes = ''}) async {
+      String notes = '',
+      double feeAmount = 0,
+      String? feeAccountId}) async {
     await _serializeMutation(() async {
       final currency = g.currency.isEmpty ? settings.currency : g.currency;
       final tx = AppTransaction(
@@ -6088,6 +6250,20 @@ class AppProvider extends ChangeNotifier {
       await DBHelper.applyTransactionWithBalance(tx, delta);
       _patchAccountBalance(balanceAccountIdFor(tx.accountId), delta);
       _insertTransactionInMemory(tx);
+      // The charge the bank took on the way in: a row inside the payout, in
+      // the extra-fees category, debited from the account it was given. The
+      // payout still reads as the money that arrived; the fee is what it cost.
+      if (feeAmount > 0) {
+        final feeTx = _buildFeeTx(
+          parent: tx,
+          feeAmount: feeAmount,
+          feeAccountId: feeAccountId ?? tx.accountId,
+        );
+        final feeBalId = balanceAccountIdFor(feeTx.accountId);
+        await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
+        _patchAccountBalance(feeBalId, -feeAmount);
+        _insertTransactionInMemory(feeTx);
+      }
       // Link the payout transaction to its circle (monthIndex -1 = payout).
       await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord(
         id: newId(),
@@ -7484,7 +7660,8 @@ class AppProvider extends ChangeNotifier {
   }
 
   // ── Certificates ──────────────────────────────────────────────────────────
-  Future<void> addCertificate(Certificate c) async {
+  Future<void> addCertificate(Certificate c,
+      {double feeAmount = 0, String? feeAccountId}) async {
     await _serializeMutation(() async {
       final now = DateTime.now();
       final tx = AppTransaction(
@@ -7499,7 +7676,10 @@ class AppProvider extends ChangeNotifier {
         currency: c.currency,
         certificateId: c.id,
       );
-      await addTransaction(tx);
+      // Buying the certificate is money out, so a bank charge rides inside the
+      // deposit as its fee row.
+      await addTransaction(tx,
+          feeAmount: feeAmount, feeAccountId: feeAccountId ?? c.accountId);
 
       await DBHelper.insertCertificate(c);
       await logActivity('added', 'certificate', c.id, c.name);
@@ -7510,22 +7690,48 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
-  Future<void> updateCertificate(Certificate c) async {
+  Future<void> updateCertificate(Certificate c,
+      {double? feeAmount, String? feeAccountId}) async {
     await _serializeMutation(() async {
       final oldCert = certificates.firstWhereOrNull((item) => item.id == c.id);
+      final principalTx = transactions.firstWhereOrNull((t) =>
+          (t.certificateId == c.id || t.note.contains('[cert:${c.id}]')) &&
+          (t.description.startsWith('Certificate Principal:') ||
+              t.note.contains('Deposit for certificate:')));
+      // Rewriting the deposit deletes its fee row unless the fee is handed back
+      // with the rewrite. The charge is read here rather than trusted to a
+      // caller: this method is both the caller and the writer, and a fee it
+      // dropped itself would be gone from every screen at once.
+      final existingFee = principalTx == null
+          ? null
+          : transactions.firstWhereOrNull(
+              (t) => t.feeGroupId == xfeeGroupIdFor(principalTx.id));
+      final feeChanged = (feeAmount ?? existingFee?.amount ?? 0) !=
+              (existingFee?.amount ?? 0) ||
+          (feeAccountId != null &&
+              existingFee != null &&
+              feeAccountId != existingFee.accountId);
       if (oldCert != null &&
-          (oldCert.amount != c.amount || oldCert.accountId != c.accountId)) {
-        final principalTx = transactions.firstWhereOrNull((t) =>
-            (t.certificateId == c.id || t.note.contains('[cert:${c.id}]')) &&
-            (t.description.startsWith('Certificate Principal:') ||
-                t.note.contains('Deposit for certificate:')));
+          (oldCert.amount != c.amount ||
+              oldCert.accountId != c.accountId ||
+              // A fee-only edit changes neither of those, and without this the
+              // rewrite is skipped and the charge he just typed is dropped
+              // with nothing on screen to say so.
+              feeChanged)) {
         if (principalTx != null) {
           final updatedTx = principalTx.copyWith(
             amount: c.amount,
             accountId: c.accountId,
             currency: c.currency,
           );
-          await updateTransaction(updatedTx, principalTx);
+          await updateTransaction(
+            updatedTx,
+            principalTx,
+            feeAmount: feeAmount ?? existingFee?.amount ?? 0,
+            feeAccountId: feeAccountId ??
+                existingFee?.accountId ??
+                c.accountId,
+          );
         }
       }
       await DBHelper.updateCertificate(c);
@@ -8954,7 +9160,9 @@ class AppProvider extends ChangeNotifier {
     final txSplits = List<TransactionSplit>.from(getSplits(id));
     final txAccSplits = List<AccountSplit>.from(getAccountSplits(id));
     final feeTxs = transactions
-        .where((t) => t.feeGroupId == xfeeGroupIdFor(id))
+        .where((t) =>
+            t.feeGroupId == xfeeGroupIdFor(id) ||
+            t.feeGroupId == xadvanceGroupIdFor(id))
         .toList();
     final gam3yaRows = gam3yaPayments
         .where((p) => p.transactionId == id)

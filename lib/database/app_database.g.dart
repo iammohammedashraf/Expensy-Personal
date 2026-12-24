@@ -2901,6 +2901,35 @@ class $RecurringPaymentsTable extends RecurringPayments
   late final GeneratedColumn<double> toAmount = GeneratedColumn<double>(
       'to_amount', aliasedName, true,
       type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _interestTypeMeta =
+      const VerificationMeta('interestType');
+  @override
+  late final GeneratedColumn<String> interestType = GeneratedColumn<String>(
+      'interest_type', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _interestValueMeta =
+      const VerificationMeta('interestValue');
+  @override
+  late final GeneratedColumn<double> interestValue = GeneratedColumn<double>(
+      'interest_value', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _extraFeeAmountMeta =
+      const VerificationMeta('extraFeeAmount');
+  @override
+  late final GeneratedColumn<double> extraFeeAmount = GeneratedColumn<double>(
+      'extra_fee_amount', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _advanceFeeAmountMeta =
+      const VerificationMeta('advanceFeeAmount');
+  @override
+  late final GeneratedColumn<double> advanceFeeAmount = GeneratedColumn<double>(
+      'advance_fee_amount', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
+  static const VerificationMeta _priceMeta = const VerificationMeta('price');
+  @override
+  late final GeneratedColumn<double> price = GeneratedColumn<double>(
+      'price', aliasedName, true,
+      type: DriftSqlType.double, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -2923,7 +2952,12 @@ class $RecurringPaymentsTable extends RecurringPayments
         autoPayEnabled,
         autoPayTime,
         toAccountId,
-        toAmount
+        toAmount,
+        interestType,
+        interestValue,
+        extraFeeAmount,
+        advanceFeeAmount,
+        price
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3053,6 +3087,34 @@ class $RecurringPaymentsTable extends RecurringPayments
       context.handle(_toAmountMeta,
           toAmount.isAcceptableOrUnknown(data['to_amount']!, _toAmountMeta));
     }
+    if (data.containsKey('interest_type')) {
+      context.handle(
+          _interestTypeMeta,
+          interestType.isAcceptableOrUnknown(
+              data['interest_type']!, _interestTypeMeta));
+    }
+    if (data.containsKey('interest_value')) {
+      context.handle(
+          _interestValueMeta,
+          interestValue.isAcceptableOrUnknown(
+              data['interest_value']!, _interestValueMeta));
+    }
+    if (data.containsKey('extra_fee_amount')) {
+      context.handle(
+          _extraFeeAmountMeta,
+          extraFeeAmount.isAcceptableOrUnknown(
+              data['extra_fee_amount']!, _extraFeeAmountMeta));
+    }
+    if (data.containsKey('advance_fee_amount')) {
+      context.handle(
+          _advanceFeeAmountMeta,
+          advanceFeeAmount.isAcceptableOrUnknown(
+              data['advance_fee_amount']!, _advanceFeeAmountMeta));
+    }
+    if (data.containsKey('price')) {
+      context.handle(
+          _priceMeta, price.isAcceptableOrUnknown(data['price']!, _priceMeta));
+    }
     return context;
   }
 
@@ -3104,6 +3166,16 @@ class $RecurringPaymentsTable extends RecurringPayments
           .read(DriftSqlType.string, data['${effectivePrefix}to_account_id']),
       toAmount: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}to_amount']),
+      interestType: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}interest_type']),
+      interestValue: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}interest_value']),
+      extraFeeAmount: attachedDatabase.typeMapping.read(
+          DriftSqlType.double, data['${effectivePrefix}extra_fee_amount']),
+      advanceFeeAmount: attachedDatabase.typeMapping.read(
+          DriftSqlType.double, data['${effectivePrefix}advance_fee_amount']),
+      price: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}price']),
     );
   }
 
@@ -3136,6 +3208,23 @@ class RecurringPaymentEntry extends DataClass
   final String autoPayTime;
   final String? toAccountId;
   final double? toAmount;
+
+  /// The instalment plan's interest: 'percent' of what is financed, or
+  /// 'amount' financed and spread the same way. Null on every plan written
+  /// before the plan kept its interest.
+  final String? interestType;
+  final double? interestValue;
+
+  /// The extra fee charged today from an account, and the advance fees paid
+  /// today with the down payment. Null on every plan written before the plan
+  /// kept its charges.
+  final double? extraFeeAmount;
+  final double? advanceFeeAmount;
+
+  /// What the plan cost, so reopening it shows the price it was entered with
+  /// rather than a zero in the amount hero. Null on plans written before the
+  /// plan kept its price.
+  final double? price;
   const RecurringPaymentEntry(
       {required this.id,
       required this.name,
@@ -3157,7 +3246,12 @@ class RecurringPaymentEntry extends DataClass
       required this.autoPayEnabled,
       required this.autoPayTime,
       this.toAccountId,
-      this.toAmount});
+      this.toAmount,
+      this.interestType,
+      this.interestValue,
+      this.extraFeeAmount,
+      this.advanceFeeAmount,
+      this.price});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3187,6 +3281,21 @@ class RecurringPaymentEntry extends DataClass
     }
     if (!nullToAbsent || toAmount != null) {
       map['to_amount'] = Variable<double>(toAmount);
+    }
+    if (!nullToAbsent || interestType != null) {
+      map['interest_type'] = Variable<String>(interestType);
+    }
+    if (!nullToAbsent || interestValue != null) {
+      map['interest_value'] = Variable<double>(interestValue);
+    }
+    if (!nullToAbsent || extraFeeAmount != null) {
+      map['extra_fee_amount'] = Variable<double>(extraFeeAmount);
+    }
+    if (!nullToAbsent || advanceFeeAmount != null) {
+      map['advance_fee_amount'] = Variable<double>(advanceFeeAmount);
+    }
+    if (!nullToAbsent || price != null) {
+      map['price'] = Variable<double>(price);
     }
     return map;
   }
@@ -3220,6 +3329,20 @@ class RecurringPaymentEntry extends DataClass
       toAmount: toAmount == null && nullToAbsent
           ? const Value.absent()
           : Value(toAmount),
+      interestType: interestType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interestType),
+      interestValue: interestValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interestValue),
+      extraFeeAmount: extraFeeAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extraFeeAmount),
+      advanceFeeAmount: advanceFeeAmount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(advanceFeeAmount),
+      price:
+          price == null && nullToAbsent ? const Value.absent() : Value(price),
     );
   }
 
@@ -3249,6 +3372,11 @@ class RecurringPaymentEntry extends DataClass
       autoPayTime: serializer.fromJson<String>(json['autoPayTime']),
       toAccountId: serializer.fromJson<String?>(json['toAccountId']),
       toAmount: serializer.fromJson<double?>(json['toAmount']),
+      interestType: serializer.fromJson<String?>(json['interestType']),
+      interestValue: serializer.fromJson<double?>(json['interestValue']),
+      extraFeeAmount: serializer.fromJson<double?>(json['extraFeeAmount']),
+      advanceFeeAmount: serializer.fromJson<double?>(json['advanceFeeAmount']),
+      price: serializer.fromJson<double?>(json['price']),
     );
   }
   @override
@@ -3276,6 +3404,11 @@ class RecurringPaymentEntry extends DataClass
       'autoPayTime': serializer.toJson<String>(autoPayTime),
       'toAccountId': serializer.toJson<String?>(toAccountId),
       'toAmount': serializer.toJson<double?>(toAmount),
+      'interestType': serializer.toJson<String?>(interestType),
+      'interestValue': serializer.toJson<double?>(interestValue),
+      'extraFeeAmount': serializer.toJson<double?>(extraFeeAmount),
+      'advanceFeeAmount': serializer.toJson<double?>(advanceFeeAmount),
+      'price': serializer.toJson<double?>(price),
     };
   }
 
@@ -3300,7 +3433,12 @@ class RecurringPaymentEntry extends DataClass
           int? autoPayEnabled,
           String? autoPayTime,
           Value<String?> toAccountId = const Value.absent(),
-          Value<double?> toAmount = const Value.absent()}) =>
+          Value<double?> toAmount = const Value.absent(),
+          Value<String?> interestType = const Value.absent(),
+          Value<double?> interestValue = const Value.absent(),
+          Value<double?> extraFeeAmount = const Value.absent(),
+          Value<double?> advanceFeeAmount = const Value.absent(),
+          Value<double?> price = const Value.absent()}) =>
       RecurringPaymentEntry(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -3323,6 +3461,16 @@ class RecurringPaymentEntry extends DataClass
         autoPayTime: autoPayTime ?? this.autoPayTime,
         toAccountId: toAccountId.present ? toAccountId.value : this.toAccountId,
         toAmount: toAmount.present ? toAmount.value : this.toAmount,
+        interestType:
+            interestType.present ? interestType.value : this.interestType,
+        interestValue:
+            interestValue.present ? interestValue.value : this.interestValue,
+        extraFeeAmount:
+            extraFeeAmount.present ? extraFeeAmount.value : this.extraFeeAmount,
+        advanceFeeAmount: advanceFeeAmount.present
+            ? advanceFeeAmount.value
+            : this.advanceFeeAmount,
+        price: price.present ? price.value : this.price,
       );
   RecurringPaymentEntry copyWithCompanion(RecurringPaymentsCompanion data) {
     return RecurringPaymentEntry(
@@ -3363,6 +3511,19 @@ class RecurringPaymentEntry extends DataClass
       toAccountId:
           data.toAccountId.present ? data.toAccountId.value : this.toAccountId,
       toAmount: data.toAmount.present ? data.toAmount.value : this.toAmount,
+      interestType: data.interestType.present
+          ? data.interestType.value
+          : this.interestType,
+      interestValue: data.interestValue.present
+          ? data.interestValue.value
+          : this.interestValue,
+      extraFeeAmount: data.extraFeeAmount.present
+          ? data.extraFeeAmount.value
+          : this.extraFeeAmount,
+      advanceFeeAmount: data.advanceFeeAmount.present
+          ? data.advanceFeeAmount.value
+          : this.advanceFeeAmount,
+      price: data.price.present ? data.price.value : this.price,
     );
   }
 
@@ -3389,7 +3550,12 @@ class RecurringPaymentEntry extends DataClass
           ..write('autoPayEnabled: $autoPayEnabled, ')
           ..write('autoPayTime: $autoPayTime, ')
           ..write('toAccountId: $toAccountId, ')
-          ..write('toAmount: $toAmount')
+          ..write('toAmount: $toAmount, ')
+          ..write('interestType: $interestType, ')
+          ..write('interestValue: $interestValue, ')
+          ..write('extraFeeAmount: $extraFeeAmount, ')
+          ..write('advanceFeeAmount: $advanceFeeAmount, ')
+          ..write('price: $price')
           ..write(')'))
         .toString();
   }
@@ -3416,7 +3582,12 @@ class RecurringPaymentEntry extends DataClass
         autoPayEnabled,
         autoPayTime,
         toAccountId,
-        toAmount
+        toAmount,
+        interestType,
+        interestValue,
+        extraFeeAmount,
+        advanceFeeAmount,
+        price
       ]);
   @override
   bool operator ==(Object other) =>
@@ -3442,7 +3613,12 @@ class RecurringPaymentEntry extends DataClass
           other.autoPayEnabled == this.autoPayEnabled &&
           other.autoPayTime == this.autoPayTime &&
           other.toAccountId == this.toAccountId &&
-          other.toAmount == this.toAmount);
+          other.toAmount == this.toAmount &&
+          other.interestType == this.interestType &&
+          other.interestValue == this.interestValue &&
+          other.extraFeeAmount == this.extraFeeAmount &&
+          other.advanceFeeAmount == this.advanceFeeAmount &&
+          other.price == this.price);
 }
 
 class RecurringPaymentsCompanion
@@ -3468,6 +3644,11 @@ class RecurringPaymentsCompanion
   final Value<String> autoPayTime;
   final Value<String?> toAccountId;
   final Value<double?> toAmount;
+  final Value<String?> interestType;
+  final Value<double?> interestValue;
+  final Value<double?> extraFeeAmount;
+  final Value<double?> advanceFeeAmount;
+  final Value<double?> price;
   final Value<int> rowid;
   const RecurringPaymentsCompanion({
     this.id = const Value.absent(),
@@ -3491,6 +3672,11 @@ class RecurringPaymentsCompanion
     this.autoPayTime = const Value.absent(),
     this.toAccountId = const Value.absent(),
     this.toAmount = const Value.absent(),
+    this.interestType = const Value.absent(),
+    this.interestValue = const Value.absent(),
+    this.extraFeeAmount = const Value.absent(),
+    this.advanceFeeAmount = const Value.absent(),
+    this.price = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RecurringPaymentsCompanion.insert({
@@ -3515,6 +3701,11 @@ class RecurringPaymentsCompanion
     this.autoPayTime = const Value.absent(),
     this.toAccountId = const Value.absent(),
     this.toAmount = const Value.absent(),
+    this.interestType = const Value.absent(),
+    this.interestValue = const Value.absent(),
+    this.extraFeeAmount = const Value.absent(),
+    this.advanceFeeAmount = const Value.absent(),
+    this.price = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : id = Value(id),
         name = Value(name),
@@ -3545,6 +3736,11 @@ class RecurringPaymentsCompanion
     Expression<String>? autoPayTime,
     Expression<String>? toAccountId,
     Expression<double>? toAmount,
+    Expression<String>? interestType,
+    Expression<double>? interestValue,
+    Expression<double>? extraFeeAmount,
+    Expression<double>? advanceFeeAmount,
+    Expression<double>? price,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3570,6 +3766,11 @@ class RecurringPaymentsCompanion
       if (autoPayTime != null) 'auto_pay_time': autoPayTime,
       if (toAccountId != null) 'to_account_id': toAccountId,
       if (toAmount != null) 'to_amount': toAmount,
+      if (interestType != null) 'interest_type': interestType,
+      if (interestValue != null) 'interest_value': interestValue,
+      if (extraFeeAmount != null) 'extra_fee_amount': extraFeeAmount,
+      if (advanceFeeAmount != null) 'advance_fee_amount': advanceFeeAmount,
+      if (price != null) 'price': price,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3596,6 +3797,11 @@ class RecurringPaymentsCompanion
       Value<String>? autoPayTime,
       Value<String?>? toAccountId,
       Value<double?>? toAmount,
+      Value<String?>? interestType,
+      Value<double?>? interestValue,
+      Value<double?>? extraFeeAmount,
+      Value<double?>? advanceFeeAmount,
+      Value<double?>? price,
       Value<int>? rowid}) {
     return RecurringPaymentsCompanion(
       id: id ?? this.id,
@@ -3619,6 +3825,11 @@ class RecurringPaymentsCompanion
       autoPayTime: autoPayTime ?? this.autoPayTime,
       toAccountId: toAccountId ?? this.toAccountId,
       toAmount: toAmount ?? this.toAmount,
+      interestType: interestType ?? this.interestType,
+      interestValue: interestValue ?? this.interestValue,
+      extraFeeAmount: extraFeeAmount ?? this.extraFeeAmount,
+      advanceFeeAmount: advanceFeeAmount ?? this.advanceFeeAmount,
+      price: price ?? this.price,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3689,6 +3900,21 @@ class RecurringPaymentsCompanion
     if (toAmount.present) {
       map['to_amount'] = Variable<double>(toAmount.value);
     }
+    if (interestType.present) {
+      map['interest_type'] = Variable<String>(interestType.value);
+    }
+    if (interestValue.present) {
+      map['interest_value'] = Variable<double>(interestValue.value);
+    }
+    if (extraFeeAmount.present) {
+      map['extra_fee_amount'] = Variable<double>(extraFeeAmount.value);
+    }
+    if (advanceFeeAmount.present) {
+      map['advance_fee_amount'] = Variable<double>(advanceFeeAmount.value);
+    }
+    if (price.present) {
+      map['price'] = Variable<double>(price.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3719,6 +3945,11 @@ class RecurringPaymentsCompanion
           ..write('autoPayTime: $autoPayTime, ')
           ..write('toAccountId: $toAccountId, ')
           ..write('toAmount: $toAmount, ')
+          ..write('interestType: $interestType, ')
+          ..write('interestValue: $interestValue, ')
+          ..write('extraFeeAmount: $extraFeeAmount, ')
+          ..write('advanceFeeAmount: $advanceFeeAmount, ')
+          ..write('price: $price, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -16829,6 +17060,11 @@ typedef $$RecurringPaymentsTableCreateCompanionBuilder
   Value<String> autoPayTime,
   Value<String?> toAccountId,
   Value<double?> toAmount,
+  Value<String?> interestType,
+  Value<double?> interestValue,
+  Value<double?> extraFeeAmount,
+  Value<double?> advanceFeeAmount,
+  Value<double?> price,
   Value<int> rowid,
 });
 typedef $$RecurringPaymentsTableUpdateCompanionBuilder
@@ -16854,6 +17090,11 @@ typedef $$RecurringPaymentsTableUpdateCompanionBuilder
   Value<String> autoPayTime,
   Value<String?> toAccountId,
   Value<double?> toAmount,
+  Value<String?> interestType,
+  Value<double?> interestValue,
+  Value<double?> extraFeeAmount,
+  Value<double?> advanceFeeAmount,
+  Value<double?> price,
   Value<int> rowid,
 });
 
@@ -16931,6 +17172,23 @@ class $$RecurringPaymentsTableFilterComposer
 
   ColumnFilters<double> get toAmount => $composableBuilder(
       column: $table.toAmount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get interestType => $composableBuilder(
+      column: $table.interestType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get interestValue => $composableBuilder(
+      column: $table.interestValue, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get extraFeeAmount => $composableBuilder(
+      column: $table.extraFeeAmount,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get advanceFeeAmount => $composableBuilder(
+      column: $table.advanceFeeAmount,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get price => $composableBuilder(
+      column: $table.price, builder: (column) => ColumnFilters(column));
 }
 
 class $$RecurringPaymentsTableOrderingComposer
@@ -17010,6 +17268,25 @@ class $$RecurringPaymentsTableOrderingComposer
 
   ColumnOrderings<double> get toAmount => $composableBuilder(
       column: $table.toAmount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get interestType => $composableBuilder(
+      column: $table.interestType,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get interestValue => $composableBuilder(
+      column: $table.interestValue,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get extraFeeAmount => $composableBuilder(
+      column: $table.extraFeeAmount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get advanceFeeAmount => $composableBuilder(
+      column: $table.advanceFeeAmount,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get price => $composableBuilder(
+      column: $table.price, builder: (column) => ColumnOrderings(column));
 }
 
 class $$RecurringPaymentsTableAnnotationComposer
@@ -17083,6 +17360,21 @@ class $$RecurringPaymentsTableAnnotationComposer
 
   GeneratedColumn<double> get toAmount =>
       $composableBuilder(column: $table.toAmount, builder: (column) => column);
+
+  GeneratedColumn<String> get interestType => $composableBuilder(
+      column: $table.interestType, builder: (column) => column);
+
+  GeneratedColumn<double> get interestValue => $composableBuilder(
+      column: $table.interestValue, builder: (column) => column);
+
+  GeneratedColumn<double> get extraFeeAmount => $composableBuilder(
+      column: $table.extraFeeAmount, builder: (column) => column);
+
+  GeneratedColumn<double> get advanceFeeAmount => $composableBuilder(
+      column: $table.advanceFeeAmount, builder: (column) => column);
+
+  GeneratedColumn<double> get price =>
+      $composableBuilder(column: $table.price, builder: (column) => column);
 }
 
 class $$RecurringPaymentsTableTableManager extends RootTableManager<
@@ -17135,6 +17427,11 @@ class $$RecurringPaymentsTableTableManager extends RootTableManager<
             Value<String> autoPayTime = const Value.absent(),
             Value<String?> toAccountId = const Value.absent(),
             Value<double?> toAmount = const Value.absent(),
+            Value<String?> interestType = const Value.absent(),
+            Value<double?> interestValue = const Value.absent(),
+            Value<double?> extraFeeAmount = const Value.absent(),
+            Value<double?> advanceFeeAmount = const Value.absent(),
+            Value<double?> price = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               RecurringPaymentsCompanion(
@@ -17159,6 +17456,11 @@ class $$RecurringPaymentsTableTableManager extends RootTableManager<
             autoPayTime: autoPayTime,
             toAccountId: toAccountId,
             toAmount: toAmount,
+            interestType: interestType,
+            interestValue: interestValue,
+            extraFeeAmount: extraFeeAmount,
+            advanceFeeAmount: advanceFeeAmount,
+            price: price,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -17183,6 +17485,11 @@ class $$RecurringPaymentsTableTableManager extends RootTableManager<
             Value<String> autoPayTime = const Value.absent(),
             Value<String?> toAccountId = const Value.absent(),
             Value<double?> toAmount = const Value.absent(),
+            Value<String?> interestType = const Value.absent(),
+            Value<double?> interestValue = const Value.absent(),
+            Value<double?> extraFeeAmount = const Value.absent(),
+            Value<double?> advanceFeeAmount = const Value.absent(),
+            Value<double?> price = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               RecurringPaymentsCompanion.insert(
@@ -17207,6 +17514,11 @@ class $$RecurringPaymentsTableTableManager extends RootTableManager<
             autoPayTime: autoPayTime,
             toAccountId: toAccountId,
             toAmount: toAmount,
+            interestType: interestType,
+            interestValue: interestValue,
+            extraFeeAmount: extraFeeAmount,
+            advanceFeeAmount: advanceFeeAmount,
+            price: price,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

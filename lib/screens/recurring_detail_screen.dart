@@ -16,6 +16,7 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../utils/numerals.dart';
 import 'recurring_screen.dart'; // To access openRecurringSheet
+import '../widgets/card_instalments_section.dart'; // the instalment sheet
 
 // ── class RecurringDetailScreen ──────────────────────────────────────────────────────────
 // Encapsulates UI state and rendering logic for RecurringDetailScreen.
@@ -85,12 +86,32 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
         elevation: 0,
         title: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () {
-              openRecurringSheet(context, existing: r);
-            },
-          ),
+          // An instalment plan is edited on the sheet it was entered on: the
+          // generic recurring sheet knows nothing about its three lines, its
+          // price or its down payment, and saving from there would blank them.
+          // When the card itself is gone there is no such sheet to open, so
+          // the action is not offered at all rather than falling through to
+          // the one that would wipe the plan.
+          if (!(r.recurringType == 'installment' &&
+              app.accountById(r.accountId) == null))
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () {
+                final card = app.accountById(r.accountId);
+                if (r.recurringType == 'installment' && card != null) {
+                  showModalBottomSheet<void>(
+                    sheetAnimationStyle: kSheetMotion,
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    builder: (_) =>
+                        InstalmentPurchaseSheet(card: card, existing: r),
+                  );
+                  return;
+                }
+                openRecurringSheet(context, existing: r);
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () {
@@ -566,7 +587,8 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                           }
                         },
                         onSkip: () async {
-                          final at = await showPaymentConfirmSheet(context,
+                          final confirmed =
+                              await showPaymentConfirmSheet(context,
                               skip: true,
                               initial: r.nextDate,
                               summary: paymentSummaryLine(
@@ -575,8 +597,8 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                                   app.accountById(r.accountId)?.currency ??
                                       app.settings.currency,
                                   l10n.recurring_amountVaries));
-                          if (at != null && mounted) {
-                            await app.skipNextRecurring(r, at: at);
+                          if (confirmed?.at != null && mounted) {
+                            await app.skipNextRecurring(r, at: confirmed!.at);
                             await _loadHistory();
                           }
                         },

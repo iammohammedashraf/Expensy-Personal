@@ -15,8 +15,11 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/ember_motion.dart';
 import 'entry_card.dart';
+import 'entry_fee_sheet.dart';
 import 'app_numeric_keypad.dart';
+import '../utils/instalment_math.dart';
 import '../utils/numerals.dart';
+import '../utils/snackbar.dart';
 
 /// Instalment dates of [plan] that fall inside month [m] (first of month).
 List<DateTime> planDatesInMonth(RecurringPayment plan, DateTime m) {
@@ -398,7 +401,12 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
 
 class InstalmentPurchaseSheet extends StatefulWidget {
   final Account card;
-  const InstalmentPurchaseSheet({super.key, required this.card});
+
+  /// A plan being reopened: its three lines are read back into the sheet, so
+  /// what he entered is what he sees.
+  final RecurringPayment? existing;
+
+  const InstalmentPurchaseSheet({super.key, required this.card, this.existing});
 
   @override
   State<InstalmentPurchaseSheet> createState() =>
@@ -417,8 +425,100 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
   bool _reminderEnabled = false;
   bool _alignToStatement = false;
   bool _submitted = false;
-  bool _feeFixed = false; // false = percent, true = fixed amount added once
+  /// The interest's unit: a rate on what is financed, or a fixed amount
+  /// financed and spread the same way.
+  bool _interestFixed = false;
+
+  /// The interest as typed, in whichever unit the row is set to.
+  String _interestText = '';
+
+  /// The extra fee, charged today from an account.
+  String _extraFeeText = '';
+
+  /// The advance fees, paid today together with the down payment.
+  String _advanceFeeText = '';
+  String _advanceFeeTarget = 'same';
+  String? _advanceFeeOtherId;
+  String _extraFeeTarget = 'same';
+  String? _extraFeeOtherId;
   bool _showKeypad = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final plan = widget.existing;
+    if (plan == null) return;
+    _nameCtrl.text = plan.name;
+    _totalCtrl.text = _plain(plan.price);
+    _monthsCtrl.text = '${plan.totalPayments ?? 12}';
+    _everyCtrl.text = '${plan.freqVal}';
+    _reminderEnabled = plan.reminderEnabled;
+    _first = plan.startDate;
+    _categoryId = plan.categoryId;
+    _interestFixed = plan.interestType == 'amount';
+    _interestText = _plain(plan.interestValue);
+    _extraFeeText = _plain(plan.extraFeeAmount);
+    _advanceFeeText = _plain(plan.advanceFeeAmount);
+    // The down payment is not a column on the plan: it is the expense posted
+    // with the plan's id in its note. Read back from that row, or a reopened
+    // plan opens with no down payment - and the charges, which are written
+    // inside `if (_down > 0)`, would show, count in the total, and never be
+    // written.
+    final app = context.read<AppProvider>();
+    final down = _downRow(app, plan.id);
+    if (down == null) return;
+    _downCtrl.text = _plain(down.amount);
+    // Which account pays each charge is read back too: the sheet rewrites both
+    // rows on save, so an account it forgot would silently move the charge to
+    // the card.
+    final extra = app.transactions
+        .where((t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(down.id))
+        .firstOrNull;
+    // Both sides resolved the way the app resolves an account everywhere: a
+    // card with a linked account is paid through the linked one, and comparing
+    // a stored balance id to a card id flipped this branch and named the
+    // linked account as the payer.
+    if (extra != null &&
+        app.balanceAccountIdFor(extra.accountId) !=
+            app.balanceAccountIdFor(widget.card.id)) {
+      _extraFeeTarget = 'other';
+      _extraFeeOtherId = extra.accountId;
+    }
+    final advance = app.transactions
+        .where(
+            (t) => t.feeGroupId == AppProvider.xadvanceGroupIdFor(down.id))
+        .firstOrNull;
+    if (advance != null &&
+        app.balanceAccountIdFor(advance.accountId) !=
+            app.balanceAccountIdFor(widget.card.id)) {
+      _advanceFeeTarget = 'other';
+      _advanceFeeOtherId = advance.accountId;
+    }
+  }
+
+  /// The expense that paid this plan's down payment, if it was entered.
+  ///
+  /// The charge rows carry their parent's note, so a note match alone returns
+  /// three rows and whichever comes first: when a charge came first the sheet
+  /// opened on it, read its 40 as the down payment, and the next save built
+  /// two charges under a charge. The payment is the tagged row that is not a
+  /// charge.
+  AppTransaction? _downRow(AppProvider app, String planId) => app.transactions
+      .where((t) =>
+          t.note.contains('[instalment:$planId]') &&
+          (t.feeGroupId == null || t.feeGroupId!.isEmpty))
+      .firstOrNull;
+
+  /// A stored amount as the sheet shows it: no trailing zeros, and grouped
+  /// the way every other figure in the app is. Seeded bare, the price read
+  /// "12000.00" on the hero while the total cost three lines down read
+  /// "13,140.00" - the same screen writing the same kind of number two ways.
+  String _plain(double? v) {
+    if (v == null || v <= 0) return '';
+    final text =
+        v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+    return groupThousandsText(text);
+  }
 
   @override
   void dispose() {
@@ -439,20 +539,44 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     return v < 1 ? 1 : v;
   }
 
-  double get _interestPct =>
-      parseAmountText(_interestCtrl.text.replaceAll(',', '').trim()) ?? 0;
+  double get _interestValue =>
+      parseAmountText(_interestText.replaceAll(',', '').trim()) ?? 0;
+
+  double get _extraFeeValue =>
+      parseAmountText(_extraFeeText.replaceAll(',', '').trim()) ?? 0;
+
+  double get _advanceFeeValue =>
+      parseAmountText(_advanceFeeText.replaceAll(',', '').trim()) ?? 0;
   double get _down =>
       parseAmountText(_downCtrl.text.replaceAll(',', '').trim()) ?? 0;
 
-  /// Amount actually financed after the down payment, plus interest/fees.
-  double get _financed {
-    final principal = _total - _down.clamp(0, _total);
-    return _feeFixed
-        ? principal + _interestPct
-        : principal * (1 + _interestPct / 100);
-  }
+  /// Anything that makes the plan cost more than its instalments: the total
+  /// cost line is about what he pays, so every charge that adds to it counts.
+  /// Keying it on the interest and the down payment alone hid the line on a
+  /// plan whose only extra cost was a fee.
+  bool get _hasCosts =>
+      _interestValue > 0 ||
+      _down > 0 ||
+      _extraFeeValue > 0 ||
+      _advanceFeeValue > 0;
 
-  double get _monthly => _months <= 0 ? 0 : _financed / _months;
+  /// Amount actually financed after the down payment, plus interest/fees.
+  /// What is repaid across the instalments, from `instalment_math` so the
+  /// arithmetic can be proven without a widget tree.
+  double get _financed => instalmentFinanced(
+        total: _total,
+        down: _down,
+        interest: _interestValue,
+        interestFixed: _interestFixed,
+      );
+
+  double get _monthly => instalmentMonthly(
+        total: _total,
+        down: _down,
+        interest: _interestValue,
+        interestFixed: _interestFixed,
+        months: _months,
+      );
 
   /// First payment date actually used for the plan. When the user turns on
   /// statement-cycle billing, the plan posts on the card's statement day:
@@ -494,6 +618,79 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     return last;
   }
 
+  /// A number in its unit: a percentage, or an amount in the card's currency.
+  String _amountInUnit(
+      AppLocalizations l10n, String text, bool fixed, String currencyLabel) {
+    final v = parseAmountText(text.replaceAll(',', '').trim()) ?? 0;
+    if (v <= 0) return l10n.card_instalmentInterestNone;
+    if (fixed) return formatAmount(v, currencyLabel);
+    final trimmed =
+        v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+    return '$trimmed%';
+  }
+
+  Future<void> _openInterestSheet() async {
+    final app = context.read<AppProvider>();
+    final code = widget.card.currency.isEmpty
+        ? app.settings.currency
+        : widget.card.currency;
+    final res = await showEntryFeeSheet(
+      context,
+      amountText: _interestText,
+      target: 'same',
+      otherId: null,
+      currency: emberCurrencyLabel(
+          code, Localizations.localeOf(context).languageCode),
+      currencyCode: code,
+      sameAccountName: widget.card.name,
+      accounts: const [],
+      percent: !_interestFixed,
+      title: AppLocalizations.of(context)!.card_instalmentInterestLabel,
+      // Interest is financed, not charged from an account.
+      showAccount: false,
+    );
+    if (res == null) return;
+    setState(() => _interestText = res.amountText);
+  }
+
+  Future<void> _openChargeSheet({required bool advance}) async {
+    final app = context.read<AppProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    final code = widget.card.currency.isEmpty
+        ? app.settings.currency
+        : widget.card.currency;
+    final res = await showEntryFeeSheet(
+      context,
+      amountText: advance ? _advanceFeeText : _extraFeeText,
+      target: advance ? _advanceFeeTarget : _extraFeeTarget,
+      otherId: advance ? _advanceFeeOtherId : _extraFeeOtherId,
+      currency: emberCurrencyLabel(
+          code, Localizations.localeOf(context).languageCode),
+      currencyCode: code,
+      sameAccountName: widget.card.name,
+      accounts: app.spendableAccounts,
+      title: advance
+          ? l10n.card_instalmentAdvanceFeeLabel
+          : l10n.entry_row_extraFee,
+    );
+    if (res == null) return;
+    setState(() {
+      if (advance) {
+        _advanceFeeText = res.amountText;
+        _advanceFeeTarget = res.target;
+        _advanceFeeOtherId = res.otherId;
+      } else {
+        _extraFeeText = res.amountText;
+        _extraFeeTarget = res.target;
+        _extraFeeOtherId = res.otherId;
+      }
+    });
+  }
+
+  Future<void> _openExtraFeeSheet() => _openChargeSheet(advance: false);
+
+  Future<void> _openAdvanceFeeSheet() => _openChargeSheet(advance: true);
+
   Future<void> _save() async {
     setState(() => _submitted = true);
     final l10n = AppLocalizations.of(context)!;
@@ -502,42 +699,156 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     if (name.isEmpty || _total <= 0 || _months <= 0) return;
     final categoryId = _categoryId ??
         app.autoCategoryFor(source: 'instalment', title: name);
-    final plan = RecurringPayment(
-      id: app.newId(),
+    final currency = widget.card.currency.isEmpty
+        ? app.settings.currency
+        : widget.card.currency;
+    final plan = _plan(name: name, categoryId: categoryId);
+    final feeAccountId =
+        _extraFeeTarget == 'other' ? _extraFeeOtherId : widget.card.id;
+    final advanceFeeAccountId =
+        _advanceFeeTarget == 'other' ? _advanceFeeOtherId : widget.card.id;
+    final reopened = widget.existing;
+
+    if (reopened == null) {
+      await app.addRecurring(plan);
+      if (_down > 0) {
+        await _postDownPayment(app, plan.id, name, categoryId, currency, l10n,
+            feeAccountId, advanceFeeAccountId);
+      }
+    } else {
+      // The refusal comes before the plan is written, not after: a save that
+      // refuses and has already rewritten the plan leaves the higher monthly
+      // behind the sheet, and the down payment still on the card.
+      final down = _downRow(app, plan.id);
+      if (_down <= 0 && down != null) {
+        // The money already left the card. Clearing the plan's field cannot
+        // take a posted expense back, so the save is refused and says why
+        // rather than leaving the plan and the card disagreeing.
+        if (mounted) {
+          showAppSnackbar(context, l10n.card_instalmentDownPosted);
+        }
+        return;
+      }
+      // A reopened plan keeps its id: saving it again updates the plan instead
+      // of adding a second one beside it.
+      await app.updateRecurring(plan);
+      if (_down > 0) {
+        if (down == null) {
+          await _postDownPayment(app, plan.id, name, categoryId, currency,
+              l10n, feeAccountId, advanceFeeAccountId);
+        } else {
+          // The down payment is the row already posted for this plan, so it is
+          // edited rather than posted again. The charges are replaced with what
+          // the sheet holds now: an edit that left the old fee behind is the
+          // drop this round exists to remove, and a cleared fee is one he
+          // removed.
+          await app.updateTransaction(
+            down.copyWith(
+              amount: _down,
+              description: l10n.card_instalmentDownPaymentDesc(name),
+              categoryId: categoryId,
+              currency: currency,
+            ),
+            down,
+            feeAmount: _extraFeeValue,
+            feeAccountId: feeAccountId,
+            advanceFeeAmount: _advanceFeeValue,
+            advanceFeeAccountId: advanceFeeAccountId,
+          );
+        }
+      }
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
+  /// The plan as the sheet holds it. On a reopened plan the fields this window
+  /// does not ask about - auto-pay and its time, the note, the reminder time,
+  /// how many payments have gone - come back exactly as they were.
+  RecurringPayment _plan({required String name, required String categoryId}) {
+    final base = widget.existing;
+    return RecurringPayment(
+      id: base?.id ?? context.read<AppProvider>().newId(),
       name: name,
       accountId: widget.card.id,
       categoryId: categoryId,
       amount: _monthly,
-      paymentType: 'expense',
-      recurringType: 'installment',
+      paymentType: base?.paymentType ?? 'expense',
+      recurringType: base?.recurringType ?? 'installment',
       freqVal: _every,
       freqUnit: 'months',
       startDate: _effectiveFirst,
-      nextDate: _effectiveFirst,
+      // Moving the first payment moves the schedule; leaving it alone keeps a
+      // plan that has already posted a few months where it is.
+      nextDate: base == null || base.startDate != _effectiveFirst
+          ? _effectiveFirst
+          : base.nextDate,
       endDate: _lastPayment,
-      notes: '',
+      paidPayments: base?.paidPayments ?? 0,
+      notes: base?.notes ?? '',
       reminderEnabled: _reminderEnabled,
+      reminderTime: base?.reminderTime ?? '09:00',
+      earlyReminderEnabled: base?.earlyReminderEnabled ?? false,
+      autoPayEnabled: base?.autoPayEnabled ?? false,
+      autoPayTime: base?.autoPayTime ?? '09:00',
+      toAccountId: base?.toAccountId,
+      toAmount: base?.toAmount,
+      // The plan keeps its interest and its charges, so reopening it reads the
+      // same lines it was entered on instead of a bare monthly figure.
+      interestType:
+          _interestValue > 0 ? (_interestFixed ? 'amount' : 'percent') : null,
+      interestValue: _interestValue > 0 ? _interestValue : null,
+      extraFeeAmount: _extraFeeValue > 0 ? _extraFeeValue : null,
+      advanceFeeAmount: _advanceFeeValue > 0 ? _advanceFeeValue : null,
+      price: _total > 0 ? _total : null,
     );
-    await app.addRecurring(plan);
+  }
 
-    // Record the down payment immediately as an expense on this card.
-    if (_down > 0) {
-      final currency = widget.card.currency.isEmpty
-          ? app.settings.currency
-          : widget.card.currency;
-      await app.addTransaction(AppTransaction(
+
+  /// A section heading, drawn the way this app draws every caption: the same
+  /// size, weight and tracking the entry screen's review label uses, so a
+  /// section here looks like a section everywhere else.
+  Widget _sectionLabel(String text) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 6),
+        child: Text(
+          text,
+          style: const TextStyle(
+            color: Ember.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.3,
+          ),
+        ),
+      );
+
+  /// The down payment, posted today on this card, with both charges under it:
+  /// one transaction, two lines - the extra fee and the advance fees.
+  Future<void> _postDownPayment(
+    AppProvider app,
+    String planId,
+    String name,
+    String categoryId,
+    String currency,
+    AppLocalizations l10n,
+    String? feeAccountId,
+    String? advanceFeeAccountId,
+  ) async {
+    await app.addTransaction(
+      AppTransaction(
         id: app.newId(),
         type: 'expense',
         amount: _down,
         description: l10n.card_instalmentDownPaymentDesc(name),
-        note: '[instalment:${plan.id}]',
+        note: '[instalment:$planId]',
         accountId: widget.card.id,
         categoryId: categoryId,
         date: DateTime.now(),
         currency: currency,
-      ));
-    }
-    if (mounted) Navigator.pop(context);
+      ),
+      feeAmount: _extraFeeValue,
+      feeAccountId: feeAccountId,
+      advanceFeeAmount: _advanceFeeValue,
+      advanceFeeAccountId: advanceFeeAccountId,
+    );
   }
 
   @override
@@ -556,9 +867,202 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
     String money(double v) =>
         formatAmount(v, currency).replaceAll(currency, currencyLabel);
 
+    // The three sections, in the order he reads them: what he is buying, what
+    // it costs him, and the plan itself. The price and what it comes to a
+    // month are pinned above the scroll, so the answer stays put while the
+    // fields under it are filled in.
+    final buying = <Widget>[
+      EntryTextRow(
+        rowKey: const Key('instalmentName'),
+        icon: Icons.shopping_bag_outlined,
+        label: l10n.card_instalmentDesc,
+        controller: _nameCtrl,
+        hint: l10n.card_instalmentDesc,
+        accent: cardColor,
+        showRequiredError: _submitted,
+        onChanged: (_) => setState(() {}),
+      ),
+      EntryTextRow(
+        rowKey: const Key('instalmentMonths'),
+        icon: Icons.calendar_view_month_rounded,
+        label: l10n.card_instalmentMonths,
+        controller: _monthsCtrl,
+        hint: '6',
+        accent: cardColor,
+        onChanged: (_) => setState(() {}),
+      ),
+      EntryTextRow(
+        rowKey: const Key('instalmentEvery'),
+        icon: Icons.repeat_rounded,
+        label: l10n.card_instalmentEveryN,
+        controller: _everyCtrl,
+        hint: '1',
+        accent: cardColor,
+        onChanged: (_) => setState(() {}),
+      ),
+      EntryChoiceRow(
+        rowKey: const Key('instalmentFirst'),
+        icon: Icons.event_outlined,
+        // The date belongs in the value, not in the label too.
+        label: l10n.card_instalmentFirst('').trim(),
+        value: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
+        placeholder: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
+        accent: cardColor,
+        onTap: () async {
+          final picked = await showDatePicker(
+            context: context,
+            initialDate: _first,
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2140),
+          );
+          if (picked != null) setState(() => _first = picked);
+        },
+      ),
+      if (widget.card.statementDay != null)
+        EmberRow(
+          icon: Icons.receipt_long_outlined,
+          label: l10n.card_instalmentStatementCycle,
+          labelMaxLines: 2,
+          accent: cardColor,
+          trailing: Switch(
+            value: _alignToStatement,
+            activeThumbColor: cardColor,
+            onChanged: (v) => setState(() => _alignToStatement = v),
+          ),
+          onTap: () => setState(() => _alignToStatement = !_alignToStatement),
+        ),
+      EntryChoiceRow(
+        rowKey: const Key('instalmentCategory'),
+        icon: Icons.category_outlined,
+        label: l10n.card_instalmentCategory,
+        // An unset category must not read as the label said twice.
+        value: cat?.name,
+        placeholder: l10n.shared_widgets_none,
+        accent: cardColor,
+        onTap: () async {
+          final picked = await showEmberOptionSheet<String>(
+            context,
+            title: l10n.card_instalmentCategory,
+            selected: _categoryId,
+            options: [for (final c in cats) (c.name, c.id)],
+          );
+          if (picked != null) setState(() => _categoryId = picked);
+        },
+      ),
+    ];
+
+    final costs = <Widget>[
+      // Interest, with its unit inside the line it governs: a rate on what is
+      // financed, or a fixed amount financed and spread the same way.
+      // The value sits in the row's own value column, before the switch: as a
+      // band of its own under the row it read as an empty row that happened to
+      // have a number in it.
+      EmberRow(
+        key: const Key('instalmentInterest'),
+        icon: Icons.percent_rounded,
+        label: l10n.card_instalmentInterestLabel,
+        accent: cardColor,
+        hugValue: true,
+        labelMaxLines: 2,
+        valueWidget: Text(
+          _amountInUnit(l10n, _interestText, _interestFixed, currencyLabel),
+          key: const Key('instalmentInterestValue'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.end,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: _interestValue > 0 ? cardColor : Ember.muted,
+          ),
+        ),
+        trailing: EntryPills(
+          label: null,
+          accent: cardColor,
+          options: [
+            EntryPillOption(
+              label: '%',
+              selected: !_interestFixed,
+              color: cardColor,
+              onTap: () => setState(() => _interestFixed = false),
+            ),
+            EntryPillOption(
+              label: currencyLabel,
+              selected: _interestFixed,
+              color: cardColor,
+              onTap: () => setState(() => _interestFixed = true),
+            ),
+          ],
+        ),
+        onTap: _openInterestSheet,
+      ),
+      // What he pays today. Both charges below are charged from this payment,
+      // so it comes before them rather than after.
+      EntryTextRow(
+        rowKey: const Key('instalmentDown'),
+        icon: Icons.savings_outlined,
+        label: l10n.card_instalmentDownPayment,
+        controller: _downCtrl,
+        hint: currencyLabel,
+        accent: cardColor,
+        onChanged: (_) => setState(() {}),
+      ),
+    ];
+
+    // The two charges: rows of the costs card, in the same shape as the down
+    // payment above them - the name, the line that says when the money leaves,
+    // the amount on the value column, and a tap that opens the sheet. As chips
+    // under the card they read as an appendix to the form rather than as what
+    // the plan costs. They appear once there is a payment to charge them from,
+    // or once one is already set.
+    final chargeRows = <Widget>[
+      if (_down > 0 || _extraFeeValue > 0 || _advanceFeeValue > 0) ...[
+        EmberRow(
+          key: const Key('instalmentFee'),
+          icon: Icons.request_quote_outlined,
+          label: l10n.entry_row_extraFee,
+          sub: l10n.card_instalmentExtraFeeWhere,
+          value: _extraFeeValue > 0 ? money(_extraFeeValue) : null,
+          valueColor: cardColor,
+          accent: cardColor,
+          hugValue: true,
+          labelMaxLines: 2,
+          onTap: _openExtraFeeSheet,
+        ),
+        // The advance fees: paid today together with the down payment, and
+        // they do not reduce what is financed.
+        EmberRow(
+          key: const Key('instalmentAdvanceFee'),
+          icon: Icons.payments_outlined,
+          label: l10n.card_instalmentAdvanceFeeLabel,
+          sub: l10n.card_instalmentAdvanceFeeWhere,
+          value: _advanceFeeValue > 0 ? money(_advanceFeeValue) : null,
+          valueColor: cardColor,
+          accent: cardColor,
+          hugValue: true,
+          labelMaxLines: 2,
+          onTap: _openAdvanceFeeSheet,
+        ),
+      ],
+    ];
+
+    final planRows = <Widget>[
+      EmberRow(
+        icon: Icons.notifications_outlined,
+        label: l10n.recurring_reminder,
+        accent: cardColor,
+        trailing: Switch(
+          value: _reminderEnabled,
+          activeThumbColor: cardColor,
+          onChanged: (v) => setState(() => _reminderEnabled = v),
+        ),
+        onTap: () => setState(() => _reminderEnabled = !_reminderEnabled),
+      ),
+    ];
+
     return EntryCard(
       title: l10n.card_instalmentNew,
-      hero: EntryAmountHero(
+      pinnedTop: EntryAmountHero(
         controller: _totalCtrl,
         currencyLabel: currencyLabel,
         eyebrow: l10n.card_instalmentTotal,
@@ -567,148 +1071,64 @@ class _InstalmentPurchaseSheetState extends State<InstalmentPurchaseSheet> {
             : null,
         accent: cardColor,
         dotColor: cardColor,
+        // Pinned, the hero keeps a line of the form on screen underneath it:
+        // on a short phone the full-size figure took the room the first field
+        // needed.
+        size: MediaQuery.sizeOf(context).height < 720 ? 34 : 42,
         onTapAmount: () => setState(() => _showKeypad = true),
       ),
-      underHero: [
-        // The fee is either a percentage or a fixed amount added once, the
-        // same pair the segmented button offered.
-        EntryPills(
-          label: null,
-          accent: cardColor,
-          options: [
-            EntryPillOption(
-              label: '%',
-              selected: !_feeFixed,
-              color: cardColor,
-              onTap: () => setState(() => _feeFixed = false),
-            ),
-            EntryPillOption(
-              label: currencyLabel,
-              selected: _feeFixed,
-              color: cardColor,
-              onTap: () => setState(() => _feeFixed = true),
-            ),
-          ],
-        ),
-      ],
-      rows: [
-        EntryTextRow(
-          rowKey: const Key('instalmentName'),
-          icon: Icons.shopping_bag_outlined,
-          label: l10n.card_instalmentDesc,
-          controller: _nameCtrl,
-          hint: l10n.card_instalmentDesc,
-          accent: cardColor,
-          showRequiredError: _submitted,
-          onChanged: (_) => setState(() {}),
-        ),
-        EntryTextRow(
-          rowKey: const Key('instalmentMonths'),
-          icon: Icons.calendar_view_month_rounded,
-          label: l10n.card_instalmentMonths,
-          controller: _monthsCtrl,
-          hint: '6',
-          accent: cardColor,
-          onChanged: (_) => setState(() {}),
-        ),
-        EntryTextRow(
-          rowKey: const Key('instalmentEvery'),
-          icon: Icons.repeat_rounded,
-          label: l10n.card_instalmentEveryN,
-          controller: _everyCtrl,
-          hint: '1',
-          accent: cardColor,
-          onChanged: (_) => setState(() {}),
-        ),
-        EntryTextRow(
-          rowKey: const Key('instalmentInterest'),
-          icon: Icons.percent_rounded,
-          label: _feeFixed
-              ? l10n.card_instalmentInterestPct
-              : l10n.card_instalmentInterestPct,
-          controller: _interestCtrl,
-          hint: _feeFixed ? currencyLabel : '%',
-          accent: cardColor,
-          onChanged: (_) => setState(() {}),
-        ),
-        EntryTextRow(
-          rowKey: const Key('instalmentDown'),
-          icon: Icons.savings_outlined,
-          label: l10n.card_instalmentDownPayment,
-          controller: _downCtrl,
-          hint: currencyLabel,
-          accent: cardColor,
-          onChanged: (_) => setState(() {}),
-        ),
-        EntryChoiceRow(
-          rowKey: const Key('instalmentFirst'),
-          icon: Icons.event_outlined,
-          // The date belongs in the value, not in the label too.
-          label: l10n.card_instalmentFirst('').trim(),
-          value: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
-          placeholder: AppDate('d MMM yyyy', localeName).format(_effectiveFirst),
-          accent: cardColor,
-          onTap: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: _first,
-              firstDate: DateTime(2000),
-              lastDate: DateTime(2140),
-            );
-            if (picked != null) setState(() => _first = picked);
-          },
-        ),
-        if (widget.card.statementDay != null)
-          EmberRow(
-            icon: Icons.receipt_long_outlined,
-            label: l10n.card_instalmentStatementCycle,
-            labelMaxLines: 2,
-            accent: cardColor,
-            trailing: Switch(
-              value: _alignToStatement,
-              activeThumbColor: cardColor,
-              onChanged: (v) => setState(() => _alignToStatement = v),
-            ),
-            onTap: () => setState(() => _alignToStatement = !_alignToStatement),
-          ),
-        EntryChoiceRow(
-          rowKey: const Key('instalmentCategory'),
-          icon: Icons.category_outlined,
-          label: l10n.card_instalmentCategory,
-          // An unset category must not read as the label said twice.
-          value: cat?.name,
-          placeholder: l10n.shared_widgets_none,
-          accent: cardColor,
-          onTap: () async {
-            final picked = await showEmberOptionSheet<String>(
-              context,
-              title: l10n.card_instalmentCategory,
-              selected: _categoryId,
-              options: [for (final c in cats) (c.name, c.id)],
-            );
-            if (picked != null) setState(() => _categoryId = picked);
-          },
-        ),
-        EmberRow(
-          icon: Icons.notifications_outlined,
-          label: l10n.recurring_reminder,
-          accent: cardColor,
-          trailing: Switch(
-            value: _reminderEnabled,
-            activeThumbColor: cardColor,
-            onChanged: (v) => setState(() => _reminderEnabled = v),
-          ),
-          onTap: () => setState(() => _reminderEnabled = !_reminderEnabled),
-        ),
-      ],
+      rows: const <Widget>[],
       extras: [
-        if (_monthly > 0 && (_interestPct > 0 || _down > 0))
+        _sectionLabel(l10n.card_instalmentSectionBuying),
+        EmberGroup(children: buying),
+        const SizedBox(height: 16),
+        _sectionLabel(l10n.card_instalmentSectionCosts),
+        EmberGroup(children: [...costs, ...chargeRows]),
+
+        if (_monthly > 0 && _hasCosts) ...[
+          const SizedBox(height: 12),
+          // Everything he pays: what leaves today and what is repaid. The
+          // advance fees are cash out today, so they belong here too.
           Text(
-            l10n.card_instalmentTotalCost(money(_down + _financed)),
-            style: const TextStyle(fontSize: 12, color: Ember.muted),
+            l10n.card_instalmentTotalCost(money(instalmentCashToday(
+                    down: _down,
+                    extraFee: _extraFeeValue,
+                    advanceFee: _advanceFeeValue) +
+                _financed)),
+            key: const Key('instalmentTotalCost'),
+            style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: Ember.muted),
           ),
-        if (_monthly > 0 && (_interestPct > 0 || _down > 0))
-          const SizedBox(height: 6),
+        ],
+        const SizedBox(height: 16),
+        _sectionLabel(l10n.card_instalmentSectionPlan),
+        // The plan in one line, first: how many payments, what each one is,
+        // the account it comes from and when the first one lands. The settings
+        // under it are settings, not the plan.
+        if (_monthly > 0) ...[
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+            child: Text(
+            l10n.card_instalmentSchedule(
+              Numerals.count(_months),
+              money(_monthly),
+              widget.card.name,
+              AppDate('d MMM', localeName).format(_effectiveFirst),
+            ),
+              key: const Key('instalmentSchedule'),
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                fontWeight: FontWeight.w700,
+                color: Ember.text,
+              ),
+            ),
+          ),
+        ],
+        EmberGroup(children: planRows),
+        const SizedBox(height: 10),
         Text(
           l10n.card_instalmentHint,
           style: const TextStyle(

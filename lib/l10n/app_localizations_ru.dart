@@ -5067,6 +5067,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get card_instalmentEveryN => 'Every (months)';
 
   @override
+  String get card_instalmentInterestLabel => 'Interest';
+
+  @override
+  String get card_instalmentInterestNone => '+ Interest';
+
+  @override
+  String get card_instalmentAdvanceFeeLabel => 'Advance fees';
+
+  @override
+  String get card_instalmentExtraFeeWhere => 'Charged today from an account';
+
+  @override
+  String get card_instalmentAdvanceFeeWhere =>
+      'Paid today with the down payment';
+
+  @override
   String get card_instalmentInterestPct => 'Interest / admin fee (optional)';
 
   @override
@@ -5199,6 +5215,25 @@ class AppLocalizationsRu extends AppLocalizations {
       'Each monthly instalment is recorded as an expense on this card when it comes due.';
 
   @override
+  String get card_instalmentDownPosted =>
+      'The down payment has already been charged to the card, so it cannot be cleared from the plan.';
+
+  @override
+  String get card_instalmentSectionBuying => 'What you are buying';
+
+  @override
+  String get card_instalmentSectionCosts => 'What it costs';
+
+  @override
+  String get card_instalmentSectionPlan => 'The plan';
+
+  @override
+  String card_instalmentSchedule(
+      String count, String monthly, String account, String date) {
+    return '$count × $monthly from $account, first on $date';
+  }
+
+  @override
   String get card_instalmentDesc => 'What did you buy?';
 
   @override
@@ -5235,16 +5270,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get add_transaction_hideKeypad => 'Hide keypad';
 
   @override
-  String get add_transaction_transferFeeOptional => 'Transfer fee (optional)';
-
-  @override
   String get add_transaction_feeChargedTo => 'Fee charged to';
 
   @override
   String get add_transaction_feeOtherAccount => 'Other account';
 
   @override
-  String get cat_sys_transfer_fee => 'Transfer fee';
+  String get cat_sys_transfer_fee => 'Extra fees';
 
   @override
   String get add_transaction_repeatThis => 'Repeat this payment';
@@ -6514,6 +6546,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get entry_row_extraFee => 'Extra fee';
+
+  @override
+  String get entry_fee_noSameCurrencyAccount =>
+      'None of your accounts is in this entry\'s currency, so there is nowhere to charge a fee. Add an account in that currency to charge one.';
+
+  @override
+  String get entry_fee_currencyMismatch =>
+      'The fee is charged from an account in a different currency from this entry, so it was not saved. Pick an account in the same currency, or clear the fee.';
 
   @override
   String get entry_row_description => 'Description';

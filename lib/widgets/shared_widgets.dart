@@ -1317,6 +1317,12 @@ class SheetShell extends StatefulWidget {
   final double maxHeightFactor;
   final List<Widget> children;
 
+  /// Stays visible above the scrolling content: the figure a form is about,
+  /// so the answer does not scroll away while the fields under it are filled
+  /// in. The drag handle moves out of the scroll with it, or the sheet would
+  /// open with the handle below the thing it pins.
+  final Widget? pinnedTop;
+
   /// Stays visible below the scrolling content (e.g. an Apply button).
   final Widget? pinnedBottom;
 
@@ -1330,6 +1336,7 @@ class SheetShell extends StatefulWidget {
 
   const SheetShell({
     super.key,
+    this.pinnedTop,
     this.pinnedBottom,
     this.fadeAtRest = false,
     this.pinnedDivider = true,
@@ -1361,7 +1368,11 @@ class _SheetShellState extends State<SheetShell> {
     final showHandle = widget.showHandle;
     final maxHeightFactor = widget.maxHeightFactor;
     final children = widget.children;
+    final pinnedTop = widget.pinnedTop;
     final pinnedBottom = widget.pinnedBottom;
+    // With something pinned above the scroll the handle has to sit above it
+    // too, or the sheet opens handle-under-the-figure.
+    final handleOutside = showHandle && pinnedTop != null;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     // The phone's own gesture bar, which is not part of viewInsets: a pinned
     // action drawn at 16 from the window edge sat on the bar.
@@ -1386,6 +1397,25 @@ class _SheetShellState extends State<SheetShell> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (handleOutside) ...[
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: cs.outlineVariant,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (pinnedTop != null) ...[
+              pinnedTop,
+              // Enough air that the first row does not butt against the line
+              // under the pinned figure.
+              const SizedBox(height: 18),
+            ],
             Flexible(
                 child: Stack(children: [
               NotificationListener<ScrollMetricsNotification>(
@@ -1403,7 +1433,7 @@ class _SheetShellState extends State<SheetShell> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (showHandle) ...[
+                        if (showHandle && !handleOutside) ...[
                           Center(
                             child: Container(
                               width: 40,

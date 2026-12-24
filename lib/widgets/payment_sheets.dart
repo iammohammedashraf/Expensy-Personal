@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../theme/ember.dart';
 import '../theme/glass.dart';
 import 'entry_card.dart';
+import 'entry_fee_sheet.dart';
 import '../utils/snackbar.dart';
 import 'shared_widgets.dart';
 import '../utils/numerals.dart';
@@ -133,14 +134,14 @@ class PayChoice {
   PayChoice(this.accountId);
 }
 
-Future<DateTime?> showPaymentConfirmSheet(
+Future<PaymentConfirmResult?> showPaymentConfirmSheet(
   BuildContext context, {
   required bool skip,
   required String summary,
   DateTime? initial,
   PayChoice? choice,
-}) async {
-  final r = await showGlassSheet<PaymentConfirmResult>(
+}) {
+  return showGlassSheet<PaymentConfirmResult>(
     context,
     builder: (_) => _PaymentConfirmSheet(
         skip: skip,
@@ -148,13 +149,20 @@ Future<DateTime?> showPaymentConfirmSheet(
         initial: initial ?? DateTime.now(),
         choice: choice),
   );
-  return r?.at;
 }
 
 class PaymentConfirmResult {
   final DateTime at;
   final double? amount;
-  const PaymentConfirmResult(this.at, this.amount);
+
+  /// The extra fee as typed, and the account that pays it. Both travel with
+  /// the confirmation: a fee the sheet showed and the write then ignored is
+  /// exactly the silent drop this type exists to stop.
+  final double feeAmount;
+  final String? feeAccountId;
+
+  const PaymentConfirmResult(this.at, this.amount,
+      {this.feeAmount = 0, this.feeAccountId});
 }
 
 /// Confirm sheet with an editable amount, for variable-amount recurring items
@@ -207,6 +215,11 @@ class _PaymentConfirmSheet extends StatefulWidget {
 
 class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
   late DateTime _at = widget.initial;
+
+  /// The fee as the sheet keeps it, and where it is charged. Empty means none.
+  String _feeText = '';
+  String _feeTarget = 'same';
+  String? _feeOtherId;
   late final TextEditingController _amtCtrl = TextEditingController(
       text: widget.amount > 0 ? widget.amount.toStringAsFixed(2) : '');
 
@@ -214,6 +227,40 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
   void dispose() {
     _amtCtrl.dispose();
     super.dispose();
+  }
+
+  Future<void> _openFeeSheet(BuildContext context, String currencyLabel) async {
+    final app = context.read<AppProvider>();
+    final chosen = widget.choice?.accountId;
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: widget.currency.isEmpty
+          ? app.settings.currency
+          : widget.currency,
+      sameAccountCurrency:
+          app.accountById(app.balanceAccountIdFor(chosen ?? ''))?.currency,
+    );
+    final res = await showEntryFeeSheet(
+      context,
+      amountText: _feeText,
+      target: _feeTarget == 'same' && feeDefault.target == 'other'
+          ? 'other'
+          : _feeTarget,
+      otherId: _feeOtherId ?? feeDefault.otherId,
+      currency: currencyLabel,
+      currencyCode:
+          widget.currency.isEmpty ? app.settings.currency : widget.currency,
+      sameAccountName: chosen == null
+          ? currencyLabel
+          : (app.accountById(chosen)?.name ?? currencyLabel),
+      accounts: app.spendableAccounts,
+    );
+    if (res == null) return;
+    setState(() {
+      _feeText = res.amountText;
+      _feeTarget = res.target;
+      _feeOtherId = res.otherId;
+    });
   }
 
   @override
@@ -307,27 +354,66 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                 noTransaction: widget.choice!.noTx,
                 onAccount: (id) =>
                     setState(() => widget.choice!.accountId = id),
-                onNoTransaction: (v) =>
-                    setState(() => widget.choice!.noTx = v),
+                onNoTransaction: (v) => setState(() {
+                  widget.choice!.noTx = v;
+                  // A payment that posts nothing has no account to charge, so
+                  // the fee is cleared with it rather than kept and dropped.
+                  if (v) {
+                    _feeText = '';
+                    _feeTarget = 'same';
+                    _feeOtherId = null;
+                  }
+                }),
               ),
+            ],
+            if (!widget.skip &&
+                (widget.choice == null || !widget.choice!.noTx)) ...[
+              const SizedBox(height: 10),
+              Builder(builder: (ctx) {
+                final code = widget.currency.isEmpty
+                    ? context.read<AppProvider>().settings.currency
+                    : widget.currency;
+                final feeDefault = feeAccountDefault(
+                  accounts: context.read<AppProvider>().spendableAccounts,
+                  currencyCode: code,
+                  sameAccountCurrency: context
+                      .read<AppProvider>()
+                      .accountById(context.read<AppProvider>().balanceAccountIdFor(
+                          widget.choice?.accountId ?? ''))
+                      ?.currency,
+                );
+                return EntryFeeChip(
+                  key: const Key('payConfirmFee'),
+                  amountText: _feeText,
+                  currency: currencyLabel,
+                  accent: color,
+                  available: feeDefault.available,
+                  onUnavailable: () => showAppSnackbar(
+                      ctx, l10n.entry_fee_noSameCurrencyAccount),
+                  onTap: () => _openFeeSheet(context, currencyLabel),
+                );
+              }),
             ],
             const SizedBox(height: 18),
             Row(children: [
               Expanded(
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46)),
+                      // The same height as the action beside it: 46 next to 56
+                      // left Cancel five points short at top and bottom.
+                      minimumSize: const Size.fromHeight(56)),
                   onPressed: () => Navigator.pop(context),
                   child: Text(l10n.recurring_cancel),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: FilledButton(
+                // The same action as every other form: solid dark, the
+                // record's colour on its edge, a light label. It used to be a
+                // slab of the payment's own colour.
+                child: EmberSaveButton(
                   key: const Key('payConfirmBtn'),
-                  style: FilledButton.styleFrom(
-                      backgroundColor: color,
-                      minimumSize: const Size.fromHeight(46)),
+                  color: color,
                   onPressed: widget.askAmount &&
                           (parseAmountText(_amtCtrl.text) ?? 0) <= 0
                       ? null
@@ -337,8 +423,16 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                               _at,
                               widget.askAmount
                                   ? parseAmountText(_amtCtrl.text)
-                                  : null)),
-                  child: Text(widget.skip ? l10n.recurring_skip : l10n.recurring_pay),
+                                  : null,
+                              // The amount is the amount whichever account
+                              // pays it; the target only decides which one.
+                              feeAmount: parseAmountText(_feeText) ?? 0,
+                              feeAccountId: _feeTarget == 'other'
+                                  ? _feeOtherId
+                                  : widget.choice?.accountId)),
+                  label: widget.skip
+                      ? l10n.recurring_skip
+                      : l10n.recurring_pay,
                 ),
               ),
             ]),
@@ -371,6 +465,13 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
   late DateTime _at = widget.entry.date;
   bool _removeExpense = true;
 
+  /// The fee on a row being turned from skipped into paid. That is the only
+  /// case this editor creates a transaction, so it is the only case a fee can
+  /// be carried: a row that was already paid has nothing here to attach it to.
+  String _feeText = '';
+  String _feeTarget = 'same';
+  String? _feeOtherId;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -395,10 +496,11 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
         },
       ),
       hero: EntryAmountHero(
-        // The formatted amount is safe here: the hero strips the currency it
-        // prints as a badge, so the figure says it once.
+        // The figure only. The hero prints the currency as its badge, and a
+        // formatted amount here read "500.00 EGP EGP" - the code in the text
+        // and again in the badge.
         controller: TextEditingController(
-            text: formatAmount(e.amount, e.currency)),
+            text: e.amount.toStringAsFixed(2)),
         currencyLabel: emberCurrencyLabel(e.currency, localeName),
         eyebrow: l10n.payConfirm_amount,
         accent: color,
@@ -445,6 +547,39 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
       extras: [
         DateTimeFields(
             value: _at, onChanged: (v) => setState(() => _at = v)),
+        if (!wasPaid && _paid) ...[
+          const SizedBox(height: 12),
+          EntryFeeChip(
+            key: const Key('historyFee'),
+            amountText: _feeText,
+            currency: emberCurrencyLabel(
+                e.currency, Localizations.localeOf(context).languageCode),
+            accent: color,
+            onTap: () async {
+              final rec =
+                  app.recurring.where((x) => x.id == e.recurringId).firstOrNull;
+              final account =
+                  rec == null ? null : app.accountById(rec.accountId);
+              final res = await showEntryFeeSheet(
+                context,
+                amountText: _feeText,
+                target: _feeTarget,
+                otherId: _feeOtherId,
+                currency: emberCurrencyLabel(
+                    e.currency, Localizations.localeOf(context).languageCode),
+                currencyCode: e.currency,
+                sameAccountName: account?.name ?? '',
+                accounts: app.spendableAccounts,
+              );
+              if (res == null) return;
+              setState(() {
+                _feeText = res.amountText;
+                _feeTarget = res.target;
+                _feeOtherId = res.otherId;
+              });
+            },
+          ),
+        ],
       ],
       saveLabel: l10n.payEdit_save,
       saveKey: const Key('historySave'),
@@ -452,7 +587,16 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
       saveLabelColor: Colors.white,
       onSave: () async {
         final nav = Navigator.of(context);
-        await app.editRecurringHistory(e, paid: _paid, date: _at);
+        try {
+          await app.editRecurringHistory(e,
+              paid: _paid,
+              date: _at,
+              feeAmount: parseAmountText(_feeText) ?? 0,
+              feeAccountId: _feeTarget == 'other' ? _feeOtherId : null);
+        } on FeeCurrencyMismatchException catch (err) {
+          if (context.mounted) showAppSnackbar(context, err.message);
+          return;
+        }
         nav.pop();
       },
     );
@@ -468,6 +612,8 @@ Future<bool> payRecurringWithConfirm(
   final summary = '${r.name} · ${formatAmount(r.amount, cur)}';
   DateTime? at;
   double? amount;
+  double fee = 0;
+  String? feeAccountId;
   final choice = r.isTransfer || r.paymentType == 'income'
       ? null
       : PayChoice(r.accountId);
@@ -481,8 +627,11 @@ Future<bool> payRecurringWithConfirm(
     at = res?.at;
     amount = res?.amount;
   } else {
-    at = await showPaymentConfirmSheet(context,
+    final res = await showPaymentConfirmSheet(context,
         skip: false, summary: summary, choice: choice);
+    at = res?.at;
+    fee = res?.feeAmount ?? 0;
+    feeAccountId = res?.feeAccountId;
   }
   if (at == null || !context.mounted) return false;
   try {
@@ -490,9 +639,17 @@ Future<bool> payRecurringWithConfirm(
         paidAt: at,
         amount: amount,
         accountId: choice?.accountId,
-        noTransaction: choice?.noTx ?? false);
+        noTransaction: choice?.noTx ?? false,
+        feeAmount: fee,
+        feeAccountId: feeAccountId);
     return true;
   } on RatesUnavailableException catch (e) {
+    if (context.mounted) showAppSnackbar(context, e.message);
+    return false;
+  } on FeeWithoutTransactionException catch (e) {
+    if (context.mounted) showAppSnackbar(context, e.message);
+    return false;
+  } on FeeCurrencyMismatchException catch (e) {
     if (context.mounted) showAppSnackbar(context, e.message);
     return false;
   }

@@ -5075,6 +5075,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get card_instalmentEveryN => 'كل (شهور)';
 
   @override
+  String get card_instalmentInterestLabel => 'فائدة';
+
+  @override
+  String get card_instalmentInterestNone => '+ فائدة';
+
+  @override
+  String get card_instalmentAdvanceFeeLabel => 'رسوم مدفوعة مقدمًا';
+
+  @override
+  String get card_instalmentExtraFeeWhere => 'تُخصم اليوم من حساب';
+
+  @override
+  String get card_instalmentAdvanceFeeWhere => 'تُدفع اليوم مع المقدم';
+
+  @override
   String get card_instalmentInterestPct => 'فائدة / رسوم إدارية (اختياري)';
 
   @override
@@ -5208,6 +5223,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.';
 
   @override
+  String get card_instalmentDownPosted =>
+      'المقدم اتخصم بالفعل من البطاقة، فمش ممكن يتشال من الخطة.';
+
+  @override
+  String get card_instalmentSectionBuying => 'اللي هتشتريه';
+
+  @override
+  String get card_instalmentSectionCosts => 'اللي هتدفعه';
+
+  @override
+  String get card_instalmentSectionPlan => 'الخطة';
+
+  @override
+  String card_instalmentSchedule(
+      String count, String monthly, String account, String date) {
+    return '$count × $monthly من $account، أول قسط $date';
+  }
+
+  @override
   String get card_instalmentDesc => 'ما الذي اشتريته؟';
 
   @override
@@ -5244,16 +5278,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get add_transaction_hideKeypad => 'إخفاء لوحة الأرقام';
 
   @override
-  String get add_transaction_transferFeeOptional => 'رسوم التحويل (اختياري)';
-
-  @override
   String get add_transaction_feeChargedTo => 'تُخصم الرسوم من';
 
   @override
   String get add_transaction_feeOtherAccount => 'حساب آخر';
 
   @override
-  String get cat_sys_transfer_fee => 'رسوم تحويل';
+  String get cat_sys_transfer_fee => 'الرسوم الإضافية';
 
   @override
   String get add_transaction_repeatThis => 'تكرار هذه المعاملة';
@@ -6579,6 +6610,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get entry_row_extraFee => 'رسوم إضافية';
+
+  @override
+  String get entry_fee_noSameCurrencyAccount =>
+      'لا يوجد حساب بعملة هذه الحركة، لذلك لا مكان لخصم الرسوم. أضف حسابًا بهذه العملة لتخصم رسومًا.';
+
+  @override
+  String get entry_fee_currencyMismatch =>
+      'تُخصم الرسوم من حساب بعملة مختلفة عن هذه الحركة، لذلك لم تُحفظ. اختر حسابًا بنفس العملة أو احذف الرسوم.';
 
   @override
   String get entry_row_description => 'الوصف';

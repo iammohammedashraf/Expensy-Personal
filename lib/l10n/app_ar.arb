@@ -1660,6 +1660,11 @@
   "card_instalments": "خطط التقسيط",
   "card_instalmentsAddCard": "إضافة بطاقة ائتمان",
   "card_instalmentEveryN": "كل (شهور)",
+  "card_instalmentInterestLabel": "فائدة",
+  "card_instalmentInterestNone": "+ فائدة",
+  "card_instalmentAdvanceFeeLabel": "رسوم مدفوعة مقدمًا",
+  "card_instalmentExtraFeeWhere": "تُخصم اليوم من حساب",
+  "card_instalmentAdvanceFeeWhere": "تُدفع اليوم مع المقدم",
   "card_instalmentInterestPct": "فائدة / رسوم إدارية (اختياري)",
   "card_instalmentDownPayment": "دفعة مقدمة (اختياري)",
   "card_instalmentDownPaymentDesc": "{name} (دفعة مقدمة)",
@@ -1746,6 +1751,27 @@
   },
   "card_instalmentSave": "إنشاء الخطة",
   "card_instalmentHint": "كل قسط شهري يُسجَّل مصروفًا على هذه البطاقة عند حلول موعده.",
+  "card_instalmentDownPosted": "المقدم اتخصم بالفعل من البطاقة، فمش ممكن يتشال من الخطة.",
+  "card_instalmentSectionBuying": "اللي هتشتريه",
+  "card_instalmentSectionCosts": "اللي هتدفعه",
+  "card_instalmentSectionPlan": "الخطة",
+  "card_instalmentSchedule": "{count} × {monthly} من {account}، أول قسط {date}",
+  "@card_instalmentSchedule": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "monthly": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "card_instalmentDesc": "ما الذي اشتريته؟",
   "card_instalmentsNoCards": "أضف بطاقة ائتمان أولًا، وبعدها يمكن تخطيط الأقساط من هنا.",
   "netWorth_gam3yaSavings": "مدخرات الجمعية",
@@ -1757,10 +1783,9 @@
   "lended_paidOf": "سُدّد {paid} من {total}",
   "lended_overdueIOwe": "متأخر عليك",
   "add_transaction_hideKeypad": "إخفاء لوحة الأرقام",
-  "add_transaction_transferFeeOptional": "رسوم التحويل (اختياري)",
   "add_transaction_feeChargedTo": "تُخصم الرسوم من",
   "add_transaction_feeOtherAccount": "حساب آخر",
-  "cat_sys_transfer_fee": "رسوم تحويل",
+  "cat_sys_transfer_fee": "الرسوم الإضافية",
   "add_transaction_repeatThis": "تكرار هذه المعاملة",
   "add_transaction_repeatCount": "{count, plural, =0{لا مدفوعات} =1{دفعة واحدة إجمالاً} =2{دفعتان إجمالاً} few{{countText} دفعات إجمالاً} many{{countText} دفعة إجمالاً} other{{countText} دفعة إجمالاً}}",
   "transactions_changeDate": "تغيير التاريخ",
@@ -2207,6 +2232,8 @@
   "entry_reviewFlags": "خيارات",
   "add_transaction_date": "التاريخ",
   "entry_row_extraFee": "رسوم إضافية",
+  "entry_fee_noSameCurrencyAccount": "لا يوجد حساب بعملة هذه الحركة، لذلك لا مكان لخصم الرسوم. أضف حسابًا بهذه العملة لتخصم رسومًا.",
+  "entry_fee_currencyMismatch": "تُخصم الرسوم من حساب بعملة مختلفة عن هذه الحركة، لذلك لم تُحفظ. اختر حسابًا بنفس العملة أو احذف الرسوم.",
   "entry_row_description": "الوصف",
   "entry_row_note": "ملاحظة",
   "transactions_whatKind": "نوع الحركة",

@@ -10,6 +10,9 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/snackbar.dart';
+import '../theme/ember.dart';
+import 'entry_fee_sheet.dart';
 import 'payment_sheets.dart';
 import 'shared_widgets.dart';
 
@@ -49,6 +52,11 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
   late bool _paid;
   String? _accountId;
   bool _noTx = false;
+  // The fee on a payout: what it is, and where it is charged. A payout is
+  // money in, so the charge comes off what arrived.
+  String _feeText = '';
+  String _feeTarget = 'same';
+  String? _feeOtherId;
   late final TextEditingController _amountCtrl;
   late final TextEditingController _noteCtrl;
 
@@ -93,6 +101,37 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
       _amountCtrl = TextEditingController(text: g.monthlyAmount.toStringAsFixed(2));
       _noteCtrl = TextEditingController();
     }
+    _readExistingPayoutFee();
+  }
+
+  /// The payout being edited already carries a fee row, and the edit replaces
+  /// its transaction - which takes the fee with it. Reading it is what stops a
+  /// note-only edit from deleting the charge and putting the money back, with
+  /// the chip showing "+ Extra fee" while he looks at it.
+  ///
+  /// It reads [AppProvider.transactions], so a list that has not loaded yet
+  /// finds no fee and silently writes the payout without it: the old bug comes
+  /// back if this runs before the provider has the ledger.
+  void _readExistingPayoutFee() {
+    if (!_isEditPayout) return;
+    final txId = widget.record?.transactionId;
+    if (txId == null) return;
+    final app = context.read<AppProvider>();
+    final fee = app.transactions
+        .where((t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(txId))
+        .firstOrNull;
+    if (fee == null) return;
+    _feeText = fee.amount.toStringAsFixed(2);
+    // The fee is stored on the balance account, which for a card is the
+    // account it draws on. Comparing the raw ids called the same card two
+    // different accounts, and the chip then said the charge came from
+    // somewhere else.
+    if (_accountId != null &&
+        app.balanceAccountIdFor(fee.accountId) !=
+            app.balanceAccountIdFor(_accountId!)) {
+      _feeTarget = 'other';
+      _feeOtherId = fee.accountId;
+    }
   }
 
   @override
@@ -100,6 +139,59 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     _amountCtrl.dispose();
     _noteCtrl.dispose();
     super.dispose();
+  }
+
+  String _circleCurrency(AppProvider app) => widget.circle.currency.isEmpty
+      ? app.settings.currency
+      : widget.circle.currency;
+
+  Future<void> _openFeeSheet() async {
+    final app = context.read<AppProvider>();
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: _circleCurrency(app),
+      sameAccountCurrency: app
+          .accountById(app.balanceAccountIdFor(_accountId ?? ''))
+          ?.currency,
+    );
+    final currency = widget.circle.currency.isEmpty
+        ? app.settings.currency
+        : widget.circle.currency;
+    final res = await showEntryFeeSheet(
+      context,
+      amountText: _feeText,
+      target: _feeTarget == 'same' && feeDefault.target == 'other'
+          ? 'other'
+          : _feeTarget,
+      otherId: _feeOtherId ?? feeDefault.otherId,
+      currency: currency,
+      currencyCode: currency,
+      sameAccountName: _accountId == null
+          ? currency
+          : (app.accountById(_accountId!)?.name ?? currency),
+      accounts: app.spendableAccounts,
+    );
+    if (res == null) return;
+    setState(() {
+      _feeText = res.amountText;
+      _feeTarget = res.target;
+      _feeOtherId = res.otherId;
+    });
+  }
+
+
+  /// Runs a write and turns a cross-currency fee refusal into the sentence the
+  /// provider carries, so an edit over old data says why instead of throwing
+  /// into the void. The picker no longer offers those accounts; this is what
+  /// catches a row that already has one.
+  Future<bool> _guardFeeCurrency(Future<void> Function() write) async {
+    try {
+      await write();
+      return true;
+    } on FeeCurrencyMismatchException catch (e) {
+      if (mounted) showAppSnackbar(context, e.message);
+      return false;
+    }
   }
 
   Future<void> _save() async {
@@ -115,18 +207,28 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
         return;
       }
       if (_accountId == null || amount == null || amount <= 0) return;
+      final fee = parseAmountText(_feeText) ?? 0;
+      final feeAcc = _feeTarget == 'other' ? _feeOtherId : _accountId;
       if (_isEditPayout) {
-        await app.editGam3yaPayout(g,
-            accountId: _accountId!,
-            date: _at,
-            amount: amount,
-            notes: _noteCtrl.text.trim());
+        if (!await _guardFeeCurrency(() => app.editGam3yaPayout(g,
+                accountId: _accountId!,
+                date: _at,
+                amount: amount,
+                notes: _noteCtrl.text.trim(),
+                feeAmount: fee,
+                feeAccountId: feeAcc))) {
+          return;
+        }
       } else {
-        await app.receiveGam3yaPayout(g,
-            accountId: _accountId!,
-            date: _at,
-            amount: amount,
-            notes: _noteCtrl.text.trim());
+        if (!await _guardFeeCurrency(() => app.receiveGam3yaPayout(g,
+                accountId: _accountId!,
+                date: _at,
+                amount: amount,
+                notes: _noteCtrl.text.trim(),
+                feeAmount: fee,
+                feeAccountId: feeAcc))) {
+          return;
+        }
       }
     } else if (_isEdit) {
       if (_paid && !_noTx && (_accountId == null || amount == null || amount <= 0)) return;
@@ -223,6 +325,33 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                 onNoTransaction: (v) => setState(() => _noTx = v),
               ),
               const SizedBox(height: 14),
+              // The fee sits under the account, because that is where it is
+              // charged. A payout marked received with no transaction has no
+              // account to charge, so it has no fee line either.
+              if (_isPayout && !(_noTx && !_isEditPayout))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Builder(builder: (ctx) {
+                    final feeDefault = feeAccountDefault(
+                      accounts: app.spendableAccounts,
+                      currencyCode: _circleCurrency(app),
+                      sameAccountCurrency: app
+                          .accountById(
+                              app.balanceAccountIdFor(_accountId ?? ''))
+                          ?.currency,
+                    );
+                    return EntryFeeChip(
+                      key: const Key('gam3yaPayoutFee'),
+                      amountText: _feeText,
+                      currency: _circleCurrency(app),
+                      accent: Ember.accent,
+                      available: feeDefault.available,
+                      onUnavailable: () => showAppSnackbar(
+                          ctx, l10n.entry_fee_noSameCurrencyAccount),
+                      onTap: _openFeeSheet,
+                    );
+                  }),
+                ),
             ],
             DateTimeFields(value: _at, onChanged: (v) => setState(() => _at = v)),
             const SizedBox(height: 14),
@@ -237,15 +366,17 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                 ),
               ),
             const SizedBox(height: 18),
-            FilledButton(
+            EmberSaveButton(
               key: const Key('gam3yaSave'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+              color: Ember.accent,
               onPressed: _save,
-              child: Text(_isEditPayout
+              label: _isEditPayout
                   ? l10n.gam3ya_save
                   : _isPayout
-                  ? l10n.gam3ya_logPayoutTitle
-                  : (_isEdit ? l10n.gam3ya_save : l10n.gam3ya_logPaymentTitle)),
+                      ? l10n.gam3ya_logPayoutTitle
+                      : (_isEdit
+                          ? l10n.gam3ya_save
+                          : l10n.gam3ya_logPaymentTitle),
             ),
             if (_isPayout && !_isEditPayout) ...[
               const SizedBox(height: 10),

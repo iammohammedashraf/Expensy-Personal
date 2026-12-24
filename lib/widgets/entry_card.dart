@@ -37,6 +37,12 @@ class EntryCard extends StatefulWidget {
   /// collects no amount (a name, a date, a colour).
   final Widget? hero;
 
+  /// Pinned above the scroll: the figure and the line under it stay put while
+  /// the fields beneath are filled in. When set, the card's title moves into
+  /// the pinned strip with it, so the sheet does not open with its title
+  /// scrolled under its own answer.
+  final Widget? pinnedTop;
+
   /// Sits directly under the hero, before the fields: the choice that says
   /// what kind of record this is, the way the entry screen's three type pills
   /// sit under its tabs.
@@ -71,6 +77,7 @@ class EntryCard extends StatefulWidget {
     required this.title,
     this.titleAction,
     this.hero,
+    this.pinnedTop,
     this.underHero = const <Widget>[],
     this.rows = const <Widget>[],
     this.extras = const <Widget>[],
@@ -127,8 +134,31 @@ class _EntryCardState extends State<EntryCard> {
     final pinAction = widget.pinnedSave || widget.keypad != null;
     if (pinAction) pinned.add(action);
 
+    final pinTop = widget.pinnedTop;
+    final titleRow = Row(
+      children: [
+        Expanded(
+          child: Text(
+            widget.title,
+            style: const TextStyle(
+              color: Ember.text,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        if (widget.titleAction != null) widget.titleAction!,
+      ],
+    );
     return SheetShell(
       showHandle: true,
+      pinnedTop: pinTop == null
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [titleRow, const SizedBox(height: 14), pinTop],
+            ),
       // Taller than a plain sheet: the card carries a hero, the rows, the
       // keypad and the action, and a phone should not have to scroll to see
       // the pills that belong to the field above them.
@@ -146,21 +176,7 @@ class _EntryCardState extends State<EntryCard> {
               children: pinned,
             ),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.title,
-                style: const TextStyle(
-                  color: Ember.text,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            if (widget.titleAction != null) widget.titleAction!,
-          ],
-        ),
+        if (pinTop == null) titleRow,
         if (widget.hero != null) ...[
           const SizedBox(height: 14),
           widget.hero!,
@@ -253,6 +269,17 @@ class EntryAmountHero extends StatelessWidget {
     // print it twice, on this card and on two others before it, so the figure
     // is stripped of the label and of a trailing code here, once, and no card
     // can repeat the bug.
+    //
+    // This strip is a clean-up, not the guard that stops a formatted amount
+    // from printing its currency twice: `moneyAmount` wraps its whole run in
+    // U+2066 at the front and U+2069 at the end, so a formatted string ends
+    // with the isolate terminator and an endsWith on the label or the code
+    // never matches it. The order inside that run differs by script: Latin is
+    // figure then unit, and Arabic-Indic puts the unit first so the unit is
+    // not dragged between the sign and the digits. Whichever order, the string
+    // still ends on U+2069. Seed this hero from the bare figure, never from
+    // `formatAmount` or `moneyAmount`, or the badge doubles the unit and this
+    // strip will not catch it.
     var figure = controller.text.trim();
     for (final suffix in [currencyLabel, 'EGP', 'USD', 'EUR', 'SAR', 'AED']) {
       if (suffix.isEmpty) continue;

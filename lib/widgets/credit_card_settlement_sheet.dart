@@ -11,6 +11,7 @@ import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
 import 'app_numeric_keypad.dart';
 import 'entry_card.dart';
+import 'entry_fee_sheet.dart';
 
 enum _PaymentType {
   statement,
@@ -41,6 +42,12 @@ class CreditCardSettlementSheet extends StatefulWidget {
 
 class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
   late String? _sourceAccountId;
+
+  /// The bank's charge for paying the card from an account: money out, so it
+  /// adds to what leaves the funding account.
+  String _feeText = '';
+  String _feeTarget = 'same';
+  String? _feeOtherId;
   _PaymentType _selectedPaymentType = _PaymentType.statement;
   final _customAmountCtrl = TextEditingController();
   // The figure when the amount is not the user's to type: the statement, the
@@ -81,9 +88,26 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
     // The hero's figure for a type the user does not type: written once here,
     // and rewritten whenever the choice changes.
     if (_selectedPaymentType != _PaymentType.custom) {
-      _fixedCtrl.text = formatAmount(
-          _resolvePaymentAmount(statement), widget.cardAccount.currency);
+      // The figure only: the hero prints the currency as its badge, and
+      // writing the code into the text as well read "5,000.00 EGP EGP".
+      _fixedCtrl.text = _figureOnly(_resolvePaymentAmount(statement));
     }
+  }
+
+  /// The amount without its currency, for a hero that prints the currency as
+  /// its badge.
+  ///
+  /// The strip is checked rather than assumed: if the formatter ever renders a
+  /// symbol instead of the code, a plain replace would do nothing and the
+  /// sheet would print the currency twice again with no test to catch it. A
+  /// result that no longer parses falls back to the plain figure.
+  String _figureOnly(double amount) {
+    final currency = widget.cardAccount.currency;
+    final text = formatAmount(amount, currency);
+    final stripped = text.replaceAll(currency, '').trim();
+    return parseAmountText(stripped) == null
+        ? amount.toStringAsFixed(2)
+        : stripped;
   }
 
   @override
@@ -142,6 +166,8 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
         fromAccount: sourceAcc,
         amount: amount,
         note: note,
+        feeAmount: parseAmountText(_feeText) ?? 0,
+        feeAccountId: _feeTarget == 'other' ? _feeOtherId : sourceAcc.id,
       );
 
       if (mounted) {
@@ -255,7 +281,7 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
                 _showKeypad = true;
               } else {
                 _showKeypad = false;
-                _fixedCtrl.text = money(_resolvePaymentAmount(statement));
+                _fixedCtrl.text = _figureOnly(_resolvePaymentAmount(statement));
               }
             });
           },
@@ -291,6 +317,33 @@ class _CreditCardSettlementSheetState extends State<CreditCardSettlementSheet> {
           ),
       ],
       extras: [
+        if (selectedSourceAcc != null) ...[
+          EntryFeeChip(
+            key: const Key('settlementFee'),
+            amountText: _feeText,
+            currency: currencyLabel,
+            accent: cardColor,
+            onTap: () async {
+              final res = await showEntryFeeSheet(
+                context,
+                amountText: _feeText,
+                target: _feeTarget,
+                otherId: _feeOtherId,
+                currency: currencyLabel,
+                currencyCode: selectedSourceAcc.currency,
+                sameAccountName: selectedSourceAcc.name,
+                accounts: app.spendableAccounts,
+              );
+              if (res == null) return;
+              setState(() {
+                _feeText = res.amountText;
+                _feeTarget = res.target;
+                _feeOtherId = res.otherId;
+              });
+            },
+          ),
+          const SizedBox(height: 12),
+        ],
         if (selectedSourceAcc != null &&
             payAmount > 0 &&
             payAmount > selectedSourceAcc.balance)

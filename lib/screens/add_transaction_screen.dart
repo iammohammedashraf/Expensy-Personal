@@ -89,6 +89,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   final _amtCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _feeCtrl = TextEditingController();
+
+  /// The advance fees this payment already carries, handed back untouched.
+  double _advanceFeeAmount = 0;
+  String? _advanceFeeAccountId;
   String _feeSource = 'from'; // 'from' | 'to' | 'other'
   String? _feeOtherId;
 
@@ -263,6 +267,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       text: ExpressionEvaluator.formatResult(sp.amount)),
                 ))
             .toList();
+      });
+    }
+    // The advance fees ride on this payment too. The screen has no line for
+    // them, so they are carried untouched: an edit here must not drop a charge
+    // it does not show.
+    final advanceTx = app.transactions
+        .where((t) =>
+            t.feeGroupId == AppProvider.xadvanceGroupIdFor(e.id))
+        .firstOrNull;
+    if (advanceTx != null && mounted) {
+      setState(() {
+        _advanceFeeAmount = advanceTx.amount;
+        _advanceFeeAccountId = advanceTx.accountId;
       });
     }
     final feeTx = app.transactions
@@ -590,6 +607,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         if (mounted) Navigator.pop(context);
       } on RatesUnavailableException catch (e) {
         if (mounted) showAppSnackbar(context, e.message);
+      } on FeeCurrencyMismatchException catch (e) {
+        // The fee account is in another currency: the row was not written, and
+        // a save that closes over it and says nothing is the one shape this
+        // round exists to remove.
+        if (mounted) showAppSnackbar(context, e.message);
       }
       return;
     }
@@ -753,6 +775,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           accountSplits: accSplitPayload,
           feeAmount: txFeeAmount,
           feeAccountId: txFeeAccountId,
+          advanceFeeAmount: _advanceFeeAmount,
+          advanceFeeAccountId: _advanceFeeAccountId,
         );
         // The bill's lines follow the bill: what the form holds now is what
         // the bill ends up with, and anything dropped is reversed.
@@ -823,6 +847,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       }
       if (mounted) Navigator.pop(context);
     } on RatesUnavailableException catch (e) {
+      if (mounted) showAppSnackbar(context, e.message);
+    } on FeeCurrencyMismatchException catch (e) {
       if (mounted) showAppSnackbar(context, e.message);
     }
   }
@@ -1204,13 +1230,35 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                   errorText: amountError,
                                   helperText: amountHelper,
                                   onCurrencyTap: () async {
+                                    final currentCurrency = _currency.isNotEmpty
+                                        ? _currency
+                                        : accCurrency;
                                     final picked = await showCurrencyPicker(
-                                        context,
-                                        current: _currency.isNotEmpty
-                                            ? _currency
-                                            : accCurrency);
-                                    if (picked != null && mounted) {
-                                      setState(() => _currency = picked);
+                                        context, current: currentCurrency);
+                                    // Only a real change clears the fee. The
+                                    // sheet pops the tapped code even when it
+                                    // is the one already shown, and that tap is
+                                    // how anyone dismisses it - clearing there
+                                    // would delete a charge already on the row.
+                                    if (picked != null &&
+                                        mounted &&
+                                        picked != currentCurrency) {
+                                      setState(() {
+                                        _currency = picked;
+                                        // A fee is charged from an account in
+                                        // the entry's currency, and the chip is
+                                        // the only way into the fee sheet: a
+                                        // fee kept across a currency change can
+                                        // end up with no account to hold it,
+                                        // drawn quiet and impossible to edit or
+                                        // clear. It goes with the currency it
+                                        // was typed in.
+                                        _feeCtrl.clear();
+                                        _txFeeTarget = 'same';
+                                        _txFeeOtherId = null;
+                                        _feeSource = 'from';
+                                        _feeOtherId = null;
+                                      });
                                     }
                                   },
                                 ),
@@ -1373,42 +1421,25 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   /// is set, and a quiet way to add one when there is none. Tapping either
   /// opens the sheet that holds the amount and the account that pays it.
   Widget _feeChip(AppLocalizations l10n, Color accent, AppProvider app) {
-    final text = _feeCtrl.text.trim();
-    final fee = parseAmountText(text) ?? 0;
-    final on = text.isNotEmpty && fee > 0;
-    final label = on
-        ? '${l10n.entry_row_extraFee} · ${formatAmount(fee, app.settings.currency)}'
-        : '+ ${l10n.entry_row_extraFee}';
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: GestureDetector(
-        key: const Key('feeChip'),
-        behavior: HitTestBehavior.opaque,
-        onTap: _openFeeSheet,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: on ? Ember.tint(accent, 0.14) : Ember.tint(accent, 0.06),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-                color: on ? Ember.tint(accent, 0.45) : Ember.tint(accent, 0.28)),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.request_quote_outlined,
-                size: 13,
-                color: on ? accent : Ember.tint(accent, 0.75)),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: on ? accent : Ember.tint(accent, 0.85),
-                fontSize: 12,
-                fontWeight: on ? FontWeight.w700 : FontWeight.w600,
-              ),
-            ),
-          ]),
-        ),
-      ),
+    // The same chip every other window draws, gated the same way: an entry in
+    // a currency no account holds gets a chip that says so rather than one
+    // that opens a sheet ending in a refusal.
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: _currency.isEmpty ? app.settings.currency : _currency,
+      sameAccountCurrency: app.accountById(
+              app.balanceAccountIdFor(_accountId ?? ''))
+          ?.currency,
+    );
+    return EntryFeeChip(
+      key: const Key('feeChip'),
+      amountText: _feeCtrl.text,
+      currency: _currency.isEmpty ? app.settings.currency : _currency,
+      accent: accent,
+      available: feeDefault.available,
+      onUnavailable: () =>
+          showAppSnackbar(context, l10n.entry_fee_noSameCurrencyAccount),
+      onTap: _openFeeSheet,
     );
   }
 
@@ -1433,12 +1464,30 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final sameName = transfer
         ? (app.accountById(_fromId ?? '')?.name ?? '')
         : (app.accountById(_accountId ?? '')?.name ?? '');
+    // A transfer's fee leaves the from account, so in that mode the currency
+    // the list narrows to and the account the guard resolves are the from
+    // side's, not the entry's.
+    final feeSideAccountId = transfer ? _fromId : _accountId;
+    final feeSideCurrency = transfer
+        ? (app.accountById(app.balanceAccountIdFor(_fromId ?? ''))?.currency ??
+            app.settings.currency)
+        : (_currency.isEmpty ? app.settings.currency : _currency);
+    final feeDefault = feeAccountDefault(
+      accounts: accounts,
+      currencyCode: feeSideCurrency,
+      sameAccountCurrency: app
+          .accountById(app.balanceAccountIdFor(feeSideAccountId ?? ''))
+          ?.currency,
+    );
     final out = await showEntryFeeSheet(
       context,
       amountText: _feeCtrl.text,
-      target: currentTarget,
-      otherId: currentOther,
+      target: currentTarget == 'same' && feeDefault.target == 'other'
+          ? 'other'
+          : currentTarget,
+      otherId: currentOther ?? feeDefault.otherId,
       currency: app.settings.currency,
+      currencyCode: feeSideCurrency,
       sameAccountName: sameName,
       accounts: accounts,
     );

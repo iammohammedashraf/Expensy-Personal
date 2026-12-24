@@ -8742,6 +8742,36 @@ abstract class AppLocalizations {
   /// **'Every (months)'**
   String get card_instalmentEveryN;
 
+  /// No description provided for @card_instalmentInterestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest'**
+  String get card_instalmentInterestLabel;
+
+  /// No description provided for @card_instalmentInterestNone.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Interest'**
+  String get card_instalmentInterestNone;
+
+  /// No description provided for @card_instalmentAdvanceFeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance fees'**
+  String get card_instalmentAdvanceFeeLabel;
+
+  /// No description provided for @card_instalmentExtraFeeWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged today from an account'**
+  String get card_instalmentExtraFeeWhere;
+
+  /// No description provided for @card_instalmentAdvanceFeeWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid today with the down payment'**
+  String get card_instalmentAdvanceFeeWhere;
+
   /// No description provided for @card_instalmentInterestPct.
   ///
   /// In en, this message translates to:
@@ -8946,6 +8976,37 @@ abstract class AppLocalizations {
   /// **'Each monthly instalment is recorded as an expense on this card when it comes due.'**
   String get card_instalmentHint;
 
+  /// No description provided for @card_instalmentDownPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'The down payment has already been charged to the card, so it cannot be cleared from the plan.'**
+  String get card_instalmentDownPosted;
+
+  /// No description provided for @card_instalmentSectionBuying.
+  ///
+  /// In en, this message translates to:
+  /// **'What you are buying'**
+  String get card_instalmentSectionBuying;
+
+  /// No description provided for @card_instalmentSectionCosts.
+  ///
+  /// In en, this message translates to:
+  /// **'What it costs'**
+  String get card_instalmentSectionCosts;
+
+  /// No description provided for @card_instalmentSectionPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan'**
+  String get card_instalmentSectionPlan;
+
+  /// No description provided for @card_instalmentSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {monthly} from {account}, first on {date}'**
+  String card_instalmentSchedule(
+      String count, String monthly, String account, String date);
+
   /// No description provided for @card_instalmentDesc.
   ///
   /// In en, this message translates to:
@@ -9012,12 +9073,6 @@ abstract class AppLocalizations {
   /// **'Hide keypad'**
   String get add_transaction_hideKeypad;
 
-  /// No description provided for @add_transaction_transferFeeOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer fee (optional)'**
-  String get add_transaction_transferFeeOptional;
-
   /// No description provided for @add_transaction_feeChargedTo.
   ///
   /// In en, this message translates to:
@@ -9033,7 +9088,7 @@ abstract class AppLocalizations {
   /// No description provided for @cat_sys_transfer_fee.
   ///
   /// In en, this message translates to:
-  /// **'Transfer fee'**
+  /// **'Extra fees'**
   String get cat_sys_transfer_fee;
 
   /// No description provided for @add_transaction_repeatThis.
@@ -10913,6 +10968,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extra fee'**
   String get entry_row_extraFee;
+
+  /// No description provided for @entry_fee_noSameCurrencyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your accounts is in this entry\'s currency, so there is nowhere to charge a fee. Add an account in that currency to charge one.'**
+  String get entry_fee_noSameCurrencyAccount;
+
+  /// No description provided for @entry_fee_currencyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The fee is charged from an account in a different currency from this entry, so it was not saved. Pick an account in the same currency, or clear the fee.'**
+  String get entry_fee_currencyMismatch;
 
   /// No description provided for @entry_row_description.
   ///

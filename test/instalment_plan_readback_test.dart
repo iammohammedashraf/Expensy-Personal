@@ -1,0 +1,341 @@
+// The sheet's save path, with the plan's values set directly.
+//
+// No keypad: the sheet opens on a plan that already carries its three lines,
+// so what is on screen and what is stored can be compared without a finder in
+// between. The keypad is proven by every fee window that types into it.
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/database/db_helper.dart';
+import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/widgets/card_instalments_section.dart';
+import 'package:expensy/widgets/entry_card.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppDatabase db;
+  late AppProvider provider;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+    provider = AppProvider();
+
+    final card = Account(
+      id: 'card_1',
+      name: 'Fawry+ CREDIT',
+      type: 'credit',
+      balance: 0,
+      currency: 'EGP',
+      colorValue: 0xFF1976D2,
+      createdAt: DateTime(2026, 1, 1),
+    );
+    final cat = AppCategory(
+      id: 'cat_tech',
+      name: 'Electronics',
+      type: 'expense',
+      colorValue: 0xFFE53935,
+    );
+    await db.insertAccount(card);
+    await db.insertCategory(cat);
+    provider.accounts = [card];
+    provider.categories = [cat];
+  });
+
+  tearDown(() async {
+    provider.dispose();
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  RecurringPayment plan({
+    String? interestType,
+    double? interestValue,
+    double? extraFee,
+    double? advanceFee,
+    double? price,
+  }) =>
+      RecurringPayment(
+        id: 'plan_1',
+        name: 'Watch',
+        accountId: 'card_1',
+        categoryId: 'cat_tech',
+        amount: 1000,
+        freqVal: 12,
+        freqUnit: 'months',
+        startDate: DateTime(2026, 12, 1),
+        nextDate: DateTime(2026, 12, 1),
+        endDate: DateTime(2027, 11, 1),
+        recurringType: 'installment',
+        interestType: interestType,
+        interestValue: interestValue,
+        extraFeeAmount: extraFee,
+        advanceFeeAmount: advanceFee,
+        price: price,
+      );
+
+  /// The widget tree only, for a test that has already put its rows in the
+  /// database itself.
+  Future<void> pump(WidgetTester tester, RecurringPayment existing) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AppProvider>.value(
+        value: provider,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: InstalmentPurchaseSheet(
+                  card: provider.accounts.single, existing: existing),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// Opens the sheet on a plan that is really in the database. The helper used
+  /// to hand the sheet a plan it never stored, so the save's assertion was
+  /// reading back the second plan the save had just added - green, and proving
+  /// nothing.
+  Future<void> open(WidgetTester tester, RecurringPayment existing) async {
+    await db.insertRecurring(existing);
+    provider.recurring = await DBHelper.getRecurring();
+    await pump(tester, existing);
+  }
+
+
+  testWidgets('a reopened plan shows its three lines', (tester) async {
+    await open(tester, plan(
+        interestType: 'percent',
+        interestValue: 10,
+        extraFee: 40,
+        advanceFee: 100));
+
+    expect(find.text('10%'), findsOneWidget,
+        reason: 'the interest reads back in the unit it was entered in');
+    expect(find.textContaining('40'), findsWidgets,
+        reason: 'the extra fee reads back');
+    expect(find.textContaining('100'), findsWidgets,
+        reason: 'the advance fees read back');
+  });
+
+  testWidgets('a fixed interest reads back as an amount, not a rate',
+      (tester) async {
+    await open(tester, plan(
+        interestType: 'amount',
+        interestValue: 1200,
+        extraFee: 40,
+        advanceFee: 100));
+
+    expect(find.text('10%'), findsNothing,
+        reason: 'a fixed interest is not shown as a rate');
+    expect(find.textContaining('1,200'), findsWidgets);
+  });
+
+  testWidgets('a reopened plan shows the price it was entered with',
+      (tester) async {
+    await open(tester, plan(
+        interestType: 'percent',
+        interestValue: 10,
+        extraFee: 40,
+        advanceFee: 100,
+        price: 12000));
+
+    final hero = tester.widget<EntryAmountHero>(find.byType(EntryAmountHero));
+    expect(hero.controller.text.replaceAll(',', ''), '12000',
+        reason: 'the price reads back into the hero, not a zero');
+    expect(find.textContaining('12'), findsWidgets,
+        reason: 'and the instalments are the ones it was entered with');
+  });
+
+  testWidgets('saving a reopened plan keeps all three and the price',
+      (tester) async {
+    await open(tester, plan(
+        interestType: 'percent',
+        interestValue: 10,
+        extraFee: 40,
+        advanceFee: 100,
+        price: 12000));
+
+    await tester.tap(find.byKey(const Key('instalmentSave')));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+
+    expect(provider.recurring, hasLength(1),
+        reason: 'a reopened plan is edited, not added a second time');
+    final saved = provider.recurring.single;
+    expect(saved.id, 'plan_1', reason: 'the plan keeps its own id');
+    expect(saved.interestType, 'percent');
+    expect(saved.interestValue, 10);
+    expect(saved.extraFeeAmount, 40);
+    expect(saved.advanceFeeAmount, 100);
+    expect(saved.price, 12000);
+  });
+
+  testWidgets('a reopened plan reads its down payment back, charges and all',
+      (tester) async {
+    final p = plan(
+        interestType: 'percent',
+        interestValue: 10,
+        extraFee: 40,
+        advanceFee: 100,
+        price: 12000);
+    await db.insertRecurring(p);
+    // The down payment posted when the plan was first entered, carrying both
+    // charges: the extra fee and the advance fees.
+    final down = AppTransaction(
+      id: 'down_1',
+      type: 'expense',
+      amount: 2000,
+      description: 'Down payment',
+      note: '[instalment:plan_1]',
+      accountId: 'card_1',
+      categoryId: 'cat_tech',
+      date: DateTime(2026, 12, 1),
+      currency: 'EGP',
+    );
+    final extra = AppTransaction(
+      id: 'fee_1',
+      type: 'expense',
+      amount: 40,
+      description: 'Extra fee',
+      accountId: 'card_1',
+      categoryId: 'sys_other',
+      date: DateTime(2026, 12, 1),
+      currency: 'EGP',
+      feeGroupId: AppProvider.xfeeGroupIdFor('down_1'),
+    );
+    final advance = AppTransaction(
+      id: 'fee_2',
+      type: 'expense',
+      amount: 100,
+      description: 'Advance fees',
+      accountId: 'card_1',
+      categoryId: 'sys_other',
+      date: DateTime(2026, 12, 1),
+      currency: 'EGP',
+      feeGroupId: AppProvider.xadvanceGroupIdFor('down_1'),
+    );
+    await db.insertTransaction(down);
+    await db.insertTransaction(extra);
+    await db.insertTransaction(advance);
+    provider.transactions = [down, extra, advance];
+    provider.recurring = await DBHelper.getRecurring();
+
+    await pump(tester, p);
+
+    final downField = tester.widget<EntryTextRow>(find.byWidgetPredicate(
+        (w) => w is EntryTextRow && w.rowKey == const Key('instalmentDown')));
+    expect(downField.controller.text.replaceAll(',', ''), '2000',
+        reason: 'the down payment reads back, so the charges below it are '
+            'written rather than only shown');
+
+    await tester.tap(find.byKey(const Key('instalmentSave')));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+
+    expect(provider.recurring, hasLength(1));
+    final rows = await DBHelper.getTransactions();
+    // The charges carry the down payment's note (a fee row is built from its
+    // parent), so the down payment is the tagged row that is not a charge.
+    final downs = rows
+        .where((t) =>
+            t.note.contains('[instalment:plan_1]') &&
+            (t.feeGroupId == null || t.feeGroupId!.isEmpty))
+        .toList();
+    expect(downs, hasLength(1),
+        reason: 'a second save must not post a second down payment');
+    expect(downs.single.amount, 2000);
+    final fees = rows
+        .where((t) => t.feeGroupId != null && t.feeGroupId!.isNotEmpty)
+        .toList();
+    expect(fees, hasLength(2), reason: 'both charges, once each');
+    expect(
+        fees.firstWhere((t) => t.feeGroupId == 'xfee:down_1').amount, 40);
+    expect(
+        fees.firstWhere((t) => t.feeGroupId == 'xadvance:down_1').amount, 100);
+
+    // The save schedules a widget refresh and a net-worth snapshot; let both
+    // fire before the tree goes away.
+    await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('a plan whose only extra cost is a fee still shows the total',
+      (tester) async {
+    // No interest and no down payment: before this the total-cost line was
+    // gated on those two and the fee he is paying was left off the screen.
+    await open(tester, plan(extraFee: 40, price: 12000));
+
+    expect(find.textContaining('Total cost'), findsOneWidget,
+        reason: 'the total cost belongs on a plan that carries a fee');
+  });
+
+  testWidgets('clearing a posted down payment is refused before the plan is '
+      'written', (tester) async {
+    final p = plan(interestType: 'percent', interestValue: 10, price: 12000);
+    await db.insertRecurring(p);
+    final down = AppTransaction(
+      id: 'down_1',
+      type: 'expense',
+      amount: 2000,
+      description: 'Down payment',
+      note: '[instalment:plan_1]',
+      accountId: 'card_1',
+      categoryId: 'cat_tech',
+      date: DateTime(2026, 12, 1),
+      currency: 'EGP',
+    );
+    await db.insertTransaction(down);
+    provider.transactions = [down];
+    provider.recurring = await DBHelper.getRecurring();
+    final before = provider.recurring.single.amount;
+
+    await pump(tester, p);
+
+    // The field is emptied directly: this is about the save path, not about
+    // typing.
+    tester
+        .widget<EntryTextRow>(find.byWidgetPredicate(
+            (w) => w is EntryTextRow && w.rowKey == const Key('instalmentDown')))
+        .controller
+        .text = '';
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('instalmentSave')));
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pump();
+
+    expect(provider.recurring.single.amount, before,
+        reason: 'a refused save must not have rewritten the plan with the '
+            'monthly it computed without the down payment');
+    expect(provider.recurring, hasLength(1));
+    final rows = await DBHelper.getTransactions();
+    expect(
+        rows.where((t) =>
+            t.note.contains('[instalment:plan_1]') &&
+            (t.feeGroupId == null || t.feeGroupId!.isEmpty)),
+        hasLength(1),
+        reason: 'and the posted down payment is still on the card');
+
+    // The refusal is a snackbar with its own timer; let it run out.
+    await tester.pump(const Duration(seconds: 4));
+  });
+}

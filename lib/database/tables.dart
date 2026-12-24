@@ -117,6 +117,24 @@ class RecurringPayments extends Table {
   TextColumn get toAccountId => text().named('to_account_id').nullable()();
   RealColumn get toAmount => real().named('to_amount').nullable()();
 
+  /// The instalment plan's interest: 'percent' of what is financed, or
+  /// 'amount' financed and spread the same way. Null on every plan written
+  /// before the plan kept its interest.
+  TextColumn get interestType => text().named('interest_type').nullable()();
+  RealColumn get interestValue => real().named('interest_value').nullable()();
+
+  /// The extra fee charged today from an account, and the advance fees paid
+  /// today with the down payment. Null on every plan written before the plan
+  /// kept its charges.
+  RealColumn get extraFeeAmount => real().named('extra_fee_amount').nullable()();
+  RealColumn get advanceFeeAmount =>
+      real().named('advance_fee_amount').nullable()();
+
+  /// What the plan cost, so reopening it shows the price it was entered with
+  /// rather than a zero in the amount hero. Null on plans written before the
+  /// plan kept its price.
+  RealColumn get price => real().named('price').nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

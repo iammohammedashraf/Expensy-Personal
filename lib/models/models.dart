@@ -709,6 +709,20 @@ class RecurringPayment {
   final String? toAccountId;
   final double? toAmount;
 
+  /// The plan's interest: 'percent' of what is financed, or 'amount' financed
+  /// and spread the same way. Null on a plan that carries none, and on every
+  /// plan written before the plan kept its interest.
+  final String? interestType;
+  final double? interestValue;
+
+  /// The extra fee charged today from an account, and the advance fees paid
+  /// today with the down payment. Null when the plan carries none.
+  final double? extraFeeAmount;
+  final double? advanceFeeAmount;
+
+  /// What the plan cost, so reopening it shows the price it was entered with.
+  final double? price;
+
   bool get isTransfer => paymentType == 'transfer';
   bool get isInstallment => recurringType == 'installment';
   bool get isInstallmentEnded => endDate != null && remainingPayments == 0;
@@ -735,6 +749,11 @@ class RecurringPayment {
     this.autoPayTime = '09:00',
     this.toAccountId,
     this.toAmount,
+    this.interestType,
+    this.interestValue,
+    this.extraFeeAmount,
+    this.advanceFeeAmount,
+    this.price,
   });
 
   // Inclusive count: first → last
@@ -873,6 +892,11 @@ class RecurringPayment {
         'auto_pay_time': autoPayTime,
         'to_account_id': toAccountId,
         'to_amount': toAmount,
+        'interest_type': interestType,
+        'interest_value': interestValue,
+        'extra_fee_amount': extraFeeAmount,
+        'advance_fee_amount': advanceFeeAmount,
+        'price': price,
       };
 
   static RecurringPayment fromMap(Map<String, dynamic> m) => RecurringPayment(
@@ -905,6 +929,13 @@ class RecurringPayment {
             ? m['to_account_id'] as String
             : null,
         toAmount: (m['to_amount'] as num?)?.toDouble(),
+        interestType: (m['interest_type'] as String?)?.isNotEmpty == true
+            ? m['interest_type'] as String
+            : null,
+        interestValue: (m['interest_value'] as num?)?.toDouble(),
+        extraFeeAmount: (m['extra_fee_amount'] as num?)?.toDouble(),
+        advanceFeeAmount: (m['advance_fee_amount'] as num?)?.toDouble(),
+        price: (m['price'] as num?)?.toDouble(),
       );
 
   RecurringPayment copyWith({
@@ -932,6 +963,13 @@ class RecurringPayment {
     bool clearToAccountId = false,
     double? toAmount,
     bool clearToAmount = false,
+    String? interestType,
+    double? interestValue,
+    bool clearInterest = false,
+    double? extraFeeAmount,
+    double? advanceFeeAmount,
+    bool clearCharges = false,
+    double? price,
   }) =>
       RecurringPayment(
         id: id ?? this.id,
@@ -956,6 +994,15 @@ class RecurringPayment {
         toAccountId:
             clearToAccountId ? null : (toAccountId ?? this.toAccountId),
         toAmount: clearToAmount ? null : (toAmount ?? this.toAmount),
+        interestType:
+            clearInterest ? null : (interestType ?? this.interestType),
+        interestValue:
+            clearInterest ? null : (interestValue ?? this.interestValue),
+        extraFeeAmount:
+            clearCharges ? null : (extraFeeAmount ?? this.extraFeeAmount),
+        advanceFeeAmount:
+            clearCharges ? null : (advanceFeeAmount ?? this.advanceFeeAmount),
+        price: price ?? this.price,
       );
 }
 

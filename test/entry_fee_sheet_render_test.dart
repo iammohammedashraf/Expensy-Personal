@@ -132,6 +132,15 @@ void main() {
     return app;
   }
 
+  /// Taps the chip's own label: the chip sits at the start of a full-width
+  /// row, so the row's centre is empty space that takes no tap.
+  Future<void> tapFeeChip(WidgetTester tester) async {
+    final label = find.byKey(const Key('feeChipLabel'));
+    await tester.ensureVisible(label);
+    await settle(tester);
+    await tester.tap(label);
+  }
+
   testWidgets('fee chip empty, whole entry screen with the toggle',
       (tester) async {
     await loadTestFonts();
@@ -152,7 +161,7 @@ void main() {
   testWidgets('the fee sheet, with a fee set', (tester) async {
     await loadTestFonts();
     await open(tester);
-    await tester.tap(find.byKey(const Key('feeChip')));
+    await tapFeeChip(tester);
     await settle(tester);
     expect(find.byType(EntryCard), findsOneWidget);
     // The fee is typed on the card's own keypad now.
@@ -168,7 +177,7 @@ void main() {
   testWidgets('the chip reads the fee back on the amount card', (tester) async {
     await loadTestFonts();
     await open(tester);
-    await tester.tap(find.byKey(const Key('feeChip')));
+    await tapFeeChip(tester);
     await settle(tester);
     final pad = find.byType(AppNumericKeypad);
     for (final digit in ['2', '5']) {
