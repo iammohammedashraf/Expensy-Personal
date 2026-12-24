@@ -708,6 +708,7 @@
   "loans_nextInstalment": "القسط القادم",
   "loans_overdue": "متأخر",
   "loans_overdueSince": "متأخر من {date}",
+  "loans_seededRow": "مسجّل عند إضافة القرض",
   "loans_totalPayable": "إجمالي المستحق",
   "loans_remaining": "المتبقي",
   "loans_paid": "المدفوع",

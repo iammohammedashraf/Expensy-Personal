@@ -2416,6 +2416,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get loans_seededRow => 'Recorded when the loan was added';
+
+  @override
   String get loans_totalPayable => '返済総額';
 
   @override

@@ -2405,6 +2405,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get loans_seededRow => 'Recorded when the loan was added';
+
+  @override
   String get loans_totalPayable => '应还总额';
 
   @override

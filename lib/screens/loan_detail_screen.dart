@@ -214,12 +214,27 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                     ),
                     const SizedBox(height: 3),
                     // When the next one is, and what it costs: the two things
-                    // he opens this page to find.
-                    Text(
-                      '${l10n.recurring_nextDue(df.format(_loan.nextDueDate))}'
-                      ' · ${formatAmount(_loan.monthlyPayment, cur)}',
-                      style: const TextStyle(fontSize: 11.5, color: Ember.muted),
-                    ),
+                    // he opens this page to find, and the same pair the card
+                    // shows. While anything is late the pair describes the
+                    // earliest unsettled instalment and says it is late,
+                    // rather than dressing it with a future date.
+                    Builder(builder: (context) {
+                      final late = app.loanOverdueAmount(_loan) > 0;
+                      final when = late
+                          ? (app.loanEarliestUnsettledDay(_loan) ??
+                              app.loanNextDue(_loan))
+                          : app.loanNextDue(_loan);
+                      if (when == null) return const SizedBox.shrink();
+                      return Text(
+                        '${late ? l10n.loans_overdueSince(df.format(when)) : l10n.recurring_nextDue(df.format(when))}'
+                        ' · ${formatAmount(app.loanNextInstalmentAmount(_loan), cur)}',
+                        key: const Key('loanDetailNextLine'),
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            color: late ? Ember.danger : Ember.muted,
+                            fontWeight: late ? FontWeight.w700 : FontWeight.w400),
+                      );
+                    }),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -416,7 +431,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
         listenOnly: true,
         borderRadius: BorderRadius.circular(14),
         shadowBlur: 10,
-        child: ListTile(
+        // A Material of its own: the card behind it is a decorated box, and a
+        // ListTile inside one paints its ink on nothing.
+        child: Material(
+          type: MaterialType.transparency,
+          child: ListTile(
                             onTap: () => _openLogPaymentSheet(context, existing: p),
                             leading: Container(
                               width: 36,
@@ -439,6 +458,11 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                             ),
                             subtitle: Text(
                               [
+                                // A row the add form wrote for an instalment he
+                                // paid before the loan reached the app. The log
+                                // says so, so it never reads as something he
+                                // logged himself.
+                                if (p.origin == 'seeded') l10n.loans_seededRow,
                                 df.format(p.date),
                                 if (acc != null) acc.name,
                                 if (p.notes.trim().isNotEmpty) p.notes
@@ -448,7 +472,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                                 color: cs.onSurface.withValues(alpha: 0.5),
                               ),
                             ),
-                          )),
+                          ))),
                         ),
                         ),
                       );

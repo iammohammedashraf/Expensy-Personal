@@ -231,6 +231,35 @@ void main() {
       await captureFrame(tester, 'loan-detail-1$suffix');
     });
 
+
+    // The rows the add form writes for instalments he paid before the loan
+    // reached the app. They are real history, and the log has to say so
+    // rather than let them read as payments he logged.
+    testWidgets('a loan whose early instalments came from the add form ($lang)',
+        (tester) async {
+      final app = await open(tester, (_) => const LoansScreen(), lang: lang);
+      final now = DateTime.now();
+      final start = DateTime(now.year, now.month - 5, 1);
+      await app.addLoan(
+        Loan(
+          id: 'ln_seeded',
+          name: lang == 'ar' ? 'أثاث' : 'Furniture',
+          principal: 1200,
+          currency: 'EGP',
+          startDate: start,
+          endDate: DateTime(start.year + 1, start.month, 1),
+          reminderDay: 12,
+        ),
+        alreadyPaid: 3,
+      );
+      final seeded = app.loans.firstWhere((l) => l.id == 'ln_seeded');
+      expect(app.loanPaymentsFor(seeded.id).length, 3,
+          reason: 'this frame is about the seeded rows');
+      await tester.pumpWidget(_host(app, LoanDetailScreen(loan: seeded), lang: lang));
+      await settle(tester);
+      await captureFrame(tester, 'loan-seeded-1$suffix');
+    });
+
     testWidgets('a lent record ($lang)', (tester) async {
       await open(
           tester,
