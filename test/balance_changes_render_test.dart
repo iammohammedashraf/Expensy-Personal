@@ -13,6 +13,8 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/card_detail_screen.dart';
 
+import 'support/test_theme.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -104,8 +106,12 @@ void main() {
   Widget wrap(Widget child) => ChangeNotifierProvider<AppProvider>.value(
         value: provider,
         child: MaterialApp(
+          debugShowCheckedModeBanner: false,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          // The app's own defaults, from the one place every frame gets its
+          // theme: a frame drawn in another palette proves another app.
+          theme: testTheme(),
           home: child,
         ),
       );
@@ -122,6 +128,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    await loadTestFonts();
     await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a1')));
     await settle(tester);
 
@@ -165,6 +172,7 @@ void main() {
           date: DateTime.now()),
     ];
 
+    await loadTestFonts();
     await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a1')));
     await settle(tester);
 
@@ -182,6 +190,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
+    await loadTestFonts();
     await tester.pumpWidget(wrap(const AccountDetailScreen(accountId: 'a2')));
     await settle(tester);
     expect(find.text('Hand edits'), findsNothing);
@@ -195,6 +204,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final card = provider.accountById('c1')!;
+    await loadTestFonts();
     await tester.pumpWidget(wrap(CardDetailScreen(account: card)));
     await settle(tester);
     // The card screen already draws ListTiles inside a decorated card, which
