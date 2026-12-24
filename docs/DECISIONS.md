@@ -136,3 +136,41 @@ for the kinds the Trash keeps; everything else reads Deleted and does not open.
 **Where it lives.** Settings, beside the changelog, because that is where the
 app already keeps its record of itself. It moves with the Settings revamp when
 that lands.
+
+## D-006 - A release is cut only from its tag, and a published asset is never replaced
+
+**Decided** by Mohamed, Dec 24, 2026, after v1.22.8.0's assets were replaced: the
+damaged release stays exactly as it is, and a build on main is never again able
+to publish under a version it is not.
+
+**The event.** Build APK published on every push to main, under whatever version
+the record named. Run 51588974569 built main at 1b59f32, a merge that cut no
+version, and wrote its APK over v1.22.8.0's two assets at 13:09Z: 34,568,879
+bytes, sha256 `c556510193e271c5868d106f7703751e97103f154a46b487f3ad53672b70fd5c`,
+in place of the file that shipped at 11:17Z, 34,503,343 bytes, sha256
+`0ec46593fc158679ab56ac696b80387af070155e5562b96a2729e26876e212de`, versionCode
+150 either way. The original bytes survived as run 51573746263's `qirsh-apk`
+artifact, and the release was restored from it the same day: both names carry
+34,503,343 bytes and `0ec46593` again. The `qirsh` pointer still carries
+`c5565101` and is left alone until the next release moves it.
+
+**The rule.** A tag is the only thing that can publish. `build.yml` runs on a
+push to main and on a tag, but the publish step and the pointer step exist only
+for a tag ref, so a build on main ends at its artifact. The tag names the build
+(`v1.22.9.0.151`): its last group is the version code and the whole of it is the
+version name, and the record must already say the same or the run stops before
+it compiles. Publishing also stops when the tag does not resolve to the run's
+own commit, and when the release already carries the version's asset, because a
+re-cut takes a new number rather than moving a file someone may already have
+installed from.
+
+**Why the tag carries the build number.** A four-part tag cannot say which build
+it is, so the build number could only come from the record, which is the drift
+this is meant to end. The release number is still the first four groups and the
+numbering rule is unchanged; the tag is just the one place that names the build.
+The updater reads the version from the asset name, not the tag, so nothing
+downstream depends on the extra group.
+
+**Supersedes** the comment the workflow carried until this date ("later builds of
+the same version land on the same release as new assets"), which described the
+behaviour that replaced 150's file.
