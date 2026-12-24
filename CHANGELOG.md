@@ -3,6 +3,10 @@
 <!-- migrated: legacy-notes -->
 
 <!-- works
+plumb:
+  en: Plumb
+  ar: شاقول
+  opened: 1.22.7.0.147
 alloy:
   en: Alloy
   ar: سبيكة
@@ -223,8 +227,15 @@ new-look:
 glass: 1.22.1.2.132 1.22.1.3.133 1.22.2.0.134 1.22.2.1.135 1.22.2.1.136 1.22.2.2.137 1.22.2.3.138 1.22.3.0.139 1.22.3.1.140
 one-build: 1.22.5.0.145
 alloy: 1.22.6.0.146
+plumb: 1.22.7.0.147
 -->
 
+
+## [1.22.7.0.147] - 2026-12-24 · plumb
+
+### Changed
+- **The body copy starts at the start edge.** The four paragraphs of your monthly story, the quick tour's step body and the welcome screen's description now begin where the line begins, right in Arabic and left in English, with their headlines still centred over the icon. No string moved and nothing else changed.
+- **What was centred stays centred.** Dialog copy, the lock screen, empty states, the stat tiles, chip labels and the short numeric fields are still centred, because the centre is the shape there.
 
 ## [1.22.6.0.146] - 2026-12-24 · alloy
 
@@ -1229,6 +1240,12 @@ one-build: 1.22.5.0.145
 alloy: 1.22.6.0.146
 -->
 
+
+## [1.22.7.0.147] - 2026-12-24 · plumb
+
+### متغير
+- **نص الشرح بقى يبدأ من أول السطر.** الفقرات الأربعة بتاعة قصتك الشهرية، ونص خطوة الجولة السريعة، ووصف شاشة الترحيب، بقوا بيبدأوا من أول السطر، يمين في العربي وشمال في الإنجليزي، والعنوان فوقهم لسه في النص فوق الأيقونة. مفيش نص اتغيّر ومفيش حاجة تانية اتحركت.
+- **اللي كان في النص فضل في النص.** نص الحوارات وشاشة القفل والشاشات الفاضية وبلاطات الأرقام ولافتات الشرائح والحقول الرقمية القصيرة لسه في النص، لأن النص هو شكلها.
 
 ## [1.22.6.0.146] - 2026-12-24 · alloy
 

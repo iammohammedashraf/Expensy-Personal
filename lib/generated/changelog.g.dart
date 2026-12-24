@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.6.0.146';
-const String kChangelogBuild = '146';
-const String kChangelogWork = 'alloy';
-const String kChangelogVersionName = 'Alloy';
+const String kChangelogVersion = '1.22.7.0.147';
+const String kChangelogBuild = '147';
+const String kChangelogWork = 'plumb';
+const String kChangelogVersionName = 'Plumb';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'plumb': ChangelogWork('plumb', 'Plumb', 'شاقول', '1.22.7.0.147'),
   'alloy': ChangelogWork('alloy', 'Alloy', 'سبيكة', '1.22.6.0.146'),
   'one-build': ChangelogWork('one-build', 'One Build', 'بيلد واحد', '1.22.5.0.145'),
   'in-bounds': ChangelogWork('in-bounds', 'In Bounds', 'في الحدود', '1.22.4.2.144'),
@@ -95,6 +96,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.7.0.147', '2026-12-24', 'plumb', 'plumb', <ChangelogLine>[
+    ChangelogLine('Changed', 'The body copy starts at the start edge', 'The four paragraphs of your monthly story, the quick tour\'s step body and the welcome screen\'s description now begin where the line begins, right in Arabic and left in English, with their headlines still centred over the icon. No string moved and nothing else changed', 'نص الشرح بقى يبدأ من أول السطر', 'الفقرات الأربعة بتاعة قصتك الشهرية، ونص خطوة الجولة السريعة، ووصف شاشة الترحيب، بقوا بيبدأوا من أول السطر، يمين في العربي وشمال في الإنجليزي، والعنوان فوقهم لسه في النص فوق الأيقونة. مفيش نص اتغيّر ومفيش حاجة تانية اتحركت', null),
+    ChangelogLine('Changed', 'What was centred stays centred', 'Dialog copy, the lock screen, empty states, the stat tiles, chip labels and the short numeric fields are still centred, because the centre is the shape there', 'اللي كان في النص فضل في النص', 'نص الحوارات وشاشة القفل والشاشات الفاضية وبلاطات الأرقام ولافتات الشرائح والحقول الرقمية القصيرة لسه في النص، لأن النص هو شكلها', null),
+  ]),
   ChangelogEntry('1.22.6.0.146', '2026-12-24', 'alloy', 'alloy', <ChangelogLine>[
     ChangelogLine('Added', 'Every entry form on the card', 'Recurring, the history edit, pay and skip, the payment and confirm sheets, the fee sheet, credit-card settlement, instalment purchase, bill split, import bulk edit and the circle\'s own form all draw on the entry card now, with the figure as the hero and the keypad under it', 'كل فورم إدخال على الكارت', 'المتكرر وتعديل السجل والدفع والتخطي وشيتات الدفع والتأكيد وشيت الرسوم وتسوية الكارت وشراء التقسيط وتقسيم الفاتورة والتعديل الجماعي للاستيراد وفورم الجمعية، كلهم بقوا بيترسموا على كارت الإدخال، والرقم هو البطل والكيبورد تحته', null),
     ChangelogLine('Added', 'Bulk edit and the circle\'s sheet on glass', 'so a screen that asks for a figure is the same surface as the rest of the app', 'التعديل الجماعي وشيت الجمعية على الزجاج', 'فالشاشة اللي بتطلب رقم بقت على نفس سطح باقي التطبيق', null),
