@@ -172,8 +172,6 @@ class _LoanCard extends StatelessWidget {
 
     // The app's own date spelling, not a fixed English month order.
     final df = AppDate('d MMM yyyy');
-    final now = DateTime.now();
-    final _today = DateTime(now.year, now.month, now.day);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
