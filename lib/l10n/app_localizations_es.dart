@@ -2462,7 +2462,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String loans_termEditStranded(String months) {
-    return 'Those months are already settled and would fall outside the new term: $months. Nothing was saved.';
+    return 'You have already paid these months, and the new term would leave them outside the loan: $months. Nothing was saved.';
   }
 
   @override

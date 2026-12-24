@@ -2463,7 +2463,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String loans_termEditStranded(String months) {
-    return 'هذه الأشهر مسدَّدة بالفعل وستقع خارج المدة الجديدة: $months. لم يُحفظ التعديل.';
+    return 'هذه الأشهر دفعتها بالفعل، والمدة الجديدة ستتركها خارج القرض: $months. لم يُحفظ التعديل.';
   }
 
   @override
