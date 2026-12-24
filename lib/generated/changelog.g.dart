@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.8.0.150';
-const String kChangelogBuild = '150';
-const String kChangelogWork = 'clerk';
-const String kChangelogVersionName = 'Clerk';
+const String kChangelogVersion = '1.22.9.0.151';
+const String kChangelogBuild = '151';
+const String kChangelogWork = 'debts-settle';
+const String kChangelogVersionName = 'Settle the Debts';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'debts-settle': ChangelogWork('debts-settle', 'Settle the Debts', 'تسوية الديون', '1.22.9.0.151'),
   'clerk': ChangelogWork('clerk', 'Clerk', 'كاتب', '1.22.8.0.150'),
   'prune': ChangelogWork('prune', 'Prune', 'تشذيب', '1.22.7.2.149'),
   'graft': ChangelogWork('graft', 'Graft', 'تطعيم', '1.22.7.1.148'),
@@ -99,6 +100,21 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.9.0.151', '2026-12-24', 'debts-settle', 'debts-settle', <ChangelogLine>[
+    ChangelogLine('Added', 'The loan schedule decides what is due, month by month', 'A loan bills from its first billable month rather than the month it was entered, and its term\'s own last month closes it, so a loan entered on the 24th no longer greets him as behind and a twelve-month loan no longer asks for a thirteenth instalment', 'جدول الأقساط هو ما يحدد المستحق، شهراً بشهر', 'يُحتسب القسط من أول شهر يُفترض فيه السداد لا من شهر الإدخال، ويُغلق القرض في الشهر الأخير من مدته، فلا يستقبله التطبيق متأخراً بعد إدخاله في الرابع والعشرين، ولا يطلب قرضٌ مدته اثنا عشر شهراً قسطاً ثالث عشر', null),
+    ChangelogLine('Added', 'A payment says which month it settled, and where it came from', 'The row carries the schedule month it settled instead of a position in the schedule, so editing a loan\'s dates cannot move a paid month back into the bill, and it says whether he logged it or the add form wrote it', 'السداد يذكر الشهر الذي سدّده ومن كتبه', 'يحمل الصف شهر الجدول الذي سدّده بدل موضعه فيه، فتعديل تواريخ القرض لا يعيد شهراً مدفوعاً إلى الفاتورة، ويقول هل سجّله هو أم كتبه نموذج الإضافة', null),
+    ChangelogLine('Added', 'The add form asks how many instalments were already paid', 'The schedule is true from the first day: those rows carry the schedule\'s own amounts and dates and no account, because he paid them outside the app', 'نموذج الإضافة يسأل كم قسطاً سبق سداده', 'يصير الجدول صحيحاً من اليوم الأول، بتلك الصفوف بمبالغ الجدول وتواريخه وبلا حساب خلفها، لأنه سدّدها خارج التطبيق', null),
+    ChangelogLine('Added', 'Money he is behind on is reserved in the plan', 'Each overdue instalment adds a line dated today at what is still unpaid for it, so safe to spend stops counting money he still has to find', 'المال المتأخر محفوظ في الخطة', 'كل قسط متأخر يضيف بنداً بتاريخ اليوم بما لم يُسدَّد منه، فيكفّ الصرف الآمن عن عدّ مال ما زال عليه أن يجده', null),
+    ChangelogLine('Added', 'The loan card names the instalment he is asked for', 'The figure is the schedule\'s own, the one the payment sheet pre-fills, under Next instalment. A loan behind shows the first missed instalment\'s date with its amount, and the overdue total on the other side', 'بطاقة القرض تسمّي القسط المطلوب', 'الرقم هو رقم الجدول نفسه، الذي يملأ نموذج السداد، تحت «القسط القادم»، والقرض المتأخر يعرض تاريخ أول قسط فاته مع مبلغه، والمتأخر الكلي في الجهة الأخرى', null),
+    ChangelogLine('Added', 'The debts header converts once', 'Each figure is converted in the engine - owed to me, I owe, and what is overdue each way - instead of adding raw balances across currencies and reading "late" off a person\'s whole balance', 'ترويسة الديون تحوّل مرة واحدة', 'كل رقم يُحوَّل في المحرك: المستحق لي، وما عليّ، والمتأخر في كل جهة، بدل جمع أرصدة خام عبر العملات وقراءة التأخر من رصيد الشخص كله', null),
+    ChangelogLine('Added', 'The overdue caption sits under the side it belongs to', '"Overdue: 2,000.00" on They Owe Me and "Overdue, you owe: 1,200.00" on I Owe Them, with the net tile still a net', 'تسمية التأخر تحت الجهة التي تخصها', '«متأخر: ٢٠٠٠٫٠٠» على «هم مدينون لي»، و«متأخر عليك: ١٢٠٠٫٠٠» على «أنا مدين لهم»، وبطاقة الصافي تبقى صافياً', null),
+    ChangelogLine('Changed', 'Schema 51', 'loan_payments gains settled_month and origin, filled from each row\'s own date, and a lend marked settled with no payment history gains the row the old Settle never wrote. The migration\'s statements are guarded on the table existing, so an upgrade from a schema older than loan_payments cannot run an update against a table that is not there', 'المخطط ٥١', 'يضيف loan_payments العمودين settled_month و origin، مملوءين من تاريخ كل صف، والقرض الذي عُلِّم مسوّى بلا تاريخ سداد يحصل على الصف الذي لم تكتبه أداة التسوية القديمة. وبيانات الترحيل محروسة بوجود الجدول، فلا تشغّل ترقيةٌ من مخطط أقدم تحديثاً على جدول غير موجود', null),
+    ChangelogLine('Changed', 'A month is settled by money, not by a row existing', 'What was paid is summed against what the instalment costs, so paying part of an instalment leaves the rest visible instead of closing the month with money nothing asks for', 'الشهر يُسوَّى بالمال لا بوجود صف', 'يُجمع ما دُفع ويُقارن بما يكلّفه القسط، فسداد جزء من القسط يُبقي الباقي ظاهراً بدل إغلاق الشهر ومالٍ لا يسأل عنه شيء', null),
+    ChangelogLine('Changed', 'The carry-over replaces the end-date rewrite', 'A loan whose schedule is fully answered and still owes money gets one more month at its own day and its term is left alone, so no instalment is re-priced', 'الترحيل يحلّ مكان إعادة كتابة تاريخ الانتهاء', 'القرض الذي انتهى جدوله وما زال عليه مال يأخذ شهراً إضافياً في يومه، وتبقى مدته كما هي، فلا يُعاد تسعير قسط', null),
+    ChangelogLine('Changed', 'A skip lands on the first unanswered month', 'and Home\'s debts tile reads the date the list shows, rather than its own', 'التخطي يقع على أول شهر بلا جواب', 'وبطاقة الديون في الرئيسية تقرأ التاريخ الذي تعرضه القائمة لا تاريخاً خاصاً بها', null),
+    ChangelogLine('Changed', 'The Arabic counts read forwards', '"تم سداد ٠ من ٢٤" instead of a fraction bidi reorders, and "القادم" where "الجاي" was', 'الأعداد العربية تُقرأ إلى الأمام', '«تم سداد ٠ من ٢٤» بدل كسر يعيد ترتيب اتجاهه، و«القادم» مكان «الجاي»', null),
+    ChangelogLine('Fixed', 'The notes controller is disposed with the amount controller', 'instead of being created and left behind when the sheet closes', 'ضابط نصوص الملاحظات يُحرَّر مع ضابط المبلغ', 'بدل أن يُنشأ ويُترك بعد إغلاق الورقة', null),
+  ]),
   ChangelogEntry('1.22.8.0.150', '2026-12-24', 'clerk', 'clerk', <ChangelogLine>[
     ChangelogLine('Added', 'The app reads what the bank already sent you', 'List the senders the bank writes from, and each message from them is kept exactly as it arrived and read for its amount, its currency, whether it was a charge or a payment, the card\'s last four digits, the merchant and the date. Nothing reaches an account until you accept it on the review screen, and a message it cannot read is shown as unrecognised with its raw text, so accepting it writes nothing', 'التطبيق بقى يقرا اللي البنك بعته لك', 'اكتب المرسلين اللي البنك بيبعت منهم، وكل رسالة منهم بتتحفظ زي ما جت بالظبط وبتتقرا عشان مبلغها وعملتها وهل هي خصم ولا دفعة وآخر أربع أرقام من الكارت والتاجر والتاريخ. مفيش حاجة بتوصل لحساب قبل ما توافق عليها في شاشة المراجعة، والرسالة اللي مش مفهومة بتتعرض مش مفهومة بنصها الخام، فلو وافقت عليها مفيش حاجة بتتكتب', null),
     ChangelogLine('Added', 'The activity log can act on what it remembers', 'A row opens its destination, or lights the account, the ledger row or the budget row it belongs to, so an entry is one tap from where it happened', 'سجل النشاط بقى بيتصرف على اللي فاكره', 'السطر بيفتح مكانه، أو بينوّر الحساب أو سطر السجل أو سطر الميزانية اللي بيخصه، فالسجل على ضغطة من مكانه', null),
