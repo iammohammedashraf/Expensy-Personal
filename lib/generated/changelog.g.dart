@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.7.1.148';
-const String kChangelogBuild = '148';
-const String kChangelogWork = 'graft';
-const String kChangelogVersionName = 'Graft';
+const String kChangelogVersion = '1.22.7.2.149';
+const String kChangelogBuild = '149';
+const String kChangelogWork = 'prune';
+const String kChangelogVersionName = 'Prune';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'prune': ChangelogWork('prune', 'Prune', 'تشذيب', '1.22.7.2.149'),
   'graft': ChangelogWork('graft', 'Graft', 'تطعيم', '1.22.7.1.148'),
   'plumb': ChangelogWork('plumb', 'Plumb', 'شاقول', '1.22.7.0.147'),
   'alloy': ChangelogWork('alloy', 'Alloy', 'سبيكة', '1.22.6.0.146'),
@@ -97,6 +98,10 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.7.2.149', '2026-12-24', 'prune', 'prune', <ChangelogLine>[
+    ChangelogLine('Removed', 'Two screens that had no door left', 'Net Worth and Financial Calendar are gone, with their own widget tests. Insights and Outlook stay on purpose: Insights is the Trends sheet, and Outlook holds the what-if simulation', 'شاشتين مابقاش ليهم باب', 'صافي الثروة والتقويم المالي اتشالوا، ومعاهم اختباراتهم. إنسايتس والتوقعات فضلوا عمدًا: الأولى هي شيت الترندز، والتانية فيها محاكاة الافتراضات', null),
+    ChangelogLine('Fixed', 'The chip stops inventing a rise', 'Against a previous window that spent nothing, the change chip read 100% up. The comparison badge on the Worth band and the six category trend chips in Trends now say there is nothing to compare instead of putting a percentage on an empty base', 'الشيب بطل يخترع صعود', 'قصاد فترة سابقة مصروفها صفر، شيب التغيير كان بيقرا ١٠٠٪ فوق. بادج المقارنة على شريط القيمة وشرائح الترند الستة بقوا يقولوا "لا شيء للمقارنة" بدل ما يحطوا نسبة على أساس فاضي', null),
+  ]),
   ChangelogEntry('1.22.7.1.148', '2026-12-24', 'graft', 'graft', <ChangelogLine>[
     ChangelogLine('Fixed', 'The home-screen widgets draw again', 'Both widgets asked the app for a provider name that does not exist, so the call threw and the widget drew nothing, and that has been true since build 117. They find their data again, and when the app cannot answer they say so on the widget instead of throwing', 'ودجت الشاشة الرئيسية بقت بترسم تاني', 'الاتنين كانوا بيطلبوا من التطبيق اسم مزوّد مش موجود، فالنداء كان بيرمي والودجت مش بترسم حاجة، وده من بيلد 117. رجعوا يلاقوا بياناتهم، ولما التطبيق ما يقدرش يجاوب بيقولوا كده على الودجت بدل ما يرمي', null),
     ChangelogLine('Fixed', 'The guard that keeps them honest', 'A test reads Gradle, the manifest and the Kotlin sources together, so a provider renamed on one side and not the other fails before a build goes out', 'الحاجز اللي بيخليهم في السليم', 'اختبار بيقرا Gradle والمانيفست وكود الكوتلن مع بعض، فلو مزوّد اتغير اسمه في ناحية ولسه زي ما هو في التانية، البيلد بيفشل قبل ما ينزل', null),
