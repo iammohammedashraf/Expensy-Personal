@@ -29,7 +29,7 @@ import '../services/daily_reminder_service.dart';
 import '../services/app_lock.dart';
 import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
-import 'package:home_widget/home_widget.dart';
+import '../services/home_widget_service.dart';
 import '../services/credit_reminder_service.dart';
 import '../utils/nav_tabs.dart';
 import '../services/loan_reminder_service.dart';
@@ -754,6 +754,10 @@ class AppProvider extends ChangeNotifier {
     });
   }
 
+  /// Writes both data widgets. Each one is written inside
+  /// [writeHomeWidgetData], which reports a redraw it could not ask for instead
+  /// of throwing: one widget's failure must not keep the other's data out, and
+  /// it must not pass silently. This catch is left for the payloads themselves.
   Future<void> _executeWidgetUpdate() async {
     try {
       final pinnedIds = settings.pinnedWidgetAccountIds;
@@ -767,8 +771,11 @@ class AppProvider extends ChangeNotifier {
             ? '••••••'
             : formatAmount(getEffectiveBalance(a), a.currency.isNotEmpty ? a.currency : settings.currency),
       }).toList());
-      await HomeWidget.saveWidgetData('accounts_widget_data', accountsJson);
-      await HomeWidget.updateWidget(name: 'AccountsWidgetProvider');
+      await writeHomeWidgetData(
+        provider: kAccountsWidgetProvider,
+        key: kAccountsWidgetDataKey,
+        data: accountsJson,
+      );
 
       // hideBalance redacts amounts here just like on the accounts widget.
       final budgetData = nonOverlappingBudgets.map((b) {
@@ -788,8 +795,11 @@ class AppProvider extends ChangeNotifier {
           'currency': settings.currency,
         };
       }).toList();
-      await HomeWidget.saveWidgetData('budget_widget_data', jsonEncode(budgetData));
-      await HomeWidget.updateWidget(name: 'BudgetWidgetProvider');
+      await writeHomeWidgetData(
+        provider: kBudgetWidgetProvider,
+        key: kBudgetWidgetDataKey,
+        data: jsonEncode(budgetData),
+      );
     } catch (e) {
       debugPrint('Error updating home widgets: $e');
     }
