@@ -1413,16 +1413,19 @@ class AppProvider extends ChangeNotifier {
 
   /// Every account below zero, the one set the debt figures are cut from.
   ///
-  /// A debit card is a view of the bank account behind it, so a balance stored
-  /// on one would count the same debt twice. The accounts page total already
-  /// skips it for that reason; the liability side has to agree with it, or the
-  /// Worth sheet reads 1,000 owed where the accounts page reads 500. Nothing
-  /// in the app writes a balance on a debit card - the account form stores 0
-  /// and only keeps a stored figure on edit - but a backup or an import can
-  /// carry one, so the skip belongs here rather than in the form.
+  /// A debit card that mirrors a bank account is a view of it, so a balance
+  /// stored on the card would count the same debt twice: the accounts page
+  /// total already skips it for that reason, and the liability side has to
+  /// agree with it or the Worth sheet reads 1,000 owed where the accounts page
+  /// reads 500. The skip is for the mirror only. A debit card with no bank
+  /// behind it - which the form cannot write, but a restore or an import can
+  /// carry - is a debt of its own, and dropping it would lose the money owed
+  /// rather than a duplicate. The test is the one [getEffectiveBalance] and
+  /// [balanceAccountIdFor] beside it already use: linked, and not to an empty
+  /// string, is what makes a debit card a mirror.
   Iterable<Account> get _accountsBelowZero => accounts.where((a) =>
       a.balance < 0 &&
-      !a.isDebit &&
+      !(a.isDebit && (a.linkedAccountId?.isNotEmpty ?? false)) &&
       !a.excludeFromTotal &&
       !a.excludeFromBankTotal);
 

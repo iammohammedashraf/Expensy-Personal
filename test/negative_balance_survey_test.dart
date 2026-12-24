@@ -4,9 +4,13 @@
 // Available now takes an overdraft off the figure (see overdraft_test.dart).
 // Every other total that reaches the accounts set was read one by one, and
 // each one is asserted here so a later change has to argue with a test rather
-// than quietly move the arithmetic. These pin the behaviour the ruling keeps,
-// so they are green on the branch before and after: this file is a guard, not
-// a red-then-green case.
+// than quietly move the arithmetic.
+//
+// Most of these pin behaviour the ruling keeps, so they are green on the branch
+// before and after. Two are red proofs: a debit card that mirrors a bank
+// account is not a second debt (the liability side used to count it), and a
+// debit card with no bank behind it is a debt of its own (an unconditional
+// skip would lose it).
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -90,6 +94,34 @@ void main() {
         reason: 'the overdraft is counted once, on the account that holds it');
     expect(app.liveNetWorth, closeTo(-500, 0.01),
         reason: 'and net worth carries it once, not twice');
+  });
+
+  test('a debit card with no bank behind it is a debt of its own', () async {
+    final app = await base();
+    await app.addAccount(acc('main', 'bank', 2000));
+    // No linkedAccountId: nothing behind the card is counted anywhere else, so
+    // the -500 it holds is the only record of that debt. A restore or an import
+    // is how a row like this arrives; the form always asks for the bank.
+    await app.addAccount(acc('orphanDebit', 'debit', -500));
+    await app.load();
+
+    expect(app.totalDebtAccounts, closeTo(500, 0.01),
+        reason: 'the skip is for a mirror, and this card mirrors nothing');
+    expect(app.liveNetWorth, closeTo(1500, 0.01),
+        reason: '2000 in the bank against 500 owed on the card');
+    expect(app.totalBalance, closeTo(2000, 0.01),
+        reason: 'the page total still skips every debit card, linked or not');
+  });
+
+  test('a debit card with an empty link is not a mirror either', () async {
+    final app = await base();
+    // balanceAccountIdFor treats an empty link as no link, so the debt side
+    // has to read it the same way: an empty string is not a bank account.
+    await app.addAccount(acc('emptyLink', 'debit', -300, linked: ''));
+    await app.load();
+
+    expect(app.totalDebtAccounts, closeTo(300, 0.01),
+        reason: 'nothing is behind it, so the debt is counted here');
   });
 
   test('the Home accounts card counts an overdrawn account, sign and all',
