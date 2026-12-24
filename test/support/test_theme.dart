@@ -20,23 +20,32 @@ import 'package:expensy/theme/app_theme.dart';
 /// regression, and each of those says why in its own file.
 enum TestSurface { dark, light }
 
-/// The app's own defaults, mirrored here so a frame is drawn in what he sees.
-/// `test/support/test_theme_test.dart` asserts they still match [AppSettings],
-/// so a change to the defaults fails there rather than silently un-proving
-/// every frame.
-const String kTestSeed = 'teal';
-const String kTestFont = 'default';
+/// The app's own defaults, read from [AppSettings] rather than copied, so a
+/// frame is drawn in what he sees and a change to the defaults moves the
+/// harness with them.
+///
+/// Both of this round's misleading frames came from here: the language was set
+/// after the app loaded, and the ground was drawn with AMOLED off while the app
+/// opens with it on. A frame drawn in a theme the user will never see is not
+/// evidence, so the harness asks the app instead of remembering.
+final AppSettings kAppDefaults = AppSettings();
+final String kTestSeed = kAppDefaults.themeSeed;
+final String kTestFont = kAppDefaults.appFont;
+
+/// AMOLED surfaces are part of the app's defaults and the reason its cards read
+/// black: with them off, every surface is the dark scheme's grey.
+final bool kTestAmoled = kAppDefaults.amoledSurfaces;
 
 ThemeData testTheme({
   TestSurface surface = TestSurface.dark,
-  bool amoled = false,
-  String appFont = kTestFont,
+  bool? amoled,
+  String? appFont,
 }) =>
     buildTheme(
       seed: kTestSeed,
       dark: surface == TestSurface.dark,
-      amoled: amoled,
-      appFont: appFont,
+      amoled: amoled ?? kTestAmoled,
+      appFont: appFont ?? kTestFont,
     );
 
 /// Loads the fonts the app ships, so a frame is drawn with real glyphs rather
