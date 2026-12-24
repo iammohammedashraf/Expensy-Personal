@@ -7551,7 +7551,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activity_editHint => 'التعديل يفتح نموذج العنصر نفسه';
 
   @override
-  String get activity_editOneOnly => 'التعديل لعنصر واحد في المرة';
+  String get activity_editOneOnly => 'يمكن تعديل عنصر واحد في المرة.';
 
   @override
   String get activity_editUnavailable => 'هذا النوع لا نموذج تعديل له هنا';
@@ -7567,7 +7567,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get activity_deleteTrashNote =>
-      'ما يحتفظ به المهملات يمكن استعادته منه.';
+      'يمكن استعادة ما تحتفظ به سلة المهملات منها.';
 
   @override
   String activity_deletedDone(int count, String countText) {

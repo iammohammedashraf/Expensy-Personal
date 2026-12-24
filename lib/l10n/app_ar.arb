@@ -2555,7 +2555,7 @@
   "@activity_editHint": {
     "description": "Shown under the title when one entry is selected and can be edited"
   },
-  "activity_editOneOnly": "التعديل لعنصر واحد في المرة",
+  "activity_editOneOnly": "يمكن تعديل عنصر واحد في المرة.",
   "@activity_editOneOnly": {
     "description": "Shown when more than one entry is selected: edit is disabled, not hidden"
   },
@@ -2579,7 +2579,7 @@
   "@activity_deleteWarn": {
     "description": "The warning under the list of items being deleted"
   },
-  "activity_deleteTrashNote": "ما يحتفظ به المهملات يمكن استعادته منه.",
+  "activity_deleteTrashNote": "يمكن استعادة ما تحتفظ به سلة المهملات منها.",
   "@activity_deleteTrashNote": {
     "description": "Shown when the selection holds kinds the trash keeps"
   },
