@@ -3194,8 +3194,11 @@ class EmberAmountTile extends StatelessWidget {
           ),
           if (caption != null) ...[
             const SizedBox(height: 2),
+            // Two lines: a caption that names its figure ("Overdue, you owe
+            // 1,200.00") does not fit across a third of the row, and an
+            // ellipsis there cuts the number the caption exists to show.
             Text(caption!,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 10.5, color: Ember.muted)),
           ],

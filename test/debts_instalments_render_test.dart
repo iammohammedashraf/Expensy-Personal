@@ -78,7 +78,9 @@ Future<AppProvider> _seed({String lang = 'en'}) async {
     type: 'lent',
     accountId: 'acc_cib',
     date: DateTime(2026, 11, 20, 14, 30),
-    dueDate: DateTime(2026, 12, 28),
+    // Behind him, so the module's overdue caption has something to say: the
+    // caption is a string of its own and has to be seen in both languages.
+    dueDate: DateTime(2026, 11, 28),
     paidAmount: 1000,
     notes: 'Kitchen',
   ));
@@ -99,7 +101,8 @@ Future<AppProvider> _seed({String lang = 'en'}) async {
     type: 'borrowed',
     accountId: 'acc_cib',
     date: DateTime(2026, 12, 2, 11, 15),
-    dueDate: DateTime(2027, 2, 2),
+    // Also behind, on the side he owes, so both halves of the caption render.
+    dueDate: DateTime(2026, 11, 15),
   ));
 
   await app.addLoan(Loan(

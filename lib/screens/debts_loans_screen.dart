@@ -94,6 +94,12 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                       label: l10n.lended_theyOweMe,
                       amount: formatAmount(owedToMe, currency),
                       color: Ember.ok,
+                      // The currency is already on the tile's figure, so the
+                      // caption carries the number alone; with it, the label
+                      // and the amount do not fit across a third of the row.
+                      caption: late > 0
+                          ? '${l10n.lended_overdue}: ${moneyFigure(late)}'
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -103,6 +109,9 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                       label: l10n.lended_iOweThem,
                       amount: formatAmount(iOwe, currency),
                       color: Ember.bad,
+                      caption: lateOwed > 0
+                          ? '${l10n.lended_overdueIOwe}: ${moneyFigure(lateOwed)}'
+                          : null,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -112,14 +121,9 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                       label: l10n.lended_net,
                       amount: formatAmount(owedToMe - iOwe, currency),
                       color: (owedToMe - iOwe) >= 0 ? Ember.ok : Ember.bad,
-                      caption: late > 0 || lateOwed > 0
-                          ? [
-                              if (late > 0)
-                                '${l10n.lended_overdue}: ${formatAmount(late, currency)}',
-                              if (lateOwed > 0)
-                                '${l10n.lended_overdueIOwe}: ${formatAmount(lateOwed, currency)}',
-                            ].join(' · ')
-                          : null,
+                      // One figure per tile: each side's overdue sits under
+                      // the side it belongs to, and the net tile stays a net.
+                      caption: null,
                     ),
                   ),
                 ]),
