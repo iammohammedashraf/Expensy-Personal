@@ -395,10 +395,10 @@ class _HistoryEditSheetState extends State<_HistoryEditSheet> {
         },
       ),
       hero: EntryAmountHero(
-        // The figure alone: the hero prints the currency beside it, and the
-        // formatted string would have said it a second time.
+        // The formatted amount is safe here: the hero strips the currency it
+        // prints as a badge, so the figure says it once.
         controller: TextEditingController(
-            text: formatAmount(e.amount, '').trim()),
+            text: formatAmount(e.amount, e.currency)),
         currencyLabel: emberCurrencyLabel(e.currency, localeName),
         eyebrow: l10n.payConfirm_amount,
         accent: color,
