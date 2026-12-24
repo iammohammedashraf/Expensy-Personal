@@ -203,7 +203,9 @@ class BankMessageParser {
         dueDate: due,
         fieldsRead: 3 +
             (last4 != null ? 1 : 0) +
-            (date != null ? 1 : 0),
+            (date != null ? 1 : 0) +
+            (min != null ? 1 : 0) +
+            (due != null ? 1 : 0),
       );
     }
 
