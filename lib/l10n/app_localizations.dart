@@ -10299,7 +10299,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashew_needsYou.
   ///
   /// In en, this message translates to:
-  /// **'Needs your call'**
+  /// **'Needs review'**
   String get cashew_needsYou;
 
   /// No description provided for @cashew_matched.
@@ -10326,11 +10326,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Import 1 transaction} other{Import {countText} transactions}}'**
   String cashew_importButton(int count, String countText);
 
-  /// No description provided for @cashew_importedCount.
+  /// Toast after an import, with the number of rows written.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{Imported 1 transaction} other{Imported {count} transactions}}'**
-  String cashew_importedCount(num count);
+  /// **'{count, plural, one{Imported 1 transaction} other{Imported {countText} transactions}}'**
+  String cashew_importedCount(num count, String countText);
 
   /// No description provided for @cashew_rateNote.
   ///
@@ -12200,11 +12200,11 @@ abstract class AppLocalizations {
   /// **'The rows this import wrote are removed and their balances reversed. Rows you have edited since are kept.'**
   String get cashew_batchRemoveBody;
 
-  /// No description provided for @cashew_batchRemoved.
+  /// Toast after removing an import: rows removed, rows kept because they were edited.
   ///
   /// In en, this message translates to:
   /// **'Removed {removed}, kept {kept} rows you had edited.'**
-  String cashew_batchRemoved(Object kept, Object removed);
+  String cashew_batchRemoved(String removed, String kept);
 
   /// The What's new card's title
   ///
@@ -12967,6 +12967,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted {countText}'**
   String activity_deletedDone(int count, String countText);
+
+  /// No description provided for @cashew_categoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories from the file'**
+  String get cashew_categoriesTitle;
+
+  /// No description provided for @cashew_mappedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mapped to'**
+  String get cashew_mappedLabel;
+
+  /// No description provided for @cashew_keptAsImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept as imported'**
+  String get cashew_keptAsImported;
+
+  /// How many lines of the file a category covers, on one row of the categories list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, zero{no lines} one{1 line} other{{countText} lines}}'**
+  String cashew_categoryLines(num count, String countText);
+
+  /// No description provided for @cashew_importedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported on'**
+  String get cashew_importedOn;
 }
 
 class _AppLocalizationsDelegate

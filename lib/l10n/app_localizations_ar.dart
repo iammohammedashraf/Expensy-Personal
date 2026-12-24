@@ -6149,7 +6149,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cashew_all => 'الكل';
 
   @override
-  String get cashew_needsYou => 'يحتاج قرارك';
+  String get cashew_needsYou => 'يحتاج مراجعة';
 
   @override
   String get cashew_matched => 'مطابق';
@@ -6165,7 +6165,7 @@ class AppLocalizationsAr extends AppLocalizations {
       other: '$countText سطر بلا تصنيف',
       many: '$countText سطرًا بلا تصنيف',
       few: '$countText أسطر بلا تصنيف',
-      two: 'سطرين بلا تصنيف',
+      two: 'سطران بلا تصنيف',
       one: 'سطر واحد بلا تصنيف',
       zero: 'لا سطور بلا تصنيف',
     );
@@ -6188,13 +6188,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String cashew_importedCount(num count) {
+  String cashew_importedCount(num count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم استيراد $count معاملة',
-      many: 'تم استيراد $count معاملة',
-      few: 'تم استيراد $count معاملات',
+      other: 'تم استيراد $countText معاملة',
+      many: 'تم استيراد $countText معاملة',
+      few: 'تم استيراد $countText معاملات',
       two: 'تم استيراد معاملتين',
       one: 'تم استيراد معاملة واحدة',
       zero: 'لم يُستورد شيء',
@@ -7368,7 +7368,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تُحذف السطور التي كتبها هذا الاستيراد وتُعكس أرصدتها. أما السطور التي عدّلتها بعده فتبقى.';
 
   @override
-  String cashew_batchRemoved(Object kept, Object removed) {
+  String cashew_batchRemoved(String removed, String kept) {
     return 'حُذف $removed، وبقي $kept سطرًا عدّلته.';
   }
 
@@ -7804,4 +7804,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String activity_deletedDone(int count, String countText) {
     return 'تم حذف $countText';
   }
+
+  @override
+  String get cashew_categoriesTitle => 'تصنيفات الملف';
+
+  @override
+  String get cashew_mappedLabel => 'مطابَق مع';
+
+  @override
+  String get cashew_keptAsImported => 'متروك كما استُورد';
+
+  @override
+  String cashew_categoryLines(num count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText سطر',
+      many: '$countText سطرًا',
+      few: '$countText أسطر',
+      two: 'سطران',
+      one: 'سطر واحد',
+      zero: 'لا سطور',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_importedOn => 'استوردته في';
 }

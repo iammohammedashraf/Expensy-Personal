@@ -6111,7 +6111,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cashew_all => 'All';
 
   @override
-  String get cashew_needsYou => 'Needs your call';
+  String get cashew_needsYou => 'Needs review';
 
   @override
   String get cashew_matched => 'Matched';
@@ -6142,11 +6142,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String cashew_importedCount(num count) {
+  String cashew_importedCount(num count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Imported $count transactions',
+      other: 'Imported $countText transactions',
       one: 'Imported 1 transaction',
     );
     return '$_temp0';
@@ -7300,7 +7300,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'The rows this import wrote are removed and their balances reversed. Rows you have edited since are kept.';
 
   @override
-  String cashew_batchRemoved(Object kept, Object removed) {
+  String cashew_batchRemoved(String removed, String kept) {
     return 'Removed $removed, kept $kept rows you had edited.';
   }
 
@@ -7734,4 +7734,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String activity_deletedDone(int count, String countText) {
     return 'Deleted $countText';
   }
+
+  @override
+  String get cashew_categoriesTitle => 'Categories from the file';
+
+  @override
+  String get cashew_mappedLabel => 'Mapped to';
+
+  @override
+  String get cashew_keptAsImported => 'Kept as imported';
+
+  @override
+  String cashew_categoryLines(num count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText lines',
+      one: '1 line',
+      zero: 'no lines',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashew_importedOn => 'Imported on';
 }

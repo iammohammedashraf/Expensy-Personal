@@ -951,7 +951,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "de": [
@@ -1906,7 +1911,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "es": [
@@ -2861,7 +2871,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "fr": [
@@ -3816,7 +3831,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "hi": [
@@ -4771,7 +4791,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "it": [
@@ -5726,7 +5751,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "ja": [
@@ -6681,7 +6711,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "pt": [
@@ -7636,7 +7671,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "ru": [
@@ -8591,7 +8631,12 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ],
 
   "zh": [
@@ -9546,6 +9591,11 @@
     "activity_deleteTitle",
     "activity_deleteWarn",
     "activity_deleteTrashNote",
-    "activity_deletedDone"
+    "activity_deletedDone",
+    "cashew_categoriesTitle",
+    "cashew_mappedLabel",
+    "cashew_keptAsImported",
+    "cashew_categoryLines",
+    "cashew_importedOn"
   ]
 }
