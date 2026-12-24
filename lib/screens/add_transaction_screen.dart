@@ -89,6 +89,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   final _amtCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _feeCtrl = TextEditingController();
+
+  /// The advance fees this payment already carries, handed back untouched.
+  double _advanceFeeAmount = 0;
+  String? _advanceFeeAccountId;
   String _feeSource = 'from'; // 'from' | 'to' | 'other'
   String? _feeOtherId;
 
@@ -263,6 +267,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       text: ExpressionEvaluator.formatResult(sp.amount)),
                 ))
             .toList();
+      });
+    }
+    // The advance fees ride on this payment too. The screen has no line for
+    // them, so they are carried untouched: an edit here must not drop a charge
+    // it does not show.
+    final advanceTx = app.transactions
+        .where((t) =>
+            t.feeGroupId == AppProvider.xadvanceGroupIdFor(e.id))
+        .firstOrNull;
+    if (advanceTx != null && mounted) {
+      setState(() {
+        _advanceFeeAmount = advanceTx.amount;
+        _advanceFeeAccountId = advanceTx.accountId;
       });
     }
     final feeTx = app.transactions
@@ -758,6 +775,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           accountSplits: accSplitPayload,
           feeAmount: txFeeAmount,
           feeAccountId: txFeeAccountId,
+          advanceFeeAmount: _advanceFeeAmount,
+          advanceFeeAccountId: _advanceFeeAccountId,
         );
         // The bill's lines follow the bill: what the form holds now is what
         // the bill ends up with, and anything dropped is reversed.

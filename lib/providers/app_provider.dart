@@ -9152,7 +9152,9 @@ class AppProvider extends ChangeNotifier {
     final txSplits = List<TransactionSplit>.from(getSplits(id));
     final txAccSplits = List<AccountSplit>.from(getAccountSplits(id));
     final feeTxs = transactions
-        .where((t) => t.feeGroupId == xfeeGroupIdFor(id))
+        .where((t) =>
+            t.feeGroupId == xfeeGroupIdFor(id) ||
+            t.feeGroupId == xadvanceGroupIdFor(id))
         .toList();
     final gam3yaRows = gam3yaPayments
         .where((p) => p.transactionId == id)

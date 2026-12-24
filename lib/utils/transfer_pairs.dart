@@ -34,14 +34,25 @@ bool isFeeRow(AppTransaction t) =>
 /// extra fee on that single payment.
 const String kFeeParentPrefix = 'xfee:';
 
+/// The same, for the advance fees paid with a payment. A second kind, not a
+/// second entry in the first list.
+const String kAdvanceParentPrefix = 'xadvance:';
+
 /// The transaction id a fee row was charged on, or null for a transfer fee
 /// (which belongs to a transfer group instead).
 String? feeParentTxId(AppTransaction t) {
   final g = t.feeGroupId;
   if (g == null || g.isEmpty) return null;
-  return g.startsWith(kFeeParentPrefix)
-      ? g.substring(kFeeParentPrefix.length)
-      : null;
+  // Both kinds of charge under a payment are the payment's: a row that only
+  // answered for the extra fee left the advance fees looking like a transfer's
+  // own fee, ungrouped and shown on their own.
+  if (g.startsWith(kFeeParentPrefix)) {
+    return g.substring(kFeeParentPrefix.length);
+  }
+  if (g.startsWith(kAdvanceParentPrefix)) {
+    return g.substring(kAdvanceParentPrefix.length);
+  }
+  return null;
 }
 
 /// Fee rows grouped by the transaction they were charged on.

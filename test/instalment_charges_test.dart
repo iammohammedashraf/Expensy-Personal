@@ -136,4 +136,50 @@ void main() {
             t.feeGroupId == AppProvider.xadvanceGroupIdFor(down.id)),
         isEmpty);
   });
+
+  test('undoing the delete brings both charges back, still linked', () async {
+    final app = await seedPublishLedger();
+    final down = AppTransaction(
+      id: 'tx_down_undo',
+      type: 'expense',
+      amount: 2000,
+      description: 'Down payment',
+      accountId: 'acc_cib',
+      categoryId: 'sys_other',
+      date: DateTime(2026, 12, 24),
+      currency: 'EGP',
+    );
+    await app.addTransaction(
+      down,
+      feeAmount: 40,
+      feeAccountId: 'acc_cib',
+      advanceFeeAmount: 60,
+      advanceFeeAccountId: 'acc_cash',
+    );
+
+    final undo = await app.deleteTransactionWithUndo(down.id);
+    expect(
+        app.transactions.where((t) =>
+            t.feeGroupId == AppProvider.xadvanceGroupIdFor(down.id)),
+        isEmpty,
+        reason: 'the delete takes the advance fees with it');
+
+    // The undo handle is a void callback that does its work asynchronously,
+    // so the queue is drained before the rows are read back.
+    undo();
+    await pumpEventQueue();
+
+    final extra = app.transactions
+        .where((t) => t.feeGroupId == AppProvider.xfeeGroupIdFor(down.id))
+        .toList();
+    final advance = app.transactions
+        .where((t) => t.feeGroupId == AppProvider.xadvanceGroupIdFor(down.id))
+        .toList();
+    expect(extra, hasLength(1), reason: 'the extra fee came back');
+    expect(advance, hasLength(1), reason: 'the advance fees came back');
+    expect(extra.single.amount, 40);
+    expect(extra.single.accountId, 'acc_cib');
+    expect(advance.single.amount, 60);
+    expect(advance.single.accountId, 'acc_cash');
+  });
 }
