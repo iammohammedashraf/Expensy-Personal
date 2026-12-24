@@ -30,7 +30,12 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 500));
     }
-    await tester.pumpAndSettle();
+    // Bounded pumps, not pumpAndSettle: the live app keeps scheduling frames,
+    // and pumpAndSettle waits for a quiet tree that never comes. A slow frame
+    // must not read as a failure here.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
 
     final notifier = UpdateNotifier.instance;
     // The app wires the tap channel at startup; this is the same call, so the
@@ -73,6 +78,8 @@ void main() {
     expect(opened, isTrue,
         reason: 'the tap on the notice did not open the update card');
     debugPrint('QIRSH_NOTICE_TAPPED');
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
   });
 }
