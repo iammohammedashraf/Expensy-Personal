@@ -29,8 +29,22 @@ void main() {
   });
 
   test('currency suffix, grouping and decimals', () {
-    expect(formatAmount(123, 'EGP'), '123.00 EGP');
-    expect(formatAmount(-1234.56, 'EGP'), '\u2066-1,234.56\u2069 EGP');
+    // The one amount builder, spelled out. Three isolates, and each has a job:
+    // the outer one makes the whole amount a single left-to-right object, so
+    // the direction of the page cannot reorder it; the figure has its own so
+    // the sign stays attached to its digits; the unit has its own so an Arabic
+    // unit keeps its own direction. A no-break space joins them, so a narrow
+    // line wraps before or after the amount and never between the number and
+    // its currency.
+    //
+    // Which of the two comes first is the language's rule, not a constant:
+    // English reads figure then unit, Arabic reads unit then figure, which
+    // puts the unit on the left of the digits where an Arabic reader expects
+    // it. The sign is U+2212, the app's one minus.
+    expect(formatAmount(123, 'EGP'),
+        '\u2066\u2066123.00\u2069\u00A0\u2066EGP\u2069\u2069');
+    expect(formatAmount(-1234.56, 'EGP'),
+        '\u2066\u2066\u22121,234.56\u2069\u00A0\u2066EGP\u2069\u2069');
   });
 
   test('pending gam3ya is not net worth', () async {

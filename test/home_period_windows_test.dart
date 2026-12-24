@@ -15,6 +15,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/widgets/home/net_worth_card.dart';
 import 'package:expensy/widgets/home/home_dashboard.dart';
+import 'package:expensy/theme/app_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -116,7 +117,10 @@ void main() {
   test('a quiet line is printed only when this month is actually quiet', () {
     // His screen: 2,812.68 spent this month, nothing last month to compare.
     final line = monthCompareLine(thisMonth: 2812.68, lastSame: 0);
-    expect(line.text, 'No spending last month to compare');
+    // The trailing words were dropped with the Arabic table: " to compare"
+    // is not in it, so on an Arabic screen the sentence kept them in English.
+    // The line is complete without them in both languages.
+    expect(line.text, 'No spending last month');
     expect(line.pct, isNull);
 
     // Nothing spent this month: now the quiet line is the true one.
@@ -148,7 +152,10 @@ void main() {
         .map((w) => w.data ?? '')
         .toList();
     // The window is one day, so the line says today, not "in this period".
-    expect(texts, contains('\u2066-77.00 EGP\u2069 today'));
+    // The card writes the amount through the one builder, so the expectation
+    // is that builder's string and not a copy of what it happens to emit: an
+    // outer isolate, the figure in its own, the unit in its own.
+    expect(texts, contains('${formatAmount(-77, 'EGP')} today'));
   });
 
   testWidgets('a quiet day says so in the same window', (tester) async {

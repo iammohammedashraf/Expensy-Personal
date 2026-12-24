@@ -8,6 +8,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -78,7 +79,9 @@ void main() {
     final timeF = find.text('1 Dec · 10:00 PM');
     expect(timeF, findsOneWidget);
     // The figure is on the same row, in the row's trailing column.
-    expect(find.textContaining('-3,000.00'), findsWidgets);
+    // The figure comes from the builder: U+2212 for the minus, wrapped in its
+    // own isolate. Asking for the builder's own run is the specification.
+    expect(find.textContaining(moneyFigure(-3000)), findsWidgets);
     expect(find.text('1 December 2026'), findsOneWidget);
   });
 

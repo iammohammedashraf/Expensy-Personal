@@ -12,6 +12,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/card_detail_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
 
 import 'support/test_theme.dart';
 
@@ -141,8 +142,10 @@ void main() {
     expect(
         find.textContaining('1,600.00 → 1,450.00'), findsOneWidget);
     // The signed difference.
-    expect(find.text('+600.00 EGP'), findsOneWidget);
-    expect(find.text('-150.00 EGP'), findsOneWidget);
+    // The signed difference is one amount run: the sign sits inside the
+    // isolate with its figure, and the minus is the app's U+2212.
+    expect(find.text(signedAmount(600, 'EGP', '+')), findsOneWidget);
+    expect(find.text(signedAmount(150, 'EGP', '-')), findsOneWidget);
 
     // Newest first: the 19 December row is drawn above the 17 December one.
     final newer = tester.getTopLeft(find.textContaining('1,600.00 → 1,450.00'));
@@ -226,6 +229,6 @@ void main() {
 
     // The two hand-made changes on this card add up to -350.
     expect(find.textContaining('Recorded manual changes:'), findsOneWidget);
-    expect(find.textContaining('-350.00'), findsOneWidget);
+    expect(find.textContaining(moneyFigure(-350)), findsOneWidget);
   });
 }

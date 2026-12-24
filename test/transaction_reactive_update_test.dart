@@ -6,6 +6,7 @@ import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/home_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/theme/app_theme.dart';
 import 'package:drift/native.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -199,7 +200,8 @@ void main() {
       await tester.pump();
 
       // The accounts section on Home reads the account's own figure.
-      expect(find.text('10,000.00'), findsWidgets);
+      // The accounts section draws its figure through moneyFigure.
+      expect(find.text(moneyFigure(10000)), findsWidgets);
 
       final tx = AppTransaction(
         id: 'tx_home_sync',
@@ -215,14 +217,15 @@ void main() {
       });
       await tester.pump();
 
-      expect(find.text('9,950.00'), findsWidgets);
+      expect(find.text(moneyFigure(9950)), findsWidgets);
 
       await tester.runAsync(() async {
         await provider.deleteTransaction(tx.id);
       });
       await tester.pump();
 
-      expect(find.text('10,000.00'), findsWidgets);
+      // The account's own figure comes back through the same builder.
+      expect(find.text(moneyFigure(10000)), findsWidgets);
     });
   });
 }

@@ -53,7 +53,18 @@ Widget _app(AppProvider app, Widget child) =>
 /// The net worth figure on its own line, as a number: "1,150.00 EGP".
 double? _figure(List<String> lines) {
   for (final l in lines) {
-    final m = RegExp(r'^([-\d,]+\.\d\d) EGP$').firstMatch(l);
+    // The card prints its amount through the app's builder, which wraps the
+    // figure and the unit in bidi isolates and joins them with a no-break
+    // space. Read the number out of that: drop the controls, then read.
+    final plain = l
+        .replaceAll('\u2066', '')
+        .replaceAll('\u2069', '')
+        .replaceAll('\u2068', '')
+        .replaceAll('\u2067', '')
+        .replaceAll('\u00A0', ' ')
+        .replaceAll('\u2212', '-');
+    final m = RegExp(r'^([-\d,]+\.\d\d) (?:EGP|\u062C\.\u0645)$')
+        .firstMatch(plain);
     if (m != null) return double.tryParse(m.group(1)!.replaceAll(',', ''));
   }
   return null;
@@ -184,7 +195,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '\u2066+150.00 EGP\u2069 all time', previous: 1000);
+        expectedChange: '${signedAmount(150, 'EGP', '+')} all time', previous: 1000);
 
     // 4. the All Time baseline, the one on his home screen.
     await report(
@@ -194,7 +205,7 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '\u2066+150.00 EGP\u2069 all time', previous: 1000);
+        expectedChange: '${signedAmount(150, 'EGP', '+')} all time', previous: 1000);
 
     // 5. the past 30 days he has selected: the line names the day it starts.
     final today = DateTime.now();
@@ -208,7 +219,8 @@ void main() {
           ['income', 200.0, 'Refund'],
           ['expense', 50.0, 'Groceries'],
         ]),
-        expectedChange: '\u2066+150.00 EGP\u2069 since $sinceLabel', previous: 1000);
+        expectedChange: '${signedAmount(150, 'EGP', '+')} since $sinceLabel',
+        previous: 1000);
 
     // Leave nothing animating, and let the font loader's system-fonts notice
     // arrive: it comes over the platform channel and schedules a frame of its

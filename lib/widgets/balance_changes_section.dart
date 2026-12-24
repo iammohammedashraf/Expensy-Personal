@@ -207,7 +207,11 @@ class _BalanceEditRow extends StatelessWidget {
           Text(
             hideAmount
                 ? '• • •'
-                : (isIncome ? '+' : '-') + formatAmount(edit.absDelta, currency),
+                // The sign is part of the amount, not glued in front of it:
+                // outside the isolate it drifts away from its figure in an
+                // Arabic line, and an ASCII hyphen is not the app's minus.
+                : signedAmount(edit.absDelta, currency,
+                    isIncome ? '+' : '-'),
             textDirection: TextDirection.ltr,
             style: TextStyle(
               fontSize: 13,

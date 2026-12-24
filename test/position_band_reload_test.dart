@@ -12,6 +12,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/position_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
 
 import 'support/test_theme.dart';
 
@@ -121,7 +122,7 @@ void main() {
     await _settle(tester);
 
     // The band drew the ledger as it was: 1,500 out this month.
-    expect(find.text('1,500.00 EGP'), findsWidgets,
+    expect(find.text(formatAmount(1500, 'EGP')), findsWidgets,
         reason: 'the Past band did not draw the period spend at all');
 
     // The same row, with a different amount: same count, same list length,
@@ -146,9 +147,9 @@ void main() {
     app.touch();
     await _settle(tester);
 
-    expect(find.text('2,500.00 EGP'), findsWidgets,
+    expect(find.text(formatAmount(2500, 'EGP')), findsWidgets,
         reason: 'the band kept the old figure after an amount was edited in '
             'place: it is reloading on the count of rows, not on the rows');
-    expect(find.text('1,500.00 EGP'), findsNothing);
+    expect(find.text(formatAmount(1500, 'EGP')), findsNothing);
   });
 }
