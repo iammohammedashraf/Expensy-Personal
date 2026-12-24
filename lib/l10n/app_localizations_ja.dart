@@ -78,6 +78,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_amoledSubtitle => 'ダーク モードで強制的に黒の背景を表示します';
 
   @override
+  String get settings_digits => 'Digits';
+
+  @override
+  String get settings_digitsSub =>
+      'Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.';
+
+  @override
+  String get settings_digitsAuto => 'App language';
+
+  @override
+  String get settings_digitsLatin => '123 Latin';
+
+  @override
   String get settings_systemDefault => 'システムデフォルト';
 
   @override
@@ -141,7 +154,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_privacy => 'プライバシー';
 
   @override
-  String get settings_privacySubtitle => 'すべてのデータはローカルに保存されます - 100% オフライン';
+  String settings_privacySubtitle(String percent) {
+    return 'すべてのデータはローカルに保存されます - 100% オフライン';
+  }
 
   @override
   String get settings_github => 'GitHub';
@@ -686,8 +701,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboarding_getStarted => '始めましょう';
 
   @override
-  String get onboarding_yourPersonalTracker =>
-      'あなた専用の 100% オフライン財務トラッカー。\n別のデバイスまたは以前のインストールからのバックアップがすでにありますか?';
+  String onboarding_yourPersonalTracker(String percent) {
+    return 'あなた専用の 100% オフライン財務トラッカー。\n別のデバイスまたは以前のインストールからのバックアップがすでにありますか?';
+  }
 
   @override
   String get onboarding_restoring => '復元中...';
@@ -2018,7 +2034,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get recurring_income => '収入';
 
   @override
-  String get recurring_2D => '−2日';
+  String recurring_2D(String days) {
+    return '−2日';
+  }
 
   @override
   String get recurring_skipNextPayment => '次回の支払いをスキップしますか？';
@@ -2670,7 +2688,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accounts_cardHolderOptional => 'カード名義人 (任意)';
 
   @override
-  String get accounts_last4Digits => '下4桁';
+  String accounts_last4Digits(String digits) {
+    return '下4桁';
+  }
 
   @override
   String get accounts_expiryDate => '有効期限 (MM/YY)';
@@ -2685,13 +2705,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accounts_statementDayOptional => '締め日 (任意)';
 
   @override
-  String get accounts_statementDayExample => '例: 20';
+  String accounts_statementDayExample(String day) {
+    return '例: 20';
+  }
 
   @override
   String get accounts_dueDayOptional => '支払日 (任意)';
 
   @override
-  String get accounts_dueDayExample => '例: 10';
+  String accounts_dueDayExample(String day) {
+    return '例: 10';
+  }
 
   @override
   String get accounts_linkedAccountOptional => '紐付け銀行口座 (任意)';
@@ -2893,7 +2917,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get split_atLeastTwoCategories => '分割には2つ以上のカテゴリが必要です。';
 
   @override
-  String get split_categoryAndAmountRequired => '各分割項目にはカテゴリと0より大きい金額が必要です。';
+  String split_categoryAndAmountRequired(String zero) {
+    return '各分割項目にはカテゴリと0より大きい金額が必要です。';
+  }
 
   @override
   String get presets_addQuickPresets => 'ワンタップのクイックプリセットを追加';
@@ -3061,8 +3087,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboarding_featureBudgetTitle => '予算アラート';
 
   @override
-  String get onboarding_featureBudgetDesc =>
-      '支出限度額の80%または100%に達したときにアラートを受信します。';
+  String onboarding_featureBudgetDesc(String low, String high) {
+    return '支出限度額の80%または100%に達したときにアラートを受信します。';
+  }
 
   @override
   String get onboarding_featureRecurringTitle => '定期サブスクリプション';
@@ -3535,7 +3562,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get accounts_unpinFromWidget => 'ウィジェットから外す';
 
   @override
-  String get accounts_maxPinnedWarning => '固定できる口座は最大3つです';
+  String accounts_maxPinnedWarning(String count) {
+    return '固定できる口座は最大3つです';
+  }
 
   @override
   String get accounts_selectLinkedBank => 'このデビットカードに連携する銀行口座を選択してください。';
@@ -3689,7 +3718,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certificates_payoutOverride => '受取額 (手動設定)';
 
   @override
-  String get certificates_dayRange => '日 (1〜31)';
+  String certificates_dayRange(String from, String to) {
+    return '日 (1〜31)';
+  }
 
   @override
   String get certificates_noBankAccounts =>
@@ -3815,7 +3846,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get netWorth_zeroLiabilities => '負債はありません！現在の借入残高はゼロです。';
+  String netWorth_zeroLiabilities(String zero) {
+    return '負債はありません！現在の借入残高はゼロです。';
+  }
 
   @override
   String get netWorth_lentDebts => '貸付 / 借入';
@@ -3848,7 +3881,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboarding_cardholderName => '名義人';
 
   @override
-  String get onboarding_last4Digits => '下4桁の番号';
+  String onboarding_last4Digits(String digits) {
+    return '下4桁の番号';
+  }
 
   @override
   String get onboarding_cardColor => 'カードのカラー';
@@ -4009,7 +4044,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get backup_nightlySchedule => '毎晩 2:00 頃に指定フォルダへ保存';
+  String backup_nightlySchedule(String time) {
+    return '毎晩 2:00 頃に指定フォルダへ保存';
+  }
 
   @override
   String get backup_noFolderSelected => 'フォルダ未選択';
@@ -4037,7 +4074,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_backUpNow => '今すぐバックアップ';
 
   @override
-  String get backup_androidIdleNote => '深夜2:00頃に実行されます。端末の休止状態により遅延する場合があります。';
+  String backup_androidIdleNote(String time) {
+    return '深夜2:00頃に実行されます。端末の休止状態により遅延する場合があります。';
+  }
 
   @override
   String get backup_selectAll => 'すべて選択';
@@ -4549,11 +4588,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get outlook_upcoming => 'Upcoming';
 
   @override
-  String get outlook_next45 => 'Next 45 days';
+  String outlook_next45(String days) {
+    return 'Next $days days';
+  }
 
   @override
-  String get outlook_nothingUpcoming =>
-      'Nothing scheduled in the next 45 days.';
+  String outlook_nothingUpcoming(String days) {
+    return 'Nothing scheduled in the next $days days.';
+  }
 
   @override
   String get outlook_projection => 'Longer view';
@@ -5824,6 +5866,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get version_stateUnknown => '未確認';
 
   @override
+  String get version_copied => 'Version copied';
+
+  @override
+  String get version_sheetTitle => 'Version';
+
+  @override
+  String get version_sheetName => 'Name';
+
+  @override
+  String get version_sheetBuild => 'Build';
+
+  @override
+  String version_sheetBehind(String count) {
+    return '$count builds behind';
+  }
+
+  @override
+  String get version_sheetCouldNotCheck => 'Could not reach the release feed';
+
+  @override
+  String version_sheetLastSeen(String build) {
+    return 'Last answer: build $build';
+  }
+
+  @override
   String get update_checking => 'Checking for a newer build';
 
   @override
@@ -6538,8 +6605,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get position_reserve => 'Reserve';
 
   @override
-  String position_due30(Object amount) {
-    return '$amount due in 30 days';
+  String position_due30(Object amount, Object days) {
+    return '$amount due in $days days';
   }
 
   @override

@@ -227,6 +227,30 @@ abstract class AppLocalizations {
   /// **'Forces black backgrounds in dark mode'**
   String get settings_amoledSubtitle;
 
+  /// Display setting: which numeral set every figure is written in
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get settings_digits;
+
+  /// Subtitle of the digits setting, shown in every language including English
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.'**
+  String get settings_digitsSub;
+
+  /// Digits setting: let the interface language pick the numeral set
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get settings_digitsAuto;
+
+  /// Digits setting: write Western digits in every language
+  ///
+  /// In en, this message translates to:
+  /// **'123 Latin'**
+  String get settings_digitsLatin;
+
   /// System default option in settings
   ///
   /// In en, this message translates to:
@@ -356,8 +380,8 @@ abstract class AppLocalizations {
   /// No description provided for @settings_privacySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'All data stored locally — 100% offline'**
-  String get settings_privacySubtitle;
+  /// **'All data stored locally — {percent}% offline'**
+  String settings_privacySubtitle(String percent);
 
   /// No description provided for @settings_github.
   ///
@@ -1304,8 +1328,8 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_yourPersonalTracker.
   ///
   /// In en, this message translates to:
-  /// **'Your personal, 100% offline finance tracker.\nAlready have a backup from another device or a previous install?'**
-  String get onboarding_yourPersonalTracker;
+  /// **'Your personal, {percent}% offline finance tracker.\nAlready have a backup from another device or a previous install?'**
+  String onboarding_yourPersonalTracker(String percent);
 
   /// No description provided for @onboarding_restoring.
   ///
@@ -3650,8 +3674,8 @@ abstract class AppLocalizations {
   /// No description provided for @recurring_2D.
   ///
   /// In en, this message translates to:
-  /// **'−2d'**
-  String get recurring_2D;
+  /// **'−{days}d'**
+  String recurring_2D(String days);
 
   /// No description provided for @recurring_skipNextPayment.
   ///
@@ -4910,8 +4934,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_last4Digits.
   ///
   /// In en, this message translates to:
-  /// **'Last 4'**
-  String get accounts_last4Digits;
+  /// **'Last {digits}'**
+  String accounts_last4Digits(String digits);
 
   /// No description provided for @accounts_expiryDate.
   ///
@@ -4940,8 +4964,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_statementDayExample.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 20'**
-  String get accounts_statementDayExample;
+  /// **'e.g. {day}'**
+  String accounts_statementDayExample(String day);
 
   /// No description provided for @accounts_dueDayOptional.
   ///
@@ -4952,8 +4976,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_dueDayExample.
   ///
   /// In en, this message translates to:
-  /// **'e.g. 10'**
-  String get accounts_dueDayExample;
+  /// **'e.g. {day}'**
+  String accounts_dueDayExample(String day);
 
   /// No description provided for @accounts_linkedAccountOptional.
   ///
@@ -5012,7 +5036,7 @@ abstract class AppLocalizations {
   /// No description provided for @transactions_selectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 selected} other{{countText} selected}}'**
+  /// **'{count, plural, =1{{countText} selected} other{{countText} selected}}'**
   String transactions_selectedCount(int count, String countText);
 
   /// No description provided for @transactions_changeCategory.
@@ -5330,8 +5354,8 @@ abstract class AppLocalizations {
   /// No description provided for @split_categoryAndAmountRequired.
   ///
   /// In en, this message translates to:
-  /// **'Each split item must have a category and amount > 0.'**
-  String get split_categoryAndAmountRequired;
+  /// **'Each split item must have a category and amount > {zero}.'**
+  String split_categoryAndAmountRequired(String zero);
 
   /// No description provided for @presets_addQuickPresets.
   ///
@@ -5648,8 +5672,8 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_featureBudgetDesc.
   ///
   /// In en, this message translates to:
-  /// **'Receive alerts when you reach 80% or 100% of your category spending limit.'**
-  String get onboarding_featureBudgetDesc;
+  /// **'Receive alerts when you reach {low}% or {high}% of your category spending limit.'**
+  String onboarding_featureBudgetDesc(String low, String high);
 
   /// No description provided for @onboarding_featureRecurringTitle.
   ///
@@ -6452,8 +6476,8 @@ abstract class AppLocalizations {
   /// No description provided for @accounts_maxPinnedWarning.
   ///
   /// In en, this message translates to:
-  /// **'You cannot pin more than 3 accounts'**
-  String get accounts_maxPinnedWarning;
+  /// **'You cannot pin more than {count} accounts'**
+  String accounts_maxPinnedWarning(String count);
 
   /// No description provided for @accounts_selectLinkedBank.
   ///
@@ -6686,8 +6710,8 @@ abstract class AppLocalizations {
   /// No description provided for @certificates_dayRange.
   ///
   /// In en, this message translates to:
-  /// **'Day (1-31)'**
-  String get certificates_dayRange;
+  /// **'Day ({from}-{to})'**
+  String certificates_dayRange(String from, String to);
 
   /// No description provided for @certificates_noBankAccounts.
   ///
@@ -6884,8 +6908,8 @@ abstract class AppLocalizations {
   /// No description provided for @netWorth_zeroLiabilities.
   ///
   /// In en, this message translates to:
-  /// **'Zero liabilities recorded. This counts card debt, loan balances, borrowed money and instalments still to be billed.'**
-  String get netWorth_zeroLiabilities;
+  /// **'Zero liabilities recorded — {zero} in total. This counts card debt, loan balances, borrowed money and instalments still to be billed.'**
+  String netWorth_zeroLiabilities(String zero);
 
   /// No description provided for @netWorth_lentDebts.
   ///
@@ -6944,8 +6968,8 @@ abstract class AppLocalizations {
   /// No description provided for @onboarding_last4Digits.
   ///
   /// In en, this message translates to:
-  /// **'Last 4 Digits'**
-  String get onboarding_last4Digits;
+  /// **'Last {digits} Digits'**
+  String onboarding_last4Digits(String digits);
 
   /// No description provided for @onboarding_cardColor.
   ///
@@ -7226,8 +7250,8 @@ abstract class AppLocalizations {
   /// No description provided for @backup_nightlySchedule.
   ///
   /// In en, this message translates to:
-  /// **'Nightly at ~2:00 AM to a chosen folder'**
-  String get backup_nightlySchedule;
+  /// **'Nightly at ~{time} AM to a chosen folder'**
+  String backup_nightlySchedule(String time);
 
   /// No description provided for @backup_noFolderSelected.
   ///
@@ -7274,8 +7298,8 @@ abstract class AppLocalizations {
   /// No description provided for @backup_androidIdleNote.
   ///
   /// In en, this message translates to:
-  /// **'Runs at ~2:00 AM. Android may delay it while the phone is idle.'**
-  String get backup_androidIdleNote;
+  /// **'Runs at ~{time} AM. Android may delay it while the phone is idle.'**
+  String backup_androidIdleNote(String time);
 
   /// No description provided for @backup_selectAll.
   ///
@@ -8150,14 +8174,14 @@ abstract class AppLocalizations {
   /// No description provided for @outlook_next45.
   ///
   /// In en, this message translates to:
-  /// **'Next 45 days'**
-  String get outlook_next45;
+  /// **'Next {days} days'**
+  String outlook_next45(String days);
 
   /// No description provided for @outlook_nothingUpcoming.
   ///
   /// In en, this message translates to:
-  /// **'Nothing scheduled in the next 45 days.'**
-  String get outlook_nothingUpcoming;
+  /// **'Nothing scheduled in the next {days} days.'**
+  String outlook_nothingUpcoming(String days);
 
   /// No description provided for @outlook_projection.
   ///
@@ -10080,6 +10104,48 @@ abstract class AppLocalizations {
   /// **'Not checked yet'**
   String get version_stateUnknown;
 
+  /// Snackbar after a long press copies the version line
+  ///
+  /// In en, this message translates to:
+  /// **'Version copied'**
+  String get version_copied;
+
+  /// Title of the sheet a tap on the version number opens
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version_sheetTitle;
+
+  /// Row label: the release name of the running build
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get version_sheetName;
+
+  /// Row label: the build number of the running build
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get version_sheetBuild;
+
+  /// How many builds the release feed is ahead of this one
+  ///
+  /// In en, this message translates to:
+  /// **'{count} builds behind'**
+  String version_sheetBehind(String count);
+
+  /// The one live check the version sheet runs failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the release feed'**
+  String get version_sheetCouldNotCheck;
+
+  /// The newest build the feed has ever named, when this check failed
+  ///
+  /// In en, this message translates to:
+  /// **'Last answer: build {build}'**
+  String version_sheetLastSeen(String build);
+
   /// In-app updater
   ///
   /// In en, this message translates to:
@@ -11243,8 +11309,8 @@ abstract class AppLocalizations {
   /// No description provided for @position_due30.
   ///
   /// In en, this message translates to:
-  /// **'{amount} due in 30 days'**
-  String position_due30(Object amount);
+  /// **'{amount} due in {days} days'**
+  String position_due30(Object amount, Object days);
 
   /// No description provided for @position_due30Sub.
   ///

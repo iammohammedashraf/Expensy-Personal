@@ -183,7 +183,7 @@ class _ExpensyAppState extends State<ExpensyApp> {
     // Watch only the specific settings properties needed by MaterialApp.
     // This prevents the entire app from rebuilding when transactions, accounts, etc. change.
     final settingsRecord = context.select<AppProvider,
-        (bool, String, String, String, String, bool, bool, bool)>((app) {
+        (bool, String, String, String, String, bool, bool, bool, String)>((app) {
       final s = app.settings;
       return (
         s.dynamicColorEnabled,
@@ -194,6 +194,7 @@ class _ExpensyAppState extends State<ExpensyApp> {
         s.amoledSurfaces,
         s.onboarded,
         app.onboardingRestoreInProgress,
+        s.numeralStyle,
       );
     });
 
@@ -206,6 +207,7 @@ class _ExpensyAppState extends State<ExpensyApp> {
     final amoledSurfaces = settingsRecord.$6;
     final onboarded = settingsRecord.$7;
     final restoreInProgress = settingsRecord.$8;
+    final numeralStyle = settingsRecord.$9;
 
     return DynamicColorBuilder(
       builder: (ColorScheme? lightDynamic, ColorScheme? darkDynamic) {
@@ -215,9 +217,11 @@ class _ExpensyAppState extends State<ExpensyApp> {
           debugShowCheckedModeBanner: false,
           builder: (context, child) {
             // One place decides which numerals the whole app writes: the
-            // language it is drawing in.
+            // language it is drawing in, unless the display setting unifies
+            // them to Western 123 (D-002).
             Numerals.setLanguageCode(
                 Localizations.localeOf(context).languageCode);
+            Numerals.setStyle(numeralStyle);
             return MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(alwaysUse24HourFormat: false),

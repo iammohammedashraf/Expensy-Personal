@@ -230,7 +230,9 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
               onPressed: () {
                 final ok = context.read<AppProvider>().toggleWidgetPin(acc.id);
                 if (!ok && context.mounted) {
-                  showAppSnackbar(context, l10n.accounts_maxPinnedWarning);
+                  showAppSnackbar(
+                      context,
+                      l10n.accounts_maxPinnedWarning(Numerals.count(3)));
                 }
               },
             );

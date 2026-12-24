@@ -159,6 +159,67 @@ class _SettingsBodyState extends State<SettingsBody> {
 
                       const Divider(height: 1, indent: 16, endIndent: 16),
 
+                      // Digits: the language picks the numeral set unless this
+                      // says otherwise. Shown in every language, with the
+                      // subtitle saying what "app language" means, rather than
+                      // hidden on an English screen where it has no effect.
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(children: [
+                                Icon(Icons.pin_outlined,
+                                    color: cs.primary, size: 20),
+                                const SizedBox(width: 10),
+                                Text(l10n.settings_digits,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14)),
+                              ]),
+                              const SizedBox(height: 2),
+                              Text(l10n.settings_digitsSub,
+                                  style: TextStyle(
+                                      fontSize: 12,
+                                      color: cs.onSurface
+                                          .withValues(alpha: 0.55))),
+                              const SizedBox(height: 10),
+                              Row(children: [
+                                Expanded(
+                                    child: _ThemeCard(
+                                        key: const Key('digitsAuto'),
+                                        icon: Icons.translate_rounded,
+                                        label: l10n.settings_digitsAuto,
+                                        value: 'auto',
+                                        selected: s.numeralStyle,
+                                        cs: cs,
+                                        onTap: () {
+                                          AppHaptics.tap(context,
+                                              HapticStrength.selection);
+                                          app.updateSetting(
+                                              'numeralStyle', 'auto');
+                                        })),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                    child: _ThemeCard(
+                                        key: const Key('digitsLatin'),
+                                        icon: Icons.pin_outlined,
+                                        label: l10n.settings_digitsLatin,
+                                        value: 'latin',
+                                        selected: s.numeralStyle,
+                                        cs: cs,
+                                        onTap: () {
+                                          AppHaptics.tap(context,
+                                              HapticStrength.selection);
+                                          app.updateSetting(
+                                              'numeralStyle', 'latin');
+                                        })),
+                              ]),
+                            ]),
+                      ),
+
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+
                       // Accent colour
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
@@ -738,7 +799,8 @@ class _SettingsBodyState extends State<SettingsBody> {
                             size: 18, color: kSuccessColor),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(l10n.settings_privacySubtitle,
+                          child: Text(l10n.settings_privacySubtitle(
+                                  Numerals.count(100)),
                               style: TextStyle(
                                   fontSize: 12,
                                   color: cs.onSurface.withValues(alpha: 0.6))),
@@ -928,7 +990,8 @@ class _ThemeCard extends StatelessWidget {
   final ColorScheme cs;
   final VoidCallback onTap;
   const _ThemeCard(
-      {required this.icon,
+      {super.key,
+      required this.icon,
       required this.label,
       required this.value,
       required this.selected,

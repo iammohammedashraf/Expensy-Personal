@@ -83,6 +83,12 @@ class AppSettings {
   bool   dynamicColorEnabled; // pure-black surfaces when dark — decoupled from themeMode
   String languageCode; // 'system'|'en'|'ar'|'fr'|'de'|'hi'
 
+  /// The digits the app writes: 'auto' follows the interface language (Arabic
+  /// writes ٠١٢, every other language 012), 'latin' unifies every figure to
+  /// Western 123 whatever the language is. D-002; [Numerals] is the one place
+  /// it is applied.
+  String numeralStyle; // 'auto'|'latin'
+
   /// The theming overrides, as JSON: a colour per surface and how strongly it
   /// lands. Empty means the app draws its own palette.
   String themeOverrides;
@@ -149,6 +155,7 @@ class AppSettings {
     this.amoledSurfaces = true,
     this.dynamicColorEnabled = false,
     this.languageCode  = 'en',
+    this.numeralStyle  = 'auto',
     this.themeOverrides = '{}',
     this.budgetAlertsEnabled = true,
     this.dailyReminderEnabled = false,
@@ -183,6 +190,7 @@ class AppSettings {
     'userName': userName, 'onboarded': onboarded,
     'appFont': appFont, 'amoledSurfaces': amoledSurfaces, 'dynamicColorEnabled': dynamicColorEnabled,
     'languageCode': languageCode,
+    'numeralStyle': numeralStyle,
     'themeOverrides': themeOverrides,
     'budgetAlertsEnabled': budgetAlertsEnabled,
     'dailyReminderEnabled': dailyReminderEnabled,
@@ -268,6 +276,9 @@ class AppSettings {
       amoledSurfaces: amoled,
       dynamicColorEnabled: (j['dynamicColorEnabled'] as bool?) ?? false,
       languageCode:   lang,
+      numeralStyle:   const {'auto', 'latin'}.contains(j['numeralStyle'])
+          ? j['numeralStyle'] as String
+          : 'auto',
       themeOverrides: (j['themeOverrides'] as String?) ?? '{}',
       budgetAlertsEnabled: (j['budgetAlertsEnabled'] as bool?) ?? true,
       dailyReminderEnabled: (j['dailyReminderEnabled'] as bool?) ?? false,
@@ -493,6 +504,7 @@ class AppProvider extends ChangeNotifier {
       settings = AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     }
     ServiceLocalizations.setLanguageCode(settings.languageCode);
+    Numerals.setStyle(settings.numeralStyle);
     ThemeTints.load(settings.themeOverrides);
     try {
       await loadTrashSettings();
@@ -703,6 +715,10 @@ class AppProvider extends ChangeNotifier {
           'category': categoryDisplayName(b.categoryId, fallback: 'Budget'),
           'spent': spent,
           'amount': allowance,
+          // The widget draws these as they are: the numeral set is the app's
+          // choice (D-002), not the phone's locale.
+          'spentText': Numerals.count(spent),
+          'amountText': Numerals.count(allowance),
           'hidden': settings.hideBalance,
           'progress': budgetProgress(b),
           'exceeded': budgetExceeded(b),
@@ -928,6 +944,11 @@ class AppProvider extends ChangeNotifier {
       case 'languageCode':
         settings.languageCode = value as String;
         ServiceLocalizations.setLanguageCode(settings.languageCode);
+        Numerals.setStyle(settings.numeralStyle);
+        break;
+      case 'numeralStyle':
+        settings.numeralStyle = value as String;
+        Numerals.setStyle(settings.numeralStyle);
         break;
       case 'themeOverrides':
         settings.themeOverrides = value as String;

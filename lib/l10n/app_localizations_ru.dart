@@ -78,6 +78,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settings_amoledSubtitle => 'Включает черный фон в темном режиме';
 
   @override
+  String get settings_digits => 'Digits';
+
+  @override
+  String get settings_digitsSub =>
+      'Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.';
+
+  @override
+  String get settings_digitsAuto => 'App language';
+
+  @override
+  String get settings_digitsLatin => '123 Latin';
+
+  @override
   String get settings_systemDefault => 'Системный по умолчанию';
 
   @override
@@ -143,8 +156,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settings_privacy => 'Конфиденциальность';
 
   @override
-  String get settings_privacySubtitle =>
-      'Все данные хранятся локально — 100 % в автономном режиме';
+  String settings_privacySubtitle(String percent) {
+    return 'Все данные хранятся локально — 100 % в автономном режиме';
+  }
 
   @override
   String get settings_github => 'Гитхаб';
@@ -696,8 +710,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboarding_getStarted => 'Начать';
 
   @override
-  String get onboarding_yourPersonalTracker =>
-      'Ваш личный 100% офлайн-трекер финансов.\nУ вас уже есть резервная копия с другого устройства или предыдущей установки?';
+  String onboarding_yourPersonalTracker(String percent) {
+    return 'Ваш личный 100% офлайн-трекер финансов.\nУ вас уже есть резервная копия с другого устройства или предыдущей установки?';
+  }
 
   @override
   String get onboarding_restoring => 'Восстановление...';
@@ -2062,7 +2077,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recurring_income => 'ДОХОД';
 
   @override
-  String get recurring_2D => '−2д';
+  String recurring_2D(String days) {
+    return '−2д';
+  }
 
   @override
   String get recurring_skipNextPayment => 'Пропустить следующий платеж?';
@@ -2734,7 +2751,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Имя держателя карты (необязательно)';
 
   @override
-  String get accounts_last4Digits => 'Последние 4 цифры';
+  String accounts_last4Digits(String digits) {
+    return 'Последние 4 цифры';
+  }
 
   @override
   String get accounts_expiryDate => 'Срок действия (ММ/ГГ)';
@@ -2750,13 +2769,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accounts_statementDayOptional => 'День выписки (необязательно)';
 
   @override
-  String get accounts_statementDayExample => 'напр. 20';
+  String accounts_statementDayExample(String day) {
+    return 'напр. 20';
+  }
 
   @override
   String get accounts_dueDayOptional => 'День платежа (необязательно)';
 
   @override
-  String get accounts_dueDayExample => 'напр. 10';
+  String accounts_dueDayExample(String day) {
+    return 'напр. 10';
+  }
 
   @override
   String get accounts_linkedAccountOptional =>
@@ -2980,8 +3003,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Для разделения требуется не менее 2 категорий.';
 
   @override
-  String get split_categoryAndAmountRequired =>
-      'Каждая позиция разделения должна иметь категорию и сумму > 0.';
+  String split_categoryAndAmountRequired(String zero) {
+    return 'Каждая позиция разделения должна иметь категорию и сумму > 0.';
+  }
 
   @override
   String get presets_addQuickPresets => 'Добавить быстрые шаблоны в 1 касание';
@@ -3154,8 +3178,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboarding_featureBudgetTitle => 'Оповещения по бюджету';
 
   @override
-  String get onboarding_featureBudgetDesc =>
-      'Получайте предупреждения при достижении 80% или 100% лимита расходов по категории.';
+  String onboarding_featureBudgetDesc(String low, String high) {
+    return 'Получайте предупреждения при достижении 80% или 100% лимита расходов по категории.';
+  }
 
   @override
   String get onboarding_featureRecurringTitle => 'Регулярные подписки';
@@ -3642,7 +3667,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accounts_unpinFromWidget => 'Открепить от виджета';
 
   @override
-  String get accounts_maxPinnedWarning => 'Нельзя закрепить больше 3 счетов';
+  String accounts_maxPinnedWarning(String count) {
+    return 'Нельзя закрепить больше 3 счетов';
+  }
 
   @override
   String get accounts_selectLinkedBank =>
@@ -3800,7 +3827,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get certificates_payoutOverride => 'Выплата (вручную)';
 
   @override
-  String get certificates_dayRange => 'День (1–31)';
+  String certificates_dayRange(String from, String to) {
+    return 'День (1–31)';
+  }
 
   @override
   String get certificates_noBankAccounts =>
@@ -3931,8 +3960,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get netWorth_zeroLiabilities =>
-      'Обязательств нет! Текущий долг равен 0,00.';
+  String netWorth_zeroLiabilities(String zero) {
+    return 'Обязательств нет! Текущий долг равен 0,00.';
+  }
 
   @override
   String get netWorth_lentDebts => 'Долги и займы';
@@ -3966,7 +3996,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboarding_cardholderName => 'Владелец карты';
 
   @override
-  String get onboarding_last4Digits => 'Последние 4 цифры';
+  String onboarding_last4Digits(String digits) {
+    return 'Последние 4 цифры';
+  }
 
   @override
   String get onboarding_cardColor => 'Цвет карты';
@@ -4132,8 +4164,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get backup_nightlySchedule =>
-      'Каждую ночь около 2:00 в выбранную папку';
+  String backup_nightlySchedule(String time) {
+    return 'Каждую ночь около 2:00 в выбранную папку';
+  }
 
   @override
   String get backup_noFolderSelected => 'Папка не выбрана';
@@ -4161,8 +4194,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backup_backUpNow => 'Создать сейчас';
 
   @override
-  String get backup_androidIdleNote =>
-      'Запускается около 2:00. Android может отложить задачу в режиме сна.';
+  String backup_androidIdleNote(String time) {
+    return 'Запускается около 2:00. Android может отложить задачу в режиме сна.';
+  }
 
   @override
   String get backup_selectAll => 'Выбрать все';
@@ -4677,11 +4711,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get outlook_upcoming => 'Upcoming';
 
   @override
-  String get outlook_next45 => 'Next 45 days';
+  String outlook_next45(String days) {
+    return 'Next $days days';
+  }
 
   @override
-  String get outlook_nothingUpcoming =>
-      'Nothing scheduled in the next 45 days.';
+  String outlook_nothingUpcoming(String days) {
+    return 'Nothing scheduled in the next $days days.';
+  }
 
   @override
   String get outlook_projection => 'Longer view';
@@ -5952,6 +5989,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get version_stateUnknown => 'Ещё не проверено';
 
   @override
+  String get version_copied => 'Version copied';
+
+  @override
+  String get version_sheetTitle => 'Version';
+
+  @override
+  String get version_sheetName => 'Name';
+
+  @override
+  String get version_sheetBuild => 'Build';
+
+  @override
+  String version_sheetBehind(String count) {
+    return '$count builds behind';
+  }
+
+  @override
+  String get version_sheetCouldNotCheck => 'Could not reach the release feed';
+
+  @override
+  String version_sheetLastSeen(String build) {
+    return 'Last answer: build $build';
+  }
+
+  @override
   String get update_checking => 'Checking for a newer build';
 
   @override
@@ -6666,8 +6728,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get position_reserve => 'Reserve';
 
   @override
-  String position_due30(Object amount) {
-    return '$amount due in 30 days';
+  String position_due30(Object amount, Object days) {
+    return '$amount due in $days days';
   }
 
   @override

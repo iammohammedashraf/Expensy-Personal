@@ -78,6 +78,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_amoledSubtitle => 'Forces black backgrounds in dark mode';
 
   @override
+  String get settings_digits => 'Digits';
+
+  @override
+  String get settings_digitsSub =>
+      'Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.';
+
+  @override
+  String get settings_digitsAuto => 'App language';
+
+  @override
+  String get settings_digitsLatin => '123 Latin';
+
+  @override
   String get settings_systemDefault => 'System Default';
 
   @override
@@ -141,8 +154,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_privacy => 'Privacy';
 
   @override
-  String get settings_privacySubtitle =>
-      'All data stored locally — 100% offline';
+  String settings_privacySubtitle(String percent) {
+    return 'All data stored locally — $percent% offline';
+  }
 
   @override
   String get settings_github => 'GitHub';
@@ -694,8 +708,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboarding_getStarted => 'Get Started';
 
   @override
-  String get onboarding_yourPersonalTracker =>
-      'Your personal, 100% offline finance tracker.\nAlready have a backup from another device or a previous install?';
+  String onboarding_yourPersonalTracker(String percent) {
+    return 'Your personal, $percent% offline finance tracker.\nAlready have a backup from another device or a previous install?';
+  }
 
   @override
   String get onboarding_restoring => 'Restoring...';
@@ -2049,7 +2064,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recurring_income => 'INCOME';
 
   @override
-  String get recurring_2D => '−2d';
+  String recurring_2D(String days) {
+    return '−${days}d';
+  }
 
   @override
   String get recurring_skipNextPayment => 'Skip Next Payment?';
@@ -2725,7 +2742,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_cardHolderOptional => 'Card Holder Name (Optional)';
 
   @override
-  String get accounts_last4Digits => 'Last 4';
+  String accounts_last4Digits(String digits) {
+    return 'Last $digits';
+  }
 
   @override
   String get accounts_expiryDate => 'Expiry Date (MM/YY)';
@@ -2740,13 +2759,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_statementDayOptional => 'Statement Day';
 
   @override
-  String get accounts_statementDayExample => 'e.g. 20';
+  String accounts_statementDayExample(String day) {
+    return 'e.g. $day';
+  }
 
   @override
   String get accounts_dueDayOptional => 'Due Day';
 
   @override
-  String get accounts_dueDayExample => 'e.g. 10';
+  String accounts_dueDayExample(String day) {
+    return 'e.g. $day';
+  }
 
   @override
   String get accounts_linkedAccountOptional => 'Linked Bank Account';
@@ -2784,7 +2807,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countText selected',
-      one: '1 selected',
+      one: '$countText selected',
     );
     return '$_temp0';
   }
@@ -2964,8 +2987,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'At least 2 categories required for split.';
 
   @override
-  String get split_categoryAndAmountRequired =>
-      'Each split item must have a category and amount > 0.';
+  String split_categoryAndAmountRequired(String zero) {
+    return 'Each split item must have a category and amount > $zero.';
+  }
 
   @override
   String get presets_addQuickPresets => 'Add 1-Tap Quick Presets';
@@ -3137,8 +3161,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboarding_featureBudgetTitle => 'Budget Tracking Alerts';
 
   @override
-  String get onboarding_featureBudgetDesc =>
-      'Receive alerts when you reach 80% or 100% of your category spending limit.';
+  String onboarding_featureBudgetDesc(String low, String high) {
+    return 'Receive alerts when you reach $low% or $high% of your category spending limit.';
+  }
 
   @override
   String get onboarding_featureRecurringTitle => 'Recurring Subscriptions';
@@ -3626,7 +3651,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accounts_unpinFromWidget => 'Unpin from Widget';
 
   @override
-  String get accounts_maxPinnedWarning => 'You cannot pin more than 3 accounts';
+  String accounts_maxPinnedWarning(String count) {
+    return 'You cannot pin more than $count accounts';
+  }
 
   @override
   String get accounts_selectLinkedBank =>
@@ -3784,7 +3811,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certificates_payoutOverride => 'Payout (override)';
 
   @override
-  String get certificates_dayRange => 'Day (1-31)';
+  String certificates_dayRange(String from, String to) {
+    return 'Day ($from-$to)';
+  }
 
   @override
   String get certificates_noBankAccounts =>
@@ -3914,8 +3943,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get netWorth_zeroLiabilities =>
-      'Zero liabilities recorded. This counts card debt, loan balances, borrowed money and instalments still to be billed.';
+  String netWorth_zeroLiabilities(String zero) {
+    return 'Zero liabilities recorded — $zero in total. This counts card debt, loan balances, borrowed money and instalments still to be billed.';
+  }
 
   @override
   String get netWorth_lentDebts => 'Lent/Debts';
@@ -3949,7 +3979,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboarding_cardholderName => 'Cardholder Name';
 
   @override
-  String get onboarding_last4Digits => 'Last 4 Digits';
+  String onboarding_last4Digits(String digits) {
+    return 'Last $digits Digits';
+  }
 
   @override
   String get onboarding_cardColor => 'Card Color';
@@ -4115,7 +4147,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get backup_nightlySchedule => 'Nightly at ~2:00 AM to a chosen folder';
+  String backup_nightlySchedule(String time) {
+    return 'Nightly at ~$time AM to a chosen folder';
+  }
 
   @override
   String get backup_noFolderSelected => 'No folder selected';
@@ -4143,8 +4177,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backup_backUpNow => 'Back Up Now';
 
   @override
-  String get backup_androidIdleNote =>
-      'Runs at ~2:00 AM. Android may delay it while the phone is idle.';
+  String backup_androidIdleNote(String time) {
+    return 'Runs at ~$time AM. Android may delay it while the phone is idle.';
+  }
 
   @override
   String get backup_selectAll => 'Select All';
@@ -4658,11 +4693,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outlook_upcoming => 'Upcoming';
 
   @override
-  String get outlook_next45 => 'Next 45 days';
+  String outlook_next45(String days) {
+    return 'Next $days days';
+  }
 
   @override
-  String get outlook_nothingUpcoming =>
-      'Nothing scheduled in the next 45 days.';
+  String outlook_nothingUpcoming(String days) {
+    return 'Nothing scheduled in the next $days days.';
+  }
 
   @override
   String get outlook_projection => 'Longer view';
@@ -5933,6 +5971,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get version_stateUnknown => 'Not checked yet';
 
   @override
+  String get version_copied => 'Version copied';
+
+  @override
+  String get version_sheetTitle => 'Version';
+
+  @override
+  String get version_sheetName => 'Name';
+
+  @override
+  String get version_sheetBuild => 'Build';
+
+  @override
+  String version_sheetBehind(String count) {
+    return '$count builds behind';
+  }
+
+  @override
+  String get version_sheetCouldNotCheck => 'Could not reach the release feed';
+
+  @override
+  String version_sheetLastSeen(String build) {
+    return 'Last answer: build $build';
+  }
+
+  @override
   String get update_checking => 'Checking for a newer build';
 
   @override
@@ -6647,8 +6710,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get position_reserve => 'Reserve';
 
   @override
-  String position_due30(Object amount) {
-    return '$amount due in 30 days';
+  String position_due30(Object amount, Object days) {
+    return '$amount due in $days days';
   }
 
   @override

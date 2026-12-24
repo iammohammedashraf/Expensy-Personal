@@ -61,6 +61,22 @@
   "settings_dark": "Dark",
   "settings_amoledTitle": "Pure Black (AMOLED)",
   "settings_amoledSubtitle": "Forces black backgrounds in dark mode",
+  "settings_digits": "Digits",
+  "@settings_digits": {
+    "description": "Display setting: which numeral set every figure is written in"
+  },
+  "settings_digitsSub": "Arabic-Indic digits follow the app language. Turn this on to write 123 everywhere.",
+  "@settings_digitsSub": {
+    "description": "Subtitle of the digits setting, shown in every language including English"
+  },
+  "settings_digitsAuto": "App language",
+  "@settings_digitsAuto": {
+    "description": "Digits setting: let the interface language pick the numeral set"
+  },
+  "settings_digitsLatin": "123 Latin",
+  "@settings_digitsLatin": {
+    "description": "Digits setting: write Western digits in every language"
+  },
   "settings_systemDefault": "System Default",
   "@settings_systemDefault": {
     "description": "System default option in settings"
@@ -97,7 +113,14 @@
   "settings_about": "About",
   "settings_version": "Version",
   "settings_privacy": "Privacy",
-  "settings_privacySubtitle": "All data stored locally — 100% offline",
+"settings_privacySubtitle": "All data stored locally — {percent}% offline",
+  "@settings_privacySubtitle": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "settings_github": "GitHub",
   "settings_githubSubtitle": "View source code",
   "settings_developer": "Developer",
@@ -441,7 +464,14 @@
   "onboarding_restoreFailed": "Restore failed: the file may be corrupted or not a Qirsh backup.",
   "onboarding_continue": "Continue",
   "onboarding_getStarted": "Get Started",
-  "onboarding_yourPersonalTracker": "Your personal, 100% offline finance tracker.\nAlready have a backup from another device or a previous install?",
+"onboarding_yourPersonalTracker": "Your personal, {percent}% offline finance tracker.\nAlready have a backup from another device or a previous install?",
+  "@onboarding_yourPersonalTracker": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "onboarding_restoring": "Restoring...",
   "onboarding_chooseBackupFile": "Choose Backup File",
   "onboarding_letsGetYouSetUp": "Let's get you set up",
@@ -982,7 +1012,14 @@
   "onboarding_color": "Color",
   "recurring_recurring": "Recurring",
   "recurring_income": "INCOME",
-  "recurring_2D": "−2d",
+"recurring_2D": "−{days}d",
+  "@recurring_2D": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "recurring_skipNextPayment": "Skip Next Payment?",
   "recurring_cancel": "Cancel",
   "recurring_skip": "Skip",
@@ -1240,14 +1277,35 @@
   "onboarding_creditLimit": "Credit Limit",
   "onboarding_amountUsed": "Amount Used",
   "accounts_cardHolderOptional": "Card Holder Name (Optional)",
-  "accounts_last4Digits": "Last 4",
+"accounts_last4Digits": "Last {digits}",
+  "@accounts_last4Digits": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_expiryDate": "Expiry Date (MM/YY)",
   "accounts_creditLimitOptional": "Credit Limit",
   "accounts_minPaymentOptional": "Min. Payment",
   "accounts_statementDayOptional": "Statement Day",
-  "accounts_statementDayExample": "e.g. 20",
+"accounts_statementDayExample": "e.g. {day}",
+  "@accounts_statementDayExample": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_dueDayOptional": "Due Day",
-  "accounts_dueDayExample": "e.g. 10",
+"accounts_dueDayExample": "e.g. {day}",
+  "@accounts_dueDayExample": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_linkedAccountOptional": "Linked Bank Account",
   "accounts_excludeCardBalance": "Exclude card balance from account balance",
   "accounts_excludeCardBalanceDesc": "This card's balance will not be added to its linked bank account.",
@@ -1257,7 +1315,7 @@
   "accounts_notifyWhenDue": "Get notified when payment is due",
   "accounts_remind2DaysBeforeDesc": "Get an advance heads-up 2 days before due date",
   "accounts_targetSaved": "Target / Saved",
-  "transactions_selectedCount": "{count, plural, =1{1 selected} other{{countText} selected}}",
+"transactions_selectedCount": "{count, plural, =1{{countText} selected} other{{countText} selected}}",
   "@transactions_selectedCount": {
     "placeholders": {
       "count": {
@@ -1344,7 +1402,14 @@
     }
   },
   "split_atLeastTwoCategories": "At least 2 categories required for split.",
-  "split_categoryAndAmountRequired": "Each split item must have a category and amount > 0.",
+"split_categoryAndAmountRequired": "Each split item must have a category and amount > {zero}.",
+  "@split_categoryAndAmountRequired": {
+    "placeholders": {
+      "zero": {
+        "type": "String"
+      }
+    }
+  },
   "presets_addQuickPresets": "Add 1-Tap Quick Presets",
   "presets_quickPresetsDesc": "Log frequent coffees, commute, or meals with one tap",
   "presets_loggedPreset": "Logged {title} ({amount})",
@@ -1424,7 +1489,17 @@
   "onboarding_featureBillTitle": "Bill & Due Date Reminders",
   "onboarding_featureBillDesc": "Get alerted before credit card statement dates and loan installments are due.",
   "onboarding_featureBudgetTitle": "Budget Tracking Alerts",
-  "onboarding_featureBudgetDesc": "Receive alerts when you reach 80% or 100% of your category spending limit.",
+"onboarding_featureBudgetDesc": "Receive alerts when you reach {low}% or {high}% of your category spending limit.",
+  "@onboarding_featureBudgetDesc": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
   "onboarding_featureRecurringTitle": "Recurring Subscriptions",
   "onboarding_featureRecurringDesc": "Stay informed before recurring bills and memberships auto-renew.",
   "onboarding_allowNotifications": "Allow Notifications",
@@ -1717,7 +1792,14 @@
   "accounts_prepaidCard": "Prepaid Card",
   "accounts_pinToWidget": "Pin to Widget",
   "accounts_unpinFromWidget": "Unpin from Widget",
-  "accounts_maxPinnedWarning": "You cannot pin more than 3 accounts",
+"accounts_maxPinnedWarning": "You cannot pin more than {count} accounts",
+  "@accounts_maxPinnedWarning": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "accounts_selectLinkedBank": "Please select a linked bank account for this debit card.",
   "accounts_debitSharesBalance": "Debit cards share balance with their linked bank account.",
   "accounts_linkedBankRequired": "Linked Bank Account (Required)",
@@ -1877,7 +1959,17 @@
   "certificates_periodicYieldLabel": "Periodic Yield",
   "certificates_maturedAndSettled": "Certificate Matured & Settled",
   "certificates_payoutOverride": "Payout (override)",
-  "certificates_dayRange": "Day (1-31)",
+"certificates_dayRange": "Day ({from}-{to})",
+  "@certificates_dayRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "certificates_noBankAccounts": "No Bank Accounts available. Please create a bank account to receive payouts.",
   "certificates_selectLinkedBank": "Please select a linked Bank Account.",
   "creditCard_noFundingAccounts": "No bank or cash accounts available to fund payment.",
@@ -2010,7 +2102,14 @@
       }
     }
   },
-  "netWorth_zeroLiabilities": "Zero liabilities recorded. This counts card debt, loan balances, borrowed money and instalments still to be billed.",
+"netWorth_zeroLiabilities": "Zero liabilities recorded — {zero} in total. This counts card debt, loan balances, borrowed money and instalments still to be billed.",
+  "@netWorth_zeroLiabilities": {
+    "placeholders": {
+      "zero": {
+        "type": "String"
+      }
+    }
+  },
   "netWorth_lentDebts": "Lent/Debts",
   "netWorth_snapBreakdown": "Assets: {assets} · Accounts: {accounts}",
   "@netWorth_snapBreakdown": {
@@ -2030,7 +2129,14 @@
   "onboarding_addDebitCardDesc": "Link a debit card to your new bank account for effortless expense tracking.",
   "onboarding_cardName": "Card Name",
   "onboarding_cardholderName": "Cardholder Name",
-  "onboarding_last4Digits": "Last 4 Digits",
+"onboarding_last4Digits": "Last {digits} Digits",
+  "@onboarding_last4Digits": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
   "onboarding_cardColor": "Card Color",
   "wrapped_zeroSpendOfDays": "of {total} days with zero spend",
   "@wrapped_zeroSpendOfDays": {
@@ -2143,7 +2249,14 @@
       }
     }
   },
-  "backup_nightlySchedule": "Nightly at ~2:00 AM to a chosen folder",
+"backup_nightlySchedule": "Nightly at ~{time} AM to a chosen folder",
+  "@backup_nightlySchedule": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "backup_noFolderSelected": "No folder selected",
   "backup_keepCopies": "Keep copies:",
   "backup_encryptAes": "Encrypt backup (AES-GCM)",
@@ -2168,7 +2281,14 @@
   },
   "backup_backingUp": "Backing up...",
   "backup_backUpNow": "Back Up Now",
-  "backup_androidIdleNote": "Runs at ~2:00 AM. Android may delay it while the phone is idle.",
+"backup_androidIdleNote": "Runs at ~{time} AM. Android may delay it while the phone is idle.",
+  "@backup_androidIdleNote": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "backup_selectAll": "Select All",
   "backup_deselectAll": "Deselect All",
   "backup_selectiveSaved": "Selective backup saved successfully!",
@@ -2588,8 +2708,22 @@
     }
   },
   "outlook_upcoming": "Upcoming",
-  "outlook_next45": "Next 45 days",
-  "outlook_nothingUpcoming": "Nothing scheduled in the next 45 days.",
+"outlook_next45": "Next {days} days",
+  "@outlook_next45": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+"outlook_nothingUpcoming": "Nothing scheduled in the next {days} days.",
+  "@outlook_nothingUpcoming": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "outlook_projection": "Longer view",
   "outlook_projectionSub": "Three months of scheduled bills against your spending",
   "outlook_shortfall": "Short by {amount} before payday. Reduce a commitment or lower your reserve.",
@@ -3459,6 +3593,44 @@
     "description": "In-app updater"
   },
   "version_stateUnknown": "Not checked yet",
+  "version_copied": "Version copied",
+  "@version_copied": {
+    "description": "Snackbar after a long press copies the version line"
+  },
+  "version_sheetTitle": "Version",
+  "@version_sheetTitle": {
+    "description": "Title of the sheet a tap on the version number opens"
+  },
+  "version_sheetName": "Name",
+  "@version_sheetName": {
+    "description": "Row label: the release name of the running build"
+  },
+  "version_sheetBuild": "Build",
+  "@version_sheetBuild": {
+    "description": "Row label: the build number of the running build"
+  },
+  "version_sheetBehind": "{count} builds behind",
+  "@version_sheetBehind": {
+    "description": "How many builds the release feed is ahead of this one",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "version_sheetCouldNotCheck": "Could not reach the release feed",
+  "@version_sheetCouldNotCheck": {
+    "description": "The one live check the version sheet runs failed"
+  },
+  "version_sheetLastSeen": "Last answer: build {build}",
+  "@version_sheetLastSeen": {
+    "description": "The newest build the feed has ever named, when this check failed",
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
   "update_checking": "Checking for a newer build",
   "@update_checking": {
     "description": "In-app updater"
@@ -3932,7 +4104,7 @@
   "position_shortfall": "{amount} short before the plan ends",
   "position_netWorth": "Net worth",
   "position_reserve": "Reserve",
-  "position_due30": "{amount} due in 30 days",
+"position_due30": "{amount} due in {days} days",
   "position_due30Sub": "{count, plural, =1{1 commitment} other{{countText} commitments}}",
   "position_partBills": "Bills",
   "position_partInstalments": "Instalments",

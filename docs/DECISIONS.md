@@ -42,9 +42,14 @@ to Western 123 whatever the language is. lib/utils/numerals.dart stays the one
 place that carries the choice, so every figure still comes through a single
 layer: it gains a second input, not a second formatter.
 
-**Not built yet.** This queues after the glass round as its own small item. No
-part of the current round changes for it, and the amount field, the keypad and
-the separator pair stay as D-001 left them until it is built.
+**Built.** Round "additions and decimals", on a branch off 12f32f8. The field
+is `AppSettings.numeralStyle` ('auto' | 'latin'), carried in a backup; the
+layer is `Numerals.setStyle`, applied where the app already picks the language.
+The twenty-two Arabic strings that carried Arabic-Indic digits as literals are
+placeholders now, so the setting reaches a count in a sentence and not only a
+figure; the four that no screen calls were left as they are. The Android budget
+widget is handed the two figures already written, so it follows the setting
+instead of the phone's locale.
 
 **Does not supersede** D-001. That ruling, its reasoning and the separator pair
 stand. This adds an override above the language; it does not reopen what D-001
