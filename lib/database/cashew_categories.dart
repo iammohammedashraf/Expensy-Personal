@@ -119,3 +119,75 @@ const Map<String, String> kLegacyCategoryMap = {
   'other_inc': 'cw_inc_received',
   'other_exp': 'cw_general_misc',
 };
+
+/// The Arabic name for a category the app knows by its English name, so a row
+/// that arrived without one - from an import, or from a backup written before
+/// the Arabic column existed - still reads Arabic instead of Latin.
+///
+/// Keyed by [categoryNameKey], which is the name reduced the way a person
+/// would compare two names: lower case, "&" read as "and", punctuation and
+/// double spaces gone. Only a row whose own name is still one of these gets a
+/// name filled: a category he renamed is his, and it is left alone.
+const Map<String, String> kCategoryArabicByEnglishName = {
+  'food': 'الطعام والمطاعم',
+  'food and dining': 'الطعام والمطاعم',
+  'food and drinks': 'الطعام والمطاعم',
+  'food and drink': 'الطعام والمطاعم',
+  'transport': 'المواصلات',
+  'transportation': 'المواصلات',
+  'public transportation': 'المواصلات العامة',
+  'shopping': 'التسوق',
+  'clothing': 'الملابس',
+  'clothes': 'الملابس',
+  'electronics': 'الإلكترونيات',
+  'bills': 'الفواتير والخدمات',
+  'bills and utilities': 'الفواتير والخدمات',
+  'utilities': 'الخدمات والمرافق',
+  'internet': 'الإنترنت',
+  'phone': 'الموبايل',
+  'mobile': 'الموبايل',
+  'subscriptions': 'الاشتراكات',
+  'health': 'الصحة',
+  'healthcare': 'الصحة',
+  'medical': 'الصحة',
+  'medicine': 'الصيدلية والأدوية',
+  'pharmacy': 'الصيدلية والأدوية',
+  'fitness': 'اللياقة والرياضة',
+  'gym': 'اللياقة والرياضة',
+  'home': 'البيت',
+  'family home': 'البيت',
+  'rent': 'الإيجار',
+  'kids': 'الأطفال',
+  'children': 'الأطفال',
+  'entertainment': 'الترفيه',
+  'education': 'التعليم',
+  'personal': 'شخصي',
+  'personal care': 'العناية بالذات',
+  'travel': 'السفر',
+  'gifts': 'هدايا',
+  'zakat': 'الزكاة والصدقات',
+  'charity': 'الزكاة والصدقات',
+  'insurance': 'التأمين',
+  'fuel': 'بنزين',
+  'groceries': 'البقالة',
+  'grocery': 'البقالة',
+  'grocery and supermarkets': 'البقالة والسوبرماركت',
+  'restaurants': 'المطاعم',
+  'coffee': 'المقاهي والمشروبات',
+  'salary': 'المرتب',
+  'income': 'الدخل',
+  'other': 'مصاريف متنوعة',
+  'other expense': 'مصاريف متنوعة',
+  'misc': 'مصاريف متنوعة',
+  'miscellaneous': 'مصاريف متنوعة',
+  'general': 'مصاريف عامة',
+};
+
+/// Two category names are the same name when this returns the same string for
+/// both: what a merge by name has to compare.
+String categoryNameKey(String raw) {
+  var s = raw.toLowerCase().trim();
+  s = s.replaceAll('&', ' and ');
+  s = s.replaceAll(RegExp(r"[^\p{L}\p{N}]+", unicode: true), ' ');
+  return s.trim().replaceAll(RegExp(r'\s+'), ' ');
+}

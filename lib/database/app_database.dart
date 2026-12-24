@@ -76,7 +76,7 @@ class AppDatabase extends _$AppDatabase {
     _instance = db;
   }
 
-  static const int currentSchemaVersion = 47;
+  static const int currentSchemaVersion = 48;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -291,6 +291,15 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(billShares);
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_bs_transaction_id ON bill_shares(transaction_id);');
+          }
+          if (from < 48) {
+            // The same category can arrive twice: once from the app's own
+            // seed, once from a row an import or an older backup wrote with
+            // the same English name under an id of its own. They are one
+            // category, so they are merged into one - the row the most
+            // entries point at - and a row that came in without an Arabic
+            // name is given the one the app knows for that name.
+            await fillCategoryArabicNames();
           }
         },
         beforeOpen: (details) async {
@@ -2097,6 +2106,11 @@ class AppDatabase extends _$AppDatabase {
         await _repairOrphanSubcategories();
       }
       await runDataMigrationDataFixes(fromVersion: backupVersion);
+      // A backup written before the merge existed can carry the same category
+      // twice; restoring it must not put the duplicates back.
+      if (backupVersion < 48) {
+        await fillCategoryArabicNames();
+      }
     });
   }
 
