@@ -199,7 +199,9 @@ class _CertificateSheetState extends State<CertificateSheet> {
     final feeDefault = feeAccountDefault(
       accounts: app.spendableAccounts,
       currencyCode: _currency,
-      sameAccountCurrency: app.accountById(_accountId ?? '')?.currency,
+      sameAccountCurrency: app
+          .accountById(app.balanceAccountIdFor(_accountId ?? ''))
+          ?.currency,
     );
     return EntryCard(
       title: widget.existing == null

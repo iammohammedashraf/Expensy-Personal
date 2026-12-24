@@ -4020,7 +4020,9 @@ class AppProvider extends ChangeNotifier {
       categoryId: 'sys_transfer_fee',
       date: parent.date,
       note: parent.note,
-      currency: feeAcc?.currency ?? settings.currency,
+      // The same chain the guard used, so the stored row and the comparison
+      // agree by construction: a blank account currency stores the app's.
+      currency: _accountCurrency(feeAccountId),
       feeGroupId: xfeeGroupIdFor(parent.id),
     );
   }

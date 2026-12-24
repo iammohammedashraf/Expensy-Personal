@@ -590,6 +590,11 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
         if (mounted) Navigator.pop(context);
       } on RatesUnavailableException catch (e) {
         if (mounted) showAppSnackbar(context, e.message);
+      } on FeeCurrencyMismatchException catch (e) {
+        // The fee account is in another currency: the row was not written, and
+        // a save that closes over it and says nothing is the one shape this
+        // round exists to remove.
+        if (mounted) showAppSnackbar(context, e.message);
       }
       return;
     }
@@ -823,6 +828,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
       }
       if (mounted) Navigator.pop(context);
     } on RatesUnavailableException catch (e) {
+      if (mounted) showAppSnackbar(context, e.message);
+    } on FeeCurrencyMismatchException catch (e) {
       if (mounted) showAppSnackbar(context, e.message);
     }
   }
@@ -1373,15 +1380,24 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   /// is set, and a quiet way to add one when there is none. Tapping either
   /// opens the sheet that holds the amount and the account that pays it.
   Widget _feeChip(AppLocalizations l10n, Color accent, AppProvider app) {
-    // The same chip every other window draws. This row used to be a copy of
-    // the chip's label code, which meant the widget's fix did not reach the
-    // screen he enters most money on, and the copy would drift the next time
-    // the label changed.
+    // The same chip every other window draws, gated the same way: an entry in
+    // a currency no account holds gets a chip that says so rather than one
+    // that opens a sheet ending in a refusal.
+    final feeDefault = feeAccountDefault(
+      accounts: app.spendableAccounts,
+      currencyCode: _currency.isEmpty ? app.settings.currency : _currency,
+      sameAccountCurrency: app.accountById(
+              app.balanceAccountIdFor(_accountId ?? ''))
+          ?.currency,
+    );
     return EntryFeeChip(
       key: const Key('feeChip'),
       amountText: _feeCtrl.text,
       currency: _currency.isEmpty ? app.settings.currency : _currency,
       accent: accent,
+      available: feeDefault.available,
+      onUnavailable: () =>
+          showAppSnackbar(context, l10n.entry_fee_noSameCurrencyAccount),
       onTap: _openFeeSheet,
     );
   }
@@ -1407,11 +1423,19 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
     final sameName = transfer
         ? (app.accountById(_fromId ?? '')?.name ?? '')
         : (app.accountById(_accountId ?? '')?.name ?? '');
+    final feeDefault = feeAccountDefault(
+      accounts: accounts,
+      currencyCode: _currency.isEmpty ? app.settings.currency : _currency,
+      sameAccountCurrency:
+          app.accountById(app.balanceAccountIdFor(_accountId ?? ''))?.currency,
+    );
     final out = await showEntryFeeSheet(
       context,
       amountText: _feeCtrl.text,
-      target: currentTarget,
-      otherId: currentOther,
+      target: currentTarget == 'same' && feeDefault.target == 'other'
+          ? 'other'
+          : currentTarget,
+      otherId: currentOther ?? feeDefault.otherId,
       currency: app.settings.currency,
       currencyCode: _currency.isEmpty ? app.settings.currency : _currency,
       sameAccountName: sameName,

@@ -150,7 +150,9 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     final feeDefault = feeAccountDefault(
       accounts: app.spendableAccounts,
       currencyCode: _circleCurrency(app),
-      sameAccountCurrency: app.accountById(_accountId ?? '')?.currency,
+      sameAccountCurrency: app
+          .accountById(app.balanceAccountIdFor(_accountId ?? ''))
+          ?.currency,
     );
     final currency = widget.circle.currency.isEmpty
         ? app.settings.currency
@@ -333,8 +335,10 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                     final feeDefault = feeAccountDefault(
                       accounts: app.spendableAccounts,
                       currencyCode: _circleCurrency(app),
-                      sameAccountCurrency:
-                          app.accountById(_accountId ?? '')?.currency,
+                      sameAccountCurrency: app
+                          .accountById(
+                              app.balanceAccountIdFor(_accountId ?? ''))
+                          ?.currency,
                     );
                     return EntryFeeChip(
                       key: const Key('gam3yaPayoutFee'),

@@ -237,7 +237,8 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
       currencyCode: widget.currency.isEmpty
           ? app.settings.currency
           : widget.currency,
-      sameAccountCurrency: app.accountById(chosen ?? '')?.currency,
+      sameAccountCurrency:
+          app.accountById(app.balanceAccountIdFor(chosen ?? ''))?.currency,
     );
     final res = await showEntryFeeSheet(
       context,
@@ -377,7 +378,8 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                   currencyCode: code,
                   sameAccountCurrency: context
                       .read<AppProvider>()
-                      .accountById(widget.choice?.accountId ?? '')
+                      .accountById(context.read<AppProvider>().balanceAccountIdFor(
+                          widget.choice?.accountId ?? ''))
                       ?.currency,
                 );
                 return EntryFeeChip(
