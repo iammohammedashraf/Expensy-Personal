@@ -43,6 +43,10 @@ class _PresetSheetState extends State<PresetSheet> {
   String? _toAccountId;
   String? _categoryId;
   int _colorValue = 0xFF2196F3;
+
+  /// 'fixed' logs the saved amount on tap; 'ask' opens the entry screen for
+  /// the amount each time.
+  String _amountMode = 'fixed';
   bool _submitted = false;
   bool _showAmountKeypad = false;
   bool _showToAmountKeypad = false;
@@ -64,6 +68,7 @@ class _PresetSheetState extends State<PresetSheet> {
       _toAccountId = p.toAccountId;
       _categoryId = p.categoryId;
       _colorValue = p.colorValue;
+      _amountMode = p.amountMode;
     } else {
       _type = widget.initialType ?? 'expense';
       final accounts = _type == 'transfer'
@@ -140,7 +145,10 @@ class _PresetSheetState extends State<PresetSheet> {
     final title = _titleCtrl.text.trim();
     final amount = parseAmountText(_amountCtrl.text);
 
-    if (title.isEmpty || amount == null || amount <= 0) return;
+    final fixed = _amountMode == 'fixed';
+    if (title.isEmpty) return;
+    if (fixed && (amount == null || amount <= 0)) return;
+    final savedAmount = fixed ? amount! : 0.0;
     if (_accountId == null) return;
 
     final app = context.read<AppProvider>();
@@ -176,7 +184,8 @@ class _PresetSheetState extends State<PresetSheet> {
       final updated = widget.existing!.copyWith(
         title: title,
         type: _type,
-        amount: amount,
+        amount: savedAmount,
+        amountMode: _amountMode,
         accountId: _accountId!,
         toAccountId: toAccId,
         clearToAccountId: _type != 'transfer',
@@ -197,7 +206,8 @@ class _PresetSheetState extends State<PresetSheet> {
         id: app.newId(),
         title: title,
         type: _type,
-        amount: amount,
+        amount: savedAmount,
+        amountMode: _amountMode,
         accountId: _accountId!,
         toAccountId: toAccId,
         toAmount: toAmt,
@@ -218,11 +228,30 @@ class _PresetSheetState extends State<PresetSheet> {
     if (!isEdit) return;
     final l10n = AppLocalizations.of(context)!;
     final app = context.read<AppProvider>();
-    await app.deletePreset(widget.existing!.id);
-    if (mounted) {
-      showAppSnackbar(context, l10n.presets_presetDeleted);
-      Navigator.pop(context);
-    }
+    final preset = widget.existing!;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.presets_deleteTitle),
+        content: Text(l10n.presets_deleteBody(preset.title)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.common_cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.common_delete),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    await app.deletePreset(preset.id);
+    if (!mounted) return;
+    showAppSnackbar(context, l10n.presets_presetDeleted,
+        onUndo: () => app.addPreset(preset));
+    Navigator.pop(context);
   }
 
   @override
@@ -261,14 +290,9 @@ class _PresetSheetState extends State<PresetSheet> {
               isEdit ? l10n.presets_editQuickPreset : l10n.presets_newQuickPreset,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
-            if (isEdit)
-              IconButton(
-                icon: Icon(Icons.delete_outline, color: cs.error),
-                onPressed: _delete,
-              ),
-              ],
-            ),
-            const SizedBox(height: 16),
+          ],
+        ),
+        const SizedBox(height: 16),
 
             // Type Toggle
             TypeToggleChips(
@@ -283,6 +307,29 @@ class _PresetSheetState extends State<PresetSheet> {
               thirdLabel: l10n.presets_transfer,
               thirdColor: cs.primary,
               onChanged: _onTypeChanged,
+            ),
+            const SizedBox(height: 12),
+
+            // Amount mode. Fixed is the one-tap case; asking opens the entry
+            // screen with everything but the amount already filled in.
+            Row(
+              children: [
+                EmberPill(
+                  label: l10n.presets_amountFixed,
+                  plain: true,
+                  compact: true,
+                  selected: _amountMode == 'fixed',
+                  onTap: () => setState(() => _amountMode = 'fixed'),
+                ),
+                const SizedBox(width: 8),
+                EmberPill(
+                  label: l10n.presets_amountAsk,
+                  plain: true,
+                  compact: true,
+                  selected: _amountMode == 'ask',
+                  onTap: () => setState(() => _amountMode = 'ask'),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
 
@@ -303,7 +350,20 @@ class _PresetSheetState extends State<PresetSheet> {
             ),
             const SizedBox(height: 12),
 
+            // Note. The controller was wired to every logged transaction and
+            // had no field, so a note could never be set.
+            TextField(
+              controller: _noteCtrl,
+              decoration: InputDecoration(
+                labelText: l10n.presets_note,
+                prefixIcon: const Icon(Icons.notes_rounded),
+              ),
+              textCapitalization: TextCapitalization.sentences,
+            ),
+            const SizedBox(height: 12),
+
             // Amount
+            if (_amountMode == 'fixed') ...[
             TextField(
               controller: _amountCtrl,
               readOnly: true,
@@ -336,6 +396,7 @@ class _PresetSheetState extends State<PresetSheet> {
                 controller: _amountCtrl,
                 onChanged: (_) => setState(() {}),
               ),
+            ],
             ],
             const SizedBox(height: 16),
 
@@ -465,6 +526,19 @@ class _PresetSheetState extends State<PresetSheet> {
                 },
               ),
             ],
+        // Delete lives at the foot, below a line, and asks first: the header
+        // icon was one tap away from losing a template for good.
+        if (isEdit) ...[
+          const SizedBox(height: 20),
+          Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.4)),
+          TextButton.icon(
+            key: const Key('presetDelete'),
+            onPressed: _delete,
+            icon: Icon(Icons.delete_outline, size: 18, color: cs.error),
+            label: Text(l10n.common_delete,
+                style: TextStyle(color: cs.error, fontWeight: FontWeight.w700)),
+          ),
+        ],
       ],
     );
   }
