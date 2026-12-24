@@ -16,18 +16,16 @@ import '../../theme/app_theme.dart';
 import '../../utils/haptics.dart';
 import '../../utils/transfer_pairs.dart';
 import '../category_picker_sheets.dart';
-import '../motion.dart';
 import '../shared_widgets.dart';
+import '../../theme/glass.dart';
 import '../../utils/numerals.dart';
 
 /// Opens the Bulk Edit sheet. Returns the number of updated transactions, or
 /// null when dismissed without applying.
 Future<int?> showBulkEditSheet(BuildContext context, List<String> ids) {
-  return showModalBottomSheet<int>(
-    sheetAnimationStyle: kSheetMotion,
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
+  // Glass, like every other sheet in this batch: the page blurs behind it.
+  return showGlassSheet<int>(
+    context,
     builder: (_) => BulkEditSheet(ids: ids),
   );
 }
