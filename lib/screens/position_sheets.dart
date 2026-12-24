@@ -175,6 +175,7 @@ Future<void> showWorthSheet(BuildContext context) {
           value: formatAmount(app.totalGam3yaCommitments, cur),
           onTap: () => push(const Gam3yaScreen()),
         ),
+
         const _SHeading(),
         _SRow(
           label: l10n.position_addAsset,
@@ -593,6 +594,7 @@ class _SGroupTitle extends StatelessWidget {
 
 class _SRow extends StatelessWidget {
   const _SRow({
+    super.key,
     required this.label,
     required this.value,
     this.subtitle,

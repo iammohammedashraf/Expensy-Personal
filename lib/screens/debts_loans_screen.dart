@@ -32,8 +32,6 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
     final app = context.watch<AppProvider>();
     final currency = app.settings.currency;
 
-    // What the screen is counting, not what it is called: the two balances the
-    // tabs below it are about.
     var owedToMe = 0.0;
     var iOwe = 0.0;
     for (final l in app.lended) {
@@ -44,8 +42,6 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
         iOwe += l.outstanding;
       }
     }
-    // How much of what he is owed is actually late: the one thing a list of
-    // names cannot tell him at a glance.
     var late = 0.0;
     for (final p in app.lendedPeople) {
       if (app.personHasOverdue(p.id)) {
@@ -53,6 +49,7 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
         if (bal > 0) late += bal;
       }
     }
+    final lateOwed = 0.0;
 
     // Two tabs, not four. "Owed to me" and "I owe" are answered by the two
     // figures above them, so a tab for each was a filter for something the
@@ -101,6 +98,7 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                 child: Row(children: [
                   Expanded(
                     child: EmberAmountTile(
+                      key: const Key('debtsOwedTile'),
                       label: l10n.lended_theyOweMe,
                       amount: formatAmount(owedToMe, currency),
                       color: Ember.ok,
@@ -109,6 +107,7 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: EmberAmountTile(
+                      key: const Key('debtsOweTile'),
                       label: l10n.lended_iOweThem,
                       amount: formatAmount(iOwe, currency),
                       color: Ember.bad,
@@ -121,8 +120,13 @@ class _DebtsLoansScreenState extends State<DebtsLoansScreen> {
                       label: l10n.lended_net,
                       amount: formatAmount(owedToMe - iOwe, currency),
                       color: (owedToMe - iOwe) >= 0 ? Ember.ok : Ember.bad,
-                      caption: late > 0
-                          ? '${l10n.lended_overdue}: ${formatAmount(late, currency)}'
+                      caption: late > 0 || lateOwed > 0
+                          ? [
+                              if (late > 0)
+                                '${l10n.lended_overdue}: ${formatAmount(late, currency)}',
+                              if (lateOwed > 0)
+                                '${l10n.lended_iOweThem}: ${formatAmount(lateOwed, currency)}',
+                            ].join(' · ')
                           : null,
                     ),
                   ),

@@ -4370,6 +4370,12 @@ abstract class AppLocalizations {
   /// **'Overdue'**
   String get loans_overdue;
 
+  /// No description provided for @loans_overdueSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue since {date}'**
+  String loans_overdueSince(Object date);
+
   /// No description provided for @loans_totalPayable.
   ///
   /// In en, this message translates to:

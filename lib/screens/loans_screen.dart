@@ -172,6 +172,8 @@ class _LoanCard extends StatelessWidget {
 
     // The app's own date spelling, not a fixed English month order.
     final df = AppDate('d MMM yyyy');
+    final now = DateTime.now();
+    final _today = DateTime(now.year, now.month, now.day);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -206,22 +208,39 @@ class _LoanCard extends StatelessWidget {
                               fontSize: 15),
                         ),
                         const SizedBox(height: 2),
-                        // A date the loan actually has: the next month whose
-                        // instalment is not answered yet, or nothing at all
-                        // when the schedule is behind him.
+                        // While anything is overdue the card must not claim a
+                        // forward date: ten instalments behind and "next due
+                        // in January" cannot both be true. The overdue line
+                        // takes the date's place and names the one he missed
+                        // first; the next date comes back once he is current.
+                        // One figure and one date, describing the same
+                        // instalment: the earliest one still unsettled. When
+                        // it is already past, the card says so instead of
+                        // dressing it with a future date.
                         if (app.loanNextDue(loan) != null)
-                          Text(
-                            l10n.recurring_nextDue(
-                                df.format(app.loanNextDue(loan)!)),
-                            style: const TextStyle(
-                                fontSize: 11, color: Ember.muted),
-                          ),
+                          Builder(builder: (_) {
+                            final late = app.loanOverdueAmount(loan) > 0;
+                            final when = late
+                                ? (app.loanEarliestUnsettledDay(loan) ??
+                                    app.loanNextDue(loan)!)
+                                : app.loanNextDue(loan)!;
+                            return Text(
+                              late
+                                  ? l10n.loans_overdueSince(df.format(when))
+                                  : l10n.recurring_nextDue(df.format(when)),
+                              key: late ? const Key('loanOverdueMark') : null,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight:
+                                      late ? FontWeight.w700 : FontWeight.w400,
+                                  color: late ? Ember.danger : Ember.muted),
+                            );
+                          }),
                         if (app.loanOverdueAmount(loan) > 0) ...[
                           const SizedBox(height: 4),
                           Text(
                             '${l10n.loans_overdue} · '
                             '${formatAmount(app.loanOverdueAmount(loan), cur)}',
-                            key: const Key('loanOverdueMark'),
                             style: const TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,

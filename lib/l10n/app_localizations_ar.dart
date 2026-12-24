@@ -224,7 +224,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String recurring_nextDue(Object date) {
-    return 'الجاي $date';
+    return 'القادم $date';
   }
 
   @override
@@ -2463,6 +2463,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loans_overdue => 'متأخر';
+
+  @override
+  String loans_overdueSince(Object date) {
+    return 'متأخر من $date';
+  }
 
   @override
   String get loans_totalPayable => 'إجمالي المستحق';

@@ -2411,6 +2411,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get loans_overdue => 'Overdue';
 
   @override
+  String loans_overdueSince(Object date) {
+    return 'Overdue since $date';
+  }
+
+  @override
   String get loans_totalPayable => '返済総額';
 
   @override

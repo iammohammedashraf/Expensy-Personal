@@ -266,6 +266,19 @@ void main() {
           reason: 'the 100 left the account and the 100 bill went: net zero');
     });
 
+
+    test('3d: a part payment leaves the shortfall still asked for', () async {
+      final l = await addLoan();
+      await app.payLoanInstallment(l, amount: 40, date: DateTime(2026, 1, 5));
+
+      expect(app.loanMonthSettled(liveLoan(l.id), DateTime(2026, 1, 1)), isFalse,
+          reason: '40 of 100 does not close the month');
+      final jan = loanItemsFor(DateTime(2026, 1, 6), DateTime(2026, 1, 1));
+      expect(jan.single.amount, closeTo(60, 0.01));
+      final overdue = app.overdueLoanInstalments(today: DateTime(2026, 1, 15));
+      expect(overdue.single.amount, closeTo(60, 0.01));
+    });
+
     test('3b: skipping January also takes it out', () async {
       final l = await addLoan();
       await app.skipLoanInstallment(l, date: DateTime(2026, 1, 3));
@@ -381,6 +394,29 @@ void main() {
     });
   });
 
+
+  group('item 10 - one figure and one date, describing one instalment', () {
+    test('10a: the pair names the earliest unsettled instalment', () async {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final l = await addLoan(
+        principal: 1200,
+        months: 12,
+        day: today.day,
+        start: today.subtract(const Duration(days: 40)),
+        fixedInterest: 120,
+        timing: 'upfront',
+      );
+      final due = app.loanEarliestUnsettledDay(liveLoan(l.id));
+      expect(due, isNotNull);
+      expect(due!.isBefore(today), isTrue,
+          reason: 'the earliest unsettled instalment is last month, not today');
+      expect(app.loanInstalmentAmount(liveLoan(l.id), due), closeTo(220, 0.01));
+      expect(app.loanNextInstalmentAmount(liveLoan(l.id)), closeTo(220, 0.01),
+          reason: 'the date and the figure must name the same instalment');
+    });
+  });
+
   group('item 11 - no loan may end its schedule with a balance nothing asks for',
       () {
     test('11a: skipping the last instalment closes the loan at zero', () async {
@@ -392,10 +428,14 @@ void main() {
           amount: 100, date: DateTime(2026, 3, 10));
       await app.skipLoanInstallment(liveLoan(l.id), date: DateTime(2026, 4, 10));
 
+      // A skip is not a payment: 100 is still owed, so the loan must stay
+      // open and the balance must have a month asking for it.
       final after = liveLoan(l.id);
-      final remaining = app.loanRemaining(after);
-      expect(after.isSettled, isTrue,
-          reason: 'the schedule is exhausted; nothing can ever collect $remaining');
+      expect(after.isSettled, isFalse,
+          reason: 'settling here would delete the 100 he still owes');
+      expect(app.loanRemaining(after), closeTo(100, 0.01));
+      expect(app.loansDueOnDay(DateTime(2026, 5, 10)).length, 1,
+          reason: 'the last skip moved the date on rather than stranding the 100');
     });
 
     test('11b: skipping an early instalment leaves the rest still asking',
