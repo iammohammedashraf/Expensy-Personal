@@ -392,9 +392,9 @@ class _PaymentConfirmSheetState extends State<_PaymentConfirmSheet> {
                               widget.askAmount
                                   ? parseAmountText(_amtCtrl.text)
                                   : null,
-                              feeAmount: _feeTarget == 'same'
-                                  ? (parseAmountText(_feeText) ?? 0)
-                                  : (parseAmountText(_feeText) ?? 0),
+                              // The amount is the amount whichever account
+                              // pays it; the target only decides which one.
+                              feeAmount: parseAmountText(_feeText) ?? 0,
                               feeAccountId: _feeTarget == 'other'
                                   ? _feeOtherId
                                   : widget.choice?.accountId)),
@@ -560,6 +560,9 @@ Future<bool> payRecurringWithConfirm(
         feeAccountId: feeAccountId);
     return true;
   } on RatesUnavailableException catch (e) {
+    if (context.mounted) showAppSnackbar(context, e.message);
+    return false;
+  } on FeeWithoutTransactionException catch (e) {
     if (context.mounted) showAppSnackbar(context, e.message);
     return false;
   }

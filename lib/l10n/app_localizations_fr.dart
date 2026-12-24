@@ -5263,9 +5263,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get add_transaction_hideKeypad => 'Hide keypad';
 
   @override
-  String get add_transaction_transferFeeOptional => 'Transfer fee (optional)';
-
-  @override
   String get add_transaction_feeChargedTo => 'Fee charged to';
 
   @override

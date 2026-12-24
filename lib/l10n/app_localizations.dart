@@ -9012,12 +9012,6 @@ abstract class AppLocalizations {
   /// **'Hide keypad'**
   String get add_transaction_hideKeypad;
 
-  /// No description provided for @add_transaction_transferFeeOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Transfer fee (optional)'**
-  String get add_transaction_transferFeeOptional;
-
   /// No description provided for @add_transaction_feeChargedTo.
   ///
   /// In en, this message translates to:

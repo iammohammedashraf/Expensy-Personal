@@ -206,17 +206,12 @@ class EntryFeeChip extends StatelessWidget {
   final Color accent;
   final VoidCallback? onTap;
 
-  /// Says why the chip is not offered, when it is not: a payment in cash has
-  /// no account to charge, so it has no fee either.
-  final String? disabledHint;
-
   const EntryFeeChip({
     super.key,
     required this.amountText,
     required this.currency,
     required this.accent,
     this.onTap,
-    this.disabledHint,
   });
 
   @override

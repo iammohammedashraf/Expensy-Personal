@@ -112,9 +112,8 @@ void main() {
     await app.markRecurringPaid(r, paidAt: r.nextDate);
 
     expect(before - app.accountById('acc_cib')!.balance, closeTo(500, 0.01));
-    expect(
-        app.transactions.where(
-            (t) => t.feeGroupId != null && t.recurringId == r.id),
-        isEmpty);
+    expect(app.transactions.where((t) => t.feeGroupId != null), isEmpty,
+        reason: 'no fee was asked for, so no fee row exists at all - a fee row '
+            'carries no recurringId, so it can only be found by its link');
   });
 }

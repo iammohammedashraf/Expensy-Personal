@@ -10,6 +10,8 @@ import '../l10n/app_localizations.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/ember.dart';
+import 'entry_fee_sheet.dart';
 import 'payment_sheets.dart';
 import 'shared_widgets.dart';
 
@@ -49,6 +51,11 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
   late bool _paid;
   String? _accountId;
   bool _noTx = false;
+  // The fee on a payout: what it is, and where it is charged. A payout is
+  // money in, so the charge comes off what arrived.
+  String _feeText = '';
+  String _feeTarget = 'same';
+  String? _feeOtherId;
   late final TextEditingController _amountCtrl;
   late final TextEditingController _noteCtrl;
 
@@ -102,6 +109,30 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
     super.dispose();
   }
 
+  Future<void> _openFeeSheet() async {
+    final app = context.read<AppProvider>();
+    final currency = widget.circle.currency.isEmpty
+        ? app.settings.currency
+        : widget.circle.currency;
+    final res = await showEntryFeeSheet(
+      context,
+      amountText: _feeText,
+      target: _feeTarget,
+      otherId: _feeOtherId,
+      currency: currency,
+      sameAccountName: _accountId == null
+          ? currency
+          : (app.accountById(_accountId!)?.name ?? currency),
+      accounts: app.spendableAccounts,
+    );
+    if (res == null) return;
+    setState(() {
+      _feeText = res.amountText;
+      _feeTarget = res.target;
+      _feeOtherId = res.otherId;
+    });
+  }
+
   Future<void> _save() async {
     final app = context.read<AppProvider>();
     final nav = Navigator.of(context);
@@ -115,18 +146,24 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
         return;
       }
       if (_accountId == null || amount == null || amount <= 0) return;
+      final fee = parseAmountText(_feeText) ?? 0;
+      final feeAcc = _feeTarget == 'other' ? _feeOtherId : _accountId;
       if (_isEditPayout) {
         await app.editGam3yaPayout(g,
             accountId: _accountId!,
             date: _at,
             amount: amount,
-            notes: _noteCtrl.text.trim());
+            notes: _noteCtrl.text.trim(),
+            feeAmount: fee,
+            feeAccountId: feeAcc);
       } else {
         await app.receiveGam3yaPayout(g,
             accountId: _accountId!,
             date: _at,
             amount: amount,
-            notes: _noteCtrl.text.trim());
+            notes: _noteCtrl.text.trim(),
+            feeAmount: fee,
+            feeAccountId: feeAcc);
       }
     } else if (_isEdit) {
       if (_paid && !_noTx && (_accountId == null || amount == null || amount <= 0)) return;
@@ -223,6 +260,22 @@ class _Gam3yaLogSheetState extends State<_Gam3yaLogSheet> {
                 onNoTransaction: (v) => setState(() => _noTx = v),
               ),
               const SizedBox(height: 14),
+              // The fee sits under the account, because that is where it is
+              // charged. A payout marked received with no transaction has no
+              // account to charge, so it has no fee line either.
+              if (_isPayout && !(_noTx && !_isEditPayout))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: EntryFeeChip(
+                    key: const Key('gam3yaPayoutFee'),
+                    amountText: _feeText,
+                    currency: widget.circle.currency.isEmpty
+                        ? app.settings.currency
+                        : widget.circle.currency,
+                    accent: Ember.accent,
+                    onTap: _openFeeSheet,
+                  ),
+                ),
             ],
             DateTimeFields(value: _at, onChanged: (v) => setState(() => _at = v)),
             const SizedBox(height: 14),

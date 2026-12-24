@@ -55,6 +55,21 @@ import '../services/reminder_switches.dart';
 // Thrown when a cross-currency transaction or transfer is attempted before
 // live or cached exchange rates have loaded.
 /// Thrown when a loan payment is larger than what is still owed on the loan.
+/// A fee was given to a payment that posts nothing.
+///
+/// A payment in cash, or one marked plan-side only, moves no account, so there
+/// is no account to charge and no transaction for the fee row to belong to.
+/// The refusal is a type the sheet can catch and say, not a bare StateError
+/// thrown into a tap handler.
+class FeeWithoutTransactionException implements Exception {
+  const FeeWithoutTransactionException();
+  String get message =>
+      'An extra fee needs the payment to come out of an account. Cash has no '
+      'bank charge, so the fee is cleared when a payment is paid in cash.';
+  @override
+  String toString() => 'FeeWithoutTransactionException: $message';
+}
+
 class LoanOverpaymentException implements Exception {
   final double remaining;
   final String currency;
@@ -4056,9 +4071,7 @@ class AppProvider extends ChangeNotifier {
     // A payment that posts nothing has no account to charge a fee to, and a
     // fee accepted there would be a fee that silently vanished.
     if (noTransaction && feeAmount > 0) {
-      throw StateError(
-          'A fee needs the payment to post a transaction: noTransaction '
-          'payments carry none.');
+      throw const FeeWithoutTransactionException();
     }
     // A variable-amount item (amount 0) is paid with the amount confirmed now.
     final r = (amount != null && amount > 0 && amount != r0.amount)
@@ -6065,11 +6078,21 @@ class AppProvider extends ChangeNotifier {
       {required String accountId,
       required DateTime date,
       required double amount,
-      String notes = ''}) async {
+      String notes = '',
+      double feeAmount = 0,
+      String? feeAccountId}) async {
+    // The payout's transaction is replaced rather than edited, and its fee row
+    // goes with the old one, so the fee has to be handed to the new payout or
+    // an edit would quietly delete it.
     await undoGam3yaPayout(g);
     final fresh = gam3yas.firstWhere((x) => x.id == g.id);
     await receiveGam3yaPayout(fresh,
-        accountId: accountId, date: date, amount: amount, notes: notes);
+        accountId: accountId,
+        date: date,
+        amount: amount,
+        notes: notes,
+        feeAmount: feeAmount,
+        feeAccountId: feeAccountId);
   }
 
   /// Flags the payout received without creating a transaction or touching any
@@ -6087,7 +6110,9 @@ class AppProvider extends ChangeNotifier {
       {required String accountId,
       required DateTime date,
       double? amount,
-      String notes = ''}) async {
+      String notes = '',
+      double feeAmount = 0,
+      String? feeAccountId}) async {
     await _serializeMutation(() async {
       final currency = g.currency.isEmpty ? settings.currency : g.currency;
       final tx = AppTransaction(
@@ -6105,6 +6130,20 @@ class AppProvider extends ChangeNotifier {
       await DBHelper.applyTransactionWithBalance(tx, delta);
       _patchAccountBalance(balanceAccountIdFor(tx.accountId), delta);
       _insertTransactionInMemory(tx);
+      // The charge the bank took on the way in: a row inside the payout, in
+      // the extra-fees category, debited from the account it was given. The
+      // payout still reads as the money that arrived; the fee is what it cost.
+      if (feeAmount > 0) {
+        final feeTx = _buildFeeTx(
+          parent: tx,
+          feeAmount: feeAmount,
+          feeAccountId: feeAccountId ?? tx.accountId,
+        );
+        final feeBalId = balanceAccountIdFor(feeTx.accountId);
+        await DBHelper.applyTransactionWithBalance(feeTx, -feeAmount);
+        _patchAccountBalance(feeBalId, -feeAmount);
+        _insertTransactionInMemory(feeTx);
+      }
       // Link the payout transaction to its circle (monthIndex -1 = payout).
       await DBHelper.insertGam3yaPayment(Gam3yaPaymentRecord(
         id: newId(),

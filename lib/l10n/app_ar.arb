@@ -1757,7 +1757,6 @@
   "lended_paidOf": "سُدّد {paid} من {total}",
   "lended_overdueIOwe": "متأخر عليك",
   "add_transaction_hideKeypad": "إخفاء لوحة الأرقام",
-  "add_transaction_transferFeeOptional": "رسوم التحويل (اختياري)",
   "add_transaction_feeChargedTo": "تُخصم الرسوم من",
   "add_transaction_feeOtherAccount": "حساب آخر",
   "cat_sys_transfer_fee": "الرسوم الإضافية",

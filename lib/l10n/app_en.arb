@@ -3104,7 +3104,6 @@
   },
   "lended_overdueIOwe": "Overdue, you owe",
   "add_transaction_hideKeypad": "Hide keypad",
-  "add_transaction_transferFeeOptional": "Transfer fee (optional)",
   "add_transaction_feeChargedTo": "Fee charged to",
   "add_transaction_feeOtherAccount": "Other account",
   "cat_sys_transfer_fee": "Extra fees",

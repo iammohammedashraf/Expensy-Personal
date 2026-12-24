@@ -5244,9 +5244,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get add_transaction_hideKeypad => 'إخفاء لوحة الأرقام';
 
   @override
-  String get add_transaction_transferFeeOptional => 'رسوم التحويل (اختياري)';
-
-  @override
   String get add_transaction_feeChargedTo => 'تُخصم الرسوم من';
 
   @override
