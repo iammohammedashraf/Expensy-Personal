@@ -20,6 +20,15 @@ import '../utils/numerals.dart';
 import '../utils/snackbar.dart';
 import '../widgets/transactions/transaction_detail_sheet.dart';
 import 'account_detail_screen.dart';
+import '../theme/glass.dart';
+import '../widgets/certificate_sheet.dart';
+import '../widgets/preset_sheet.dart';
+import '../widgets/savings_goal_sheet.dart';
+import 'accounts_screen.dart';
+import 'gam3ya_screen.dart';
+import 'lended_screen.dart';
+import 'loans_screen.dart';
+import 'recurring_screen.dart';
 import 'add_transaction_screen.dart';
 import 'assets_screen.dart';
 import 'backup_screen.dart';
@@ -30,6 +39,7 @@ import 'gam3ya_detail_screen.dart';
 import 'lended_person_screen.dart';
 import 'loan_detail_screen.dart';
 import 'recurring_detail_screen.dart';
+import 'presets_screen.dart';
 import 'savings_goal_detail_screen.dart';
 import 'trash_screen.dart';
 import 'wishlist_screen.dart';
@@ -135,6 +145,36 @@ String activityTime(DateTime at) {
   return Numerals.digits('$h:$m');
 }
 
+/// One helper for a label made of a figure, a currency and a name, used
+/// everywhere this round draws one: the log row and the confirmation.
+///
+/// The string is isolated as a single left-to-right run, so Arabic cannot pull
+/// the currency in front of the figure, and it is drawn with an explicit
+/// left-to-right direction so the truncation ellipsis lands at the logical end
+/// instead of in front of the amount. The line is then aligned to the row's own
+/// start, which is the right in Arabic and the left in English; the action and
+/// the time under it stay in the screen's direction.
+String activityLabelRun(String label) => '\u2068$label\u2069';
+
+Widget activityLabelText(
+  BuildContext context,
+  String label, {
+  TextStyle? style,
+  int? maxLines,
+}) {
+  final rtl = Directionality.of(context) == TextDirection.rtl;
+  return Directionality(
+    textDirection: TextDirection.ltr,
+    child: Text(
+      activityLabelRun(label),
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+      textAlign: rtl ? TextAlign.right : TextAlign.left,
+      style: style,
+    ),
+  );
+}
+
 /// Whether a row's object still exists and the app has a delete for its kind.
 bool activityCanAct(ActivityEntry e) =>
     e.action != 'deleted' &&
@@ -149,6 +189,15 @@ bool activityCanEdit(ActivityEntry e) => const {
       'category',
       'budget',
       'asset',
+      'account',
+      'loan',
+      'person',
+      'goal',
+      'gam3ya',
+      'certificate',
+      'recurring',
+      'wishlist',
+      'preset',
     }.contains(e.kind) &&
     activityCanAct(e);
 
@@ -334,6 +383,82 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
         }
         AssetsScreen.openAssetSheet(context, existing: a);
         break;
+      case 'account':
+        final a = app.accountById(id);
+        if (a == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        AccountsScreen.openSheet(context, existing: a);
+        break;
+      case 'loan':
+        final l = app.loans.where((x) => x.id == id).firstOrNull;
+        if (l == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        await showGlassSheet<void>(
+            context, builder: (_) => LoanSheet(existing: l));
+        break;
+      case 'person':
+        final p = app.lendedPeople.where((x) => x.id == id).firstOrNull;
+        if (p == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        await showGlassSheet<void>(
+            context, builder: (_) => LendedPersonSheet(existing: p));
+        break;
+      case 'goal':
+        final g = app.savingsGoals.where((x) => x.id == id).firstOrNull;
+        if (g == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        await showGlassSheet<void>(
+            context, builder: (_) => SavingsGoalSheet(existing: g));
+        break;
+      case 'gam3ya':
+        final g = app.gam3yas.where((x) => x.id == id).firstOrNull;
+        if (g == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        await openGam3yaSheet(context, g);
+        break;
+      case 'certificate':
+        final c = app.certificates.where((x) => x.id == id).firstOrNull;
+        if (c == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        await showGlassSheet<void>(context,
+            builder: (_) => EmberTheme(child: CertificateSheet(existing: c)));
+        break;
+      case 'recurring':
+        final r = app.recurring.where((x) => x.id == id).firstOrNull;
+        if (r == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        openRecurringSheet(context, existing: r);
+        break;
+      case 'wishlist':
+        final w = app.wishlist.where((x) => x.id == id).firstOrNull;
+        if (w == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        WishlistScreen.openSheet(context, existing: w);
+        break;
+      case 'preset':
+        final p = app.presets.where((x) => x.id == id).firstOrNull;
+        if (p == null) {
+          if (context.mounted) showAppSnackbar(context, l10n.activity_gone);
+          return;
+        }
+        await PresetSheet.show(context, existing: p);
+        break;
     }
   }
 
@@ -366,13 +491,13 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
                             size: 15, color: Ember.accentSoft),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
-                            e.label.isEmpty
-                                ? activityActionLabel(l10n, e.action)
-                                : e.label,
-                            style: const TextStyle(
-                                fontSize: 13, color: Ember.text),
-                          ),
+                          child: e.label.isEmpty
+                              ? Text(activityActionLabel(l10n, e.action),
+                                  style: const TextStyle(
+                                      fontSize: 13, color: Ember.text))
+                              : activityLabelText(ctx, e.label,
+                                  style: const TextStyle(
+                                      fontSize: 13, color: Ember.text)),
                         ),
                       ],
                     ),
@@ -531,13 +656,20 @@ class _ActivityRow extends StatelessWidget {
         // The label is a figure, a currency and a name in one string: without
         // isolating it, Arabic bidi puts the currency in front of the figure
         // and strands the ellipsis on the wrong side.
-        title: Text(
-          label.isEmpty ? subtitle : '\u2068$label\u2069',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-              fontSize: 13.5, fontWeight: FontWeight.w700, color: Ember.text),
-        ),
+        title: label.isEmpty
+            ? Text(subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: Ember.text))
+            : activityLabelText(context, label,
+                maxLines: 1,
+                style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: Ember.text)),
         subtitle: Text(
           '${label.isEmpty ? '' : '$subtitle · '}${activityTime(entry.at)}',
           style: const TextStyle(fontSize: 11.5, color: Ember.muted),
@@ -599,9 +731,11 @@ Future<void> openActivityEntry(BuildContext context, ActivityEntry e) async {
       final t = app.transactions.where((x) => x.id == id).firstOrNull;
       if (t == null) break;
       // A transaction lives on the Transactions tab, so go there rather than
-      // covering it with its own card: the row lights up where it sits.
+      // covering it with its own card: the list scrolls the row into view and
+      // then lights it up, so a payment far down the ledger is seen and not
+      // lit where nobody can look.
       if (app.goToTab('transactions')) {
-        app.requestHighlight('transaction', id);
+        app.requestReveal('transaction', id);
       } else {
         await showTransactionDetailSheet(context, transaction: t);
       }
@@ -654,6 +788,17 @@ Future<void> openActivityEntry(BuildContext context, ActivityEntry e) async {
         await Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => LendedPersonScreen(person: p)));
       }
+      break;
+    case 'lended':
+      // A lent or borrowed amount is a row on the same ledger.
+      if (app.goToTab('transactions')) {
+        app.requestReveal('lended', id);
+      }
+      break;
+    case 'preset':
+      app.requestHighlight('preset', id);
+      await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const PresetsScreen()));
       break;
     case 'gam3ya':
       app.requestHighlight('gam3ya', id);

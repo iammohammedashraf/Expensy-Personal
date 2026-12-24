@@ -92,6 +92,69 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   // New selections & advanced filters
   final Set<String> _selectedIds = {};
 
+  // Bringing a row into view for the activity log: the controller the list
+  // scrolls with, and the keys the rows register themselves under.
+  final ScrollController _scroll = ScrollController();
+  final Map<String, GlobalKey> _rowKeys = {};
+  AppProvider? _revealApp;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final app = context.read<AppProvider>();
+    if (app != _revealApp) {
+      _revealApp?.revealNotifier.removeListener(_onReveal);
+      _revealApp = app;
+      app.revealNotifier.addListener(_onReveal);
+      _onReveal();
+    }
+  }
+
+  @override
+  void dispose() {
+    _revealApp?.revealNotifier.removeListener(_onReveal);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onReveal() {
+    final app = _revealApp;
+    final req = app?.reveal;
+    if (app == null || req == null || !mounted) return;
+    final cut = req.indexOf(':');
+    if (cut < 0) return;
+    final kind = req.substring(0, cut);
+    final id = req.substring(cut + 1);
+    if (kind != 'transaction' && kind != 'lended') return;
+    app.clearReveal();
+    _revealRow(app, kind, id);
+  }
+
+  /// Walks the list down until the row exists, brings it into view, and only
+  /// then asks for the highlight: a row lit while it is still off screen is a
+  /// flash nobody sees. Bounded, so a row that is not in this list ends the
+  /// walk instead of spinning.
+  Future<void> _revealRow(AppProvider app, String kind, String id) async {
+    for (var step = 0; step < 40; step++) {
+      if (!mounted) return;
+      final ctx = _rowKeys[id]?.currentContext;
+      if (ctx != null) {
+        await Scrollable.ensureVisible(ctx,
+            alignment: 0.35, duration: const Duration(milliseconds: 220));
+        if (mounted) app.requestHighlight(kind, id);
+        return;
+      }
+      if (!_scroll.hasClients) break;
+      final pos = _scroll.position;
+      final next = (pos.pixels + pos.viewportDimension * 0.8)
+          .clamp(0.0, pos.maxScrollExtent);
+      if ((next - pos.pixels).abs() < 1) break;
+      _scroll.jumpTo(next);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (mounted) app.requestHighlight(kind, id);
+  }
+
   // A day ahead of today reads as closed and opens itself once 48 hours or
   // less remain before it. These two sets remember what he did by hand.
   final Set<String> _daysClosedByHand = {};
@@ -690,6 +753,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                       subMessage: l10n.transactions_tapPlusToAddOne,
                     )
                   : ListView.builder(
+                      controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(0, 6, 0, 140),
                       itemCount: keys.length,
                       itemBuilder: (_, i) {
@@ -1048,7 +1112,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
     if (id == null) return child;
     return FlashOnTarget(
-      key: ValueKey('flash_$kind-$id'),
+      // One stable key per row, so the reveal can find it after a scroll.
+      key: _rowKeys.putIfAbsent(id, () => GlobalKey()),
       kind: kind,
       id: id,
       radius: 14,

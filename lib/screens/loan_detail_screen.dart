@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../widgets/flash_on_target.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../widgets/shared_widgets.dart';
@@ -153,7 +154,13 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
         screenId: 'debts',
         child: Column(
         children: [
-          // Header Summary Card
+          // A tap from the activity log names this loan by id, and the
+          // summary card says "I am here" once.
+          FlashOnTarget(
+            kind: 'loan',
+            id: widget.loan.id,
+            radius: 20,
+            child: // Header Summary Card
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
@@ -233,6 +240,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                   ],
                 ),
               ),
+            ),
             ),
           ),
 

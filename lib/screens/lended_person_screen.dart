@@ -1,6 +1,7 @@
 // lib/screens/lended_person_screen.dart
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../utils/record_time.dart';
 import '../utils/snackbar.dart';
 import '../l10n/app_localizations.dart';
@@ -94,7 +95,13 @@ class LendedPersonScreen extends StatelessWidget {
         ],
       ),
       body: Column(children: [
-        Padding(
+        // A tap from the activity log names this person by id, and the
+        // card at the top says "I am here" once.
+        FlashOnTarget(
+          kind: 'person',
+          id: current.id,
+          radius: 20,
+          child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Container(
             width: double.infinity,
@@ -142,6 +149,7 @@ class LendedPersonScreen extends StatelessWidget {
                         color: balColor)),
               ),
             ]),
+          ),
           ),
         ),
         Expanded(

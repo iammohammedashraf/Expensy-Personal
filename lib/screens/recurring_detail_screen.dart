@@ -3,6 +3,7 @@
 // Follows Material 3 and AMOLED surface conventions via popupSurfaceColor(cs) and semantic constants.
 // All state mutations and queries route through AppProvider to preserve UI-DB decoupling.
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
 import '../widgets/payment_sheets.dart';
 import 'package:provider/provider.dart';
@@ -192,7 +193,13 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: staggerChildren([
-          // Header Summary Card
+          // A tap from the activity log names this payment by id, and the
+          // summary card says "I am here" once.
+          FlashOnTarget(
+            kind: 'recurring',
+            id: widget.recurring.id,
+            radius: 20,
+            child: // Header Summary Card
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Container(
@@ -290,6 +297,7 @@ class _RecurringDetailScreenState extends State<RecurringDetailScreen> {
                   ],
                 ],
               ),
+            ),
             ),
           ),
           

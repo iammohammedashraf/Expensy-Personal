@@ -8174,6 +8174,23 @@ class AppProvider extends ChangeNotifier {
     highlightNotifier.value = null;
   }
 
+  /// A request for a list to bring one of its rows into view before anything
+  /// lights up. Held as "kind:id" so a screen can ignore what is not its own.
+  /// The screen that scrolls it into view then asks for the highlight itself,
+  /// which is what stops a row being lit while it is still off screen.
+  String? reveal;
+  final ValueNotifier<String?> revealNotifier = ValueNotifier<String?>(null);
+
+  void requestReveal(String kind, String id) {
+    reveal = '$kind:$id';
+    revealNotifier.value = reveal;
+  }
+
+  void clearReveal() {
+    reveal = null;
+    revealNotifier.value = null;
+  }
+
   /// Index of tab [id] in the user's current layout, or null when hidden.
   int? navTabIndexOf(String id) => mainTabIndex(id);
 

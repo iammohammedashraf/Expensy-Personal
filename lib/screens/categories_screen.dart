@@ -1,5 +1,6 @@
 // lib/screens/categories_screen.dart
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/category_icon_picker.dart';
 import '../utils/category_icon_catalog.dart';
 import 'transactions_screen.dart';
@@ -125,9 +126,16 @@ class CategoriesScreen extends StatelessWidget {
             },
             itemBuilder: (context, i) => Container(
               key: ValueKey(expenses[i].id),
-              child: _CatTile(
-                cat: expenses[i],
-                subcategories: app.subcategoriesOf(expenses[i].id),
+              // A tap from the activity log names this category by id, and its
+              // row says "I am here" once.
+              child: FlashOnTarget(
+                kind: 'category',
+                id: expenses[i].id,
+                radius: 14,
+                child: _CatTile(
+                  cat: expenses[i],
+                  subcategories: app.subcategoriesOf(expenses[i].id),
+                ),
               ),
             ),
           ),
@@ -145,9 +153,16 @@ class CategoriesScreen extends StatelessWidget {
             },
             itemBuilder: (context, i) => Container(
               key: ValueKey(incomes[i].id),
-              child: _CatTile(
-                cat: incomes[i],
-                subcategories: app.subcategoriesOf(incomes[i].id),
+              // A tap from the activity log names this category by id, and its
+              // row says "I am here" once.
+              child: FlashOnTarget(
+                kind: 'category',
+                id: incomes[i].id,
+                radius: 14,
+                child: _CatTile(
+                  cat: incomes[i],
+                  subcategories: app.subcategoriesOf(incomes[i].id),
+                ),
               ),
             ),
           ),

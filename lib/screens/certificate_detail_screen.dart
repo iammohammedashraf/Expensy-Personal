@@ -3,6 +3,7 @@
 // action that ends it. Ember: warm ground, near-black cards, mint for the
 // interest it brings in.
 import 'package:flutter/material.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/motion.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
@@ -149,7 +150,13 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                 children: staggerChildren([
                   // ── What it holds ───────────────────────────────────
-                  EmberCard(
+                  // A tap from the activity log names this certificate by id, and
+                  // the hero card says "I am here" once.
+                  FlashOnTarget(
+                    kind: 'certificate',
+                    id: _cert.id,
+                    radius: 20,
+                    child: EmberCard(
                     hero: true,
                     tint: settled ? null : Ember.income,
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
@@ -253,6 +260,7 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                           ],
                         ),
                       ],
+                    ),
                     ),
                   ),
 
