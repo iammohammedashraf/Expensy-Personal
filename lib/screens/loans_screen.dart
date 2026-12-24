@@ -3,6 +3,9 @@ import '../utils/record_time.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
 import '../providers/app_provider.dart';
+import '../widgets/entry_card.dart';
+import '../utils/haptics.dart';
+import '../widgets/app_numeric_keypad.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/fintech_components.dart';
 import '../theme/app_theme.dart';
@@ -273,7 +276,6 @@ class LoanSheet extends StatefulWidget {
 }
 
 class _LoanSheetState extends State<LoanSheet> {
-  final _formKey = GlobalKey<FormState>();
   late String _name;
   late double _principal;
   late String _currency;
@@ -311,6 +313,7 @@ class _LoanSheetState extends State<LoanSheet> {
     _reminderDay = ex?.reminderDay ?? 1;
     _reminderTime = ex?.reminderTime ?? '09:00';
     _notes = ex?.notes ?? '';
+    _initControllers();
   }
 
   int get _durationMonths {
@@ -344,494 +347,488 @@ class _LoanSheetState extends State<LoanSheet> {
       ? _principal / _durationMonths + _totalInterest
       : _monthlyPayment;
 
+  bool _submitted = false;
+  bool _showKeypad = true;
+
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _principalCtrl;
+  late final TextEditingController _rateCtrl;
+  late final TextEditingController _fixedCtrl;
+  late final TextEditingController _notesCtrl;
+
+  void _initControllers() {
+    _nameCtrl = TextEditingController(text: _name);
+    _principalCtrl = TextEditingController(
+        text: _principal > 0 ? _principal.toStringAsFixed(2) : '');
+    _rateCtrl =
+        TextEditingController(text: _interestRate?.toString() ?? '');
+    _fixedCtrl =
+        TextEditingController(text: _interestFixed?.toString() ?? '');
+    _notesCtrl = TextEditingController(text: _notes);
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _principalCtrl.dispose();
+    _rateCtrl.dispose();
+    _fixedCtrl.dispose();
+    _notesCtrl.dispose();
+    super.dispose();
+  }
+
+  /// The rules the form's validators carried, one for one: a name, a principal
+  /// above zero, and - only when the field has something in it - an interest
+  /// rate or a fixed interest that is a number and not negative.
+  bool _validate() {
+    final principal = parseAmountText(_principalCtrl.text);
+    final rate = _rateCtrl.text.trim().isEmpty
+        ? 0.0
+        : parseAmountText(_rateCtrl.text);
+    final fixed = _fixedCtrl.text.trim().isEmpty
+        ? 0.0
+        : parseAmountText(_fixedCtrl.text);
+    setState(() => _submitted = true);
+    return _nameCtrl.text.trim().isNotEmpty &&
+        principal != null &&
+        principal > 0 &&
+        rate != null &&
+        rate >= 0 &&
+        fixed != null &&
+        fixed >= 0;
+  }
+
+  /// What the form's onChanged handlers kept in state, read back from the rows
+  /// at the moment of saving.
+  void _syncState() {
+    _name = _nameCtrl.text.trim();
+    _principal = parseAmountText(_principalCtrl.text) ?? 0;
+    _interestRate =
+        _rateCtrl.text.trim().isEmpty ? null : parseAmountText(_rateCtrl.text);
+    _interestFixed = _fixedCtrl.text.trim().isEmpty
+        ? null
+        : parseAmountText(_fixedCtrl.text);
+    _notes = _notesCtrl.text.trim();
+  }
+
+  Future<void> _save() async {
+    if (!_validate()) return;
+    _syncState();
+    final app = context.read<AppProvider>();
+
+    final loan = Loan(
+      id: widget.existing?.id ?? app.newId(),
+      name: _name,
+      principal: _principal,
+      currency: _currency,
+      startDate: _startDate,
+      endDate: _endDate,
+      interestRate: _interestMode == 'percent' ? _interestRate : null,
+      interestMode: _interestMode,
+      interestFixed: _interestMode == 'fixed' ? _interestFixed : null,
+      interestTiming: _interestTiming,
+      accountId: _accountId,
+      transferAccountId: _transferAccountId,
+      reminderEnabled: _reminderEnabled,
+      reminderDay: _reminderDay,
+      reminderTime: _reminderTime,
+      isSettled: widget.existing?.isSettled ?? false,
+      notes: _notes,
+      createdAt: widget.existing?.createdAt,
+    );
+
+    if (widget.existing == null) {
+      await app.addLoan(loan);
+    } else {
+      await app.updateLoan(loan);
+    }
+
+    if (mounted) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-
+    final localeName = Localizations.localeOf(context).languageCode;
     final accountsList = app.spendableAccounts;
+    final kbOpen = MediaQuery.viewInsetsOf(context).bottom > 100;
+    final showPad = _showKeypad && !kbOpen;
+    final principal = parseAmountText(_principalCtrl.text) ?? 0;
+    final principalBad = _submitted && principal <= 0;
+    final fromAcc = _accountId == null ? null : app.accountById(_accountId!);
+    final toAcc = _transferAccountId == null
+        ? null
+        : app.accountById(_transferAccountId!);
 
-    return Form(
-      key: _formKey,
-      child: SheetShell(
-        showHandle: true,
-        title: widget.existing == null ? l10n.loans_addLoan : l10n.loans_editLoan,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-
-              // Loan Name
-              TextFormField(
-                initialValue: _name,
-                decoration: InputDecoration(
-                  labelText: l10n.loans_loanName,
-                  prefixIcon: const Icon(Icons.label_outline),
+    return EntryCard(
+      title: widget.existing == null ? l10n.loans_addLoan : l10n.loans_editLoan,
+      hero: EntryAmountHero(
+        controller: _principalCtrl,
+        currencyLabel: emberCurrencyLabel(_currency, localeName),
+        eyebrow: l10n.loans_amount,
+        meta: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
+        accent: Ember.transfer,
+        dotColor: Ember.transfer,
+        onTapAmount: () {
+          FocusScope.of(context).unfocus();
+          setState(() => _showKeypad = true);
+        },
+        onTapCurrency: () async {
+          final picked = await showCurrencyPicker(context, current: _currency);
+          if (picked != null && mounted) setState(() => _currency = picked);
+        },
+        errorText: principalBad ? l10n.error_required : null,
+      ),
+      underHero: [
+        // How the interest is stated, under the principal it applies to.
+        EntryPills(
+          label: null,
+          accent: Ember.transfer,
+          options: [
+            EntryPillOption(
+              label: l10n.loans_interestModePercent,
+              selected: _interestMode == 'percent',
+              color: Ember.transfer,
+              onTap: () => setState(() => _interestMode = 'percent'),
+            ),
+            EntryPillOption(
+              label: l10n.loans_interestModeFixed,
+              selected: _interestMode == 'fixed',
+              color: Ember.transfer,
+              onTap: () => setState(() => _interestMode = 'fixed'),
+            ),
+          ],
+        ),
+      ],
+      rows: [
+        EntryTextRow(
+          icon: Icons.label_outline,
+          label: l10n.loans_loanName,
+          controller: _nameCtrl,
+          hint: l10n.loans_loanName,
+          accent: Ember.transfer,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryChoiceRow(
+          icon: Icons.calendar_today_outlined,
+          label: l10n.loans_startDate,
+          value: AppDate('d MMM yyyy', localeName).format(_startDate),
+          placeholder: l10n.savings_selectDate,
+          accent: Ember.transfer,
+          onTap: () async {
+            final res = await showDatePicker(
+              context: context,
+              initialDate: _startDate,
+              firstDate: DateTime(2000),
+              lastDate: DateTime(2100),
+            );
+            if (res != null) {
+              setState(() {
+                _startDate = keepTimeOfDay(res, _startDate);
+                if (_endDate.isBefore(_startDate)) {
+                  _endDate = _startDate.add(const Duration(days: 30));
+                }
+              });
+            }
+          },
+          trailing: ActionChip(
+            key: const Key('loanStartTime'),
+            avatar: const Icon(Icons.schedule_outlined, size: 16),
+            label: Text(recordedTimeLabel(_startDate, locale: localeName) ?? ''),
+            onPressed: () async {
+              final t = await showTimePicker(
+                  context: context,
+                  initialTime: TimeOfDay.fromDateTime(_startDate));
+              if (t != null) {
+                setState(() => _startDate = withPickedTime(_startDate, t));
+              }
+            },
+          ),
+        ),
+        EntryChoiceRow(
+          icon: Icons.event_outlined,
+          label: l10n.loans_endDate,
+          value: AppDate('d MMM yyyy', localeName).format(_endDate),
+          placeholder: l10n.savings_selectDate,
+          accent: Ember.transfer,
+          onTap: () async {
+            final res = await showDatePicker(
+              context: context,
+              initialDate: _endDate,
+              firstDate: _startDate,
+              lastDate: DateTime(2100),
+            );
+            if (res != null) setState(() => _endDate = res);
+          },
+        ),
+        if (_interestMode == 'percent')
+          EntryTextRow(
+            icon: Icons.percent_outlined,
+            label: l10n.loans_interestRateOptional,
+            controller: _rateCtrl,
+            hint: l10n.loans_interestRateOptional,
+            accent: Ember.transfer,
+            onChanged: (_) => setState(() {}),
+          )
+        else
+          EntryTextRow(
+            icon: Icons.payments_outlined,
+            label: l10n.loans_interestFixedOptional,
+            controller: _fixedCtrl,
+            hint: l10n.loans_interestFixedOptional,
+            accent: Ember.transfer,
+            onChanged: (_) => setState(() {}),
+          ),
+        if (_hasInterest)
+          EntryChoiceRow(
+            icon: Icons.schedule_outlined,
+            label: l10n.loans_interestTiming,
+            value: switch (_interestTiming) {
+              'upfront' => l10n.loans_interestTimingUpfront,
+              'deferred' => l10n.loans_interestTimingDeferred,
+              _ => l10n.loans_interestTimingAmortized,
+            },
+            placeholder: l10n.loans_interestTiming,
+            accent: Ember.transfer,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<String>(
+                context,
+                title: l10n.loans_interestTiming,
+                options: [
+                  (l10n.loans_interestTimingAmortized, 'amortized'),
+                  (l10n.loans_interestTimingUpfront, 'upfront'),
+                  (l10n.loans_interestTimingDeferred, 'deferred'),
+                ],
+                selected: _interestTiming,
+              );
+              if (picked != null) setState(() => _interestTiming = picked);
+            },
+          ),
+        EntryChoiceRow(
+          icon: Icons.account_balance_wallet_outlined,
+          label: l10n.loans_payFrom,
+          value: fromAcc?.name,
+          placeholder: '',
+          accent: Ember.transfer,
+          onTap: () async {
+            final picked = await showEmberAccountSheet(
+              context,
+              accounts: accountsList,
+              selectedId: _accountId,
+              title: l10n.loans_payFrom,
+              splitFormat: (v) => formatAmount(v, _currency),
+            );
+            if (picked?.id != null) setState(() => _accountId = picked!.id);
+          },
+        ),
+        EntryChoiceRow(
+          icon: Icons.move_down_rounded,
+          label: l10n.loans_transferTo,
+          value: toAcc?.name,
+          placeholder: '',
+          accent: Ember.transfer,
+          onTap: () async {
+            final picked = await showEmberAccountSheet(
+              context,
+              accounts: accountsList,
+              selectedId: _transferAccountId,
+              title: l10n.loans_transferTo,
+              splitFormat: (v) => formatAmount(v, _currency),
+            );
+            if (picked?.id != null) {
+              setState(() => _transferAccountId = picked!.id);
+            }
+          },
+        ),
+        EntryTextRow(
+          icon: Icons.notes_rounded,
+          label: l10n.loans_notes,
+          controller: _notesCtrl,
+          hint: l10n.loans_notes,
+          maxLines: 2,
+          accent: Ember.transfer,
+          onChanged: (_) => setState(() {}),
+        ),
+      ],
+      extras: [
+        // What the loan costs each month, read back before it is saved.
+        if (principal > 0) ...[
+          Container(
+            key: const Key('loanPreview'),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Ember.tint(Ember.transfer, 0.10),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Ember.tint(Ember.transfer, 0.3)),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(l10n.loans_monthlyPayment,
+                        style: const TextStyle(
+                            color: Ember.muted,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600)),
+                    EmberMoney(formatAmount(_monthlyPayment, _currency),
+                        size: 15,
+                        color: Ember.transfer,
+                        weight: FontWeight.w900),
+                  ],
                 ),
-                textInputAction: TextInputAction.next,
-                validator: (val) =>
-                    val == null || val.trim().isEmpty ? l10n.error_required : null,
-                onChanged: (val) => setState(() => _name = val),
-              ),
-              const SizedBox(height: 12),
-
-              // Amount & Currency Row
-              TextFormField(
-                initialValue: _principal > 0 ? _principal.toString() : '',
-                decoration: InputDecoration(
-                  labelText: l10n.loans_amount,
-                  prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
-                ),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: const [ThousandsFormatter()],
-                textInputAction: TextInputAction.next,
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return l10n.error_required;
-                  }
-                  final num = parseAmountText(val);
-                  if (num == null || num <= 0) return l10n.common_invalid;
-                  return null;
-                },
-                onChanged: (val) => setState(() => _principal = parseAmountText(val) ?? 0.0),
-              ),
-              const SizedBox(height: 16),
-
-              // Currency Picker
-              Text(l10n.accounts_currency,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelMedium
-                      ?.copyWith(letterSpacing: 1)),
-              const SizedBox(height: 8),
-              GestureDetector(
-                onTap: () async {
-                  final picked =
-                      await showCurrencyPicker(context, current: _currency);
-                  if (picked != null) setState(() => _currency = picked);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: cs.primary.withValues(alpha: 0.5)),
-                  ),
-                  child: Row(children: [
-                    Icon(Icons.monetization_on_outlined, size: 18, color: cs.primary),
-                    const SizedBox(width: 10),
-                    Expanded(
-                        child: Text(
-                            '$_currency  ${currencyInfo(_currency).symbol}  —  ${currencyInfo(_currency).name}',
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14))),
-                    const Icon(Icons.arrow_drop_down_rounded),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Duration Dates Row
-              Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () async {
-                        final res = await showDatePicker(
-                          context: context,
-                          initialDate: _startDate,
-                          firstDate: DateTime(2000),
-                          lastDate: DateTime(2100),
-                        );
-                        if (res != null) {
-                          setState(() {
-                            _startDate = keepTimeOfDay(res, _startDate);
-                            if (_endDate.isBefore(_startDate)) {
-                              _endDate = _startDate.add(const Duration(days: 30));
-                            }
-                          });
-                        }
-                      },
-                      child: InputDecorator(
-                        decoration: InputDecoration(
-                          labelText: l10n.loans_startDate,
-                          prefixIcon: const Icon(Icons.calendar_today_outlined),
-                        ),
-                        child: Text(AppDate('MMM dd, yyyy').format(_startDate)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: InkWell(
-                      onTap: () async {
-                        final res = await showDatePicker(
-                          context: context,
-                          initialDate: _endDate,
-                          firstDate: _startDate,
-                          lastDate: DateTime(2100),
-                        );
-                        if (res != null) {
-                          setState(() => _endDate = res);
-                        }
-                      },
-                      child: InputDecorator(
-                        decoration: InputDecoration(
-                          labelText: l10n.loans_endDate,
-                          prefixIcon: const Icon(Icons.event_outlined),
-                        ),
-                        child: Text(AppDate('MMM dd, yyyy').format(_endDate)),
-                      ),
-                    ),
+                if (_hasInterest) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(l10n.loans_totalPayable,
+                          style: const TextStyle(
+                              color: Ember.muted, fontSize: 11)),
+                      EmberMoney(formatAmount(_totalPayable, _currency),
+                          size: 12,
+                          color: Ember.text,
+                          weight: FontWeight.w700),
+                    ],
                   ),
                 ],
-              ),
-              InkWell(
-                key: const Key('loanStartTime'),
-                onTap: () async {
-                  final t = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay.fromDateTime(_startDate));
-                  if (t != null) {
-                    setState(() => _startDate = withPickedTime(_startDate, t));
-                  }
-                },
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 8, start: 4),
-                  child: Row(children: [
-                    Icon(Icons.schedule_outlined,
-                        size: 18, color: cs.onSurface.withValues(alpha: 0.6)),
-                    const SizedBox(width: 8),
-                    Text(
-                        '${l10n.payConfirm_time}: ${recordedTimeLabel(_startDate) ?? 'Add time'}',
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                  ]),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(top: 4, start: 4),
-                child: Text(
-                  '${l10n.loans_duration}: ${l10n.loans_durationMonths(_durationMonths)}',
-                  style: TextStyle(fontSize: 11, color: cs.onSurface.withValues(alpha: 0.6)),
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              if (_interestMode == 'percent') ...[
-                // Interest Rate (Optional)
-                TextFormField(
-                  initialValue: _interestRate != null ? _interestRate.toString() : '',
-                  decoration: InputDecoration(
-                    labelText: l10n.loans_interestRateOptional,
-                    prefixIcon: const Icon(Icons.percent_outlined),
+                if (_interestTiming == 'upfront') ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(l10n.loans_firstPayment,
+                          style: const TextStyle(
+                              color: Ember.muted, fontSize: 11)),
+                      EmberMoney(formatAmount(_firstPayment, _currency),
+                          size: 12,
+                          color: Ember.text,
+                          weight: FontWeight.w700),
+                    ],
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: const [ThousandsFormatter()],
-                  textInputAction: TextInputAction.next,
-                  validator: (val) {
-                    if (val != null && val.trim().isNotEmpty) {
-                      final num = parseAmountText(val);
-                      if (num == null || num < 0) return l10n.common_invalid;
-                    }
-                    return null;
-                  },
-                  onChanged: (val) {
-                    setState(() => _interestRate = parseAmountText(val));
-                  },
-                ),
-                const SizedBox(height: 12),
-              ],
-
-              // Interest mode: percentage of principal, or a fixed total.
-              Row(children: [
-                Expanded(
-                  child: ChoiceChip(
-                    label: Text(l10n.loans_interestModePercent),
-                    selected: _interestMode == 'percent',
-                    onSelected: (_) =>
-                        setState(() => _interestMode = 'percent'),
+                ],
+                if (_interestTiming == 'deferred') ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(l10n.loans_lastPayment,
+                          style: const TextStyle(
+                              color: Ember.muted, fontSize: 11)),
+                      EmberMoney(formatAmount(_lastPayment, _currency),
+                          size: 12,
+                          color: Ember.text,
+                          weight: FontWeight.w700),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: ChoiceChip(
-                    label: Text(l10n.loans_interestModeFixed),
-                    selected: _interestMode == 'fixed',
-                    onSelected: (_) =>
-                        setState(() => _interestMode = 'fixed'),
-                  ),
-                ),
-              ]),
-              if (_interestMode == 'fixed') ...[
-                const SizedBox(height: 12),
-                TextFormField(
-                  initialValue: _interestFixed != null
-                      ? _interestFixed.toString()
-                      : '',
-                  decoration: InputDecoration(
-                    labelText: l10n.loans_interestFixedOptional,
-                    prefixIcon:
-                        const Icon(Icons.payments_outlined),
-                    suffixText: _currency,
-                  ),
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: const [ThousandsFormatter()],
-                  textInputAction: TextInputAction.next,
-                  validator: (val) {
-                    if (val != null && val.trim().isNotEmpty) {
-                      final num = parseAmountText(val);
-                      if (num == null || num < 0) return l10n.common_invalid;
-                    }
-                    return null;
-                  },
-                  onChanged: (val) {
-                    setState(() => _interestFixed = parseAmountText(val));
-                  },
-                ),
-              ],
-              if (_hasInterest) ...[
-                const SizedBox(height: 12),
-                AppDropdownFormField<String>(
-                  value: _interestTiming,
-                  labelText: l10n.loans_interestTiming,
-                  items: [
-                    DropdownMenuItem(
-                      value: 'amortized',
-                      child: Text(l10n.loans_interestTimingAmortized),
-                    ),
-                    DropdownMenuItem(
-                      value: 'upfront',
-                      child: Text(l10n.loans_interestTimingUpfront),
-                    ),
-                    DropdownMenuItem(
-                      value: 'deferred',
-                      child: Text(l10n.loans_interestTimingDeferred),
-                    ),
-                  ],
-                  onChanged: (v) {
-                    if (v != null) setState(() => _interestTiming = v);
-                  },
-                ),
-              ],
-              const SizedBox(height: 16),
-
-              // Account Card Picker
-              // Transfer Account Card Picker
-              Text(
-                l10n.loans_transferTo,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              AccountCardPicker(
-                accounts: accountsList,
-                selectedId: _transferAccountId,
-                allowNone: true,
-                onSelected: (id) => setState(() => _transferAccountId = id),
-              ),
-              const SizedBox(height: 16),
-
-              // Installment Account Card Picker
-              Text(
-                l10n.loans_payFrom,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              AccountCardPicker(
-                accounts: accountsList,
-                selectedId: _accountId,
-                allowNone: true,
-                onSelected: (id) => setState(() => _accountId = id),
-              ),
-              const SizedBox(height: 16),
-
-              // Live Monthly Preview Card
-              if (_principal > 0)
-                Card(
-                  color: cs.primaryContainer.withValues(alpha: 0.3),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    side: BorderSide(color: cs.primary.withValues(alpha: 0.25)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(l10n.loans_monthlyPayment, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                            EmberMoney(formatAmount(_monthlyPayment, _currency), size: 15, color: cs.primary, weight: FontWeight.w900),
-                          ],
-                        ),
-                        if (_hasInterest) ...[
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(l10n.loans_totalPayable, style: const TextStyle(fontSize: 11)),
-                              EmberMoney(formatAmount(_totalPayable, _currency), size: 12, color: cs.onSurface, weight: FontWeight.w700),
-                            ],
-                          ),
-                          if (_interestTiming == 'upfront') ...[
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(l10n.loans_firstPayment, style: const TextStyle(fontSize: 11)),
-                                EmberMoney(formatAmount(_firstPayment, _currency), size: 12, color: cs.onSurface, weight: FontWeight.w700),
-                              ],
-                            ),
-                          ],
-                          if (_interestTiming == 'deferred') ...[
-                            const SizedBox(height: 4),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(l10n.loans_lastPayment, style: const TextStyle(fontSize: 11)),
-                                EmberMoney(formatAmount(_lastPayment, _currency), size: 12, color: cs.onSurface, weight: FontWeight.w700),
-                              ],
-                            ),
-                          ],
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 12),
-
-              // Reminder Toggle
-              FintechReminderToggle(
-                value: _reminderEnabled,
-                title: l10n.loans_paymentReminder,
-                activeColor: const Color(0xFF4A148C),
-                onChanged: (val) async {
-                  if (val) {
-                    final granted = await NotificationPermissions.ensure(context);
-                    if (!granted) {
-                      if (context.mounted) {
-                        showAppSnackbar(context, l10n.loans_notificationsPermissionRequired);
-                      }
-                      return;
-                    }
-                  }
-                  if (mounted) setState(() => _reminderEnabled = val);
-                },
-                expandedContent: Row(
+                ],
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: AppDropdownFormField<int>(
-                        value: _reminderDay,
-                        labelText: l10n.loans_reminderDay,
-                        prefixIcon: const Icon(Icons.today_rounded),
-                        items: List.generate(31, (i) => i + 1)
-                            .map((day) => DropdownMenuItem(value: day, child: Text(day.toString())))
-                            .toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            setState(() => _reminderDay = val);
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () async {
-                          final timeParts = _reminderTime.split(':');
-                          final initialTime = TimeOfDay(
-                            hour: int.tryParse(timeParts[0]) ?? 9,
-                            minute: timeParts.length > 1 ? (int.tryParse(timeParts[1]) ?? 0) : 0,
-                          );
-                          final res = await showTimePicker(
-                            context: context,
-                            initialTime: initialTime,
-                          );
-                          if (res != null) {
-                            setState(() {
-                              _reminderTime = '${res.hour.toString().padLeft(2, '0')}:${res.minute.toString().padLeft(2, '0')}';
-                            });
-                          }
-                        },
-                        child: InputDecorator(
-                          decoration: InputDecoration(
-                            labelText: l10n.settings_reminderTime,
-                            prefixIcon: const Icon(Icons.access_time),
-                          ),
-                          child: Text(_reminderTime),
-                        ),
-                      ),
-                    ),
+                    Text(l10n.loans_duration,
+                        style: const TextStyle(
+                            color: Ember.faint, fontSize: 11)),
+                    Text(
+                        l10n.loans_durationMonths(_durationMonths),
+                        style: const TextStyle(
+                            color: Ember.muted, fontSize: 11)),
                   ],
                 ),
-              ),
-              const SizedBox(height: 14),
-
-              // Notes
-              TextFormField(
-                initialValue: _notes,
-                decoration: InputDecoration(
-                  labelText: l10n.loans_notes,
-                  prefixIcon: const Icon(Icons.notes),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+        FintechReminderToggle(
+          value: _reminderEnabled,
+          title: l10n.loans_paymentReminder,
+          activeColor: Ember.transfer,
+          onChanged: (val) async {
+            if (val) {
+              final granted = await NotificationPermissions.ensure(context);
+              if (!granted) {
+                if (context.mounted) {
+                  showAppSnackbar(
+                      context, l10n.loans_notificationsPermissionRequired);
+                }
+                return;
+              }
+            }
+            if (mounted) setState(() => _reminderEnabled = val);
+          },
+          expandedContent: Row(
+            children: [
+              Expanded(
+                child: EmberRow(
+                  icon: Icons.today_rounded,
+                  label: l10n.loans_reminderDay,
+                  value: '$_reminderDay',
+                  accent: Ember.transfer,
+                  onTap: () async {
+                    final picked = await showEmberOptionSheet<int>(
+                      context,
+                      title: l10n.loans_reminderDay,
+                      options: [
+                        for (var d = 1; d <= 31; d++) ('$d', d),
+                      ],
+                      selected: _reminderDay,
+                    );
+                    if (picked != null) setState(() => _reminderDay = picked);
+                  },
                 ),
-                textInputAction: TextInputAction.done,
-                maxLines: 2,
-                onChanged: (val) => setState(() => _notes = val),
               ),
-              const SizedBox(height: 24),
-
-              // Save Button
-              FilledButton(
-                style: sheetActionStyle(),
-                onPressed: () async {
-                  if (!_formKey.currentState!.validate()) return;
-
-                  final loan = Loan(
-                    id: widget.existing?.id ?? app.newId(),
-                    name: _name,
-                    principal: _principal,
-                    currency: _currency,
-                    startDate: _startDate,
-                    endDate: _endDate,
-                    interestRate:
-                        _interestMode == 'percent' ? _interestRate : null,
-                    interestMode: _interestMode,
-                    interestFixed:
-                        _interestMode == 'fixed' ? _interestFixed : null,
-                    interestTiming: _interestTiming,
-                    accountId: _accountId,
-                    transferAccountId: _transferAccountId,
-                    reminderEnabled: _reminderEnabled,
-                    reminderDay: _reminderDay,
-                    reminderTime: _reminderTime,
-                    isSettled: widget.existing?.isSettled ?? false,
-                    notes: _notes,
-                    createdAt: widget.existing?.createdAt,
-                  );
-
-                  if (widget.existing == null) {
-                    await app.addLoan(loan);
-                  } else {
-                    await app.updateLoan(loan);
-                  }
-
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                  }
-                },
-                child: Text(l10n.loans_saveLoan),
+              const SizedBox(width: 8),
+              Expanded(
+                child: EmberRow(
+                  icon: Icons.access_time,
+                  label: l10n.settings_reminderTime,
+                  value: _reminderTime,
+                  accent: Ember.transfer,
+                  onTap: () async {
+                    final parts = _reminderTime.split(':');
+                    final initialTime = TimeOfDay(
+                      hour: int.tryParse(parts[0]) ?? 9,
+                      minute:
+                          parts.length > 1 ? (int.tryParse(parts[1]) ?? 0) : 0,
+                    );
+                    final res = await showTimePicker(
+                        context: context, initialTime: initialTime);
+                    if (res != null) {
+                      setState(() {
+                        _reminderTime =
+                            '${res.hour.toString().padLeft(2, '0')}:${res.minute.toString().padLeft(2, '0')}';
+                      });
+                    }
+                  },
+                ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
+      keypad: showPad
+          ? AppNumericKeypad(
+              ember: true,
+              compact: true,
+              controller: _principalCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel: l10n.loans_saveLoan,
+      saveKey: const Key('loanSave'),
+      saveColor: Ember.saveTransfer,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _save();
+      },
     );
   }
 }
 
-/// Opens the loan sheet from anywhere (the Debts hub has one + for everything).
+
 void openLoanSheet(BuildContext context, {Loan? existing}) {
   showGlassSheet(
       context,

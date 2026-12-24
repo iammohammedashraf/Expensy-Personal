@@ -629,7 +629,7 @@ class _EntrySheetState extends State<_EntrySheet> {
           trailing: ActionChip(
             key: const Key('lendedTime'),
             avatar: const Icon(Icons.schedule_outlined, size: 16),
-            label: Text(recordedTimeLabel(_date, locale: localeName) ?? ''),
+            label: Text(recordedTimeLabel(_date, locale: localeName) ?? 'Add time'),
             onPressed: () async {
               final t = await showTimePicker(
                   context: context,
