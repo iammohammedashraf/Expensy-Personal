@@ -3087,13 +3087,13 @@
   "lended_payment_note": "Note (optional)",
   "lended_payment_saved": "Payment recorded",
   "lended_paidOf": "Paid {paid} of {total}",
-  "lended_overdueIOwe": "Overdue, you owe",
   "@lended_paidOf": {
     "placeholders": {
       "paid": {},
       "total": {}
     }
   },
+  "lended_overdueIOwe": "Overdue, you owe",
   "add_transaction_hideKeypad": "Hide keypad",
   "add_transaction_transferFeeOptional": "Transfer fee (optional)",
   "add_transaction_feeChargedTo": "Fee charged to",

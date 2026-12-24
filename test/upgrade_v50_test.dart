@@ -35,6 +35,10 @@ void main() {
       if (dbFile.existsSync()) dbFile.deleteSync();
     });
 
+    // 48 to 50 all already have loan_payments, so they cover the columns and
+    // the backfill. The path where the table does not exist yet is a genuine
+    // old file, and test/gam3ya_turn_test.dart upgrades one from 38 - that is
+    // where a statement touching a missing table gets caught, and it did.
     for (final from in [48, 49, 50]) {
       test('a $from database upgrades: settled lend gains its payment, and the '
           'loan-payment column arrives', () async {
