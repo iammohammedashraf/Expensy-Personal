@@ -4382,6 +4382,12 @@ abstract class AppLocalizations {
   /// **'Recorded when the loan was added'**
   String get loans_seededRow;
 
+  /// No description provided for @loans_overdueTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue total'**
+  String get loans_overdueTotal;
+
   /// No description provided for @loans_totalPayable.
   ///
   /// In en, this message translates to:

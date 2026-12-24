@@ -2460,6 +2460,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get loans_seededRow => 'Recorded when the loan was added';
 
   @override
+  String get loans_overdueTotal => 'Overdue total';
+
+  @override
   String get loans_totalPayable => 'মোট পরিশোধযোগ্য';
 
   @override

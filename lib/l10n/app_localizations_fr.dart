@@ -2483,6 +2483,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loans_seededRow => 'Recorded when the loan was added';
 
   @override
+  String get loans_overdueTotal => 'Overdue total';
+
+  @override
   String get loans_totalPayable => 'Total à rembourser';
 
   @override

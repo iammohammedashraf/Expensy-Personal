@@ -2473,6 +2473,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loans_seededRow => 'مسجّل عند إضافة القرض';
 
   @override
+  String get loans_overdueTotal => 'إجمالي المتأخر';
+
+  @override
   String get loans_totalPayable => 'إجمالي المستحق';
 
   @override

@@ -244,7 +244,7 @@ class _LoanDetailScreenState extends State<LoanDetailScreen> {
                           // carries the same pair.
                           if (late)
                             Text(
-                              '${l10n.loans_overdue}: '
+                              '${l10n.loans_overdueTotal}: '
                               '${formatAmount(app.loanOverdueAmount(_loan), cur)}',
                               key: const Key('loanDetailOverdueTotal'),
                               style: const TextStyle(
