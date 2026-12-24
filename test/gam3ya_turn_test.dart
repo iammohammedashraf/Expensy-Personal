@@ -14,6 +14,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/gam3ya_screen.dart';
+import 'package:expensy/widgets/entry_card.dart';
 
 Gam3ya _circle({
   String id = 'g1',
@@ -232,17 +233,26 @@ void main() {
 
       final field = find.byKey(const Key('gam3yaSheetTurn'));
       expect(field, findsOneWidget);
+      // The card draws the row; the field lives on the row's own sheet.
       expect(
-        tester.widget<TextField>(field).controller!.text,
+        tester
+            .widget<EntryTextRow>(find.ancestor(
+                of: field, matching: find.byType(EntryTextRow)))
+            .controller
+            .text,
         '',
         reason: 'an old default is not shown as a turn he chose',
       );
       await tester.ensureVisible(field);
       await tester.pumpAndSettle();
-      await tester.enterText(field, '1');
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('emberTextField')), '1');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
 
-      // The pinned bar follows the certificate sheet: an edit saves changes.
-      final save = find.widgetWithText(FilledButton, 'Save Changes');
+      // The card saves with its own pinned button.
+      final save = find.byKey(const Key('gam3yaSave'));
       await tester.ensureVisible(save);
       await tester.pumpAndSettle();
       await tester.tap(save);

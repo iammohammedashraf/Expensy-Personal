@@ -5,7 +5,6 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -17,6 +16,8 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/gam3ya_screen.dart';
+import 'package:expensy/widgets/app_numeric_keypad.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/screens/gam3ya_detail_screen.dart';
 import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/utils/service_localizations.dart';
@@ -248,58 +249,68 @@ void main() {
       await settle(tester);
       tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
       await settle(tester);
-      await tester.tap(find.byType(TextField).first);
-      await settle(tester);
-      expect(find.byKey(const Key('sheetBottomFade')), findsOneWidget);
-      await captureFrame(tester, 'gam3ya-sheet-${entry.key}');
+      expect(find.byType(EntryCard), findsOneWidget);
+      await captureFrame(tester, 'gam3ya-sheet-${entry.key}',
+          onStage: find.byType(EntryCard));
 
-      final sheet = find.byType(SheetShell);
-      final lenses = AppLocalizations.of(tester.element(sheet))!;
-      final save = find.descendant(
-          of: sheet,
-          matching: find.widgetWithText(FilledButton, lenses.settings_save));
-      await tester.tap(save);
+      final l10n = AppLocalizations.of(tester.element(find.byType(EntryCard)))!;
+      await tester.tap(find.byKey(const Key('gam3yaSave')));
       await settle(tester);
-      expect(find.text(lenses.common_required), findsOneWidget);
-      await captureFrame(tester, 'gam3ya-sheet-invalid-${entry.key}');
+      expect(find.text(l10n.error_required), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('gam3yaName')));
+      await settle(tester);
+      await captureFrame(tester, 'gam3ya-sheet-invalid-${entry.key}',
+          onStage: find.byType(EntryCard));
 
-      final monthly = find.byKey(const Key('gam3yaMonthly'));
-      final months = find.byKey(const Key('gam3yaMonths'));
-      final total = find.byKey(const Key('gam3yaTotal'));
-      final start = find.byKey(const Key('gam3yaStart'));
-      final end = find.byKey(const Key('gam3yaEnd'));
-      await tester.enterText(monthly, '2000');
-      await tester.enterText(months, '11');
+      // The card types the amount on its own keypad, not the system keyboard,
+      // so the keyboard comes back down before the typing.
+      tester.view.resetViewInsets();
       await settle(tester);
-      expect(find.descendant(of: total, matching: find.byType(TextField)),
-          findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('gam3yaMonthly')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('gam3yaMonthly')));
+      await settle(tester);
+      final pad = find.byType(AppNumericKeypad);
+      // The keypad draws its digits in the interface's numerals, so the taps
+      // are made with the same ones the card shows.
+      for (final digit in ['2', '0', '0', '0']) {
+        await tester.tap(
+            find.descendant(of: pad, matching: find.text(Numerals.digits(digit))).first);
+        await settle(tester, steps: 2);
+      }
+      await tester.tap(find.byKey(const Key('gam3yaMonths')));
+      await settle(tester);
+      await tester.enterText(find.byKey(const Key('emberTextField')), '11');
+      await tester.tap(find.text(
+          MaterialLocalizations.of(tester.element(find.byType(EntryCard)))
+              .okButtonLabel));
+      await settle(tester);
       expect(
-          find.descendant(
-              of: total, matching: find.text(formatAmount(22000, 'EGP'))),
-          findsOneWidget);
-      expect(tester.widget<TextField>(months).controller!.text, '11');
-      expect(find.descendant(of: end, matching: find.byType(TextField)),
-          findsNothing);
+          tester
+              .widget<EntryAmountHero>(find.byKey(const Key('gam3yaMonthly')))
+              .controller
+              .text,
+          isNot(''),
+          reason: 'the keypad typed into the hero');
+      expect(find.textContaining(formatAmount(22000, 'EGP')), findsOneWidget,
+          reason: 'the total rides in the hero as the amount times the months');
       final today = DateTime.now();
       final last = DateTime(today.year, today.month + 11, 0).day;
       final expected = DateTime(
           today.year, today.month + 10, today.day > last ? last : today.day);
-      final endValue = find.descendant(
-          of: end, matching: find.text(AppDate('d MMM yyyy').format(expected)));
-      expect(endValue, findsOneWidget);
-      await Scrollable.ensureVisible(tester.element(start), alignment: 0.45);
-      await settle(tester);
-      expect(start.hitTestable(), findsOneWidget);
-      expect(endValue.hitTestable(), findsOneWidget);
-      await captureFrame(tester, 'gam3ya-sheet-scrolled-${entry.key}');
+      expect(
+          find.text(AppDate('d MMM yyyy').format(expected)), findsOneWidget,
+          reason: 'the end date follows the months');
+      await captureFrame(tester, 'gam3ya-sheet-filled-${entry.key}',
+          onStage: find.byType(EntryCard));
+
       FocusManager.instance.primaryFocus?.unfocus();
       tester.view.resetViewInsets();
       await settle(tester);
-      final autoPay = find.text(lenses.gam3ya_autoPay);
-      await Scrollable.ensureVisible(tester.element(autoPay), alignment: 0.9);
+      await tester.ensureVisible(find.byKey(const Key('gam3yaStart')));
       await settle(tester);
-      expect(autoPay.hitTestable(), findsOneWidget);
-      await captureFrame(tester, 'gam3ya-sheet-new-fields-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-dates-${entry.key}',
+          onStage: find.byType(EntryCard));
     });
 
     testWidgets('Gam3ya populated sheet without keyboard (${entry.key})',
@@ -331,37 +342,40 @@ void main() {
       );
       openGam3yaSheet(tester.element(find.byType(Gam3yaScreen)), existing);
       await settle(tester);
-      final months = find.byKey(const Key('gam3yaMonths'));
-      final end = find.byKey(const Key('gam3yaEnd'));
-      expect(tester.widget<TextField>(months).controller!.text, '11');
       expect(
-          find.descendant(
-              of: end,
-              matching: find
-                  .text(AppDate('d MMM yyyy').format(DateTime(2027, 10, 20)))),
+          tester
+              .widget<EntryTextRow>(find.ancestor(
+                  of: find.byKey(const Key('gam3yaMonths')),
+                  matching: find.byType(EntryTextRow)))
+              .controller
+              .text,
+          '11');
+      expect(
+          find.text(AppDate('d MMM yyyy').format(DateTime(2027, 10, 20))),
           findsOneWidget);
-      final shell = find.byType(SheetShell);
-      final scroll =
-          find.descendant(of: shell, matching: find.byType(Scrollable)).first;
-      final position = tester.state<ScrollableState>(scroll).position;
-      expect(position.maxScrollExtent, 0,
-          reason: 'normal phone, keyboard down');
-      await captureFrame(tester, 'gam3ya-sheet-filled-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-filled-${entry.key}',
+          onStage: find.byType(EntryCard));
+
+      // The keyboard covers the lower half; the card scrolls and the pinned
+      // Save stays above it.
       addTearDown(tester.view.resetViewInsets);
       tester.view.padding = const FakeViewPadding(top: 72);
       tester.view.viewInsets = const FakeViewPadding(bottom: 1008);
       await settle(tester);
-      await tester.tap(find.byType(TextField).first);
+      await tester.ensureVisible(find.byKey(const Key('gam3yaName')));
       await settle(tester);
-      expect(position.pixels, 0);
-      expect(tester.widget<TextField>(months).controller!.text, '11');
-      expect(find.byKey(const Key('sheetBottomFade')), findsOneWidget);
-      await captureFrame(tester, 'gam3ya-sheet-filled-keyboard-${entry.key}');
-      await Scrollable.ensureVisible(
-          tester.element(find.byKey(const Key('gam3yaStart'))),
-          alignment: 0.3);
+      await tester.tap(find.byKey(const Key('gam3yaName')));
       await settle(tester);
-      await captureFrame(tester, 'gam3ya-sheet-filled-dates-${entry.key}');
+      await captureFrame(tester, 'gam3ya-sheet-filled-keyboard-${entry.key}',
+          onStage: find.byType(EntryCard));
+      await tester.tap(find.text(
+          MaterialLocalizations.of(tester.element(find.byType(EntryCard)))
+              .okButtonLabel));
+      await settle(tester);
+      await tester.ensureVisible(find.byKey(const Key('gam3yaStart')));
+      await settle(tester);
+      await captureFrame(tester, 'gam3ya-sheet-filled-dates-${entry.key}',
+          onStage: find.byType(EntryCard));
     });
 
     testWidgets('Gam3ya empty state (${entry.key})', (tester) async {

@@ -25,6 +25,7 @@ import 'package:expensy/screens/budget_screen.dart';
 import 'package:expensy/screens/categories_screen.dart';
 import 'package:expensy/screens/accounts_screen.dart';
 import 'package:expensy/widgets/preset_sheet.dart';
+import 'package:expensy/screens/gam3ya_screen.dart';
 import 'package:expensy/screens/certificates_screen.dart';
 import 'package:expensy/screens/goals_screen.dart';
 import 'package:expensy/screens/lended_person_screen.dart';
@@ -461,6 +462,27 @@ void main() {
       expect(find.byType(EntryCard), findsOneWidget,
           reason: 'the quick preset form is drawn on the shared entry card');
       await captureFrame(tester, 'entry-preset-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The gam3ya card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const Gam3yaScreen(), locale));
+      await settle(tester);
+
+      openGam3yaSheet(tester.element(find.byType(Gam3yaScreen)), null);
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the gam3ya form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-gam3ya-$tag',
           onStage: find.byType(EntryCard));
       expectScriptsFitLocale(tester, locale);
     });

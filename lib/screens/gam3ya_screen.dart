@@ -14,6 +14,8 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../widgets/entry_card.dart';
+import '../widgets/app_numeric_keypad.dart';
 import '../utils/haptics.dart';
 import '../utils/nav_metrics.dart';
 import 'gam3ya_detail_screen.dart';
@@ -697,6 +699,9 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   bool _autoPay = false;
   bool _payoutReceived = false;
   bool _submitted = false;
+  // Which amount the pinned keypad types into: null means the monthly amount,
+  // the fee row points it at the admin fee.
+  TextEditingController? _amountTarget;
 
   @override
   void initState() {
@@ -826,348 +831,235 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
     final app = context.watch<AppProvider>();
+    final localeName = Localizations.localeOf(context).languageCode;
     final currency = widget.existing?.currency ?? app.settings.currency;
     final lastContribution = _lastContribution;
     final amount = parseAmountText(_amountCtrl.text) ?? 0;
     final periods = int.tryParse(_monthsCtrl.text.trim()) ?? 0;
     final total = amount > 0 && periods > 0 ? amount * periods : null;
-    Widget pair(Widget first, Widget second) => LayoutBuilder(
-          builder: (context, bounds) {
-            if (bounds.maxWidth < 330 ||
-                MediaQuery.textScalerOf(context).scale(16) > 18) {
-              return Column(
-                  children: [first, const SizedBox(height: 8), second]);
-            }
-            return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: first),
-              const SizedBox(width: 12),
-              Expanded(child: second),
-            ]);
-          },
-        );
-    // SheetShell owns the keyboard inset and the horizontal padding; adding
-    // either here again squeezed the form to nothing.
-    return SheetShell(
-      showHandle: true,
-      fadeAtRest: true,
-      maxHeightFactor: 1,
+    final account = _accountId == null ? null : app.accountById(_accountId!);
+    final derivedTurn = widget.existing == null
+        ? null
+        : app.derivedGam3yaTurn(widget.existing!);
+    final datePattern = AppDate('d MMM yyyy', localeName);
+
+    return EntryCard(
       title: widget.existing == null ? l10n.gam3ya_add : l10n.gam3ya_edit,
-      // The form is long and the save bar is pinned, so the last field can
-      // never sit behind it and the bar is reachable without scrolling.
-      pinnedBottom: Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Row(children: [
-          Expanded(
-              child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Ember.muted,
-              side: const BorderSide(color: Ember.lineStrong),
-              minimumSize: const Size.fromHeight(46),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            onPressed: () => Navigator.maybePop(context),
-            child: Text(l10n.shared_widgets_cancel),
-          )),
-          const SizedBox(width: 12),
-          Expanded(
-              child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Ember.saveIncome,
-              foregroundColor: Ember.saveText,
-              minimumSize: const Size.fromHeight(46),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            onPressed: _save,
-            child: Text(
-              widget.existing == null
-                  ? l10n.settings_save
-                  : l10n.accounts_saveChanges,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-          )),
-        ]),
+      hero: EntryAmountHero(
+        key: const Key('gam3yaMonthly'),
+        controller: _amountCtrl,
+        currencyLabel: emberCurrencyLabel(currency, localeName),
+        eyebrow: l10n.gam3ya_monthly,
+        meta: total == null
+            ? null
+            : '${l10n.gam3ya_totalAmount}  ${formatAmount(total, currency)}',
+        accent: Ember.ok,
+        dotColor: Ember.ok,
+        onTapAmount: () => setState(() => _amountTarget = null),
+        onTapMeta: null,
       ),
-      children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              controller: _nameCtrl,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                isDense: true,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                labelText: l10n.gam3ya_name,
-                border: const OutlineInputBorder(),
-                errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                    ? l10n.common_required
-                    : null,
-              ),
+      underHero: [
+        EntryPills(
+          label: l10n.gam3ya_frequency,
+          accent: Ember.ok,
+          options: [
+            EntryPillOption(
+              label: l10n.gam3ya_freqMonthly,
+              selected: _frequency == 'monthly',
+              color: Ember.ok,
+              onTap: () => setState(() => _frequency = 'monthly'),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const Key('gam3yaMonthly'),
-                    controller: _amountCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: const [ThousandsFormatter()],
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 14),
-                      labelText: l10n.gam3ya_monthly,
-                      suffixText: currency,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    key: const Key('gam3yaMonths'),
-                    controller: _monthsCtrl,
-                    keyboardType: TextInputType.number,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 14),
-                      labelText: l10n.gam3ya_months,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
+            EntryPillOption(
+              label: l10n.gam3ya_freqBiweekly,
+              selected: _frequency == 'biweekly',
+              color: Ember.ok,
+              onTap: () => setState(() => _frequency = 'biweekly'),
             ),
-            const SizedBox(height: 8),
-            if (total != null) ...[
-              Wrap(
-                key: const Key('gam3yaTotal'),
-                spacing: 10,
-                runSpacing: 4,
-                children: [
-                  Text(l10n.gam3ya_totalAmount,
-                      style: const TextStyle(color: Ember.muted)),
-                  EmberMoney(formatAmount(total, currency),
-                      color: Ember.text, weight: FontWeight.w600),
-                ],
-              ),
-              const SizedBox(height: 8),
-            ],
-            pair(
-              TextField(
-                key: const Key('gam3yaStart'),
-                controller: _startCtrl,
-                readOnly: true,
-                onTap: _pickStart,
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  labelText: l10n.gam3ya_start,
-                  border: const OutlineInputBorder(),
-                  suffixIconConstraints: const BoxConstraints(minWidth: 30),
-                  suffixIcon:
-                      const Icon(Icons.calendar_today_outlined, size: 16),
-                ),
-              ),
-              DropdownButtonFormField<String>(
-                initialValue: _frequency,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  labelText: l10n.gam3ya_frequency,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  DropdownMenuItem(
-                      value: 'monthly', child: Text(l10n.gam3ya_freqMonthly)),
-                  DropdownMenuItem(
-                      value: 'biweekly', child: Text(l10n.gam3ya_freqBiweekly)),
-                  DropdownMenuItem(
-                      value: 'weekly', child: Text(l10n.gam3ya_freqWeekly)),
-                ],
-                onChanged: (v) {
-                  if (v != null) {
-                    setState(() {
-                      _frequency = v;
-                    });
-                  }
-                },
-              ),
+            EntryPillOption(
+              label: l10n.gam3ya_freqWeekly,
+              selected: _frequency == 'weekly',
+              color: Ember.ok,
+              onTap: () => setState(() => _frequency = 'weekly'),
             ),
-            if (lastContribution != null) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                key: const Key('gam3yaEnd'),
-                spacing: 10,
-                runSpacing: 4,
-                children: [
-                  Text(l10n.gam3ya_endDate,
-                      style: const TextStyle(color: Ember.muted)),
-                  Text(_fmtDate(lastContribution),
-                      style: const TextStyle(
-                          color: Ember.text, fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ],
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _paidCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 14),
-                      labelText: l10n.gam3ya_paid,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    key: const Key('gam3yaSheetTurn'),
-                    controller: _turnCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 14),
-                      labelText: l10n.gam3ya_turn,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            if (_turnCtrl.text.trim().isEmpty &&
-                widget.existing != null &&
-                app.derivedGam3yaTurn(widget.existing!) != null) ...[
-              Text(
-                l10n.gam3ya_turnDerived(AppDate('d MMM yyyy').format(
-                    widget.existing!.dueDateForMonth(
-                        app.derivedGam3yaTurn(widget.existing!)! - 1))),
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  height: 1.35,
-                  color: kWarningColor,
-                ),
-              ),
-              const SizedBox(height: 6),
-            ],
-            const SizedBox(height: 8),
-            Text(
-              l10n.gam3ya_turnHint,
-              style: TextStyle(
-                fontSize: 11.5,
-                height: 1.35,
-                color: cs.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              key: const Key('gam3yaSheetPotReceived'),
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              value: _payoutReceived,
-              onChanged: (v) => setState(() => _payoutReceived = v),
-              title: Text(l10n.gam3ya_potReceived,
-                  style: const TextStyle(fontSize: 13.5)),
-            ),
-            pair(
-              TextField(
-                key: const Key('gam3yaNote'),
-                controller: _noteCtrl,
-                minLines: 1,
-                maxLines: 5,
-                keyboardType: TextInputType.multiline,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  labelText: l10n.gam3ya_note,
-                  alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              TextField(
-                controller: _feeCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: const [ThousandsFormatter()],
-                decoration: InputDecoration(
-                  isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                  labelText: l10n.gam3ya_adminFee,
-                  suffixText: currency,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.gam3ya_linkedAccount,
-                style:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 6),
-            AccountCardPicker(
-              accounts: app.spendableAccounts,
-              selectedId: _accountId,
-              allowNone: true,
-              inlineNone: true,
-              excludePaylater: true,
-              onSelected: (v) => setState(() => _accountId = v),
-            ),
-            SwitchListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.gam3ya_reminder,
-                  style: const TextStyle(fontSize: 13.5)),
-              value: _reminder,
-              onChanged: (v) => setState(() => _reminder = v),
-            ),
-            SwitchListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.gam3ya_autoPay,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: _accountId == null ? Ember.muted : null,
-                  )),
-              subtitle: _accountId == null
-                  ? Text(l10n.gam3ya_autoPayNeedsAccount,
-                      style:
-                          const TextStyle(color: Ember.muted, fontSize: 11.5))
-                  : null,
-              value: _autoPay,
-              onChanged: _accountId == null
-                  ? null
-                  : (v) => setState(() => _autoPay = v),
-            ),
-            // Room for the last field to scroll clear of the pinned bar and
-            // its fade, instead of stopping under it.
-            const SizedBox(height: 8),
           ],
         ),
       ],
+      rows: [
+        EntryTextRow(
+          rowKey: const Key('gam3yaName'),
+          icon: Icons.groups_outlined,
+          label: l10n.gam3ya_name,
+          controller: _nameCtrl,
+          hint: l10n.gam3ya_name,
+          accent: Ember.ok,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('gam3yaMonths'),
+          icon: Icons.timelapse_rounded,
+          label: l10n.gam3ya_months,
+          controller: _monthsCtrl,
+          hint: l10n.gam3ya_months,
+          accent: Ember.ok,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryChoiceRow(
+          rowKey: const Key('gam3yaStart'),
+          icon: Icons.calendar_today_outlined,
+          label: l10n.gam3ya_start,
+          value: datePattern.format(_startAt),
+          placeholder: l10n.gam3ya_start,
+          accent: Ember.ok,
+          onTap: _pickStart,
+        ),
+        if (lastContribution != null)
+          EntryChoiceRow(
+            rowKey: const Key('gam3yaEnd'),
+            icon: Icons.event_available_outlined,
+            label: l10n.gam3ya_endDate,
+            value: datePattern.format(lastContribution),
+            placeholder: l10n.gam3ya_endDate,
+            accent: Ember.ok,
+          ),
+        EntryTextRow(
+          icon: Icons.check_circle_outline_rounded,
+          label: l10n.gam3ya_paid,
+          controller: _paidCtrl,
+          hint: l10n.gam3ya_paid,
+          accent: Ember.ok,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('gam3yaSheetTurn'),
+          icon: Icons.autorenew_rounded,
+          label: l10n.gam3ya_turn,
+          controller: _turnCtrl,
+          hint: l10n.gam3ya_turn,
+          accent: Ember.ok,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryTextRow(
+          rowKey: const Key('gam3yaNote'),
+          icon: Icons.notes_rounded,
+          label: l10n.gam3ya_note,
+          controller: _noteCtrl,
+          hint: l10n.gam3ya_note,
+          maxLines: 5,
+          accent: Ember.ok,
+          onChanged: (_) => setState(() {}),
+        ),
+        // A number, so it borrows the pinned keypad instead of opening a text
+        // sheet: tapping the row points the keypad at the fee.
+        EntryChoiceRow(
+          icon: Icons.percent_rounded,
+          label: l10n.gam3ya_adminFee,
+          value: _feeCtrl.text.trim().isEmpty ? null : _feeCtrl.text.trim(),
+          placeholder: l10n.gam3ya_adminFee,
+          accent: Ember.ok,
+          onTap: () => setState(() => _amountTarget = _feeCtrl),
+        ),
+        EntryChoiceRow(
+          icon: Icons.account_balance_wallet_outlined,
+          label: l10n.gam3ya_linkedAccount,
+          value: account?.name,
+          placeholder: l10n.shared_widgets_none,
+          accent: Ember.ok,
+          onTap: () async {
+            final accounts =
+                app.spendableAccounts.where((a) => a.type != 'paylater').toList();
+            final picked = await showEmberOptionSheet<String?>(
+              context,
+              title: l10n.gam3ya_linkedAccount,
+              selected: _accountId,
+              options: [
+                (l10n.shared_widgets_none, null),
+                for (final a in accounts) (a.name, a.id),
+              ],
+            );
+            if (picked == _accountId) return;
+            setState(() => _accountId = picked);
+          },
+        ),
+        EmberRow(
+          key: const Key('gam3yaSheetPotReceived'),
+          icon: Icons.savings_outlined,
+          label: l10n.gam3ya_potReceived,
+          accent: Ember.ok,
+          trailing: Switch(
+            value: _payoutReceived,
+            activeThumbColor: Ember.ok,
+            onChanged: (v) => setState(() => _payoutReceived = v),
+          ),
+          onTap: () => setState(() => _payoutReceived = !_payoutReceived),
+        ),
+        EmberRow(
+          icon: Icons.notifications_none_rounded,
+          label: l10n.gam3ya_reminder,
+          accent: Ember.ok,
+          trailing: Switch(
+            value: _reminder,
+            activeThumbColor: Ember.ok,
+            onChanged: (v) => setState(() => _reminder = v),
+          ),
+          onTap: () => setState(() => _reminder = !_reminder),
+        ),
+        EmberRow(
+          icon: Icons.bolt_rounded,
+          label: l10n.gam3ya_autoPay,
+          accent: Ember.ok,
+          trailing: Switch(
+            value: _autoPay,
+            activeThumbColor: Ember.ok,
+            onChanged: _accountId == null
+                ? null
+                : (v) => setState(() => _autoPay = v),
+          ),
+          onTap: _accountId == null
+              ? null
+              : () => setState(() => _autoPay = !_autoPay),
+        ),
+      ],
+      extras: [
+        if (derivedTurn != null && _turnCtrl.text.trim().isEmpty) ...[
+          Text(
+            l10n.gam3ya_turnDerived(
+                datePattern.format(widget.existing!.dueDateForMonth(derivedTurn - 1))),
+            style: const TextStyle(
+              fontSize: 11.5,
+              height: 1.35,
+              color: Ember.warn,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
+        Text(
+          _accountId == null
+              ? '${l10n.gam3ya_turnHint}\n${l10n.gam3ya_autoPayNeedsAccount}'
+              : l10n.gam3ya_turnHint,
+          style: const TextStyle(
+            fontSize: 11.5,
+            height: 1.35,
+            color: Ember.muted,
+          ),
+        ),
+      ],
+      saveLabel: widget.existing == null
+          ? l10n.settings_save
+          : l10n.accounts_saveChanges,
+      keypad: AppNumericKeypad(
+        compact: true,
+        controller: _amountTarget ?? _amountCtrl,
+        onChanged: (_) => setState(() {}),
+      ),
+      saveKey: const Key('gam3yaSave'),
+      saveColor: Ember.saveIncome,
+      saveLabelColor: Ember.saveText,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _save();
+      },
     );
   }
 }
