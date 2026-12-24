@@ -245,7 +245,6 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
               final setAside = setAsidePerMonth(t.remaining, last, now,
                   dueThisMonth: thisMonthDue);
               final amount = fmt(setAside.perMonth);
-              final count = Numerals.count(setAside.monthsLeft);
               // Arabic takes a plural for three to ten and the singular for
               // eleven and up, so the count picks the sentence rather than
               // being dropped into one form.
@@ -256,9 +255,10 @@ class _CardInstalmentsSectionState extends State<CardInstalmentsSection> {
                       : setAside.monthsLeft == 2
                           ? l10n.card_instalmentsSetAsideTwoMonths(amount)
                           : setAside.monthsLeft <= 10
-                              ? l10n.card_instalmentsSetAsideMonths(amount, count)
-                              : l10n.card_instalmentsSetAsideManyMonths(
-                                  amount, count);
+                              ? l10n.card_instalmentsSetAsideMonths(amount,
+                                  Numerals.count(setAside.monthsLeft))
+                              : l10n.card_instalmentsSetAsideManyMonths(amount,
+                                  Numerals.count(setAside.monthsLeft));
               return Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
