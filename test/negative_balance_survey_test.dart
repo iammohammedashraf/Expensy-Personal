@@ -74,26 +74,22 @@ void main() {
         reason: 'the header adds the stored balance, it does not clamp at zero');
   });
 
-  test('a debit card is off the page total, and the debt side still counts it',
-      () async {
+  test('a debit card\'s own balance is not a second debt', () async {
     final app = await base();
     await app.addAccount(acc('bank', 'bank', -500));
-    // The card mirrors the bank account, so its own row must not add to the
-    // page total. Whether it adds to the debt side is the open question.
+    // The card mirrors the bank account. Its stored balance is a view of the
+    // same 500, so neither the page total nor the liability side may add it
+    // again: the accounts page already reads 500 for these two accounts, and
+    // the Worth sheet has to agree with it.
     await app.addAccount(acc('debit', 'debit', -500, linked: 'bank'));
     await app.load();
 
     expect(app.totalBalance, closeTo(-500, 0.01),
         reason: 'the bank account is the debt, the card is a view of it');
-
-    // Known gap, reported for a ruling and pinned here so a change has to
-    // argue with a test. totalDebtAccounts has no debit skip, so a stored
-    // balance on a debit card is counted beside the bank account behind it.
-    // Nothing in the app writes one - the account form stores 0 for a debit
-    // card and only keeps a stored figure on edit - so this needs a backup or
-    // an import carrying one to be reachable.
-    expect(app.totalDebtAccounts, closeTo(1000, 0.01),
-        reason: 'today the liability side counts both; the page total does not');
+    expect(app.totalDebtAccounts, closeTo(500, 0.01),
+        reason: 'the overdraft is counted once, on the account that holds it');
+    expect(app.liveNetWorth, closeTo(-500, 0.01),
+        reason: 'and net worth carries it once, not twice');
   });
 
   test('the Home accounts card counts an overdrawn account, sign and all',

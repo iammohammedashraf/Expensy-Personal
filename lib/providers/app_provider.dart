@@ -1412,8 +1412,19 @@ class AppProvider extends ChangeNotifier {
       totalSaved;
 
   /// Every account below zero, the one set the debt figures are cut from.
+  ///
+  /// A debit card is a view of the bank account behind it, so a balance stored
+  /// on one would count the same debt twice. The accounts page total already
+  /// skips it for that reason; the liability side has to agree with it, or the
+  /// Worth sheet reads 1,000 owed where the accounts page reads 500. Nothing
+  /// in the app writes a balance on a debit card - the account form stores 0
+  /// and only keeps a stored figure on edit - but a backup or an import can
+  /// carry one, so the skip belongs here rather than in the form.
   Iterable<Account> get _accountsBelowZero => accounts.where((a) =>
-      a.balance < 0 && !a.excludeFromTotal && !a.excludeFromBankTotal);
+      a.balance < 0 &&
+      !a.isDebit &&
+      !a.excludeFromTotal &&
+      !a.excludeFromBankTotal);
 
   /// Credit card debt and overdraft accounts (accounts with negative balances) converted to main currency.
   double get totalDebtAccounts => _accountsBelowZero
