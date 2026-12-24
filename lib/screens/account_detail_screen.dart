@@ -628,7 +628,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   title: card.name,
                   subtitle: [
                     '•••• ${card.cardNumberLast4 ?? '----'}',
-                    if (card.cardExpiry != null) card.cardExpiry!,
+                    if (card.cardExpiry != null)
+                      Numerals.digits(card.cardExpiry!),
                   ].join(' · '),
                   color: Color(card.colorValue),
                   onTap: () {

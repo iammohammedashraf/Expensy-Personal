@@ -2567,7 +2567,7 @@ class _RealWorldCard extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: 1)),
                             const SizedBox(height: 2),
-                            Text(acc.cardExpiry!,
+                            Text(Numerals.digits(acc.cardExpiry!),
                                 style: const TextStyle(
                                     color: Ember.text,
                                     fontSize: 13,
