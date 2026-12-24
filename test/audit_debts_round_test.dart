@@ -220,6 +220,7 @@ void main() {
     DateTime? start,
     double? fixedInterest,
     String timing = 'amortized',
+    int alreadyPaid = 0,
   }) async {
     final s0 = start ?? DateTime(2026, 1, 1);
     final l = Loan(
@@ -235,7 +236,7 @@ void main() {
       interestFixed: fixedInterest,
       interestTiming: timing,
     );
-    await app.addLoan(l);
+    await app.addLoan(l, alreadyPaid: alreadyPaid);
     return app.loans.firstWhere((x) => x.id == l.id);
   }
 
@@ -303,7 +304,8 @@ void main() {
           amount: 100, date: DateTime(2026, 1, 25), instalmentIndex: 1);
 
       final row = app.loanPaymentsFor(l.id).first;
-      expect(row.instalmentIndex, 1, reason: 'the payment must say what it settled');
+      expect(row.settledMonth, '2026-02',
+          reason: 'the payment must say which instalment it settled');
       expect(app.loanMonthSettled(liveLoan(l.id), DateTime(2026, 2, 1)), isTrue);
       expect(app.loanMonthSettled(liveLoan(l.id), DateTime(2026, 1, 1)), isFalse);
 
@@ -324,6 +326,38 @@ void main() {
     });
   });
 
+
+
+  group('item 12 - the add form seeds the instalments already paid', () {
+    test('12s-a: seeded rows are real, dated, accountless and marked', () async {
+      final l = await addLoan(alreadyPaid: 3);
+      final rows = app.loanPaymentsFor(l.id);
+      expect(rows.length, 3);
+      expect(rows.every((r) => r.origin == 'seeded'), isTrue,
+          reason: 'the log must be able to say these were not logged by him');
+      expect(rows.every((r) => r.accountId == null), isTrue,
+          reason: 'he paid them outside the app; no balance may move');
+      expect(rows.map((r) => r.settledMonth).toSet(),
+          {'2026-01', '2026-02', '2026-03'});
+      expect(rows.firstWhere((r) => r.settledMonth == '2026-01').amount,
+          closeTo(100, 0.01));
+      expect(bal('a1'), closeTo(10000, 0.01),
+          reason: 'seeding must not move an account retroactively');
+      expect(app.overdueLoanInstalments(today: DateTime(2026, 3, 15)), isEmpty,
+          reason: 'three paid means the loan is current, not behind');
+    });
+
+    test('12s-b: seeding every instalment closes the loan at zero', () async {
+      final l = await addLoan(principal: 400, months: 4, alreadyPaid: 4);
+      expect(liveLoan(l.id).isSettled, isTrue);
+      expect(app.loanRemaining(liveLoan(l.id)), closeTo(0, 0.01));
+    });
+
+    test('12s-c: a count above the term is clamped, not over-seeded', () async {
+      final l = await addLoan(principal: 400, months: 4, alreadyPaid: 99);
+      expect(app.loanPaymentsFor(l.id).length, 4);
+    });
+  });
 
   group('item 4b - an overdue instalment is reserved in the plan', () {
     test('4a: the plan carries a line dated today for what is late', () async {

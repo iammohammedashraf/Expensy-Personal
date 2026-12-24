@@ -70,7 +70,9 @@ void main() {
       // Step the file back to 49: the column goes, the version goes with it.
       db = AppDatabase(NativeDatabase(dbFile));
       await db.customStatement(
-          'ALTER TABLE loan_payments DROP COLUMN instalment_index');
+          'ALTER TABLE loan_payments DROP COLUMN settled_month');
+      await db.customStatement(
+          'ALTER TABLE loan_payments DROP COLUMN origin');
       await db.customStatement('PRAGMA user_version = $from');
       await db.close();
 
@@ -81,8 +83,10 @@ void main() {
       expect(version.data['user_version'], AppDatabase.currentSchemaVersion);
 
       final cols = await db.customSelect('PRAGMA table_info(loan_payments)').get();
-      expect(cols.any((c) => c.data['name'] == 'instalment_index'), isTrue,
-          reason: 'the loan payment column must exist after the upgrade');
+      expect(cols.any((c) => c.data['name'] == 'settled_month'), isTrue,
+          reason: 'the settled-month column must exist after the upgrade');
+      expect(cols.any((c) => c.data['name'] == 'origin'), isTrue,
+          reason: 'the origin column must exist after the upgrade');
 
       final payments = await db.getLendedPayments();
       expect(payments.length, 1, reason: 'one row per settled lend');

@@ -5403,14 +5403,24 @@ class AppProvider extends ChangeNotifier {
   /// its own month, and it used to mark the month of the payment instead,
   /// leaving the real month asking and the wrong one quiet. Rows written
   /// before the position was recorded fall back to the old date test.
+  /// A month of a loan's schedule as 'yyyy-MM', the way a payment row records
+  /// which instalment it answered.
+  static String scheduleMonthKey(DateTime month) =>
+      '${month.year.toString().padLeft(4, '0')}-'
+      '${month.month.toString().padLeft(2, '0')}';
+
+  /// The month of the instalment at [index] in [loan]'s schedule.
+  DateTime loanScheduleMonth(Loan loan, int index) =>
+      DateTime(loan.startDate.year, loan.startDate.month + index);
+
   List<LoanPayment> _loanRowsForMonth(Loan loan, DateTime month) {
     final start = DateTime(month.year, month.month, 1);
     final end = DateTime(month.year, month.month + 1, 1);
-    final index = loanInstalmentIndexFor(loan, month);
+    final key = scheduleMonthKey(month);
     return loanPayments.where((p) {
       if (p.loanId != loan.id) return false;
-      final at = p.instalmentIndex;
-      if (at != null) return at == index;
+      final at = p.settledMonth;
+      if (at != null) return at == key;
       return !p.date.isBefore(start) && p.date.isBefore(end);
     }).toList();
   }
@@ -6671,7 +6681,14 @@ class AppProvider extends ChangeNotifier {
         (throw const RatesUnavailableException());
   }
 
-  Future<void> addLoan(Loan l) async {
+  /// Adds a loan. [alreadyPaid] is how many instalments he had already paid
+  /// before the loan reached the app: they are written as real payment rows,
+  /// at the schedule's own amounts and dates, so the schedule is true from the
+  /// first day and the overdue scan cannot greet him as behind on a loan he
+  /// just entered. They carry no account - he paid them outside the app, and a
+  /// row with an account would move that balance retroactively - and they are
+  /// marked 'seeded', so the log never claims he logged them.
+  Future<void> addLoan(Loan l, {int alreadyPaid = 0}) async {
     await _serializeMutation(() async {
       await DBHelper.insertLoan(l);
       if (l.transferAccountId != null) {
@@ -6679,10 +6696,35 @@ class AppProvider extends ChangeNotifier {
         await _updateAccountBalance(l.transferAccountId!,
             _amountForAccount(l.principal, l.currency, l.transferAccountId!));
       }
+      final seed = alreadyPaid.clamp(0, l.durationMonths);
+      for (var i = 0; i < seed; i++) {
+        final month = loanScheduleMonth(l, i);
+        await DBHelper.insertLoanPayment(LoanPayment(
+          id: '${l.id}_seed_$i',
+          loanId: l.id,
+          date: loanInstalmentDay(l, month),
+          amount: l.paymentForMonth(i),
+          currency: l.currency,
+          accountId: null,
+          settledMonth: scheduleMonthKey(month),
+          origin: 'seeded',
+        ));
+      }
+      loanPayments = await DBHelper.getAllLoanPayments();
+      var stored = l;
+      if (seed > 0) {
+        // Every instalment answered means there is nothing left to ask for.
+        if (seed >= l.durationMonths) {
+          stored = l.copyWith(isSettled: true);
+          await DBHelper.updateLoan(stored);
+        }
+      }
       loans = await DBHelper.getLoans();
       notifyListeners();
       recordNetWorthSnapshot();
-      if (l.reminderEnabled) await _loanNotif.scheduleReminder(l);
+      if (stored.reminderEnabled && !stored.isSettled) {
+        await _loanNotif.scheduleReminder(stored);
+      }
     });
   }
 
@@ -6801,9 +6843,10 @@ class AppProvider extends ChangeNotifier {
         currency: l.currency,
         accountId: useAccount,
         notes: notes,
-        // The instalment this money settles, so a payment made early or late
-        // still closes the month it belongs to.
-        instalmentIndex: nextIndex,
+        // The month this money settles, so a payment made early or late
+        // still closes the month it belongs to, and editing the loan's dates
+        // cannot move it to a different instalment.
+        settledMonth: scheduleMonthKey(loanScheduleMonth(l, nextIndex)),
       );
       await DBHelper.insertLoanPayment(payment);
       if (useAccount != null) {
@@ -6884,11 +6927,13 @@ class AppProvider extends ChangeNotifier {
         currency: l.currency,
         accountId: null,
         notes: notes,
-        // A skip answers for the instalment that is next in the schedule.
-        instalmentIndex: loanPayments
-            .where((p) => p.loanId == l.id)
-            .length
-            .clamp(0, l.durationMonths - 1),
+        // A skip answers the instalment that is next in the schedule.
+        settledMonth: scheduleMonthKey(loanScheduleMonth(
+            l,
+            loanPayments
+                .where((p) => p.loanId == l.id)
+                .length
+                .clamp(0, l.durationMonths - 1))),
       );
       await DBHelper.insertLoanPayment(payment);
       loanPayments = await DBHelper.getAllLoanPayments();

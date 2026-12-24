@@ -362,11 +362,18 @@ class LoanPayments extends Table {
   TextColumn get accountId => text().named('account_id').nullable()();
   TextColumn get notes => text().named('notes').withDefault(const Constant(''))();
 
-  /// Which instalment of the loan's own schedule this row settles (0-based).
-  /// A payment made early or late still belongs to the instalment it paid, so
+  /// The month of the loan's schedule this row settles, as 'yyyy-MM'. A
+  /// payment made early or late still belongs to the instalment it paid, so
   /// the settled month is the instalment's month, not the payment date's.
-  IntColumn get instalmentIndex =>
-      integer().named('instalment_index').nullable()();
+  /// A month is a fact about what he paid; a position in the schedule is not,
+  /// because editing the loan's dates moves every position with it.
+  TextColumn get settledMonth => text().named('settled_month').nullable()();
+
+  /// Who wrote this row: 'logged' when he recorded the payment, 'seeded' when
+  /// the add form wrote it for instalments he said were already paid. The log
+  /// draws them differently, so it never claims he did something he did not.
+  TextColumn get origin =>
+      text().named('origin').withDefault(const Constant('logged'))();
 
   @override
   Set<Column> get primaryKey => {id};

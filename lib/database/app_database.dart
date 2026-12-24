@@ -238,9 +238,15 @@ class AppDatabase extends _$AppDatabase {
             // month paid. 49 is the bank reader's schema.
             final cols = await customSelect('PRAGMA table_info(loan_payments)').get();
             if (cols.isNotEmpty &&
-                !cols.any((c) => c.data['name'] == 'instalment_index')) {
-              await m.addColumn(loanPayments, loanPayments.instalmentIndex);
+                !cols.any((c) => c.data['name'] == 'settled_month')) {
+              await m.addColumn(loanPayments, loanPayments.settledMonth);
+              await m.addColumn(loanPayments, loanPayments.origin);
             }
+            // Rows written before the month was recorded: their date is the
+            // best statement of which month they answered.
+            await customStatement(
+                "UPDATE loan_payments SET settled_month = substr(date, 1, 7) "
+                "WHERE settled_month IS NULL AND date IS NOT NULL");
             // Settles recorded before this build moved the account and left
             // no row behind them, so the ledger could not explain itself and
             // deleting one credited the account a second time.
