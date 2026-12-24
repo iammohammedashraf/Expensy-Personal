@@ -61,10 +61,16 @@ fi
 
 adb logcat -c
 launch
+# Both keys, not just the first one: the app writes the accounts payload and
+# then the budgets payload, and a read that stops at the first non-empty file
+# catches the gap between them.
 DATA=""
 for _ in $(seq 1 20); do
   DATA=$(prefs)
-  [ -n "$DATA" ] && break
+  if printf '%s' "$DATA" | grep -q 'name="accounts_widget_data"' \
+     && printf '%s' "$DATA" | grep -q 'name="budget_widget_data"'; then
+    break
+  fi
   sleep 3
 done
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
@@ -164,11 +170,13 @@ else
   sleep 8
   shot widget_home
   adb shell dumpsys appwidget > "$OUT/widget_dumpsys.txt" 2>/dev/null || true
-  # A bound widget is an appWidgetId line, not the provider listing: the
+  # A bound widget is an entry under "Widgets:", not the provider listing: the
   # listing names every provider the app declares whether or not one is on the
   # home screen, and a check that accepted it passed on an empty home screen.
-  if grep -E "appWidgetId=[0-9]+.*AccountsWidgetProvider" "$OUT/widget_dumpsys.txt" | head -2 | tee -a "$RESULT" | grep -q AccountsWidgetProvider; then
+  awk '/^Widgets:/{f=1;next} /^Hosts:/{f=0} f' "$OUT/widget_dumpsys.txt" > "$OUT/widget_bound.txt" 2>/dev/null || true
+  if grep -q "AccountsWidgetProvider" "$OUT/widget_bound.txt"; then
     note "PASS: the launcher holds a bound $NS.AccountsWidgetProvider"
+    head -6 "$OUT/widget_bound.txt" | tee -a "$RESULT"
   else
     note "FAIL: no bound AccountsWidgetProvider in the launcher's widget state (the frame shows no widget)"
   fi
