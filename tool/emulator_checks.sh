@@ -73,7 +73,9 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 
   || note "CHECK: POST_NOTIFICATIONS was already granted or could not be granted"
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
 : > "$OUT/notice_drive.log"
-flutter drive --driver=test_driver/integration_test.dart \
+# Bounded: a driver that never returns must not hold the job open. The whole
+# check gets eight minutes, and the wait below is capped at the same figure.
+timeout 480 flutter drive --driver=test_driver/integration_test.dart \
   --target=integration_test/notification_device_test.dart \
   -d emulator-5554 --no-pub > "$OUT/notice_drive.log" 2>&1 &
 DRIVE_PID=$!
@@ -100,7 +102,20 @@ if [ "$POSTED" = "1" ]; then
   shot notice_after_tap
 else
   note "FAIL: the notifier did not post (see notice_drive.log)"
+  # The driver's own words go into the job output, so a failure here says where
+  # it stopped instead of only that it stopped.
+  tail -60 "$OUT/notice_drive.log" | cut -c1-220 | tee -a "$RESULT" || true
   adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+fi
+# At most five more minutes for the driver to come back after the tap; past
+# that the check is a miss, not a hang.
+for _ in $(seq 1 60); do
+  kill -0 "$DRIVE_PID" 2>/dev/null || break
+  sleep 5
+done
+if kill -0 "$DRIVE_PID" 2>/dev/null; then
+  note "FAIL: the device driver did not return after the tap"
+  kill "$DRIVE_PID" 2>/dev/null || true
 fi
 wait "$DRIVE_PID" 2>/dev/null || true
 if grep -q "QIRSH_NOTICE_TAPPED" "$OUT/notice_drive.log"; then
