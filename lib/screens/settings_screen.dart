@@ -23,6 +23,7 @@ import 'backup_screen.dart';
 import 'export_screen.dart';
 import '../utils/numerals.dart';
 import '../widgets/motion.dart';
+import '../widgets/version_sheet.dart';
 
 // ── class SettingsBody ──────────────────────────────────────────────────────
 // The settings rows themselves, without a Scaffold or a scroll of their own, so
@@ -756,17 +757,25 @@ class _SettingsBodyState extends State<SettingsBody> {
                             final versionText = snapshot.hasData
                                 ? 'v$kAppVersion · b$kAppBuild'
                                 : 'v...';
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                  color: cs.primaryContainer,
-                                  borderRadius: BorderRadius.circular(20)),
-                              child: Text(versionText,
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: cs.primary)),
+                            // The same two gestures as the status line on
+                            // Home: a tap opens the version sheet, a long
+                            // press copies the version line.
+                            return GestureDetector(
+                              key: const Key('versionChip'),
+                              onTap: () => showVersionSheet(context),
+                              onLongPress: () => copyVersionLine(context),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                    color: cs.primaryContainer,
+                                    borderRadius: BorderRadius.circular(20)),
+                                child: Text(versionText,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: cs.primary)),
+                              ),
                             );
                           },
                         ),
