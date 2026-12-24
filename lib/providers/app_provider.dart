@@ -3500,6 +3500,29 @@ class AppProvider extends ChangeNotifier {
     return tx;
   }
 
+  /// A template built from an entry he is already looking at: everything the
+  /// entry holds, at the amount he paid, so the next one is one tap.
+  Future<TransactionPreset> addPresetFromTransaction(AppTransaction t) async {
+    final acc = accountById(t.accountId);
+    final cat = categoryById(t.categoryId);
+    final preset = TransactionPreset(
+      id: newId(),
+      title: t.description,
+      type: t.type,
+      amount: t.amount,
+      accountId: t.accountId,
+      categoryId: t.categoryId,
+      currency: t.currency.isNotEmpty
+          ? t.currency
+          : (acc?.currency ?? settings.currency),
+      note: t.note,
+      colorValue: cat?.colorValue ?? 0xFF2196F3,
+      orderIndex: presets.length,
+    );
+    await addPreset(preset);
+    return preset;
+  }
+
   /// Writes the order the person dragged into and keeps it across restarts.
   Future<void> reorderPresets(int oldIndex, int newIndex) async {
     if (oldIndex < 0 || oldIndex >= presets.length) return;

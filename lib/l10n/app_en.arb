@@ -4317,5 +4317,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "presets_saveAsTemplate": "Save as template"
 }

@@ -11,7 +11,7 @@
     <string name="shortcut_add_income_long">Add Income</string>
     <string name="shortcut_transfer_short">Transfer</string>
     <string name="shortcut_transfer_long">Transfer Between Accounts</string>
-    <string name="shortcut_presets_short">Presets</string>
-    <string name="shortcut_presets_long">Quick Presets</string>
+    <string name="shortcut_presets_short">Templates</string>
+    <string name="shortcut_presets_long">Ready-made templates</string>
     <string name="quick_tile_label">Quick Add</string>
 </resources>
