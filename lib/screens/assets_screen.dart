@@ -308,6 +308,7 @@ class _AssetSheetState extends State<_AssetSheet> {
       keypad: showPad
           ? AppNumericKeypad(
               ember: true,
+              compact: true,
               controller: _valueCtrl,
               onChanged: (_) => setState(() {}),
             )

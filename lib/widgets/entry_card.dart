@@ -86,11 +86,27 @@ class EntryCard extends StatelessWidget {
       labelColor: saveLabelColor,
       radius: 22,
     );
+    // The keypad and the action live under the scroll, not inside it: a keypad
+    // that scrolls loses its last row under the action, which is the one thing
+    // on this card he would see first. The entry screen has always pinned both
+    // this way, and the card does the same.
+    final pinned = <Widget>[];
+    if (keypad != null) {
+      pinned.add(keypad!);
+      pinned.add(const SizedBox(height: 10));
+    }
+    final pinAction = pinnedSave || keypad != null;
+    if (pinAction) pinned.add(action);
+
     return SheetShell(
       showHandle: true,
-      pinnedBottom: pinnedSave
-          ? Padding(padding: const EdgeInsets.only(top: 12), child: action)
-          : null,
+      // Taller than a plain sheet: the card carries a hero, the rows, the
+      // keypad and the action, and a phone should not have to scroll to see
+      // the pills that belong to the field above them.
+      maxHeightFactor: 0.94,
+      pinnedBottom: pinned.isEmpty
+          ? null
+          : Column(mainAxisSize: MainAxisSize.min, children: pinned),
       children: [
         Row(
           children: [
@@ -119,11 +135,7 @@ class EntryCard extends StatelessWidget {
           const SizedBox(height: 14),
           ...extras,
         ],
-        if (keypad != null) ...[
-          const SizedBox(height: 12),
-          keypad!,
-        ],
-        if (!pinnedSave) ...[
+        if (!pinAction) ...[
           const SizedBox(height: 18),
           action,
         ],

@@ -862,7 +862,6 @@ class _BudgetSheetState extends State<_BudgetSheet> {
         currencyLabel: emberCurrencyLabel(cur, localeName),
         eyebrow:
             _period == 'weekly' ? l10n.budget_weekly : l10n.budget_monthly,
-        meta: catName,
         accent: Ember.accent,
         onTapAmount: () {
           FocusScope.of(context).unfocus();
@@ -921,6 +920,7 @@ class _BudgetSheetState extends State<_BudgetSheet> {
       keypad: showPad
           ? AppNumericKeypad(
               ember: true,
+              compact: true,
               controller: _amtCtrl,
               onChanged: (_) => setState(() {}),
             )
