@@ -28,6 +28,7 @@ import '../utils/transfer_pairs.dart';
 import '../utils/record_time.dart';
 import '../widgets/transfer_pair_tile.dart';
 import '../widgets/coming_sheet.dart';
+import '../widgets/flash_on_target.dart';
 import '../widgets/transactions/transaction_detail_sheet.dart';
 import '../widgets/transactions/transaction_row.dart';
 import '../utils/numerals.dart';
@@ -862,7 +863,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                               children: [
                                 if (_dayOpen(key, date))
                                   for (int idx = 0; idx < items.length; idx++)
-                                    _buildItemTile(context, items[idx], app),
+                                    _flashWrap(items[idx],
+                                        _buildItemTile(context, items[idx], app)),
                               ],
                             ));
                       },
@@ -1017,6 +1019,40 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           )),
         ],
       ),
+    );
+  }
+
+  /// Wraps a row so a request from the activity log can light it up where it
+  /// sits. The kind is the one the log records for that row.
+  Widget _flashWrap(_TxItem item, Widget child) {
+    final String? id;
+    final String kind;
+    if (item.tx != null) {
+      id = item.tx!.id;
+      kind = 'transaction';
+    } else if (item.pair != null) {
+      id = item.pair!.out.id;
+      kind = 'transaction';
+    } else if (item.lended != null) {
+      id = item.lended!.id;
+      kind = 'lended';
+    } else if (item.contribution != null) {
+      id = item.contribution!.id;
+      kind = 'goal';
+    } else if (item.loanPayment != null) {
+      id = item.loanPayment!.id;
+      kind = 'loan';
+    } else {
+      id = null;
+      kind = 'transaction';
+    }
+    if (id == null) return child;
+    return FlashOnTarget(
+      key: ValueKey('flash_$kind-$id'),
+      kind: kind,
+      id: id,
+      radius: 14,
+      child: child,
     );
   }
 

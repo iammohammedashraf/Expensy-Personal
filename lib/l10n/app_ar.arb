@@ -39,7 +39,7 @@
   "settings_about": "حول",
   "settings_version": "الإصدار",
   "settings_privacy": "الخصوصية",
-"settings_privacySubtitle": "يتم تخزين جميع البيانات محليًا — {percent}٪ بدون إنترنت",
+  "settings_privacySubtitle": "يتم تخزين جميع البيانات محليًا — {percent}٪ بدون إنترنت",
   "settings_github": "جيثب",
   "settings_githubSubtitle": "عرض الكود المصدري",
   "settings_developer": "المطور",
@@ -200,7 +200,7 @@
   "onboarding_restoreFailed": "فشلت الاستعادة: قد يكون الملف تالفًا أو ليس نسخة احتياطية من قرش.",
   "onboarding_continue": "متابعة",
   "onboarding_getStarted": "البدء",
-"onboarding_yourPersonalTracker": "متتبع أموالك الشخصي وبدون إنترنت بنسبة {percent}٪.\nهل لديك بالفعل نسخة احتياطية من جهاز آخر أو تثبيت سابق؟",
+  "onboarding_yourPersonalTracker": "متتبع أموالك الشخصي وبدون إنترنت بنسبة {percent}٪.\nهل لديك بالفعل نسخة احتياطية من جهاز آخر أو تثبيت سابق؟",
   "onboarding_restoring": "جاري الاستعادة...",
   "onboarding_chooseBackupFile": "اختيار ملف النسخ الاحتياطي",
   "onboarding_letsGetYouSetUp": "لنقم بإعداد حسابك",
@@ -622,7 +622,7 @@
   "onboarding_color": "اللون",
   "recurring_recurring": "متكرر",
   "recurring_income": "دخل",
-"recurring_2D": "−{days}ي",
+  "recurring_2D": "−{days}ي",
   "recurring_skipNextPayment": "تخطي الدفعة القادمة؟",
   "recurring_cancel": "إلغاء",
   "recurring_skip": "تخطي",
@@ -804,14 +804,14 @@
   "onboarding_creditLimit": "الحد الائتماني",
   "onboarding_amountUsed": "المبلغ المستخدم",
   "accounts_cardHolderOptional": "اسم حامل البطاقة (اختياري)",
-"accounts_last4Digits": "آخر {digits}",
+  "accounts_last4Digits": "آخر {digits}",
   "accounts_expiryDate": "تاريخ الانتهاء (شهر/سنة)",
   "accounts_creditLimitOptional": "الحد الائتماني",
   "accounts_minPaymentOptional": "الحد الأدنى للدفع",
   "accounts_statementDayOptional": "يوم كشف الحساب",
-"accounts_statementDayExample": "مثال: {day}",
+  "accounts_statementDayExample": "مثال: {day}",
   "accounts_dueDayOptional": "يوم الاستحقاق",
-"accounts_dueDayExample": "مثال: {day}",
+  "accounts_dueDayExample": "مثال: {day}",
   "accounts_linkedAccountOptional": "الحساب البنكي المرتبط",
   "accounts_excludeCardBalance": "استبعاد رصيد البطاقة من رصيد الحساب",
   "accounts_excludeCardBalanceDesc": "لن تتم إضافة رصيد هذه البطاقة إلى حسابها البنكي المرتبط.",
@@ -821,7 +821,7 @@
   "accounts_notifyWhenDue": "تلقي إشعار عند استحقاق الدفع",
   "accounts_remind2DaysBeforeDesc": "تلقي تنبيه مسبق قبل يومين من تاريخ الاستحقاق",
   "accounts_targetSaved": "المستهدف / المدخر",
-"transactions_selectedCount": "{count, plural, =1{تم تحديد {countText}} other{تم تحديد {countText}}}",
+  "transactions_selectedCount": "{count, plural, =1{تم تحديد {countText}} other{تم تحديد {countText}}}",
   "transactions_changeCategory": "تغيير الفئة",
   "transactions_deleteSelected": "حذف المحدد",
   "transactions_advancedFilters": "تصفية متقدمة",
@@ -874,7 +874,7 @@
   "presets_presetDeleted": "تم حذف النموذج",
   "transactions_deletedCount": "{count, plural, =0{لم يتم حذف عناصر} =1{تم حذف عنصر واحد} =2{تم حذف عنصرين} few{تم حذف {countText} عناصر} many{تم حذف {countText} عنصراً} other{تم حذف {countText} عنصر}}",
   "split_atLeastTwoCategories": "يلزم فئتان على الأقل لتقسيم المعاملة.",
-"split_categoryAndAmountRequired": "يجب أن يحتوي كل بند مقسم على فئة ومبلغ أكبر من {zero}.",
+  "split_categoryAndAmountRequired": "يجب أن يحتوي كل بند مقسم على فئة ومبلغ أكبر من {zero}.",
   "presets_addQuickPresets": "إضافة نماذج سريعة بضغطة واحدة",
   "presets_quickPresetsDesc": "سجّل قهوتك أو مواصلاتك أو وجباتك المتكررة بضغطة واحدة",
   "presets_loggedPreset": "تم تسجيل {title} ({amount})",
@@ -927,7 +927,7 @@
   "onboarding_featureBillTitle": "تذكيرات الفواتير وتواريخ الاستحقاق",
   "onboarding_featureBillDesc": "احصل على تنبيهات قبل تواريخ كشوفات بطاقات الائتمان وأقساط القروض.",
   "onboarding_featureBudgetTitle": "تنبيهات تتبع الميزانية",
-"onboarding_featureBudgetDesc": "تلقَّ تنبيهات عند الوصول إلى {low}٪ أو {high}٪ من حد الإنفاق للفئة.",
+  "onboarding_featureBudgetDesc": "تلقَّ تنبيهات عند الوصول إلى {low}٪ أو {high}٪ من حد الإنفاق للفئة.",
   "onboarding_featureRecurringTitle": "الاشتراكات المتكررة",
   "onboarding_featureRecurringDesc": "ابقَ على علم قبل تجديد الفواتير والاشتراكات المتكررة تلقائياً.",
   "onboarding_allowNotifications": "السماح بالإشعارات",
@@ -1082,7 +1082,7 @@
   "accounts_prepaidCard": "بطاقة مسبقة الدفع",
   "accounts_pinToWidget": "تثبيت في الأداة",
   "accounts_unpinFromWidget": "إلغاء التثبيت",
-"accounts_maxPinnedWarning": "لا يمكنك تثبيت أكثر من {count} حسابات",
+  "accounts_maxPinnedWarning": "لا يمكنك تثبيت أكثر من {count} حسابات",
   "accounts_selectLinkedBank": "يرجى اختيار الحساب البنكي المرتبط لبطاقة الخصم هذه.",
   "accounts_debitSharesBalance": "بطاقات الخصم تشارك الرصيد مع الحساب البنكي المرتبط بها.",
   "accounts_linkedBankRequired": "الحساب البنكي المرتبط (مطلوب)",
@@ -1121,7 +1121,7 @@
   "certificates_periodicYieldLabel": "العائد الدوري",
   "certificates_maturedAndSettled": "تم استحقاق الشهادة وتسويتها",
   "certificates_payoutOverride": "العائد (تعديل يدوي)",
-"certificates_dayRange": "اليوم ({from}-{to})",
+  "certificates_dayRange": "اليوم ({from}-{to})",
   "certificates_noBankAccounts": "لا توجد حسابات بنكية متاحة. يرجى إنشاء حساب بنكي لاستلام العوائد.",
   "certificates_selectLinkedBank": "يرجى اختيار حساب بنكي مرتبط.",
   "creditCard_noFundingAccounts": "لا توجد حسابات بنكية أو نقدية متاحة للسداد.",
@@ -1154,7 +1154,7 @@
   "netWorth_debtFree": "خالٍ من الديون",
   "netWorth_showLess": "عرض أقل",
   "netWorth_showAll": "عرض الكل ({count})",
-"netWorth_zeroLiabilities": "لا توجد التزامات مسجلة! إجمالي الديون {zero}.",
+  "netWorth_zeroLiabilities": "لا توجد التزامات مسجلة! إجمالي الديون {zero}.",
   "netWorth_lentDebts": "الديون",
   "netWorth_snapBreakdown": "الأصول: {assets} · الحسابات: {accounts}",
   "onboarding_nameRequired": "الاسم مطلوب",
@@ -1164,7 +1164,7 @@
   "onboarding_addDebitCardDesc": "اربط بطاقة خصم مباشر بحسابك البنكي الجديد لتتبع المصروفات بسهولة.",
   "onboarding_cardName": "اسم البطاقة",
   "onboarding_cardholderName": "اسم حامل البطاقة",
-"onboarding_last4Digits": "آخر {digits} أرقام",
+  "onboarding_last4Digits": "آخر {digits} أرقام",
   "onboarding_cardColor": "لون البطاقة",
   "wrapped_zeroSpendOfDays": "من أصل {total} يوم بدون إنفاق",
   "wrapped_savingsRateLabel": "معدل الادخار",
@@ -1211,7 +1211,7 @@
   "backup_setPassword": "تعيين كلمة المرور",
   "backup_autoCreated": "تم إنشاء نسخة تلقائية: {file}",
   "backup_autoFailed": "فشل النسخ التلقائي: {error}",
-"backup_nightlySchedule": "ليلياً حوالي {time} صباحاً إلى المجلد المختار",
+  "backup_nightlySchedule": "ليلياً حوالي {time} صباحاً إلى المجلد المختار",
   "backup_noFolderSelected": "لم يتم اختيار مجلد",
   "backup_keepCopies": "الاحتفاظ بنسخ:",
   "backup_encryptAes": "تشفير النسخة (AES-GCM)",
@@ -1219,7 +1219,7 @@
   "backup_lastSuccess": "آخر نسخة: {date} ({kb} ك.ب)",
   "backup_backingUp": "جاري النسخ...",
   "backup_backUpNow": "نسخ احتياطي الآن",
-"backup_androidIdleNote": "يعمل حوالي {time} صباحاً. قد يؤخره النظام أثناء خمول الهاتف.",
+  "backup_androidIdleNote": "يعمل حوالي {time} صباحاً. قد يؤخره النظام أثناء خمول الهاتف.",
   "backup_selectAll": "تحديد الكل",
   "backup_deselectAll": "إلغاء تحديد الكل",
   "backup_selectiveSaved": "تم حفظ النسخة الانتقائية بنجاح!",
@@ -1423,8 +1423,8 @@
     }
   },
   "outlook_upcoming": "القادم",
-"outlook_next45": "خلال {days} يومًا",
-"outlook_nothingUpcoming": "لا شيء مجدول خلال {days} يومًا القادمة.",
+  "outlook_next45": "خلال {days} يومًا",
+  "outlook_nothingUpcoming": "لا شيء مجدول خلال {days} يومًا القادمة.",
   "outlook_projection": "نظرة أبعد",
   "outlook_projectionSub": "ثلاثة أشهر من الفواتير المجدولة مقابل مصروفك",
   "outlook_shortfall": "ناقص {amount} قبل الراتب. قلّل التزامًا أو اخفض الاحتياطي.",
@@ -2296,7 +2296,7 @@
   "position_shortfall": "ناقص {amount} قبل نهاية الخطة",
   "position_netWorth": "صافي الثروة",
   "position_reserve": "الاحتياطي",
-"position_due30": "{amount} مستحق في {days} يوم",
+  "position_due30": "{amount} مستحق في {days} يوم",
   "position_due30Sub": "{count, plural, =1{التزام واحد} =2{التزامين} few{{countText} التزامات} many{{countText} التزام} other{{countText} التزام}}",
   "position_partBills": "الفواتير",
   "position_partInstalments": "الأقساط",
@@ -2526,5 +2526,73 @@
   "presets_amountFixed": "مبلغ ثابت",
   "presets_amountAsk": "اسأل كل مرة",
   "presets_note": "ملاحظة (اختياري)",
-  "presets_saveAsTemplate": "حفظ كنموذج"
+  "presets_saveAsTemplate": "حفظ كنموذج",
+  "activity_selectedCount": "{countText} محددة",
+  "@activity_selectedCount": {
+    "description": "How many entries are selected in the activity log",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_edit": "تعديل",
+  "@activity_edit": {
+    "description": "Edit action on the activity log selection"
+  },
+  "activity_delete": "حذف",
+  "@activity_delete": {
+    "description": "Delete action on the activity log selection"
+  },
+  "activity_cancel": "إلغاء",
+  "@activity_cancel": {
+    "description": "Cancel the delete confirmation"
+  },
+  "activity_editHint": "التعديل يفتح نموذج العنصر نفسه",
+  "@activity_editHint": {
+    "description": "Shown under the title when one entry is selected and can be edited"
+  },
+  "activity_editOneOnly": "التعديل لعنصر واحد في المرة",
+  "@activity_editOneOnly": {
+    "description": "Shown when more than one entry is selected: edit is disabled, not hidden"
+  },
+  "activity_editUnavailable": "هذا النوع لا نموذج تعديل له هنا",
+  "@activity_editUnavailable": {
+    "description": "Shown when the single selected entry cannot be edited"
+  },
+  "activity_deleteTitle": "حذف {countText} من التطبيق؟",
+  "@activity_deleteTitle": {
+    "description": "Title of the delete confirmation naming how many items go",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_deleteWarn": "ستُحذف من التطبيق نهائياً، وليس من هذا السجل فقط. لا يمكن التراجع.",
+  "@activity_deleteWarn": {
+    "description": "The warning under the list of items being deleted"
+  },
+  "activity_deleteTrashNote": "ما يحتفظ به المهملات يمكن استعادته منه.",
+  "@activity_deleteTrashNote": {
+    "description": "Shown when the selection holds kinds the trash keeps"
+  },
+  "activity_deletedDone": "تم حذف {countText}",
+  "@activity_deletedDone": {
+    "description": "Confirmation after the selected items were deleted",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  }
 }

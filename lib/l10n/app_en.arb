@@ -4169,19 +4169,41 @@
   "card_instalmentsRemainingOf": "{amount} left across {count, plural, =1{1 plan} other{{countText} plans}}",
   "card_instalmentsSetAsideMonths": "Set aside {amount} a month for the {months} months left",
   "@card_instalmentsSetAsideMonths": {
-    "placeholders": {"amount": {"type": "String"}, "months": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
   },
   "card_instalmentsSetAsideOneMonth": "Set aside {amount} before next month",
   "@card_instalmentsSetAsideOneMonth": {
-    "placeholders": {"amount": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "card_instalmentsSetAsideTwoMonths": "Set aside {amount} a month for the 2 months left",
   "@card_instalmentsSetAsideTwoMonths": {
-    "placeholders": {"amount": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "card_instalmentsSetAsideManyMonths": "Set aside {amount} a month for the {months} months left",
   "@card_instalmentsSetAsideManyMonths": {
-    "placeholders": {"amount": {"type": "String"}, "months": {"type": "String"}}
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
   },
   "card_instalmentsSetAsideDueNow": "The rest falls due this month",
   "@card_instalmentsSetAsideDueNow": {
@@ -4584,7 +4606,6 @@
       }
     }
   },
-
   "settings_periodAll": "All time",
   "presets_title": "Templates",
   "presets_count": "{count} templates",
@@ -4616,5 +4637,73 @@
   "presets_amountFixed": "Fixed amount",
   "presets_amountAsk": "Ask each time",
   "presets_note": "Note (optional)",
-  "presets_saveAsTemplate": "Save as template"
+  "presets_saveAsTemplate": "Save as template",
+  "activity_selectedCount": "{countText} selected",
+  "@activity_selectedCount": {
+    "description": "How many entries are selected in the activity log",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_edit": "Edit",
+  "@activity_edit": {
+    "description": "Edit action on the activity log selection"
+  },
+  "activity_delete": "Delete",
+  "@activity_delete": {
+    "description": "Delete action on the activity log selection"
+  },
+  "activity_cancel": "Cancel",
+  "@activity_cancel": {
+    "description": "Cancel the delete confirmation"
+  },
+  "activity_editHint": "Edit opens this entry's own form",
+  "@activity_editHint": {
+    "description": "Shown under the title when one entry is selected and can be edited"
+  },
+  "activity_editOneOnly": "Edit works on one entry at a time",
+  "@activity_editOneOnly": {
+    "description": "Shown when more than one entry is selected: edit is disabled, not hidden"
+  },
+  "activity_editUnavailable": "This kind has no edit form here",
+  "@activity_editUnavailable": {
+    "description": "Shown when the single selected entry cannot be edited"
+  },
+  "activity_deleteTitle": "Delete {countText} from the app?",
+  "@activity_deleteTitle": {
+    "description": "Title of the delete confirmation naming how many items go",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "activity_deleteWarn": "They are removed from the app for good, not just from this log. This cannot be undone.",
+  "@activity_deleteWarn": {
+    "description": "The warning under the list of items being deleted"
+  },
+  "activity_deleteTrashNote": "What the trash keeps can still be restored from the trash.",
+  "@activity_deleteTrashNote": {
+    "description": "Shown when the selection holds kinds the trash keeps"
+  },
+  "activity_deletedDone": "Deleted {countText}",
+  "@activity_deletedDone": {
+    "description": "Confirmation after the selected items were deleted",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  }
 }

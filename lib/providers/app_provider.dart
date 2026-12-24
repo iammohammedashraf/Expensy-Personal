@@ -334,6 +334,15 @@ class CardCommitment {
   bool get isScheduled => stillToBeBilled > 0;
 }
 
+/// A one-shot "light this up" request, carried from the activity log to the
+/// screen that draws the item.
+class HighlightRequest {
+  const HighlightRequest({required this.kind, this.id, required this.nonce});
+  final String kind;
+  final String? id;
+  final int nonce;
+}
+
 class AppProvider extends ChangeNotifier {
   late final Set<String> Function() _gam3yaLinkedIdsFn =
       () => gam3yaLinkedTransactionIds;
@@ -8141,6 +8150,29 @@ class AppProvider extends ChangeNotifier {
     }
   }
   final ValueNotifier<int> tabIndexNotifier = ValueNotifier<int>(0);
+
+  /// One item, on whatever screen draws it, asked to say "I am here" once.
+  /// The nonce makes a repeat request for the same item fire again, and lets
+  /// the screen that played it clear only its own request.
+  HighlightRequest? highlight;
+  final ValueNotifier<HighlightRequest?> highlightNotifier =
+      ValueNotifier<HighlightRequest?>(null);
+  int _highlightNonce = 0;
+
+  /// Asks the screen that shows this item to light it up. The screen reads it
+  /// from [highlightNotifier]; nothing is pushed or shown from here.
+  void requestHighlight(String kind, String? id) {
+    _highlightNonce++;
+    highlight = HighlightRequest(kind: kind, id: id, nonce: _highlightNonce);
+    highlightNotifier.value = highlight;
+  }
+
+  /// Clears the request once it has been played, and only that one.
+  void clearHighlight(int nonce) {
+    if (highlight?.nonce != nonce) return;
+    highlight = null;
+    highlightNotifier.value = null;
+  }
 
   /// Index of tab [id] in the user's current layout, or null when hidden.
   int? navTabIndexOf(String id) => mainTabIndex(id);
