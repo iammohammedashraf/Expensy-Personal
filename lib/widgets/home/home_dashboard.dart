@@ -4,7 +4,6 @@
 // width, m = full width, l = full width with extra detail. Hidden widgets are
 // simply absent from the list and can be added back from the gallery.
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/models.dart';
@@ -312,7 +311,7 @@ class _DataTile extends StatelessWidget {
 }
 
 String _dateLabel(BuildContext context, DateTime d) =>
-    DateFormat.MMMd(Localizations.localeOf(context).toString()).format(d);
+    AppDate('MMM d', Localizations.localeOf(context).toString()).format(d);
 
 List<_Spec> _buildSpecs() {
   Widget tile(BuildContext c, HomeSize size, IconData icon, String title,
@@ -511,7 +510,10 @@ List<_Spec> _buildSpecs() {
           fmt(total),
           soon.isEmpty
               ? 'Nothing due in 7 days'
-              : '${soon.length} payment${soon.length == 1 ? '' : 's'}'
+              // The count is a figure like any other: it goes through the
+              // numeral set, so an Arabic tile does not read "1 دفعة".
+              : '${Numerals.count(soon.length)} '
+                  'payment${soon.length == 1 ? '' : 's'}'
                   ' · next ${soon.first.name}',
           lines: [
             for (final r in soon.take(4))

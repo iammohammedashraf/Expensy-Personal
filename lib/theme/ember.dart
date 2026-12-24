@@ -2591,6 +2591,27 @@ String emberDateLong(DateTime when, String localeName,
       '${when.day} ${months[when.month - 1]} ${when.year}');
 }
 
+/// A day header: "Tuesday, 22 December" or "الثلاثاء، ٢٢ ديسمبر".
+///
+/// The weekday is the app's word like the month is, and the figures are the
+/// app's numeral set, so a header cannot read English on an Arabic screen or
+/// write Latin digits above Arabic-Indic amounts. The locale is a parameter for
+/// the same reason it is on [emberDateLong]: the header is told the language of
+/// the screen it sits on, not the language of whatever loaded last.
+String emberWeekdayDate(DateTime when, String localeName) {
+  final isArabic = localeName.toLowerCase().startsWith('ar');
+  if (!isArabic) return AppDate('EEEE, d MMMM', 'en').format(when);
+  const weekdays = [
+    'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد',
+  ];
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return Numerals.digits(
+      '${weekdays[when.weekday - 1]}، ${when.day} ${months[when.month - 1]}');
+}
+
 String emberDateOnlyShort(DateTime when, String localeName) {
   final isArabic = localeName.toLowerCase().startsWith('ar');
   if (isArabic) return Numerals.digits('${when.day}/${when.month}');
@@ -2681,11 +2702,22 @@ class EmberMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final raw = text.trim();
-    // The unit is the last space-separated word; a sign stays with the figure
-    // it belongs to.
+    // The run is two pieces - the figure and its unit - and which one comes
+    // first is the builder's business, not this widget's: Arabic puts the unit
+    // on the left, English on the right. So the pieces are found by what they
+    // are (the one with digits is the figure), and the spans are laid out in
+    // the order the builder wrote them, which is the order the renderer
+    // measured. A sign stays with the figure it belongs to.
     final cut = raw.lastIndexOf(' ');
-    final figure = cut < 0 ? raw : raw.substring(0, cut);
-    final unit = cut < 0 ? '' : raw.substring(cut + 1);
+    var figure = cut < 0 ? raw : raw.substring(0, cut);
+    var unit = cut < 0 ? '' : raw.substring(cut + 1);
+    final hasDigits = RegExp(r'[0-9\u0660-\u0669]');
+    final unitFirst = cut >= 0 && !hasDigits.hasMatch(figure);
+    if (unitFirst) {
+      final swap = figure;
+      figure = unit;
+      unit = swap;
+    }
     final dot = figure.lastIndexOf('.');
     final whole = dot < 0 ? figure : figure.substring(0, dot);
     final frac = dot < 0 ? '' : figure.substring(dot);
@@ -2698,8 +2730,7 @@ class EmberMoney extends StatelessWidget {
     final base = color ??
         DefaultTextStyle.of(context).style.color ??
         Ember.text;
-    return Text.rich(
-      TextSpan(children: [
+    final figureSpans = <InlineSpan>[
         TextSpan(
             text: whole,
             style: TextStyle(
@@ -2725,15 +2756,28 @@ class EmberMoney extends StatelessWidget {
                   fontWeight: weight,
                   height: 1.0,
                   fontFeatures: figureFeatures)),
-        if (unit.isNotEmpty)
-          TextSpan(
-              text: ' $unit',
-              style: TextStyle(
-                  color: base.withValues(alpha: 0.8),
-                  fontSize: size,
-                  fontWeight: weight,
-                  height: 1.0)),
-      ]),
+    ];
+    final unitSpan = TextSpan(
+        text: unit,
+        style: TextStyle(
+            color: base.withValues(alpha: 0.8),
+            fontSize: size,
+            fontWeight: weight,
+            height: 1.0));
+    return Text.rich(
+      TextSpan(children: unit.isEmpty
+          ? figureSpans
+          : (unitFirst
+              ? <InlineSpan>[
+                  unitSpan,
+                  const TextSpan(text: ' '),
+                  ...figureSpans
+                ]
+              : <InlineSpan>[
+                  ...figureSpans,
+                  const TextSpan(text: ' '),
+                  unitSpan
+                ])),
       textAlign: textAlign,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -2846,8 +2890,13 @@ class EmberAmountDisplay extends StatelessWidget {
 
     // The whole number and its dimmed zeros share a baseline, so the run
     // reads as one figure whatever the page direction is.
+    // The figure's parts are a number, and a number reads left to right in
+    // both languages: without this the page's direction put the dimmed decimals
+    // on the far side of the integer, so an Arabic row showed "٠٠. ١٬٨٤٠" and
+    // the fraction read as a fragment of another figure.
     final figureRun = Row(
       mainAxisSize: MainAxisSize.min,
+      textDirection: ui.TextDirection.ltr,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [

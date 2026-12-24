@@ -272,7 +272,10 @@ class AppDate extends DateFormat {
   @override
   String format(DateTime date) {
     var out = super.format(date);
-    final arabic = (Intl.defaultLocale ?? '').startsWith('ar');
+    // The locale this formatter was built with, which is the one it was told:
+    // a header given the screen's language must spell its month in that
+    // language, not in whatever the global happened to be.
+    final arabic = locale.startsWith('ar');
     if (arabic) {
       // The weekday and the month are the app's words, not the user's data:
       // on an Arabic screen they are Arabic whatever the digits setting is.

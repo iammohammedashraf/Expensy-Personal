@@ -5,7 +5,6 @@
 // lib/screens/position_screen.dart
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../models/models.dart';
@@ -90,7 +89,7 @@ class _PositionScreenState extends State<PositionScreen> {
     });
   }
 
-  String _day(DateTime d) => Numerals.digits(DateFormat(
+  String _day(DateTime d) => Numerals.digits(AppDate(
     'd MMM', Localizations.maybeLocaleOf(context)?.toString()).format(d));
 
   @override
@@ -381,7 +380,7 @@ class _NextBand extends StatelessWidget {
                 if (i > 0) const _RowDivider(),
                 _Row(
                   icon: Icons.calendar_month_outlined,
-                  label: Numerals.digits(DateFormat('MMMM',
+                  label: Numerals.digits(AppDate('MMMM',
                           Localizations.maybeLocaleOf(context)?.toString())
                       .format(months[i].month)),
                   value: formatAmount(months[i].safeToSpend, currency),
@@ -459,7 +458,7 @@ class _MonthGridState extends State<_MonthGrid> {
           Row(
             children: [
               Text(
-                Numerals.digits(DateFormat(
+                Numerals.digits(AppDate(
                         'MMMM', Localizations.maybeLocaleOf(context)?.toString())
                     .format(first)),
                 style: const TextStyle(

@@ -15,7 +15,6 @@ import 'theming_screen.dart';
 import '../l10n/app_localizations.dart';
 import '../utils/haptics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:intl/intl.dart';
 import 'whats_new_screen.dart';
 import 'changelog_screen.dart';
 import 'trash_screen.dart';
@@ -1543,7 +1542,7 @@ String _backupStateLine(
   }
   final when = state.lastSuccessMs == 0
       ? l10n.settings_notSet
-      : Numerals.digits(DateFormat('d MMM',
+      : Numerals.digits(AppDate('d MMM',
               Localizations.maybeLocaleOf(context)?.toString())
           .format(DateTime.fromMillisecondsSinceEpoch(state.lastSuccessMs)));
   return '${l10n.settings_backupState} · '

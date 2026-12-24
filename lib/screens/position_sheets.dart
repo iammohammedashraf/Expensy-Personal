@@ -3,7 +3,6 @@
 // drawn as glass panes, the same way every other sheet in the app is.
 // lib/screens/position_sheets.dart
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
@@ -28,7 +27,7 @@ import 'goals_screen.dart';
 /// titles and the dated rows both come through here, so Arabic reads
 /// "٢٢ ديسمبر" and never "Dec ٢٢".
 String _day(DateTime d, [String? locale]) =>
-    Numerals.digits(DateFormat('d MMM', locale).format(d));
+    Numerals.digits(AppDate('d MMM', locale).format(d));
 
 String? _loc(BuildContext context) =>
     Localizations.maybeLocaleOf(context)?.toString();
@@ -224,7 +223,7 @@ Future<void> showMonthSheet(
   return showGlassSheet(
     context,
     builder: (_) => _SheetShell(
-      title: Numerals.digits(DateFormat('MMMM yyyy').format(month.month)),
+      title: Numerals.digits(AppDate('MMMM yyyy').format(month.month)),
       headline: formatAmount(month.safeToSpend, currency),
       children: [
         _SRow(

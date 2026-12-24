@@ -4992,7 +4992,7 @@ class AppProvider extends ChangeNotifier {
       return lastWeekLabel ?? 'Last Week';
     } else {
       final prevMonthDate = DateTime(now.year, now.month - 1, 1);
-      return DateFormat.MMM().format(prevMonthDate);
+      return AppDate('MMM').format(prevMonthDate);
     }
   }
 

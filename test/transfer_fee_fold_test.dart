@@ -9,6 +9,7 @@ import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/theme/app_theme.dart';
 import 'package:expensy/widgets/transfer_pair_tile.dart';
 import 'package:expensy/utils/transfer_pairs.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
@@ -165,7 +166,7 @@ void main() {
       expect(find.textContaining('CIB'), findsWidgets);
       // The fee is a tag on that row, not a row of its own.
       expect(find.text('Transfer fee'), findsNothing);
-      expect(find.textContaining('Fee 1.00'), findsOneWidget);
+      expect(find.textContaining('Fee ${formatAmount(1.00, 'EGP')}'), findsOneWidget);
     });
 
     testWidgets('a transfer shows its fee inside the transfer row',
@@ -184,7 +185,7 @@ void main() {
       expect(find.byType(AccountBlendPill), findsOneWidget);
       expect(find.text('Transfer fee'), findsNothing);
       expect(find.byType(TransferPairTile), findsOneWidget);
-      expect(find.textContaining('Fee 5.50'), findsOneWidget);
+      expect(find.textContaining('Fee ${formatAmount(5.50, 'EGP')}'), findsOneWidget);
     });
   });
 
@@ -206,7 +207,7 @@ void main() {
       // All: the payment itself is listed, and the fee is a tab on it.
       expect(find.text('Fast food'), findsOneWidget);
       expect(find.text('Transfer fee'), findsNothing);
-      expect(find.textContaining('Fee 1.00'), findsOneWidget);
+      expect(find.textContaining('Fee ${formatAmount(1.00, 'EGP')}'), findsOneWidget);
 
       // Expense filter.
       await tester.ensureVisible(find.byKey(const ValueKey('accFilter_expense')));
