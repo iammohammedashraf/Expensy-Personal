@@ -660,7 +660,6 @@ Future<void> openGam3yaSheet(BuildContext context, Gam3ya? existing) async {
     sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
     // The shell draws its own handle; two stacked read as a stray bar.
     backgroundColor: Ember.surface,
     barrierColor: const Color(0xCC000000),
@@ -671,7 +670,9 @@ Future<void> openGam3yaSheet(BuildContext context, Gam3ya? existing) async {
     // No EmberTheme here: every other entry card inherits the app's own
     // seeded scheme, and this one was the only sheet forcing the Ember one,
     // which made its keypad the one that read differently.
-    builder: (_) => SafeArea(top: false, child: _Gam3yaSheet(existing: existing)),
+    // No SafeArea: the shell adds the bottom inset itself, and this one put
+    // the gesture bar under the sheet's own action a second time.
+    builder: (_) => _Gam3yaSheet(existing: existing),
   );
 }
 
@@ -1066,7 +1067,7 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
           : null,
       saveKey: const Key('gam3yaSave'),
       saveColor: Ember.saveIncome,
-      saveLabelColor: Ember.saveText,
+      saveLabelColor: Ember.text,
       onSave: () {
         AppHaptics.tap(context, HapticStrength.light);
         _save();

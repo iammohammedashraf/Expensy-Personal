@@ -1120,9 +1120,13 @@ class EmberSaveButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
 
-  /// A deep solid of the direction's hue, not a gradient: money out is ember,
-  /// money in is mint, a transfer is indigo.
+  /// The record's own hue. It is not the fill any more - the action is solid
+  /// dark on every sheet - it tints the edge and the glow, so a form still
+  /// says which record it is saving.
   final Color color;
+
+  /// The label's colour. Dark text is the default, because the fill is dark;
+  /// a caller that wants its own passes one and gets it.
   final Color labelColor;
 
   /// The corner radius. Inside a sheet it takes the sheet's own radius, so the
@@ -1133,7 +1137,7 @@ class EmberSaveButton extends StatelessWidget {
     required this.label,
     this.onPressed,
     this.color = Ember.saveExpense,
-    this.labelColor = Ember.saveText,
+    this.labelColor = Ember.text,
     this.radius = 28,
   });
 
@@ -1146,13 +1150,21 @@ class EmberSaveButton extends StatelessWidget {
         height: 56,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: onPressed == null ? const Color(0xFF3A3233) : color,
+          // Solid dark, every sheet, both languages: the action is one object
+          // and the record's colour is a line along its edge, not a slab of
+          // coral, teal or lavender depending on which form opened it.
+          color: onPressed == null ? const Color(0xFF221B1E) : Ember.surface,
           borderRadius: BorderRadius.circular(radius),
+          border: Border.all(
+            color: onPressed == null
+                ? Ember.line
+                : Ember.tint(color, 0.55),
+          ),
           boxShadow: onPressed == null
               ? null
               : [
                   BoxShadow(
-                    color: Ember.tint(color, 0.35),
+                    color: Ember.tint(color, 0.22),
                     blurRadius: 20,
                     spreadRadius: -6,
                     offset: const Offset(0, 8),
