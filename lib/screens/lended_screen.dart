@@ -431,15 +431,8 @@ class _LendedPersonSheetState extends State<LendedPersonSheet> {
         // a new one, and these only save him typing a name he has written
         // before.
         if (folders.isNotEmpty) ...[
-          Text(
-            l10n.lended_person_folderOptional,
-            style: const TextStyle(
-                color: Ember.muted,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.2),
-          ),
-          const SizedBox(height: 8),
+          // No heading: the Folder row above already says what these are, and
+          // printing it twice made the same label a row and a section title.
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final n in folders)
               ActionChip(

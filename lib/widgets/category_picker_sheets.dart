@@ -435,7 +435,7 @@ Future<String?> showSubcategoryGridSheet(
  sheetAnimationStyle: kSheetMotion,
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
+    // The shell adds the gesture bar itself; useSafeArea here added it twice.
     builder: (sheetCtx) {
       final l10n = AppLocalizations.of(sheetCtx)!;
       final cs = Theme.of(sheetCtx).colorScheme;

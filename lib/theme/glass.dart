@@ -88,8 +88,8 @@ class SheetSkin {
   /// a 0.72 surface takes the page's grey and reads as a grey slab.
   static const SheetSkin glass = SheetSkin(
     name: 'B · deep glass',
-    blur: 32,
-    dim: 0.18,
+    blur: 24,
+    dim: 0.55,
     radius: 30,
     fill: 0.72,
     hairline: false,

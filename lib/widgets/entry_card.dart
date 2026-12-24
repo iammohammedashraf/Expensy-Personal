@@ -79,7 +79,7 @@ class EntryCard extends StatefulWidget {
     this.onSave,
     this.saveKey,
     this.saveColor = Ember.saveExpense,
-    this.saveLabelColor = Ember.saveText,
+    this.saveLabelColor = Ember.text,
     this.pinnedSave = true,
   });
 
@@ -133,6 +133,9 @@ class _EntryCardState extends State<EntryCard> {
       // keypad and the action, and a phone should not have to scroll to see
       // the pills that belong to the field above them.
       maxHeightFactor: 0.94,
+      // A card whose fields run past the viewport ends under the action; the
+      // fade says there is more instead of cutting a row of swatches in half.
+      fadeAtRest: true,
       // One continuous card: no rule between the fields and the action.
       pinnedDivider: false,
       pinnedBottom: pinned.isEmpty
@@ -174,6 +177,10 @@ class _EntryCardState extends State<EntryCard> {
           const SizedBox(height: 14),
           ...widget.extras,
         ],
+        // The scroll ends a little above the action: scrolled to the bottom,
+        // the last control used to sit flush against the strip and read as a
+        // row cut in half - the colour swatches in the person editor.
+        if (pinAction) const SizedBox(height: 10),
         // The pinned strip sits under the scroll, not over it, so the scroll
         // needs no room reserved for it: a short card that reserved it showed
         // a blank band the height of the keypad between its last row and the

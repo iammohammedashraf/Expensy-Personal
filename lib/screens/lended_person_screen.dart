@@ -886,10 +886,12 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
       : (l.notes.trim().isEmpty ? personName : '$personName · ${l.notes.trim()}');
   final accent = isLent ? Ember.income : Ember.accent;
 
-  await showModalBottomSheet<void>(
-    context: ctx,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+  // The same glass sheet as every other window in this family: the shared
+  // pane, the shared corners, and the gesture inset under the action. It used
+  // to be a modal sheet with its own glow behind a rounded box, which is where
+  // the light arc at the corner in his screenshot came from.
+  await showGlassSheet<void>(
+    ctx,
     builder: (dialogCtx) => StatefulBuilder(
       builder: (dialogCtx, setLocal) {
         final typed = parseAmountText(
@@ -897,17 +899,14 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
             0;
         final left = l.outstanding - typed;
         final settles = left.abs() < 0.005;
-        return Padding(
-          padding: EdgeInsets.only(
-              bottom: MediaQuery.of(dialogCtx).viewInsets.bottom),
-          child: EmberPage(
-            glowColor: isLent ? const Color(0x4035D6BE) : Ember.glow,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Ember.surfaceSunken,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-              ),
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        return GlassPane(
+          base: Ember.surfaceSunken,
+          child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                  16,
+                  10,
+                  16,
+                  16 + MediaQuery.viewPaddingOf(dialogCtx).bottom),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1185,7 +1184,6 @@ Future<void> _openPaymentDialog(BuildContext ctx, LendedMoney l) async {
                   ),
                 ],
               ),
-            ),
           ),
         );
       },

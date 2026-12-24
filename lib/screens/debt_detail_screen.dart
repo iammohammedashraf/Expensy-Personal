@@ -9,6 +9,7 @@ import '../models/models.dart';
 import '../providers/app_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../theme/glass.dart';
 import '../utils/record_time.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/transactions/transaction_row.dart';
@@ -46,8 +47,11 @@ class DebtDetailScreen extends StatelessWidget {
                 : IconButton(
                     tooltip: l10n.recurring_edit,
                     icon: const Icon(Icons.edit_outlined, color: Ember.text),
-                    onPressed: () =>
-                        LendedPersonScreen.editEntry(context, person),
+                    // The record on screen, not the person it belongs to:
+                    // inside a folder this opened the folder's editor.
+                    onPressed: () => LendedPersonScreen.openEntrySheet(
+                        context, person,
+                        existing: live),
                   ),
           ),
           Expanded(
@@ -218,67 +222,73 @@ class DebtDetailScreen extends StatelessWidget {
     );
   }
 
-  /// One payment, in full. Editing a payment changes a debt's paid amount and
-  /// can move an account, so it goes through the entry sheet rather than being
-  /// edited in place here.
+  /// One payment, in full, on the same glass sheet as every other window in
+  /// this family: the facts are rows with their icons, the sheet clears the
+  /// gesture bar, and the action is the one dark button.
+  ///
+  /// The edit control is not here in this pass. It used to open the *debt's*
+  /// editor - the record under the payment, not the payment - so a save wrote
+  /// to the wrong record. Editing a payment moves a debt's paid amount and can
+  /// move an account, so it needs its own editor rather than a retarget of
+  /// this one; until that lands the sheet shows the payment and nothing it
+  /// cannot change.
   void _showPayment(BuildContext context, AppProvider app, LendedMoney live,
       LendedPayment p, String Function(double) fmt) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
+    showGlassSheet<void>(
+      context,
       builder: (ctx) {
         final l10n = AppLocalizations.of(ctx)!;
         final acc = app.accountById(p.accountId ?? live.accountId ?? '');
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.debt_payment,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 12),
-                _DetailLine(
-                    label: l10n.lended_payment_amount, value: fmt(p.amount)),
-                _DetailLine(
-                    label: l10n.lended_payment_date,
-                    value: dateWithOptionalTime(p.date,
-                        datePattern: 'd MMM yyyy')),
-                _DetailLine(
-                    label: l10n.bulkEdit_account,
-                    value: acc?.name ?? l10n.common_none),
-                _DetailLine(
-                    label: l10n.debt_movedMoney,
-                    value: p.noTransaction
-                        ? l10n.common_none
-                        : (acc?.name ?? l10n.common_none)),
-                if (p.notes.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(p.notes,
-                      style: const TextStyle(
-                          fontSize: 12.5, color: Ember.muted)),
-                ],
-                const SizedBox(height: 14),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    key: const Key('debtPaymentEdit'),
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      final p = app.personById(live.personId);
-                      if (p != null) {
-                        LendedPersonScreen.openEntrySheet(context, p,
-                            existing: live);
-                      }
-                    },
-                    child: Text(l10n.lended_person_editRecord),
-                  ),
+        return SheetShell(
+          showHandle: true,
+          title: l10n.debt_payment,
+          maxHeightFactor: 0.6,
+          children: [
+            EmberGroup(children: [
+              EmberRow(
+                icon: Icons.payments_outlined,
+                label: l10n.lended_payment_amount,
+                value: fmt(p.amount),
+                accent: Ember.accent,
+              ),
+              EmberRow(
+                icon: Icons.event_outlined,
+                label: l10n.lended_payment_date,
+                value: dateWithOptionalTime(p.date, datePattern: 'd MMM yyyy'),
+                accent: Ember.accent,
+              ),
+              EmberRow(
+                icon: Icons.account_balance_wallet_outlined,
+                label: l10n.bulkEdit_account,
+                value: acc?.name ?? l10n.common_none,
+                accent: Ember.accent,
+              ),
+              EmberRow(
+                icon: Icons.swap_horiz_rounded,
+                label: l10n.debt_movedMoney,
+                value: p.noTransaction
+                    ? l10n.common_none
+                    : (acc?.name ?? l10n.common_none),
+                accent: Ember.accent,
+              ),
+              if (p.notes.isNotEmpty)
+                EmberRow(
+                  icon: Icons.sticky_note_2_outlined,
+                  label: l10n.recurring_notes,
+                  value: p.notes,
+                  accent: Ember.accent,
                 ),
-              ],
+            ]),
+            const SizedBox(height: 16),
+            EmberSaveButton(
+              key: const Key('debtPaymentClose'),
+              // A sheet that changes nothing closes; it does not save, and it
+              // does not wear the record's coral edge.
+              label: l10n.common_close,
+              color: Ember.muted,
+              onPressed: () => Navigator.pop(ctx),
             ),
-          ),
+          ],
         );
       },
     );
@@ -301,26 +311,6 @@ class _Figure extends StatelessWidget {
           style: const TextStyle(
               fontSize: 14, fontWeight: FontWeight.w800, color: Ember.text)),
     ]);
-  }
-}
-
-class _DetailLine extends StatelessWidget {
-  final String label;
-  final String value;
-  const _DetailLine({required this.label, required this.value});
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(children: [
-        Expanded(
-          child: Text(label,
-              style: const TextStyle(fontSize: 13, color: Ember.muted)),
-        ),
-        Text(value,
-            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-      ]),
-    );
   }
 }
 

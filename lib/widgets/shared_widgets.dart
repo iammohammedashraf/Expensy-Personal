@@ -1363,6 +1363,9 @@ class _SheetShellState extends State<SheetShell> {
     final children = widget.children;
     final pinnedBottom = widget.pinnedBottom;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    // The phone's own gesture bar, which is not part of viewInsets: a pinned
+    // action drawn at 16 from the window edge sat on the bar.
+    final systemInset = MediaQuery.viewPaddingOf(context).bottom;
     // The pane first: every sheet that draws through this shell sits on the
     // frosted surface, so a shell sheet and a hand-built one are the same
     // object on the same backdrop.
@@ -1370,7 +1373,7 @@ class _SheetShellState extends State<SheetShell> {
       base: Ember.surface,
       child: Padding(
       padding: EdgeInsetsDirectional.only(
-        bottom: bottomInset + 16,
+        bottom: bottomInset + 16 + systemInset,
         start: 20,
         end: 20,
         top: showHandle ? 12 : 20,
