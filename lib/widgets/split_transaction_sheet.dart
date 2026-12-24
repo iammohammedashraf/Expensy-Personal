@@ -15,6 +15,7 @@ import '../utils/haptics.dart';
 import '../utils/numerals.dart';
 import 'shared_widgets.dart';
 import 'transactions/ember_ledger.dart';
+import 'transactions/transaction_row.dart';
 
 class SplitTransactionSheet extends StatelessWidget {
   final AppTransaction transaction;
@@ -130,66 +131,30 @@ class SplitTransactionSheet extends StatelessWidget {
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
                 children: [
-                  // What the payment was, and the whole it was split from.
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Ember.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Ember.tint(accent, 0.28)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                transaction.description.isNotEmpty
-                                    ? transaction.description
-                                    : l10n.add_transaction_expense,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Ember.text,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            EmberMoney(
-                              signedAmount(transaction.amount, displayCurrency,
-                                  isIncome ? '+' : '-'),
-                              color: accent,
-                              size: 15,
-                              weight: FontWeight.w800,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          [
-                            acc?.name ?? '',
-                            emberDateTime(transaction.date, localeName,
-                                withWeekday: true),
-                          ].where((s) => s.isNotEmpty).join(' · '),
-                          style: const TextStyle(
-                            color: Ember.muted,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Each part, with its share of the payment.
                   EmberGroup(
                     children: [
+                      // The payment, then its parts, then the sum: one group,
+                      // one row shape, so the parent and its children read as
+                      // the same kind of thing.
+                      TransactionRow(
+                        data: transactionRowData(
+                          app,
+                          transaction,
+                          localeName: localeName,
+                          feeTag: l10n.transactions_feeTag,
+                          splitLabel: l10n.chip_split,
+                          correctionLabel: l10n.correction_title,
+                          transferLabel: l10n.transfer_transfer,
+                          correctionDepositLabel: l10n.correction_deposit,
+                          correctionWithdrawalLabel:
+                              l10n.correction_withdrawal,
+                        ),
+                        onTap: _openTransactionEditor(context),
+                        onLongPress: () {},
+                      ),
                       for (final split in splits) _splitRow(context, split,
                           totalAmount, displayCurrency, accent, l10n),
+                      _totalRow(totalAmount, displayCurrency, l10n),
                     ],
                   ),
                 ],
@@ -245,8 +210,8 @@ class SplitTransactionSheet extends StatelessWidget {
     );
   }
 
-  /// One part of the payment: the category, what it was for, the amount, and
-  /// the share of the whole it takes.
+  /// One part of the payment, drawn in the ledger's row so a part and its
+  /// parent read as the same kind of thing: icon, name, share chip, amount.
   Widget _splitRow(
     BuildContext context,
     TransactionSplit split,
@@ -257,67 +222,69 @@ class SplitTransactionSheet extends StatelessWidget {
   ) {
     final cat = app.categoryById(split.categoryId);
     final pct = ((split.amount / totalAmount) * 100).clamp(0, 100);
+    return TransactionRow(
+      data: TransactionRowData(
+        title: app.categoryDisplayName(
+          split.categoryId,
+          l10n: l10n,
+          fallback: cat?.name ?? l10n.recurring_category,
+        ),
+        // A part carries the parent's date, not a time of its own.
+        timeText: split.note,
+        amountText: formatAmount(split.amount, displayCurrency),
+        isIncome: false,
+        isExpense: true,
+        category: cat,
+        chips: [
+          EmberTag(
+            label: Numerals.percent(pct, decimals: 0),
+            color: Ember.transferSoft,
+          ),
+        ],
+      ),
+      onTap: _openTransactionEditor(context),
+      onLongPress: () {},
+    );
+  }
+
+  /// The parts added up, so the payment and its parts are one sum on screen.
+  Widget _totalRow(
+    double totalAmount,
+    String displayCurrency,
+    AppLocalizations l10n,
+  ) {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 14, 11),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 16, 13),
       child: Row(
         children: [
-          CategoryDot(category: cat, size: 34, ember: true),
-          const SizedBox(width: 11),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  app.categoryDisplayName(
-                    split.categoryId,
-                    l10n: l10n,
-                    fallback: cat?.name ?? l10n.recurring_category,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Ember.text,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (split.note.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    split.note,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Ember.muted,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ],
+            child: Text(
+              l10n.split_total,
+              style: const TextStyle(
+                color: Ember.muted,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              EmberMoney(
-                formatAmount(split.amount, displayCurrency),
-                color: Ember.text,
-                size: 14,
-                weight: FontWeight.w800,
-              ),
-              const SizedBox(height: 3),
-              EmberTag(
-                label: Numerals.percent(pct, decimals: 0),
-                color: Ember.transferSoft,
-              ),
-            ],
+          EmberMoney(
+            formatAmount(totalAmount, displayCurrency),
+            color: Ember.text,
+            size: 14,
+            weight: FontWeight.w800,
           ),
         ],
       ),
     );
   }
+
+  VoidCallback _openTransactionEditor(BuildContext context) => () {
+        Navigator.pop(context);
+        Navigator.push(
+          context,
+          ExpensySlideUpRoute(
+            builder: (_) => AddTransactionScreen(existing: transaction),
+          ),
+        );
+      };
 }

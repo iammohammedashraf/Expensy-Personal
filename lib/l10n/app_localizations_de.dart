@@ -994,13 +994,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pacing_dailyBudget => 'Sicher ausgeben';
 
   @override
-  String pacing_safeToSpend(Object amount, Object days) {
+  String pacing_safeToSpend(Object amount, int days, String daysText) {
     return 'Sicher ausgeben: $amount/Tag (noch $days Tage)';
   }
 
   @override
-  String pacing_leftInBudget(Object amount, Object days) {
-    return 'Left in this budget: $amount/day ($days left)';
+  String pacing_leftInBudget(Object amount, int days, String daysText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$daysText days left',
+      one: '1 day left',
+    );
+    return 'Left in this budget: $amount/day ($_temp0)';
   }
 
   @override
@@ -3565,6 +3571,9 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get split_total => 'Total';
 
   @override
   String get transactions_splitBadge => 'Split';

@@ -1790,14 +1790,14 @@ abstract class AppLocalizations {
   /// No description provided for @pacing_safeToSpend.
   ///
   /// In en, this message translates to:
-  /// **'Safe to spend: {amount}/day ({days} left)'**
-  String pacing_safeToSpend(Object amount, Object days);
+  /// **'Safe to spend: {amount}/day ({days, plural, =1{1 day left} other{{daysText} days left}})'**
+  String pacing_safeToSpend(Object amount, int days, String daysText);
 
   /// No description provided for @pacing_leftInBudget.
   ///
   /// In en, this message translates to:
-  /// **'Left in this budget: {amount}/day ({days} left)'**
-  String pacing_leftInBudget(Object amount, Object days);
+  /// **'Left in this budget: {amount}/day ({days, plural, =1{1 day left} other{{daysText} days left}})'**
+  String pacing_leftInBudget(Object amount, int days, String daysText);
 
   /// No description provided for @pacing_caution.
   ///
@@ -6286,6 +6286,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 entry} other{{countText} entries}}'**
   String transactions_dayEntries(int count, String countText);
+
+  /// No description provided for @split_total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get split_total;
 
   /// No description provided for @transactions_splitBadge.
   ///
