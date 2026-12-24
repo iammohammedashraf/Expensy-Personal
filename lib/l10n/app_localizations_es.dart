@@ -3610,6 +3610,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String transactions_splitCategories(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText split categories',
+      one: '1 split category',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get transactions_repeatsBadge => 'Repeats';
 
   @override

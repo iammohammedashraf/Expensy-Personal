@@ -13,6 +13,7 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/transactions_screen.dart';
+import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/utils/service_localizations.dart';
 import 'package:expensy/widgets/shared_widgets.dart';
 import 'package:expensy/widgets/transactions/transaction_detail_sheet.dart';
@@ -216,6 +217,19 @@ void main() {
   testWidgets('the card is named by the category and keeps his words inside '
       '($lang)', (tester) async {
     await loadTestFonts();
+    // The language has to reach the app the way it does in the build: the
+    // provider re-applies the saved one, and the numerals follow it. Without
+    // this the card draws with the machine's default digits and the frame is
+    // not evidence of what he will see.
+    ServiceLocalizations.setLanguageCode(lang);
+    SharedPreferences.setMockInitialValues({
+      'settings': jsonEncode({'languageCode': lang}),
+    });
+    Numerals.setLanguageCode(lang);
+    addTearDown(() {
+      ServiceLocalizations.setLanguageCode('en');
+      Numerals.setLanguageCode('en');
+    });
     tester.view.physicalSize = const Size(1170, 1400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);

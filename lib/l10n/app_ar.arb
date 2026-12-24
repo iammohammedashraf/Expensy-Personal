@@ -1058,6 +1058,7 @@
   "split_total": "الإجمالي",
   "transactions_splitBadge": "مقسّم",
   "transactions_splitParts": "{count, plural, =1{جزء واحد} =2{جزءان} few{{countText} أجزاء} many{{countText} جزءاً} other{{countText} جزء}}",
+  "transactions_splitCategories": "{count, plural, =1{فئة واحدة} =2{فئتان} few{{countText} فئات مقسّمة} many{{countText} فئة مقسّمة} other{{countText} فئة مقسّمة}}",
   "transactions_repeatsBadge": "متكرر",
   "transactions_feeTag": "رسوم {amount}",
   "transactions_transferRoute": "من {from} إلى {to}",

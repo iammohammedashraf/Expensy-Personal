@@ -295,7 +295,9 @@ class TransactionRow extends StatelessWidget {
                             size: 10, color: cs.onSecondaryContainer),
                         const SizedBox(width: 2),
                         Text(
-                            '${d.splitCount} ${AppLocalizations.of(context)!.split_transactions_title}',
+                            AppLocalizations.of(context)!
+                                .transactions_splitCategories(d.splitCount,
+                                    Numerals.count(d.splitCount)),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,

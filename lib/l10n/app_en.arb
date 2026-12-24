@@ -1772,6 +1772,17 @@
       }
     }
   },
+  "transactions_splitCategories": "{count, plural, =1{1 split category} other{{countText} split categories}}",
+  "@transactions_splitCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
   "transactions_repeatsBadge": "Repeats",
   "transactions_feeTag": "Fee {amount}",
   "@transactions_feeTag": {
