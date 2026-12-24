@@ -1793,6 +1793,12 @@ abstract class AppLocalizations {
   /// **'Safe to spend: {amount}/day ({days} left)'**
   String pacing_safeToSpend(Object amount, Object days);
 
+  /// No description provided for @pacing_leftInBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Left in this budget: {amount}/day ({days} left)'**
+  String pacing_leftInBudget(Object amount, Object days);
+
   /// No description provided for @pacing_caution.
   ///
   /// In en, this message translates to:

@@ -571,6 +571,13 @@
       "days": {}
     }
   },
+  "pacing_leftInBudget": "Left in this budget: {amount}/day ({days} left)",
+  "@pacing_leftInBudget": {
+    "placeholders": {
+      "amount": {},
+      "days": {}
+    }
+  },
   "pacing_caution": "Pacing fast — limit to {amount}/day",
   "@pacing_caution": {
     "placeholders": {

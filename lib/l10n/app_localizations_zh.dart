@@ -978,6 +978,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String pacing_leftInBudget(Object amount, Object days) {
+    return 'Left in this budget: $amount/day ($days left)';
+  }
+
+  @override
   String pacing_caution(Object amount) {
     return '消费节奏偏快 — 建议控制在每天 $amount';
   }

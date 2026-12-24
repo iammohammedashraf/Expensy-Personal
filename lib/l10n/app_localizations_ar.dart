@@ -989,6 +989,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String pacing_leftInBudget(Object amount, Object days) {
+    return 'متبقي في الباقة: $amount/يوم (متبقي $days أيام)';
+  }
+
+  @override
   String pacing_caution(Object amount) {
     return 'صرف متسارع — اضبط الصرف إلى $amount/يوم';
   }
