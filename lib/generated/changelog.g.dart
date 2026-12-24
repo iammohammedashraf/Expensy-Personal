@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.3.2.141';
-const String kChangelogBuild = '141';
-const String kChangelogWork = 'one-frame';
-const String kChangelogVersionName = 'One Frame';
+const String kChangelogVersion = '1.22.4.0.142';
+const String kChangelogBuild = '142';
+const String kChangelogWork = 'in-the-shade';
+const String kChangelogVersionName = 'In the Shade';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'in-the-shade': ChangelogWork('in-the-shade', 'In the Shade', 'في الشريط', '1.22.4.0.142'),
   'one-frame': ChangelogWork('one-frame', 'One Frame', 'فريم واحد', '1.22.3.2.141'),
   'one-card': ChangelogWork('one-card', 'One Card', 'كارت واحد', '1.22.3.1.140'),
   'almanac': ChangelogWork('almanac', 'Almanac', 'حولية', '1.22.3.0.139'),
@@ -90,6 +91,12 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.4.0.142', '2026-12-24', 'in-the-shade', 'in-the-shade', <ChangelogLine>[
+    ChangelogLine('Added', 'A newer build says so in the shade', 'When a check finds a newer build, Qirsh posts one notification with the build\'s number and the name of what it carries, in the language the app is reading, at default importance and with no sound or vibration. Tapping it opens the What\'s new card', 'البيلد الأحدث بيقول في الشريط', 'لما الفحص يلاقي بيلد أحدث، قرش بيبعت إشعار واحد برقم البيلد واسم اللي جايبه، بلغة التطبيق، بأهمية عادية ومن غير صوت ولا اهتزاز. والدوس عليه بيفتح كارت «ما الجديد»', null),
+    ChangelogLine('Added', 'The permission is asked where it means something', 'The first check asks for notifications in context, once; a refusal is remembered and the build waits for the answer instead of being dropped', 'الإذن بيتطلب في مكانه', 'أول فحص بيطلب إذن الإشعارات في السياق، مرة واحدة؛ والرفض بيتفتكر والبيلد بيستنى الرد بدل ما يضيع', null),
+    ChangelogLine('Added', 'A background check posts, and never asks', 'The scheduled check runs from the background worker and posts only what it is already allowed to', 'فحص الخلفية بيبعت ومش بيطلب', 'الفحص المجدول بيشتغل من الوركر وبس بيبعت اللي مسموح له بيه', null),
+    ChangelogLine('Changed', 'The notice follows the build', 'A notice naming a build that is now the one installed is taken away, and a newer one replaces it rather than stacking beside it', 'الإشعار بيمشي ورا البيلد', 'إشعار بيرقم بيلد بقى هو المتسطب بيتشال، والأحدث بيحل مكانه بدل ما يتكوم جنبه', null),
+  ]),
   ChangelogEntry('1.22.3.2.141', '2026-12-24', 'one-frame', 'one-frame', <ChangelogLine>[
     ChangelogLine('Fixed', 'Every frame is its own frame', 'The render tests draw through one theme and one capture path, and the guard that compares them proved three frames byte-identical to their neighbours: two that never moved and one that repeated the ledger at 390. Each draws the state it claims now', 'كل فريم بقى فريم لوحده', 'تستات الرسم بترسم من ثيم واحد ومسار لقطة واحد، والحرس اللي بيقارنهم أثبت إن تلات فريمات طلعت زي جيرانها بالبايت: اتنين مكانوش بيتحركوا وواحد كان بيكرر دفتر ٣٩٠. كل واحد بقى بيرسم الحالة اللي بيقولها', null),
     ChangelogLine('Fixed', 'A row\'s date no longer needs the app around it', 'The shared row builds its own formatter, so a test that measures it has to load the locale first; the one that did not threw before it measured anything', 'تاريخ السطر مش محتاج التطبيق حواليه', 'السطر المشترك بيبني الفورمات بتاعه، فالتست اللي بيقيسه لازم يحمّل اللغة الأول؛ اللي مكانش بيعمل كده كان بيرمي قبل ما يقيس حاجة', null),
