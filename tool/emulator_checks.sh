@@ -96,8 +96,12 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 
   && note "POST_NOTIFICATIONS granted for the check" \
   || note "CHECK: POST_NOTIFICATIONS could not be granted"
 adb shell appops set "$PKG" POST_NOTIFICATION allow >/dev/null 2>&1 || true
-adb shell dumpsys package "$PKG" 2>/dev/null | grep -m1 'POST_NOTIFICATIONS' \
-  | sed 's/^ *//' | sed 's/^/notification permission at start: /' | tee -a "$RESULT" || true
+{
+  echo "== notification permission at start"
+  adb shell dumpsys package "$PKG" 2>/dev/null | grep -iE 'POST_NOTIFICATION|install permissions|runtime permissions' | sed 's/^ *//' | head -12
+  adb shell cmd appops get "$PKG" POST_NOTIFICATION 2>&1 | head -4
+  adb shell dumpsys notification 2>/dev/null | grep -iE 'NotificationRecord|disabled|mAppOps|POST_NOTIFICATION' | head -5
+} | tee -a "$RESULT" || true
 adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
 : > "$OUT/notice_drive.log"
 # Bounded: a driver that never returns must not hold the job open. The whole
@@ -111,6 +115,14 @@ ANSWERED=0
 for i in $(seq 1 90); do
   if grep -q "QIRSH_NOTICE_POSTED" "$OUT/notice_drive.log"; then POSTED=1; break; fi
   if ! kill -0 "$DRIVE_PID" 2>/dev/null; then break; fi
+  # The drive installs the app again before it launches it, and a fresh
+  # install comes back without the permission the grant above gave the
+  # previous one. So the grant is repeated while the driver starts: the test
+  # waits for it, and the app posts on the same allowance a person would give.
+  if [ "$i" -le 30 ] && [ $(( i % 3 )) -eq 1 ]; then
+    adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+    adb shell appops set "$PKG" POST_NOTIFICATION allow >/dev/null 2>&1 || true
+  fi
   # The app's one system ask, answered the way a person answers it. Only while
   # the driver is still starting: after that a dump would only cost time.
   if [ "$ANSWERED" = "0" ] && [ "$i" -le 30 ] && tap_node 'permission_allow_button' notice_ui; then
@@ -145,7 +157,9 @@ if [ "$POSTED" = "1" ]; then
 else
   note "FAIL: the notifier did not post (see notice_drive.log)"
   # The driver's own words go into the job output, so a failure here says where
-  # it stopped instead of only that it stopped.
+  # it stopped instead of only that it stopped. The head says what the tool did
+  # to the device before it ran (install, uninstall), the tail where it stopped.
+  head -20 "$OUT/notice_drive.log" | cut -c1-200 | tee -a "$RESULT" || true
   tail -60 "$OUT/notice_drive.log" | cut -c1-220 | tee -a "$RESULT" || true
   adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
 fi
