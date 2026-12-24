@@ -14,6 +14,8 @@ import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/screens/account_detail_screen.dart';
 import 'package:expensy/screens/activity_log_screen.dart';
+import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/screens/transactions_screen.dart';
 import 'package:expensy/utils/numerals.dart';
 import 'package:expensy/widgets/flash_on_target.dart';
 
@@ -147,6 +149,87 @@ void main() {
       await tester.pump(const Duration(milliseconds: 2000));
       await captureFrame(tester, 'activity-4-after-$lang',
           onStage: find.byType(AccountDetailScreen));
+    });
+  }
+
+  // The two destinations that are lists rather than one card: the ledger row a
+  // payment lives on, and one list screen. Both are shot on the same rebased
+  // code as the four above, so the day header under the glow is v6's.
+  for (final entry in {'en': const Locale('en'), 'ar': const Locale('ar')}.entries) {
+    final lang = entry.key;
+    final locale = entry.value;
+
+    testWidgets('the ledger row the log walks to, at the peak ($lang)',
+        (tester) async {
+      await loadTestFonts();
+      resetFrames();
+      final app = await seedPublishLedger();
+      app.settings.currency = 'EGP';
+      app.settings.appFont = 'inter';
+      Numerals.setLanguageCode(locale.languageCode);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale,
+          theme: testTheme(),
+          builder: (context, child) =>
+              RepaintBoundary(key: shotKey, child: child ?? const SizedBox()),
+          home: const TransactionsScreen(),
+        ),
+      ));
+      await settle(tester);
+
+      // The same request the log makes when a payment row is tapped.
+      app.requestReveal('transaction', 'tx_1');
+      await tester.pump();
+      // The walk settles the row into view first (220ms), then the glow rises.
+      await tester.pump(const Duration(milliseconds: 320));
+      await tester.pump(const Duration(milliseconds: 320));
+      expect(find.byType(FlashOnTarget), findsWidgets);
+      await captureFrame(tester, 'activity-5-ledger-$lang',
+          onStage: find.byType(TransactionsScreen));
+    });
+
+    testWidgets('a list screen row at the peak ($lang)', (tester) async {
+      await loadTestFonts();
+      resetFrames();
+      final app = await seedPublishLedger(homeExtras: true);
+      app.settings.currency = 'EGP';
+      app.settings.appFont = 'inter';
+      Numerals.setLanguageCode(locale.languageCode);
+      addTearDown(() => Numerals.setLanguageCode('en'));
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(ChangeNotifierProvider<AppProvider>.value(
+        value: app,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale,
+          theme: testTheme(),
+          builder: (context, child) =>
+              RepaintBoundary(key: shotKey, child: child ?? const SizedBox()),
+          home: const BudgetScreen(),
+        ),
+      ));
+      await settle(tester);
+      app.requestHighlight('budget', 'b_food');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 320));
+      expect(find.byType(FlashOnTarget), findsWidgets);
+      await captureFrame(tester, 'activity-6-list-$lang',
+          onStage: find.byType(BudgetScreen));
     });
   }
 }
