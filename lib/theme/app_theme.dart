@@ -621,7 +621,13 @@ String moneyAmount(num amount, String code, {String sign = ''}) {
       ? '\u2212'
       : (sign.isEmpty ? '' : sign);
   final unit = Numerals.currency(code);
-  return '\u2066$lead$body $unit\u2069';
+  // Two isolates, not one. The figure is an isolate of its own so the sign and
+  // the digits stay one object; the whole run is isolated so the unit follows
+  // the figure instead of being pulled to the front of the line. With a single
+  // isolate the Arabic-Indic digits sit at a deeper level than the Arabic unit,
+  // and the bidi algorithm put the unit between the sign and the figure - the
+  // row read "- ج.م ١٬٨٤٠" and looked like a figure with no currency at all.
+  return '\u2066\u2066$lead$body\u2069 $unit\u2069';
 }
 
 /// Parses what the user typed in an amount field: thousands commas and
