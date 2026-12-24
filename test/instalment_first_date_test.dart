@@ -1,6 +1,8 @@
 import 'package:drift/native.dart';
 import 'package:expensy/database/app_database.dart';
 import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/widgets/app_numeric_keypad.dart';
+import 'package:expensy/widgets/entry_card.dart';
 import 'package:expensy/models/models.dart';
 import 'package:expensy/providers/app_provider.dart';
 import 'package:expensy/widgets/card_instalments_section.dart';
@@ -43,6 +45,26 @@ void main() {
     AppDatabase.setInstanceForTesting(null);
   });
 
+
+  Future<void> typeRow(WidgetTester tester, String key, String value) async {
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('emberTextField')), value);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> typeTotal(WidgetTester tester, String digits) async {
+    await tester.tap(find.byType(EntryAmountHero));
+    await tester.pumpAndSettle();
+    final pad = find.byType(AppNumericKeypad);
+    for (final d in digits.split('')) {
+      await tester.tap(
+          find.descendant(of: pad, matching: find.text(d)).first);
+      await tester.pumpAndSettle();
+    }
+  }
+
   testWidgets(
       'Instalment plan keeps the picked first payment date (regression: 1 Sep picked, 29 Nov scheduled)',
       (tester) async {
@@ -66,17 +88,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-        find.widgetWithText(TextField, 'What did you buy?').first, 'Laptop');
-    // Fill total + months via the labelled fields.
-    final totalField = find.widgetWithText(TextField, 'Total amount');
-    if (totalField.evaluate().isNotEmpty) {
-      await tester.enterText(totalField, '12000');
-    }
-    final monthsField = find.widgetWithText(TextField, 'Months');
-    if (monthsField.evaluate().isNotEmpty) {
-      await tester.enterText(monthsField, '12');
-    }
+    // The card's rows open their own sheet, and the total is typed on the
+    // card's keypad.
+    await typeRow(tester, 'instalmentName', 'Laptop');
+    await typeTotal(tester, '12000');
+    await typeRow(tester, 'instalmentMonths', '12');
 
     // Open the first-payment date picker and choose 1 Sep 2026.
     // ignore: avoid_print
@@ -98,7 +114,7 @@ void main() {
 
     // Save the plan (real async DB write).
     await tester.runAsync(() async {
-      await tester.tap(find.widgetWithText(FilledButton, 'Create plan').last);
+      await tester.tap(find.byKey(const Key('instalmentSave')));
       await tester.pump();
       await Future<void>.delayed(const Duration(milliseconds: 400));
     });

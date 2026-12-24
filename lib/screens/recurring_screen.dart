@@ -11,6 +11,8 @@ import '../models/models.dart';
 import '../utils/recurring_schedule.dart';
 import '../theme/app_theme.dart';
 import '../theme/ember.dart';
+import '../widgets/entry_card.dart';
+import '../widgets/app_numeric_keypad.dart';
 import '../theme/glass.dart';
 import '../widgets/motion.dart';
 import '../widgets/shared_widgets.dart';
@@ -981,6 +983,12 @@ class _RecurringSheetState extends State<_RecurringSheet> {
   bool _earlyReminderEnabled = false;
   TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
   bool _autoPayEnabled = false;
+  // Which amount the pinned keypad types into: null is the payment amount,
+  // the target-amount row points it at the converted amount.
+  TextEditingController? _keypadTarget;
+  // The keypad is a tool, not furniture: it appears when the amount is
+  // tapped, the way the preset card's does, and leaves the rows their room.
+  bool _keypadVisible = false;
   TimeOfDay _autoPayTime = const TimeOfDay(hour: 9, minute: 0);
 
   bool get isEdit => widget.existing != null;
@@ -1233,177 +1241,158 @@ class _RecurringSheetState extends State<_RecurringSheet> {
   // Builds the widget subtree using theme-adaptive colors and localization.
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
+    final localeName = Localizations.localeOf(context).languageCode;
     final selectedAcc =
         _accountId != null ? app.accountById(_accountId!) : null;
-    final sym =
-        currencyInfo(selectedAcc?.currency ?? app.settings.currency).symbol;
+    final currency = selectedAcc?.currency ?? app.settings.currency;
     final cats = app.userCategories.where((c) => c.type == _payType).toList();
     final est = _estimate;
     final amt = parseAmountText(_amtCtrl.text) ?? 0;
+    final fromAcc = _accountId == null ? null : app.accountById(_accountId!);
+    final toAcc = _toAccountId == null ? null : app.accountById(_toAccountId!);
+    final crossCurrency = _payType == 'transfer' &&
+        fromAcc != null &&
+        toAcc != null &&
+        fromAcc.currency != toAcc.currency;
+    final cat = cats.where((c) => c.id == _categoryId).firstOrNull;
+    final datePattern = AppDate('d MMM yyyy', localeName);
 
-    // Render SheetShell layout container.
-    return SheetShell(
-      maxHeightFactor: 0.85,
-      children: [
-        Text(
-            isEdit ? l10n.recurring_editRecurring : l10n.recurring_addRecurring,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 12),
+    final typeColor = _payType == 'expense'
+        ? kDangerColor
+        : (_payType == 'income' ? kSuccessColor : Ember.accent);
 
-        // Type toggle
-        TypeToggleChips(
-          selectedValue: _payType,
-          firstValue: 'expense',
-          firstLabel: l10n.recurring_expense,
-          firstColor: kDangerColor,
-          secondValue: 'income',
-          secondLabel: l10n.recurring_income_,
-          secondColor: kSuccessColor,
-          thirdValue: 'transfer',
-          thirdLabel: l10n.recurring_transfer,
-          thirdColor: cs.primary,
-          onChanged: _setPayType,
+    return EntryCard(
+      title:
+          isEdit ? l10n.recurring_editRecurring : l10n.recurring_addRecurring,
+      hero: EntryAmountHero(
+        controller: _amtCtrl,
+        currencyLabel: emberCurrencyLabel(currency, localeName),
+        eyebrow: l10n.recurring_amountPerPayment,
+        // The payments and their total ride under the figure, the way the
+        // sheet's own summary card said the same thing.
+        meta: est == null || _variable
+            ? null
+            : '${l10n.recurring_payments}: $est   ·   '
+                '${l10n.recurring_totalCost}: ${formatAmount(est * amt, currency)}',
+        accent: typeColor,
+        dotColor: typeColor,
+        onTapAmount: () => setState(() {
+          _keypadTarget = null;
+          _keypadVisible = true;
+        }),
+        onTapCurrency: null,
+        errorText: _submitted && (parseAmountText(_amtCtrl.text) ?? 0) <= 0
+            ? l10n.error_required
+            : null,
+      ),
+      underHero: [
+        EntryPills(
+          label: null,
+          accent: typeColor,
+          options: [
+            EntryPillOption(
+              label: l10n.recurring_expense,
+              selected: _payType == 'expense',
+              color: kDangerColor,
+              onTap: () => _setPayType('expense'),
+            ),
+            EntryPillOption(
+              label: l10n.recurring_income_,
+              selected: _payType == 'income',
+              color: kSuccessColor,
+              onTap: () => _setPayType('income'),
+            ),
+            EntryPillOption(
+              label: l10n.recurring_transfer,
+              selected: _payType == 'transfer',
+              color: Ember.accent,
+              onTap: () => _setPayType('transfer'),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-
         if (_payType == 'expense') ...[
-          Row(children: [
-            Expanded(
-                child: GestureDetector(
-              onTap: () => setState(() => _recurringType = 'subscription'),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                    color: _recurringType == 'subscription'
-                        ? cs.primary
-                        : cs.primaryContainer.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12)),
-                child: Center(
-                    child: Text(l10n.recurring_subscription,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: _recurringType == 'subscription'
-                                ? cs.onPrimary
-                                : cs.onPrimaryContainer))),
+          const SizedBox(height: 10),
+          EntryPills(
+            label: null,
+            accent: typeColor,
+            options: [
+              EntryPillOption(
+                label: l10n.recurring_subscription,
+                selected: _recurringType == 'subscription',
+                color: typeColor,
+                onTap: () => setState(() => _recurringType = 'subscription'),
               ),
-            )),
-            const SizedBox(width: 10),
-            Expanded(
-                child: GestureDetector(
-              onTap: () => setState(() => _recurringType = 'installment'),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                    color: _recurringType == 'installment'
-                        ? cs.secondary
-                        : cs.secondaryContainer.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12)),
-                child: Center(
-                    child: Text(l10n.recurring_installment,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: _recurringType == 'installment'
-                                ? cs.onSecondary
-                                : cs.onSecondaryContainer))),
+              EntryPillOption(
+                label: l10n.recurring_installment,
+                selected: _recurringType == 'installment',
+                color: typeColor,
+                onTap: () => setState(() => _recurringType = 'installment'),
               ),
-            )),
-          ]),
-          const SizedBox(height: 12),
-        ],
-
-        TextField(
-          controller: _nameCtrl,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            labelText: l10n.recurring_name,
-            errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                ? l10n.error_required
-                : null,
-          ),
-        ),
-        const SizedBox(height: 12),
-        SwitchListTile(
-          key: const Key('recurringVariable'),
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Amount varies each time',
-              style: TextStyle(fontSize: 13.5)),
-          subtitle: const Text('Asked when you pay; never auto-paid',
-              style: TextStyle(fontSize: 11)),
-          value: _variable,
-          onChanged: (v) => setState(() => _variable = v),
-        ),
-        if (!_variable)
-          TextField(
-              controller: _amtCtrl,
-              textInputAction: TextInputAction.next,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [ThousandsFormatter()],
-              decoration: InputDecoration(
-                labelText: l10n.recurring_amountPerPayment,
-                prefixText: '$sym ',
-                errorText:
-                    _submitted && (parseAmountText(_amtCtrl.text) ?? 0) <= 0
-                        ? l10n.error_required
-                        : null,
-              ),
-              onChanged: (_) => setState(() {})),
-        const SizedBox(height: 12),
-
-        Row(children: [
-          Text(l10n.recurring_every, style: const TextStyle(fontSize: 15)),
-          SizedBox(
-              width: 70,
-              child: TextField(
-                controller: _freqCtrl,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _submit(),
-                textAlign: TextAlign.center,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                    isDense: true,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 8, vertical: 12)),
-                onChanged: (_) => setState(() {}),
-              )),
-          const SizedBox(width: 10),
-          Expanded(
-              child: AppDropdownFormField<String>(
-            value: _freqUnit,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            items: [
-              DropdownMenuItem(value: 'days', child: Text(l10n.recurring_days)),
-              DropdownMenuItem(
-                  value: 'weeks', child: Text(l10n.recurring_weeks)),
-              DropdownMenuItem(
-                  value: 'months', child: Text(l10n.recurring_months)),
-              DropdownMenuItem(
-                  value: 'years', child: Text(l10n.recurring_years)),
             ],
-            onChanged: (v) {
-              if (v != null) setState(() => _freqUnit = v);
-            },
-          )),
-        ]),
-        const SizedBox(height: 4),
-
-        PressLift(
-        listenOnly: true,
-        borderRadius: BorderRadius.circular(14),
-        shadowBlur: 10,
-        child: ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.play_circle_outline),
-          title: Text(
-              l10n.recurring_firstDate(AppDate('d MMM yyyy').format(_first)),
-              style: const TextStyle(fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ],
+      rows: [
+        EntryTextRow(
+          rowKey: const Key('recurringName'),
+          icon: Icons.receipt_long_outlined,
+          label: l10n.recurring_name,
+          controller: _nameCtrl,
+          hint: l10n.recurring_name,
+          accent: typeColor,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EmberRow(
+          key: const Key('recurringVariable'),
+          icon: Icons.tune_rounded,
+          label: l10n.recurring_amountVaries,
+          accent: typeColor,
+          trailing: Switch(
+            value: _variable,
+            activeThumbColor: typeColor,
+            onChanged: (v) => setState(() => _variable = v),
+          ),
+          onTap: () => setState(() => _variable = !_variable),
+        ),
+        // "Every N" and the unit, as two rows: the count is a number, the
+        // unit is the choice.
+        EntryTextRow(
+          rowKey: const Key('recurringEvery'),
+          icon: Icons.numbers_rounded,
+          label: l10n.recurring_every,
+          controller: _freqCtrl,
+          hint: '1',
+          accent: typeColor,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryChoiceRow(
+          icon: Icons.repeat_rounded,
+          label: l10n.recurring_frequency,
+          value: _freqUnitLabel(l10n),
+          placeholder: _freqUnitLabel(l10n),
+          accent: typeColor,
+          onTap: () async {
+            final picked = await showEmberOptionSheet<String>(
+              context,
+              title: l10n.recurring_every,
+              selected: _freqUnit,
+              options: [
+                (l10n.recurring_days, 'days'),
+                (l10n.recurring_weeks, 'weeks'),
+                (l10n.recurring_months, 'months'),
+                (l10n.recurring_years, 'years'),
+              ],
+            );
+            if (picked != null) setState(() => _freqUnit = picked);
+          },
+        ),
+        EntryChoiceRow(
+          icon: Icons.event_rounded,
+          label: l10n.recurring_startDate,
+          value: datePattern.format(_first),
+          placeholder: l10n.recurring_startDate,
+          accent: typeColor,
           onTap: () async {
             final p = await showDatePicker(
                 context: context,
@@ -1417,367 +1406,262 @@ class _RecurringSheetState extends State<_RecurringSheet> {
               });
             }
           },
-        )),
+        ),
         if ((_recurringType == 'installment' && _payType == 'expense') ||
             _payType == 'transfer')
-          PressLift(
-        listenOnly: true,
-        borderRadius: BorderRadius.circular(14),
-        shadowBlur: 10,
-        child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.stop_circle_outlined,
-                color: _submitted &&
-                        _last == null &&
+          EntryChoiceRow(
+            icon: Icons.stop_circle_outlined,
+            label: l10n.recurring_endDate,
+            value: _last != null
+                ? datePattern.format(_last!)
+                : (_submitted &&
                         _recurringType == 'installment' &&
                         _payType == 'expense'
-                    ? cs.error
-                    : null),
-            title: Text(
-                _last != null
-                    ? l10n.recurring_lastDate(
-                        AppDate('d MMM yyyy').format(_last!))
-                    : (_submitted &&
-                            _recurringType == 'installment' &&
-                            _payType == 'expense'
-                        ? l10n.recurring_installmentsRequireEndDate
-                        : l10n.recurring_noLastPaymentOngoing),
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: _submitted &&
-                          _last == null &&
-                          _recurringType == 'installment' &&
-                          _payType == 'expense'
-                      ? cs.error
-                      : null,
-                )),
-            trailing: _last != null
-                ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () => setState(() => _last = null))
-                : null,
+                    ? l10n.recurring_installmentsRequireEndDate
+                    : l10n.recurring_noLastPaymentOngoing),
+            placeholder: l10n.recurring_noLastPaymentOngoing,
+            accent: typeColor,
+            trailing: _last == null
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.clear, size: 18, color: Ember.muted),
+                    onPressed: () => setState(() => _last = null),
+                  ),
             onTap: () async {
               final p = await showDatePicker(
                   context: context,
-                  initialDate: _last ?? _first.add(const Duration(days: 365)),
+                  initialDate: _last ?? _first,
                   firstDate: _first,
                   lastDate: DateTime(2140));
               if (p != null) setState(() => _last = p);
             },
-          )),
-
-        if (est != null && est > 0 && amt > 0)
-          Container(
-            padding: const EdgeInsets.all(14),
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-                color: cs.primaryContainer,
-                borderRadius: BorderRadius.circular(14)),
-            child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.recurring_payments,
-                            style: TextStyle(
-                                fontSize: 11,
-                                color: cs.onPrimaryContainer
-                                    .withValues(alpha: 0.65))),
-                        Text('$est',
-                            style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: cs.primary)),
-                      ]),
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(l10n.recurring_totalCost,
-                        style: TextStyle(
-                            fontSize: 11,
-                            color:
-                                cs.onPrimaryContainer.withValues(alpha: 0.65))),
-                    EmberMoney(formatAmount(est * amt, app.settings.currency),
-                        size: 18,
-                        weight: FontWeight.w800,
-                        color: cs.primary),
-                  ]),
-                ]),
           ),
-
-        if (app.accounts.any((a) => !a.isGold)) ...[
-          Text(
-              _payType == 'transfer'
-                  ? l10n.recurring_fromAccount
-                  : l10n.recurring_account,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(letterSpacing: 1)),
-          const SizedBox(height: 8),
-          AccountCardPicker(
-              accounts: _payType == 'transfer'
+        if (app.accounts.any((a) => !a.isGold))
+          EntryChoiceRow(
+            icon: Icons.account_balance_wallet_outlined,
+            label: _payType == 'transfer'
+                ? l10n.recurring_fromAccount
+                : l10n.recurring_account,
+            value: selectedAcc?.name,
+            placeholder: _payType == 'transfer'
+                ? l10n.recurring_fromAccount
+                : l10n.recurring_account,
+            accent: typeColor,
+            onTap: () async {
+              final accounts = _payType == 'transfer'
                   ? app.transferableAccounts
-                  : app.spendableAccounts,
-              selectedId: _accountId,
-              onSelected: (id) => setState(() {
-                    _accountId = id;
-                    if (_toAccountId == id) _toAccountId = null;
-                  })),
-          const SizedBox(height: 14),
-        ],
-
-        if (_payType == 'transfer') ...[
-          Text(l10n.recurring_toAccount,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(letterSpacing: 1)),
-          const SizedBox(height: 8),
-          AccountCardPicker(
-            accounts: app.transferableAccounts,
-            selectedId: _toAccountId,
-            disabledId: _accountId,
-            onSelected: (id) => setState(() => _toAccountId = id),
-          ),
-          if (_accountId != null && _toAccountId != null)
-            Builder(builder: (context) {
-              final fromAcc = app.accountById(_accountId!);
-              final toAcc = app.accountById(_toAccountId!);
-              if (fromAcc == null ||
-                  toAcc == null ||
-                  fromAcc.currency == toAcc.currency) {
-                return const SizedBox.shrink();
-              }
-              return Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: TextField(
-                  controller: _toAmtCtrl,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: const [ThousandsFormatter()],
-                  decoration: InputDecoration(
-                    labelText:
-                        l10n.presets_targetAmountOptional(toAcc.currency),
-                    prefixIcon: const Icon(Icons.currency_exchange),
-                  ),
-                ),
+                  : app.spendableAccounts;
+              final picked = await showEmberOptionSheet<String>(
+                context,
+                title: _payType == 'transfer'
+                    ? l10n.recurring_fromAccount
+                    : l10n.recurring_account,
+                selected: _accountId,
+                options: [for (final a in accounts) (a.name, a.id)],
               );
+              if (picked != null) {
+                setState(() {
+                  _accountId = picked;
+                  if (_toAccountId == picked) _toAccountId = null;
+                });
+              }
+            },
+          ),
+        if (_payType == 'transfer')
+          EntryChoiceRow(
+            icon: Icons.swap_horiz_rounded,
+            label: l10n.recurring_toAccount,
+            value: toAcc?.name,
+            placeholder: l10n.recurring_toAccount,
+            accent: typeColor,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<String>(
+                context,
+                title: l10n.recurring_toAccount,
+                selected: _toAccountId,
+                options: [
+                  for (final a in app.transferableAccounts)
+                    if (a.id != _accountId) (a.name, a.id),
+                ],
+              );
+              if (picked != null) setState(() => _toAccountId = picked);
+            },
+          ),
+        if (crossCurrency)
+          EntryChoiceRow(
+            icon: Icons.currency_exchange_rounded,
+            label: l10n.presets_targetAmountOptional(toAcc.currency),
+            value:
+                _toAmtCtrl.text.trim().isEmpty ? null : _toAmtCtrl.text.trim(),
+            placeholder: l10n.presets_targetAmountOptional(toAcc.currency),
+            accent: typeColor,
+            onTap: () => setState(() {
+              _keypadTarget = _toAmtCtrl;
+              _keypadVisible = true;
             }),
-          const SizedBox(height: 14),
+          ),
+        if (_payType != 'transfer')
+          EntryChoiceRow(
+            icon: Icons.category_outlined,
+            label: l10n.recurring_category,
+            value: cat?.name,
+            placeholder: l10n.recurring_category,
+            accent: typeColor,
+            onTap: () async {
+              final picked = await showEmberOptionSheet<String>(
+                context,
+                title: l10n.recurring_category,
+                selected: _categoryId,
+                options: [for (final c in cats) (c.name, c.id)],
+              );
+              if (picked != null) setState(() => _categoryId = picked);
+            },
+          ),
+        EntryTextRow(
+          rowKey: const Key('recurringNotes'),
+          icon: Icons.notes_rounded,
+          label: l10n.recurring_notes,
+          controller: _notesCtrl,
+          hint: l10n.recurring_notes,
+          maxLines: 4,
+          accent: typeColor,
+          onChanged: (_) => setState(() {}),
+        ),
+        EmberRow(
+          key: const Key('recurringReminder'),
+          icon: _reminderEnabled
+              ? Icons.notifications_active_outlined
+              : Icons.notifications_outlined,
+          label: l10n.recurring_paymentReminder,
+          accent: typeColor,
+          trailing: Switch(
+            value: _reminderEnabled,
+            activeThumbColor: typeColor,
+            onChanged: _toggleReminder,
+          ),
+          onTap: () => _toggleReminder(!_reminderEnabled),
+        ),
+        if (_reminderEnabled) ...[
+          EntryChoiceRow(
+            icon: Icons.access_time_rounded,
+            label: l10n.recurring_remindMeAt,
+            value: _reminderTime.format(context),
+            placeholder: l10n.recurring_remindMeAt,
+            accent: typeColor,
+            onTap: _pickTime,
+          ),
+          EmberRow(
+            icon: _earlyReminderEnabled
+                ? Icons.notifications_active_outlined
+                : Icons.notifications_outlined,
+            label: l10n.recurring_remind2DaysBefore,
+            accent: typeColor,
+            trailing: Switch(
+              value: _earlyReminderEnabled,
+              activeThumbColor: typeColor,
+              onChanged: (v) => setState(() => _earlyReminderEnabled = v),
+            ),
+            onTap: () => setState(
+                () => _earlyReminderEnabled = !_earlyReminderEnabled),
+          ),
+        ],
+        EmberRow(
+          key: const Key('recurringAutoPay'),
+          icon: _autoPayEnabled
+              ? Icons.autorenew_rounded
+              : Icons.sync_disabled_rounded,
+          label: l10n.recurring_autoPayOnDueDate,
+          accent: typeColor,
+          trailing: Switch(
+            value: _autoPayEnabled,
+            activeThumbColor: typeColor,
+            onChanged: (v) => setState(() => _autoPayEnabled = v),
+          ),
+          onTap: () => setState(() => _autoPayEnabled = !_autoPayEnabled),
+        ),
+        if (_autoPayEnabled)
+          EntryChoiceRow(
+            icon: Icons.access_time_rounded,
+            label: l10n.recurring_autoPayTime,
+            value: _autoPayTime.format(context),
+            placeholder: l10n.recurring_autoPayTime,
+            accent: typeColor,
+            onTap: _pickAutoPayTime,
+          ),
+      ],
+      extras: [
+        if (_payType == 'transfer')
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: cs.primary.withValues(alpha: 0.08),
+              color: Ember.accent.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: cs.primary.withValues(alpha: 0.2)),
+              border: Border.all(color: Ember.accent.withValues(alpha: 0.2)),
             ),
-            child: Row(
-              children: [
-                Icon(Icons.swap_horiz_rounded, size: 18, color: cs.primary),
-                const SizedBox(width: 8),
-                Text(
+            child: Row(children: [
+              const Icon(Icons.swap_horiz_rounded,
+                  size: 18, color: Ember.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
                   '${l10n.recurring_category}: ${l10n.recurring_transfer}',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: cs.primary,
+                    color: Ember.accent,
                   ),
                 ),
-              ],
+              ),
+            ]),
+          ),
+        if (_reminderEnabled)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l10n.recurring_notificationWillFire,
+              style: const TextStyle(fontSize: 11, color: Ember.faint),
             ),
           ),
-          const SizedBox(height: 8),
-        ] else if (cats.isNotEmpty) ...[
-          Text(l10n.recurring_category,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(letterSpacing: 1)),
-          const SizedBox(height: 8),
-          CategoryChipPicker(
-              categories: cats,
-              selectedId: _categoryId,
-              onSelected: (id) => setState(() => _categoryId = id)),
-          const SizedBox(height: 8),
-        ],
-
-        const SizedBox(height: 14),
-        FintechReminderToggle(
-          value: _reminderEnabled,
-          onChanged: _toggleReminder,
-          title: l10n.recurring_paymentReminder,
-          subtitle: _reminderEnabled
-              ? l10n.recurring_reminderEnabledSub
-              : l10n.recurring_reminderDisabledSub,
-          activeColor: cs.primary,
-          expandedContent: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              InkWell(
-                onTap: _pickTime,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12),
-                    border:
-                        Border.all(color: cs.primary.withValues(alpha: 0.35)),
-                  ),
-                  child: Row(children: [
-                    Icon(Icons.access_time_rounded,
-                        size: 20, color: cs.primary),
-                    const SizedBox(width: 12),
-                    Expanded(
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                          Text(l10n.recurring_remindMeAt,
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: cs.onSurface.withValues(alpha: 0.55))),
-                          Text(_reminderTime.format(context),
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: cs.primary)),
-                        ])),
-                    Icon(Icons.chevron_right_rounded, color: cs.primary),
-                  ]),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 2),
-                child: Text(
-                  l10n.recurring_notificationWillFire,
-                  style: TextStyle(
-                      fontSize: 11, color: cs.onSurface.withValues(alpha: 0.4)),
-                ),
-              ),
-              const Divider(height: 16),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                secondary: Icon(
-                  _earlyReminderEnabled
-                      ? Icons.notifications_active_outlined
-                      : Icons.notifications_outlined,
-                  color: _earlyReminderEnabled ? cs.secondary : null,
-                  size: 20,
-                ),
-                title: Text(l10n.recurring_remind2DaysBefore,
-                    style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: _earlyReminderEnabled ? cs.secondary : null)),
-                subtitle: Text(
-                  _earlyReminderEnabled
-                      ? l10n.recurring_earlyReminderEnabledSub
-                      : l10n.recurring_earlyReminderDisabledSub,
-                  style: TextStyle(
-                      fontSize: 11, color: cs.onSurface.withValues(alpha: 0.5)),
-                ),
-                value: _earlyReminderEnabled,
-                activeTrackColor: cs.secondary,
-                onChanged: (v) => setState(() => _earlyReminderEnabled = v),
-              ),
-            ],
-          ),
-        ),
-        const Divider(height: 24),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          secondary: Icon(
-            _autoPayEnabled
-                ? Icons.autorenew_rounded
-                : Icons.sync_disabled_rounded,
-            color: _autoPayEnabled ? kSuccessColor : null,
-          ),
-          title: Text(l10n.recurring_autoPayOnDueDate,
-              style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: _autoPayEnabled ? kSuccessColor : null)),
-          subtitle: Text(
-            _autoPayEnabled
-                ? l10n.recurring_autoPayEnabledSub
-                : l10n.recurring_autoPayDisabledSub,
-            style: TextStyle(
-                fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5)),
-          ),
-          value: _autoPayEnabled,
-          onChanged: (v) => setState(() => _autoPayEnabled = v),
-        ),
-
-        if (_autoPayEnabled) ...[
-          const SizedBox(height: 4),
-          InkWell(
-            onTap: _pickAutoPayTime,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: kSuccessColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
-                border:
-                    Border.all(color: kSuccessColor.withValues(alpha: 0.35)),
-              ),
-              child: Row(children: [
-                const Icon(Icons.access_time_rounded,
-                    size: 20, color: kSuccessColor),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(l10n.recurring_autoPayTime,
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: cs.onSurface.withValues(alpha: 0.55))),
-                      Text(_autoPayTime.format(context),
-                          style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: kSuccessColor)),
-                    ])),
-                const Icon(Icons.chevron_right_rounded, color: kSuccessColor),
-              ]),
+        if (_autoPayEnabled)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l10n.recurring_autoPayEnabledSub,
+              style: const TextStyle(fontSize: 11, color: Ember.faint),
             ),
           ),
-          const SizedBox(height: 8),
-        ],
-
-        const SizedBox(height: 12),
-        TextField(
-          controller: _notesCtrl,
-          minLines: 1,
-          maxLines: null,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: l10n.recurring_notes,
-            prefixIcon: const Icon(Icons.notes_rounded),
-          ),
-        ),
-        const SizedBox(height: 16),
-        FilledButton.icon(
-          onPressed: () {
-            AppHaptics.tap(context, HapticStrength.light);
-            _submit();
-          },
-          icon: Icon(isEdit ? Icons.save_outlined : Icons.add),
-          label: Text(isEdit
-              ? l10n.accounts_saveChanges
-              : l10n.recurring_addRecurringBtn),
-          style: FilledButton.styleFrom(
-            backgroundColor: Ember.saveExpense,
-            foregroundColor: Ember.saveText,
-              minimumSize: const Size.fromHeight(50),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(28))),
-        ),
-        const SizedBox(height: 4),
       ],
+      keypad: _keypadVisible && MediaQuery.of(context).viewInsets.bottom < 100
+          ? AppNumericKeypad(
+              compact: true,
+              controller: _keypadTarget ?? _amtCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
+      saveLabel: isEdit
+          ? l10n.accounts_saveChanges
+          : l10n.recurring_addRecurringBtn,
+      saveKey: const Key('recurringSubmit'),
+      saveColor: typeColor,
+      saveLabelColor: Colors.white,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
+  }
+
+  /// The frequency unit as the card's row says it.
+  String _freqUnitLabel(AppLocalizations l10n) {
+    switch (_freqUnit) {
+      case 'days':
+        return l10n.recurring_days;
+      case 'weeks':
+        return l10n.recurring_weeks;
+      case 'years':
+        return l10n.recurring_years;
+      default:
+        return l10n.recurring_months;
+    }
   }
 }

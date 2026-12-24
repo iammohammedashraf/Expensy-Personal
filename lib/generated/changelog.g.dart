@@ -32,12 +32,13 @@ class ChangelogEntry {
   String get build => version.split('.').last;
 }
 
-const String kChangelogVersion = '1.22.5.0.145';
-const String kChangelogBuild = '145';
-const String kChangelogWork = 'one-build';
-const String kChangelogVersionName = 'One Build';
+const String kChangelogVersion = '1.22.6.0.146';
+const String kChangelogBuild = '146';
+const String kChangelogWork = 'alloy';
+const String kChangelogVersionName = 'Alloy';
 
 const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
+  'alloy': ChangelogWork('alloy', 'Alloy', 'سبيكة', '1.22.6.0.146'),
   'one-build': ChangelogWork('one-build', 'One Build', 'بيلد واحد', '1.22.5.0.145'),
   'in-bounds': ChangelogWork('in-bounds', 'In Bounds', 'في الحدود', '1.22.4.2.144'),
   'on-the-device': ChangelogWork('on-the-device', 'On the Device', 'على الجهاز', '1.22.4.1.143'),
@@ -94,6 +95,14 @@ const Map<String, ChangelogWork> kChangelogWorks = <String, ChangelogWork>{
 };
 
 const List<ChangelogEntry> kChangelog = <ChangelogEntry>[
+  ChangelogEntry('1.22.6.0.146', '2026-12-24', 'alloy', 'alloy', <ChangelogLine>[
+    ChangelogLine('Added', 'Every entry form on the card', 'Recurring, the history edit, pay and skip, the payment and confirm sheets, the fee sheet, credit-card settlement, instalment purchase, bill split, import bulk edit and the circle\'s own form all draw on the entry card now, with the figure as the hero and the keypad under it', 'كل فورم إدخال على الكارت', 'المتكرر وتعديل السجل والدفع والتخطي وشيتات الدفع والتأكيد وشيت الرسوم وتسوية الكارت وشراء التقسيط وتقسيم الفاتورة والتعديل الجماعي للاستيراد وفورم الجمعية، كلهم بقوا بيترسموا على كارت الإدخال، والرقم هو البطل والكيبورد تحته', null),
+    ChangelogLine('Added', 'Bulk edit and the circle\'s sheet on glass', 'so a screen that asks for a figure is the same surface as the rest of the app', 'التعديل الجماعي وشيت الجمعية على الزجاج', 'فالشاشة اللي بتطلب رقم بقت على نفس سطح باقي التطبيق', null),
+    ChangelogLine('Changed', 'The keypad belongs to the card', 'Its panel is the card\'s width and its last row keeps its margin, instead of the panel floating in a scroll of its own', 'الكيبورد بقى بتاع الكارت', 'لوحته بعرض الكارت وآخر صف فيه بيحافظ على الهامش، بدل ما اللوحة تعوم في سكرول لوحدها', null),
+    ChangelogLine('Changed', 'The confirm sheets speak Arabic', 'Their date, time and currency read in the interface language, and the shared date-time control takes its date from the locale the app is reading', 'شيتات التأكيد بقت بتتكلم عربي', 'تاريخها ووقتها وعملتها باللغة اللي التطبيق بيقراها، والتحكم المشترك للتاريخ والوقت بياخد تاريخه من اللغة اللي التطبيق شغال بيها', null),
+    ChangelogLine('Fixed', 'The budget widget\'s amount call closes', 'which is what stopped the release build compiling after the last round', 'نداء مبلغ ودجت الميزانية بيتقفل', 'وهو اللي وقّف بناء الإصدار يترجم بعد الجولة اللي فاتت', null),
+    ChangelogLine('Fixed', 'The digits setting reaches the dates', 'A date formatted through the Arabic locale wrote Arabic-Indic digits of its own, so a screen set to 123 kept an Arabic-Indic date; it converts back when the setting is off', 'إعداد الأرقام بقى بيوصل للتواريخ', 'التاريخ اللي بيتنسّق من خلال اللغة العربية كان بيكتب أرقام عربية من نفسه، فالشاشة اللي على 123 كان تاريخها بيفضل عربي؛ بقى بيرجعها لما الإعداد مقفول', null),
+  ]),
   ChangelogEntry('1.22.5.0.145', '2026-12-24', 'one-build', 'one-build', <ChangelogLine>[
     ChangelogLine('Added', 'The lock', 'A four-digit PIN over the app, a delay before it comes back and a way to change it. Off until he turns it on, and never written into a backup, so a restore comes back open', 'القفل', 'أربع أرقام على التطبيق، ومهلة قبل ما يرجع، وطريقة تغيّرها. مقفول لحد ما هو يفتحه، ومش بيتكتب في النسخة الاحتياطية، فالاسترجاع بيرجع التطبيق مفتوح', null),
     ChangelogLine('Added', 'Reminders on their own page', 'The five families and a lead time, wired to the switches the schedulers already read', 'التنبيهات في صفحتها', 'الخمس عائلات ومهلة قبلها، متوصّلة بالمفاتيح اللي الجدولة بتقراها', null),

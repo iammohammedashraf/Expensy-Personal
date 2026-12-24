@@ -668,9 +668,10 @@ Future<void> openGam3yaSheet(BuildContext context, Gam3ya? existing) async {
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       side: BorderSide(color: Ember.lineStrong),
     ),
-    builder: (_) => EmberTheme(
-      child: SafeArea(top: false, child: _Gam3yaSheet(existing: existing)),
-    ),
+    // No EmberTheme here: every other entry card inherits the app's own
+    // seeded scheme, and this one was the only sheet forcing the Ember one,
+    // which made its keypad the one that read differently.
+    builder: (_) => SafeArea(top: false, child: _Gam3yaSheet(existing: existing)),
   );
 }
 
@@ -702,6 +703,8 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
   // Which amount the pinned keypad types into: null means the monthly amount,
   // the fee row points it at the admin fee.
   TextEditingController? _amountTarget;
+  // The keypad appears when an amount is tapped, like the other cards.
+  bool _showKeypad = false;
 
   @override
   void initState() {
@@ -856,7 +859,10 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
             : '${l10n.gam3ya_totalAmount}  ${formatAmount(total, currency)}',
         accent: Ember.ok,
         dotColor: Ember.ok,
-        onTapAmount: () => setState(() => _amountTarget = null),
+        onTapAmount: () => setState(() {
+          _amountTarget = null;
+          _showKeypad = true;
+        }),
         onTapMeta: null,
       ),
       underHero: [
@@ -958,7 +964,10 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
           value: _feeCtrl.text.trim().isEmpty ? null : _feeCtrl.text.trim(),
           placeholder: l10n.gam3ya_adminFee,
           accent: Ember.ok,
-          onTap: () => setState(() => _amountTarget = _feeCtrl),
+          onTap: () => setState(() {
+            _amountTarget = _feeCtrl;
+            _showKeypad = true;
+          }),
         ),
         EntryChoiceRow(
           icon: Icons.account_balance_wallet_outlined,
@@ -1048,11 +1057,13 @@ class _Gam3yaSheetState extends State<_Gam3yaSheet> {
       saveLabel: widget.existing == null
           ? l10n.settings_save
           : l10n.accounts_saveChanges,
-      keypad: AppNumericKeypad(
-        compact: true,
-        controller: _amountTarget ?? _amountCtrl,
-        onChanged: (_) => setState(() {}),
-      ),
+      keypad: _showKeypad && MediaQuery.of(context).viewInsets.bottom < 100
+          ? AppNumericKeypad(
+              compact: true,
+              controller: _amountTarget ?? _amountCtrl,
+              onChanged: (_) => setState(() {}),
+            )
+          : null,
       saveKey: const Key('gam3yaSave'),
       saveColor: Ember.saveIncome,
       saveLabelColor: Ember.saveText,

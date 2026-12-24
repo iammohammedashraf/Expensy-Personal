@@ -174,9 +174,11 @@ class _EntryCardState extends State<EntryCard> {
           const SizedBox(height: 14),
           ...widget.extras,
         ],
-        // The strip under the scroll, so the last control can always be
-        // brought clear of the action.
-        if (pinAction) SizedBox(height: _pinnedInset + 8),
+        // The pinned strip sits under the scroll, not over it, so the scroll
+        // needs no room reserved for it: a short card that reserved it showed
+        // a blank band the height of the keypad between its last row and the
+        // keypad.
+
         if (!pinAction) ...[
           const SizedBox(height: 18),
           action,
@@ -239,6 +241,18 @@ class EntryAmountHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The badge beside the figure already says the currency. A caller that
+    // seeded its controller from a formatted amount ("1,800.00 EGP") used to
+    // print it twice, on this card and on two others before it, so the figure
+    // is stripped of the label and of a trailing code here, once, and no card
+    // can repeat the bug.
+    var figure = controller.text.trim();
+    for (final suffix in [currencyLabel, 'EGP', 'USD', 'EUR', 'SAR', 'AED']) {
+      if (suffix.isEmpty) continue;
+      if (figure.toLowerCase().endsWith(suffix.toLowerCase())) {
+        figure = figure.substring(0, figure.length - suffix.length).trim();
+      }
+    }
     return EmberHero(
       dotColor: dotColor,
       eyebrow: eyebrow,
@@ -255,7 +269,7 @@ class EntryAmountHero extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: EmberAmountDisplay(
               variant: EmberMoneyVariant.hero,
-              text: controller.text,
+              text: figure,
               currency: currencyLabel,
               accent: accent,
               size: size,
