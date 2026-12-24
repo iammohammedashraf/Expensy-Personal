@@ -12,6 +12,8 @@ import '../theme/ember.dart';
 import 'position_screen.dart';
 import 'account_detail_screen.dart';
 import '../widgets/shared_widgets.dart';
+import '../widgets/entry_card.dart';
+import '../theme/glass.dart';
 import '../widgets/fintech_components.dart';
 import '../widgets/credit_card_settlement_sheet.dart';
 import 'card_detail_screen.dart';
@@ -64,22 +66,13 @@ class AccountsScreen extends StatefulWidget {
 
   static void openSheet(BuildContext context,
       {Account? existing, bool isCard = false}) {
-    showModalBottomSheet(
-      sheetAnimationStyle: kSheetMotion,
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Ember.surface,
-      barrierColor: const Color(0xCC000000),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-        side: BorderSide(color: Ember.lineStrong),
-      ),
-      // The form wears the page's scheme, or it comes up white on a black app.
-      builder: (_) => EmberTheme(
-        child: isCard
-            ? _CardSheet(existing: existing, isCard: true)
-            : _AccountSheet(existing: existing),
-      ),
+    // Glass: the page blurs behind the card and the sheet's edges blend into
+    // it, the same frame every other entry form wears.
+    showGlassSheet(
+      context,
+      builder: (_) => isCard
+          ? _CardSheet(existing: existing, isCard: true)
+          : _AccountSheet(existing: existing),
     );
   }
 
@@ -1278,12 +1271,13 @@ class _AccountSheetState extends State<_AccountSheet> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    // Watch so live gold preview rebuilds when rates arrive.
     final app = context.watch<AppProvider>();
-    final cs = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final localeName = Localizations.localeOf(context).languageCode;
     final preview = isGold ? _previewGoldValue(app) : null;
+    final colour = Color(_color);
 
     final typeOptions = [
       ['cash', l10n.accounts_cash],
@@ -1297,548 +1291,371 @@ class _AccountSheetState extends State<_AccountSheet> {
       if (_type == 'gold') ['gold', l10n.accounts_gold],
     ];
 
-    return SheetShell(
-      maxHeightFactor: 0.85,
-      children: [
-        Text(isEdit ? l10n.accounts_editAccount : l10n.accounts_addAccount,
-            style: Theme.of(context)
-                .textTheme
-                .titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 16),
+    final balanceLabel = _type == 'paylater'
+        ? l10n.accounts_currentlyOwedOptional
+        : (isEdit ? l10n.accounts_balance : l10n.accounts_initialBalance);
 
-        // ── Kind ────────────────────────────────────────────────────
-        // The kind is the first decision, because it is the one that decides
-        // which fields the rest of the sheet asks for. It used to sit under
-        // the name, so the form asked what to call the account before it
-        // asked what the account is.
-        Text(l10n.accounts_accountType,
-            style: Theme.of(context)
-                .textTheme
-                .labelMedium
-                ?.copyWith(letterSpacing: 1)),
-        const SizedBox(height: 8),
-        Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: typeOptions.map((opt) {
-              final val = opt[0];
-              final lbl = opt[1];
-              final sel = _type == val;
-              return GestureDetector(
+    return EntryCard(
+      title: isEdit ? l10n.accounts_editAccount : l10n.accounts_addAccount,
+      hero: isGold
+          ? EntryAmountHero(
+              controller: _gramsCtrl,
+              currencyLabel: l10n.accounts_weightInGrams,
+              eyebrow: '$_goldKarat ${l10n.accounts_goldPurityKarat}',
+              meta: preview == null
+                  ? null
+                  : formatAmount(preview, app.settings.currency),
+              accent: const Color(0xFFC9A227),
+              dotColor: const Color(0xFFC9A227),
+              onTapAmount: () => setState(() {}),
+              errorText: _submitted && _gramsCtrl.text.trim().isEmpty
+                  ? l10n.error_required
+                  : null,
+            )
+          : EntryAmountHero(
+              controller: _balCtrl,
+              currencyLabel: emberCurrencyLabel(_currency, localeName),
+              eyebrow: balanceLabel,
+              accent: colour,
+              dotColor: colour,
+              onTapAmount: () => setState(() {}),
+              onTapCurrency: () async {
+                final picked =
+                    await showCurrencyPicker(context, current: _currency);
+                if (picked != null && mounted) setState(() => _currency = picked);
+              },
+            ),
+      underHero: [
+        EntryPills(
+          label: null,
+          accent: colour,
+          options: [
+            for (final t in typeOptions)
+              EntryPillOption(
+                label: t[1],
+                selected: _type == t[0],
+                color: colour,
                 onTap: () => setState(() {
-                  _type = val;
-                  if (!_setAsideTouched) _setAside = val == 'savings';
-                  // When switching to gold, default currency to main currency.
-                  if (val == 'gold') {
-                    _currency = app.settings.currency;
-                  }
+                  _type = t[0];
+                  // The same reset the chips did: a type that is not a card
+                  // stops carrying a linked card, and a type that is not gold
+                  // stops carrying karats.
+                  if (_type != 'bank') _hasLinkedCard = false;
+                  if (_type != 'gold') _goldKarat = 24;
+                  if (!_setAsideTouched) _setAside = _type == 'savings';
                 }),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: sel
-                        ? (val == 'gold' ? kGoldColor : cs.primary)
-                        : cs.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(_typeIcon(val),
-                        size: 16, color: sel ? Colors.white : cs.onSurface),
-                    const SizedBox(width: 6),
-                    Text(lbl,
-                        style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                            color: sel ? Colors.white : cs.onSurface)),
-                  ]),
-                ),
-              );
-            }).toList()),
-        const SizedBox(height: 14),
-
-        // ── Name ────────────────────────────────────────────────────
-        TextField(
-          textInputAction: TextInputAction.next,
-          controller: _nameCtrl,
-          decoration: InputDecoration(
-            labelText: l10n.accounts_accountName,
-            errorText: _submitted && _nameCtrl.text.trim().isEmpty
-                ? l10n.error_required
-                : null,
-          ),
+              ),
+          ],
         ),
-        const SizedBox(height: 14),
-
-        // ── Currency picker ─────────────────────────────────────────
-        Text(l10n.accounts_currency,
-            style: Theme.of(context)
-                .textTheme
-                .labelMedium
-                ?.copyWith(letterSpacing: 1)),
-        const SizedBox(height: 8),
-        GestureDetector(
+      ],
+      rows: [
+        EntryTextRow(
+          rowKey: const Key('accountName'),
+          icon: Icons.account_balance_outlined,
+          label: l10n.accounts_accountName,
+          controller: _nameCtrl,
+          hint: l10n.accounts_accountName,
+          accent: colour,
+          showRequiredError: _submitted,
+          onChanged: (_) => setState(() {}),
+        ),
+        EntryChoiceRow(
+          icon: Icons.monetization_on_outlined,
+          label: l10n.accounts_currency,
+          value: _currencyLabel(l10n),
+          placeholder: _currency,
+          accent: colour,
           onTap: () async {
             final picked =
                 await showCurrencyPicker(context, current: _currency);
             if (picked != null) setState(() => _currency = picked);
           },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: cs.primary.withValues(alpha: 0.5)),
-            ),
-            child: Row(children: [
-              Icon(Icons.monetization_on_outlined, size: 18, color: cs.primary),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: Text(
-                      _currencyLabel(l10n),
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 14))),
-              const Icon(Icons.arrow_drop_down_rounded),
-            ]),
-          ),
         ),
-        const SizedBox(height: 14),
-
-        // ── Gold-specific fields ────────────────────────────────────
-        if (isGold) ...[
-          // Karat selector
-          Text(l10n.accounts_goldPurityKarat,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(letterSpacing: 1)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _kKarats.map((k) {
-              final sel = _goldKarat == k;
-              return GestureDetector(
-                onTap: () => setState(() => _goldKarat = k),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                  decoration: BoxDecoration(
-                    color: sel ? kGoldColor : kGoldColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color:
-                          sel ? kGoldColor : kGoldColor.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text('${k}k',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
-                            color: sel ? Colors.white : kGoldColor)),
-                    Text(Numerals.percent((k / 24 * 100), decimals: 0),
-                        style: TextStyle(
-                            fontSize: 9,
-                            color: sel
-                                ? Colors.white.withValues(alpha: 0.8)
-                                : kGoldColor.withValues(alpha: 0.7))),
-                  ]),
-                ),
+        if (isGold)
+          EntryChoiceRow(
+            icon: Icons.workspace_premium_outlined,
+            label: l10n.accounts_goldPurityKarat,
+            value: '$_goldKarat',
+            placeholder: '24',
+            accent: const Color(0xFFC9A227),
+            onTap: () async {
+              final picked = await showEmberOptionSheet<int>(
+                context,
+                title: l10n.accounts_goldPurityKarat,
+                selected: _goldKarat,
+                options: [for (final k in _kKarats) ('$k', k)],
               );
-            }).toList(),
+              if (picked != null) setState(() => _goldKarat = picked);
+            },
           ),
-          const SizedBox(height: 14),
-
-          // Weight field
-          Text(l10n.accounts_weight,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(letterSpacing: 1)),
-          const SizedBox(height: 8),
-          TextField(
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            controller: _gramsCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [ThousandsFormatter()],
-            decoration: InputDecoration(
-              labelText: l10n.accounts_weightInGrams,
-              prefixIcon: const Icon(Icons.scale_outlined),
-              suffixText: 'g',
-              errorText:
-                  _submitted && (parseAmountText(_gramsCtrl.text) ?? 0) <= 0
-                      ? l10n.error_required
-                      : null,
-            ),
+        if (_type == 'wallet')
+          EntryTextRow(
+            icon: Icons.phone_iphone_rounded,
+            label: l10n.accounts_walletPhoneOptional,
+            controller: _phoneCtrl,
+            hint: l10n.accounts_walletPhoneOptional,
+            accent: colour,
             onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 12),
-
-          // Live value preview card
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child: app.goldRatesAvailable
-                ? _GoldPreviewCard(
-                    key: ValueKey(preview?.toStringAsFixed(0) ?? 'no'),
-                    preview: preview,
-                    currency: _currency,
-                    karat: _goldKarat,
-                    grams: parseAmountText(_gramsCtrl.text),
-                    app: app,
-                  )
-                : _GoldRatesUnavailableBanner(
-                    key: ValueKey(app.ratesFetching),
-                    fetching: app.ratesFetching,
-                  ),
-          ),
-          const SizedBox(height: 14),
-        ] else ...[
-          // ── Regular balance field ─────────────────────────────────
-          TextField(
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            controller: _balCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [ThousandsFormatter()],
-            decoration: InputDecoration(
-                labelText: _type == 'paylater'
-                    ? l10n.accounts_currentlyOwedOptional
-                    : (isEdit
-                        ? l10n.accounts_balance
-                        : l10n.accounts_initialBalance),
-                prefixText: '${currencyInfo(_currency).symbol} '),
-          ),
-        ],
-        if (_type != 'gold') const SizedBox(height: 6),
-
-        // ── Bank: linked card (new accounts only) ──────────────────
-        if (_type == 'bank' && !isEdit) ...[
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.accounts_linkedCard,
-                style:
-                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-            subtitle: Text(l10n.accounts_linkedCardSub,
-                style: TextStyle(
-                    fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5))),
-            value: _hasLinkedCard,
-            onChanged: (v) => setState(() => _hasLinkedCard = v),
-          ),
-          if (_hasLinkedCard) ...[
-            Row(children: [
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(l10n.accounts_debitCard),
-                  selected: _linkedCardType == 'debit',
-                  onSelected: (_) => setState(() => _linkedCardType = 'debit'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ChoiceChip(
-                  label: Text(l10n.accounts_creditCard),
-                  selected: _linkedCardType == 'credit',
-                  onSelected: (_) => setState(() => _linkedCardType = 'credit'),
-                ),
-              ),
-            ]),
-            const SizedBox(height: 8),
-            Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _linkedCardNumberCtrl,
-                  keyboardType: TextInputType.number,
-                  maxLength: 4,
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_last4Digits(Numerals.count(4)),
-                    counterText: '',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: _linkedCardExpiryCtrl,
-                  keyboardType: TextInputType.datetime,
-                  decoration: InputDecoration(
-                    labelText: l10n.accounts_expiryDate,
-                  ),
-                ),
-              ),
-            ]),
-            if (_linkedCardType == 'credit') ...[
-              const SizedBox(height: 8),
-              TextField(
-                controller: _limitCtrl,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: const [ThousandsFormatter()],
-                decoration: InputDecoration(
-                  labelText: l10n.accounts_creditLimitOptional,
-                  prefixText: '${currencyInfo(_currency).symbol} ',
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                  child: TextField(
-                    controller: _stmtDayCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: l10n.accounts_statementDayOptional,
-                      hintText: l10n.accounts_statementDayExample(Numerals.count(20)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: _dueDayCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: l10n.accounts_dueDayOptional,
-                      hintText: l10n.accounts_dueDayExample(Numerals.count(10)),
-                    ),
-                  ),
-                ),
-              ]),
-            ],
-            const SizedBox(height: 6),
-          ],
-        ],
-
-        // ── Wallet phone ────────────────────────────────────────────
-        if (_type == 'wallet') ...[
-          TextField(
-            controller: _phoneCtrl,
-            keyboardType: TextInputType.phone,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              labelText: l10n.accounts_walletPhoneOptional,
-              prefixIcon: const Icon(Icons.phone_iphone_rounded),
-            ),
-          ),
-          const SizedBox(height: 6),
-        ],
-
-        // ── Savings parameters ──────────────────────────────────────
         if (_type == 'savings') ...[
-          TextField(
+          EntryTextRow(
+            icon: Icons.flag_outlined,
+            label: l10n.accounts_savingsTargetOptional,
             controller: _targetCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [ThousandsFormatter()],
-            decoration: InputDecoration(
-              labelText: l10n.accounts_savingsTargetOptional,
-              prefixText: '${currencyInfo(_currency).symbol} ',
-            ),
+            hint: l10n.accounts_savingsTargetOptional,
+            accent: colour,
+            onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 8),
-          TextField(
+          EntryTextRow(
+            icon: Icons.percent_rounded,
+            label: l10n.accounts_savingsYieldOptional,
             controller: _yieldCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [ThousandsFormatter()],
-            decoration: InputDecoration(
-              labelText: l10n.accounts_savingsYieldOptional,
-              suffixText: '%',
-            ),
+            hint: l10n.accounts_savingsYieldOptional,
+            accent: colour,
+            onChanged: (_) => setState(() {}),
           ),
-          PressLift(
-        listenOnly: true,
-        borderRadius: BorderRadius.circular(14),
-        shadowBlur: 10,
-        child: ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.lock_clock_outlined),
-            title: Text(
-              _lockUntil != null
-                  ? l10n.accounts_savingsLockedUntil(
-                      AppDate('d MMM yyyy').format(_lockUntil!))
-                  : l10n.accounts_savingsLockUntilOptional,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-            ),
-            trailing: _lockUntil != null
-                ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () => setState(() => _lockUntil = null),
-                  )
-                : null,
+          EntryChoiceRow(
+            icon: Icons.lock_outline_rounded,
+            label: l10n.accounts_savingsLockUntilOptional,
+            value: _lockUntil == null
+                ? null
+                : AppDate('d MMM yyyy', localeName).format(_lockUntil!),
+            placeholder: l10n.accounts_savingsLockUntilOptional,
+            accent: colour,
             onTap: () async {
-              final p = await showDatePicker(
+              final picked = await showDatePicker(
                 context: context,
-                initialDate:
-                    _lockUntil ?? DateTime.now().add(const Duration(days: 365)),
+                initialDate: _lockUntil ?? DateTime.now(),
                 firstDate: DateTime.now(),
                 lastDate: DateTime(2140),
               );
-              if (p != null) setState(() => _lockUntil = p);
+              if (picked != null) setState(() => _lockUntil = picked);
             },
-          )),
-          const SizedBox(height: 6),
-        ],
-
-        // ── Paylater (BNPL) parameters ──────────────────────────────
-        if (_type == 'paylater') ...[
-          TextField(
-            controller: _limitCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [ThousandsFormatter()],
-            decoration: InputDecoration(
-              labelText: l10n.accounts_creditLimitOptional,
-              prefixText: '${currencyInfo(_currency).symbol} ',
-            ),
+            trailing: _lockUntil == null
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.clear, size: 18, color: Ember.muted),
+                    onPressed: () => setState(() => _lockUntil = null),
+                  ),
           ),
-          const SizedBox(height: 8),
-          Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _stmtDayCtrl,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.accounts_statementDayOptional,
-                  hintText: l10n.accounts_statementDayExample(Numerals.count(20)),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                controller: _dueDayCtrl,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l10n.accounts_dueDayOptional,
-                  hintText: l10n.accounts_dueDayExample(Numerals.count(10)),
-                ),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 6),
         ],
-
-        // ── Exclude from total ──────────────────────────────────────
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          title: Text(l10n.accounts_excludeFromTotalBala,
-              style:
-                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-          subtitle: Text(l10n.accounts_wontCountTowardYourHome,
-              style: TextStyle(
-                  fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5))),
-          value: _excludeFromTotal,
-          onChanged: (v) => setState(() => _excludeFromTotal = v),
+        if (_type == 'paylater') ...[
+          EntryTextRow(
+            icon: Icons.speed_rounded,
+            label: l10n.accounts_creditLimitOptional,
+            controller: _limitCtrl,
+            hint: l10n.accounts_creditLimitOptional,
+            accent: colour,
+            onChanged: (_) => setState(() {}),
+          ),
+          EntryTextRow(
+            icon: Icons.receipt_long_outlined,
+            label: l10n.accounts_statementDayOptional,
+            controller: _stmtDayCtrl,
+            hint: l10n.accounts_statementDayExample(Numerals.count(20)),
+            accent: colour,
+            onChanged: (_) => setState(() {}),
+          ),
+          EntryTextRow(
+            icon: Icons.event_busy_outlined,
+            label: l10n.accounts_dueDayOptional,
+            controller: _dueDayCtrl,
+            hint: l10n.accounts_dueDayExample(Numerals.count(10)),
+            accent: colour,
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+        // A new bank account can bring its card with it.
+        if (_type == 'bank' && !isEdit)
+          EmberRow(
+            icon: Icons.credit_card_rounded,
+            label: l10n.accounts_linkedCard,
+            accent: colour,
+            trailing: Switch(
+              key: const Key('accountLinkedCard'),
+              value: _hasLinkedCard,
+              activeThumbColor: colour,
+              onChanged: (v) => setState(() => _hasLinkedCard = v),
+            ),
+            onTap: () => setState(() => _hasLinkedCard = !_hasLinkedCard),
+          ),
+        if (_type == 'bank' && !isEdit && _hasLinkedCard) ...[
+          // Pills, not a row: the two card types are short and belong beside
+          // the switch that brought them in, not a second "Linked card" row.
+          EntryPills(
+            label: null,
+            accent: colour,
+            options: [
+              EntryPillOption(
+                label: l10n.accounts_debitCard,
+                selected: _linkedCardType == 'debit',
+                color: colour,
+                onTap: () => setState(() => _linkedCardType = 'debit'),
+              ),
+              EntryPillOption(
+                label: l10n.accounts_creditCard,
+                selected: _linkedCardType == 'credit',
+                color: colour,
+                onTap: () => setState(() => _linkedCardType = 'credit'),
+              ),
+            ],
+          ),
+          EntryTextRow(
+            icon: Icons.pin_outlined,
+            label: l10n.accounts_last4Digits(Numerals.count(4)),
+            controller: _linkedCardNumberCtrl,
+            hint: l10n.accounts_last4Digits(Numerals.count(4)),
+            accent: colour,
+            onChanged: (_) => setState(() {}),
+          ),
+          EntryTextRow(
+            icon: Icons.event_available_outlined,
+            label: l10n.accounts_expiryDate,
+            controller: _linkedCardExpiryCtrl,
+            hint: l10n.accounts_expiryDate,
+            accent: colour,
+            onChanged: (_) => setState(() {}),
+          ),
+          if (_linkedCardType == 'credit') ...[
+            EntryTextRow(
+              icon: Icons.speed_rounded,
+              label: l10n.accounts_creditLimitOptional,
+              controller: _limitCtrl,
+              hint: l10n.accounts_creditLimitOptional,
+              accent: colour,
+              onChanged: (_) => setState(() {}),
+            ),
+            EntryTextRow(
+              icon: Icons.receipt_long_outlined,
+              label: l10n.accounts_statementDayOptional,
+              controller: _stmtDayCtrl,
+              hint: l10n.accounts_statementDayExample(Numerals.count(20)),
+              accent: colour,
+              onChanged: (_) => setState(() {}),
+            ),
+            EntryTextRow(
+              icon: Icons.event_busy_outlined,
+              label: l10n.accounts_dueDayOptional,
+              controller: _dueDayCtrl,
+              hint: l10n.accounts_dueDayExample(Numerals.count(10)),
+              accent: colour,
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ],
+        EmberRow(
+          icon: Icons.visibility_off_outlined,
+          label: l10n.accounts_excludeFromTotalBala,
+          accent: colour,
+          trailing: Switch(
+            key: const Key('accountExclude'),
+            value: _excludeFromTotal,
+            activeThumbColor: colour,
+            onChanged: (v) => setState(() => _excludeFromTotal = v),
+          ),
+          onTap: () =>
+              setState(() => _excludeFromTotal = !_excludeFromTotal),
         ),
-        // Putting money aside is what a savings account is for; on a wallet
-        // or a cash box it is a switch with nothing behind it. An account that
-        // already has it keeps the switch, so it can still be turned off.
-        if (_type == 'savings' || _setAside)
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.accounts_setAside,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w600, fontSize: 14)),
-            subtitle: Text(l10n.accounts_setAsideHint,
-                style: TextStyle(
-                    fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5))),
-            value: _setAside,
-            onChanged: (v) => setState(() {
-              _setAside = v;
+        if (!isEdit)
+          EmberRow(
+            icon: Icons.savings_outlined,
+            label: l10n.accounts_setAside,
+            accent: colour,
+            trailing: Switch(
+              key: const Key('accountSetAside'),
+              value: _setAside,
+              activeThumbColor: colour,
+              onChanged: (v) => setState(() {
+                _setAside = v;
+                _setAsideTouched = true;
+              }),
+            ),
+            onTap: () => setState(() {
+              _setAside = !_setAside;
               _setAsideTouched = true;
             }),
           ),
-        const SizedBox(height: 14),
-
-        // ── Color picker ────────────────────────────────────────────
-        Text(l10n.accounts_color,
-            style: Theme.of(context)
-                .textTheme
-                .labelMedium
-                ?.copyWith(letterSpacing: 1)),
-        const SizedBox(height: 8),
+      ],
+      extras: [
+        Text(
+          l10n.accounts_color,
+          style: const TextStyle(
+              color: Ember.muted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2),
+        ),
+        const SizedBox(height: 10),
+        // One row that scrolls sideways, not a wall of swatches: the card
+        // stays short enough that the fields above it keep the eye.
         SizedBox(
           height: 44,
-          child: SingleChildScrollView(
+          child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _kColors.map((c) {
-                final sel = _color == c;
-                return GestureDetector(
-                  onTap: () => setState(() => _color = c),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    width: 36,
-                    height: 36,
-                    margin: const EdgeInsetsDirectional.only(end: 8),
-                    decoration: BoxDecoration(
-                      color: Color(c),
-                      shape: BoxShape.circle,
-                      border: sel
-                          ? Border.all(color: cs.onSurface, width: 2)
-                          : null,
-                      boxShadow: sel
-                          ? [
-                              BoxShadow(
-                                  color: Color(c).withValues(alpha: 0.4),
-                                  blurRadius: 8)
-                            ]
-                          : [],
-                    ),
-                    child: sel
-                        ? const Icon(Icons.check, color: Colors.white, size: 18)
+            itemCount: _kColors.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, i) {
+              final c = _kColors[i];
+              final sel = _color == c;
+              return GestureDetector(
+                onTap: () => setState(() => _color = c),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Color(c),
+                    shape: BoxShape.circle,
+                    border: sel
+                        ? Border.all(color: Ember.text, width: 2.5)
                         : null,
+                    boxShadow: sel
+                        ? [
+                            BoxShadow(
+                                color: Color(c).withValues(alpha: 0.45),
+                                blurRadius: 10)
+                          ]
+                        : [],
                   ),
-                );
-              }).toList(),
-            ),
+                  child: sel
+                      ? const Icon(Icons.check, color: Colors.white, size: 18)
+                      : null,
+                ),
+              );
+            },
           ),
         ),
+        // The branch's gold live value, on the card: the preview when rates
+        // are in, the banner when they are not.
+        if (isGold) ...[
+          app.goldRatesAvailable
+              ? _GoldPreviewCard(
+                  key: ValueKey(preview?.toStringAsFixed(0) ?? 'no'),
+                  preview: preview,
+                  currency: _currency,
+                  karat: _goldKarat,
+                  grams: parseAmountText(_gramsCtrl.text),
+                  app: app,
+                )
+              : _GoldRatesUnavailableBanner(
+                  key: ValueKey(app.ratesFetching),
+                  fetching: app.ratesFetching,
+                ),
+          const SizedBox(height: 14),
+        ],
       ],
-      // Pinned, not scrolled: with the keyboard up the form scrolls under this
-      // bar, and the last field can never end up behind the Save button.
-      pinnedBottom: Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Row(children: [
-          Expanded(
-              child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Ember.muted,
-              side: const BorderSide(color: Ember.lineStrong),
-              minimumSize: const Size.fromHeight(46),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.shared_widgets_cancel),
-          )),
-          const SizedBox(width: 12),
-          Expanded(
-              child: FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Ember.saveExpense,
-              foregroundColor: Ember.saveText,
-              minimumSize: const Size.fromHeight(46),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            onPressed: () {
-              AppHaptics.tap(context, HapticStrength.light);
-              _submit();
-            },
-            child: Text(
-                isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-          )),
-        ]),
-      ),
+      saveLabel: isEdit ? l10n.accounts_saveChanges : l10n.settings_save,
+      saveKey: const Key('accountSave'),
+      saveColor: colour,
+      saveLabelColor: Colors.white,
+      onSave: () {
+        AppHaptics.tap(context, HapticStrength.light);
+        _submit();
+      },
     );
   }
 }
 
-// ── Real World Card UI ────────────────────────────────────────────────────────
 class _CardSheet extends StatefulWidget {
   final Account? existing;
   final bool isCard;
@@ -3365,151 +3182,7 @@ class _RealWorldCard extends StatelessWidget {
   }
 }
 
-class _GoldPreviewCard extends StatelessWidget {
-  final double? preview;
-  final String currency;
-  final int karat;
-  final double? grams;
-  final AppProvider app;
 
-  const _GoldPreviewCard({
-    super.key,
-    required this.preview,
-    required this.currency,
-    required this.karat,
-    required this.grams,
-    required this.app,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    const goldColor = kGoldColor;
-
-    // Price per gram of this karat in the chosen currency
-    final pricePerGram24k = app.goldPricePerGram(currency);
-    final pricePerGramKarat =
-        pricePerGram24k != null ? pricePerGram24k * karat / 24 : null;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: goldColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: goldColor.withValues(alpha: 0.3)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.diamond_outlined, size: 14, color: goldColor),
-          const SizedBox(width: 6),
-          Text(l10n.accounts_liveGoldValue,
-              style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: goldColor,
-                  letterSpacing: 0.5)),
-        ]),
-        const SizedBox(height: 8),
-
-        // Big value display
-        if (preview != null)
-          EmberMoney(_amt(app, preview!, currency),
-              size: 22, weight: FontWeight.w800, color: goldColor)
-        else
-          Text(l10n.accounts_enterWeightAboveToSe,
-              style: TextStyle(
-                  fontSize: 13, color: cs.onSurface.withValues(alpha: 0.4))),
-
-        // Breakdown info
-        if (pricePerGramKarat != null) ...[
-          const SizedBox(height: 6),
-          Divider(color: goldColor.withValues(alpha: 0.2), height: 12),
-          _InfoRow(
-            label: l10n.accounts_spotPriceLabel(Numerals.count(karat)),
-            value: _amt(app, pricePerGramKarat, currency),
-            color: goldColor,
-          ),
-          if (grams != null && grams! > 0) ...[
-            _InfoRow(
-              label: l10n.accounts_weightTimesPurity,
-              value:
-                  '${grams!.toStringAsFixed(2)} g × ${Numerals.percent(karat / 24 * 100, decimals: 1)}',
-              color: Ember.muted,
-            ),
-          ],
-        ],
-      ]),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  final String label, value;
-  final Color color;
-  const _InfoRow(
-      {required this.label, required this.value, required this.color});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 3),
-        child:
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(label,
-              style: TextStyle(
-                  fontSize: 11,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.5))),
-          Text(value,
-              style: TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w600, color: color)),
-        ]),
-      );
-}
-
-class _GoldRatesUnavailableBanner extends StatelessWidget {
-  final bool fetching;
-  const _GoldRatesUnavailableBanner({super.key, required this.fetching});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(children: [
-        if (fetching)
-          SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(
-                strokeWidth: 2, color: cs.onSurface.withValues(alpha: 0.4)),
-          )
-        else
-          Icon(Icons.wifi_off_rounded,
-              size: 16, color: cs.onSurface.withValues(alpha: 0.4)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            fetching
-                ? l10n.accounts_fetchingGoldPrice
-                : l10n.accounts_goldPriceUnavailable,
-            style: TextStyle(
-                fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5)),
-          ),
-        ),
-      ]),
-    );
-  }
-}
 
 class _CreditReminderSection extends StatelessWidget {
   final bool enabled;
@@ -3717,4 +3390,150 @@ Future<void> confirmDeleteAccount(
                           showAppSnackbar(context, l10n.common_accountDeleted,
                               onUndo: undo);
                         }
+}
+
+class _GoldPreviewCard extends StatelessWidget {
+  final double? preview;
+  final String currency;
+  final int karat;
+  final double? grams;
+  final AppProvider app;
+
+  const _GoldPreviewCard({
+    super.key,
+    required this.preview,
+    required this.currency,
+    required this.karat,
+    required this.grams,
+    required this.app,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    const goldColor = kGoldColor;
+
+    // Price per gram of this karat in the chosen currency
+    final pricePerGram24k = app.goldPricePerGram(currency);
+    final pricePerGramKarat =
+        pricePerGram24k != null ? pricePerGram24k * karat / 24 : null;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: goldColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: goldColor.withValues(alpha: 0.3)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.diamond_outlined, size: 14, color: goldColor),
+          const SizedBox(width: 6),
+          Text(l10n.accounts_liveGoldValue,
+              style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: goldColor,
+                  letterSpacing: 0.5)),
+        ]),
+        const SizedBox(height: 8),
+
+        // Big value display
+        if (preview != null)
+          EmberMoney(_amt(app, preview!, currency),
+              size: 22, weight: FontWeight.w800, color: goldColor)
+        else
+          Text(l10n.accounts_enterWeightAboveToSe,
+              style: TextStyle(
+                  fontSize: 13, color: cs.onSurface.withValues(alpha: 0.4))),
+
+        // Breakdown info
+        if (pricePerGramKarat != null) ...[
+          const SizedBox(height: 6),
+          Divider(color: goldColor.withValues(alpha: 0.2), height: 12),
+          _InfoRow(
+            label: l10n.accounts_spotPriceLabel(Numerals.count(karat)),
+            value: _amt(app, pricePerGramKarat, currency),
+            color: goldColor,
+          ),
+          if (grams != null && grams! > 0) ...[
+            _InfoRow(
+              label: l10n.accounts_weightTimesPurity,
+              value:
+                  '${grams!.toStringAsFixed(2)} g × ${Numerals.percent(karat / 24 * 100, decimals: 1)}',
+              color: Ember.muted,
+            ),
+          ],
+        ],
+      ]),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label, value;
+  final Color color;
+  const _InfoRow(
+      {required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 3),
+        child:
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(label,
+              style: TextStyle(
+                  fontSize: 11,
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.5))),
+          Text(value,
+              style: TextStyle(
+                  fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+        ]),
+      );
+}
+
+class _GoldRatesUnavailableBanner extends StatelessWidget {
+  final bool fetching;
+  const _GoldRatesUnavailableBanner({super.key, required this.fetching});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(children: [
+        if (fetching)
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(
+                strokeWidth: 2, color: cs.onSurface.withValues(alpha: 0.4)),
+          )
+        else
+          Icon(Icons.wifi_off_rounded,
+              size: 16, color: cs.onSurface.withValues(alpha: 0.4)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            fetching
+                ? l10n.accounts_fetchingGoldPrice
+                : l10n.accounts_goldPriceUnavailable,
+            style: TextStyle(
+                fontSize: 12, color: cs.onSurface.withValues(alpha: 0.5)),
+          ),
+        ),
+      ]),
+    );
+  }
 }
