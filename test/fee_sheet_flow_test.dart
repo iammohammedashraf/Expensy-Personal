@@ -16,6 +16,7 @@ import 'support/publish_ledger.dart';
 
 import 'package:expensy/l10n/app_localizations.dart';
 import 'package:expensy/theme/app_theme.dart';
+import 'package:expensy/widgets/entry_fee_sheet.dart';
 import 'package:expensy/widgets/payment_sheets.dart';
 
 import 'support/capture.dart';
@@ -93,6 +94,11 @@ void main() {
     await tester.tap(find.byKey(const Key('feeSheetDone')));
     await settle(tester, steps: 16);
 
+    expect(find.textContaining('12.00'), findsWidgets,
+        reason: 'the chip reads back the fee he just entered; a chip that still '
+            'says "+ Extra fee" while the payment carries one is the state the '
+            'payout edit was lost from');
+
     await tester.tap(find.byKey(const Key('payConfirmBtn')));
     await settle(tester, steps: 16);
 
@@ -141,5 +147,99 @@ void main() {
     await settle(tester, steps: 16);
     expect(result, isNotNull);
     expect(result!.feeAmount, 0);
+  });
+
+  testWidgets('the fee sheet hands back a second account when one is chosen',
+      (tester) async {
+    await loadTestFonts();
+    tester.view.physicalSize = const Size(1170, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await seedPublishLedger();
+    EntryFeeResult? result;
+    await tester.pumpWidget(host(app, (ctx) => Center(
+          child: TextButton(
+            onPressed: () async {
+              result = await showEntryFeeSheet(
+                ctx,
+                amountText: '5',
+                target: 'same',
+                otherId: null,
+                currency: 'EGP',
+                sameAccountName: 'CIB',
+                accounts: app.spendableAccounts,
+              );
+            },
+            child: const Text('open'),
+          ),
+        )));
+    await tester.tap(find.text('open'));
+    await settle(tester, steps: 24);
+
+    // The row that says where the fee is paid from opens the app's own picker;
+    // picking a second account is the branch the confirm's feeAccountId reads.
+    await tester.tap(find.textContaining('Same account').first);
+    await settle(tester, steps: 24);
+    await tester.tap(find.text('Cash').last);
+    await settle(tester, steps: 16);
+    await tester.tap(find.byKey(const Key('feeSheetDone')));
+    await settle(tester, steps: 16);
+
+    expect(result, isNotNull);
+    expect(result!.target, 'other',
+        reason: 'a fee charged to another account is not the payment\'s own');
+    expect(result!.otherId, 'acc_cash');
+  });
+
+  testWidgets('switching a payment to cash clears the fee it was given',
+      (tester) async {
+    await loadTestFonts();
+    tester.view.physicalSize = const Size(1170, 2400);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final app = await seedPublishLedger();
+    PaymentConfirmResult? result;
+    final choice = PayChoice('acc_cib');
+    await tester.pumpWidget(host(app, (ctx) => Center(
+          child: TextButton(
+            onPressed: () async {
+              result = await showPaymentConfirmSheet(
+                ctx,
+                skip: false,
+                summary: 'Internet · 500.00 EGP',
+                initial: DateTime(2026, 12, 24, 10, 0),
+                choice: choice,
+              );
+            },
+            child: const Text('open'),
+          ),
+        )));
+    await tester.tap(find.text('open'));
+    await settle(tester, steps: 16);
+
+    await tester.ensureVisible(find.textContaining('Extra fee').first);
+    await settle(tester, steps: 4);
+    await tester.tap(find.textContaining('Extra fee').first);
+    await settle(tester, steps: 24);
+    await tester.tap(find.text('1').first);
+    await settle(tester, steps: 2);
+    await tester.tap(find.byKey(const Key('feeSheetDone')));
+    await settle(tester, steps: 16);
+
+    // Now pay it in cash: the fee has nowhere to go, so it goes with it.
+    await tester.tap(find.byKey(const Key('noTxToggle')));
+    await settle(tester, steps: 16);
+    expect(find.byKey(const Key('payConfirmFee')), findsNothing,
+        reason: 'a cash payment offers no fee line');
+
+    await tester.tap(find.byKey(const Key('payConfirmBtn')));
+    await settle(tester, steps: 16);
+    expect(result!.feeAmount, 0,
+        reason: 'the fee typed before the switch is cleared, not carried into '
+            'a payment that cannot charge it');
   });
 }

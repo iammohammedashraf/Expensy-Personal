@@ -64,8 +64,9 @@ import '../services/reminder_switches.dart';
 class FeeWithoutTransactionException implements Exception {
   const FeeWithoutTransactionException();
   String get message =>
-      'An extra fee needs the payment to come out of an account. Cash has no '
-      'bank charge, so the fee is cleared when a payment is paid in cash.';
+      'This payment is recorded without moving any account, so there is '
+      'nothing to charge the extra fee to. It was not saved. Pay it from an '
+      'account to keep the fee, or clear the fee to record it as cash.';
   @override
   String toString() => 'FeeWithoutTransactionException: $message';
 }
