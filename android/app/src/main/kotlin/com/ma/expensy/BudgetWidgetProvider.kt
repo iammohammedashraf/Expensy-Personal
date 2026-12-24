@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
 import android.net.Uri
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -14,6 +15,11 @@ import es.antonborri.home_widget.HomeWidgetPlugin
 import org.json.JSONArray
 
 class BudgetWidgetProvider : HomeWidgetProvider() {
+
+    companion object {
+        /** The tag the emulator harness reads back: that this provider ran, and what it drew. */
+        const val LOG_TAG = "QirshWidget"
+    }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences) {
         for (appWidgetId in appWidgetIds) {
@@ -40,6 +46,7 @@ class BudgetWidgetProvider : HomeWidgetProvider() {
 
             val dataString = widgetData.getString("budget_widget_data", null)
             if (dataString.isNullOrEmpty() || dataString == "[]") {
+                Log.d(LOG_TAG, "BudgetWidgetProvider: no budgets written yet")
                 // Empty state
                 setViewVisibility(R.id.empty_state_text, View.VISIBLE)
                 setViewVisibility(R.id.budget_content, View.GONE)
@@ -116,6 +123,7 @@ class BudgetWidgetProvider : HomeWidgetProvider() {
                         }
                         setTextColor(amountId, context.getColor(colorRes))
                     }
+                    Log.d(LOG_TAG, "BudgetWidgetProvider: drew $limit of ${array.length()} budgets in $maxSlots slots")
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }

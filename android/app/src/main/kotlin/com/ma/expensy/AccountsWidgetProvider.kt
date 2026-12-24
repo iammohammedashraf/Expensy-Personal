@@ -6,12 +6,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
 import org.json.JSONArray
 
 class AccountsWidgetProvider : HomeWidgetProvider() {
+
+    companion object {
+        /** The tag the emulator harness reads back: that this provider ran, and what it drew. */
+        const val LOG_TAG = "QirshWidget"
+    }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray, widgetData: SharedPreferences) {
         for (appWidgetId in appWidgetIds) {
@@ -27,6 +33,7 @@ class AccountsWidgetProvider : HomeWidgetProvider() {
                 val dataString = widgetData.getString("accounts_widget_data", null)
                 
                 if (dataString.isNullOrEmpty() || dataString == "[]") {
+                    Log.d(LOG_TAG, "AccountsWidgetProvider: no accounts written yet")
                     // Empty state
                     setViewVisibility(R.id.empty_state_text, View.VISIBLE)
                     setViewVisibility(R.id.accounts_content, View.GONE)
@@ -58,6 +65,7 @@ class AccountsWidgetProvider : HomeWidgetProvider() {
                             setTextViewText(nameId, name)
                             setTextViewText(balanceId, balance)
                         }
+                        Log.d(LOG_TAG, "AccountsWidgetProvider: drew $limit of ${array.length()} accounts")
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
