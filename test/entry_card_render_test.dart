@@ -1,0 +1,130 @@
+// Draws the entry card the forms share, once per form and once per language.
+//
+// The card is one object on every form, so a frame here is evidence about the
+// frame itself: the hero amount at the top, the fields as rows, one action
+// pinned under them, drawn on the glass sheet. Each round of forms adds its
+// frames to this file rather than starting a new one, so the set reads as the
+// one card it is.
+
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:expensy/database/app_database.dart';
+import 'package:expensy/l10n/app_localizations.dart';
+import 'package:expensy/models/models.dart';
+import 'package:expensy/providers/app_provider.dart';
+import 'package:expensy/screens/assets_screen.dart';
+import 'package:expensy/screens/budget_screen.dart';
+import 'package:expensy/widgets/entry_card.dart';
+
+import 'support/capture.dart';
+import 'support/test_theme.dart';
+
+Future<AppProvider> _seed() async {
+  final app = AppProvider();
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+  app.settings.userName = 'Mohamed Ashraf';
+
+  await app.addAccount(Account(
+      id: 'acc_cib',
+      name: 'CIB',
+      type: 'bank',
+      balance: 26400,
+      currency: 'EGP',
+      colorValue: 0xFF1E88E5));
+
+  await app.addAsset(AssetItem(
+    id: 'asset_gold',
+    name: 'Gold',
+    value: 48000,
+    currency: 'EGP',
+    notes: '18k, bought 2024',
+  ));
+  await app.load();
+  app.settings.currency = 'EGP';
+  app.settings.appFont = 'inter';
+  return app;
+}
+
+Widget _app(AppProvider app, Widget home, Locale locale) =>
+    ChangeNotifierProvider<AppProvider>.value(
+      value: app,
+      child: RepaintBoundary(
+        key: shotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: locale,
+          theme: testTheme(),
+          home: home,
+        ),
+      ),
+    );
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late AppDatabase db;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+    AppDatabase.setInstanceForTesting(db);
+  });
+
+  tearDown(() async {
+    await db.close();
+    AppDatabase.setInstanceForTesting(null);
+  });
+
+  for (final locale in const [Locale('en'), Locale('ar')]) {
+    final tag = locale.languageCode;
+
+    testWidgets('The asset card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const AssetsScreen(), locale));
+      await settle(tester);
+
+      AssetsScreen.openAssetSheet(tester.element(find.byType(AssetsScreen)));
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the asset form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-asset-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+
+    testWidgets('The budget card ($tag)', (tester) async {
+      await loadTestFonts();
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final app = await _seed();
+      await tester.pumpWidget(_app(app, const BudgetScreen(), locale));
+      await settle(tester);
+
+      BudgetScreen.openSheet(tester.element(find.byType(BudgetScreen)));
+      await settle(tester);
+
+      expect(find.byType(EntryCard), findsOneWidget,
+          reason: 'the budget form is drawn on the shared entry card');
+      await captureFrame(tester, 'entry-budget-$tag',
+          onStage: find.byType(EntryCard));
+      expectScriptsFitLocale(tester, locale);
+    });
+  }
+}
